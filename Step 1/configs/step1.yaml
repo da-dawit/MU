@@ -1,0 +1,134 @@
+# Step 1 canonical defaults. IDEA.md defers to this file.
+# Every value that math/01 constrains is marked with the inequality it must satisfy.
+
+world:
+  grid: 10
+  num_envs: 256            # B
+  rollout_len: 128         # T
+  actions: 5               # stay, up, down, left, right
+  layout:
+    n_walls: 8
+    n_food_init: 2
+  energy:
+    drain: 0.01            # delta; 100 steps to starve from full
+    food: 0.25             # f
+    drain_damage_mult: 0.5 # c; math/01 (iii): c <= 2(1 - p_fail) when lambda*f = 2*delta
+    move_cost_mult: 2.0    # ADR-E22: moving drains x2, resting x1 (rest is a real option)
+    guarded_food_mult: 2.0 # ADR-E22: food 4-adjacent to a hazard restores x2 (risk depends on hunger and belief)
+  injury:
+    per_contact: 0.34      # iota; three contacts on one side kill
+    move_fail_at_full: 0.9 # p_fail; ADR-E22 crippling injury (was 0.6); math/01 (ii)-(iii) re-checked with move cost
+    sensor_noise_per_unit: 0.2   # sigma_s
+    heal_per_rest_step: 0.05     # h; ADR-E22 faster healing at rest (was 0.02)
+  skin_intensity:
+    wall: 0.5
+    food: 0.3
+    hazard: 1.0
+    novel_hazard: 0.7      # held-out family only
+  warmth:
+    tau: 1.5
+    radius: 3
+    novel_hazard_emits: false    # B4a; B4b sets true
+  reflex:
+    enabled: true          # ablatable body prior (ADR-E14)
+    steps: 1
+  death:
+    dead_time: 20          # T_dead; masked steps (math/02 Prop 4)
+    life_truncation: 1000  # L_max; bootstrap, not death
+  regimes:
+    enabled: true          # P3
+    switch_prob: 0.002     # q = 1/500; math/04: a >= 10q
+    food_spawn: {scarce: 0.0004, plentiful: 0.0015}  # tuned 2026-09-21 from calibration: forager lam*f/delta ~1.0 scarce, ~3 plentiful (math/01 Prop 3)
+    max_food: 6
+    hazards: {safe: {n: 2, move_prob: 0.0}, dangerous: {n: 5, move_prob: 0.25}}
+    latent:                # ADR-E20: invisible regimes, learnable only from consequences
+      enabled: true
+      nutrition_poor: 0.4  # food energy x0.4 in the poor regime
+      fragility_high: 1.75 # injury x1.75 in the fragile regime
+  pressures:
+    vulnerability: true    # P1; false -> constant energy, no injury (negative control)
+    bounded_compute: false # P2; Step 3
+    hidden_regimes: true   # P3
+    bottleneck: true       # P4; false -> parent reads full mode hidden state
+  sensor_dropout:
+    enabled: false         # ADR-E18; off in the first sweep, on as a pressure arm later
+    prob: 0.1              # p_occ per sensor per step
+    substitute: body_model # masked sensor <- body model prediction + missing bit
+  n_novel: 0               # novel hazards; 0 in training, 1 in probe B4 (held-out family)
+  pain_grounding: capacity # capacity | penalty | both  (ADR-E15)
+  penalty_weight: 1.0      # w_d, only under penalty/both
+
+child:
+  param_budget: 1000000
+  perception: {conv1: 16, conv2: 32, feat: 128}
+  body_model: {hidden: 128}
+  mode:
+    gru_hidden: 64
+    z_dim: 4
+    ema: [0.3, 0.1, 0.03, 0.01]   # ADR-E21 filter bank: memories of ~3, 10, 33, 100 steps (math/04)
+    noise_std: 0.1         # sigma
+    reset_on_rebirth: true
+  grounding:               # ADR-E23: body-grounded perception and action (isomorphism through the self)
+    enabled: true
+    eta_obj: 0.3           # re-grounding rate of object consequences (one contact ~ 30%)
+    eta_act: 0.3           # re-grounding rate of action displacements
+  actor: {hidden: 128, sees_body: false}   # ADR-E19: energy/damage reach the actor only through z; skin/warmth/last action direct; critic sees all
+  ppo:
+    epochs: 4
+    minibatches: 4
+    clip: 0.2
+    gae_lambda: 0.95
+    value_coef: 0.5
+    max_grad_norm: 0.5
+    base_lr: 1.0e-3         # raised 2026-09-21: at 2.5e-4 the policy did not move in 80 updates (kl~1e-4); at 1e-3 it learned foraging and hazard avoidance in 60 updates (OBS §4)
+    adam_eps: 1.0e-5
+    chunk: 64              # recurrent replay chunk (stored-state init, IDEA §4.5); T must be a multiple
+    burn_in: 16            # no-grad steps to refresh the stored state before each chunk
+  comm:
+    coef: 0.1              # lambda_comm
+    mode: snapshot_delayed # math/03; alt: per_window_bootstrap
+
+parent:
+  reuse: igen_ppo.ParentLearned
+  input_dim: 5             # z_dim + gen_frac
+  active_knobs: [ent_coef, lr_scale, gamma]
+  ent_range: [0.02, 0.10]
+  lr_scale_range: [0.0, 2.0]
+  gamma_range: [0.95, 0.999]
+  update_every: 5          # window, in child updates (was 10; the parent needs more decisions, sweep 1)
+  lr: 3.0e-3
+  reward: level_with_dead_time   # math/02 Prop 3; rate is forbidden
+  record_bonus: 1.0
+  escape: false            # hand-coded jump off in Step 1
+
+dynasty:
+  generations: 4              # cut from 6 on 2026-09-22: sweep-2 data (10 seeds) shows gains after gen 3 are +0.0001 / +0.0014, i.e. nothing; costs 2 of 4 parent learning gens, noted in OBS
+  updates_per_gen: 150
+  warm_start: elitist
+  explore_then_consolidate: true
+
+wandb:
+  enabled: true            # every run logs to W&B (Dawit, 2026-09-21); needs WANDB_API_KEY or `wandb login`
+  project: igen-emergent-step1
+  entity: dchun4748-taejae-university
+  mode: online             # online | offline (then `wandb sync`) | disabled
+
+smoke:                      # local Mac run
+  num_envs: 64
+  generations: 3
+  updates_per_gen: 100
+
+criteria:                   # proposed; frozen in docs/OBS.md section 3 before the first sweep
+  holdout_steps: 100000
+  pass_seeds: 4/5
+  C1: {lag: 20, rho_u_min: 0.5, margin_over_logits: 0.2}
+  C2: {min_nats_per_step: 0.05}
+  C3: {future_window: 100, min_abs_corr: 0.3}
+  C4: {post_event_steps: 10, min_cohens_d: 0.8, min_event_types: 2}
+  C5: {clamp_sd: 2.0, min_rel_change: 0.30, min_survival_drop_on: 0.20, max_survival_drop_off: 0.05}
+
+sweep:
+  seeds: [0, 1, 2, 3, 4]
+  contested_seeds: 10
+  arms: [all_pressures, no_vulnerability, no_regimes, no_bottleneck,
+         telemetry_parent, random_parent, vanilla_ppo, penalty_grounding]

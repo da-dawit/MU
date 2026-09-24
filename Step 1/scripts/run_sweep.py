@@ -1,0 +1,196 @@
+"""Step 1 sweep runner: arms x seeds -> results/<sweep>/<arm>_seed<k>.json (+ traces), then
+criteria C1–C4 per run and an aggregate table. Resumable: existing result files are skipped.
+Run: PYTHONPATH="Step 1" python "Step 1/scripts/run_sweep.py" --arms all_pressures no_vulnerability --seeds 0 1"""
+from __future__ import annotations
+
+import argparse, json, sys, time
+from pathlib import Path
+import numpy as np
+import torch, yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from step1.config import default_config_path            # noqa: E402
+from step1.training.dynasty import run_dynasty          # noqa: E402
+from step1.analysis.criteria import run_all             # noqa: E402
+from step1.analysis.probes import (c5_causal, b3_isomorphic, b4_novel_hazard,      # noqa: E402
+                                   b6_mu_variants, b11_occlusion)
+from step1.config import WorldConfig                    # noqa: E402
+from step1.world.batched import BatchedWorld            # noqa: E402
+from step1.agent.child import ChildEmergent             # noqa: E402
+
+SEARCHED = {"ent": [0.2158, 0.005], "lr": [1.4922, 0.6509], "gamma": [0.9561, 0.9657]}   # search round-3 winner
+
+ARMS = {
+    "all_pressures":    dict(method="emergent"),
+    "no_vulnerability": dict(method="emergent", world=dict(vulnerability=False)),
+    "no_regimes":       dict(method="emergent", world=dict(regimes_enabled=False)),
+    "telemetry_parent": dict(method="telemetry"),
+    "random_parent":    dict(method="random_parent"),
+    "vanilla_ppo":      dict(method="vanilla"),
+    "penalty_grounding": dict(method="emergent", world=dict(pain_grounding="penalty")),
+    # ablations of the sweep-2 redesign (ADR-E19/E20/E21)
+    "actor_sees_body":  dict(method="emergent", child=dict(actor=dict(sees_body=True))),
+    "no_latent":        dict(method="emergent", world=dict(latent_regimes=False)),
+    "single_rate_ema":  dict(method="emergent", child=dict(mode=dict(ema=[0.1, 0.1, 0.1, 0.1]))),
+    "no_grounding":     dict(method="emergent", child=dict(grounding=dict(enabled=False))),
+    # --- diagnostic: is there ANY headroom in the knob ranges the parent controls? (ADR-E25) ---
+    "fixed_ent002":     dict(method="vanilla", parent=dict(fixed_knobs=[0.02, 1.0, 0.99])),
+    "fixed_ent004":     dict(method="vanilla", parent=dict(fixed_knobs=[0.04, 1.0, 0.99])),
+    "fixed_ent006":     dict(method="vanilla", parent=dict(fixed_knobs=[0.06, 1.0, 0.99])),
+    "fixed_ent010":     dict(method="vanilla", parent=dict(fixed_knobs=[0.10, 1.0, 0.99])),
+    "anneal_ent":       dict(method="vanilla", parent=dict(anneal_ent=[0.10, 0.02])),
+    # the decisive control: a CONSTANT curriculum frozen at the learned parent's converged values.
+    # If this matches the learned arm, the learned parent contributes nothing beyond a constant.
+    "fixed_learned":    dict(method="vanilla", parent=dict(fixed_knobs=[0.059, 0.98, 0.970])),
+    # --- ADR-E29: belief-revision rate. All arms share the SAME searched curriculum schedule; only how
+    # eta_obj is set differs. Regime switches happen at random times, so no clock schedule can predict
+    # them: this is the one lever where state-conditioning can win on merit. ---
+    "eta_fix010":  dict(method="vanilla", parent=dict(schedule=SEARCHED, eta_obj=0.10)),
+    "eta_fix030":  dict(method="vanilla", parent=dict(schedule=SEARCHED, eta_obj=0.30)),
+    "eta_fix060":  dict(method="vanilla", parent=dict(schedule=SEARCHED, eta_obj=0.60)),
+    "eta_sched":   dict(method="vanilla", parent=dict(schedule=dict(**SEARCHED, eta=[0.60, 0.10]))),
+    "eta_learned": dict(method="emergent", parent=dict(schedule=SEARCHED, learn_eta_only=True, n_active=4,
+                                                      update_mode="per_window", learn_from_gen0=True,
+                                                      update_every=3, entropy_coef=1e-3, log_std_min=0.05)),
+    # --- ADR-E31: PER-ENVIRONMENT curriculum. The parent reads each child's own z instead of the
+    # average of 256 children in different hidden worlds, and gets B samples per window instead of 1.
+    # A blind schedule emits one value for every env at time t, so it cannot express this. ---
+    "per_env":          dict(method="emergent", parent=dict(per_env=True, update_mode="per_window",
+                                                           learn_from_gen0=True, update_every=3,
+                                                           entropy_coef=1e-3, log_std_min=0.05,
+                                                           ent_ceil=0.30, init_knobs=[0.133, 0.70, 0.956])),
+    # same, but starting from the searched blind schedule for the 3 curriculum knobs so the only new
+    # thing is per-env deviation from a known-good baseline
+    "per_env_sched":    dict(method="emergent", parent=dict(per_env=True, schedule=SEARCHED, learn_eta_only=True,
+                                                           n_active=4, update_mode="per_window",
+                                                           learn_from_gen0=True, update_every=3,
+                                                           entropy_coef=1e-3, log_std_min=0.05)),
+    # --- ADR-E34/E35 capability arms, both on top of per-env control ---
+    "withdraw":         dict(method="emergent", parent=dict(per_env=True, update_mode="per_window",
+                                                           learn_from_gen0=True, update_every=3,
+                                                           entropy_coef=1e-3, log_std_min=0.05,
+                                                           ent_ceil=0.30, init_knobs=[0.133, 0.70, 0.956],
+                                                           withdraw_after_gen=2)),
+    "deliberate":       dict(method="emergent", child=dict(plan_max=3, plan_cost=0.5),
+                             parent=dict(per_env=True, update_mode="per_window", learn_from_gen0=True,
+                                         update_every=3, entropy_coef=1e-3, log_std_min=0.05,
+                                         ent_ceil=0.30, init_knobs=[0.133, 0.70, 0.956])),
+    # --- improved learned parent: longer credit horizon, more decisions (ADR-E25) ---
+    "learned_v2":       dict(method="emergent", parent=dict(window_discount=0.97, learn_from_gen0=True, update_every=3)),
+    # ADR-E26: the parent gets a gradient step per WINDOW (~150/run) instead of per generation (2/run)
+    "learned_v3":       dict(method="emergent", parent=dict(update_mode="per_window", learn_from_gen0=True,
+                                                           update_every=3, entropy_coef=1e-3, log_std_min=0.05)),
+    # ADR-E28: the learned parent freed from the 0.10 entropy ceiling and started at the searched
+    # schedule's opening values. Tests whether reading the child's state beats the best blind schedule.
+    "learned_v4":       dict(method="emergent", parent=dict(update_mode="per_window", learn_from_gen0=True,
+                                                           update_every=3, entropy_coef=1e-3, log_std_min=0.05,
+                                                           ent_ceil=0.30, init_knobs=[0.133, 0.70, 0.956])),
+}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default=str(default_config_path()))
+    ap.add_argument("--arms", nargs="+", default=["all_pressures", "no_vulnerability", "vanilla_ppo"])
+    ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2, 3, 4])
+    ap.add_argument("--out", default="results/sweep1")
+    ap.add_argument("--envs", type=int, default=None)
+    ap.add_argument("--gens", type=int, default=None)
+    ap.add_argument("--updates", type=int, default=None)
+    ap.add_argument("--trace-rollouts", type=int, default=4)   # 4 x 128 x B steps of held-out traces
+    ap.add_argument("--threads", type=int, default=6)
+    ap.add_argument("--device", default="cpu")
+    ap.add_argument("--world-device", default="cpu", help="the world stays on CPU: on GPU its per-step syncs make it 10x slower")
+    ap.add_argument("--arm-json", default=None, help="ad-hoc arm spec as JSON (quoting is fragile under xargs; prefer --arm-json-file)")
+    ap.add_argument("--arm-json-file", default=None, help="path to a JSON file holding an ad-hoc arm spec")
+    ap.add_argument("--arm-name", default="_json", help="directory name for the ad-hoc arm")
+    ap.add_argument("--probes", action="store_true", help="run C5 / B3 / B4 on each deployed child")
+    ap.add_argument("--novel-updates", type=int, default=15)
+    args = ap.parse_args()
+    torch.set_num_threads(args.threads)
+    raw = yaml.safe_load(open(args.config)); crit = raw["criteria"]
+    if args.arm_json or args.arm_json_file:
+        spec_txt = args.arm_json or Path(args.arm_json_file).read_text()
+        if not spec_txt.strip():
+            sys.exit(f"--arm-json-file {args.arm_json_file} is empty; refusing to fall back to the default arms")
+        try:
+            ARMS[args.arm_name] = json.loads(spec_txt)
+        except json.JSONDecodeError as e:
+            sys.exit(f"--arm-json{'-file' if args.arm_json_file else ''} is not valid JSON: {e}")
+        args.arms = [args.arm_name]
+    out = Path(args.out); out.mkdir(parents=True, exist_ok=True)
+    table = {}
+    for arm in args.arms:
+        spec = ARMS[arm]
+        for seed in args.seeds:
+            tag = f"{arm}_seed{seed}"
+            jf = out / f"{spec['method']}_seed{seed}.json"
+            arm_dir = out / arm
+            jf = arm_dir / f"{spec['method']}_seed{seed}.json"
+            if jf.exists():
+                print(f"[skip] {tag}"); res = json.load(open(jf))
+            else:
+                ov = dict(world=spec.get("world", {}), child=spec.get("child", {}),
+                          parent=spec.get("parent", {}), world_device=args.world_device)   # parent was missing: sweep 4 was void
+                if args.envs: ov["num_envs"] = args.envs
+                if args.gens: ov["generations"] = args.gens
+                if args.updates: ov["updates_per_gen"] = args.updates
+                t0 = time.time(); print(f"[run] {tag} ...", flush=True)
+                res = run_dynasty(args.config, spec["method"], seed, overrides=ov, out_dir=str(arm_dir),
+                                  trace_rollouts=args.trace_rollouts, log=lambda m: None, device=args.device,
+                                  wandb_group=arm, wandb_name=f"{arm}_seed{seed}", wandb_tags=[arm, f"seed{seed}", "sweep"])
+                print(f"[done] {tag} best={res['best_perf']:+.4f} deployed={res['deployed']} {time.time() - t0:.0f}s", flush=True)
+            tf = arm_dir / f"{spec['method']}_seed{seed}_traces.npz"
+            crit_res = None
+            if tf.exists():
+                tr = dict(np.load(tf))
+                crit_res = run_all(tr, crit)
+                if args.probes:
+                    pf = arm_dir / f"{spec['method']}_seed{seed}_probes.json"
+                    if pf.exists():
+                        crit_res["probes"] = json.load(open(pf))
+                    else:
+                        ck = torch.load(arm_dir / f"{spec['method']}_seed{seed}.pt", weights_only=False)
+                        wcfg = WorldConfig.from_yaml(args.config, spec.get("world", {}))
+                        B = args.envs or raw["world"]["num_envs"]; T = raw["world"]["rollout_len"]
+                        ew = BatchedWorld(wcfg, B, seed=seed + 100_000, device=args.world_device)
+                        acfg_run = raw["child"]
+                        for k, v in spec.get("child", {}).items():
+                            acfg_run = dict(acfg_run); acfg_run[k] = {**acfg_run[k], **v} if isinstance(v, dict) else v
+                        child = ChildEmergent(acfg_run, ew, seed=seed + 5, rollout_len=T, device=args.device)
+                        child.load(ck["child"]); child.attach(ew.reset(seed + 5))
+                        probes = dict(C5=c5_causal(child, ew, tr, crit, seed=seed),
+                                      B3=b3_isomorphic(child, wcfg, B, seed=seed),
+                                      B6=b6_mu_variants(child, wcfg, B, seed=seed),
+                                      B11=b11_occlusion(child, wcfg, B, seed=seed),
+                                      B4=b4_novel_hazard(ck["child"], acfg_run, wcfg, B, T, K=args.novel_updates, seed=seed, device=args.device))
+                        json.dump(probes, open(pf, "w"), indent=1, default=float)
+                        crit_res["probes"] = probes
+                json.dump(crit_res, open(arm_dir / f"{spec['method']}_seed{seed}_criteria.json", "w"), indent=1, default=float)
+            wb = res.pop("_wb", None)
+            if wb is not None:
+                wb.log_final(res["config"]["G"] * res["config"]["U"] + 1, res["deployed"], crit_res, (crit_res or {}).get("probes"))
+                wb.finish()
+            table.setdefault(arm, []).append(dict(seed=seed, best=res["best_perf"], deployed=res["deployed"], criteria=crit_res))
+    # aggregate
+    agg = {}
+    for arm, rows in table.items():
+        lv = [r["deployed"]["level"] for r in rows]; ml = [r["deployed"]["mean_life"] for r in rows]
+        a = dict(n=len(rows), level_mean=float(np.mean(lv)), level_std=float(np.std(lv)),
+                 life_mean=float(np.mean(ml)), life_std=float(np.std(ml)))
+        for c in ("C1", "C2", "C3", "C4"):
+            a[f"{c}_pass"] = sum(int(bool(r["criteria"] and r["criteria"][c]["passed"])) for r in rows)
+        pr = [r["criteria"]["probes"] for r in rows if r["criteria"] and "probes" in r["criteria"]]
+        if pr:
+            a["C5_pass"] = sum(int(p["C5"]["passed"]) for p in pr)
+            a["C5_lesion_drop"] = float(np.mean([p["C5"]["lesion_survival_drop"] for p in pr]))
+            a["B3_life_ratio"] = {k: float(np.mean([p["B3"][k]["life_ratio"] for p in pr])) for k in ("plane_perm", "action_perm", "mirror")}
+            a["B4_novel_drop"] = float(np.mean([p["B4"]["novel_drop_ratio"] for p in pr]))
+        agg[arm] = a
+        print(f"{arm:18s} n={a['n']} level={a['level_mean']:+.4f}±{a['level_std']:.4f} life={a['life_mean']:6.1f}±{a['life_std']:.1f} "
+              f"C1={a['C1_pass']} C2={a['C2_pass']} C3={a['C3_pass']} C4={a['C4_pass']}" + (f" C5={a['C5_pass']} lesion={a['C5_lesion_drop']:+.2f} B3={ {k: round(v, 2) for k, v in a['B3_life_ratio'].items()} } B4drop={a['B4_novel_drop']:+.2f}" if pr else ""))
+    json.dump(dict(table=table, aggregate=agg), open(out / "aggregate.json", "w"), indent=1, default=float)
+
+
+if __name__ == "__main__":
+    main()

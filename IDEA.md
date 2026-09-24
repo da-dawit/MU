@@ -1,0 +1,421 @@
+# IDEA.md — IGEN emergent-affect line, to the technical detail
+
+Draft 2026-09-21 · Dawit Chun with Claude · Status: design, nothing built or verified.
+Companions: `docs/ADR.md` (why), `docs/FDR.md` (requirements), `docs/OBS.md` (log),
+`docs/BENCHMARK.md` (how we score), `Step 1/math/` (what is proved before code).
+**If a number here disagrees with `Step 1/configs/step1.yaml`, the yaml wins and this
+file gets corrected.**
+
+---
+
+## 0. Thesis
+
+Intelligence is understanding the world in terms of your own body: recognizing that a
+new situation is the same pattern as a known one, and noticing when your current way of
+acting cannot reach what you need so that you must change level. Emotions are the
+internal signals that run this: a gut feeling before an action, a mood that carries
+across actions, a stuck feeling that triggers the jump. They are **not designed in**.
+They emerge when an agent (1) has a body it can lose, (2) lives in a world that shifts
+under it, (3) must talk to a parent through a narrow channel, and later (4) has limited
+time to think.
+
+**The bet.** Over generations the child internalizes the parent: what the parent did from
+outside (setting exploration, learning rate, horizon) the child's own bottleneck state
+`z` comes to do from inside. That internalized regulation is the emotion, and it is what
+lets a small, fixed-size agent understand a changing world.
+
+**What falsifies it.** With every pressure on and the full budget spent, `z` fails the
+valence and causality criteria (§7) in at least 4 of 5 seeds; or `z` passes them equally
+with vulnerability removed; or a monolithic network of the same size matches the
+modular agent on every probe in `docs/BENCHMARK.md`.
+
+## 1. Operational definitions
+
+- **Understanding** of a world: (a) acting well in variants that keep the rules and
+  change the surface; (b) detecting when the current policy cannot reach the need and
+  changing level; (c) an internal state that predicts self-relevant consequences before
+  they happen.
+- **Intelligence**: (a)+(b) under a fixed parameter budget.
+- **Emotion (functional)**: a low-dimensional, slow, global modulatory state that is
+  derived from the agent's situation, reconfigures action selection and learning, and is
+  specified by no loss.
+- **Pain**: the optimal-value loss caused by injury when injury is a loss of capacity
+  (`Step 1/math/01`). Not a reward term.
+- **Internalization**: the child reproduces the parent's regulation after the parent is
+  withdrawn.
+
+## 2. System at a glance
+
+```
+            +-----------------------------------------------------------+
+ dynasty    |  PARENT  (GRU, REINFORCE)   reads  z̄  every window        |
+ (gens)     |          emits knobs κ = (ent, lr_scale, γ)  ------------+ |
+            +-----------------------------------------------------------+ |
+                                                                          v
+            +------------------------- CHILD --------------------------------+
+ step       |  planes ──► PERCEPTION (CNN) ──► f ──┬──► BODY MODEL ─► gut(a) │
+            |  body b ─────────────────────────────┼──────┐   ▲             │
+            |                                      ▼      ▼   │ regression  │
+            |                              MODE (GRU) ─► u ─► z ─► z̃ ──┐   │
+            |                                              (EMA,noise)  │   │
+            |  f, b, z̃ ─────────────────────────────────► ACTOR/CRITIC ◄┘   │
+            |                                                 │ PPO(κ)      │
+            +-------------------------------------------------┼-------------+
+                                                              ▼
+            WORLD: grid + body (skin, warmth, energy, per-side damage), regimes, death
+```
+
+| timescale | unit | who acts | what changes |
+|---|---|---|---|
+| step | 1 env step | world, actor, body model, mode | `z` moves by EMA |
+| window | 10 PPO updates | parent commits κ; sender gradient stored | knobs |
+| generation | 150 updates | parent REINFORCE + sender update; child snapshot | parent weights, `z` head |
+| dynasty | 6 generations | elitist warm start; parent persists | inheritance |
+
+## 3. World (Step 1 grid)
+
+### 3.1 State (per env)
+Grid $10\times10$ of cells $\in\{\text{empty},\text{wall},\text{food},\text{hazard}\}$;
+agent position; hazard positions with a static/moving flag; body $e\in[0,1]$,
+$d\in[0,1]^4$ (sides: up, down, left, right), last action; regime
+$(k_{\text{food}},k_{\text{haz}})\in\{\text{scarce},\text{plentiful}\}\times\{\text{safe},\text{dangerous}\}$;
+dead-time counter; life step counter; RNG state.
+
+### 3.2 Actions
+$\mathcal A=\{\text{stay},\uparrow,\downarrow,\leftarrow,\rightarrow\}$, $|\mathcal A|=5$.
+
+### 3.3 Transition, in this exact order
+1. **Reflex** (flag `reflex`): if side $k$ was injured on the previous step and the
+   reflex timer $>0$, the action is overridden to move away from side $k$ (if that cell is
+   free, else `stay`); timer $\leftarrow$ timer $-1$. Timer is set to $t_{\text{reflex}}$
+   on injury.
+2. **Movement attempt** in direction $k$ (`stay` skips): with probability
+   $p_{\text{fail}}\,d_k$ the move fails (stay). Else: target wall $\Rightarrow$ stay,
+   skin$_k\leftarrow I_{\text{wall}}$; target hazard $\Rightarrow$ stay,
+   $d_k\leftarrow\min(1,d_k+\iota)$, skin$_k\leftarrow I_{\text{haz}}$, injury flag;
+   target food $\Rightarrow$ move, $e\leftarrow\min(1,e+f)$, food removed,
+   skin$_k\leftarrow I_{\text{food}}$; empty $\Rightarrow$ move.
+3. **Moving hazards** (dangerous regime): each moves with probability $m$ to a uniformly
+   random free neighbor; if the chosen cell is the agent's, the hazard stays and injures
+   the agent on the side facing it ($d_k\leftarrow\min(1,d_k+\iota)$, skin$_k\leftarrow I_{\text{haz}}$).
+4. **Energy**: $e\leftarrow\max(0,\,e-\delta\,(1+c\sum_kd_k))$.
+5. **Healing**: if action was `stay` and no injury this step: $d_k\leftarrow\max(0,d_k-h)$ for all $k$.
+6. **Food spawn**: each empty cell spawns food with probability $s(k_{\text{food}})$, up to
+   $n_{\text{food}}^{\max}$ food cells.
+7. **Regime**: each chain flips with probability $q$ (independently).
+8. **Death**: if $e=0$ or $\max_kd_k=1$: terminal, $D=1$, dead-time counter $\leftarrow T_{\text{dead}}$.
+9. **Dead time**: while counter $>0$, the env emits the dead observation, the transition
+   is masked out of learning, counter decrements; at 0: rebirth with a fresh layout in the
+   *current* regime, $e=1$, $d=0$, recurrent state of the child reset for that env. Regime
+   chains keep flipping during dead time (the world does not pause for the agent); hazard
+   placement for a dead env happens at rebirth.
+   Note: a hazard the agent bumps in step 2 may move onto the agent in step 3, so a single
+   contact can cost $2\iota$ on one side. Kept as is; it makes moving hazards dangerous.
+10. **Truncation**: a life longer than $L_{\max}$ steps is truncated with value bootstrap
+    (standard), not treated as death.
+
+### 3.4 Observation
+- **Planes** $P\in\{0,1\}^{4\times10\times10}$: agent, food, hazard, wall.
+- **Body vector** $b\in\mathbb R^{18}$: $e$ (1), $d_{1..4}$ (4), skin$_{1..4}$ (4),
+  warmth$_{1..4}$ (4), one-hot last action (5).
+  - skin$_k\in[0,1]$: contact intensity on side $k$ this step; intensities are physical
+    properties, not categories: $I_{\text{wall}}=0.5$, $I_{\text{food}}=0.3$,
+    $I_{\text{haz}}=1.0$, novel hazard (held-out) $I_{\text{nov}}=0.7$. Plus noise
+    $\mathcal N(0,(\sigma_s d_k)^2)$, clipped.
+  - warmth$_k=\exp(-(\text{dist}_k-1)/\tau_w)$ where dist$_k$ is the Manhattan distance to
+    the nearest hazard in the cone of side $k$ within radius $R_w$ (0 if none); adjacent
+    hazard gives 1. Same injury-scaled noise. Whether novel hazards emit warmth is a
+    probe parameter (B4a: no, B4b: yes).
+- **Occlusion** (ADR-E18): under `sensor_dropout` each of the 13 body sensors
+  ($e$, $d_{1..4}$, skin$_{1..4}$, warmth$_{1..4}$) is masked independently per step with
+  probability $p_{\text{occ}}$; a masked value is replaced by the body model's prediction
+  of it and a per-sensor missing bit is appended, so $b\in\mathbb R^{18+13}$ when the flag
+  is on (the 13 bits are zero when it is off). Probe B11 removes chosen sensors entirely.
+- **Dead observation**: all planes zero, $b=0$ except $e=0$. Never used for learning.
+
+### 3.5 Rewards
+- **Child** (drive reduction): $r_t=D(e_t)-D(e_{t+1})$, $D(e)=(1-e)^2$, terminal $D=1$
+  at death, no bootstrap at death. Under `pain_grounding: penalty|both`,
+  $D\leftarrow D+w_d\sum_kd_k^2$ (comparison arm only). Properties: return is $D_0$
+  minus a convex average of future drive; no incentive to die (`math/02` Prop 1, Cor 2).
+- **Parent** (level, per window $i$): $R_i=-\frac{1}{BT_w}\sum_{b,t}\tilde D_{b,t}$ with
+  $\tilde D=1$ on dead-time steps, plus the record bonus of `igen_ppo` METHOD_V2 §4b
+  applied to the level. Rate-based reward is forbidden (`math/02` Prop 3).
+
+### 3.6 Regimes
+| chain | state | parameter |
+|---|---|---|
+| food | scarce | $s=0.001$ per empty cell per step |
+| food | plentiful | $s=0.005$ |
+| hazard | safe | $n_{\text{haz}}=2$, all static, $m=0$ |
+| hazard | dangerous | $n_{\text{haz}}=5$, moving with $m=0.25$ |
+
+Switch probability $q=1/500$ per step per chain (mean dwell 500). The regime is in `info`
+for the experimenter and is never observed by the agent.
+
+### 3.7 Injury as capacity loss (ADR-E15)
+Movement failure $p_{\text{fail}}d_k$; sensor noise $\sigma_sd_k$ on side $k$; drain
+multiplier $(1+c\sum_kd_k)$; healing only at rest. Design region from `math/01` Prop 3:
+$\lambda f>\delta$, $(1-p_{\text{fail}})\lambda f<\delta(1+c)$,
+$(1-\tfrac{p_{\text{fail}}}2)\lambda f\ge\delta(1+\tfrac c2)$; with $\lambda f\approx2\delta$
+this gives $p_{\text{fail}}=0.6$, $c=0.5$. Provisional until calibration.
+
+### 3.8 Death cost and budget
+$T_{\text{dead}}=20$ masked steps. Every method steps $B$ envs for $U\,T$ steps per
+generation, so $N=G\,U\,B\,T$ is method-independent; deaths cost data and parent reward,
+not steps (`math/02` Prop 4).
+
+### 3.9 Held-out families (never trained on)
+- **Isomorphic** (Step 1): plane permutation; action-id permutation; horizontal mirror
+  (flip grid, swap left/right). Same rules, same body.
+- **Novel hazard** (Step 1, probe B4): a fifth cell type with a new plane, $I=0.7$, same
+  injury $\iota$; B4a emits no warmth, B4b emits warmth. Implemented as `n_novel` extra hazard
+  slots (6 slots total: 5 regular + 1 novel) placed at rebirth and untouched by regime flips.
+  Probe B4 continues training for $K$ updates in the novel world and reports novel-contact
+  counts per rollout, first three vs last three updates. The isomorphic families are a
+  `TransformedWorld` wrapper (plane permutation, action permutation, mirror).
+- **MU-variants** (Step 2): (a) *pushable block*: food enclosed by a block that moves
+  when walked into; (b) *fire cooks*: food spawns only in cells adjacent to a hazard, so
+  pure avoidance starves. In both, the old policy provably cannot keep $\mu>0$.
+- **Lockbox**: one seed-generated instance of each family, unseen until the final sweep.
+
+### 3.10 Defaults (canonical copy in `Step 1/configs/step1.yaml`)
+| symbol | value | meaning |
+|---|---|---|
+| grid | 10×10 | |
+| $B$ | 256 | envs per update |
+| $T$ | 128 | rollout length |
+| $U$ | 150 | updates per generation |
+| $G$ | 6 | generations |
+| $\delta$ | 0.01 | energy drain per step (100 steps to starve from full) |
+| $f$ | 0.25 | energy per food |
+| $\iota$ | 0.34 | damage per hazard contact (3 contacts on one side kill) |
+| $p_{\text{fail}}$ | 0.6 | movement failure at full damage |
+| $c$ | 0.5 | drain multiplier per unit total damage |
+| $h$ | 0.02 | healing per resting step |
+| $\sigma_s$ | 0.2 | sensor noise per unit damage |
+| $\tau_w$, $R_w$ | 1.5, 3 | warmth decay and radius |
+| $t_{\text{reflex}}$ | 1 | reflex override steps |
+| $T_{\text{dead}}$ | 20 | dead time |
+| $L_{\max}$ | 1000 | life truncation |
+| $q$ | 0.002 | regime switch probability |
+| $n_{\text{food}}^{\max}$ | 6 | |
+
+### 3.11 Verification before any learning run (ADR-E16)
+Gymnasium wrapper; pure-Python reference implementation; batched torch core checked
+bit-exact against it on $\ge5\times10^4$ transitions with the same RNG stream; property
+tests (energy accounting, death conditions, dwell distribution, reflex timing, injury
+effects); calibration with a random policy and a hand-scripted forager (measures $\lambda$
+per regime, feeds `math/01` Prop 3). Results go in OBS §4.
+
+## 4. Agent (four modules, fixed budget)
+
+### 4.1 Fixed body interface (never changes across worlds, ADR-E17)
+Input: planes $P$ and body vector $b\in\mathbb R^{18}$. Output: action. Capacity effects
+are felt only through $d$ and their consequences; nothing else is told to the agent.
+
+### 4.2 Perception
+Conv(4→16, 3×3) → ReLU → Conv(16→32, 3×3) → ReLU → flatten (32·6·6=1152) → Linear(1152→128)
+→ ReLU $=f_t\in\mathbb R^{128}$. Orthogonal init. **No loss of its own**; receives
+gradient from the actor/critic and the body model.
+
+### 4.3 Body model (the gut feeling before an action)
+MLP: $[f_t, b_t, \text{onehot}(a)]$ (128+18+5=151) → 128 → ReLU → 9 outputs:
+$\hat e_{t+1}$, $\hat d_{t+1}\in\mathbb R^4$, $\widehat{\text{skin}}_{t+1}\in\mathbb R^4$.
+Loss: Huber on the realized next values, over all live transitions. Query interface
+`gut(f_t,b_t)` evaluates all 5 actions and returns, per action, $(\hat e_{t+1}-e_t,\ \sum_k\hat d_{t+1,k}-d_{t,k})$:
+a $5\times2=10$-vector, **detached**, fed to the mode module. Under occlusion the same
+model's one-step prediction of a masked sensor stands in for it (predict step); the mode
+GRU integrates the rest (correct step). No hand-written filter.
+
+### 4.4 Mode (the slot)
+GRU(64) with input $[f_t, b_t, \text{gut}_t]$ (128+18+10=156) → $h_t$.
+$u_t=\tanh(Wh_t+c)\in\mathbb R^4$; $z_t=(1-a)z_{t-1}+a\,u_t$, $a=0.1$;
+$\tilde z_t=z_t+\sigma\varepsilon_t$, $\sigma=0.1$, fresh $\varepsilon$ per step per env for
+the actor. Parent input at a window boundary: $\bar z=\text{mean}_b z_t$ plus one
+$\varepsilon$ (`math/03`). $(h,z)$ are recurrent state carried across steps, stored at
+rollout start for BPTT, reset at rebirth. **No loss defines $u$ or $z$.**
+
+### 4.5 Actor–critic
+MLP: $[f_t,b_t,\tilde z_t]$ (128+18+4=150) → 128 → ReLU → logits (5) and $V$ (1).
+Recurrent PPO: rollouts of $T=128$, replayed in **chunks of 32 steps** processed in parallel,
+each initialized from the per-step recurrent state stored during the rollout and refreshed by
+an 8-step no-grad burn-in (R2D2-style stored state). This is an acknowledged approximation:
+the stored states come from the pre-update parameters; the burn-in reduces the staleness.
+Minibatches over envs ($B/4$), 4 epochs, clip 0.2, GAE $\lambda=0.95$,
+value coef 0.5, grad clip 0.5, Adam($2.5\times10^{-4}\cdot$ lr_scale, eps $10^{-5}$),
+entropy coefficient and discount set by the parent's κ.
+
+### 4.6 Losses and who they touch
+| loss | touches | does not touch |
+|---|---|---|
+| $L_{\text{PPO}}$ (actor+critic) | actor, perception, mode (via $\tilde z$) | body model |
+| $L_{\text{body}}$ | body model, perception | mode, actor |
+| $L_{\text{comm}}=\lambda_{\text{comm}}\cdot$ parent PG loss through $\log\pi_\psi(\kappa\mid\tilde z)$ | mode (GRU + head), via snapshots | actor, body model, perception |
+| parent $L_{\text{REINFORCE}}$ | parent only | child |
+
+$z$ is touched by exactly $L_{\text{PPO}}$ and $L_{\text{comm}}$; a unit test asserts
+this (`math/03` V3). $\lambda_{\text{comm}}=0.1$ initially.
+
+### 4.7 Parameter budget (cap 1,000,000)
+| module | params (approx.) |
+|---|---|
+| perception | 592 + 4,640 + 147,584 ≈ 153k |
+| body model | 151·128+128 + 128·9+9 ≈ 20.6k |
+| mode GRU + head | 3·(156·64 + 64·64 + 128) + 64·4+4 ≈ 42.6k |
+| actor–critic | 150·128+128 + 128·6+6 ≈ 20.1k |
+| **child total** | **≈ 236k** |
+| parent (existing) | ≈ 15k |
+
+### 4.8 Fixed, non-learned body wiring
+Reflex (§3.3 step 1) and nociception (injury raises $d$ and skin immediately) are part of
+the world's body, not of the agent, and are ablatable flags.
+
+## 5. Parent and dynasty
+
+Reused from `igen_ppo`: `ParentLearned` (GRU core, Gaussian head, log-std clamp), the
+learned value baseline, generation-level REINFORCE with standardized returns-to-go,
+parent elitism, elitist child warm start, explore-then-consolidate. Changes:
+- input dim $4+1$ ($\bar z$, gen_frac), passed as a live tensor (`math/03` cond. 2);
+- active knobs: entropy coef $[0.02,0.10]$, lr_scale $(0,2)$, $\gamma\in[0.95,0.999]$;
+  shaping $\lambda_r$ and $\beta_{\text{int}}$ inert;
+- window reward = level with dead time (§3.5); record bonus kept;
+- the protected escape is **off** in Step 1 (it is a hand-coded jump; the jump is to be
+  learned later).
+
+**Internalization protocol (Step 3).** (a) *Withdrawal*: generations $\ge G_w$ run with
+default knobs; measure return and survival against parent-on. (b) *Prediction*: a linear
+probe from $z$ to the parent's chosen κ, fit on parent-on generations, evaluated on
+withdrawn generations. (c) *Imitation head* variant: a small head $\hat\kappa(z)$ trained by
+imitation during parent-on generations and used during withdrawal; the developmental
+mechanism, kept as a separate arm.
+
+## 6. Training loop (one seed, one method)
+
+```
+init world(B), child (4 modules), parent, baseline
+for g in 0..G-1:
+    warm-start child from dynasty-best snapshot (elitist); reset (h, z) for all envs
+    for u in 0..U-1:
+        if u % 10 == 0:                                   # window boundary
+            z_bar = mean_b z ; eps ~ N(0,I)
+            theta_i = snapshot(mode params); z_bar_i = functional_call(mode, theta_i, ...)   # graph kept
+            kappa, logp_i = parent.sample(z_bar_i + sigma*eps, gen_frac)   # kappa detached
+            store (logp_i, theta_i, eps)
+        rollout T steps with actor(f, b, z~), carrying (h, z); mask dead-time steps
+        L_body <- Huber(body_model, next body values)          # update body model + perception
+        recurrent PPO (4 epochs) with kappa (ent, lr, gamma)    # update actor + perception + mode
+        if u % 10 == 9: record window level reward R_i (dead steps at D_max)
+        at the NEXT window start: sender update for window i with one-step bootstrapped advantage
+            A_i = R_i + gamma_p * V(x_{i+1}) - V(x_i);  g_i = grad_{theta_i}[-A_i * logp_i] (autograd.grad, graph retained)
+            apply lambda_comm * g_i to the live mode params (Adam, clipped)     # math/03; staleness = one window
+    G_i <- standardized returns-to-go over windows
+    parent: REINFORCE + baseline fit (ported); its backward consumes the retained graphs
+    evaluate greedy; per-gen snapshot; parent elitism (existing)
+final: deploy dynasty-best child; run probe battery (docs/BENCHMARK.md); dump z traces + info
+```
+
+## 7. Emergence criteria (formal; thresholds proposed, frozen in OBS §3 before the first sweep)
+
+All on $\ge10^5$ held-out steps per seed; pass overall iff $\ge4/5$ seeds pass.
+
+- **C1 slow**: $\hat\rho_u(20)\ge0.5$ and $\hat\rho_u(20)-\hat\rho_{\text{logits}}(20)\ge0.2$
+  (moving-block bootstrap 95% lower bound clears both). Tested on $u$, not $z$ (`math/04`).
+- **C2 global modulation**: held-out log-likelihood gain of an action probe using
+  $(o,z)$ over $(o)$ alone $\ge0.05$ nats/step, CI excluding 0.
+- **C3 valenced**: with $v$ chosen on a fitting split, $|\operatorname{corr}(z\cdot v,\ \bar e_{t:t+100})|\ge0.3$
+  on the evaluation split, where $\bar e_{t:t+100}$ is mean future energy, **after residualizing
+  both $z$ and $\bar e$ on the current 13 body sensors** (partial correlation). $z$ reads the body
+  directly, so the raw correlation is inherited from current energy and is not evidence.
+- **C4 appraisal-triggered**: event-triggered $\|\Delta z\|$ in the 10 steps after a
+  regime switch, a hazard contact, and a body-model error spike, versus matched
+  non-event windows: Cohen's $d\ge0.8$ for at least two of the three event types.
+- **C5 causal (redefined 2026-09-22, ADR-E22)**: the test targets the behaviors that depend on
+  what $z$ carries. Let $v$ be the least-squares direction of energy in $z$. Clamping $z$ along $v$ at
+  the "full" value ($+2$ SD) must lower food approach and at the "hungry" value ($-2$ SD) raise it,
+  opposite signs and $\ge30\%$ relative; shuffling $z$ across envs must remove $\ge50\%$ of the hunger
+  dependence (food approach when hungry minus when full). Survival drops are reported, not
+  required. Sweep 2's version (hazard approach, gross survival) measured hunger-insensitive
+  behaviors and was null even where $z$ was demonstrably causal for food approach.
+
+Probe classifiers for prediction error, learning progress, and danger proximity run
+**after** C1–C5, for interpretation only.
+
+## 8. Ablations, baselines, scoring
+See `docs/FDR.md` §6 and `docs/BENCHMARK.md`. Pressure grid: all on; P1 off (negative
+control); P3 off; P4 off (parent reads full $h$); all off. Baselines: vanilla PPO with
+body; telemetry parent; random parent; penalty grounding; same-size monolith; 2× and 4×
+monoliths; no dynasty.
+
+## 9. Mathematical claims and their status
+
+| # | claim | status | where | consequence |
+|---|---|---|---|---|
+| 1 | Optimal value non-increasing in capacity loss; pain implicit | **proved** | `math/01` Thm 1, Cor 2 | pain grounding is valid |
+| 2 | Drift inequalities make pain learnable and graded | derived | `math/01` Prop 3 | $p_{\text{fail}},c$ region |
+| 3 | Return = $D_0$ − convex average of drive; no suicide incentive | **proved** | `math/02` Prop 1, Cor 2 | no death penalty term |
+| 4 | Rate reward ranks dead above starving; level reward fixes it | **proved** (counterexample) | `math/02` Prop 3 | parent reward = level |
+| 5 | Dead time keeps equal step budgets | **proved** | `math/02` Prop 4 | fairness by construction |
+| 6 | Sender gradient into $z$ is unbiased at the snapshot | **proved** | `math/03` Thm 1 | gates V1–V3 |
+| 7 | EMA gives $\rho_z(k)=(1-a)^k$ for free; C1 must test $u$ | **proved** | `math/04` Prop 1 | C1 definition |
+| 8 | $a\ge10q$ for regime tracking | derived | `math/04` Prop 2 | $a=0.1$ |
+| 9 | Capacity grounding generalizes to novel hazards, penalty does not | conjecture | B4 | internalization test |
+| 10 | Emergence with pressures on; absence with P1 off | hypothesis | S1, S2 | the thesis |
+| 11 | Learned $V$ monotone in $d$ | empirical check | OBS §4 | diagnoses weak pain |
+| 12 | Each module earns its place | empirical | B7 | architecture |
+| 13 | Predictive substitution keeps decisions viable under occlusion | empirical | B11 | body model earns its place |
+| 14 | Body-grounded tables re-ground a recolored/relabeled world within a few contacts (transfer ≈ 1 on the second visit) | empirical, local demo 2026-09-22 | B3 | ADR-E23 |
+| 15 | The food row of `G_obj` tracks the latent nutrition regime (belief about the hidden world) | empirical | B5 | ADR-E23 |
+
+## 10. Milestones and go/no-go
+
+- **Step 1 (= M1).** World + body, reference implementation, bit-exact check, property
+  tests, calibration; four-module child; recurrent PPO; sender gradient with gates
+  V1–V3; smoke run through the existing dynasty loop on the Mac; then a Vast.ai sweep:
+  pressures on vs P1 off, learned $z$ vs telemetry, 5 seeds; C1–C4; isomorphic variants;
+  novel-hazard test.
+  **Go to Step 2 iff**: world verified; V1–V3 pass; C3 passes with pressures on **and**
+  fails with P1 off. If C3 fails with pressures on in $\ge4/5$ seeds after the full budget,
+  stop and diagnose (claim 11 first); do not build on nothing.
+- **Step 2 (M2).** Map (successor features $\psi$, $V=\psi\cdot w(z)$); C5 interventions;
+  MU-variants; lesion battery; monolith baselines.
+- **Step 3 (M3).** Bounded deliberation under P2 (energy cost per imagined step; depth
+  from $\tilde z$); internalization protocol §5.
+- **Step 4 (M4).** MinAtar regression; Crafter external check; parent representation-
+  change action.
+
+## 11. Risks and what we do
+
+- **$z$ stays empty** (actor and GRU do the work; $u$ is noise). Legitimate negative
+  result. Diagnostics: is $\lambda_{\text{comm}}$ too small; is $\sigma$ too large; does P4-off
+  change anything. We do **not** add a loss to $z$.
+- **Same-size monolith ties.** Modularity is not earning its cost; report it.
+- **World too hard or too easy.** Calibration (§3.11) before any learning; adjust
+  $\delta,f,\iota$ inside the `math/01` region only.
+- **Sender gradient too noisy.** Baseline, standardization, $\lambda_{\text{comm}}$; fall back
+  to per-window bootstrapped update (`math/03`).
+- **Reading emotions into noise.** Thresholds frozen before the sweep; lockbox families;
+  interpretation probes only after C1–C5.
+
+## 12. Step 1 layout (planned)
+
+```
+Step 1/
+  README.md            scope, deliverables, go/no-go
+  configs/step1.yaml   canonical defaults (this file defers to it)
+  math/01..04          proofs above
+  step1/               python package (importable name; the folder above has a space)
+    world/reference.py     pure-Python single env (ground truth)
+    world/batched.py       torch-batched core (+ Gymnasium wrapper)
+    world/verify.py        bit-exact + property tests + calibration
+    agent/{perception,body_model,mode,actor}.py
+    agent/child.py         ChildEmergent: update/evaluate/snapshot/load (parity with ChildLearnerPPO)
+    agent/parent.py        parent ported from igen_ppo (input dim parameterized; live-tensor sample)
+    agent/telemetry.py     the old 8-signal tracker (baseline arm only)
+    training/dynasty.py    our generational loop (elitism, explore-then-consolidate, level reward, per-window sender update)
+    training/gates.py      V1 finite difference, V2 Monte-Carlo, V3 isolation
+    analysis/criteria.py   C1–C4 estimators from traces
+    analysis/probes.py     C5 interventions, B3 isomorphic zero-shot, B4 novel-hazard fine-tune
+    world/transforms.py    held-out isomorphic families
+  scripts/{verify_world,smoke_test,run_sweep}.py
+```

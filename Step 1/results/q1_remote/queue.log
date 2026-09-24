@@ -1,0 +1,173 @@
+GPU has 40960 MiB -> running 12 in parallel (~2.8 GB per run)
+256 cores / 12 runs -> OMP_NUM_THREADS=8
+
+=================== STAGE 0  autotune throughput on THIS gpu (sample budget held fixed) ===================
+Wed Sep 23 05:25:30 UTC 2026
+card: NVIDIA A100-SXM4-40GB  40442 MiB
+baseline config B=256 updates/gen=150 -> 4,915,200 transitions per generation (held FIXED)
+
+     B  chunk  compile  s/update  updates/gen  gen wall-clock               note
+   256     64    False      3.81          150           9.5m                   
+/venv/main/lib/python3.12/site-packages/torch/_inductor/compile_fx.py:322: UserWarning: TensorFloat32 tensor cores for float32 matrix multiplication available but not enabled. Consider setting `torch.set_float32_matmul_precision('high')` for better performance.
+  warnings.warn(
+   256     64     True      3.66          150           9.1m                   
+   256     16    False      2.65          150           6.6m                   
+   256     16     True      2.74          150           6.9m                   
+   512      -        -      skip                               would not fit x12
+  1024      -        -      skip                               would not fit x12
+
+BEST: B=256 chunk=16 compile=False -> 6.6 min/generation vs baseline 9.5 min (1.44x), same sample budget
+written to results/q1/tune/tuned.json
+tuned config -> B=256 updates/gen=150 chunk=16; transitions/gen 4,915,200 -> 4,915,200 (MATCHED)
+later stages will use config: results/q1/tuned.yaml
+
+=================== STAGE 1  gates (world bit-exact, agent V1-V3, smoke) ===================
+Wed Sep 23 05:26:29 UTC 2026
+ "mismatches": 0,
+{"transitions": 12000, "mismatches": 0, "first_mismatch": null}
+GATE: PASS
+V1 finite-difference: {"max_rel_err": 1.7707071541923262e-06, "median_rel_err": 1.6656969874377334e-07, "max_abs_err": 1.6302598919264166e-10, "grad_median_abs": 2.387416302934905e-05, "n": 40, "passed": true}
+V2 Monte-Carlo: {"estimate": 0.247262105345726, "stderr": 0.0066134450025856495, "analytic": 0.2340000000000002, "z": 2.005324810373525, "passed": true}
+V3 isolation: {"body_loss_touches": {"mode": false, "actor": false, "perception": true, "body_model": true}, "sender_reaches_snapshot": true, "sender_touches": {"actor": false, "body_model": false, "perception": false, "live_mode": false}, "passed": true}
+GATES: PASS
+SMOKE: DONE
+
+=================== STAGE 2  lever headroom gate: does w_damage deserve a controller? ===================
+Wed Sep 23 05:32:09 UTC 2026
+24 runs = 2 conditions x 4 values x 3 seeds
+
+condition               0         0.25          0.5            1   argmax
+safe              -0.0156      -0.0151      -0.0145      -0.0159   0.5
+fragile           -0.0338      -0.0352      -0.0355      -0.0346   0
+
+Q1 RANGE:    spread 0.0210 vs seed noise 0.0019 -> ratio 10.99   PASS
+Q2 MOVEMENT: argmax per condition {'safe': 0.5, 'fragile': 0.0}   PASS
+
+VERDICT: build the controller
+headroom gate passed: 1
+
+=================== STAGE 3a  THE DECISIVE TEST: per-environment parent vs the blind searched schedule ===================
+Wed Sep 23 06:23:04 UTC 2026
+done per_env 4
+done per_env_sched 4
+done per_env_sched 0
+done per_env 0
+done per_env 3
+done per_env 2
+done per_env_sched 2
+done per_env_sched 1
+done per_env_sched 3
+done per_env 1
+
+=================== STAGE 3b  capabilities: parent withdrawal + deliberation under energy cost ===================
+Wed Sep 23 06:53:13 UTC 2026
+done withdraw 2
+done withdraw 1
+done deliberate 0
+done withdraw 0
+done deliberate 1
+done deliberate 2
+
+=================== DONE — reports ===================
+Wed Sep 23 07:22:47 UTC 2026
+| per_env | 0.39 / 0.05 | +0.002 ± 0.002 | 0.372 ± 0.096 | +0.09 / +0.85 / +0.38 | 0.34, +0.98 | 0/0/4/0/4 of 5 |
+| per_env_sched | 0.27 / 0.06 | +0.015 ± 0.006 | 0.276 ± 0.077 | +0.07 / +0.77 / +0.51 | 0.22, +1.14 | 0/0/1/0/1 of 5 |
+
+### 5.3 Understanding probes (deployed child)
+
+| arm | B3 life ratio 1st→2nd visit: plane_perm / action_perm / mirror | B4 novel contacts first3 → last3 (drop) | rest when injured vs healthy | approach hot side | food approach hungry / full | guarded approach hungry / full | P(move) hungry / full |
+|---|---|---|---|---|---|---|---|
+| per_env | 0.58→0.58 / 0.88→0.99 / 0.99→1.01 | 168.8 → 85.4 (+0.49) | 0.349 vs 0.274 | 0.236 | 0.74 / 0.41 | 0.66 / 0.38 | 0.72 / 0.72 |
+| per_env_sched | 0.50→0.47 / 0.55→0.85 / 1.00→0.99 | 134.6 → 65.7 (+0.51) | 0.487 vs 0.561 | 0.241 | 0.88 / 0.58 | 0.82 / 0.54 | 0.41 / 0.44 |
+
+### 5.4 Belief about the invisible world (B5, from grounding tables)
+
+| arm | food value believed: normal / poor regime | hazard harm believed: normal / fragile | corr(food value, poor) | corr(hazard harm, fragile) | pass |
+|---|---|---|---|---|---|
+| per_env | +0.193 / +0.103 | +0.442 / +0.454 | -0.76 | +0.19 | 5/5 |
+| per_env_sched | +0.153 / +0.095 | +0.414 / +0.415 | -0.61 | +0.07 | 5/5 |
+
+## Verdict
+
+**Q1. Does it know the invisible world?** (B5: does the grounded food value track the latent nutrition regime, and hazard harm the fragility regime)
+
+- per_env: corr(food value, poor regime) = -0.76 ± 0.01; corr(hazard harm, fragile) = +0.19 ± 0.04; passed 5/5 seeds
+- per_env_sched: corr(food value, poor regime) = -0.61 ± 0.02; corr(hazard harm, fragile) = +0.07 ± 0.02; passed 5/5 seeds
+
+  Expected if it knows: food corr negative, hazard corr positive, in the arms where the regimes exist.
+
+**Q2. Does behaviour follow that knowledge?** (B2: P(move) before vs after a switch into the poor / fragile regime; and food approach by hunger)
+
+- per_env: P(move) change after entering poor_nutrition = -0.001 ± 0.022
+- per_env: P(move) change after entering high_fragility = +0.011 ± 0.015
+- per_env: food approach hungry 0.74 vs full 0.41  (hunger dependence +0.33)
+- per_env_sched: P(move) change after entering poor_nutrition = +0.012 ± 0.023
+- per_env_sched: P(move) change after entering high_fragility = -0.032 ± 0.027
+- per_env_sched: food approach hungry 0.88 vs full 0.58  (hunger dependence +0.30)
+
+**Q3. Is z the thing doing it?** (C5: clamp the energy direction of z; shuffle z to remove hunger dependence)
+
+- per_env: clamp effect 0.34 (need >= 0.30); base hunger dependence +0.33; removed by shuffle +0.98 (need >= 0.50); passed 4/5
+- per_env_sched: clamp effect 0.22 (need >= 0.30); base hunger dependence +0.30; removed by shuffle +1.14 (need >= 0.50); passed 1/5
+
+**Q4. Did body-grounding buy transfer?** (B3 life ratio on held-out surfaces, all_pressures vs no_grounding)
+
+
+**Q5. Emergence decision rule** (C3 anticipation and C4 at latent switches must be larger with pressures on than off)
+
+
+### per-seed
+
+| arm | seed | level | life | C1 | C2 | C3 | C4 | C5 | secs |
+|---|---|---|---|---|---|---|---|---|---|
+| per_env | 0 | -0.351 | 102 | · | · | · | · | · | 1612 |
+| per_env | 1 | -0.317 | 119 | · | · | ✓ | · | ✓ | 1673 |
+| per_env | 2 | -0.318 | 123 | · | · | ✓ | · | ✓ | 1613 |
+| per_env | 3 | -0.305 | 125 | · | · | ✓ | · | ✓ | 1615 |
+| per_env | 4 | -0.285 | 136 | · | · | ✓ | · | ✓ | 1600 |
+| per_env_sched | 0 | -0.254 | 163 | · | · | · | · | · | 1601 |
+| per_env_sched | 1 | -0.226 | 184 | · | · | · | · | · | 1641 |
+| per_env_sched | 2 | -0.238 | 176 | · | · | · | · | · | 1632 |
+| per_env_sched | 3 | -0.232 | 175 | · | · | ✓ | · | ✓ | 1664 |
+| per_env_sched | 4 | -0.219 | 176 | · | · | · | · | · | 1601 |
+
+## Verdict
+
+**Q1. Does it know the invisible world?** (B5: does the grounded food value track the latent nutrition regime, and hazard harm the fragility regime)
+
+- deliberate: corr(food value, poor regime) = -0.78 ± 0.00; corr(hazard harm, fragile) = +0.12 ± 0.03; passed 3/3 seeds
+- withdraw: corr(food value, poor regime) = -0.76 ± 0.01; corr(hazard harm, fragile) = +0.05 ± 0.01; passed 3/3 seeds
+
+  Expected if it knows: food corr negative, hazard corr positive, in the arms where the regimes exist.
+
+**Q2. Does behaviour follow that knowledge?** (B2: P(move) before vs after a switch into the poor / fragile regime; and food approach by hunger)
+
+- deliberate: P(move) change after entering poor_nutrition = -0.010 ± 0.021
+- deliberate: P(move) change after entering high_fragility = -0.011 ± 0.010
+- deliberate: food approach hungry 0.74 vs full 0.45  (hunger dependence +0.29)
+- withdraw: P(move) change after entering poor_nutrition = +0.084 ± 0.022
+- withdraw: P(move) change after entering high_fragility = -0.011 ± 0.018
+- withdraw: food approach hungry 0.85 vs full 0.27  (hunger dependence +0.58)
+
+**Q3. Is z the thing doing it?** (C5: clamp the energy direction of z; shuffle z to remove hunger dependence)
+
+- deliberate: clamp effect 0.31 (need >= 0.30); base hunger dependence +0.29; removed by shuffle +0.93 (need >= 0.50); passed 2/3
+- withdraw: clamp effect 0.21 (need >= 0.30); base hunger dependence +0.58; removed by shuffle +0.87 (need >= 0.50); passed 0/3
+
+**Q4. Did body-grounding buy transfer?** (B3 life ratio on held-out surfaces, all_pressures vs no_grounding)
+
+
+**Q5. Emergence decision rule** (C3 anticipation and C4 at latent switches must be larger with pressures on than off)
+
+
+### per-seed
+
+| arm | seed | level | life | C1 | C2 | C3 | C4 | C5 | secs |
+|---|---|---|---|---|---|---|---|---|---|
+| deliberate | 0 | -0.361 | 87 | · | · | ✓ | · | ✓ | 1620 |
+| deliberate | 1 | -0.360 | 89 | · | · | ✓ | · | ✓ | 1637 |
+| deliberate | 2 | -0.385 | 82 | · | · | ✓ | · | · | 1641 |
+| withdraw | 0 | -0.261 | 161 | · | · | · | · | · | 1621 |
+| withdraw | 1 | -0.244 | 166 | · | · | · | · | · | 1604 |
+| withdraw | 2 | -0.246 | 167 | · | ✓ | ✓ | · | · | 1579 |
+artifacts under results/q1

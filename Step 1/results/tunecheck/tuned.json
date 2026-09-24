@@ -1,0 +1,116 @@
+{
+ "best": {
+  "B": 32,
+  "chunk": 8,
+  "compile": false,
+  "s_per_update": 0.20720291137695312,
+  "updates": 2,
+  "gen_seconds": 0.41440582275390625
+ },
+ "all": [
+  {
+   "B": 8,
+   "chunk": 8,
+   "compile": false,
+   "s_per_update": 0.12068307399749756,
+   "updates": 8,
+   "gen_seconds": 0.9654645919799805
+  },
+  {
+   "B": 8,
+   "chunk": 8,
+   "compile": true,
+   "s_per_update": 0.16308295726776123,
+   "updates": 8,
+   "gen_seconds": 1.3046636581420898
+  },
+  {
+   "B": 8,
+   "chunk": 16,
+   "compile": false,
+   "s_per_update": 0.1592475175857544,
+   "updates": 8,
+   "gen_seconds": 1.2739801406860352
+  },
+  {
+   "B": 8,
+   "chunk": 16,
+   "compile": true,
+   "s_per_update": 0.23290705680847168,
+   "updates": 8,
+   "gen_seconds": 1.8632564544677734
+  },
+  {
+   "B": 16,
+   "chunk": 8,
+   "compile": false,
+   "s_per_update": 0.1597374677658081,
+   "updates": 4,
+   "gen_seconds": 0.6389498710632324
+  },
+  {
+   "B": 16,
+   "chunk": 8,
+   "compile": true,
+   "s_per_update": 0.1987135410308838,
+   "updates": 4,
+   "gen_seconds": 0.7948541641235352
+  },
+  {
+   "B": 16,
+   "chunk": 16,
+   "compile": false,
+   "s_per_update": 0.19167745113372803,
+   "updates": 4,
+   "gen_seconds": 0.7667098045349121
+  },
+  {
+   "B": 16,
+   "chunk": 16,
+   "compile": true,
+   "s_per_update": 0.2657214403152466,
+   "updates": 4,
+   "gen_seconds": 1.0628857612609863
+  },
+  {
+   "B": 32,
+   "chunk": 8,
+   "compile": false,
+   "s_per_update": 0.20720291137695312,
+   "updates": 2,
+   "gen_seconds": 0.41440582275390625
+  },
+  {
+   "B": 32,
+   "chunk": 8,
+   "compile": true,
+   "s_per_update": 0.24966049194335938,
+   "updates": 2,
+   "gen_seconds": 0.49932098388671875
+  },
+  {
+   "B": 32,
+   "chunk": 16,
+   "compile": false,
+   "s_per_update": 0.24146652221679688,
+   "updates": 2,
+   "gen_seconds": 0.48293304443359375
+  },
+  {
+   "B": 32,
+   "chunk": 16,
+   "compile": true,
+   "s_per_update": 0.3173314332962036,
+   "updates": 2,
+   "gen_seconds": 0.6346628665924072
+  }
+ ],
+ "baseline": {
+  "B": 8,
+  "chunk": 8,
+  "compile": false,
+  "s_per_update": 0.12068307399749756,
+  "updates": 8,
+  "gen_seconds": 0.9654645919799805
+ }
+}

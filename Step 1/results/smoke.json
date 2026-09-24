@@ -1,0 +1,54 @@
+{
+ "gates": {
+  "v1": {
+   "max_rel_err": 2.354430731628793e-06,
+   "median_rel_err": 9.876186089595768e-08,
+   "max_abs_err": 1.2169920883962535e-10,
+   "grad_median_abs": 2.4391701351264907e-05,
+   "n": 40,
+   "passed": true
+  },
+  "v2": {
+   "estimate": 0.24726219475269318,
+   "stderr": 0.0066134450025856495,
+   "analytic": 0.2340000000000002,
+   "z": 2.005338329343915,
+   "passed": true
+  },
+  "v3": {
+   "body_loss_touches": {
+    "mode": false,
+    "actor": false,
+    "perception": true,
+    "body_model": true
+   },
+   "sender_reaches_snapshot": true,
+   "sender_touches": {
+    "actor": false,
+    "body_model": false,
+    "perception": false,
+    "live_mode": false
+   },
+   "passed": true
+  },
+  "n_params": 263123
+ },
+ "emergent": {
+  "best_perf": -0.38033226132392883,
+  "deployed": {
+   "level": -0.4355150908231735,
+   "deaths": 86,
+   "mean_life": 68.09302325581395
+  },
+  "seconds": 37.6
+ },
+ "vanilla": {
+  "best_perf": -0.37487196922302246,
+  "deployed": {
+   "level": -0.44916288554668427,
+   "deaths": 89,
+   "mean_life": 67.20224719101124
+  },
+  "seconds": 37.8
+ }
+}

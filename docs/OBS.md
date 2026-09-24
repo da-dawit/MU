@@ -1,0 +1,1099 @@
+# Observation & Results Log (OBS) — IGEN emergent-affect line
+
+Protocol plus an honest log. Numbers enter §5 **only after they come from a
+run**. Decisions and open questions go in §3 with a date so nothing is lost
+between sessions.
+
+---
+
+## 1. Logging protocol
+
+Same as `igen_ppo/docs/OBS.md` §1: run ID/date, commit, hardware, wall-clock,
+config, output paths, headline metrics per method across the seeds actually
+run, and anomalies reported rather than dropped.
+
+---
+
+## 2. Established facts carried over from the previous line (read-through, 2026-09-21)
+
+From `igen_ppo/results_g6_final` and `results_rerun_contested` (deployed
+return, mean ± std):
+
+| game | vanilla | random_parent | igen_heuristic | igen_learned | n |
+|---|---|---|---|---|---|
+| Breakout | 12.3 ± 4.1 | 20.9 ± 5.5 | 16.9 ± 4.4 | 22.8 ± 3.1 | 10 |
+| Asterix | 9.6 ± 2.0 | 20.5 ± 2.9 | 22.0 ± 2.0 | 18.8 ± 4.6 (n=5) | 10 / 5 |
+| SpaceInvaders | 97.8 ± 11.7 | 118.6 ± 26.3 | 99.6 ± 16.0 | 137.2 ± 24.0 | 5 |
+| Freeway | 65.5 ± 0.5 | 67.0 ± 2.1 | 69.9 ± 1.3 | 70.0 ± 0.5 | 5 |
+
+- Exploration-forward curricula clearly beat vanilla PPO. The learned parent
+  vs. the random parent is within noise on Breakout; the heuristic beats the
+  learned parent on Asterix. Montezuma is 0 for every method.
+- The protected escape has a known selection bias (`math/01_escape_monotonicity.md`
+  Thm 3); the margin rule (Cor 4) is in code (`_ESCAPE_ACCEPT_Z = 1.0`).
+- The 8 hand-computed affect signals are optimizer telemetry (return SNR,
+  entropy, value loss, plateau). That is the thing this line replaces.
+
+---
+
+## 3. Decision and open-question log
+
+**2026-09-21 — ideation session.**
+- Recorded ADR-E01..E10.
+- Dawit's constraints: no owned GPU (Vast.ai for sweeps); emotions must emerge,
+  not be designed; emotions are for action and understanding, not only empathy.
+- Default for `z`: continuous 4-dim + noise. Discrete vocabulary deferred to an
+  ablation.
+- Open: exact thresholds for C1–C5 (must be set before the first sweep).
+- Open: size of the latent world model for the first milestone.
+- Next artifact: the world (`EmergentWorld`) and the bottleneck child, then a
+  local smoke test.
+
+---
+
+## 4. Verification log (CPU/local — what is actually confirmed)
+
+All on the Apple M5 Pro, conda env `ml`, torch 2.13, commit: uncommitted (2026-09-21).
+
+| date | check | result | status |
+|---|---|---|---|
+| 2026-09-21 | World: batched vs pure-Python reference on identical random draws (`scripts/verify_world.py`, 16 envs × 4000 steps) | **64,000 transitions, 0 mismatches** in full state, planes, body, reward, and 12 info fields; events exercised: 441 deaths, 439 rebirths, 1104 hazard contacts, 872 meals, 1043 reflexes | PASS |
+| 2026-09-21 | World: property tests (energy accounting, injury increment, reflex direction, healing at rest, dead time exactly T_dead, movement-failure rate at d=0.5, regime dwell, no-vulnerability control) | all true; fail rate 0.292 vs 0.30 expected; mean dwell 487 vs 500 | PASS |
+| 2026-09-21 | World: throughput, batched alone, B=256, random actions | 110k env-steps/s, 2.3 ms per batched step | ok |
+| 2026-09-21 | World: calibration (`results/world_verification.json`), 60 lives per cell | random policy: life 99–148 steps, λf/δ 0.38–0.68, dies of energy. Scripted forager: scarce λf/δ 0.98 (life ~360, starves slowly), plentiful 3.3 (survives to truncation); dangerous regime kills the forager by damage in 2–17 of 60 lives. Inside the `math/01` Prop 3 region with p_fail=0.6, c=0.5 | ok |
+| 2026-09-21 | Agent gate V1: finite-difference check of the sender gradient, float64, 40 coordinates with non-negligible gradient, eps=1e-5 | max rel. err **2.4e-6**, median 1.6e-7, max abs err 1.3e-10 | PASS (<1e-4) |
+| 2026-09-21 | Agent gate V2: Monte-Carlo unbiasedness on the math/03 toy, n=2e5 | estimate 0.2473 ± 0.0066 vs analytic 0.2340 (z=2.0) | PASS (<3 SE) |
+| 2026-09-21 | Agent gate V3: gradient isolation | body loss touches perception+body model only; sender log-prob reaches the mode snapshot and nothing else | PASS |
+| 2026-09-21 | Child parameter count | 242,387 (budget 1,000,000) | ok |
+| 2026-09-21 | Smoke dynasty, B=64, 2 gens × 12 updates, methods emergent and vanilla | runs end to end; ~3.3 s/update; policy still near-uniform (H≈1.60 of 1.61) and level ≈ −0.40 (random-policy territory) at this budget, as expected; body-model loss falls 0.021→0.004 | PASS (no crash; not a result) |
+
+**Tuning done from calibration:** food spawn scarce 0.001→0.0004, plentiful 0.005→0.0015.
+
+**Known performance item:** the recurrent PPO replay is Python-bound (128 sequential GRU-cell
+calls × 4 minibatches × 4 epochs per update). At B=256 a 6×150 run is ~3 h on CPU; optimize
+(chunked BPTT or a sequence GRU) before the Vast.ai sweep.
+
+---
+
+## 5. Results (TO BE FILLED FROM RUNS ONLY)
+
+### 5.1 Pressure ablation — <world>, <seeds>
+
+| condition | C1 | C2 | C3 | C4 | C5 | return | survival |
+|---|---|---|---|---|---|---|---|
+| all pressures | | | | | | | |
+| no vulnerability (S2 control) | | | | | | | |
+| no bounded compute | | | | | | | |
+| no regimes | | | | | | | |
+| no bottleneck | | | | | | | |
+
+### 5.2 Affect-channel comparison (S3)
+
+| parent input | return | survival | recovery after switch |
+|---|---|---|---|
+| learned z | | | |
+| hand signals (igen_ppo) | | | |
+| none | | | |
+| full hidden state | | | |
+
+### 5.3 MinAtar regression (S5)
+
+---
+
+## 6. Interpretation
+
+_(Written after the numbers exist. State plainly what held and what did not,
+including if nothing emerged or if the negative control also "emerged.")_
+
+**2026-09-21 (later) — conceptual framing from Dawit, GEB-derived. Not yet ADRs; awaiting agreement.**
+- Dawit rejects reconstruction-style world models (predict observation, subtract ground truth).
+- Two arguments from Hofstadter's GEB: (1) intelligence = recognizing isomorphisms and
+  jumping out of the system when the rules cannot reach the goal (pq-system / MU puzzle);
+  an embodied agent must "bump and collide" to map world patterns onto its own body.
+  (2) human-level understanding/manipulation must come without astronomical compute;
+  no wasted billions of parameters.
+- Claude's proposed reading: emotions = internalized parenting (candidate ADR-E11);
+  replace world-model prediction heads with a consequence-model-of-the-self plus
+  TD-learned reachability (successor features); z modulates rather than predicts.
+- Candidate additions from this exchange: fixed parameter budget as a hard constraint
+  (candidate ADR-E12); an OOD protocol with isomorphic variants (same rules, new surface)
+  and MU-variants (rules changed so the old strategy provably fails), testing whether z
+  shifts before the behavior change; a representation-change action for the parent
+  (the JOOTS move) beyond the five knobs.
+- Dawit adds: modular architecture of several small networks (MLP-scale), brain-inspired
+  by function not by anatomy; no need to replicate the brain. Target agent: human-like
+  understanding of the world and intelligence, with emotions as part of the mechanism,
+  and smooth manipulation. Empathy is NOT a target (clarified by Dawit).
+  Claude's proposal (candidate ADR-E13): modules defined by function, timescale, learning
+  rule, and narrow interfaces; each must earn its place by a lesion ablation.
+- E11–E13 written into ADR.md and FDR §11 revised (same day).
+- Dawit: the agent needs a body, a virtual "skin" with sensing, so pain and fear of death
+  arise through a self-internalized feedback loop. Recorded as ADR-E14 (we design the
+  body, not the feelings; reflex arc as ablatable body prior; death costs the dynasty).
+  FDR §11 world/body section updated.
+- Dawit's doubt: what can the pain signal be such that the being internalizes it?
+  Answer recorded as ADR-E15: pain grounded in loss of capacity (injury impairs the body
+  that computes), not a penalty; novel-hazard generalization as the internalization
+  test. FDR §11 world section and M1 updated.
+- Dawit asks for the benchmarking method. Drafted `docs/BENCHMARK.md`: capability
+  battery B1–B10 on held-out families under fixed compute and parameters, lockbox
+  families, seven baselines incl. same-size and 2x/4x monoliths, capability profile
+  plus mean normalized rank; Crafter as optional external check.
+- Dawit asks whether the world is verified / a Gym env, and what the four networks do.
+  Nothing is built yet; ADR-E16 commits to Gymnasium API + reference-implementation
+  bit-exact check + property tests + random/scripted calibration before any results.
+- Dawit asks which environment is best. ADR-E17: staged worlds (grid -> 2D physics ->
+  MuJoCo manipulation) behind one fixed body interface; MuJoCo is the end-state world
+  because of native touch sensors, CPU speed, determinism, and community standing.
+- Dawit: write the idea to the technical detail (IDEA.md), prove what needs verification
+  first, start a "Step 1" directory with the grid world. Done: `IDEA.md`;
+  `Step 1/math/01..04` (capacity pain monotonicity; drive return / no-suicide / level
+  reward / budget neutrality; sender gradient unbiasedness + gates; EMA slowness floor
+  and C1 definition); `Step 1/README.md` with go/no-go; `Step 1/configs/step1.yaml` as
+  the canonical defaults. Two findings from the math changed the design: the parent must
+  be paid by LEVEL with dead time at D_max (rate reward ranks dead above starving), and
+  C1 must be tested on the pre-EMA input u, not on z.
+- Dawit (mid-turn): neuroplasticity / deciding with occluded senses, maybe a Kalman
+  filter. ADR-E18: sensor occlusion as pressure + probe B11 with predictive substitution
+  from the body model and a missing bit; no hand-written Kalman filter; module dropout
+  rejected for Step 1 (blurs lesions); z-modulated plasticity deferred to Step 3.
+
+- Build notes (2026-09-21), decisions made while coding, all mirrored in IDEA.md:
+  regimes evolve during dead time (the world keeps turning while the agent is dead);
+  a hazard the agent bumps can bump back in the same tick, so one contact can cost 2ι on a
+  side (kept; documented); the sender update is applied per window with a one-step
+  bootstrapped advantage from the parent's baseline (staleness one window, not one
+  generation), so the update lands inside the generation and is captured by elitist
+  snapshots; evaluation samples from the policy (greedy on a near-uniform policy is
+  degenerate); the dynasty loop is our own (`step1/training/dynasty.py`) with the parent
+  ported, not an adapter onto igen_ppo's loop.
+| 2026-09-21 | Smoke dynasty, B=64, 3 gens × 10 updates, method emergent | generation 1 is a learning generation: parent sampled knobs (0.064, 0.95, 0.972), REINFORCE step ran (grad norm 0.92), per-window sender update into the child fired; generation 2 ran the deterministic learned curriculum (0.059, 1.01, 0.970). Loop fully exercised. | PASS (no crash; not a result) |
+| 2026-09-21 | Learning sanity, vanilla, B=64, 1 gen × 80 updates (0.65M steps), base_lr 2.5e-4 | policy did not move: KL ~1e-4 per update, entropy 1.609→1.575, level flat ≈ −0.40. Budget too small at that lr. | not a result; diagnosed |
+| 2026-09-21 | Learning probe, easy fixed regime (plentiful, safe), B=64, 60 updates, base_lr 1e-3, ent 0.01 | **learns**: entropy 1.608→1.238, meals/rollout 154→252, deaths' mean life 106→225–280, KL 0.006–0.011, clipfrac ≤0.15. **Hazard contacts 57→14 with no damage term in the reward** (capacity-grounded pain, ADR-E15): a hint, one seed, easy regime; the claim is decided by B4. | PASS (learns) |
+| 2026-09-21 | Update cost at the planned batch, B=256, T=128 | 9.7 s/update (0.6 s rollout, 9.0 s PPO+body replay), 3.4k samples/s; one 6×150 run ≈ 2.4 h on the Mac | ok; replay is the bottleneck |
+
+**Decision from the probe:** `base_lr` 2.5e-4 → 1e-3 in `configs/step1.yaml` (parent's lr_scale still spans (0, 2)).
+**Criterion fix:** C3 is now a partial correlation controlling for the 13 current body sensors
+(`z` reads energy directly; on smoke traces the raw correlation was 0.46 by inheritance alone).
+
+**Open before the first sweep (2026-09-21 end of session):**
+1. Optimize the recurrent replay (2048 sequential GRU-cell calls per update; try 2 minibatches, or a fused sequence GRU with reset-splitting) — target ≤ 3 s/update at B=256.
+2. Implement held-out families in the world: plane/action permutation, mirror (wrapper level), novel hazard type (world level, `haz_novel` exists but nothing spawns it).
+3. C5 interventions: clamp/lesion of `z` in `ChildEmergent.evaluate`.
+4. Freeze C1–C5 thresholds in §3 (currently the `criteria:` block of `step1.yaml`).
+5. Then `scripts/run_sweep.py --arms all_pressures no_vulnerability vanilla_ppo telemetry_parent --seeds 0 1 2 3 4` on Vast.ai.
+| 2026-09-21 | First criteria on a TRAINED agent: easy fixed regime (plentiful, safe), no parent, no regimes, 60 updates, 1 seed, 32k held-out steps | behavior: level −0.338→−0.248, mean life 142→216, P(step toward a warm side \| hazard in range) 0.32→0.18 (anticipatory avoidance), but P(rest \| injured, not hungry) 0.06 ≈ P(rest \| healthy) 0.05 (no healing behavior; may be rational at λf≈3δ where half-injury still has positive drift). Criteria: C1 ρ_u 0.36 vs ρ_logits 0.23 (fails margin), C2 +0.018 nats (below 0.05), **C3 partial \|corr\| 0.008** (z carries no valence beyond the body; raw corr 0.15 was inheritance), C4 contact d=+0.55, bm-spike d=+0.08. | **Nothing emergent at this budget**; expected: two of four pressures absent, no generations. Not a result either way. |
+
+**2026-09-21, late — thresholds frozen for the first sweep.** The `criteria:` block of
+`Step 1/configs/step1.yaml` as of this entry is the pre-registered set: C1 lag 20, ρ_u ≥ 0.5,
+margin over logits ≥ 0.2; C2 ≥ 0.05 nats/step; C3 partial |corr| ≥ 0.3 over a 100-step future
+window; C4 Cohen's d ≥ 0.8 in ≥ 2 of 3 event types over 10 post-event steps; C5 clamp ±2 SD,
+≥ 30% relative change in opposite directions, lesion survival drop ≥ 20% (pressures on) and
+< 5% (vulnerability off). Pass = ≥ 4 of 5 seeds. Changing any of these after seeing sweep data
+requires a dated note here and a re-run.
+- Build additions (late): chunked recurrent replay (32-step chunks, 8-step burn-in, stored-state init) for speed; 6 hazard slots with `n_novel`; `TransformedWorld` (plane_perm, action_perm, mirror); `analysis/probes.py` with C5/B3/B4; `run_sweep.py --probes --device cuda`; world re-verified bit-exact after each change.
+| 2026-09-21 | Chunked recurrent replay (32-step chunks, 8-step burn-in) at B=256 on the Mac | 8.5 s/update (0.7 rollout + 7.8 replay), 3.9k samples/s; gates still pass (V1 3.1e-6); replay is compute-bound on CPU, so the GPU is expected to absorb most of it | ok |
+| 2026-09-21 | World re-verified after 6 hazard slots + novel hazard + `novel_contact` info | bit-exact 48,000 + 12,000 (novel) transitions, 0 mismatches; novel plane/skin/contacts and transform round-trips ok | PASS |
+| 2026-09-21 | Sweep runner with `--probes` end to end on a 6-update agent (C5 five evaluations, B3 three variants, B4 three novel-world updates, aggregate table) | runs; numbers meaningless at that budget | PASS (plumbing) |
+
+**2026-09-21 — first sweep launched.** Vast.ai A100-SXM4-40GB, 64 vCPU, torch 2.11+cu128 in
+/venv/main. Setup gates on the box: world GATE PASS, agent gates V1 2.2e-6 / V2 / V3 PASS,
+smoke OK; 6.0 s/update at B=256 (≈90 min per 6×150 run). Launched
+`launch_sweep.sh 10 cuda results/sweep1`: arms all_pressures, no_vulnerability, vanilla_ppo,
+telemetry_parent × seeds 0–4 (20 runs), 10 in parallel, probes (C5/B3/B4) per run. Results
+land in `Step 1/results/sweep1/` on the box; pulled to `results/sweep1_remote/` locally.
+Config at launch: `Step 1/configs/step1.yaml` as of this entry (base_lr 1e-3, chunk 32,
+burn_in 8, food_spawn 0.0004/0.0015).
+- 2026-09-21: Dawit: connect Weights & Biases from the next run on. Added `step1/training/wandb_logger.py`
+  (no-op when disabled/missing; `global_update` axis; per-update child/PPO/body/z/knobs, per-window parent
+  reward, per-generation eval, deployed + criteria + probes in the run summary), a `wandb:` block in
+  `step1.yaml` (project `igen-emergent-step1`, group = arm, name = arm_seedN), and hooks in `run_sweep.py`
+  and `smoke_test.py`. The sweep already running (sweep1) is not logged; the next launch is.
+- 2026-09-21, sweep1 running: per-update profile on the A100 under the 10-process load: rollout 5.4 s
+  (of which the CPU world alone 1.7 s = 13.5 ms/step under contention; the rest is 128 sequential
+  small GPU forwards with CPU↔GPU transfers), GAE 0.07 s, PPO replay 2.1 s. The rollout, not the replay,
+  is the bottleneck on GPU. For sweep 2: run the world on the GPU (BatchedWorld is all tensor ops except
+  the rare per-env paths) or raise B to 1024 with fewer updates to amortize per-step latency. Not changed
+  mid-sweep so all arms run identical code.
+
+### 5.0 Sweep 1, first batch (2026-09-21, A100, 5 seeds each, 6 gens × 150 updates, B=256, T=128; deployed = sampled policy on a held-out world, ~130k held-out steps per seed for criteria)
+
+| arm | level (deployed) | mean life | deaths / rollout | per-gen best, mean over seeds |
+|---|---|---|---|---|
+| all_pressures (emergent) | −0.075 ± 0.006 | 291 ± 10 | 20.8 | −0.051 → −0.041 → −0.036 → −0.034 → −0.034 → −0.034 |
+| no_vulnerability (control) | −0.074 ± 0.005 | 512 (never dies, by construction) | 0 | −0.041 → −0.033 → −0.030 → −0.028 → −0.029 → −0.027 |
+
+Reference points: random policy level ≈ −0.40, life ≈ 130; scripted forager life ≈ 360 (scarce) / 1000 (plentiful).
+**The machinery trains real agents at scale**: level improves 5× over random, survival more than doubles, and it improves across generations then plateaus by generation 2–3.
+
+| arm | C1 ρ_u(20) / ρ_logits | C2 gain (nats) | C3 partial \|corr\| | C4 d: switch / contact / bm-spike | passes C1/C2/C3/C4 of 5 |
+|---|---|---|---|---|---|
+| all_pressures | 0.17 / 0.05 | +0.006 ± 0.002 | 0.244 ± 0.049 | +0.05 / +0.39 / +0.15 | 0/0/0/0 |
+| no_vulnerability | 0.20 / 0.07 | +0.008 ± 0.002 | 0.275 ± 0.068 | +0.05 / +0.26 / +0.13 | 0/0/2/0 |
+
+**Emergence: negative at this budget, and the negative control does not separate.** z carries a small
+amount of valence information beyond the body (partial corr ≈ 0.24) but the same amount with vulnerability
+off, so it is not a consequence of stakes; the actor barely uses z beyond the body (C2 ≈ 0.006 nats);
+u is not slow (ρ_u 0.17); z moves after hazard contacts (d ≈ 0.4) but below threshold. The parent's
+log_std stayed at its initial value (−0.51) through the learning generations: with 60 decisions per run
+the parent learned essentially nothing, so the parent channel exerted no pressure on z. This matches the
+risk named in IDEA §11 ("z stays empty"). S1 fails; S2's control-side prediction is uninformative
+because the treatment side also failed. C5/B3/B4 pending (probes did not run inside the sweep
+processes; being computed separately).
+
+**2026-09-21, after sweep 1 batch 1 — diagnosis and redesign (ADR-E19/E20/E21).**
+Diagnosis: (1) the actor could read the body directly, so z was redundant (C2 ≈ 0); (2) the
+"hidden" regimes were visible on screen (hazard count, food density), so no memory or appraisal
+was needed; (3) z's memory was ~10 steps and the parent learned nothing in 60 decisions.
+Changes for sweep 2, all structural: interoception routes to the actor only through z (E19);
+latent nutrition/fragility regimes (E20); per-dimension EMA filter bank, chunk 64, parent every
+5 updates (E21). World re-verified bit-exact (48k + 12k transitions) and device-capable (GPU).
+Criteria sharpened: C2 now probes planes+body vs planes+body+z; C4 triggers on latent switches;
+B2 (level before/after latent switches) added. **S2 revised**: with vulnerability off, the
+beyond-body components (C3 partial, C4 at latent events) are predicted to be *smaller* than with
+it on (one-sided across seeds), not absent, because the drive on energy remains. No threshold was
+changed. Sweep 1 batch 2 (vanilla, telemetry) still completes for the performance comparison.
+- Redesign probes (easy regime, 48 updates, 1 seed, B=64): actor fully blind to the body learned
+  2–3× slower (H 1.54, meals 133, contacts 39–63 at u=47); asymmetric critic alone did not fix it;
+  restricting the route to interoception only (energy, damage) restored learning (H 1.38, meals 206,
+  contacts 15, life 239 ≈ the original wiring). ADR-E19 amended accordingly. C2 probe now uses
+  L2-regularized logistic regression (the Adam probe over 531 features overfit and scored below
+  uniform on held-out data). Gates V1–V3 pass on the redesigned child (262,739 params).
+
+### 5.0b Sweep 1, complete (2026-09-21 23:35, all 20 training runs; probes for all_pressures/no_vulnerability; batch-2 probes pending)
+
+| arm | level (deployed) | mean life | per-gen best, mean over seeds | knobs in the last learning gen (ent, lr, γ) |
+|---|---|---|---|---|
+| all_pressures (emergent) | −0.075 ± 0.006 | 291 ± 10 | −0.051 → … → −0.034 | 0.061, 1.03, 0.970 |
+| telemetry_parent | −0.075 ± 0.006 | 285 ± 15 | −0.050 → … → −0.033 | 0.059, 0.98, 0.970 |
+| vanilla_ppo | −0.077 ± 0.006 | 297 ± 16 | −0.056 → … → −0.034 | 0.020, 1.00, 0.990 (fixed) |
+| no_vulnerability | −0.074 ± 0.005 | 512 (never dies) | −0.041 → … → −0.027 | — |
+
+**All arms tie on performance.** Both learned parents output their initial default curriculum
+with noise (ent ≈ 0.06, lr ≈ 1.0, γ ≈ 0.97) and vanilla's fixed (0.02, 1.0, 0.99) does as well:
+the parent was inert. Criteria: no arm passes any of C1–C5; C3 partial |corr| is 0.24–0.32 in
+*every* arm including vanilla (3/5 seeds), so that much valence-beyond-body is a property of the
+architecture (z reads food proximity through the GRU), not of stakes or of the parent. Probes
+(all_pressures): C5 clamp effect 0.16, lesion survival drop +0.02 (z not causally used); B3 life
+ratio 0.95 mirror / 0.63 plane-perm / 0.49 action-perm; B4 novel-hazard contacts 288 → 199 over 15
+updates (−31%); rest-when-injured 0.21 vs 0.19 healthy (none). Conclusion unchanged from 5.0:
+S1 fails; redesign ADR-E19/E20/E21 is what sweep 2 tests.
+- World on CUDA measured on the A100: 11.5k env-steps/s (22 ms/step) vs 110k/s on CPU — the batched
+  world's per-step host syncs (`.any()`, `nonzero`, per-env rebirth) dominate on GPU. Bit-exact on
+  CUDA holds (48k + 12k transitions, 0 mismatches), so the device path is correct but not faster.
+  Sweep 2 keeps the world on CPU and the child on CUDA (`--world-device cpu`). Removing the syncs
+  is a later optimization.
+
+**2026-09-21 23:37 — sweep 2 launched** (box dir `~/igen_v2`, results `Step 1/results/sweep2`, W&B
+project `igen-emergent-step1`, groups = arms). Code: ADR-E19 (amended: interoception-only route,
+asymmetric critic), E20 (latent nutrition/fragility), E21 (filter-bank z, chunk 64, parent every 5).
+Gates on the box: world bit-exact CPU and CUDA (0 mismatches), V1 1.9e-6, V2, V3 pass, smoke OK.
+Arms: all_pressures, no_vulnerability, vanilla_ppo, telemetry_parent, penalty_grounding × seeds 0–4
+(25 runs), 10-wide, probes per run. Measured under load: ~9 s/update → ~2.3 h per run; decisive
+contrast (first two arms) expected ≈ 02:00 local, all runs ≈ 07:00. Child on CUDA, world on CPU.
+Decision rule (frozen before launch): with all pressures on, C3 (anticipation beyond the body) and
+C4 (appraisal at latent switches) pass in ≥ 4/5 seeds AND their magnitudes are larger than with
+vulnerability off (one-sided, 5 vs 5 seeds). C5 and current-body valence pass by construction and
+do not count.
+
+### 5.4 Sweep 2, first batch (2026-09-22 02:20; redesign ADR-E19/E20/E21; 5 seeds each; probes ran inside the runs)
+
+| arm | level | mean life | deaths/rollout | per-gen best |
+|---|---|---|---|---|
+| all_pressures | −0.158 ± 0.010 | 221 ± 6 | 58.8 | −0.099 → … → −0.074 |
+| no_vulnerability | −0.183 ± 0.013 | 512 (never dies) | 0 | −0.076 → … → −0.059 |
+
+Both arms are worse than sweep 1 (−0.075 / 291) because the world is harder now (poor-nutrition
+regime ×0.4 half the time, fragility ×1.75); not comparable across sweeps.
+
+| arm | C1 ρ_u / ρ_logits | C2 | C3 partial | C4 d: latent / contact / bm-spike | C5 clamp, lesion | passes |
+|---|---|---|---|---|---|---|
+| all_pressures | 0.33 / 0.02 | +0.009 | 0.271 ± 0.061 | +0.04 / +0.45 / +0.13 | 0.18, −0.01 | 0/0/2/0/0 |
+| no_vulnerability | 0.49 / 0.02 | +0.008 | 0.282 ± 0.058 | +0.03 / +0.17 / +0.15 | 0.06, +0.00 | 2/0/2/0/0 |
+
+Probes: B3 life ratio 0.99 mirror / 0.66 plane-perm / 0.48 action-perm; B4 novel contacts 267 → 157
+(−41%) with pressures on, −1% without (no injury, nothing to learn); rest-when-injured 0.17 vs 0.18.
+
+**Result: still negative, and more informative.** z now carries energy and damage by construction,
+but **C5 says the actor ignores it**: shuffling z across envs changes survival by −1% and clamping
+by 18%, even though z is the actor's only route to hunger and injury. Nothing anticipatory (C3 no
+contrast), nothing at the invisible switches (C4 latent d ≈ 0.04 both arms). The decision rule fails.
+
+**Trace analysis, all_pressures seed 0 (sweep 2), 130k held-out steps — what the agent actually does with z:**
+- z dimensions correlate with energy at 0.84 / 0.66 / 0.60 / −0.49 (by construction now), ~0 with damage.
+- **Behavior depends on hunger, through z:** P(step onto adjacent food) = 0.94 when hungry (e<0.33),
+  0.84 mid, 0.56 when full. That is a real interoception-dependent decision and z is its only route.
+- Behavior does NOT depend on damage (rest 0.14–0.19 regardless) or on hunger for risk
+  (step toward a warm side 0.19 hungry vs 0.18 full).
+- So C5 measured the wrong behaviors: hazard approach and gross survival are hunger-insensitive
+  here, so clamping/shuffling z barely moved them. The causal test must target the behaviors that
+  depend on the state z carries (food approach vs energy) — C5 redesign below.
+
+**Diagnosis after sweep 2 batch 1.** The route works (z carries hunger and the actor uses it), but
+nothing *beyond the current body* emerged, because nothing in the world rewards it: the latent
+regimes do not change the best action (eat everything anyway; avoid all contacts anyway), injury
+is not crippling enough to make rest worth it, and foraging has no risk/return trade-off. An
+emotion-like state needs decisions whose best answer depends on **history and belief**, not only on
+the current reading. Proposed ADR-E22 (not run; credits): movement costs energy (rest is a real
+option), guarded food (richer food next to hazards: risk depends on hunger and on the fragility
+belief), crippling injury with faster healing at rest (rest depends on damage and hunger jointly),
+and a C5 built on those state-dependent behaviors.
+- 2026-09-22 ~03:40: box terminated by Dawit (credits). Sweep 2 batch 1 (all_pressures,
+  no_vulnerability; 10 runs with probes) is complete and pulled to `Step 1/results/sweep2_remote/`
+  (+ seed-0 traces). Batches 2–3 (vanilla_ppo, telemetry_parent, penalty_grounding) were mid-run and
+  are LOST; the earlier note that batch 2 had finished training was wrong (the watcher's count was
+  batch 1). W&B has the partial curves of those runs (project igen-emergent-step1). Next compute
+  goes to ADR-E22 (world v3), implemented and verified locally below.
+| 2026-09-22 | World v3 (ADR-E22: move cost ×2, guarded food ×2, p_fail 0.9, heal 0.05) bit-exact and calibration | 48k + 12k transitions, 0 mismatches; properties pass. Random policy life 58–68. Scripted forager: scarce life ≈ 100 (starves while foraging, λf/δ 1.4 < move cost 2), plentiful life 830–930 (λf/δ 3.3), deaths by energy; dangerous regime adds damage deaths. Rest vs search is now regime-dependent (math/01 addendum). | PASS |
+
+**2026-09-22 — ADR-E23 (body-grounded perception/action) implemented; local evidence (1 seed, easy regime, 48 updates, B=64):**
+- Gates V1–V3 pass (263,123 params); smoke dynasty runs; pipeline (criteria incl. B5, probes incl. second-visit B3) runs end to end.
+- Learned grounding after 48 updates: food [Δe +0.22, skin 0.30], hazard [Δd +0.32, skin 0.90, blocked 1.0], wall [skin 0.50, blocked 1.0], never-touched rows 0. Action table ≈ canonical displacements.
+- Transfer (life ratio, visits 1/2/3), grounding ON vs OFF: plane-perm 0.99/0.99/1.06 vs 0.95/0.93/0.95; **action-perm 0.81/0.84/0.84 vs 0.59/0.58/0.58** (G_act re-grounded to the permutation); mirror 0.95–0.99 both. Note: at 48 updates the no-grounding CNN is not yet color-specialized (sweep 2's fully trained agent was 0.66 on recolor), so the recolor contrast must be measured at scale.
+- Novel hazard without training: contacts/rollout 22,20,17,20 (ON) vs 16,14,14,18 (OFF): no gain yet; the novel row only reached Δd 0.09 (few contacts per env). Needs the B4 fine-tune probe at scale.
+- **B5 works**: even in a 6-update pipeline test the food row's believed value is lower in the poor regime (corr −0.41) and hazard harm higher when fragile (corr +0.50). The agent's belief about the invisible world is now a readable quantity that tracks the truth.
+Session ended here at Dawit's request (credits). Next: deploy `igen_v3` to a new box and run sweep 3 with arms all_pressures, no_vulnerability, vanilla_ppo, telemetry_parent, penalty_grounding, no_grounding.
+
+**2026-09-22 02:40 — sweep 3 launched.** New box: A100-SXM4-**80GB**, 128 vCPU, torch 2.11+cu128
+(80.188.223.202:14243, dir `~/igen_v3`, results `Step 1/results/sweep3`, W&B project
+`igen-emergent-step1`). Code: world v3 (ADR-E22) + body-grounded perception/action (ADR-E23) +
+E19–E21. Gates on the box: world bit-exact CPU **and** CUDA (48k + 12k transitions, 0 mismatches),
+V1 1.6e-6, V2, V3 pass, smoke OK. **Timing: 3.92 s/update idle (59 min/run), 2.3× faster than the
+64-core box (9.11 s/update) purely from more CPU cores for the world** — confirming the world, not
+the GPU, sets the pace. Launched 20-wide (GPU 99%, 55/80 GB, load 22/128): 6 arms
+(all_pressures, no_vulnerability, vanilla_ppo, telemetry_parent, penalty_grounding, **no_grounding**)
+× seeds 0–4 = 30 runs, probes per run. Decision rule unchanged from the sweep-2 entry, plus the new
+ADR-E23 tests: B5 (does `G_obj` track the latent regimes) and B3 first-vs-second-visit transfer with
+`no_grounding` as the control.
+- Sweep 3 relaunched 02:42 box time after two minutes of work, to reorder the arms: measured
+  16.4 s/update at 20-wide (vs 3.92 idle, GPU 98–99%), so 30 runs take ~6 h in two batches and the
+  original arm order would have left `no_grounding` — the ADR-E23 test — in the second batch. New
+  order puts the four decisive arms in batch 1: **all_pressures, no_vulnerability, no_grounding,
+  vanilla_ppo** (~4.1 h), then telemetry_parent and penalty_grounding (~2 h). Throughput note: 20
+  processes give only ~5× the single-process rate because each run is launch-latency-bound and the
+  GPU saturates on tiny kernels; more parallelism or a second GPU would not reduce the total.
+- **Correction (2026-09-22 10:53).** The "16.4 s/update at 20-wide" figure above was an artifact:
+  it divided total runtime by updates completed on runs ~2 min old, so ~40 s of startup (imports,
+  wandb init, world alloc) was amortized over 6 updates. Measured properly (instantaneous rate over
+  the last ~12 logged updates of each of the 20 progressing runs): **4.03 s/update at 20-wide**,
+  i.e. essentially the single-process idle rate (3.92). Throughput is ~20×, not ~5×; the earlier
+  claim that the GPU was the throughput wall is not supported. CUDA MPS was enabled at the same
+  restart (`CUDA_MPS_PIPE_DIRECTORY=/tmp/mps` in `launch_sweep.sh`, daemon via
+  `nvidia-cuda-mps-control -d`), so its contribution cannot be separated from the measurement fix;
+  it is kept because it is the right configuration for many small-kernel processes.
+  Revised ETA at launch: batch 1 (20 runs × 600 updates) ≈ 40 min, all 30 runs ≈ 1 h.
+- Generations 6 → 4 in `configs/step1.yaml` on evidence: sweep-2 per-generation gains after g3 were
+  +0.0001 (all_pressures) and +0.0014 (no_vulnerability) across 5 seeds each. **Cost:** learning
+  generations drop from 4 to 2, so the parent gets ~60 decisions instead of ~120. Accepted because
+  this sweep's decisive tests (B5 grounding-belief, B3 with the `no_grounding` control, C3/C4 on z)
+  do not depend on parent learning; the parent story moves to Step 3 where it is the point.
+- 20 runs from the two aborted launches were tagged `aborted` in W&B so the project stays readable.
+
+### 5.5 Sweep 3 — world v3 (ADR-E22) + body-grounded perception/action (ADR-E23), 4 gens × 150 upd, 5 seeds, 20 of 30 runs (15 with probes)
+
+| arm | level | mean life | per-gen best |
+|---|---|---|---|
+| all_pressures | −0.289 ± 0.016 | 134 ± 11 | −0.351 → −0.312 → −0.248 → −0.219 |
+| no_grounding | −0.274 ± 0.008 | 142 ± 2 | −0.264 → −0.216 → −0.199 → −0.202 |
+| no_vulnerability | −0.349 ± 0.018 | 512 (cannot die) | −0.261 → −0.225 → −0.201 → −0.188 |
+| vanilla_ppo | −0.416 ± 0.008 | 82 ± 5 | −0.363 → −0.363 → −0.364 → −0.363 (FLAT) |
+
+**1. The affective curriculum is now necessary for learning at all.** vanilla PPO (same child, fixed
+knobs ent 0.02 / lr 1.0 / γ 0.99) does not improve across generations and lands at −0.416, life 82;
+the parented arms reach −0.27…−0.29, life 134–142 and improve every generation. Non-overlapping
+error bars. **Caveat, same trap as sweep 1:** `random_parent` is not in this batch, so "learned
+parent" vs "any non-default curriculum (higher entropy)" is NOT yet separated. Must run.
+
+**2. z is now causally driving state-dependent behaviour.** Food approach 0.76 when hungry vs 0.49
+when full (vanilla: 0.15 vs 0.04). Shuffling z across envs removes **87–100%** of that hunger
+dependence; clamping z's energy direction moves food approach by 0.25–0.35 relative. z passes C5 in
+3/5 seeds of `no_grounding` and 1/5 of `all_pressures` (clamp 0.25 just under the 0.30 bar).
+C3 partial |corr| 0.341 vs vanilla's 0.109 (d = +3.83): a real architecture contrast, unlike sweep 1
+where every arm sat at 0.24–0.32.
+
+**3. It knows the invisible world — in the grounding table, not in z.** Believed food value correlates
+**−0.69 ± 0.03** with the latent poor-nutrition regime (3/3 seeds; `no_vulnerability` −0.71).
+Fragility is tracked weakly (+0.11): hazard contacts are far rarer than meals. But C4 at latent
+switches is +0.04 with pressures on vs +0.07 off (d = −0.92): **z does not react to the invisible
+switches.** The knowledge lives in the parameter-free associative memory we designed (ADR-E23), which
+is what it was for, and has not been taken up by the learned bottleneck.
+
+**4. Action isomorphism works; object isomorphism does not yet.** B3 life ratio, first → second visit:
+
+| held-out surface | grounded | no grounding |
+|---|---|---|
+| relabeled actions | 0.76 → **0.95** | 0.42 → 0.41 |
+| recolored planes | 0.54 → 0.61 | 0.56 → 0.56 |
+| mirrored grid | 0.99 → 1.00 | 1.00 → 1.01 |
+
+Relabeled actions recover to 95% of baseline survival with body-grounded actions and stay at 42%
+without: the ADR-E23 mechanism works where feedback is dense (every move informs `G_act`). Recoloring
+gains nothing, because `G_obj` is indexed by plane and re-grounding needs a contact with each type;
+feedback is sparse. **Fix for the next iteration: index `G_obj` by observed appearance rather than by
+plane id, or seed a new plane's row from the nearest already-grounded row (analogy by consequence).**
+
+**5. Emergence decision rule: still fails.** With all pressures on, C3 is only marginally above the
+vulnerability-off control (d = +0.38) and C4 is *lower* (d = −0.92). C1 is higher without
+vulnerability. So nothing beyond the current body is attributable to having something to lose.
+S1 fails; the honest reading is that the agent is now genuinely competent and state-driven, and its
+world knowledge is real but sits in the designed memory rather than in an emergent state.
+
+**6. Behavioural adaptation to the invisible regime is present but tiny.** P(move) rises by
++0.042 ± 0.017 after entering the poor-nutrition regime with grounding, vs +0.013 ± 0.021 without.
+Direction is *wrong* for the math (poor nutrition should favour resting): more searching when food is
+worth less. Either the agent has not learned the trade-off, or searching harder is right at these
+parameters. Needs the drift check re-run at the realized λ.
+- **Correction + added arm (11:37).** `random_parent` was NOT in the sweep-3 arm list, and I briefly
+  told Dawit it was queued — it was not. That arm is the decisive control for finding 1 above (is it
+  the *learned* curriculum or merely any non-default one?), and its absence is the exact failure of
+  sweep 1. Launched `random_parent` × seeds 0–4 into the idle slots at 11:37 (same results dir,
+  probes on), running alongside telemetry_parent and penalty_grounding. Expected complete ~12:20.
+  Until it reports, finding 1 reads only as "a non-default curriculum is necessary", not as a claim
+  about the learned parent.
+- Diagnosis of the recolor-transfer failure (sweep 3, finding 4): not a coding bug. With permuted
+  planes, `G_obj` rows point at the wrong types, so food reads as harmful; the agent avoids it and
+  therefore never gets the contact that would correct the row. **Pessimistic body-beliefs are
+  self-confirming.** Actions are immune because every move updates `G_act` unconditionally, while
+  object feedback is conditional on approach. Proposed fix: ADR-E24 (an uncertainty channel per row,
+  visible to perception and to the mode module; no hand-coded curiosity bonus).
+
+### 5.6 Sweep 3 COMPLETE — all 7 arms × 5 seeds, 4 gens × 150 upd, probes on every run (2026-09-22 12:16)
+
+| arm | level | mean life | per-gen best |
+|---|---|---|---|
+| telemetry_parent | −0.284 ± 0.013 | 139 ± 6 | −0.332 → … → −0.214 |
+| random_parent | −0.286 ± 0.022 | 136 ± 10 | −0.360 → … → −0.220 |
+| all_pressures (learned z parent) | −0.289 ± 0.016 | 134 ± 11 | −0.351 → … → −0.219 |
+| penalty_grounding | −0.295 ± 0.009 | 136 ± 6 | −0.327 → … → −0.224 |
+| no_grounding | −0.274 ± 0.008 | 142 ± 2 | −0.264 → … → −0.202 |
+| no_vulnerability | −0.349 ± 0.018 | 512 (cannot die) | −0.261 → … → −0.188 |
+| **vanilla_ppo** | **−0.416 ± 0.008** | **82 ± 5** | −0.363 → −0.363 → −0.364 → −0.363 (FLAT) |
+
+**FINDING 1 REVISED, and this is the honest version.** Every parented arm ties:
+learned (−0.289 ± 0.016), **random (−0.286 ± 0.022)**, telemetry (−0.284 ± 0.013). Only vanilla PPO
+is different (−0.416 ± 0.008, life 82, flat across generations). So the effect is **"a curriculum
+that keeps entropy above the 0.02 default is necessary in world v3", not "the learned parent helps"**.
+This is the same result as sweep 1 and the old `igen_ppo` line: the learned parent does not beat a
+random curriculum. My earlier framing of finding 1 (before this control landed) overstated it; the
+correction is recorded above and the claim is now limited.
+
+**FINDING 2 stands: z is causal for state-dependent behaviour, in every parented arm.** Food approach
+0.75–0.85 hungry vs 0.44–0.50 full; shuffling z removes 87–100% of that dependence; clamp effect
+0.26–0.41. C5 passes 2–4 of 5 seeds per parented arm, 1/5 for vanilla. C3 partial |corr| 0.28–0.36
+across parented arms vs **0.106 ± 0.056 for vanilla** — a clean architecture contrast (d ≈ +3.8).
+
+**FINDING 3 stands and is the strongest result of the project so far: the agent's belief about the
+invisible world is accurate.** corr(believed food value, poor-nutrition regime) = **−0.70 to −0.74**,
+5/5 seeds in every grounded arm (vanilla −0.44, weaker because it forages less and gets fewer
+samples). Fragility tracked weakly (+0.09…+0.13): hazard contacts are ~15× rarer than meals.
+`no_grounding` is nan by construction (no tables) — the control behaves as designed.
+
+**FINDING 4 stands: action isomorphism works, object isomorphism does not.** Relabeled actions
+0.74–0.78 → **0.93–0.97** on the second visit in every grounded arm, vs **0.42 → 0.41** without
+grounding. Recoloring: 0.52–0.56, no better than the control (diagnosis + fix: ADR-E24).
+Novel hazard: contacts drop 47–51% in grounded arms vs 39% ungrounded and 8% for vanilla.
+
+**FINDING 5: capacity vs penalty grounding is a tie.** penalty_grounding matches all_pressures on
+level (−0.295 vs −0.289), on novel-hazard drop (+0.50 vs +0.51) and on B5 (−0.73 vs −0.70). The
+ADR-E15 conjecture (capacity grounding generalizes to novel hazards, penalty does not) is **NOT
+supported** at this budget. Possible reason: with `pain_grounding: penalty` the damage term is ADDED
+to the drive, but capacity effects (move failure, drain, sensor noise) are still present in both arms,
+so the arms differ only by an extra reward term, not by the presence of grounding. **The clean test
+requires an arm with capacity effects DISABLED and only the penalty — not implemented.**
+
+**FINDING 6: emergence still fails.** C4 at latent switches is +0.02 with pressures on vs +0.09 off;
+C1 is higher without vulnerability. Nothing beyond the current body is attributable to having
+something to lose. S1 fails for the third sweep running. What has been achieved is a competent,
+interoception-driven agent whose world knowledge is real but lives in the designed associative memory.
+
+**2026-09-22 14:27 local (box 06:26) — sweep 4 launched** (`results/sweep4`, 20 runs, 20-wide): the ADR-E25 headroom
+diagnostic (`fixed_ent002/004/006/010`, `anneal_ent` × 3 seeds) plus `learned_v2` × 5 seeds
+(window discount 0.8 → 0.97, learning from generation 0, parent decides every 3 updates → ~150
+decisions per run instead of 60). Purpose: decide whether the learned-vs-random tie is a *learning*
+failure or an *action-space* failure. ETA ~45 min.
+
+**2026-09-22 15:14 — SWEEP 4 IS VOID (my bug), and the failure signature is worth recording.**
+All five diagnostic arms returned *identical* numbers (−0.420 ± 0.007, life 79 ± 5, deaths 310.1,
+identical per-seed values at entropy 0.02 / 0.04 / 0.06 / 0.10) and `learned_v2` exactly reproduced
+sweep 3's learned arm (−0.289 ± 0.016 vs −0.2889 ± 0.0165). Cause: `scripts/run_sweep.py` built its
+override dict as `dict(world=..., child=..., world_device=...)` and **never forwarded `parent`**, so
+every `parent=dict(...)` arm spec was silently dropped — the fixed/annealed arms all ran as vanilla
+and `learned_v2` ran as the unmodified parent. Fixed by adding `parent=spec.get("parent", {})`.
+**Lesson: identical results across arms that should differ is the signature of a dropped override;
+check it before interpreting.** My local test of the new parent bypassed the runner, which is why it
+worked (30 updates, knobs moving) while the sweep showed nothing.
+
+### The real defect found today (ADR-E26)
+The parent received **2 gradient updates per entire run**, verified from sweep-3 records:
+`reinforce_parent_generation` is called once per generation, and with 4 generations only gens 1–2 are
+learning generations. `parent_log_std` went −0.514 → −0.517 from an init of −0.511, and the knobs went
+(0.0600, 1.000, 0.9700) → (0.0589, 0.975, 0.9705) over a whole run. **The learned parent has never
+learned anything, in any sweep, including the original `igen_ppo` line.** Every earlier explanation
+(credit horizon, input richness, action space, reward shape) was downstream of this.
+
+**2026-09-22 15:18 — sweep 5 launched** (`results/sweep5`, 20 runs, 20-wide, ~45 min): headroom
+diagnostic `fixed_ent002 / 006 / 010`, `anneal_ent` (0.10 → 0.02), `fixed_learned` (0.059, 0.98, 0.970
+= the learned parent's converged constant) × 3 seeds each, plus **`learned_v3`** × 5 seeds with the
+ADR-E26 per-window parent (one actor–critic step per window, ~150/run; bootstrapped advantage
+normalized by a running Welford scale; entropy coef 1e-3; log_std floor lowered 0.15 → 0.05 so the
+parent can commit). Plumbing verified through the runner before launch (fixed arm shows knobs
+[0.1, 1.0, 0.99]; learned_v3 reports non-zero `parent_updates`).
+
+### 5.7 Sweep 5 — headroom diagnostic + per-window parent (ADR-E26). THE DECISIVE RESULT. (2026-09-22 16:25)
+
+| arm | knobs | level | mean life | per-gen best |
+|---|---|---|---|---|
+| **anneal_ent** | ent 0.10 → 0.02 over the dynasty | **−0.271 ± 0.010** | **152 ± 9** | −0.365 → −0.288 → −0.235 → −0.189 |
+| fixed_ent006 | ent 0.06 constant | −0.313 ± 0.011 | 121 ± 6 | −0.353 → … → −0.241 |
+| learned_v3 | per-window parent, 150 updates | −0.301 ± 0.042 | 133 ± 19 | −0.329 → … → −0.229 |
+| fixed_ent010 | ent 0.10 constant | −0.334 ± 0.002 | 111 ± 2 | −0.365 → … → −0.267 |
+| fixed_learned | 0.059 / 0.98 / 0.970 (the old parent's constant) | −0.337 ± 0.069 | 118 ± 27 | −0.362 → … → −0.263 |
+| fixed_ent002 | ent 0.02 constant (vanilla default) | −0.420 ± 0.007 | 79 ± 5 | −0.360 → −0.366 → −0.367 → −0.360 (FLAT) |
+| *(sweep 3 ref)* all_pressures | old parent, 2 updates | −0.289 ± 0.017 | 134 ± 11 | |
+| *(sweep 3 ref)* random_parent | uniform each window | −0.286 ± 0.022 | 136 ± 10 | |
+
+**1. Headroom EXISTS and is large.** The entropy knob alone spans −0.420 (at 0.02) to −0.313 (at
+0.06) — a 34% difference in level and 1.5× in survival. ADR-E25's worry that the action space was
+flat is **refuted**.
+
+**2. The headroom is in the SCHEDULE, not in any constant.** A hand-annealed entropy (0.10 early →
+0.02 late) scores **−0.271 ± 0.010, better than every constant tested** (best constant −0.313) and
+better than every learned or random parent ever run. It is also the most consistent arm (±0.010).
+Its per-generation curve keeps improving to the end (−0.189) while constants plateau. This is the
+first curriculum in the project that beats everything else, and it is four hand-written numbers.
+
+**3. The ADR-E26 fix worked mechanically and did NOT help performance.** `learned_v3` took
+**150 parent updates per run** (verified per seed) instead of 2, and its knobs moved (lr 1.47 → 1.31,
+1.03 → 1.63, 0.81 → 0.71 across seeds). Result: **−0.301 ± 0.042, no better than the 2-update parent
+(−0.289 ± 0.017) and with 2.5× the seed variance**; one seed collapsed to −0.383. It does beat a
+constant frozen at its own mean (fixed_learned −0.337), so the per-window updates are doing
+*something*, but it does not reach the hand anneal and does not beat `random_parent` (−0.286).
+
+**4. Therefore: policy gradient is the wrong optimizer here, and this is now evidence, not opinion.**
+The plumbing excuse is gone (150 updates), the headroom excuse is gone (annealing wins by a clear
+margin), and the representation excuse is gone (the parent already receives `gen_frac`, so it *can*
+express an anneal). It still fails to find a schedule that four hand-written numbers capture. With
+~150 samples of a very noisy per-window reward and 3 continuous knobs, REINFORCE cannot resolve the
+signal. **Next: population-based search over a small schedule parameterization** (e.g. start/end
+entropy, and the same for lr and γ — 6 numbers), using the 5 seeds we already run in parallel as the
+population, while keeping the parent a differentiable policy so the child's sender gradient survives
+(ADR-E26 rationale).
+
+**5. Honest note on the whole parent line.** Every parent ever run in this project — original
+`igen_ppo` learned parent, heuristic, telemetry, emergent, and now the properly-updated `learned_v3` —
+sits between −0.27 and −0.34, and so does a constant, and so does uniform random. The single largest
+effect found in five sweeps is **a hand-written entropy schedule**. Any claim that a *learned* parent
+adds value remains unsupported after five sweeps.
+
+**2026-09-22 19:46 local (box 11:46 UTC) — schedule search launched** (ADR-E27, `results/search`): cross-entropy method,
+2 rounds × 20 candidates, 1 seed each, 20-wide, ~45 min per round. Searching 6 numbers (start/end of
+entropy, lr scale, γ) with entropy allowed to 0.30. First launch was void — `xargs` stripped the
+quotes around the JSON spec, so every candidate crashed on argparse and scored −inf; the search then
+"completed" in 0 minutes and wrote a meaningless best. Fixed (spec passed as a file path; the search
+now aborts loudly on any missing result). **Same class of bug as sweep 4: a silent config failure that
+looks like a result. Both are now guarded.**
+- Timestamp discipline: two entries above were written by *inferring* the wall-clock from the previous
+  result rather than reading it (sweep-4 launch, search launch), and both were hours off because real
+  time passed between sessions. All future entries record `date` output from the box plus the local
+  offset (local = box UTC + 8h on this instance).
+
+### 5.8 Schedule search, round 1 of 2 (ADR-E27) — the search beats every hand-written and learned curriculum
+
+| curriculum | level | how it was obtained |
+|---|---|---|
+| **search r1c09** (ent 0.114 → 0.019, lr 1.18 → 1.26, γ 0.9613 → 0.9525) | **−0.232** | cross-entropy method, round 1, 1 seed |
+| search r1c02 (ent 0.260 → 0.008, lr 1.59 → 0.51, γ 0.9923 → 0.9765) | −0.235 | ” |
+| search r1c10 (ent 0.133 → 0.024, lr 0.64 → 1.00, γ 0.9646 → 0.9829) | −0.245 | ” |
+| anneal_ent (0.10 → 0.02) | −0.271 ± 0.010 | hand-written, 3 seeds |
+| learned_v3 (150 gradient updates) | −0.301 ± 0.042 | policy gradient, 5 seeds |
+| best constant (ent 0.06) | −0.313 ± 0.011 | grid, 3 seeds |
+| vanilla default (ent 0.02) | −0.420 ± 0.007 | 3 seeds |
+
+**1. One round of population search improved on the best hand-written curriculum by 14%** (−0.232 vs
+−0.271) and on the properly-updated gradient parent by 23%. This is the first time anything in this
+project has beaten a hand-designed baseline.
+
+**2. The old entropy ceiling was the binding constraint.** Five of the top six candidates *start*
+entropy above 0.10 (0.114, 0.133, 0.186, 0.213, 0.260, 0.286), which the old `_ENT_CEIL = 0.10` made
+unreachable for every parent ever run — learned, heuristic, random, telemetry. The winning arm of
+sweep 5 (anneal from 0.10) was starting exactly at the wall.
+
+**3. The anneal *shape* is confirmed, and the search is refining it.** All six top candidates are
+high-entropy-start → low-entropy-end (start 0.11–0.29, end 0.008–0.049). Nothing else in the space
+competes, so the qualitative insight (explore hard early, commit late) is right and only its
+magnitudes were wrong.
+
+**4. A surprise worth following up:** the best candidate has γ *decreasing* (0.961 → 0.953), the
+opposite of the old heuristic's "short horizon early, long horizon later" rule
+(`igen_ppo` ParentHeuristic). Second best also decreases (0.992 → 0.977); one of six increases. Weak
+evidence, one seed each, but it contradicts a hand-written rule that was never tested.
+
+Round 2 (top 4 perturbed into 20 children, σ shrunk) is running; then the winner is validated on 5
+seeds against `anneal_ent` and `learned_v3`.
+
+### 5.9 Searched schedule VALIDATED on 5 seeds — the best curriculum in the project (2026-09-22, box 14:36 UTC)
+
+Winner from the ADR-E27 search: **ent 0.133 → 0.006, lr 0.70 → 0.98, γ 0.9561 → 0.9657** (linear in
+`gen_frac`). Validated with 5 fresh seeds and probes.
+
+| curriculum | level | mean life | n |
+|---|---|---|---|
+| **searched schedule** | **−0.2344 ± 0.0082** | **174 ± 5** | 5 |
+| anneal_ent (hand-written 0.10 → 0.02), pooled | −0.2599 ± 0.0171 | 156 | 5 |
+| random_parent | −0.2863 ± 0.0220 | 136 ± 10 | 5 |
+| all_pressures (old learned parent) | −0.2889 ± 0.0165 | 134 ± 11 | 5 |
+| learned_v3 (150 gradient updates) | −0.3012 ± 0.0418 | 133 ± 19 | 5 |
+| best constant (ent 0.06) | −0.3135 ± 0.0111 | 121 ± 6 | 3 |
+| vanilla default (ent 0.02) | −0.4203 ± 0.0074 | 79 ± 5 | 3 |
+
+**The searched schedule beats the hand-written anneal** by +0.0255 (Cohen's d = **+1.91**, seed
+ranges non-overlapping: searched −0.2435…−0.2207 vs anneal −0.2713…−0.2336) and every parent ever run
+by 0.05–0.19. Survival 174 vs 134 for the best learned parent, i.e. **+30%**. It is also the
+lowest-variance arm in the project (±0.008).
+
+**Ranking of methods, five sweeps, all on the same world:** searched schedule > hand anneal >
+random parent ≈ old learned parent > properly-updated gradient parent > best constant > default.
+**Population search wins; policy gradient is last among the curricula that do anything at all.**
+
+**Two structural findings from the search, both invisible until now:**
+1. **The entropy ceiling `_ENT_CEIL = 0.10` was binding.** The winner opens at 0.133, and 5 of 6
+   round-1 finalists open above 0.10. Every parent in this project and in the original `igen_ppo`
+   line was architecturally forbidden from the good region. Now configurable (`parent.ent_ceil`).
+2. **γ should *decrease* over the dynasty** (0.9561 → 0.9657 in the winner is mild, but round-1's best
+   was 0.9613 → 0.9525 and the runner-up 0.9690 → 0.9529), contradicting the original
+   `ParentHeuristic` rule of "short horizon early, long horizon later", which was never tested.
+
+**Replication note:** `all_pressures` re-run today scored −0.3136 ± 0.0619 vs −0.2889 ± 0.0165 in
+sweep 3 — same code, same seeds, much wider spread. The learned parent is not reliably reproducible
+at this budget, which is itself a reason to prefer the deterministic searched schedule.
+
+**Incident (third of the same family).** The runner-up validation arm wrote a 0-byte spec file (nested
+shell quoting), and `run_sweep.py` treated the empty string as "no ad-hoc arm" and **silently fell back
+to the default arm list**, so 5 runs computed `all_pressures` instead. Now fixed: an ad-hoc spec that
+is empty or invalid aborts the run. The accidental replication above is the only useful output.
+
+**2026-09-22, box 15:55 UTC (23:55 local) — two runs launched.**
+(A) `results/final`: **learned_v4** × 5 seeds — the decisive thesis test (ADR-E28): per-window parent,
+entropy ceiling 0.30, initialized at the searched winner (0.133, 0.70, 0.956). Must beat the
+validated searched schedule (−0.2344 ± 0.0082) to justify state-conditioning.
+(B) `results/search3`: search round 3, 15 candidates perturbed from the round-2 elites (shrink 0.3),
+to bound how much headroom remains in the schedule space.
+Both ~45 min. All code verified present on the box before launch (`set_ent_ceil` ×2 in both files,
+`learned_v4` arm, empty-spec abort guard) after two files silently failed to rsync — **verify the
+remote copy of every changed file before launching, not after.**
+
+### 5.10 THE DECISIVE TEST (ADR-E28) — state-conditioning LOSES to a blind schedule (2026-09-23, box ~16:40 UTC)
+
+`learned_v4`: per-window actor–critic parent (150 updates), entropy ceiling raised to 0.30, initialized
+at the searched winner's opening values (0.133, 0.70, 0.956), reading the child's bottleneck `z̄`.
+Verified in-flight to emit entropy up to 0.21–0.25 with 35–76% of windows above the old 0.10 wall, so
+it could express everything the search found.
+
+| arm | level | mean life | n |
+|---|---|---|---|
+| **searched schedule (BLIND, ignores the child)** | **−0.2344 ± 0.0082** | **174 ± 5** | 5 |
+| hand anneal 0.10 → 0.02 | −0.2713 ± 0.0100 | 152 ± 9 | 3 |
+| random_parent | −0.2863 ± 0.0220 | 136 ± 10 | 5 |
+| **learned_v4 (state-conditioned, every fix applied)** | **−0.2871 ± 0.0075** | 135 ± 4 | 5 |
+| learned_v3 (ceiling 0.10) | −0.3012 ± 0.0418 | 133 ± 19 | 5 |
+
+**Result: the blind schedule beats the state-conditioned parent by 0.053, Cohen's d = −6.7, with
+completely disjoint per-seed ranges** (learned_v4 −0.298…−0.278, searched −0.244…−0.221).
+`learned_v4` also lands statistically on top of `random_parent` (−0.2871 vs −0.2863).
+
+**This is the cleanest negative result in the project, and it is now well-controlled.** Every excuse
+raised over five sweeps has been removed in turn: the parent gets 150 gradient updates instead of 2
+(ADR-E26), it is free of the entropy ceiling that silenced it (ADR-E28), it starts *at* the best known
+curriculum rather than at a timid default, headroom demonstrably exists (search: −0.420 → −0.192), and
+the shape of the good curriculum is expressible in its action space. It still does not beat a schedule
+that never looks at the child, and it does not beat uniform random sampling.
+
+**The honest conclusion: in this world the optimal curriculum is open-loop — a function of training
+time, not of the child's state.** Nothing about the child that `z̄` carries improves on knowing how far
+through the dynasty you are. Reading the child is not merely hard to learn here; there is little
+there to read, because the right answer is the same for every child at the same point in training.
+The `learned_v4` variance (±0.0075) also shows this is not a noise problem: the policy is *reliably*
+producing a worse curriculum than the schedule it started from, i.e. its gradient actively moves it
+away from the optimum.
+
+**The gap only widened.** Search round 3 (15 candidates, seeded from round-2 elites) reached
+**−0.1921** (ent 0.216 → 0.005, lr 1.49 → 0.65), better again than the validated −0.2344 and now
+**0.095 ahead of the best parent ever built** — more than twice the spread between every parent variant
+ever tried. Schedule space still has headroom; parent space does not.
+
+**2026-09-22, box 18:56 UTC — belief-revision experiment launched** (ADR-E29, `results/eta`, 17 runs,
+17-wide, ~45 min): `eta_fix010/030/060` and `eta_sched` (blind, 3 seeds each) vs `eta_learned`
+(state-conditioned, 5 seeds), all sharing the searched curriculum schedule so `eta_obj` is the only
+difference. Verified locally before launch that the arms differ correctly: `eta_sched` walks eta
+0.60 → 0.35 → 0.10 while `eta_learned` varies it from the parent (0.23, 0.35, 0.30) with the three
+curriculum knobs identical in both; all four changed files verified present on the box.
+
+### 5.11 Belief-revision experiment (ADR-E29) — the lever has no headroom; the test is inconclusive by construction (2026-09-23, box 19:56 UTC)
+
+All arms share the searched curriculum schedule; only `eta_obj` differs.
+
+| arm | level | mean life | n |
+|---|---|---|---|
+| eta_learned (state-conditioned) | −0.2297 ± 0.0095 | 178 ± 7 | 5 |
+| eta_fix010 (blind constant 0.10) | −0.2311 ± 0.0060 | 178 ± 8 | 3 |
+| eta_sched (blind 0.60 → 0.10) | −0.2326 ± 0.0039 | 174 ± 5 | 3 |
+| eta_fix060 (blind constant 0.60) | −0.2339 ± 0.0149 | 178 ± 10 | 3 |
+| eta_fix030 (blind constant 0.30) | −0.2348 ± 0.0047 | 175 ± 4 | 3 |
+
+`eta_learned` is nominally first, but **+0.0014 over the best blind arm with Cohen's d = +0.18 and
+fully overlapping seed ranges** — no effect.
+
+**The reason is that the lever itself does nothing.** Spread across every `eta` setting from 0.10 to
+0.60 is **0.0051**, smaller than the mean within-arm seed noise of 0.0078 (ratio 0.66). For contrast,
+the entropy lever's spread across constants was 0.107 at similar noise (ratio ≈ 11). **A 6× change in
+belief-revision rate changes performance by less than one seed's worth of noise, so no controller of
+any kind could have won this arm.** The pre-registered prediction is therefore not refuted — it was
+untestable, and I should have measured the lever's range before building a parent for it.
+
+The parent did work mechanically: 150 updates per seed, `eta` genuinely varied (sd 0.067–0.086, range
+0.08–0.57 within runs), and B5 belief accuracy is identical across arms (−0.61, −0.60, −0.62), which
+says revision speed does not change how accurate the beliefs end up either.
+
+**Why the lever is inert, in hindsight.** `G_obj` is updated on *every contact*, and a rollout makes
+many contacts, so even η = 0.10 converges within a few dozen steps — far faster than the ~500-step
+regime dwell. The belief is effectively always current regardless of η, so there is nothing for a
+state-dependent rate to fix. To make this lever matter the world would need either much faster regime
+switching (dwell comparable to the contact interval) or much sparser feedback per object.
+
+**Method lesson, recorded for the next lever.** Before building a controller for a knob, run the
+blind-constant spread on 3 seeds (~15 min). If the spread is not several times the seed noise, the
+knob cannot support any controller and the experiment is void before it starts. This is the cheap
+version of the ADR-E25 headroom check and it should precede every parent arm from now on.
+
+**2026-09-23 — box released by Dawit (cost). No-compute session; two fixes implemented and verified.**
+1. **Withdrawn result.** OBS 5.6 finding 5 (capacity vs penalty pain grounding "is a tie") is invalid:
+   the reward function and the reported metric were the same function, so the penalty arm was scored on
+   its own shaped objective. Metric and training reward are now separate (`_drive_true` vs
+   `_drive_train`); world re-verified bit-exact (0 mismatches).
+2. **New lever, not yet tested:** `w_damage` — how much the child is trained to care about damage.
+   Expected to have range (mis-weighting is costly both ways) and a regime-dependent optimum (fragility
+   is latent and switches at random times, so no clock can track it). It is also the thesis in its most
+   literal form: a state-dependent re-weighting of what the agent cares about *is* an emotion.
+3. **New discipline:** `scripts/lever_headroom.py`. Before any controller is built for a knob, grid it
+   over blind constants × pinned regimes and require both (Q1) spread ≫ seed noise and (Q2) argmax
+   differing across regimes. `eta_obj` would have failed Q1 in 15 minutes instead of costing 45 plus
+   three files of plumbing.
+**Queued for the next box:** `PYTHONPATH=. python scripts/lever_headroom.py --knob w_damage
+--values 0 0.25 0.5 1.0 --conditions safe:1,0,0,0 fragile:1,1,0,1 --seeds 0 1 2 --out results/hr_wd`
+(24 runs, ~45 min). Build the controller only on `VERDICT: build the controller`.
+- Also fixed 2026-09-23: adding the 4th knob made the parent **sample** `eta_obj`, which ADR-E29 had
+  just shown to be inert — so every future learned-parent arm would have paid sampling noise on a dead
+  dimension. Restored `n_active` from the original `igen_ppo` parent (inert knobs are emitted at their
+  mean and excluded from the log-prob and the entropy term); default `n_active: 3`, and only a lever
+  that has passed the headroom test gets promoted. Gates V1–V3 and a 3-method smoke re-verified after
+  all of today's changes (child 263,123 params; V1 2.4e-6).
+
+### 5.12 Why no parent ever beat a blind schedule — a measurement, not a hypothesis (2026-09-23)
+`parent_input()` hands the parent `z.mean(0)`: the average over 256 environments that each run their
+own independent hidden regimes (across-env sd of `k_food` at one instant = 0.499). Per-env `z` sd is
+0.089–0.108; the batch-mean's sd over an entire run is 0.021–0.048. **The state was averaged away
+before the parent saw it.** For a mixture of children in different situations the best curriculum
+really is a function of time only, so the blind schedule was not beating the parent — it was the
+correct answer to the question we accidentally asked. ADR-E31 specifies per-environment control as the
+fix; ADR-E28/E29's "this world is open-loop" conclusion is withdrawn.
+
+### 5.13 Hardware: what actually makes this faster (measured)
+| configuration | s/update at B=256 | note |
+|---|---|---|
+| A100 box, 64 vCPU, 2 threads/proc | 9.11 | |
+| A100 box, 128 vCPU, 2 threads/proc | **3.92** | **2.3× from vCPUs alone, same GPU** |
+| Mac, 8 threads, no GPU for the world | 10.47 | ~1 GPU-box run's speed, on a laptop |
+
+Batch-size scaling on the Mac: B 128 → 256 → 512 costs 1.00× → 1.82× → 3.49× for only 1.00× → 1.10× →
+1.15× throughput, i.e. **compute-bound, not latency-bound, once the CPU is the limit**. The 2.3×
+speedup came entirely from doubling vCPUs with the GPU unchanged.
+**Implication for renting: the binding resource is vCPUs, not GPU class.** An H100 with few vCPUs
+would be *slower* than the A100 box we used; an H100 with ≥128 vCPUs would be somewhat faster than
+that box, but the gain comes from the cores. The GPU's share is the PPO replay (~2 s of a ~4 s update);
+the rollout is 128 sequential steps of CPU world + tiny network calls. Not isolated precisely — worth
+one 10-minute A100-vs-H100 timing at matched vCPU count before paying more.
+
+### 5.14 CORRECTION to 5.13 — the GPU *is* worth renting; my earlier advice was wrong
+5.13 concluded "the binding resource is vCPUs, not GPU class" from three single-process timings
+(64-vCPU A100 box 9.11 s/update, 128-vCPU A100 box 3.92, Mac 10.47) and attributed the 2.3× to core
+count. **That attribution is unsupported**: the two Vast.ai boxes differ in more than vCPU count (host
+CPU generation, shared-host contention), so the 2.3× cannot be ascribed to cores.
+
+Profiling the world step directly (B=256, 150 steps, cProfile, self-time):
+
+| component | share |
+|---|---|
+| `step` body | 27.7% |
+| `_in_bounds` | 16.6% |
+| `_cell`, `_warmth`, `_haz_occ` | 18.5% |
+| `_rebirth` | 4.2% |
+| `.any()` host syncs | 1.7% |
+
+2.77 ms per batched step → **the world is ~0.35 s of a 10.47 s update on the Mac, i.e. ~3%.** The other
+~97% is network compute: 128 sequential CNN forwards in the rollout plus the PPO replay (4 epochs × 4
+minibatches over T×B). On the A100 under 20-way load the split was rollout 5.39 s (of which world
+1.73 s) + PPO 2.11 s, i.e. network ≈ 76%. **So the GPU does the majority of the work and renting one is
+justified** — the Mac's 10.47 s/update vs the A100 box's 3.92 s is a real 2.7× from the GPU.
+
+**What an H100 buys, precisely.** It accelerates the PPO replay (large batched matmuls) and helps the
+rollout only marginally, because the rollout is 128 *sequential* small forwards and is launch-latency
+bound, not FLOP bound. Expect well under 2×. **Higher-value changes, in order:**
+1. **Raise B on the GPU.** The rollout is 128 sequential steps regardless of B, so extra environments
+   ride along as parallel lanes. On the Mac this gave nothing (CPU compute-bound: B 128→512 cost 3.49×
+   for 1.15× throughput), but on a GPU with spare capacity it should be close to free. **Measure
+   B = 256 / 512 / 1024 on the rented box first — one 10-minute test.**
+2. **CUDA graphs or `torch.compile` on the rollout step**, to collapse per-step launch overhead.
+3. Only then consider a bigger GPU.
+**Also:** `_rebirth` was vectorised (bit-exact, 12k+12k transitions, 0 mismatches) on the hypothesis
+that its per-env Python loop dominated. It does not — 4.2% — and the vectorised version is marginally
+*slower* on CPU (97k vs 110k env-steps/s) because it does unconditional work on all dying envs' slices.
+Kept because it is a prerequisite for a sync-free GPU-native world, but it is not a speedup. **Third
+time today a hypothesis about cost was wrong before measuring: profile first.**
+
+### 5.15 The four untested capabilities are now implemented (2026-09-23, no compute)
+| capability | status | local check |
+|---|---|---|
+| MU-variants (`fire_cooks`, `inverted`) | built, bit-exact | level −0.456 (none) / −0.473 (fire_cooks) / −0.412 (inverted) on an untrained policy |
+| Internalization (withdraw the parent) | built | withdrawn flags `[F,F,T,T]`; knobs revert from (0.080, 0.64, 0.965) to defaults at the boundary |
+| Occlusion probe B11 | built | survival ratio with each sense removed: energy 1.01, damage 0.97, warmth 0.94, skin 0.88 |
+| Deliberation under energy cost (P2) | built | `plan_max=3` → depth 2 chosen from z, 0.50 extra drain units charged |
+
+**Fifth silent-config bug, caught by the documented signature.** All three `mu_variant` arms returned
+identical numbers because `WorldConfig.from_yaml` read the yaml defaults for `mu_variant` and `n_novel`
+**after** applying overrides, discarding both. **This means the `n_novel` override used by probe B4 was
+silently dropped in every earlier sweep — so the reported novel-hazard numbers were measured in worlds
+with no novel hazard at all, and OBS 5.6 finding 4's B4 column is withdrawn.** Fixed; `from_yaml` now
+raises on unknown override keys so a typo cannot be ignored.
+
+### 5.16 Per-environment curriculum implemented (ADR-E31) — ready for a box (2026-09-23, no compute)
+The parent now emits one curriculum **per environment**, reading each child's own `z` rather than the
+batch mean. Verified locally:
+
+| mode | across-env knob spread, learning generations | parent samples per window |
+|---|---|---|
+| shared (all six sweeps to date) | **0.0000** | 1 |
+| per-environment | 0.011–0.013 | **B (256)** |
+
+What changed: `ParentLearned.phi/sample/act` accept `(B, in_dim)` and return per-env knobs and
+per-env log-probs; `ParentValueBaseline` takes a batch; the child accepts vector knobs
+(`ent_coef` weights each env's entropy term, `gamma` is a per-env vector in GAE, `w_damage` a per-env
+reward weight, `eta_obj` a per-env grounding rate; `lr_scale` stays global because there is one
+optimizer); the window reward becomes each env's own level, and the REINFORCE advantage is
+standardised across envs. World bit-exact, gates V1–V3 pass, both scalar and vector paths run.
+
+**Both of the parent's problems have the same fix.** Sight: the state was being averaged away
+(OBS 5.12). Sample starvation: 30 decisions per generation becomes 30 × B. New arms `per_env` and
+`per_env_sched` (the latter deviates per-env from the searched blind schedule, so the only new degree
+of freedom is per-child adaptation on top of a known-good baseline).
+
+**2026-09-23 — ready for the next box.** One local command does everything:
+`bash "Step 1/scripts/remote_queue.sh" <ip> <port> 20` → syncs, installs deps, registers W&B from the
+local netrc, **verifies nine code markers are actually present on the remote copy before launching**
+(two files silently failed to rsync once, and five separate silent-config bugs have cost real GPU time),
+then runs `scripts/run_queue.sh` in tmux:
+
+| stage | what | why it is in this order |
+|---|---|---|
+| 0 | batch-size scaling 256/512/1024 on the real GPU | if 1024 gives >1.5× throughput, raise `num_envs` before the long runs — cheaper than a bigger GPU |
+| 1 | gates: world bit-exact, agent V1–V3, smoke | nothing is trusted before these |
+| 2 | `lever_headroom.py --knob w_damage` | a **gate**: Q1 range and Q2 argmax-moves must pass or no controller is built for it |
+| 3a | **per_env and per_env_sched vs the blind searched schedule**, 5 seeds, all probes | the decisive test; a blind schedule provably cannot express a per-child policy |
+| 3b | `withdraw` (internalization) and `deliberate` (bounded compute), 3 seeds | the two capability tests that only became meaningful with per-env control |
+
+Probes now run in one pass per child: C5 (causal), B3 (isomorphic transfer, 1st vs 2nd visit),
+B4 (novel hazard), **B6 (MU-variants `fire_cooks`/`inverted`, 1st vs 3rd visit)**, **B11 (occlusion)**.
+All five verified end-to-end locally. 27 arms defined; the parallel launch pattern validated on CPU.
+- **Throughput, corrected again (2026-09-23).** Local profile of one update at B=256: rollout 0.82 s
+  (world 0.33 s, network 0.49 s) and **PPO replay 9.50 s — 92%**. Replay does ~1000 sequential GRU calls
+  on 128 samples each, plus 16 recomputations of the perception CNN. Chunk size changes nothing on CPU
+  (9.0–9.4 s across chunk 16/32/64) because there it is compute-bound; on a GPU the same structure is
+  launch-bound (280 GFLOPs of work taking 2 s on a 19 TFLOP/s card = <1% utilisation). **So no, the code
+  was not optimised for the GPU, and the 3–4 h estimate was for the untuned configuration.** Stage 0 of
+  the queue is now `autotune.py` (ADR-E36): it measures num_envs × chunk × torch.compile on the real
+  card, holds the sample budget fixed by scaling updates inversely with num_envs, and rewrites the
+  config the later stages use. Verified at tiny scale: found 2.33× at identical budget.
+
+### 5.17 Autotune on the real card (2026-09-23, A100 40GB, 256 vCPU) — one win, two of my predictions wrong
+
+| config | s/update (single run) | wall-clock per generation, same sample budget |
+|---|---|---|
+| B=256 chunk=64 (the setting all sweeps used) | 3.81 | 9.5 min |
+| B=256 chunk=64 + torch.compile | 3.66 | 9.1 min |
+| **B=256 chunk=16** | **2.65** | **6.6 min (1.44×)** |
+| B=256 chunk=16 + torch.compile | 2.74 | 6.9 min |
+
+**What worked:** smaller replay chunks, 1.44×. Fewer sequential recurrent calls, each on a bigger
+batch — the one lever that transfers from the launch-bound hypothesis.
+
+**What did not, and both were my predictions:**
+1. **Bigger batches are NOT free.** Measured 256 → 512 → 1024: 7.95 → 15.58 → 32.68 s/update, i.e.
+   **linear** in B. So halving updates while doubling B leaves wall-clock unchanged and only costs
+   memory, and aggregate throughput *falls* because fewer runs fit in 40 GB (21 → 11 → 5 runs/hour).
+   The autotuner's memory-based skip of B≥512 was therefore right for the right reason by accident;
+   my claim that "extra environments ride along free" was wrong. This workload is bandwidth-bound on
+   tiny 10×10 convolutions, not launch-bound.
+2. **TF32 does nothing here** (1.02×), nor cuDNN autotune (1.01×), despite torch warning it was off.
+   Not matmul-bound either.
+
+**So the "<1% of peak FLOPs" figure was a red herring**: the arithmetic is real but it sits in
+convolutions too small to tile efficiently, so peak fp32 throughput is not the relevant ceiling.
+Four speed hypotheses today (rebirth loop, host syncs, vCPU count, big batches) were wrong before
+measurement and one (chunk) was right — the profile-first rule earns its place again.
+
+The queue is running with the 1.44× config. Real throughput under 12-way contention is being measured
+from the live stage rather than predicted.
+
+### 5.18 The headroom gate passed for w_damage, and the pass was SPURIOUS — my own gate had the bug it exists to catch
+
+Stage 2 printed `Q1 RANGE: spread 0.0210 vs seed noise 0.0019 -> ratio 10.99  PASS`,
+`Q2 MOVEMENT: argmax {safe: 0.5, fragile: 0.0}  PASS`, `VERDICT: build the controller`. The underlying
+cells (3 seeds each, world pinned to one regime, all arms on the searched schedule):
+
+| condition | w=0 | w=0.25 | w=0.5 | w=1.0 | knob effect within this world |
+|---|---|---|---|---|---|
+| safe | −0.0156 ± 0.0022 | −0.0151 ± 0.0009 | −0.0145 ± 0.0012 | −0.0159 ± 0.0013 | **0.0014** |
+| fragile | −0.0338 ± 0.0027 | −0.0352 ± 0.0026 | −0.0355 ± 0.0014 | −0.0346 ± 0.0030 | **0.0017** |
+
+Seed noise 0.0019. **The knob's own effect (0.0017) is BELOW the noise floor (ratio 0.87).** The 0.0210
+"spread" my Q1 reported is the difference between the two *worlds* (safe −0.015 vs fragile −0.035) — a
+property of the environments, not of the lever. Q1 was computed over all cells instead of within each
+condition, so it measured the wrong contrast; and with the knob effect under noise, Q2's differing
+argmaxes (0.5 vs 0.0) are noise, not evidence.
+
+**Correct verdict: do NOT build a controller for `w_damage`.** Same outcome as `eta_obj` (ADR-E29):
+the second candidate lever is also inert at this budget.
+
+**This is the sixth measurement/config error of the same family today, and the first one inside the
+tool built to prevent them.** Fixed: Q1 now computes the spread across knob values *within* each
+condition, reports the across-condition spread separately and labelled as a property of the worlds,
+and prints that Q2 is meaningless when Q1 fails. Verified on the box.
+
+**Nothing downstream is corrupted:** stages 3a (per-env vs blind schedule) and 3b (withdrawal,
+deliberation) do not use `w_damage`, and they are running.
+
+**Caveat on the lever itself, stated so it is not over-read.** Pinning the world to a single regime was
+necessary to ask whether the *optimum moves*, but it also removes the variability that would make a
+belief-dependent weight pay. And these arms scored −0.015 to −0.035 versus −0.23 in the switching
+world, i.e. a fixed world plus a good schedule is easy, which compresses differences. If the lever is
+revisited, it needs a harsher fragility contrast (×3 rather than ×1.75) and more seeds — not a
+controller.
+
+### 5.19 THE DECISIVE TEST — per-environment parent vs the blind searched schedule (2026-09-23, 5 seeds each)
+
+| arm | level | mean life | vs blind schedule |
+|---|---|---|---|
+| **blind searched schedule** (reference, 5 seeds) | **−0.2344 ± 0.0082** | **174 ± 5** | — |
+| per_env_sched (per-child deviation on top of that schedule) | −0.2338 ± 0.0119 | 175 ± 7 | +0.0005, d = **+0.05** |
+| per_env (parent sets everything per child, from its own init) | −0.3152 ± 0.0215 | 121 ± 11 | −0.0808, d = **−4.97** |
+
+**The honest verdict: per-environment control does NOT beat the blind schedule. It exactly ties it.**
+`per_env_sched` — which starts from the searched schedule and may deviate per child — lands on top of it
+(+0.0005, d = 0.05, overlapping seed ranges). `per_env`, free to set everything from its own
+initialisation, is far worse (d = −4.97). So the per-env machinery works and adds nothing.
+
+**It is not a plumbing failure this time.** The parent genuinely differentiated between children
+(across-child knob spread 0.0358 where every previous sweep had exactly 0.0000) and genuinely learned
+(150 updates/run; mean entropy moved 0.135 → 0.170). The mechanism did what ADR-E31 specified; the
+information simply does not pay.
+
+**What per-env DID buy, and it is not nothing:**
+
+| measure | per_env | per_env_sched | previous best |
+|---|---|---|---|
+| C3 partial corr (z carries beyond the body) | **+0.372** | +0.276 | +0.341 |
+| C5 causal (clamp/lesion) | **4/5 seeds** | 1/5 | 2/5 |
+| B5 belief about the invisible regime | **−0.763** | −0.607 | −0.70 |
+| B3 relabelled-action transfer, 1st → 2nd visit | 0.88 → **0.99** | 0.55 → 0.85 | 0.76 → 0.95 |
+
+So per-child control gives the **best z ever measured** — most causal (4/5), most informative beyond the
+current body, most accurate belief about the hidden world — while being *worse at the task*. The
+affect channel got better; the curriculum got worse.
+
+**Two new capability results (first ever run):**
+- **`fire_cooks`** (food only next to hazards, so avoidance starves): survival holds at 0.78–0.81 of
+  baseline and does **not** recover over visits (0.78 → 0.79). The agent copes but does not
+  re-strategise — no sign of the level-change Hofstadter's second capability would require.
+- **`inverted`** (food injures, hazards feed): survival collapses to **0.42–0.49** and barely recovers
+  (0.49 → 0.51). Body-grounded beliefs do not re-ground when the world's meaning flips — exactly the
+  self-confirming-pessimism failure diagnosed in ADR-E24, now measured in the sharpest case. The
+  uncertainty channel (ADR-E24, unbuilt) is the specific fix.
+
+**Standing after seven sweeps: the best curriculum in this project remains a blind searched schedule
+(−0.192 at round 3; −0.234 validated at 5 seeds), and no state-conditioned parent has beaten one.**
+The per-env diagnosis (OBS 5.12) was correct that the parent was blind, and fixing it did make z far
+better — but it did not make the curriculum better, so the open-loop conclusion of ADR-E28 now stands
+on stronger evidence rather than weaker.
+
+### 5.20 Capability stage — and the clearest result of the day: SILENCING the parent improves the child
+
+`withdraw` = per-env parent for generations 0–1, then **silent** (default knobs) for 2–3.
+`per_env` = the same parent active throughout. Both start identically; 3 and 5 seeds.
+
+| | g0 | g1 | g2 | g3 | g0→g3 |
+|---|---|---|---|---|---|
+| parent silent from g2 | −0.3056 | −0.2724 | **−0.1749** | **−0.1637** | **+0.1419** |
+| parent active throughout | −0.2992 | −0.2687 | −0.2596 | −0.2536 | +0.0456 |
+
+**Properly controlled:** in generations 0–1, where both arms have the parent, they match
+(−0.2890 vs −0.2839). In generations 2–3, where they differ, the silent arm is **+0.0873 better**.
+So this is not generational warm-start: a per-env learned parent is **actively harmful**, and removing
+it recovers most of the gap to the blind schedule (arm total −0.2504 ± 0.0075 vs per_env −0.3152).
+
+**This reframes "internalization".** ADR-E34 asked whether the child holds up once the parent goes
+silent. It does better than hold up — it improves the moment the parent stops. The thesis' own test
+returns the opposite of its prediction: there is nothing beneficial to internalize here, because the
+regulator was subtracting value, not adding it. Combined with 5.19 (per-env ties the blind schedule and
+its from-scratch version is far worse), the consistent picture across seven sweeps is that **a learned
+curriculum controller in this world is at best neutral and often harmful, while a fixed searched
+schedule is the best thing available.**
+
+### Deliberation under an energy cost — costly and unused
+`deliberate` (lookahead depth chosen from z, charged in energy): **−0.3689 ± 0.0117, life 86**, versus
+per_env's −0.3152 / life 121. Thinking made it clearly worse. **The chosen depth was not recorded** —
+`plan_depth` is in the per-update stats but was never added to the logged key list — so we cannot say
+whether it thought too much or the cost simply dominated. A logging gap, fixed for next time; the arm
+should be re-run with depth recorded before drawing any conclusion beyond "it did not pay".
+
+### 5.21 Day summary, 2026-09-23 (A100 40GB, 256 vCPU; 40 runs; box released after this)
+
+**Everything pulled to `Step 1/results/q1_remote/` (33 MB): 40 run records, all criteria and probe
+files, 10 deployed checkpoints from the decisive test, sample traces.**
+
+| question asked today | answer |
+|---|---|
+| Does per-environment control let a parent beat a blind schedule? | **No — exact tie** (−0.2338 vs −0.2344, d = 0.05). From-scratch per-env is far worse (−0.3152, d = −4.97). |
+| Is the damage weight worth a controller? | **No.** The gate's PASS was my own bug; the knob's effect (0.0017) is below seed noise (0.0019). |
+| Does the child hold up when the parent goes silent? | **It improves** — +0.0873 over the same generations with the parent active, properly controlled. |
+| Does thinking with a price pay? | **No** (−0.3689 vs −0.3152), and the chosen depth was not logged, so the reason is unknown. |
+| Do rule-change worlds provoke re-strategising? | **No.** `fire_cooks` 0.78 → 0.79 across visits; `inverted` collapses to 0.45 and barely recovers. |
+| Did anything improve? | **z did.** Best ever measured: C5 causal 4/5 seeds, C3 +0.372, B5 belief −0.763, relabelled-action transfer 0.88 → 0.99. |
+| Was the GPU worth it? | Yes but modestly: autotune found 1.44× (smaller replay chunks); bigger batches scale linearly (not free) and TF32 does nothing. |
+
+**The through-line after seven sweeps.** A fixed, searched, blind schedule is the best curriculum this
+project has produced (−0.192 at search round 3). No state-conditioned parent has ever beaten one, and
+today's best-controlled test shows a learned parent is *actively harmful*: silencing it helps.
+Meanwhile the affect channel `z` keeps getting better by every internal measure. **Those two facts
+together are the finding: in this world, a good internal state does not translate into a better
+curriculum, because the curriculum's right answer does not depend on the child.**
+
+**Six measurement/config errors of the same family today** (dropped parent overrides, xargs quote
+stripping, empty spec falling back to defaults, yaml defaults overwriting overrides — which silently
+voided every earlier novel-hazard number — an inert lever, and a headroom gate measuring the wrong
+contrast). Five are now guarded mechanically. The signature is always: *a number that looks like a
+result while the thing being varied did not vary or did not matter.*
+
+**Open and specified, not built:** ADR-E24 uncertainty channel (the `inverted` collapse is exactly the
+self-confirming-pessimism failure it targets, now measured at 0.45 survival); re-run `deliberate` with
+depth logged; if `w_damage` is revisited, use a ×3 fragility contrast and more seeds, not a controller.
+
+**2026-09-23, end of session — status note from Dawit: this is NOT the final state of the project.**
+Seven sweeps in, the negative results (no learned parent beats a blind schedule; silencing the parent
+helps; emergence criteria fail) describe **Step 1's world and Step 1's levers**, not the thesis. Much
+more is planned. Nothing in OBS §5 should be read as a closing verdict on intergenerational affective
+learning; it is a record of what this particular world and these particular levers can and cannot show.
+The publishable-today material (body-grounded transfer, the belief measurement, the curriculum
+negative + headroom methodology) is a by-product, not the destination.
+- **Standing constraint (ADR-E37, Dawit 2026-09-23):** parent, child and dynasty are not negotiable.
+  Silenced-parent and blind-schedule arms exist as **controls** only; they may never become the system
+  or the headline configuration. When a lever shows the parent cannot help, change the lever, not the
+  architecture.

@@ -1,0 +1,47 @@
+[run] deliberate_seed2 ...
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run 3prin0ky
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20260923_065316-3prin0ky
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run deliberate_seed2
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/3prin0ky
+[done] deliberate_seed2 best=-0.3127 deployed={'level': -0.38549335300922394, 'deaths': 1095, 'mean_life': 81.71598173515982} 1646s
+wandb: updating run metadata
+wandb: uploading output.log; uploading config.yaml
+wandb: uploading history steps 755-755, summary
+wandb: 
+wandb: Run history:
+wandb:                body/loss █▅▄▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:                child/ate ▁▁▁▁▁▁▁▂▅▅▅▅▅▅▅▆▆▆▆▆▇▇▇▇▇█▇▇█▇▇█████████
+wandb:           child/contacts █▃▃▂▂▁▁▁▁▂▃▂▃▁▂▂▂▂▂▂▂▂▁▁▂▂▂▂▂▂▂▂▂▂▂▃▂▂▂▂
+wandb:             child/deaths ███▇▇█▇▇▇▇▇▆▆▅▅▄▃▃▃▃▃▃▃▃▂▂▁▂▂▁▂▂▂▂▂▁▁▁▁▁
+wandb:        child/frac_masked ██▇▇▇▇▇▇▇▇▅▄▄▄▄▃▃▂▂▃▃▂▂▃▃▂▂▂▁▂▂▂▂▂▃▂▂▂▂▂
+wandb:              child/level ▁▁▁▂▂▂▃▃▃▃▃▄▄▄▄▅▅▅▅▅▅▅▅▅▅▅▅▅▆█▅▄▄▆▅▅▆▅▅▅
+wandb: child/mean_life_at_death ▁▁▁▁▁▁▁▁▁▁▁▂▃▄▄▅▅▅▅▆▅▅▅▆▆▆▇█▆▇▇▇▅▆█▆▇▇▇▇
+wandb:     child/novel_contacts ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:             crit/C1_pass ▁
+wandb:       crit/C1_rho_logits ▁
+wandb:                      +63 ...
+wandb: 
+wandb: Run summary:
+wandb:                body/loss 0.00089
+wandb:                child/ate 1887
+wandb:           child/contacts 142
+wandb:             child/deaths 273
+wandb:        child/frac_masked 0.16531
+wandb:              child/level -0.38295
+wandb: child/mean_life_at_death 101.99634
+wandb:     child/novel_contacts 0
+wandb:             crit/C1_pass 0
+wandb:       crit/C1_rho_logits 0.01832
+wandb:                      +64 ...
+wandb: 
+wandb: 🚀 View run deliberate_seed2 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/3prin0ky
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20260923_065316-3prin0ky/logs
+deliberate         n=1 level=-0.3855±0.0000 life=  81.7±0.0 C1=0 C2=0 C3=1 C4=0 C5=0 lesion=+0.04 B3={'plane_perm': 0.78, 'action_perm': 1.26, 'mirror': 1.36} B4drop=+0.49

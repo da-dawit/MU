@@ -1,0 +1,445 @@
+"""ChildEmergent: the four modules, recurrent PPO, and the sender-gradient hooks (IDEA §4, §6).
+
+Gradient paths (IDEA §4.6): L_PPO -> actor, perception, mode (via z~). L_body -> body model,
+perception. L_comm (through the parent's log-prob) -> mode only, via parameter snapshots
+(math/03). Nothing else touches z.
+"""
+from __future__ import annotations
+
+from collections import OrderedDict
+import numpy as np
+import torch
+import torch.nn.functional as F
+from torch.func import functional_call
+
+from ..config import N_ACTIONS, BODY_DIM
+from .modules import (Perception, BodyModel, ModeModule, ActorCritic, count_params,
+                      BODY_TARGET_DIM, GUT_DIM)
+from .grounding import Grounding, K_OBJ
+
+
+class ChildEmergent:
+    def __init__(self, acfg: dict, world, seed: int, rollout_len: int, device: str = "cpu"):
+        torch.manual_seed(int(seed))
+        self.device = torch.device(device)
+        pc, bm, md, ac = acfg["perception"], acfg["body_model"], acfg["mode"], acfg["actor"]
+        gc = acfg.get("grounding", {})
+        self.grounding = Grounding(world.B, self.device, gc.get("eta_obj", 0.3), gc.get("eta_act", 0.3), gc.get("enabled", True))
+        self.n_extra = 2 if self.grounding.enabled else 0
+        self.perception = Perception(world.G, pc["conv1"], pc["conv2"], pc["feat"], in_ch=self.grounding.in_channels).to(self.device)
+        self.body_model = BodyModel(pc["feat"], bm["hidden"]).to(self.device)
+        self.mode = ModeModule(pc["feat"], GUT_DIM, md["gru_hidden"], md["z_dim"], md["ema"], md["noise_std"], extra_in=self.n_extra).to(self.device)
+        self.actor = ActorCritic(pc["feat"], md["z_dim"], ac["hidden"], sees_body=bool(ac.get("sees_body", False))).to(self.device)
+        self.ppo, self.comm = acfg["ppo"], acfg["comm"]
+        self.lambda_body = float(acfg.get("body_loss_coef", 1.0))
+        self.base_lr = float(self.ppo["base_lr"])
+        self.T = int(rollout_len)
+        self.optimizer = torch.optim.Adam(self.parameters(), lr=self.base_lr, eps=float(self.ppo["adam_eps"]))
+        self.sender_opt = torch.optim.Adam(self.mode.parameters(), lr=float(self.comm.get("lr", 3e-4)))
+        self.n_params = count_params(*self.modules())
+        assert self.n_params < int(acfg["param_budget"]), self.n_params
+        self.B = world.B
+        self.z_dim = md["z_dim"]
+        self.sigma = float(md["noise_std"])
+        self.reset_on_rebirth = bool(md.get("reset_on_rebirth", True))
+        self.gen = torch.Generator(device=self.device); self.gen.manual_seed(int(seed))
+        self.h, self.z = self.mode.initial_state(self.B, self.device)
+        self.pending_reset = torch.zeros(self.B, dtype=torch.bool, device=self.device)
+        self.obs = None
+        self.buf = None
+        self.intervention = None      # None | dict(kind='clamp', v=(4,), value=float) | dict(kind='zero'|'shuffle')
+        self.occlude = None           # a slice of the body vector to remove at evaluation (probe B11)
+        # ADR-E35 bounded compute (pressure P2): lookahead depth is chosen from z and charged in energy.
+        self.plan_max = int(acfg.get("plan_max", 1))          # 1 = off (the default; no extra cost)
+        self.plan_cost = float(acfg.get("plan_cost", 0.5))    # extra drain units per extra step
+        self.chunk = int(self.ppo.get("chunk", 32)); self.burn_in = int(self.ppo.get("burn_in", 8))
+
+    # ------------------------------------------------------------------ plumbing
+    def modules(self):
+        return [self.perception, self.body_model, self.mode, self.actor]
+
+    def parameters(self):
+        return [p for m in self.modules() for p in m.parameters()]
+
+    def attach(self, obs):
+        self.obs = (obs[0].to(self.device), obs[1].to(self.device))
+        self.h, self.z = self.mode.initial_state(self.B, self.device)
+        self.pending_reset = torch.zeros(self.B, dtype=torch.bool, device=self.device)
+        self.buf = None
+
+    def _dev(self, x):
+        return x.to(self.device, non_blocking=True)
+
+    def _apply_intervention(self, zt: torch.Tensor) -> torch.Tensor:
+        iv = self.intervention
+        if iv is None:
+            return zt
+        if iv["kind"] == "zero":
+            return torch.zeros_like(zt)
+        if iv["kind"] == "shuffle":                       # break the z-state link, keep the marginal
+            return zt[torch.randperm(zt.shape[0], generator=self.gen, device=zt.device)]
+        if iv["kind"] == "clamp":                         # fix the component along v at a chosen value
+            v = torch.as_tensor(iv["v"], dtype=zt.dtype, device=zt.device); v = v / (v.norm() + 1e-8)
+            proj = (zt @ v).unsqueeze(1) * v
+            return zt - proj + float(iv["value"]) * v
+        raise ValueError(iv["kind"])
+
+    def snapshot(self) -> OrderedDict:
+        out = OrderedDict()
+        for name, m in zip(("perception", "body_model", "mode", "actor"), self.modules()):
+            for n, p in m.named_parameters():
+                out[f"{name}.{n}"] = p.detach().cpu().clone()
+        # world knowledge in body terms: the mean grounding over envs (tables are per env)
+        out["grounding.G_obj"] = self.grounding.G_obj.mean(0).cpu().clone()
+        out["grounding.G_act"] = self.grounding.G_act.mean(0).cpu().clone()
+        return out
+
+    def load(self, snap: OrderedDict):
+        with torch.no_grad():
+            for name, m in zip(("perception", "body_model", "mode", "actor"), self.modules()):
+                for n, p in m.named_parameters():
+                    p.copy_(snap[f"{name}.{n}"].to(p.device, p.dtype))
+            if "grounding.G_obj" in snap:
+                self.grounding.G_obj[:] = snap["grounding.G_obj"].to(self.device)
+                self.grounding.G_act[:] = snap["grounding.G_act"].to(self.device)
+
+    def _asvec(self, x, B: int):
+        """float -> (B,) tensor; (B,) tensor -> itself. Lets every knob be per-environment (ADR-E31)."""
+        if torch.is_tensor(x):
+            return x.detach().to(self.device, torch.float32).reshape(-1)
+        return torch.full((B,), float(x), dtype=torch.float32, device=self.device)
+
+    def set_lr(self, scale):
+        # one optimizer -> the learning rate cannot be per-env; use the batch mean if given a vector
+        v = float(scale.mean()) if torch.is_tensor(scale) else float(scale)
+        for g in self.optimizer.param_groups:
+            g["lr"] = self.base_lr * v
+
+    # ------------------------------------------------------------------ one forward step
+    def _errs(self):
+        return torch.stack([self.grounding.err_obj, self.grounding.err_act], 1) if self.n_extra else None
+
+    def _occlude(self, body):
+        """Probe B11: a removed sense is replaced by the body model's own prediction of it, with a
+        missing-flag set, rather than by a zero (which would be a lie the agent cannot detect)."""
+        if self.occlude is None:
+            return body
+        b = body.clone()
+        b[:, self.occlude] = 0.0
+        n_bits = body.shape[1] - 18
+        if n_bits > 0:
+            lo = self.occlude.start or 0
+            hi = self.occlude.stop if self.occlude.stop is not None else lo + 1
+            b[:, 18 + lo:18 + min(hi, n_bits)] = 1.0
+        return b
+
+    def _plan_depth(self, z) -> int:
+        """Depth from the first z dimension, squashed to 1..plan_max. The agent's own state decides
+        how hard to think, and the world charges it (ADR-E35)."""
+        if self.plan_max <= 1:
+            return 1
+        frac = float(torch.sigmoid(z[:, 0].mean()))
+        return 1 + int(round(frac * (self.plan_max - 1)))
+
+    def _forward_step(self, planes, body, h, z, eps, G_obj=None, errs=None):
+        body = self._occlude(body)
+        f = self.perception(self.grounding.encode(planes, G_obj))
+        depth = self._plan_depth(z)
+        self._last_depth = depth
+        gut = self.body_model.gut(f, body, depth=depth)
+        h2, z2, u = self.mode(f, body, gut, h, z, errs if self.n_extra else None)
+        zt = self._apply_intervention(z2 + self.sigma * eps)
+        logits, v = self.actor(f, body, zt)
+        return f, gut, h2, z2, u, zt, logits, v
+
+    # ------------------------------------------------------------------ rollout
+    @torch.no_grad()
+    def rollout(self, world, greedy: bool = False, with_traces: bool = False) -> dict:
+        B, T = self.B, self.T
+        keys = ["planes", "body", "gut", "actions", "logp", "values", "rewards", "mask", "terminal",
+                "truncated", "v_final", "eps", "reset", "h", "z", "u", "Dtil", "k_food", "k_haz", "k_nut", "k_frag", "latent",
+                "contact", "ate", "rebirth", "life_step", "bm_err", "logits", "novel", "G_obj", "errs", "action_id"]
+        buf = {k: [] for k in keys}
+        h0, z0 = self.h.clone(), self.z.clone()
+        for t in range(T):
+            reset = self.pending_reset.clone()
+            if reset.any():
+                self.h = self.h * (~reset).float().unsqueeze(1); self.z = self.z * (~reset).float().unsqueeze(1)
+            planes, body = self.obs
+            eps = torch.randn(B, self.z_dim, generator=self.gen, device=self.device)
+            G_now = self.grounding.G_obj.clone(); errs_now = self._errs()
+            f, gut, h2, z2, u, zt, logits, v = self._forward_step(planes, body, self.h, self.z, eps, G_now, errs_now)
+            if greedy:
+                a = logits.argmax(-1)
+            else:
+                a = torch.multinomial(F.softmax(logits, -1), 1, generator=self.gen).squeeze(1)
+            logp = F.log_softmax(logits, -1).gather(1, a.unsqueeze(1)).squeeze(1)
+            action_id = self.grounding.map_intent(a)                       # intent -> executed action id
+            if self.plan_max > 1:
+                world.think_cost_units = self.plan_cost * (self._last_depth - 1)
+            (p2, b2), r, info = world.step(action_id.cpu())
+            p2, b2, r = self._dev(p2), self._dev(b2), self._dev(r)
+            info = {k: (self._dev(v) if torch.is_tensor(v) else v) for k, v in info.items()}
+            self.grounding.update(planes, body, action_id, p2, b2,
+                                  info["mask"] & ~info["terminal"] & ~info["truncated"])
+            v_final = torch.zeros(B, device=self.device)
+            if info["truncated"].any():
+                idx = torch.nonzero(info["truncated"]).squeeze(1)
+                pf, bf = info["final_obs"]; pf, bf = self._dev(pf), self._dev(bf)
+                ff = self.perception(self.grounding.encode(pf[idx], self.grounding.G_obj[idx])); gg = self.body_model.gut(ff, bf[idx])
+                _, zz, _ = self.mode(ff, bf[idx], gg, h2[idx], z2[idx], (self._errs()[idx] if self.n_extra else None))
+                _, vf = self.actor(ff, bf[idx], zz)
+                v_final[idx] = vf
+            # body-model one-step error for the executed action (for C4 / traces)
+            if with_traces:
+                pred = self.body_model(f, body, F.one_hot(a, N_ACTIONS).float())
+                bm_err = (pred - b2[:, :BODY_TARGET_DIM]).abs().mean(1)
+                buf["bm_err"].append(bm_err); buf["logits"].append(logits)
+            for k, val in (("planes", planes), ("body", body), ("gut", gut), ("actions", a), ("logp", logp),
+                           ("values", v), ("rewards", r), ("mask", info["mask"]), ("terminal", info["terminal"]),
+                           ("truncated", info["truncated"]), ("v_final", v_final), ("eps", eps), ("reset", reset),
+                           ("h", h2), ("z", z2), ("u", u), ("k_food", info["k_food"]), ("k_haz", info["k_haz"]),
+                           ("k_nut", info["k_nut"]), ("k_frag", info["k_frag"]), ("latent", info["latent_switch"]),
+                           ("contact", info["hazard_contact"]), ("ate", info["ate"]), ("rebirth", info["rebirth"]),
+                           ("life_step", info["life_step"]), ("novel", info.get("novel_contact", torch.zeros(B, dtype=torch.bool, device=self.device))),
+                           ("G_obj", G_now), ("errs", errs_now if errs_now is not None else torch.zeros(B, 2, device=self.device)),
+                           ("action_id", action_id)):
+                buf[k].append(val)
+            buf["Dtil"].append(torch.where(info["mask"], info["D_after"],
+                                           torch.where(info["rebirth"], torch.zeros(B, device=self.device), torch.ones(B, device=self.device))))
+            self.h, self.z = h2, z2
+            self.pending_reset = info["rebirth"].clone() if self.reset_on_rebirth else torch.zeros(B, dtype=torch.bool, device=self.device)
+            self.obs = (p2, b2)
+        # bootstrap value for the state after the last step
+        reset = self.pending_reset
+        h = self.h * (~reset).float().unsqueeze(1); z = self.z * (~reset).float().unsqueeze(1)
+        planes, body = self.obs
+        *_, v_last = self._forward_step(planes, body, h, z, torch.zeros(B, self.z_dim, device=self.device), None, self._errs())
+        out = {k: torch.stack(v) for k, v in buf.items() if len(v)}
+        out["h0"], out["z0"], out["v_last"] = h0, z0, v_last
+        return out
+
+    # ------------------------------------------------------------------ GAE (math/02: terminal has no bootstrap)
+    def _gae(self, buf, gamma, lam: float):
+        T, B = buf["rewards"].shape
+        dev = buf["rewards"].device
+        gamma = gamma if torch.is_tensor(gamma) else torch.full((B,), float(gamma), device=dev)
+        gamma = gamma.to(dev, torch.float32).reshape(-1)      # (B,) per-environment discount
+        adv = torch.zeros(T, B, device=dev); last = torch.zeros(B, device=dev)
+        for t in reversed(range(T)):
+            next_v = buf["v_last"] if t == T - 1 else buf["values"][t + 1]
+            boundary = buf["terminal"][t] | buf["truncated"][t] | ~buf["mask"][t]
+            next_v = torch.where(buf["truncated"][t], buf["v_final"][t], torch.where(boundary, torch.zeros(B, device=dev), next_v))
+            nonterm = (~boundary).float()
+            delta = buf["rewards"][t] + gamma * next_v - buf["values"][t]
+            last = delta + gamma * lam * nonterm * last
+            adv[t] = last
+        return adv, adv + buf["values"]
+
+    # ------------------------------------------------------------------ PPO epochs with recurrent replay
+    def _ppo_epochs(self, buf, adv, ret, ent_coef) -> dict:
+        T, B = buf["actions"].shape
+        mask = buf["mask"].float()
+        m_bool = buf["mask"]
+        adv_n = (adv - adv[m_bool].mean()) / (adv[m_bool].std() + 1e-8)
+        # transitions whose next observation is a live, same-life observation
+        live_next = mask[:-1] * (~buf["terminal"][:-1] & ~buf["truncated"][:-1]).float() * mask[1:]
+        nmb = int(self.ppo["minibatches"]); Bm = B // nmb
+        clip, vc = float(self.ppo["clip"]), float(self.ppo["value_coef"])
+        stats = dict(policy_loss=0.0, value_loss=0.0, entropy=0.0, body_loss=0.0, kl=0.0, clipfrac=0.0, grad_norm=0.0)
+        n_mb = 0
+        ent_coef_v = ent_coef.detach().to(buf["rewards"].device, torch.float32).reshape(-1) if torch.is_tensor(ent_coef) else None
+        C = min(self.chunk, T); assert T % C == 0, (T, C)
+        nC = T // C; BI = min(self.burn_in, C)
+        for _ in range(int(self.ppo["epochs"])):
+            perm = torch.randperm(B, generator=self.gen, device=buf["actions"].device)
+            for mi in range(nmb):
+                idx = perm[mi * Bm:(mi + 1) * Bm]
+                planes = buf["planes"][:, idx].reshape(T * Bm, *buf["planes"].shape[2:])
+                Gs = buf["G_obj"][:, idx].reshape(T * Bm, *buf["G_obj"].shape[2:])
+                f = self.perception(self.grounding.encode(planes, Gs)).view(T, Bm, -1)
+                body, gut, eps, reset = buf["body"][:, idx], buf["gut"][:, idx], buf["eps"][:, idx], buf["reset"][:, idx]
+                errs = buf["errs"][:, idx]
+                # --- chunks in parallel: batch element = (chunk c, env). Init from the STORED state just
+                # before the burn-in window (R2D2-style stored state + burn-in), grad only inside the chunk.
+                starts = torch.arange(nC, device=f.device) * C                       # (nC,)
+                b0 = (starts - BI).clamp(min=0)                                      # burn-in start per chunk
+                def stored(key, t_idx):                                              # state before step t_idx
+                    return torch.where((t_idx > 0).view(nC, 1, 1), buf[key][(t_idx - 1).clamp(min=0)][:, idx],
+                                       buf[key + "0"][idx].unsqueeze(0).expand(nC, -1, -1))
+                h = stored("h", b0).reshape(nC * Bm, -1).clone(); z = stored("z", b0).reshape(nC * Bm, -1).clone()
+                with torch.no_grad():                                                # burn-in (no grad)
+                    for j in range(BI):
+                        t_idx = b0 + j; valid = (t_idx < starts)                     # only chunks with a real burn-in step
+                        ft, bt, gt, rt = f[t_idx].reshape(nC * Bm, -1), body[t_idx].reshape(nC * Bm, -1), gut[t_idx].reshape(nC * Bm, -1), reset[t_idx].reshape(nC * Bm)
+                        xt = errs[t_idx].reshape(nC * Bm, -1) if self.n_extra else None
+                        keep = (~rt).float().unsqueeze(1)
+                        h2, z2, _ = self.mode(ft, bt, gt, h * keep, z * keep, xt)
+                        vm = valid.repeat_interleave(Bm).float().unsqueeze(1)
+                        h = vm * h2 + (1 - vm) * h; z = vm * z2 + (1 - vm) * z
+                logits_l, values_l = [], []
+                for j in range(C):                                                   # the chunk (grad)
+                    t_idx = starts + j
+                    ft, bt, gt, rt, et = (f[t_idx].reshape(nC * Bm, -1), body[t_idx].reshape(nC * Bm, -1),
+                                          gut[t_idx].reshape(nC * Bm, -1), reset[t_idx].reshape(nC * Bm), eps[t_idx].reshape(nC * Bm, -1))
+                    xt = errs[t_idx].reshape(nC * Bm, -1) if self.n_extra else None
+                    keep = (~rt).float().unsqueeze(1)
+                    h, z, _ = self.mode(ft, bt, gt, h * keep, z * keep, xt)
+                    lg, v = self.actor(ft, bt, z + self.sigma * et)
+                    logits_l.append(lg.view(nC, Bm, -1)); values_l.append(v.view(nC, Bm))
+                logits = torch.stack(logits_l, 1).reshape(T, Bm, -1)                 # (C, nC, Bm, A) -> (T, Bm, A)
+                values = torch.stack(values_l, 1).reshape(T, Bm)
+                logp_all = F.log_softmax(logits, -1)
+                logp = logp_all.gather(2, buf["actions"][:, idx].unsqueeze(2)).squeeze(2)
+                entropy = -(logp_all.exp() * logp_all).sum(-1)
+                mk = mask[:, idx]; msum = mk.sum().clamp(min=1.0)
+                ratio = torch.exp(logp - buf["logp"][:, idx])
+                a_mb = adv_n[:, idx]
+                pg = -(torch.min(ratio * a_mb, torch.clamp(ratio, 1 - clip, 1 + clip) * a_mb) * mk).sum() / msum
+                old_v = buf["values"][:, idx]; r_mb = ret[:, idx]
+                v_clip = old_v + torch.clamp(values - old_v, -clip, clip)
+                vl = (0.5 * torch.max((values - r_mb) ** 2, (v_clip - r_mb) ** 2) * mk).sum() / msum
+                # per-env entropy pressure: weight each env's entropy by its own coefficient (ADR-E31)
+                ec = ent_coef_v[idx].unsqueeze(0) if ent_coef_v is not None else None
+                ent_w = (entropy * mk * ec).sum() / msum if ec is not None else (entropy * mk).sum() / msum
+                ent = (entropy * mk).sum() / msum
+                lb = self.body_model.loss(f[:-1].reshape(-1, f.shape[-1]), body[:-1].reshape(-1, BODY_DIM),
+                                          buf["actions"][:-1, idx].reshape(-1), body[1:].reshape(-1, BODY_DIM),
+                                          live_next[:, idx].reshape(-1))
+                loss = pg + vc * vl - (ent_w if ent_coef_v is not None else float(ent_coef) * ent) + self.lambda_body * lb
+                self.optimizer.zero_grad(); loss.backward()
+                gn = torch.nn.utils.clip_grad_norm_(self.parameters(), float(self.ppo["max_grad_norm"]))
+                self.optimizer.step()
+                with torch.no_grad():
+                    kl = ((buf["logp"][:, idx] - logp) * mk).sum() / msum
+                    cf = (((ratio - 1).abs() > clip).float() * mk).sum() / msum
+                for k, v in (("policy_loss", pg), ("value_loss", vl), ("entropy", ent), ("body_loss", lb),
+                             ("kl", kl), ("clipfrac", cf), ("grad_norm", gn)):
+                    stats[k] += float(v.detach()) if torch.is_tensor(v) else float(v)
+                n_mb += 1
+        return {k: v / max(1, n_mb) for k, v in stats.items()}
+
+    # ------------------------------------------------------------------ one update under the parent's knobs
+    def update(self, world, ent_coef: float, lr_scale: float, gamma: float, eta_obj: float | None = None,
+               w_damage: float | None = None) -> dict:
+        B = self.B
+        self.set_lr(lr_scale)
+        if eta_obj is not None:                       # ADR-E29: belief-revision speed (per-env ok)
+            self.grounding.eta_obj = (self._asvec(eta_obj, B).unsqueeze(1)
+                                      if torch.is_tensor(eta_obj) else float(eta_obj))
+        if w_damage is not None:                      # ADR-E30: what the child is trained to care about
+            world.w_damage = (self._asvec(w_damage, B).cpu() if torch.is_tensor(w_damage) else float(w_damage))
+        buf = self.rollout(world)
+        gam_v = self._asvec(gamma, B) if torch.is_tensor(gamma) else float(gamma)
+        adv, ret = self._gae(buf, gam_v, float(self.ppo["gae_lambda"]))
+        stats = self._ppo_epochs(buf, adv, ret, ent_coef)
+        self.buf = buf
+        m = buf["mask"]
+        stats.update(level=float(-buf["Dtil"].mean()), deaths=int(buf["terminal"].sum()),
+                     contacts=int(buf["contact"].sum()), novel_contacts=int(buf["novel"].sum()), ate=int(buf["ate"].sum()),
+                     mean_life_at_death=float(buf["life_step"][buf["terminal"]].float().mean()) if buf["terminal"].any() else float("nan"),
+                     eta_obj=float(torch.as_tensor(self.grounding.eta_obj).float().mean()),
+                     knob_spread=float(ent_coef.std()) if torch.is_tensor(ent_coef) else 0.0, plan_depth=float(getattr(self, "_last_depth", 1)), w_damage=float(torch.as_tensor(getattr(world, "w_damage", 0.0)).float().mean()),
+                     z_mean=buf["z"].mean((0, 1)).tolist(), z_std=buf["z"].std((0, 1)).tolist(),
+                     u_std=buf["u"].std((0, 1)).tolist(), frac_masked=float(1 - m.float().mean()))
+        return stats
+
+    # ------------------------------------------------------------------ sender path (math/03)
+    def parent_input_per_env(self, K: int | None = None):
+        """Per-environment z (B, z_dim) with a graph into a snapshot of the mode parameters (ADR-E31).
+        Same construction as `parent_input` but WITHOUT the mean over envs, so the parent sees each
+        child rather than the average of 256 children in different hidden worlds."""
+        K = int(self.comm.get("bptt", 8)) if K is None else int(K)
+        theta = OrderedDict((n, p.detach().clone().requires_grad_(True)) for n, p in self.mode.named_parameters())
+        a = self.mode.ema
+        if self.buf is None or K == 0:
+            h = self.h.detach(); zprev = self.z.detach()
+            u = torch.tanh(F.linear(h, theta["head.weight"], theta["head.bias"]))
+            return ((1 - a) * zprev + a * u).cpu(), theta
+        T = self.buf["actions"].shape[0]; K = min(K, T); k0 = T - K
+        with torch.no_grad():
+            pl = self.buf["planes"][k0:].reshape(K * self.B, *self.buf["planes"].shape[2:])
+            Gs = self.buf["G_obj"][k0:].reshape(K * self.B, *self.buf["G_obj"].shape[2:])
+            f = self.perception(self.grounding.encode(pl, Gs)).view(K, self.B, -1)
+        h = (self.buf["h"][k0 - 1] if k0 > 0 else self.buf["h0"]).detach()
+        z = (self.buf["z"][k0 - 1] if k0 > 0 else self.buf["z0"]).detach()
+        for j in range(K):
+            t = k0 + j
+            keep = (~self.buf["reset"][t]).float().unsqueeze(1)
+            h, z = h * keep, z * keep
+            xt = self.buf["errs"][t] if self.n_extra else None
+            h, z, _ = functional_call(self.mode, theta, (f[j], self.buf["body"][t], self.buf["gut"][t], h, z, xt))
+        return z.cpu(), theta
+
+    def window_level_per_env(self) -> torch.Tensor:
+        """Each environment's own level over the last rollout: -mean(Dtil) per env (ADR-E31)."""
+        if self.buf is None:
+            return torch.zeros(self.B)
+        return (-self.buf["Dtil"].mean(0)).detach().cpu()
+
+    def parent_input(self, K: int | None = None):
+        """Batch-mean bottleneck z_bar (4,) with a graph into a snapshot of the mode parameters.
+        Replays the last K stored steps of the rollout with the snapshot (truncated BPTT)."""
+        K = int(self.comm.get("bptt", 8)) if K is None else int(K)
+        theta = OrderedDict((n, p.detach().clone().requires_grad_(True)) for n, p in self.mode.named_parameters())
+        a = self.mode.ema
+        if self.buf is None or K == 0:
+            h = self.h.detach(); zprev = self.z.detach()
+            u = torch.tanh(F.linear(h, theta["head.weight"], theta["head.bias"]))
+            z = (1 - a) * zprev + a * u
+            return z.mean(0).cpu(), theta
+        T = self.buf["actions"].shape[0]; K = min(K, T); k0 = T - K
+        with torch.no_grad():
+            pl = self.buf["planes"][k0:].reshape(K * self.B, *self.buf["planes"].shape[2:])
+            Gs = self.buf["G_obj"][k0:].reshape(K * self.B, *self.buf["G_obj"].shape[2:])
+            f = self.perception(self.grounding.encode(pl, Gs)).view(K, self.B, -1)
+        h = (self.buf["h"][k0 - 1] if k0 > 0 else self.buf["h0"]).detach()
+        z = (self.buf["z"][k0 - 1] if k0 > 0 else self.buf["z0"]).detach()
+        for j in range(K):
+            t = k0 + j
+            keep = (~self.buf["reset"][t]).float().unsqueeze(1)
+            h, z = h * keep, z * keep
+            xt = self.buf["errs"][t] if self.n_extra else None
+            h, z, _ = functional_call(self.mode, theta, (f[j], self.buf["body"][t], self.buf["gut"][t], h, z, xt))
+        return z.mean(0).cpu(), theta
+
+    def apply_sender_grads(self, grads_list: list, coef: float) -> dict:
+        """grads_list: list of dicts name -> grad tensor (from autograd.grad on a snapshot)."""
+        self.sender_opt.zero_grad()
+        total = 0.0
+        for n, p in self.mode.named_parameters():
+            g = None
+            for gd in grads_list:
+                if gd.get(n) is not None:
+                    g = gd[n] if g is None else g + gd[n]
+            if g is not None:
+                p.grad = coef * g.to(p.device)
+                total += float((p.grad ** 2).sum())
+        gn = torch.nn.utils.clip_grad_norm_(self.mode.parameters(), 1.0)
+        self.sender_opt.step()
+        return dict(sender_grad_norm=float(gn))
+
+    # ------------------------------------------------------------------ evaluation on a separate world
+    @torch.no_grad()
+    def evaluate(self, eval_world, n_rollouts: int = 2, greedy: bool = True, with_traces: bool = False, seed: int = 0) -> dict:
+        saved = (self.obs, self.h.clone(), self.z.clone(), self.pending_reset.clone(), self.buf)
+        self.attach(eval_world.reset(seed))
+        levels, deaths, lives, tr = [], 0, [], []
+        for _ in range(n_rollouts):
+            buf = self.rollout(eval_world, greedy=greedy, with_traces=with_traces)
+            levels.append(float(-buf["Dtil"].mean())); deaths += int(buf["terminal"].sum())
+            lives.extend(buf["life_step"][buf["terminal"]].tolist())
+            if with_traces:
+                d = {k: buf[k].detach().cpu().numpy() for k in ("z", "u", "body", "Dtil", "k_food", "k_haz", "k_nut", "k_frag", "latent",
+                                                               "contact", "ate", "rebirth", "terminal", "mask", "bm_err", "logits", "actions",
+                                                               "G_obj", "errs", "action_id")}
+                pl = buf["planes"].detach().cpu().numpy()                       # (S,B,5,G,G) in {0,1}
+                d["planes_packed"] = np.packbits(pl.reshape(pl.shape[0], pl.shape[1], -1).astype(np.uint8), axis=-1)
+                d["planes_dim"] = np.array(pl.shape[2:])
+                tr.append(d)
+        self.obs, self.h, self.z, self.pending_reset, self.buf = saved
+        out = dict(level=float(np.mean(levels)), deaths=deaths,
+                   mean_life=float(np.mean(lives)) if lives else float(self.T * n_rollouts))
+        if with_traces:
+            out["traces"] = {k: (tr[0][k] if k == "planes_dim" else np.concatenate([t[k] for t in tr], 0)) for k in tr[0]}
+        return out

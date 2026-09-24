@@ -1,0 +1,29 @@
+{
+ "table": {
+  "fragile_w_damage0p5": [
+   {
+    "seed": 1,
+    "best": -0.029931267723441124,
+    "deployed": {
+     "level": -0.035007148049771786,
+     "deaths": 16,
+     "mean_life": 125.625
+    },
+    "criteria": null
+   }
+  ]
+ },
+ "aggregate": {
+  "fragile_w_damage0p5": {
+   "n": 1,
+   "level_mean": -0.035007148049771786,
+   "level_std": 0.0,
+   "life_mean": 125.625,
+   "life_std": 0.0,
+   "C1_pass": 0,
+   "C2_pass": 0,
+   "C3_pass": 0,
+   "C4_pass": 0
+  }
+ }
+}

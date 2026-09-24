@@ -1,0 +1,52 @@
+{
+ "table": {
+  "fixed_ent010": [
+   {
+    "seed": 0,
+    "best": -0.3913479149341583,
+    "deployed": {
+     "level": -0.4587724953889847,
+     "deaths": 95,
+     "mean_life": 60.01052631578948
+    },
+    "criteria": null
+   }
+  ],
+  "learned_v3": [
+   {
+    "seed": 0,
+    "best": -0.37062615156173706,
+    "deployed": {
+     "level": -0.4528656303882599,
+     "deaths": 88,
+     "mean_life": 64.92045454545455
+    },
+    "criteria": null
+   }
+  ]
+ },
+ "aggregate": {
+  "fixed_ent010": {
+   "n": 1,
+   "level_mean": -0.4587724953889847,
+   "level_std": 0.0,
+   "life_mean": 60.01052631578948,
+   "life_std": 0.0,
+   "C1_pass": 0,
+   "C2_pass": 0,
+   "C3_pass": 0,
+   "C4_pass": 0
+  },
+  "learned_v3": {
+   "n": 1,
+   "level_mean": -0.4528656303882599,
+   "level_std": 0.0,
+   "life_mean": 64.92045454545455,
+   "life_std": 0.0,
+   "C1_pass": 0,
+   "C2_pass": 0,
+   "C3_pass": 0,
+   "C4_pass": 0
+  }
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "bit_exact": {
+  "transitions": 7200,
+  "mismatches": 0,
+  "first_mismatch": null,
+  "events": {
+   "deaths": 93,
+   "rebirths": 93,
+   "contacts": 87,
+   "ate": 59,
+   "reflex": 75,
+   "flips": 0,
+   "trunc": 0
+  },
+  "seconds": 1.4,
+  "batched_steps_per_s": 4980
+ },
+ "bit_exact_novel": {
+  "transitions": 12000,
+  "mismatches": 0,
+  "first_mismatch": null,
+  "events": {
+   "deaths": 154,
+   "rebirths": 153,
+   "contacts": 256,
+   "ate": 139,
+   "reflex": 232,
+   "flips": 0,
+   "trunc": 0
+  },
+  "seconds": 3.0,
+  "batched_steps_per_s": 3949
+ },
+ "throughput": {
+  "env_steps_per_s": 102410,
+  "ms_per_batched_step": 2.5
+ },
+ "properties": {
+  "energy_accounting": true,
+  "injury_increment": true,
+  "reflex_moves_away": true,
+  "healing_at_rest": true,
+  "dead_time_exact": true,
+  "n_deaths_observed": 259,
+  "move_fail_rate_at_d0.5": 0.444,
+  "move_fail_rate_ok": true,
+  "mean_food_dwell": 490.5,
+  "dwell_ok": true,
+  "no_vulnerability_control_ok": true
+ },
+ "extra": {
+  "novel_plane_present": true,
+  "novel_skin_intensity_ok": true,
+  "novel_contacts": 13,
+  "mirror_roundtrip_ok": true,
+  "action_perm_inverse_ok": true
+ }
+}

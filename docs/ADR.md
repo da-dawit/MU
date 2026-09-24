@@ -1,0 +1,893 @@
+# Architecture Decision Records (ADR) — IGEN emergent-affect line
+
+New numbering (E01..) because this is a new line of work, not a patch on
+`igen_ppo/docs/ADR.md`. Each record: decision, alternatives weighed, why.
+When a decision changes, add a new record and mark the old one superseded;
+do not delete history.
+
+Session that produced E01–E10: 2026-09-21 ideation (Dawit + Claude).
+
+---
+
+## ADR-E01 — The goal is world understanding, not a better score per generation
+
+**Decision.** The next version of IGEN targets an agent that understands the
+world it acts in, with emotion-like internal states as part of the mechanism.
+Score on a fixed game is a regression check, not the objective.
+
+**Alternatives.** Keep tuning the 5-knob curriculum parent until the learned
+parent reliably beats the random parent.
+
+**Why.** The `igen_ppo` results (see OBS §2) show the learned parent ties the
+random parent on Breakout at n=10 and loses to the heuristic on Asterix. Even
+if that were won, the line ends at "better hyperparameter scheduler." Dawit's
+stated aim is understanding.
+
+---
+
+## ADR-E02 — Emotions emerge; they are not designed in
+
+**Decision.** No hand-coded appraisal formulas (no "surprise = prediction
+error" channel, no "frustration = blocked goal" channel). We design the *slot*
+(a low-dimensional internal state, E03) and the *pressures* (E04) and let the
+content be learned. After training we analyze what appeared against criteria
+pre-registered in FDR §5.
+
+**Alternatives.** World-model-grounded appraisal signals (surprise, learning
+progress, competence) computed by formula. Proposed 2026-09-21 and rejected
+by Dawit as "forcing emotions in."
+
+**Why.** Dawit's requirement, and principled: biology built the slot and the
+pressures; the content is constructed by experience (Barrett's constructed
+emotion). Hand-coded semantics would make the result a definition, not a
+finding.
+
+---
+
+## ADR-E03 — The affect channel becomes a learned bottleneck message `z`
+
+**Decision.** Replace the 8 hand-computed signals (`igen_ppo/.../affective/state.py`)
+with a learned vector `z` the child produces from its own recurrent state.
+`z` is ~4-dim, continuous, slow-updated (EMA-style), noise-injected before it
+is read, conditions the child's own policy, and is the *only* thing the parent
+reads. It is trained end-to-end by the cooperative objective (extrinsic return
+under the pressures), with no auxiliary "emotion" loss.
+
+**Alternatives.** A small discrete vocabulary (more interpretable; closer to a
+later language link; harder to train through the REINFORCE parent). Deferred
+to an ablation, not the default.
+
+**Why.** The child-to-parent bottleneck is IGEN's unique asset. Emergent-
+communication results show compressed, informative protocols appear under
+exactly this pressure. Continuous + noise trains reliably with the existing
+REINFORCE-with-baseline parent.
+
+---
+
+## ADR-E04 — Four pressures, each ablatable by a config flag
+
+**Decision.** The child lives under:
+1. **Vulnerability** — internal homeostatic variables (energy, damage) that
+   drive reward and can end the life.
+2. **Bounded compute** — thinking (planning steps) costs; the world does not
+   wait.
+3. **Hidden persistent regimes** — the world switches between phases that
+   last (scarce/plentiful, safe/dangerous), unobserved.
+4. **Communication bottleneck** — `z` is small and noisy (E03).
+
+**Alternatives.** Add one pressure at a time in separate projects.
+
+**Why.** These are the conditions under which emotion-like states are
+functionally useful. An unbounded agent with perfect information has no use
+for feelings, so nothing should emerge without them. The ablation in which
+nothing emerges is as important as the positive result.
+
+---
+
+## ADR-E05 — The child has a small latent world model
+
+**Decision.** The child includes a learned latent dynamics model (small
+RSSM-style, or an ensemble next-latent predictor). It is the thing that can be
+surprised. `z` may gate planning depth. The world model is *not* used to
+define affect (E02).
+
+**Alternatives.** Model-free RNN only. Cheaper; mood-like state can still
+emerge from nonstationarity, but there is no surprise for it to act on.
+
+**Why.** Understanding for action needs both a model and a valuation that
+says what to model. Emotions decide what the model works on.
+
+---
+
+## ADR-E06 — Keep the parent and dynasty; keep MinAtar as a continuity benchmark
+
+**Decision.** Reuse `igen_ppo`'s `ParentLearned` (GRU), REINFORCE with learned
+baseline, parent elitism, and `run_dynasty`, changing only the parent's input
+(`z` instead of the affect vector). Keep Breakout/Asterix runs as a regression
+check (FDR S5).
+
+**Why.** Fewest new moving parts. The first result can then be attributed to
+the bottleneck and the pressures, not to a rewritten trainer.
+
+---
+
+## ADR-E07 — A purpose-built small world, not only MinAtar
+
+**Decision.** Build a torch-batched grid world (~10x10) with objects, hazards,
+energy sources, and hidden regime switches, so vulnerability and regimes exist
+natively. MinAtar stays for regression only.
+
+**Why.** "Understanding the world" needs a world with structure to understand
+and a stake in it. MinAtar cannot supply either without hacks.
+
+---
+
+## ADR-E08 — Pre-registered emergence criteria and interventions
+
+**Decision.** The criteria (FDR §5) and the clamp/lesion interventions are
+written and thresholded before any sweep. Post-hoc "unit 3 is fear" stories
+are not admissible unless they pass the pre-registered tests.
+
+**Why.** Emergent results are seductive and easy to over-read. This is the
+same discipline as the finite-difference gate in `igen_ppo` (ADR-004 there).
+
+---
+
+## ADR-E09 — Compute: develop locally, sweep on Vast.ai
+
+**Decision.** Local Apple Silicon Mac (CPU; MPS for convnets where it helps;
+float64 numerical checks on CPU) for building and smoke tests. Multi-seed
+pressure ablations on rented Vast.ai GPUs. Python from conda env `ml`.
+
+**Why.** Dawit no longer owns a GPU; rentals are fine for sweeps; local
+turnaround matters for iteration.
+
+---
+
+## ADR-E10 — Emotions are for action, not only empathy
+
+**Decision.** Success is judged by whether the emergent state improves
+behavior under the pressures (survival, return, adaptation after regime
+change) and, later, by transfer to embodied control with fragility and fatigue
+(manipulation). Human-likeness and empathy are not target metrics.
+
+**Why.** Dawit's framing: emotions are a crucial part of understanding the
+world and acting well, for robots as much as for people.
+
+---
+
+## ADR-E11 — Emotions as internalized parenting; the child models itself, not the world
+
+**Decision.** Working hypothesis for the whole line: an emotion is a low-dimensional,
+slow, global mode signal, and the parent's curriculum is the same thing applied from
+outside. The dynasty is the mechanism by which external regulation becomes internal.
+Consequently the child has **no reconstruction-style world model** (no predict-and-
+subtract on observations or latents). It has (a) a body model: effect of action on its
+own interoceptive variables, learned by regression on those variables; (b) a map:
+reachability as successor features, learned by temporal difference; (c) a mode module
+producing `z` and the reward weights over the map. `z` modulates; it predicts nothing.
+
+**Alternatives.** Latent world model with next-latent prediction (RSSM/JEPA-style).
+Rejected by Dawit 2026-09-21 as mainstream and as modeling everything equally.
+
+**Why.** Understanding for action is body-relative (GEB isomorphism with the body as
+source domain). Modeling the self is cheap and always relevant; modeling pixels is
+expensive and mostly irrelevant. Reward-weight modulation over successor features gives
+one-move global re-valuation, the signature of emotion. Testable: in later generations,
+delay/noise/withdraw the parent and ask whether `z` predicts what the parent would have
+said (internalization).
+
+---
+
+## ADR-E12 — Fixed parameter budget; GEB out-of-distribution protocol
+
+**Decision.** The child's parameter count is fixed (~1M) for the whole project. Gains
+must come from structure, inheritance across generations, curriculum, and reuse by
+analogy. Scaling is not an allowed move. Evaluation includes two held-out families:
+**isomorphic variants** (same rules, new surface: recolored planes, permuted actions,
+mirrored grid) testing transfer by mapping onto the body, and **MU-variants** (rules
+changed so the old strategy provably cannot reach food) testing detection of
+impossibility and level change. Primary measurement: does `z` shift before behavior
+changes.
+
+**Alternatives.** Report only in-distribution return; allow model growth when stuck.
+
+**Why.** Dawit's second GEB argument: human-level understanding without astronomical
+compute. Efficiency in brains comes from inheritance, embodiment, affect-gated compute,
+and analogy, not parameter count. The protocol operationalizes Hofstadter's two
+capabilities: recognizing isomorphism and jumping out of the system.
+
+---
+
+## ADR-E13 — Modular architecture of small networks, defined by function and timescale
+
+**Decision.** The child is several small networks (MLP/GRU scale), each a *slot* with an
+objective, a timescale, a learning rule, and a narrow interface; what each represents is
+learned. Milestone-1 modules: perception, body model, mode (`z`), actor. Added later:
+map (successor features), deliberation (imagined rollouts over the map, gated by mode),
+and the parent's representation-change action (the jump). Every module must earn its
+place by a lesion ablation: remove or merge it and a named capability must die, or it
+is cut. Brain analogies are for function only; anatomy is not replicated.
+
+**Alternatives.** One monolithic recurrent network. Cheaper to build; entangles
+timescales and learning rules; nothing can be lesioned.
+
+**Why.** Different timescales and learning rules stop one gradient from rewriting
+another module; narrow interfaces force compression; the expensive module runs only
+when the mode module asks. Ablation-per-module is the neuropsychological method and
+gives an emergence test for each module, not just for `z`. Target is understanding of
+the world and intelligence with emotions as mechanism; empathy is not a target.
+
+---
+
+## ADR-E14 — The agent has a body: skin, nociception, mortality that costs the dynasty
+
+**Decision.** We design the body, not the feelings. The child has a virtual body with
+localized sensing: K perimeter contact sensors ("skin") reporting contact type and
+intensity, a graded hazard-proximity channel ("warmth") so anticipation is learnable,
+proprioception (last action), and localized damage. Nociception is a fixed body
+pathway: hazard contact raises the drive error immediately and triggers a minimal
+withdrawal reflex that the actor can override after a short delay. Death is real at
+the level the system cares about: it ends the life and costs the dynasty budget, not
+just the episode. Everything downstream of the body (fear, caution, pain avoidance
+strategy) is learned, never specified.
+
+**Alternatives.** Global scalar damage only (a bank balance, not a body). No reflex
+(pure learning). Cheap death (episode reset with no dynasty cost).
+
+**Why.** Dawit: touching something hot, feeling pain, and withdrawing is the basic
+form of emotion, so the agent needs a self-internalized feedback loop through a body.
+Localized sensing turns the body model into a spatial map, which is what makes
+"map the world onto my embodiment" (ADR-E11/E12) possible. The reflex is a body
+prior, like a spinal arc, not an emotion; it stays ablatable so we can ask whether
+fear emerges without it. Death must be costly at the dynasty level or "fear of death"
+has nothing to be about.
+
+---
+
+## ADR-E15 — Pain is grounded in loss of capacity, not in a penalty term
+
+**Decision.** A signal is internalizable only if it reports a change in the agent's own
+capacity to act, learn, or persist, and the agent has to learn the link between the
+sensory precursor and that change. So injury is not a reward penalty. Injury degrades
+the body that computes: movement on the injured side fails with probability
+proportional to damage; sensor noise on that side rises; energy drains faster while
+injured (healing costs); damage heals slowly only when the agent rests. The drive `D`
+is defined over energy (and optionally perceived impairment), never over an abstract
+"damage is bad" term. Skin contact and warmth are uninterpreted observations; their
+meaning is learned by the body model from their consequences. Config flag
+`pain_grounding: capacity | penalty | both` so the two can be compared.
+
+**Alternatives.** Large negative reward on hazard contact (mainstream). Cheap, but it
+is a label: the agent learns "red squares are bad," not "things that impair me are
+bad," and large penalties produce the known timid-agent failure.
+
+**Why.** Dawit's doubt: what can a pain signal be such that the being internalizes it?
+Answer: pain is grounded when injury changes the agent's own functioning, so the agent
+discovers on its own that it dislikes injury because everything it wants gets harder.
+Testable prediction: capacity-grounded agents avoid a **novel** hazard type after one
+or two contacts (they learned the consequence); penalty-grounded agents avoid only the
+trained surface. This is the internalization test and it is cheap.
+
+---
+
+## ADR-E16 — The world is custom-built, Gymnasium-compatible, and verified against a reference
+
+**Decision.** No existing environment has a body with localized capacity-degrading
+injury, hidden regimes, and dynasty-level death cost, so the world is ours. It will
+(1) expose the Gymnasium API (single-env wrapper over the batched torch core) so
+standard tooling and reviewers recognize it; (2) ship with a pure-Python single-env
+reference implementation, and the batched torch version is verified bit-exact against
+it over tens of thousands of transitions, exactly as `igen_ppo/scripts/verify_*_gpu.py`
+did for MinAtar; (3) carry property tests (energy accounting, death conditions, regime
+dwell distribution, reflex timing, injury effects on movement/sensing); (4) be
+calibrated with a random policy and a hand-scripted forager so we know it is neither
+trivial nor impossible before any learning run. MinAtar (published, verified port)
+remains the regression benchmark; Crafter is the optional external check.
+
+**Alternatives.** Adopt Crafter or MiniHack as the primary world. Rejected for now:
+no skin, no capacity-grounded injury, no parent channel; Crafter's 64x64 pixels also
+push the parameter budget.
+
+**Why.** Dawit asked whether the world is verified like a Gym env. It is not built yet;
+this record commits to the same verification discipline the previous line used, so the
+world is trusted before results are.
+
+---
+
+## ADR-E17 — Staged worlds behind one fixed body interface
+
+**Decision.** The agent's body interface is fixed across the project: a skin vector
+(per-part contact type and intensity), a capacity vector (per-part actuation success
+and sensor noise), energy, and proprioception. Worlds are swapped behind it, in stages:
+- **Stage A (now): custom torch grid world** (ADR-E07/E14/E15/E16). Cheap, deterministic,
+  bit-exact verifiable, exact isomorphic/MU variants. Where z, pain grounding, the
+  parent channel, and the emergence criteria get established.
+- **Stage B: 2D physics with a jointed body.** Candidates: a custom batched Box2D-style
+  core, or Kinetix (JAX, procedurally generated rigid-body agents and levels, contact
+  info per part). Skin = contact per part; injury = motor gain reduction + sensor noise.
+  "Bump and collide" becomes literal; isomorphic variants become same-mechanism,
+  different-geometry.
+- **Stage C: MuJoCo for manipulation.** Native touch sensors on fingertips are skin;
+  actuator gain is capacity; fragile objects break above a force threshold; fatigue
+  reduces gain with use. Gymnasium-Robotics / robosuite / Meta-World supply recognized
+  tasks; we add the body signals.
+External checks: Crafter at A/B; Meta-World or Adroit at C.
+
+**Alternatives.** Go straight to physics. Rejected: control difficulty confounds the
+emergence question; a null result would be uninterpretable. Adopt Crafter as primary.
+Rejected: no skin, no capacity-grounded injury, pixels strain the parameter budget.
+
+**Why.** The mechanism is isolated where the world is simplest and verified where it is
+richest. Fixing the body interface means the four modules never change when the world
+does, which is itself a test of the architecture.
+
+---
+
+## ADR-E18 — Occluded senses: predictive substitution, not a hand-written Kalman filter; plasticity deferred
+
+**Decision.** (1) Sensor occlusion becomes an ablatable pressure and a probe: at
+training time (flag `sensor_dropout`, default off in the first sweep) individual body
+sensors (a skin side, a warmth side, energy) are masked at random per step; at evaluation
+(probe B11) chosen sensors are removed outright. (2) A masked sensor is replaced by the
+body model's own prediction of it, with a one-bit "missing" flag appended per sensor, so
+the mode module and actor keep deciding on the agent's best estimate of its body. This is
+a predict-correct loop across two modules (body model predicts, GRU corrects), i.e. a
+learned nonlinear Kalman-like filter; **no hand-written Kalman filter is added.** (3)
+Module-level dropout is **not** used in Step 1. (4) z-modulated plasticity (the child's
+own z gating per-module learning rates or fast weights, the internalized form of the
+parent's lr knob) is deferred to Step 3.
+
+**Alternatives.** A literal Kalman filter on interoceptive state: rejected, it assumes
+known linear dynamics the agent is supposed to learn (ADR-E15) and it is designed content
+(ADR-E02). Module dropout for graceful degradation: rejected for Step 1 because modules
+trained to compensate for each other blur the lesion battery (ADR-E13) that tells us what
+each module does. Structural rewiring (grow/prune): too much machinery for the question.
+
+**Why.** Dawit asked for something like neuroplasticity: deciding under occluded or
+missing senses, and rewiring. Predictive substitution is the cheapest mechanism that
+matches the definition of understanding (IDEA §1c: internal state predicts self-relevant
+consequences before they happen), gives the body model a capability to die in a lesion
+(without it, occlusion kills the agent), and adds a pressure that only pays off if the
+body model is good. Plasticity proper belongs with internalization, where emotion
+modulating learning is the point.
+
+---
+
+## ADR-E19 — Interoception reaches action only through the affect channel
+
+**Decision.** The actor no longer receives the **interoceptive** part of the body vector (energy and
+per-side damage). It still receives skin contact, warmth and the last action, which are touch, heat
+and proprioception: senses about the world, routed to sensory cortex directly in biology. The body
+vector in full still feeds the mode module and the body model, and the **critic** (a training
+device, never deployed) keeps full access — an asymmetric actor–critic; a blind critic only adds
+policy-gradient noise. `actor.sees_body: false` (default); the previous wiring remains an ablation
+arm. Amended 2026-09-21 after a learning probe: removing skin/warmth too slowed learning 2–3× for no
+principled reason.
+
+**Alternatives.** Keep the direct body input and hope the parent channel makes z informative
+(sweep 1: it did not; C2 ≈ 0.006 nats, the actor barely read z).
+
+**Why.** Sweep 1 showed the actor had no reason to read z when it could read the body directly.
+This is a *route* decision, not a semantic one: nobody tells z which dimension is hunger. It is
+also the biologically faithful slot (interoceptive signals reach decision-making through the
+affective pathway; Craig, Damasio, Barrett). Consequence for the criteria: valence w.r.t. the
+*current* body becomes structural, so C2 and C3 are sharpened to what z carries **beyond the current
+observation** (C2: probe with planes+body vs planes+body+z; C3: partial correlation given the body,
+already in place), and the decisive tests become anticipation (C3), appraisal at latent events (C4)
+and the graded negative-control contrast (FDR S2 revised).
+
+---
+
+## ADR-E20 — Latent regimes: the world's hidden state must be learnable only from consequences
+
+**Decision.** Two additional regime chains that are invisible on screen: *nutrition* (food restores
+×1.0 or ×0.4 energy, identical appearance) and *fragility* (contact injures ×1.0 or ×1.75). Same
+switch probability and dwell as the visible chains. `info` carries `k_nut`, `k_frag` and a
+`latent_switch` flag for the experimenter; C4 now triggers on latent switches.
+
+**Alternatives.** Keep only the visible chains (food density, hazard count and motion).
+
+**Why.** Sweep 1's "hidden" regimes were readable from the planes (hazard count, food density),
+so tracking them required no memory and no appraisal. A regime the agent can only infer from
+what happened to its own body when it ate or was hit is exactly what a slow, valenced, surprise-
+driven state is for (mood as momentum; body-model error as the trigger). Verified bit-exact on
+both worlds after the change.
+
+---
+
+## ADR-E21 — A filter bank of timescales on z; longer credit windows; a parent that decides more often
+
+**Decision.** z keeps 4 dimensions but each has its own EMA rate: (0.3, 0.1, 0.03, 0.01), i.e.
+memories of ≈3, 10, 33 and 100 steps. The recurrent replay chunk goes 32→64 with burn-in 16.
+The parent decides every 5 updates instead of 10 (30 decisions per generation, 120 per run).
+
+**Alternatives.** One rate for all dims (sweep 1: a=0.1, ≈10-step memory, no room for anything
+slow); full-rollout BPTT (4× replay cost).
+
+**Why.** Sweep 1: ρ_u(20)=0.17, the parent's log-std never moved. The filter bank is a slot for
+slowness (the writer chooses which dim carries what); the slowest rate violates math/04 Prop 2's
+10q bound deliberately (it tracks a regime within ~1/5 of a dwell) and this is documented. The
+parent still gets few decisions; this halves the deficit rather than fixing it. Sweep 2 tests all
+three of E19–E21 together against the same arms; if it passes, the E19/E20/E21 ablations follow.
+
+---
+
+## ADR-E22 — Decisions that depend on belief, not only on the current reading
+
+**Status.** Decided and implemented 2026-09-22 after sweep 2 batch 1; world v3 verified bit-exact
+and calibrated (`math/01` addendum); gates and smoke pass; **not yet run at scale** (box terminated).
+
+**Decision.** Change the world so that the best action depends on internal state
+*and* on the agent's belief about the latent regime:
+1. **Movement costs energy**: drain ×2 while moving, ×1 at rest. Resting becomes a real option;
+   whether to search depends on hunger and on how the world has been treating the agent lately
+   (poor nutrition → searching is a worse bet).
+2. **Guarded food**: food adjacent to a hazard restores ×2. Approaching it is worth it when hungry
+   and when contacts have been mild; not when full or when the fragility regime is high.
+3. **Crippling injury, faster healing**: move-failure at full damage 0.6 → 0.9, healing at rest
+   0.02 → 0.05. Resting when hurt and fed becomes optimal; foraging while crippled is futile.
+4. **C5 redesign**: causal tests target the state-dependent behaviors: food approach vs energy
+   tercile, guarded-food approach vs energy and vs recent contact history, rest vs damage. Clamping
+   the energy direction of z must move food approach in the predicted direction; shuffling z must
+   remove the hunger dependence. B2 becomes behavioral: after a latent switch, does foraging range
+   / guarded-food approach change within ~100 steps.
+
+**Why.** Sweep 2 showed the route works (hunger reaches action only through z and the agent eats
+94% vs 56% when hungry vs full) but nothing beyond the current body emerged: no anticipation, no
+reaction to invisible switches. Nothing in the world required it. Emotions are compressed
+*valuation under uncertainty about the world*; the world must contain choices where that
+valuation changes the answer. This keeps the slot-and-pressure principle (ADR-E02): it changes what
+the world demands, not what z means.
+
+**Calibration (done).** Scripted forager: plentiful life 830–930 (μ_move ≈ +1.3δ), scarce life ≈ 100
+(μ_move ≈ −0.6δ: foraging blindly starves; resting loses less); random policy life ≈ 60. Values:
+move_cost_mult 2.0, guarded_food_mult 2.0, move_fail_at_full 0.9, heal_per_rest_step 0.05.
+
+---
+
+## ADR-E23 — Body-grounded perception and action: isomorphism with the self as source domain
+
+**Status.** Decided and implemented 2026-09-22; gates/smoke/transfer probe below; not yet run at scale.
+
+**Decision.** The agent knows objects and actions by what they do to its body, not by their color or
+id. Two associative memories with a fixed update rule and **no learned parameters**:
+- `G_obj[p]` for each observation plane: [Δenergy, Δdamage, skin intensity, blocked] observed on
+  contact, updated by an EMA (rate 0.3) from the agent's own contact events. Perception never sees
+  the raw type planes; it sees the grid re-encoded as agent-plane + these four consequence channels.
+  A never-seen object looks like nothing until it does something. The food row's Δenergy tracks the
+  invisible nutrition regime; the hazard row's Δdamage tracks fragility: the agent's *belief about
+  the hidden world* is a readable quantity (criterion B5).
+- `G_act[a]` for each action id: the displacement it produced (identity prior, EMA from observed
+  moves). The actor chooses an *intent* (stay/up/down/left/right); the executed id is the one whose
+  grounded displacement matches. Relabeled actions re-ground within a few moves.
+- The update magnitudes (surprise about what things do) are two extra inputs to the mode module:
+  appraisal as a consequence of the mechanism, not a formula.
+Tables persist across generations via the snapshot (world knowledge is inherited like weights) and
+keep updating during evaluation, so transfer to a recolored / relabeled world is re-grounding, not
+re-learning. `grounding.enabled: false` is the ablation arm `no_grounding`.
+
+**Alternatives.** Data augmentation (random recoloring during training): gives invariance without
+understanding, and cannot handle a genuinely new object. A learned object encoder with contrastive
+losses: adds a loss and parameters for something a fixed associative rule already does.
+
+**Why.** Dawit: "make isomorphisms into its own internal self." Sweep 2's agent transferred 99% to a
+mirrored world but 66% to recolored planes and 48% to relabeled actions: its knowledge lived in
+the color and id wiring. Hofstadter's isomorphism, with the body as the source domain, means the
+internal representation IS the consequence to the self, and surfaces are mapped onto it by
+experience. This is the slot-and-pressure principle applied to perception: we fix what the memory
+stores (body signals) and how it updates; we do not say what food is.
+
+---
+
+## ADR-E24 — Proposed: uncertainty about consequences, because pessimistic body-beliefs are self-confirming
+
+**Status.** Proposed 2026-09-22 from sweep-3 evidence; not implemented.
+
+**The finding that motivates it.** Body-grounded actions transferred (relabeled actions recovered to
+0.95 of baseline survival vs 0.41 without grounding) but body-grounded *objects* did not (recolored
+planes 0.54 → 0.61, no better than the ungrounded control). The mechanism is not a coding bug. When
+the planes are permuted, `G_obj`'s rows are attached to the wrong types, so **food now looks
+harmful**. The agent therefore avoids it — and an object you avoid is an object you never touch, so
+the row that would correct the belief is never updated. A wrong pessimistic belief about a
+consequence is self-confirming. (Actions escape this because every single move updates `G_act`
+whether or not the agent wanted the outcome; feedback is unconditional. Object feedback is
+conditional on approach.)
+
+**Decision (proposed).** Give the agent the *information* that a belief is uncertain, and let it
+learn what to do with that, rather than hand-coding "approach unknown things":
+1. `G_obj` gains a 5th channel per row: a normalized **uncertainty** — an EMA of the magnitude of
+   recent updates to that row, divided by its own running scale, plus a term that decays with the
+   number of contacts. A never-touched row reads maximum uncertainty; a stably-grounded row reads ~0.
+2. That channel is part of the encoding the perception module sees, so an uncertain object is
+   *visibly* uncertain in the input, not silently wrong.
+3. Its batch mean also joins the mode module's inputs (alongside the two existing surprise scalars),
+   so a world in which many beliefs have just become unreliable is a distinguishable internal state.
+4. Nothing rewards approaching uncertain objects. The pressure is intrinsic to the task: an agent
+   that re-grounds eats sooner. If curiosity is worth having, it has to be learned.
+
+**Predictions (pre-registered).** (a) Recolor transfer improves on the second visit (target > 0.85,
+matching the action case) and the ungrounded control does not move. (b) In the *first* rollout of a
+recolored world, approach to high-uncertainty objects is above the trained-world baseline — i.e. the
+agent investigates. (c) The uncertainty input becomes a component of z that spikes at recoloring and
+at latent regime switches, which is the first thing that would make C4 non-null.
+
+**Alternatives.** Index `G_obj` by appearance rather than plane id (does not help: the appearance is
+exactly what changed). Seed a new row from the nearest grounded row (an analogy prior; cheap, worth
+adding alongside, but it guesses rather than checks). Hand-code an approach bonus for unknown objects
+(rejected: that is designing curiosity in, violating ADR-E02).
+
+**Why this matters beyond the bug.** It is the first place where the architecture *needs* something
+emotion-like for a concrete reason: without a drive to investigate, body-grounded knowledge cannot
+recover from being wrong. Curiosity stops being a nice idea and becomes a requirement of the
+mechanism.
+
+---
+
+## ADR-E25 — Before improving the parent, test whether the parent's action space has any headroom
+
+**Status.** Diagnostic launched 2026-09-22 (sweep 4); conclusion pending.
+
+**The finding that motivates it.** Sweep 3: learned parent −0.289 ± 0.016, random parent
+−0.286 ± 0.022, telemetry parent −0.284 ± 0.013 — a three-way tie; only fixed-default vanilla
+(−0.416) differs. The reason is mechanical, not mysterious: `ParentLearned` initialises its mean at
+(ent 0.06, lr 1.0, γ 0.97) with `log_std` clamped ≥ log(0.15) and observed to stay near log(0.6), and
+`ParentRandom` samples ent ~ U[0.02, 0.10], lr ~ U[0.5, 1.5]. **The two are nearly the same policy.**
+For the learned parent to win it must (a) have something to learn — a knob setting or schedule that
+is actually better — and (b) be able to learn it. (a) has never been tested.
+
+**Decision.** Test (a) first, with fixed and scheduled curricula, before touching the parent:
+`fixed_ent002 / 004 / 006 / 010` (constant knobs, 3 seeds each) and `anneal_ent` (entropy 0.10 → 0.02
+over the dynasty). If all of 0.04–0.10 tie, the action space is flat above a threshold and **no parent
+of any design can win it** — the honest fix is then to give the parent a lever with real consequences,
+not a better learning rule. If they differ, or if annealing beats every constant, there is headroom
+and the parent's learning is the problem.
+
+**Also launched: `learned_v2`,** which fixes the two learning defects that are clear regardless:
+window returns-to-go discount 0.8 → **0.97** (the old value gave an effective credit horizon of ~5
+windows ≈ 25 updates, far shorter than the horizon over which a curriculum pays off), learning
+generations now include generation 0 (`learn_from_gen0`, +50% decisions), and the parent decides every
+3 updates instead of 5 (+67%). Together ~150 decisions per run instead of 60.
+
+**Candidate levers with real headroom, if the diagnostic says the current ones are flat.** The
+grounding rates `eta_obj` / `eta_act` (how fast the child revises its beliefs about the world) are the
+most interesting: fast is right after a regime switch, slow is right in a stable world, so the optimal
+value is *state-dependent by construction* — which is exactly what a fixed or random curriculum
+cannot do and mood-as-momentum is for (Eldar). Others: the z noise σ, the body-model loss weight, and
+widening the entropy range past 0.10.
+
+---
+
+## ADR-E26 — The parent is updated per window, not per generation; and gradient descent is not assumed to be the right optimizer
+
+**Status.** Implemented 2026-09-22 (`learned_v3` arm, sweep 5); the optimizer question is open.
+
+**The defect.** `reinforce_parent_generation` was called once per generation. With 4 generations and
+learning generations 1–2, the parent received **two Adam steps per run**. Verified from sweep-3
+records: `log_std` −0.514 → −0.517 (init −0.511), knobs (0.0600, 1.000, 0.9700) → (0.0589, 0.975,
+0.9705). The learned parent was therefore a *constant curriculum frozen at its initialization*, which
+is exactly why it tied `ParentRandom` (whose mean is the same point) in sweep 3, sweep 1, and the
+original `igen_ppo` line. No previous explanation was needed.
+
+**Decision.** The parent becomes an actor–critic over windows: at each window boundary, advantage
+`A_i = R_i + γ_p V(x_{i+1}) − V(x_i)` (normalized by a running Welford scale, since single-sample
+advantages are unscaled), one policy-gradient step, one value-regression step. ~150 updates per run
+instead of 2. Entropy coefficient 1e-2 → 1e-3 and the `log_std` floor 0.15 → 0.05, so the parent can
+*narrow* its sampling once it has learned something; the old floor kept it near-uniform, i.e. kept it
+behaviourally identical to the random parent. `parent.update_mode: per_generation | per_window`; the
+old path is retained as the baseline.
+
+**On whether gradient descent is the right fix (Dawit's question).** Fixing the two-step bug was
+mandatory — the method was never running — but policy gradient is a poor estimator for 3–5 continuous
+knobs from ~150 very noisy samples. Methods needing only *ordinal* comparisons (population-based
+training, CMA-ES, cross-entropy method) are the standard choice in that regime, and we already run 5
+seeds per arm in parallel, i.e. a population, for free. **However:** the child's bottleneck `z` is
+trained by the gradient of the parent's log-probability (`math/03`), and that is the only pressure
+making `z` informative to anything but the child itself. So the parent must stay a *differentiable*
+policy even if its own weights are eventually updated by a population method. Those two uses are
+separable, and the intended end state is: differentiable parent policy (for the sender gradient) +
+population-based updates of its weights (for sample efficiency). Not implemented; recorded so the
+choice is deliberate rather than inherited.
+
+**What must be true for any of this to matter.** The headroom diagnostic (sweep 5) must show that
+some curriculum in the knob ranges actually beats another. If every setting from 0.04 upward ties,
+no optimizer can win and the fix is a lever whose right value is state-dependent — the grounding
+rates `eta_obj` / `eta_act` being the candidate (ADR-E25).
+
+---
+
+## ADR-E27 — Search curriculum SCHEDULES by population selection, not by policy gradient
+
+**Status.** Implemented and running 2026-09-22 (`scripts/search_schedule.py`).
+
+**Evidence.** Sweep 5: a hand-written entropy anneal (0.10 → 0.02 over the dynasty) scored
+−0.271 ± 0.010 / life 152, beating every constant (best −0.313), every learned parent, and every
+random parent ever run — while `learned_v3`, the parent with the ADR-E26 fix and **150 gradient
+updates per run**, reached only −0.301 ± 0.042 with 2.5× the seed variance. Headroom exists, the
+representation exists (the parent receives `gen_frac`), and policy gradient still cannot find it.
+The reason is the estimator: ~150 samples of a very noisy per-window reward cannot resolve three
+continuous knobs.
+
+**Decision.** Search a 6-number linear schedule — start and end value for entropy, lr scale and γ,
+interpolated over `gen_frac` — by cross-entropy method with truncation selection: 20 candidates from
+a broad prior, rank by deployed level on **one seed each**, keep the top 4, perturb into 20 children
+with shrinking σ. Deterministic schedules had seed spreads of ±0.002…0.011 in sweep 5, so a single
+seed is enough to *rank* them, which is exactly the ordinal information a population method needs and
+the quantity policy gradient could not exploit. Entropy is allowed up to 0.30, well past the old
+`_ENT_CEIL = 0.10`, because 0.10 was the ceiling of the winning arm and may itself be the binding
+constraint. No probes or traces during the search (speed); the winner is validated on 5 seeds against
+`anneal_ent` and `learned_v3`.
+
+**Relation to the thesis.** This optimizes the *parent's* weights by a non-gradient method while the
+parent stays a differentiable Gaussian policy, so the child's sender gradient (math/03) — the pressure
+that makes `z` informative — is untouched. The schedule found here also becomes the strong baseline
+that any learned, state-conditioned parent must beat to justify itself.
+
+**Engineering note worth keeping.** The first launch silently produced no results because `xargs`
+performs its own quote processing and stripped the quotes around a JSON argument. Specs are now passed
+as file paths (`--arm-json-file`) with no quotes anywhere in the command line, and the search aborts
+loudly if any candidate yields no result instead of scoring it −inf and ranking on garbage.
+
+---
+
+## ADR-E28 — The entropy ceiling was the binding constraint on every parent ever built
+
+**Status.** Fixed and under test 2026-09-22 (`parent.ent_ceil`, arm `learned_v4`).
+
+**Finding.** `_ENT_CEIL = 0.10` in `agent/parent.py`, inherited unexamined from the original
+`igen_ppo` line, bounds `ranges()` and therefore bounds *every* curriculum any learned parent can
+emit. The ADR-E27 search, which is not routed through `ranges()`, found that the best curricula open
+at entropy **0.133–0.286** — outside that box. Five of six round-1 finalists and the validated winner
+all start above 0.10. **Every learned, heuristic, telemetry and random parent in this project, and in
+the original line, was architecturally forbidden from the region that works.** The winning arm of
+sweep 5 (`anneal_ent`, 0.10 → 0.02) was starting exactly at the wall, which is why it looked good.
+
+**Decision.** `_ENT_CEIL` becomes per-run configurable (`set_ent_ceil`, config `parent.ent_ceil`),
+and `parent.init_knobs` lets a parent start from a known-good curriculum. Arm `learned_v4`:
+per-window actor–critic parent (ADR-E26), ceiling 0.30, initialized at the searched winner's opening
+values (0.133, 0.70, 0.956).
+
+**Why this is the decisive test of the thesis.** `learned_v4` starts *at* the best blind schedule and
+can express anything the search found. If reading the child's affective state is worth anything, it
+must now beat a schedule that ignores the child entirely, from the same starting point, with the same
+ceiling. If it cannot, the honest conclusion is that the curriculum in this world is open-loop — a
+function of time, not of the child — and the parent-child premise needs a task where the right
+intervention genuinely depends on the child's state (the grounding rates of ADR-E25 being the
+candidate lever).
+
+**Caveat recorded in advance.** `learned_v4` inherits the sampling noise that made `learned_v3` the
+highest-variance arm (±0.042 vs ±0.008 for a deterministic schedule). A policy that samples around a
+good schedule pays a noise tax the schedule does not. Beating the schedule therefore requires the
+state-conditioning to be worth more than that tax.
+
+---
+
+## ADR-E29 — Give the parent the one lever a clock cannot beat: the child's belief-revision rate
+
+**Status.** Implemented and running 2026-09-22 (box 18:56 UTC), arms `eta_*` in `results/eta`.
+
+**Why the previous levers could never vindicate the thesis.** Sweep 5 and the ADR-E28 test showed the
+optimal curriculum in this world is **open-loop**: a searched blind schedule (−0.234, and −0.192 after
+a third search round) beats the state-conditioned parent (−0.287) with Cohen's d = −6.7 and disjoint
+seed ranges, and the parent also ties uniform random. Entropy, learning rate and discount have right
+values that depend on *how far through training you are*, not on the child. A parent reading the child
+can at best match a clock on those knobs, and in practice pays a sampling-noise tax for trying.
+
+**Decision.** Add a fourth knob: `eta_obj`, the rate at which the child's body-grounded object memory
+(ADR-E23) revises its beliefs, range [0.02, 0.60]. Its optimal value is state-dependent **by
+construction**: after a latent regime switch the food row of `G_obj` is wrong and fast revision pays;
+in a stable regime fast revision only injects noise into an already-correct belief. Crucially, latent
+switches occur at **random times** (geometric, q = 0.002), so *no function of `gen_frac` can predict
+them*. A blind schedule is provably unable to track this lever; only something reading the child's
+situation can. The child's surprise signals (`err_obj`, `err_act` from ADR-E23) are already inputs to
+the mode module, so the information needed is present.
+
+**The experiment is a controlled one.** All five arms run the **same** searched curriculum schedule
+(ent 0.216 → 0.005, lr 1.49 → 0.65, γ 0.956 → 0.966); only how `eta_obj` is set differs:
+`eta_fix010 / eta_fix030 / eta_fix060` (constants, 3 seeds each), `eta_sched` (blind 0.60 → 0.10,
+3 seeds), `eta_learned` (the per-window parent sets it from `z̄`, 5 seeds; the three curriculum knobs
+stay on the schedule via `learn_eta_only`, so the *only* difference from the blind arms is this one
+state-conditioned quantity).
+
+**Pre-registered prediction.** `eta_learned` beats the best blind `eta` arm, and the margin should show
+up specifically in recovery after a latent switch (criterion B2's behavioural part) and in B5 belief
+accuracy. **If it loses here too, the honest conclusion is that this world does not contain a decision
+whose right answer depends on the child's internal state, and the thesis needs a different world —
+not a better parent.** That is the last excuse available, and it is stated before the result.
+
+---
+
+## ADR-E30 — Two fixes: score every arm on the true drive, and pre-test a lever before building a controller for it
+
+**Status.** Implemented 2026-09-23 (no compute; box released). World re-verified bit-exact.
+
+### (a) A measurement bug in sweep 3, found while building the next lever
+`BatchedWorld._drive` served **both** the training reward and `info["D_after"]`, which becomes the
+reported `level`. Under `pain_grounding: penalty|both` that function adds `penalty_weight * Σd²`, so
+the `penalty_grounding` arm of sweep 3 was **scored on a different metric than every other arm**.
+Its reported −0.295 vs `all_pressures` −0.289 is therefore not a comparison, and OBS 5.6 finding 5
+("capacity vs penalty grounding is a tie") is withdrawn.
+
+**Fix.** Two explicit drives: `_drive_true` (energy only) is the metric for every arm, always;
+`_drive_train` (true + `w_damage`·Σd²) is what the child is trained on. This restores the original
+line's ADR-006 guarantee — a parent cannot inflate its own score by changing the child's objective —
+and it is now structural rather than incidental. Mirrored in `reference.py`; bit-exactness re-verified
+(12,000 + 12,000 transitions, 0 mismatches).
+
+### (b) The candidate lever: what the child currently cares about
+`w_damage` ∈ [0, ~1.5] scales how much the child is *trained* to avoid damage, on top of the capacity
+effects it already suffers. Evaluation is unaffected. Why this is the most promising lever yet:
+- **It should have range.** Mis-weighting is expensive in both directions: too low and the child gets
+  crippled (movement failure 0.9 at full damage), too high and it wastes energy avoiding cheap scratches.
+- **Its optimum should move with the hidden state.** In the high-fragility regime (injury ×1.75)
+  caution pays; in the safe regime it is waste. Fragility is latent and switches at random times, so
+  **no clock can track it** — the failure mode that sank entropy, lr and γ (ADR-E28).
+- **It is the thesis, mechanically.** A state-dependent re-weighting of what the agent cares about is
+  what an emotion *is* (fear up-weights damage, hunger up-weights energy; ADR-E11's "reward weights
+  over the map"). If the parent learns this and the child later reproduces it from `z`, that is
+  internalization in the most literal form available.
+
+### (c) The discipline that should have prevented the last wasted run
+`scripts/lever_headroom.py` grids any candidate knob over blind constants × worlds pinned to fixed
+regimes, and answers two questions before a controller is built:
+- **Q1 RANGE:** is the spread across constants ≫ the within-arm seed noise? (`eta_obj` failed: 0.005
+  vs 0.008. A 6× change in the knob moved performance less than one seed of noise, so the ADR-E29
+  experiment was void before it started.)
+- **Q2 MOVEMENT:** does the *argmax* differ between regime conditions? If one constant is best
+  everywhere, a constant or a clock beats any parent and the controller can only pay a noise tax.
+It prints `VERDICT: build the controller` only when both pass. **No parent arm gets built for a lever
+that has not passed this test.** Cost ~15 min of one GPU versus the 45 min plus three files of
+plumbing that ADR-E29 cost.
+
+**Next run, when compute returns (~24 runs, ~45 min):**
+`lever_headroom.py --knob w_damage --values 0 0.25 0.5 1.0 --conditions safe:1,0,0,0 fragile:1,1,0,1 --seeds 0 1 2`
+
+---
+
+## ADR-E31 — The parent was blind by construction: give it PER-ENVIRONMENT control
+
+**Status.** Diagnosed with measurement 2026-09-23; the fix is specified here, not yet implemented.
+
+**The measurement that explains six sweeps of ties.** Every environment in the batch runs its **own
+independent** hidden regime chains (`k_food`, `k_haz`, `k_nut`, `k_frag` are per-env tensors). Measured
+on a saved trace: across-env sd of `k_food` at a single instant = **0.499**, i.e. at any moment about
+half the children are in the scarce regime and half in the plentiful one. And for `z`:
+
+| quantity | value |
+|---|---|
+| per-env `z` sd (information that exists) | 0.089–0.108 |
+| **batch-mean `z` sd over the whole run (what the parent is handed)** | **0.021–0.048** |
+| ratio seen / exists | 0.24–0.46 (and this trace had B=32; at B=256 averaging is 2.8× stronger) |
+
+`parent_input()` returns `z.mean(0)`. **The parent is given the average of 256 children who are in
+different worlds.** The mean of "this child is starving" and "this child is thriving" is "nothing is
+happening". There is no single curriculum that is right for that mixture, so the optimum collapses to
+a function of training time — which is exactly what the searched blind schedule is, and exactly why it
+won by d = −6.7 (ADR-E28). **The conclusion of ADR-E28/E29 that "this world contains no
+state-dependent decision" is withdrawn: the experiment could not have detected one.**
+
+**Decision.** The curriculum becomes per-environment. The parent maps each env's own `z_b` to that
+env's knobs, so a batch of 256 children receives 256 curricula. Which knobs admit this:
+- `w_damage` (ADR-E30): per-env reward weight — trivially per-env, it is already a scalar multiplying
+  per-env damage.
+- `eta_obj` (ADR-E29): the grounding tables are already per-env, so the rate can be too. (Inert on its
+  own, but per-env it is a different question.)
+- `ent_coef`: the entropy bonus is a per-sample loss term; weight each env's entropy by its own value.
+- `gamma`: GAE is computed per-env; γ can be a (B,) tensor.
+- `lr_scale`: **cannot** be per-env (one optimizer). Stays global, from the searched schedule.
+
+**Why this is the first setup in which a parent can win on merit.** A blind schedule emits one value
+for all envs at time t, so it *provably cannot* express a per-env policy. The information the parent
+needs demonstrably exists (across-env sd 0.089 vs batch-mean sd 0.038). And it is the correct analogue
+of the thesis: a parent regulates *this* child, not the average of 256 children — which is also the
+only version in which "the child internalizes its parent" is even meaningful.
+
+**Headroom pre-test first (ADR-E30c), and it is unusually clean here.** Pin the world to one regime
+per condition and grid the knob: if `w_damage`'s argmax differs between `safe` and `fragile`, then a
+per-env parent that can tell those apart has something to win that no global value can capture. Only
+then build the controller.
+
+---
+
+## ADR-E33/34/35 — The four untested capabilities, implemented
+
+**Status.** All four implemented and exercised locally 2026-09-23; world bit-exact in every variant;
+none has been run at scale.
+
+**E33 — MU-variants: worlds where the trained strategy provably cannot work.** Hofstadter's second
+capability (notice the rules cannot reach the goal, change level) had never been touched.
+`world.mu_variant`:
+- `fire_cooks` — food spawns **only** 4-adjacent to an active hazard, so a policy that simply avoids
+  hazards starves. Avoidance is no longer a valid strategy; the agent must approach what hurt it.
+- `inverted` — food injures and hazards restore energy. Every entry in the body-grounded object memory
+  (ADR-E23) is now backwards, so this is also the sharpest possible test of re-grounding.
+Both verified bit-exact against the reference world (12,000 transitions each, 0 mismatches) and all
+property tests pass in all three variants.
+
+**E34 — Internalization: withdraw the parent.** `parent.withdraw_after_gen: G_w`. From that generation
+the parent is silent and the child runs on default knobs, while what the parent *would* have said is
+still computed, so a probe can ask whether `z` predicts it. This is the core claim of ADR-E11 — that
+emotion is internalized parenting — and it had never been run. Note it only becomes meaningful with
+per-environment control (ADR-E31): a child cannot internalize a regulator that was reading the average
+of 256 children.
+
+**E35 — Bounded compute (pressure P2).** Lookahead depth is chosen from `z` and **charged in energy**:
+the body model rolls its own prediction forward `depth` times, and the world adds
+`plan_cost × (depth − 1)` extra drain units for that step. Thinking is now an action with a price, which
+is the condition under which an arousal-like state is worth having (FDR §4). Off by default
+(`plan_max: 1`); verified at `plan_max: 3` (depth 2 chosen, 0.50 drain units charged).
+
+**B11 — Occlusion.** A removed sense is replaced by the body model's own prediction with a missing-flag
+set, not by a zero (a zero is a lie the agent cannot detect). Verified: removing each sense in turn
+costs 0–12% of survival, skin being the most load-bearing.
+
+**A fifth silent-config bug, found by the signature and not by luck.** All three `mu_variant` arms first
+returned *identical* numbers. Cause: `WorldConfig.from_yaml` applied the yaml defaults for `n_novel` and
+`mu_variant` **after** the override loop, so those two overrides were discarded — which also means the
+`n_novel` override used by probe B4 had been silently dropped in every earlier sweep. Fixed, and
+`from_yaml` now raises on an override key that does not exist rather than ignoring a typo.
+
+---
+
+## ADR-E36 — Autotune throughput on the actual GPU; the wall-clock estimate was an unoptimised one
+
+**Status.** Implemented 2026-09-23 (`scripts/autotune.py`, stage 0 of `scripts/run_queue.sh`).
+
+**The arithmetic that shows we were leaving most of the card idle.** One update does roughly 280 GFLOPs
+of real work (the replay re-runs the perception CNN over T×B_mb samples, 4 minibatches × 4 epochs).
+An A100 does ~19 TFLOP/s fp32, so that is **~15 ms of compute** — yet a measured update took **3.92 s**.
+Under 1% utilisation. The work is not the bottleneck; the number of separate kernel launches is.
+A local profile confirms the shape of it: the replay is **92%** of an update (9.50 s of 10.3 s on the
+Mac), and it issues ~1000 sequential GRU-cell calls each on only 128 samples.
+
+**Why I could not tune this locally.** On a CPU the same replay is *compute*-bound, so chunk size makes
+no difference at all (9.0 s at chunk 16 vs 9.3 s at chunk 64). The knob that matters on a GPU is
+invisible on a laptop. Guessing would have repeated today's pattern of wrong cost hypotheses
+(three so far: rebirth loop, host syncs, vCPU count).
+
+**Decision.** Stage 0 measures `num_envs × chunk × torch.compile` on the real card and writes the
+winner to `tuned.yaml`, which every later stage then uses. **The sample budget is held fixed**: raising
+`num_envs` by k cuts `updates_per_gen` by k, so transitions per generation
+(`updates × num_envs × rollout_len`) is unchanged, and so is the per-env parent's sample count
+(`updates / update_every × num_envs`) — only wall-clock changes. The script prints MATCHED/CHANGED so a
+budget drift cannot pass silently. Memory per run is budgeted against the card so a 40 GB card skips
+configurations that would not fit at the chosen parallelism.
+
+**Validated at tiny scale on CPU:** it correctly found a 4× larger batch with a quarter of the updates
+to be **2.33× faster at the same budget**. On a launch-bound GPU the gain should be larger, because
+that is exactly the regime where extra environments ride along inside the same sequential steps.
+
+**Honest note on the estimate I gave.** The "3–4 hours" figure was measured on the untuned
+configuration. It is a property of how the code batches work, not of the problem, and stage 0 now
+attacks it before any long run starts.
+
+---
+
+## ADR-E37 — The parent–child dynasty is a CONSTRAINT, not a hypothesis to be optimised away
+
+**Status.** Standing constraint, set by Dawit 2026-09-23. Overrides expedience.
+
+**Decision.** The parent, the child, and the generational dynasty stay. No experiment may *resolve* a
+difficulty by deleting the child, freezing or removing the parent, or replacing the dynasty with a
+single long training run. Those moves would make numbers improve while destroying the thing being
+built, so they are not available as solutions.
+
+**Why this needs writing down.** Today's best-controlled result is that *silencing* the per-env parent
+improves the child (+0.0873 over matched generations), and the strongest curriculum in the project is a
+blind searched schedule that ignores the child entirely. A results-chasing reading of that says "drop
+the parent." **That reading is forbidden here.** Those findings are diagnostics about Step 1's levers —
+curriculum hyperparameters, whose optimum does not depend on the child — not evidence against the
+architecture.
+
+**How the distinction is applied.**
+- *Allowed and required:* a silenced-parent or blind-schedule arm as a **control**, so any claimed
+  parent benefit is measured against the honest alternative. `withdraw` and the searched schedule keep
+  that job.
+- *Not allowed:* adopting such a control as the **system**, or reporting the project's headline number
+  from a configuration with no parent or no dynasty.
+- If a lever shows the parent cannot help, the response is to change the **lever** (something whose
+  right value genuinely depends on the child's state), not to remove the parent.
+
+**Consequence for the search line.** The searched blind schedule (−0.192) stays a *baseline to beat*,
+never the deliverable. ADR-E27's population search is a way to set a strong reference, not a substitute
+architecture.

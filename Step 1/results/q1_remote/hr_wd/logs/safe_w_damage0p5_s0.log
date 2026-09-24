@@ -1,0 +1,47 @@
+[run] safe_w_damage0p5_seed0 ...
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run ot1qo8xl
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20260923_053212-ot1qo8xl
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run safe_w_damage0p5_seed0
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/ot1qo8xl
+[done] safe_w_damage0p5_seed0 best=-0.0123 deployed={'level': -0.014433658681809902, 'deaths': 1, 'mean_life': 135.0} 1367s
+wandb: updating run metadata
+wandb: uploading wandb-summary.json; uploading config.yaml; uploading output.log
+wandb: uploading data
+wandb: 
+wandb: Run history:
+wandb:                body/loss ██▇▇▆▅▄▄▄▄▄▃▃▃▃▃▃▃▃▃▃▂▂▂▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:                child/ate ▁▁▂▃▄▅▅▅▅▅▆▆▆▆▆▆▆▆▆▆▆▇▇▇▆▇▇▇▇▆▇▇████████
+wandb:           child/contacts ██▇▇▅▇▅▇▅▅▄▃▄▃▃▃▂▃▄▂▂▂▂▂▂▂▂▂▂▂▁▁▁▁▁▁▁▁▁▁
+wandb:             child/deaths ▇██▇▄▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:        child/frac_masked █▇▆▃▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:              child/level ▁▁▂▂▆▆▆▇▇▇▇▇▇▇▇▇▇▇▇█████████████████████
+wandb: child/mean_life_at_death ▁▂▂▅▅▅▇▅▆▆▃▆▅▄▆▅▇▄▅▃▁▁▄▄▄▅▄▆▄ ▂▂▅█▆▃▆▅▅▅
+wandb:     child/novel_contacts ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:          deployed/deaths ▁▁
+wandb:           deployed/level ▁▁
+wandb:                      +28 ...
+wandb: 
+wandb: Run summary:
+wandb:                body/loss 0.00025
+wandb:                child/ate 3641
+wandb:           child/contacts 6
+wandb:             child/deaths 0
+wandb:        child/frac_masked 0
+wandb:              child/level -0.01342
+wandb: child/mean_life_at_death nan
+wandb:     child/novel_contacts 0
+wandb:          deployed/deaths 1
+wandb:           deployed/level -0.01443
+wandb:                      +28 ...
+wandb: 
+wandb: 🚀 View run safe_w_damage0p5_seed0 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/ot1qo8xl
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20260923_053212-ot1qo8xl/logs
+safe_w_damage0p5   n=1 level=-0.0144±0.0000 life= 135.0±0.0 C1=0 C2=0 C3=0 C4=0

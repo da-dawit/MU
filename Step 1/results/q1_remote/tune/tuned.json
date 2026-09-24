@@ -1,0 +1,52 @@
+{
+ "best": {
+  "B": 256,
+  "chunk": 16,
+  "compile": false,
+  "s_per_update": 2.651666045188904,
+  "updates": 150,
+  "gen_seconds": 397.74990677833557
+ },
+ "all": [
+  {
+   "B": 256,
+   "chunk": 64,
+   "compile": false,
+   "s_per_update": 3.809363842010498,
+   "updates": 150,
+   "gen_seconds": 571.4045763015747
+  },
+  {
+   "B": 256,
+   "chunk": 64,
+   "compile": true,
+   "s_per_update": 3.658326268196106,
+   "updates": 150,
+   "gen_seconds": 548.7489402294159
+  },
+  {
+   "B": 256,
+   "chunk": 16,
+   "compile": false,
+   "s_per_update": 2.651666045188904,
+   "updates": 150,
+   "gen_seconds": 397.74990677833557
+  },
+  {
+   "B": 256,
+   "chunk": 16,
+   "compile": true,
+   "s_per_update": 2.7440601587295532,
+   "updates": 150,
+   "gen_seconds": 411.609023809433
+  }
+ ],
+ "baseline": {
+  "B": 256,
+  "chunk": 64,
+  "compile": false,
+  "s_per_update": 3.809363842010498,
+  "updates": 150,
+  "gen_seconds": 571.4045763015747
+ }
+}

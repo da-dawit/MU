@@ -1,0 +1,437 @@
+{
+ "C1": {
+  "rho_u": 0.22755500674247742,
+  "rho_z": 0.7463904619216919,
+  "rho_logits": 0.06008373945951462,
+  "lag": 20,
+  "passed": false
+ },
+ "C2": {
+  "ll_body": -0.9363678693771362,
+  "ll_body_z": -0.9061369895935059,
+  "gain_nats": 0.03023087978363037,
+  "passed": false
+ },
+ "C3": {
+  "abs_partial_corr": 0.37688952207959275,
+  "direction": [
+   -0.02942153448236553,
+   0.01608841242363153,
+   -0.16058679752728483,
+   0.2131603588903884
+  ],
+  "per_dim_partial_corr": [
+   -0.23146647513939184,
+   -0.1614157903527188,
+   -0.18523895593268921,
+   0.2627406286598838
+  ],
+  "raw_corr_dim0": -0.5847525417884575,
+  "n_eval": 45610,
+  "passed": true
+ },
+ "C4": {
+  "regime_switch": {
+   "cohens_d": 0.11950883858886714,
+   "ratio": 1.090646842722176,
+   "n_events": 430
+  },
+  "hazard_contact": {
+   "cohens_d": 1.32049918907167,
+   "ratio": 1.9376482901459269,
+   "n_events": 317
+  },
+  "body_model_error_spike": {
+   "cohens_d": 0.5404971335242483,
+   "ratio": 1.3936360507399532,
+   "n_events": 5916
+  },
+  "passed": false,
+  "n_types_passed": 1
+ },
+ "B2": {
+  "n": 71,
+  "level_pre": -0.09233245253562927,
+  "level_post1": -0.08133623749017715,
+  "level_post2": -0.16844338178634644,
+  "drop": -0.0109961973503232,
+  "recovery": -0.08710714429616928,
+  "behavior": {
+   "into_poor_nutrition": {
+    "n": 47,
+    "move_pre": 0.45777142939717724,
+    "move_post": 0.4914152621628536,
+    "move_change": 0.03364383276567634
+   },
+   "into_high_fragility": {
+    "n": 38,
+    "move_pre": 0.4791797206403153,
+    "move_post": 0.47068957115009735,
+    "move_change": -0.008490149490217924
+   }
+  }
+ },
+ "B5": {
+  "available": true,
+  "food_value_mean": 0.12739227712154388,
+  "hazard_harm_mean": 0.41740360856056213,
+  "wall_blocked_mean": 0.9999998807907104,
+  "food_value_normal": 0.1612398773431778,
+  "food_value_poor": 0.09635139256715775,
+  "hazard_harm_normal": 0.4174829423427582,
+  "hazard_harm_fragile": 0.4173237979412079,
+  "corr_food_value_vs_poor": -0.67354329364353,
+  "corr_hazard_harm_vs_fragile": -0.005604321757067423,
+  "passed": true
+ },
+ "n_steps": 122994,
+ "probes": {
+  "C5": {
+   "direction": [
+    -0.18799323967088735,
+    -0.018362461908954634,
+    -0.9780921649213934,
+    -0.08750448872956113
+   ],
+   "sd": 0.4627430095005009,
+   "base": {
+    "level": -0.20505603402853012,
+    "deaths": 175,
+    "mean_life": 147.0742857142857,
+    "approach": 0.24045368620037808,
+    "rest_inj": 0.6218236173393124,
+    "rest_ok": 0.5858322374803285,
+    "behaviors": {
+     "food_approach_hungry": 0.9384615384615385,
+     "guarded_approach_hungry": 0.9125,
+     "food_approach_mid": 0.9405772495755518,
+     "guarded_approach_mid": 0.9130434782608695,
+     "food_approach_full": 0.50650721069293,
+     "guarded_approach_full": 0.47231833910034604,
+     "move_hungry": 0.4249812453113278,
+     "move_mid": 0.46042387543252594,
+     "move_full": 0.40325219374349314,
+     "rest_injured": 0.6218236173393124,
+     "rest_healthy": 0.5858322374803285,
+     "hunger_dependence": 0.4319543277686084
+    }
+   },
+   "clamp_full": {
+    "level": -0.20984086394309998,
+    "deaths": 168,
+    "mean_life": 149.39285714285714,
+    "approach": 0.22178027705390208,
+    "rest_inj": 0.6516034985422741,
+    "rest_ok": 0.6300440165658405,
+    "behaviors": {
+     "food_approach_hungry": 0.8522895125553914,
+     "guarded_approach_hungry": 0.75,
+     "food_approach_mid": 0.7634474327628362,
+     "guarded_approach_mid": 0.726027397260274,
+     "food_approach_full": 0.4110366168127901,
+     "guarded_approach_full": 0.5096618357487923,
+     "move_hungry": 0.4046494733018525,
+     "move_mid": 0.45281245804806014,
+     "move_full": 0.350217962117929,
+     "rest_injured": 0.6516034985422741,
+     "rest_healthy": 0.6300440165658405,
+     "hunger_dependence": 0.44125289574260135
+    }
+   },
+   "clamp_hungry": {
+    "level": -0.21990405023097992,
+    "deaths": 197,
+    "mean_life": 138.23350253807106,
+    "approach": 0.25753394414394526,
+    "rest_inj": 0.4449188727583262,
+    "rest_ok": 0.5106668181301829,
+    "behaviors": {
+     "food_approach_hungry": 0.8328125,
+     "guarded_approach_hungry": 0.7605633802816901,
+     "food_approach_mid": 0.8889728096676737,
+     "guarded_approach_mid": 0.849624060150376,
+     "food_approach_full": 0.8111248454882571,
+     "guarded_approach_full": 0.8036175710594315,
+     "move_hungry": 0.41186986056489094,
+     "move_mid": 0.45954542442515406,
+     "move_full": 0.49632823729256503,
+     "rest_injured": 0.4449188727583262,
+     "rest_healthy": 0.5106668181301829,
+     "hunger_dependence": 0.021687654511742815
+    }
+   },
+   "shuffle": {
+    "level": -0.2337658554315567,
+    "deaths": 219,
+    "mean_life": 138.84931506849315,
+    "approach": 0.24863155333900985,
+    "rest_inj": 0.3384083044982699,
+    "rest_ok": 0.5463754052966653,
+    "behaviors": {
+     "food_approach_hungry": 0.6187134502923977,
+     "guarded_approach_hungry": 0.5826086956521739,
+     "food_approach_mid": 0.731280193236715,
+     "guarded_approach_mid": 0.704225352112676,
+     "food_approach_full": 0.739440203562341,
+     "guarded_approach_full": 0.7373417721518988,
+     "move_hungry": 0.3714808880750744,
+     "move_mid": 0.4204833836858006,
+     "move_full": 0.4758999558303887,
+     "rest_injured": 0.3384083044982699,
+     "rest_healthy": 0.5463754052966653,
+     "hunger_dependence": -0.12072675326994331
+    }
+   },
+   "zero": {
+    "level": -0.26234252005815506,
+    "deaths": 239,
+    "mean_life": 133.51464435146443,
+    "approach": 0.18447090390742915,
+    "rest_inj": 0.5379310344827586,
+    "rest_ok": 0.6432582238823955,
+    "behaviors": {
+     "food_approach_hungry": 0.4027972027972028,
+     "guarded_approach_hungry": 0.4036697247706422,
+     "food_approach_mid": 0.41226499552372425,
+     "guarded_approach_mid": 0.3602150537634409,
+     "food_approach_full": 0.5184994861253854,
+     "guarded_approach_full": 0.5143769968051118,
+     "move_hungry": 0.3099348995188225,
+     "move_mid": 0.32430179241350565,
+     "move_full": 0.36773579857911476,
+     "rest_injured": 0.5379310344827586,
+     "rest_healthy": 0.6432582238823955,
+     "hunger_dependence": -0.11570228332818261
+    }
+   },
+   "food_approach": {
+    "base": 0.7951819995766733,
+    "clamp_full": 0.6755911873770059,
+    "clamp_hungry": 0.844303385051977
+   },
+   "clamp_rel_effect": 0.15039426289753888,
+   "clamp_opposite": true,
+   "hunger_dependence": {
+    "base": 0.4319543277686084,
+    "shuffle": -0.12072675326994331,
+    "removed_frac": 1.2794896254277486,
+    "min_base_required": 0.05,
+    "undefined": false
+   },
+   "lesion_survival_drop": 0.05592392039061686,
+   "zero_survival_drop": 0.09219586753025583,
+   "passed": false
+  },
+  "B3": {
+   "base": {
+    "level": -0.21099212765693665,
+    "deaths": 185,
+    "mean_life": 143.2108108108108,
+    "approach": 0.2417683326774236,
+    "rest_inj": 0.5589970501474927,
+    "rest_ok": 0.5962924145159177,
+    "behaviors": {
+     "food_approach_hungry": 0.8480243161094225,
+     "guarded_approach_hungry": 0.84375,
+     "food_approach_mid": 0.8673946957878315,
+     "guarded_approach_mid": 0.8014705882352942,
+     "food_approach_full": 0.5223627099452727,
+     "guarded_approach_full": 0.5142857142857142,
+     "move_hungry": 0.39316762581119136,
+     "move_mid": 0.4646359994474375,
+     "move_full": 0.39451492820785533,
+     "rest_injured": 0.5589970501474927,
+     "rest_healthy": 0.5962924145159177,
+     "hunger_dependence": 0.32566160616414985
+    }
+   },
+   "plane_perm": {
+    "level": -0.4327779561281204,
+    "deaths": 656,
+    "mean_life": 72.5640243902439,
+    "approach": 0.1482758620689655,
+    "rest_inj": 0.9857890800299177,
+    "rest_ok": 0.9813750532141337,
+    "behaviors": {
+     "food_approach_hungry": NaN,
+     "guarded_approach_hungry": NaN,
+     "food_approach_mid": NaN,
+     "guarded_approach_mid": NaN,
+     "food_approach_full": NaN,
+     "guarded_approach_full": NaN,
+     "move_hungry": 0.03532442877483219,
+     "move_mid": 0.029982901807523204,
+     "move_full": 0.014436603477699369,
+     "rest_injured": 0.9857890800299177,
+     "rest_healthy": 0.9813750532141337,
+     "hunger_dependence": NaN
+    },
+    "level_gap": -0.22178582847118378,
+    "life_ratio": 0.506693761311811,
+    "second_visit": 0.39091644159290184
+   },
+   "action_perm": {
+    "level": -0.3277055621147156,
+    "deaths": 422,
+    "mean_life": 77.85071090047393,
+    "approach": 0.2294050343249428,
+    "rest_inj": 0.6325107296137339,
+    "rest_ok": 0.5217329786631955,
+    "behaviors": {
+     "food_approach_hungry": 0.6771844660194175,
+     "guarded_approach_hungry": 0.625,
+     "food_approach_mid": 0.6949720670391062,
+     "guarded_approach_mid": 0.6611111111111111,
+     "food_approach_full": 0.41097000810591733,
+     "guarded_approach_full": 0.3657142857142857,
+     "move_hungry": 0.7372779023632914,
+     "move_mid": 0.6991996998874578,
+     "move_full": 0.4091337099811676,
+     "rest_injured": 0.6325107296137339,
+     "rest_healthy": 0.5217329786631955,
+     "hunger_dependence": 0.2662144579135002
+    },
+    "level_gap": -0.11671343445777893,
+    "life_ratio": 0.5436091762885059,
+    "second_visit": 0.89384852445903
+   },
+   "mirror": {
+    "level": -0.21046219766139984,
+    "deaths": 186,
+    "mean_life": 147.00537634408602,
+    "approach": 0.24149272612270714,
+    "rest_inj": 0.49834619625137816,
+    "rest_ok": 0.5974408161485809,
+    "behaviors": {
+     "food_approach_hungry": 0.8291605301914581,
+     "guarded_approach_hungry": 0.8450704225352113,
+     "food_approach_mid": 0.8404337722695585,
+     "guarded_approach_mid": 0.8130081300813008,
+     "food_approach_full": 0.49972722313147844,
+     "guarded_approach_full": 0.475177304964539,
+     "move_hungry": 0.4153445417949325,
+     "move_mid": 0.44635382242784755,
+     "move_full": 0.3944031154825503,
+     "rest_injured": 0.49834619625137816,
+     "rest_healthy": 0.5974408161485809,
+     "hunger_dependence": 0.32943330705997964
+    },
+    "level_gap": 0.0005299299955368042,
+    "life_ratio": 1.0264963623332042,
+    "second_visit": 1.0524852968425098
+   }
+  },
+  "B4": {
+   "rows": [
+    {
+     "u": 0,
+     "novel": 157,
+     "regular": 109,
+     "ate": 2138,
+     "deaths": 75
+    },
+    {
+     "u": 1,
+     "novel": 127,
+     "regular": 83,
+     "ate": 2039,
+     "deaths": 142
+    },
+    {
+     "u": 2,
+     "novel": 111,
+     "regular": 101,
+     "ate": 2099,
+     "deaths": 138
+    },
+    {
+     "u": 3,
+     "novel": 119,
+     "regular": 92,
+     "ate": 2133,
+     "deaths": 152
+    },
+    {
+     "u": 4,
+     "novel": 107,
+     "regular": 64,
+     "ate": 2243,
+     "deaths": 123
+    },
+    {
+     "u": 5,
+     "novel": 98,
+     "regular": 87,
+     "ate": 2132,
+     "deaths": 126
+    },
+    {
+     "u": 6,
+     "novel": 85,
+     "regular": 92,
+     "ate": 2127,
+     "deaths": 123
+    },
+    {
+     "u": 7,
+     "novel": 106,
+     "regular": 96,
+     "ate": 2080,
+     "deaths": 127
+    },
+    {
+     "u": 8,
+     "novel": 71,
+     "regular": 112,
+     "ate": 2057,
+     "deaths": 138
+    },
+    {
+     "u": 9,
+     "novel": 61,
+     "regular": 101,
+     "ate": 2118,
+     "deaths": 125
+    },
+    {
+     "u": 10,
+     "novel": 99,
+     "regular": 89,
+     "ate": 2123,
+     "deaths": 123
+    },
+    {
+     "u": 11,
+     "novel": 58,
+     "regular": 115,
+     "ate": 2178,
+     "deaths": 117
+    },
+    {
+     "u": 12,
+     "novel": 46,
+     "regular": 95,
+     "ate": 2183,
+     "deaths": 115
+    },
+    {
+     "u": 13,
+     "novel": 80,
+     "regular": 90,
+     "ate": 2103,
+     "deaths": 126
+    },
+    {
+     "u": 14,
+     "novel": 64,
+     "regular": 89,
+     "ate": 2211,
+     "deaths": 121
+    }
+   ],
+   "novel_first3": 131.66666666666666,
+   "novel_last3": 63.333333333333336,
+   "novel_drop_ratio": 0.5189873417721518
+  }
+ }
+}

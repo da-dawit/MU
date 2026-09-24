@@ -1,0 +1,47 @@
+[run] per_env_sched_seed3 ...
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run tbkrlyue
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20260923_062308-tbkrlyue
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run per_env_sched_seed3
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/tbkrlyue
+[done] per_env_sched_seed3 best=-0.1432 deployed={'level': -0.23182199522852898, 'deaths': 430, 'mean_life': 174.81627906976743} 1669s
+wandb: updating run metadata
+wandb: uploading wandb-summary.json; uploading config.yaml; uploading output.log
+wandb: uploading history steps 755-755, summary
+wandb: 
+wandb: Run history:
+wandb:                body/loss █▃▃▂▃▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▁▁▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:                child/ate ▁▁▁▁▁▁▁▁▂▂▃▄▄▅▄▅▅▅▅▆▅▆▆▆▆▅▆▇▇▇▇▇▇▇▇████▇
+wandb:           child/contacts ▅▅▄▅▅▆▇█▇▇▆▅▅▅▅▄▅▅▃▅▄▄▅▃▄▃▂▂▃▃▃▂▃▂▂▂▂▁▂▁
+wandb:             child/deaths █▇▇▇▇▇▇▆▆▅▄▄▄▄▃▄▃▃▃▃▃▃▃▃▂▂▂▂▂▂▂▂▂▂▁▁▁▁▂▂
+wandb:        child/frac_masked ████▇▇▇▇▇▆▆▅▅▄▅▄▄▃▄▃▂▂▂▂▃▂▂▂▂▂▁▁▁▁▁▁▁▁▁▁
+wandb:              child/level ▁▁▁▁▁▂▂▂▃▃▃▄▄▄▄▅▅▅▅▅▆▇▆▆▆▇▆▆▇▆▆▇▇██████▇
+wandb: child/mean_life_at_death ▁▁▁▁▁▁▁▁▂▃▃▃▃▃▄▃▄▄▄▄▄▄▅▅▄▅▄▅▆▅▆▄▅▇██▇█▇▇
+wandb:     child/novel_contacts ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:             crit/C1_pass ▁
+wandb:       crit/C1_rho_logits ▁
+wandb:                      +63 ...
+wandb: 
+wandb: Run summary:
+wandb:                body/loss 0.00044
+wandb:                child/ate 2338
+wandb:           child/contacts 85
+wandb:             child/deaths 104
+wandb:        child/frac_masked 0.06595
+wandb:              child/level -0.23692
+wandb: child/mean_life_at_death 216.33655
+wandb:     child/novel_contacts 0
+wandb:             crit/C1_pass 0
+wandb:       crit/C1_rho_logits 0.06951
+wandb:                      +64 ...
+wandb: 
+wandb: 🚀 View run per_env_sched_seed3 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/tbkrlyue
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20260923_062308-tbkrlyue/logs
+per_env_sched      n=1 level=-0.2318±0.0000 life= 174.8±0.0 C1=0 C2=0 C3=1 C4=0 C5=1 lesion=+0.08 B3={'plane_perm': 0.44, 'action_perm': 0.47, 'mirror': 1.0} B4drop=+0.51

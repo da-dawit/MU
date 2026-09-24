@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Runs LOCALLY. Deploy + verify + launch the whole queued programme on a fresh Vast.ai box.
+#   bash "Step 1/scripts/remote_queue.sh" <ip> <port> [parallel=20] [user=root] [key=~/.ssh/vast_ed25519] [dir=igen_q]
+# Registers W&B from the local netrc, verifies every changed file landed, then runs scripts/run_queue.sh
+# inside tmux so it survives disconnects.
+set -euo pipefail
+IP="$1"; PORT="${2:-22}"; PAR="${3:-auto}"; USER="${4:-root}"; KEY="${5:-$HOME/.ssh/vast_ed25519}"; RDIR="${6:-igen_q}"
+SSH="ssh -i $KEY -o IdentitiesOnly=yes -p $PORT -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30"
+HERE="$(cd "$(dirname "$0")/../.." && pwd)"          # igen_emergent/
+
+echo "== 1/5 sync =="
+rsync -az --delete -e "$SSH" \
+  --exclude 'Step 1/results/' --exclude 'wandb/' --exclude '*.pt' --exclude '*.npz' \
+  --exclude '__pycache__/' --exclude '.pytest_cache/' "$HERE/" "$USER@$IP:~/$RDIR/"
+
+echo "== 2/5 deps + W&B =="
+KEYV=$(awk '/api.wandb.ai/{f=1} f&&/password/{print $2; exit}' "$HOME/.netrc" 2>/dev/null || true)
+$SSH "$USER@$IP" "bash -lc '
+  PY=/venv/main/bin/python; [ -x \$PY ] || PY=python
+  if command -v uv >/dev/null; then uv pip install -q --python \$PY numpy pyyaml gymnasium scikit-learn wandb;
+  else \$PY -m pip install -q numpy pyyaml gymnasium scikit-learn wandb; fi
+  \$PY -c \"import torch,numpy,yaml,gymnasium,sklearn,wandb;print(\\\"deps ok\\\", torch.__version__, torch.cuda.is_available())\"
+  ${KEYV:+/venv/main/bin/wandb login --relogin ${KEYV} >/dev/null 2>&1 && echo \"wandb registered\"}
+'"
+
+echo "== 3/5 verify the remote copy really has today's code =="
+$SSH "$USER@$IP" "cd ~/$RDIR/'Step 1' && for pat in 'per_env' 'mu_variant' 'withdraw_after_gen' 'plan_max' 'b6_mu_variants' 'b11_occlusion' '_drive_true' 'set_ent_ceil' 'refusing to fall back'; do
+    n=\$(grep -rl \"\$pat\" step1 scripts 2>/dev/null | wc -l); printf '  %-22s in %s files\n' \"\$pat\" \"\$n\"; [ \"\$n\" -gt 0 ] || { echo \"MISSING \$pat — aborting\"; exit 1; }
+  done"
+
+echo "== 4/5 launch in tmux =="
+$SSH "$USER@$IP" "cd ~/$RDIR/'Step 1' && mkdir -p results && tmux kill-session -t queue 2>/dev/null; tmux new-session -d -s queue 'bash scripts/run_queue.sh $PAR results/q1 2>&1 | tee results/queue.log' && sleep 20 && tmux ls && echo launched"
+
+echo "== 5/5 first status =="
+$SSH "$USER@$IP" "cd ~/$RDIR/'Step 1' && tail -20 results/queue.log 2>/dev/null; nvidia-smi --query-gpu=name,utilization.gpu,memory.used --format=csv,noheader"
+echo
+echo "watch:  ssh -i $KEY -p $PORT $USER@$IP 'tail -f ~/$RDIR/\"Step 1\"/results/queue.log'"

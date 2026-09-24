@@ -1,0 +1,8 @@
+# igen_emergent line
+wandb/
+__pycache__/
+*.pyc
+*.pt
+*.npz
+Step 1/results/*/logs/
+Step 1/results/sweep1_remote/

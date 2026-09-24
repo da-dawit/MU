@@ -1,0 +1,40 @@
+# IGEN emergent-affect line
+
+The next line of IGEN work. Not a patch on the curriculum scheduler in `igen_ppo/`;
+a new child, a new world, the same parent-child dynasty.
+
+**Aim in one paragraph.** Build an agent that develops emotion-like internal
+states on its own because they help it act well in a world it can be hurt by,
+and use those states to understand that world better. Keep IGEN's parent-child
+cooperative dynasty. Replace the hand-computed affect signals with a learned,
+low-bandwidth message from child to parent. Put the child in a world with
+vulnerability, hidden regimes, and limited thinking time. Then test, against
+criteria written down before any run, whether the message becomes slow,
+valenced, and causally used, and whether removing the pressures makes it vanish.
+
+    docs/ADR.md   decisions and why (E01..)
+    docs/FDR.md   what the system must do, incl. pre-registered emergence criteria
+    docs/OBS.md   decision log, verification log, results (only from real runs)
+    docs/BENCHMARK.md  capability battery, baselines, scoring rules
+    IDEA.md        the whole idea to the technical detail; defers to Step 1/configs/step1.yaml
+    Step 1/        grid world milestone: README (go/no-go), math/ (proofs first), configs/
+
+Keep these three current. They are the memory of the project.
+
+## Figures
+
+Regenerate with `python "Step 1/scripts/make_figures.py"` (reads `Step 1/results/`, writes `figures/`).
+Sweeps ran on different world versions (docs/OBS.md), so compare levels only within one panel.
+Checkpoints (`.pt`) and traces (`.npz`) are not in git; the affect-trace figure needs
+`Step 1/results/q1_remote/decisive/per_env/emergent_seed0_traces.npz`.
+
+| file | shows |
+|---|---|
+| fig1_levels_by_sweep | deployed child level per arm and seed, one panel per sweep |
+| fig2_per_generation | best perf per generation across the dynasty |
+| fig3_training_curves | eval perf vs env steps (validate + decisive sweeps) |
+| fig4_affect_trace | z over a life history with drive, body-model error, events, latent regime, deaths |
+| fig5_z_lesion | C5: hunger-dependent food approach with z intact / zeroed / shuffled |
+| fig6_isomorphic_transfer | B3: survival after object relabel, action relabel, mirror |
+| fig7_criteria | C1 slowness, C3 partial corr, B5 latent-regime belief |
+| fig8_parent_knobs | per-env parent's knob choices over the dynasty |

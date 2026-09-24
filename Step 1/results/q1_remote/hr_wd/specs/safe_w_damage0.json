@@ -1,0 +1,1 @@
+{"method": "vanilla", "parent": {"schedule": {"ent": [0.2158, 0.005], "lr": [1.4922, 0.6509], "gamma": [0.9561, 0.9657]}, "w_damage": 0.0}, "world": {"initial_regime": [1, 0, 0, 0], "regimes_enabled": false}}
