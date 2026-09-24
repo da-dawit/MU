@@ -40,7 +40,7 @@ def grid_frames(t, env, T):
     return g
 
 
-def render(traces, env, T, out, fps):
+def render(traces, env, T, out, fps, keep_dead=4):
     t = np.load(traces)
     T = min(T, t['z'].shape[0])
     g = grid_frames(t, env, T)
@@ -51,6 +51,24 @@ def render(traces, env, T, out, fps):
     rebirth, latent = t['rebirth'][:T, env], t['latent'][:T, env]
     k_nut, k_frag = t['k_nut'][:T, env], t['k_frag'][:T, env]
     acts = t['actions'][:T, env]
+    terminal = t['terminal'][:T, env]
+    # while dead the world blanks planes and body (dead_time steps); show the last
+    # live observation dimmed with a countdown, and keep only keep_dead frames per span
+    alive = t['mask'][:T, env] > 0
+    last_live = np.zeros(T, int)
+    for i in range(1, T):
+        last_live[i] = i if alive[i] else last_live[i - 1]
+    frames, run = [], 0
+    for i in range(T):
+        run = 0 if alive[i] else run + 1
+        if alive[i] or run <= keep_dead:
+            frames.append(i)
+    respawn_at = np.full(T, -1)
+    nxt = -1
+    for i in range(T - 1, -1, -1):
+        if alive[i] and (i == 0 or not alive[i - 1]):
+            nxt = i
+        respawn_at[i] = nxt
 
     fig = plt.figure(figsize=(10, 5.2))
     gs = fig.add_gridspec(3, 2, width_ratios=[1, 1.35], height_ratios=[1.3, 1, 1])
@@ -91,12 +109,18 @@ def render(traces, env, T, out, fps):
     hold = {'txt': '', 'left': 0}
 
     def step(i):
-        im.set_data(g[i])
+        src = last_live[i]
+        im.set_data(g[src]); im.set_alpha(1.0 if alive[i] else 0.3)
         regime = f"{'poor' if k_nut[i] else 'normal'} food, {'fragile' if k_frag[i] else 'normal'} body"
         title.set_text(f'step {i} · action {ACTIONS[acts[i]] if acts[i] < 5 else acts[i]}\n'
                        f'hidden regime: {regime}')
-        if rebirth[i]:
-            hold.update(txt='DIED → reborn', left=6, c='k')
+        if not alive[i]:
+            left = respawn_at[i] - i if respawn_at[i] >= 0 else None
+            hold.update(txt='DEAD' + (f' — respawn in {left} steps' if left else ''), left=1, c='k')
+        elif terminal[i]:
+            hold.update(txt='DIED', left=3, c='k')
+        elif i > 0 and not alive[i - 1]:
+            hold.update(txt='REBORN (new body, new layout)', left=4, c='#1d4ed8')
         elif contact[i]:
             hold.update(txt='HURT (hazard)', left=4, c='#d7263d')
         elif ate[i]:
@@ -113,10 +137,10 @@ def render(traces, env, T, out, fps):
         for d, b in enumerate(bars):
             b.set_height(z[i, d])
         for j, b in enumerate(hb):
-            b.set_width(energy[i] if j == 0 else dmg[i, j - 1])
+            b.set_width(energy[src] if j == 0 else dmg[src, j - 1])
         return [im, title, event, cursor, *lines, *bars, *hb]
 
-    anim = animation.FuncAnimation(fig, step, frames=T, interval=1000 / fps, blit=False)
+    anim = animation.FuncAnimation(fig, step, frames=frames, interval=1000 / fps, blit=False)
     os.makedirs(out, exist_ok=True)
     stem = os.path.join(out, f'rollout_env{env}')
     anim.save(stem + '.gif', writer=animation.PillowWriter(fps=fps), dpi=80)

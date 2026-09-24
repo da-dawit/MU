@@ -27,6 +27,7 @@ Keep these three current. They are the memory of the project.
 
 One trained child (per-env parent, seed 0, env 187) living through 240 steps: the grid on the
 left, its learned affect `z` and body on the right, eating / hazard hits / deaths labelled.
+Dead time (20 blank steps per death) is shown as the last view dimmed with a countdown and cut to 4 frames.
 MP4: `figures/rollout_env187.mp4`. Render other agents with
 `python "Step 1/scripts/make_videos.py" --env N` (needs the local traces file).
 
