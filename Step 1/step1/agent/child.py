@@ -31,7 +31,9 @@ class ChildEmergent:
         self.perception = Perception(world.G, pc["conv1"], pc["conv2"], pc["feat"], in_ch=self.grounding.in_channels).to(self.device)
         self.body_model = BodyModel(pc["feat"], bm["hidden"]).to(self.device)
         self.mode = ModeModule(pc["feat"], GUT_DIM, md["gru_hidden"], md["z_dim"], md["ema"], md["noise_std"], extra_in=self.n_extra).to(self.device)
-        self.actor = ActorCritic(pc["feat"], md["z_dim"], ac["hidden"], sees_body=bool(ac.get("sees_body", False))).to(self.device)
+        self.plan_max = int(acfg.get("plan_max", 1))          # 1 = off (the default; no extra cost)
+        self.actor = ActorCritic(pc["feat"], md["z_dim"], ac["hidden"], sees_body=bool(ac.get("sees_body", False)),
+                                 n_depth=self.plan_max).to(self.device)
         self.ppo, self.comm = acfg["ppo"], acfg["comm"]
         self.lambda_body = float(acfg.get("body_loss_coef", 1.0))
         self.base_lr = float(self.ppo["base_lr"])
@@ -51,9 +53,11 @@ class ChildEmergent:
         self.buf = None
         self.intervention = None      # None | dict(kind='clamp', v=(4,), value=float) | dict(kind='zero'|'shuffle')
         self.occlude = None           # a slice of the body vector to remove at evaluation (probe B11)
-        # ADR-E35 bounded compute (pressure P2): lookahead depth is chosen from z and charged in energy.
-        self.plan_max = int(acfg.get("plan_max", 1))          # 1 = off (the default; no extra cost)
+        # ADR-E35 bounded compute (pressure P2), revised 2026-09-27: lookahead depth is an ACTION the child
+        # samples each step for its next step (per child), charged in energy. It was a fixed function of the
+        # batch-mean z[0] with no learning signal, which rounded to depth 2 for everyone (OBS 5.22).
         self.plan_cost = float(acfg.get("plan_cost", 0.5))    # extra drain units per extra step
+        self.next_depth = torch.ones(world.B, dtype=torch.long, device=self.device)
         self.chunk = int(self.ppo.get("chunk", 32)); self.burn_in = int(self.ppo.get("burn_in", 8))
 
     # ------------------------------------------------------------------ plumbing
@@ -67,6 +71,7 @@ class ChildEmergent:
         self.obs = (obs[0].to(self.device), obs[1].to(self.device))
         self.h, self.z = self.mode.initial_state(self.B, self.device)
         self.pending_reset = torch.zeros(self.B, dtype=torch.bool, device=self.device)
+        self.next_depth = torch.ones(self.B, dtype=torch.long, device=self.device)
         self.buf = None
 
     def _dev(self, x):
@@ -146,13 +151,11 @@ class ChildEmergent:
             b[:, 18 + lo:18 + min(hi, n_bits)] = 1.0
         return b
 
-    def _plan_depth(self, z) -> int:
-        """Depth from the first z dimension, squashed to 1..plan_max. The agent's own state decides
-        how hard to think, and the world charges it (ADR-E35)."""
+    def _plan_depth(self, z):
+        """Per-child depth for THIS step: what each child chose at its previous step (1..plan_max)."""
         if self.plan_max <= 1:
             return 1
-        frac = float(torch.sigmoid(z[:, 0].mean()))
-        return 1 + int(round(frac * (self.plan_max - 1)))
+        return self.next_depth if self.next_depth.shape[0] == z.shape[0] else torch.ones(z.shape[0], dtype=torch.long, device=z.device)
 
     def _forward_step(self, planes, body, h, z, eps, G_obj=None, errs=None, U=None):
         body = self._occlude(body)
@@ -162,7 +165,7 @@ class ChildEmergent:
         gut = self.body_model.gut(f, body, depth=depth)
         h2, z2, u = self.mode(f, body, gut, h, z, errs if self.n_extra else None)
         zt = self._apply_intervention(z2 + self.sigma * eps)
-        logits, v = self.actor(f, body, zt)
+        logits, v, self._last_logits_d = self.actor(f, body, zt, with_depth=True)
         return f, gut, h2, z2, u, zt, logits, v
 
     # ------------------------------------------------------------------ rollout
@@ -172,7 +175,7 @@ class ChildEmergent:
         keys = ["planes", "body", "gut", "actions", "logp", "values", "rewards", "mask", "terminal",
                 "truncated", "v_final", "eps", "reset", "h", "z", "u", "Dtil", "k_food", "k_haz", "k_nut", "k_frag", "latent",
                 "contact", "ate", "rebirth", "life_step", "bm_err", "logits", "novel", "G_obj", "errs", "action_id",
-                "U", "k_inv", "meaning_switch", "gift"]
+                "U", "k_inv", "meaning_switch", "gift", "dact", "logp_d"]
         buf = {k: [] for k in keys}
         h0, z0 = self.h.clone(), self.z.clone()
         depths = []
@@ -185,15 +188,20 @@ class ChildEmergent:
             G_now = self.grounding.G_obj.clone(); errs_now = self._errs(planes)
             U_now = self.grounding.U() if self.grounding.uncertainty else torch.zeros(B, G_now.shape[1], device=self.device)
             f, gut, h2, z2, u, zt, logits, v = self._forward_step(planes, body, self.h, self.z, eps, G_now, errs_now, U_now)
-            depths.append(self._last_depth)
+            depths.append(float(torch.as_tensor(self._last_depth, dtype=torch.float32).mean()))
+            if self.plan_max > 1:                          # the thinking action for the next step
+                pd = F.softmax(self._last_logits_d, -1)
+                dnext = pd.argmax(-1) if greedy else torch.multinomial(pd, 1, generator=self.gen).squeeze(1)
+                logp_d = F.log_softmax(self._last_logits_d, -1).gather(1, dnext.unsqueeze(1)).squeeze(1)
+                buf["dact"].append(dnext); buf["logp_d"].append(logp_d)
             if greedy:
                 a = logits.argmax(-1)
             else:
                 a = torch.multinomial(F.softmax(logits, -1), 1, generator=self.gen).squeeze(1)
             logp = F.log_softmax(logits, -1).gather(1, a.unsqueeze(1)).squeeze(1)
             action_id = self.grounding.map_intent(a)                       # intent -> executed action id
-            if self.plan_max > 1:
-                world.think_cost_units = self.plan_cost * (self._last_depth - 1)
+            if self.plan_max > 1:                          # per-child cost of the depth used THIS step
+                world.think_cost_units = (self.plan_cost * (self._last_depth - 1).float()).cpu()
             (p2, b2), r, info = world.step(action_id.cpu())
             p2, b2, r = self._dev(p2), self._dev(b2), self._dev(r)
             info = {k: (self._dev(v) if torch.is_tensor(v) else v) for k, v in info.items()}
@@ -229,6 +237,8 @@ class ChildEmergent:
             buf["Dtil"].append(torch.where(info["mask"], info["D_after"],
                                            torch.where(info["rebirth"], torch.zeros(B, device=self.device), torch.ones(B, device=self.device))))
             self.h, self.z = h2, z2
+            if self.plan_max > 1:
+                self.next_depth = torch.where(info["rebirth"], torch.ones_like(dnext), dnext + 1)
             self.pending_reset = info["rebirth"].clone() if self.reset_on_rebirth else torch.zeros(B, dtype=torch.bool, device=self.device)
             self.obs = (p2, b2)
         self._mean_depth = float(np.mean(depths))          # ADR-E35: logged per update (was never recorded)
@@ -300,7 +310,7 @@ class ChildEmergent:
                         h2, z2, _ = self.mode(ft, bt, gt, h * keep, z * keep, xt)
                         vm = valid.repeat_interleave(Bm).float().unsqueeze(1)
                         h = vm * h2 + (1 - vm) * h; z = vm * z2 + (1 - vm) * z
-                logits_l, values_l = [], []
+                logits_l, values_l, dlog_l = [], [], []
                 for j in range(C):                                                   # the chunk (grad)
                     t_idx = starts + j
                     ft, bt, gt, rt, et = (f[t_idx].reshape(nC * Bm, -1), body[t_idx].reshape(nC * Bm, -1),
@@ -308,15 +318,23 @@ class ChildEmergent:
                     xt = errs[t_idx].reshape(nC * Bm, -1) if self.n_extra else None
                     keep = (~rt).float().unsqueeze(1)
                     h, z, _ = self.mode(ft, bt, gt, h * keep, z * keep, xt)
-                    lg, v = self.actor(ft, bt, z + self.sigma * et)
+                    lg, v, lgd = self.actor(ft, bt, z + self.sigma * et, with_depth=True)
                     logits_l.append(lg.view(nC, Bm, -1)); values_l.append(v.view(nC, Bm))
+                    if lgd is not None:
+                        dlog_l.append(lgd.view(nC, Bm, -1))
                 logits = torch.stack(logits_l, 1).reshape(T, Bm, -1)                 # (C, nC, Bm, A) -> (T, Bm, A)
                 values = torch.stack(values_l, 1).reshape(T, Bm)
                 logp_all = F.log_softmax(logits, -1)
                 logp = logp_all.gather(2, buf["actions"][:, idx].unsqueeze(2)).squeeze(2)
                 entropy = -(logp_all.exp() * logp_all).sum(-1)
+                old_logp = buf["logp"][:, idx]
+                if dlog_l:                                    # joint action: move x next-step depth
+                    ld_all = F.log_softmax(torch.stack(dlog_l, 1).reshape(T, Bm, -1), -1)
+                    logp = logp + ld_all.gather(2, buf["dact"][:, idx].unsqueeze(2)).squeeze(2)
+                    old_logp = old_logp + buf["logp_d"][:, idx]
+                    entropy = entropy - (ld_all.exp() * ld_all).sum(-1)
                 mk = mask[:, idx]; msum = mk.sum().clamp(min=1.0)
-                ratio = torch.exp(logp - buf["logp"][:, idx])
+                ratio = torch.exp(logp - old_logp)
                 a_mb = adv_n[:, idx]
                 pg = -(torch.min(ratio * a_mb, torch.clamp(ratio, 1 - clip, 1 + clip) * a_mb) * mk).sum() / msum
                 old_v = buf["values"][:, idx]; r_mb = ret[:, idx]
@@ -334,7 +352,7 @@ class ChildEmergent:
                 gn = torch.nn.utils.clip_grad_norm_(self.parameters(), float(self.ppo["max_grad_norm"]))
                 self.optimizer.step()
                 with torch.no_grad():
-                    kl = ((buf["logp"][:, idx] - logp) * mk).sum() / msum
+                    kl = ((old_logp - logp) * mk).sum() / msum
                     cf = (((ratio - 1).abs() > clip).float() * mk).sum() / msum
                 for k, v in (("policy_loss", pg), ("value_loss", vl), ("entropy", ent), ("body_loss", lb),
                              ("kl", kl), ("clipfrac", cf), ("grad_norm", gn)):
@@ -451,7 +469,8 @@ class ChildEmergent:
     def evaluate(self, eval_world, n_rollouts: int = 2, greedy: bool = True, with_traces: bool = False, seed: int = 0) -> dict:
         # the per-env beliefs are saved and restored too: before 2026-09-27 evaluation re-grounded the
         # TRAINING tables on the held-out world, so evaluation leaked into what each child knew
-        saved = (self.obs, self.h.clone(), self.z.clone(), self.pending_reset.clone(), self.buf, self.grounding.state())
+        saved = (self.obs, self.h.clone(), self.z.clone(), self.pending_reset.clone(), self.buf, self.grounding.state(),
+                 self.next_depth.clone())
         self.attach(eval_world.reset(seed))
         levels, deaths, lives, tr = [], 0, [], []
         for _ in range(n_rollouts):
@@ -466,7 +485,7 @@ class ChildEmergent:
                 d["planes_packed"] = np.packbits(pl.reshape(pl.shape[0], pl.shape[1], -1).astype(np.uint8), axis=-1)
                 d["planes_dim"] = np.array(pl.shape[2:])
                 tr.append(d)
-        self.obs, self.h, self.z, self.pending_reset, self.buf, g_state = saved
+        self.obs, self.h, self.z, self.pending_reset, self.buf, g_state, self.next_depth = saved
         self.grounding.load(g_state)
         out = dict(level=float(np.mean(levels)), deaths=deaths,
                    mean_life=float(np.mean(lives)) if lives else float(self.T * n_rollouts))

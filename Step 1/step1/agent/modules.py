@@ -50,7 +50,7 @@ class BodyModel(nn.Module):
         return (per * m).sum() / m.sum().clamp(min=1.0)
 
     @torch.no_grad()
-    def gut(self, f, body, depth: int = 1) -> torch.Tensor:
+    def gut(self, f, body, depth=1) -> torch.Tensor:
         """One-step consequence of every action (the 'gut feeling'). With depth > 1 the prediction is
         rolled forward through the body model itself, holding the action fixed and re-feeding the
         predicted body: a cheap imagined lookahead whose cost the world charges in energy (ADR-E35)."""
@@ -59,11 +59,19 @@ class BodyModel(nn.Module):
         b5 = body.repeat_interleave(N_ACTIONS, 0)
         a5 = torch.eye(N_ACTIONS, dtype=f.dtype, device=f.device).repeat(N, 1)
         cur = b5
-        for _ in range(max(1, int(depth))):
+        per_row = torch.is_tensor(depth)                     # (N,) per-child depth (ADR-E35 revised)
+        D = int(depth.max()) if per_row else max(1, int(depth))
+        chosen = None
+        for i in range(max(1, D)):
             pred = self.forward(f5, cur, a5)                 # (N*A, BODY_TARGET_DIM) = e, d[4], skin[4]
+            if per_row:
+                take = (depth.repeat_interleave(N_ACTIONS) == i + 1).unsqueeze(1)
+                chosen = torch.where(take, pred, chosen) if chosen is not None else pred
             nxt = cur.clone()
             nxt[:, :BODY_TARGET_DIM] = pred
             cur = nxt
+        if per_row:
+            pred = chosen
         pred = pred.view(N, N_ACTIONS, BODY_TARGET_DIM)
         de = pred[:, :, 0] - body[:, 0:1]
         dd = pred[:, :, 1:1 + N_SIDES].sum(-1) - body[:, 1:1 + N_SIDES].sum(-1, keepdim=True)
@@ -106,23 +114,30 @@ class ActorCritic(nn.Module):
     critic only makes the policy gradient noisier without changing what the actor can do."""
     INTERO = slice(0, 1 + N_SIDES)          # energy + per-side damage: interoception (ADR-E19)
 
-    def __init__(self, feat: int = 128, z_dim: int = 4, hidden: int = 128, sees_body: bool = False):
+    def __init__(self, feat: int = 128, z_dim: int = 4, hidden: int = 128, sees_body: bool = False, n_depth: int = 1):
         super().__init__()
         self.sees_body = bool(sees_body)
+        self.n_depth = int(n_depth)
         n_ext = BODY_DIM - (1 + N_SIDES)     # skin, warmth, last action, missing bits: exteroception + proprioception
         self.fc = _orth(nn.Linear(feat + (BODY_DIM if self.sees_body else n_ext) + z_dim, hidden))
         self.pi = _orth(nn.Linear(hidden, N_ACTIONS), gain=0.01)
         self.vfc = _orth(nn.Linear(feat + BODY_DIM + z_dim, hidden))
         self.v = _orth(nn.Linear(hidden, 1), gain=1.0)
+        # ADR-E35 revised: how hard to think on the NEXT step is part of the action, so PPO credits the
+        # choice with its energy cost and its benefit. Absent (n_depth = 1) in every other arm.
+        self.pi_d = _orth(nn.Linear(hidden, self.n_depth), gain=0.01) if self.n_depth > 1 else None
 
     def actor_input(self, f, body, ztilde):
         if self.sees_body:
             return torch.cat([f, body, ztilde], -1)
         return torch.cat([f, body[..., 1 + N_SIDES:], ztilde], -1)   # no energy / damage
 
-    def forward(self, f, body, ztilde):
-        logits = self.pi(F.relu(self.fc(self.actor_input(f, body, ztilde))))
+    def forward(self, f, body, ztilde, with_depth: bool = False):
+        hid = F.relu(self.fc(self.actor_input(f, body, ztilde)))
+        logits = self.pi(hid)
         value = self.v(F.relu(self.vfc(torch.cat([f, body, ztilde], -1)))).squeeze(-1)
+        if with_depth:
+            return logits, value, (self.pi_d(hid) if self.pi_d is not None else None)
         return logits, value
 
 

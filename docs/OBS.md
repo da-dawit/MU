@@ -1147,3 +1147,13 @@ depth is chosen ONCE for all 256 children from the batch mean of z[0], which sit
 depth rounds to 2 of 3 for every child almost always (smoke: 2.00 throughout). So OBS 5.20's "thinking
 did not pay" may mean the agent never effectively chose. The re-run will show whether depth moves at all;
 per-child depth (per-env think cost in both worlds) is the real fix, not built yet.
+
+**Deliberation redesigned (ADR-E35 revised, 2026-09-27, local).** Depth is now an ACTION: the actor has a
+second head that samples, per child, how deep to think on its next step (1..plan_max); PPO credits the
+joint (move, depth) log-prob, so the choice is learned against its energy cost (charged per child in the
+world). Gates V1–V3 pass with plan_max = 3; world still bit-exact; smoke run: mean depth 1.98 → 1.78
+over 30 updates (it varies and responds to cost; before it was a constant 2.00). Arms without
+deliberation are unaffected (no depth head; identical PPO path). **Not deployed mid-sweep on purpose:**
+runs start lazily from disk, so syncing now would give later seeds different code than earlier ones.
+The in-queue `deliberate` seeds therefore run the OLD design and serve as its confirmation; the new
+design runs as a separate batch after the sweep.

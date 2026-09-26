@@ -353,7 +353,9 @@ class BatchedWorld:
             mc = torch.where(executed != 0, torch.full_like(self.e, float(cfg.move_cost_mult)), torch.ones_like(self.e))
             if cfg.vulnerability:
                 s = (self.d[:, 0] + self.d[:, 1]) + (self.d[:, 2] + self.d[:, 3])
-                drain = float(cfg.drain) * (mc + float(self.think_cost_units)) * (1.0 + float(cfg.drain_damage_mult) * s)
+                tcu = self.think_cost_units                       # float, or (B,) per-child thinking cost
+                tcu = tcu.to(self.device, torch.float32) if torch.is_tensor(tcu) else float(tcu)
+                drain = float(cfg.drain) * (mc + tcu) * (1.0 + float(cfg.drain_damage_mult) * s)
                 e_new = torch.maximum(torch.zeros_like(self.e), self.e - drain)
             else:
                 e_new = torch.maximum(torch.full_like(self.e, float(cfg.energy_floor_no_vuln)), self.e - float(cfg.drain) * mc)
