@@ -9,6 +9,12 @@ the raw type planes. The actor chooses an INTENT (a canonical displacement); the
 is the one whose grounded displacement matches. Both tables re-ground from experience, so a recolored
 world or relabeled actions become the same world after a few contacts / moves. The update magnitudes
 (surprise about what things do) are exposed as two scalars for the mode module.
+
+ADR-E38 part A (math/05): optional per-row UNCERTAINTY U[p] = noisy-OR(staleness, surprise), with
+staleness 1-(1-q)^age and surprise m/(m+kappa). It is an input only (one more perception channel and
+one more mode scalar); no loss or reward uses it. A never-touched row reads 1, a stable and recently
+checked row reads ~0, and a row the agent has stopped touching drifts up — which is what lets a wrong,
+avoided belief become visibly uncertain instead of silently wrong.
 """
 from __future__ import annotations
 
@@ -22,9 +28,13 @@ INTENT_DISP = torch.tensor([[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]], dtype=tor
 
 
 class Grounding:
-    def __init__(self, B: int, device, eta_obj: float = 0.3, eta_act: float = 0.3, enabled: bool = True):
+    def __init__(self, B: int, device, eta_obj: float = 0.3, eta_act: float = 0.3, enabled: bool = True,
+                 uncertainty: bool = False, unc_q: float = 0.002, unc_kappa: float = 0.1, unc_beta: float = 0.3):
         self.B, self.device, self.enabled = int(B), torch.device(device), bool(enabled)
         self.eta_obj, self.eta_act = float(eta_obj), float(eta_act)
+        self.uncertainty = bool(uncertainty) and self.enabled
+        self.frozen = False           # gate V4 (math/06): a child that learns nothing, to isolate world carry-over
+        self.unc_q, self.unc_kappa, self.unc_beta = float(unc_q), float(unc_kappa), float(unc_beta)
         self.disp = INTENT_DISP.to(self.device)
         self.reset()
 
@@ -33,25 +43,57 @@ class Grounding:
         self.G_act = self.disp.clone().unsqueeze(0).repeat(self.B, 1, 1)                  # identity prior
         self.err_obj = torch.zeros(self.B, device=self.device)
         self.err_act = torch.zeros(self.B, device=self.device)
+        self.age = torch.full((self.B, N_PLANES), float("inf"), device=self.device)   # steps since row update
+        self.m = torch.zeros(self.B, N_PLANES, device=self.device)                      # EMA of update size
 
     def state(self):
-        return dict(G_obj=self.G_obj.clone(), G_act=self.G_act.clone())
+        return dict(G_obj=self.G_obj.clone(), G_act=self.G_act.clone(), age=self.age.clone(), m=self.m.clone(),
+                    err_obj=self.err_obj.clone(), err_act=self.err_act.clone())
 
     def load(self, st):
         self.G_obj = st["G_obj"].clone(); self.G_act = st["G_act"].clone()
+        for k in ("age", "m", "err_obj", "err_act"):
+            if k in st:
+                setattr(self, k, st[k].clone())
 
     @property
     def in_channels(self) -> int:
-        return 1 + K_OBJ if self.enabled else N_PLANES
+        return (1 + K_OBJ + int(self.uncertainty)) if self.enabled else N_PLANES
+
+    @property
+    def n_scalars(self) -> int:
+        """Extra scalars for the mode module: surprise (obj, act) [+ mean uncertainty in view]."""
+        return (2 + int(self.uncertainty)) if self.enabled else 0
+
+    def U(self, age=None, m=None) -> torch.Tensor:
+        """(B, P) uncertainty in [0,1] (math/05). Plane 0 (the agent) is meaningless and set to 0."""
+        age = self.age if age is None else age; m = self.m if m is None else m
+        stale = 1.0 - torch.pow(torch.tensor(1.0 - self.unc_q, device=age.device), age)   # inf -> 1
+        surpr = m / (m + self.unc_kappa)
+        u = 1.0 - (1.0 - stale) * (1.0 - surpr)
+        u = u.clone(); u[:, 0] = 0.0
+        return u
+
+    def unc_in_view(self, planes: torch.Tensor, U: torch.Tensor | None = None) -> torch.Tensor:
+        """(B,) mean uncertainty over the object planes present in view (0 if none)."""
+        U = self.U() if U is None else U
+        present = (planes[:, 1:].flatten(2).sum(-1) > 0).float()                         # (B, P-1)
+        return (U[:, 1:] * present).sum(1) / present.sum(1).clamp(min=1.0)
 
     # ------------------------------------------------------------ perception input
-    def encode(self, planes: torch.Tensor, G_obj: torch.Tensor | None = None) -> torch.Tensor:
-        """planes (N,P,G,G) -> (N, 1+K, G, G): agent plane + consequence channels."""
+    def encode(self, planes: torch.Tensor, G_obj: torch.Tensor | None = None, U: torch.Tensor | None = None) -> torch.Tensor:
+        """planes (N,P,G,G) -> (N, 1+K[+1], G, G): agent plane + consequence channels [+ uncertainty map]."""
         if not self.enabled:
             return planes
         G = self.G_obj if G_obj is None else G_obj
         cons = torch.einsum("npij,npk->nkij", planes[:, 1:], G[:, 1:])                    # exclude the agent plane
-        return torch.cat([planes[:, :1], cons], 1)
+        if not self.uncertainty:
+            return torch.cat([planes[:, :1], cons], 1)
+        if U is None and G_obj is not None and G_obj.shape[0] != self.B:
+            raise ValueError("encode() got a sliced G_obj without its uncertainty rows; pass U sliced the same way")
+        Uu = self.U() if U is None else U
+        umap = torch.einsum("npij,np->nij", planes[:, 1:], Uu[:, 1:]).unsqueeze(1)
+        return torch.cat([planes[:, :1], cons, umap], 1)
 
     # ------------------------------------------------------------ intent -> action id
     def map_intent(self, intent: torch.Tensor) -> torch.Tensor:
@@ -72,6 +114,8 @@ class Grounding:
         """valid (B,) bool: live transition within one life (not masked, not a rebirth/terminal)."""
         if not self.enabled:
             self.err_obj.zero_(); self.err_act.zero_(); return
+        if self.frozen:
+            return
         B, P, G, _ = prev_planes.shape
         pr, pc = self._pos(prev_planes); nr, nc = self._pos(new_planes)
         moved = valid & ((pr != nr) | (pc != nc))
@@ -100,3 +144,7 @@ class Grounding:
         self.err_obj = delta.norm(dim=-1).sum(1)
         eta = self.eta_obj if torch.is_tensor(self.eta_obj) else float(self.eta_obj)
         self.G_obj += (eta.unsqueeze(-1) if torch.is_tensor(eta) else eta) * delta
+        if self.uncertainty:                                          # math/05: age and surprise per row
+            dn = delta.norm(dim=-1)                                   # (B,P)
+            self.m = torch.where(upd, (1 - self.unc_beta) * self.m + self.unc_beta * dn, self.m)
+            self.age = torch.where(upd, torch.zeros_like(self.age), self.age + valid.float().unsqueeze(1))

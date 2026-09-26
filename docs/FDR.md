@@ -137,6 +137,13 @@ may be run **after** C1–C5, for interpretation only.
   B2 gains a behavioral part (P(move) before/after a switch into poor nutrition or high fragility).
   World v3 (ADR-E22) adds the decisions these tests need.
 
+- **2026-09-27 (ADR-E38).** New capability requirement: the parent must be able to help a child whose
+  world has changed *without being told it changed*. Measured as: learned world-shaping beats the best
+  constant shaping (d > 0.8, 5 seeds) on deployed level in a world with per-child hidden meaning flips,
+  conditional on gate G1 (oracle headroom > 3 sd). The parent's reward is the unshaped test phase after a
+  washout update, never the shaped lesson. The child gains a belief-uncertainty input (math/05), used by
+  no loss.
+
 ## 8. Metrics
 
 Extrinsic return, survival time, time-to-recover after regime switch, and the

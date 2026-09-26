@@ -36,7 +36,9 @@ def _cmp_state(sb: dict, sr: dict) -> list[str]:
     return bad
 
 
-def bit_exact(cfg: WorldConfig, B: int, steps: int, seed: int, device: str = "cpu") -> dict:
+def bit_exact(cfg: WorldConfig, B: int, steps: int, seed: int, device: str = "cpu", reshape_every: int = 0) -> dict:
+    """reshape_every > 0 (needs cfg.shaping): every that many steps draw fresh per-env shaping
+    (gift probabilities, protection) and give each reference env the same float32 values."""
     bw = BatchedWorld(cfg, B, seed=seed, device=device)
     (pl_b, bo_b) = bw.reset(); pl_b, bo_b = pl_b.cpu(), bo_b.cpu()
     refs = [ReferenceWorld(cfg) for _ in range(B)]
@@ -50,20 +52,29 @@ def bit_exact(cfg: WorldConfig, B: int, steps: int, seed: int, device: str = "cp
     counts = dict(deaths=0, rebirths=0, contacts=0, ate=0, reflex=0, flips=0, trunc=0)
     t0 = time.time()
     for t in range(steps):
+        if reshape_every and t % reshape_every == 0:
+            fp = rng.uniform(0, 0.3, B).astype(np.float32); hp = rng.uniform(0, 0.3, B).astype(np.float32)
+            pr_ = rng.uniform(0, 0.9, B).astype(np.float32)
+            bw.set_shaping(torch.from_numpy(fp), torch.from_numpy(hp), torch.from_numpy(pr_))
+            for b in range(B):
+                refs[b].gift_food_p, refs[b].gift_haz_p, refs[b].protect = fp[b], hp[b], pr_[b]
         acts = rng.integers(0, 5, size=B)
         (pl_b, bo_b), r_b, info_b = bw.step(torch.from_numpy(acts))
         pl_b, bo_b, r_b = pl_b.cpu(), bo_b.cpu(), r_b.cpu()
         info_b = {k: (v.cpu() if torch.is_tensor(v) else v) for k, v in info_b.items()}
         u = bw.last_draws["u"].cpu().numpy(); n = bw.last_draws["n"].cpu().numpy()
+        u2 = bw.last_draws["u2"].cpu().numpy() if "u2" in bw.last_draws else None
         for b in range(B):
-            (pl_r, bo_r), r_r, info_r = refs[b].step(int(acts[b]), draws=(u[b], n[b]))
+            dr_ = (u[b], n[b]) if u2 is None else (u[b], n[b], u2[b])
+            (pl_r, bo_r), r_r, info_r = refs[b].step(int(acts[b]), draws=dr_)
             n_trans += 1
             bad = _cmp_state(bw.state(b), refs[b].state())
             if not np.array_equal(pl_b[b].numpy(), pl_r): bad.append("planes")
             if not np.array_equal(bo_b[b].numpy(), bo_r): bad.append("body")
             if np.float32(r_b[b].item()) != np.float32(r_r): bad.append("reward")
             for key in ("terminal", "truncated", "mask", "rebirth", "ate", "guarded", "hazard_contact", "novel_contact", "latent_switch",
-                        "moved", "failed_move", "reflexed", "injured_side", "k_food", "k_haz", "k_nut", "k_frag"):
+                        "moved", "failed_move", "reflexed", "injured_side", "k_food", "k_haz", "k_nut", "k_frag",
+                        "k_inv", "meaning_switch", "gift_food", "gift_haz"):
                 vb = info_b[key][b].item(); vr = info_r[key]
                 if bool(vb) != bool(vr) if isinstance(vr, (bool, np.bool_)) else int(vb) != int(vr):
                     bad.append("info." + key)
@@ -74,11 +85,67 @@ def bit_exact(cfg: WorldConfig, B: int, steps: int, seed: int, device: str = "cp
             counts["deaths"] += int(info_r["terminal"]); counts["rebirths"] += int(info_r["rebirth"])
             counts["contacts"] += int(info_r["hazard_contact"]); counts["ate"] += int(info_r["ate"])
             counts["reflex"] += int(info_r["reflexed"]); counts["trunc"] += int(info_r["truncated"])
+            counts["flips"] += int(info_r["meaning_switch"])
+            counts["gifts"] = counts.get("gifts", 0) + int(info_r["gift_food"]) + int(info_r["gift_haz"])
         if mismatches and first is not None and t - first["step"] > 2:
             break
     return dict(transitions=n_trans, mismatches=mismatches, first_mismatch=first,
                 events=counts, seconds=round(time.time() - t0, 1),
                 batched_steps_per_s=round(steps * B / max(1e-9, time.time() - t0)))
+
+
+# ----------------------------------------------------------------------------- 1e. shaping (ADR-E38)
+def shaping_properties(cfg: WorldConfig, seed: int, B: int = 64, steps: int = 1500) -> dict:
+    """V0 zero shaping == unshaped world on the main stream; gifts land adjacent; clear_gifts removes
+    exactly the gifts; protection scales injury by (1 - pi); meaning flips invert food/hazard."""
+    out = {}
+    # V0: shaping switched on with all knobs at 0 is the unshaped world, state for state
+    a = BatchedWorld(WorldConfig(**{**cfg.__dict__, "shaping": True}), B, seed=seed)
+    b = BatchedWorld(WorldConfig(**{**cfg.__dict__, "shaping": False}), B, seed=seed)
+    a.reset(); b.reset(); g = torch.Generator().manual_seed(seed); same = True
+    for _ in range(steps):
+        act = torch.randint(0, 5, (B,), generator=g)
+        a.step(act); b.step(act)
+        same &= all(not _cmp_state({k: v for k, v in a.state(i).items() if k not in ("k_inv", "haz_gift", "gift_food")},
+                                   {k: v for k, v in b.state(i).items() if k not in ("k_inv", "haz_gift", "gift_food")})
+                    for i in range(0, B, 7))
+    out["V0_zero_shaping_is_unshaped"] = bool(same)
+    # gifts adjacent + clear_gifts exact
+    w = BatchedWorld(WorldConfig(**{**cfg.__dict__, "shaping": True}), B, seed=seed + 1); w.reset()
+    w.set_shaping(0.5, 0.5, 0.0); adj_ok = True; n_gifts = 0
+    for _ in range(300):
+        _, _, info = w.step(torch.zeros(B, dtype=torch.long))          # stand still: gifts appear around you
+        for i in torch.nonzero(info["gift_haz"]).squeeze(1).tolist():
+            r, c = w.haz_pos[i, N_HAZ_MAX - 1].tolist(); n_gifts += 1
+            adj_ok &= abs(r - int(w.ar[i])) + abs(c - int(w.ac[i])) == 1
+        n_gifts += int(info["gift_food"].sum())
+    food_before = w.food.clone(); gifts = w.gift_food.clone(); nat_haz = w.haz_active & ~w.haz_gift
+    w.clear_gifts()
+    out["gifts_placed"] = n_gifts
+    out["gift_hazard_adjacent"] = bool(adj_ok) and n_gifts > 0
+    out["clear_removes_exactly_gifts"] = bool(torch.equal(w.food, food_before & ~gifts)) and bool(torch.equal(w.haz_active, nat_haz))
+    # protection: one hazard contact at pi = 0.9 costs 10% of the unprotected injury
+    from step1.world.reference import ReferenceWorld as RW
+    dmg = {}
+    for pi in (0.0, 0.9):
+        rw = RW(WorldConfig(**{**cfg.__dict__, "shaping": True, "regimes_enabled": False, "latent_regimes": False}))
+        rw.reset(seed=3); rw.protect = np.float32(pi); rw._novel_contact = False
+        rw._injure(0, False); dmg[pi] = float(rw.d[0])
+    out["protection_scales_injury"] = abs(dmg[0.9] - 0.1 * dmg[0.0]) < 1e-6
+    # meaning flip: with k_inv = 1, stepping onto food injures and onto a hazard feeds
+    rw = RW(WorldConfig(**{**cfg.__dict__, "regimes_enabled": False, "latent_regimes": False, "inv_switch_prob": 1e-9}))
+    rw.reset(seed=4); rw.k_inv = 1; rw.e = np.float32(0.5)
+    rw.food[:] = False; rw.walls[:] = False; rw.haz_active[:] = False
+    rw.ar, rw.ac = 5, 5; rw.food[4, 5] = True; rw.haz_active[0] = True; rw.haz_pos[0] = (6, 5)
+    z = np.zeros(SLOTS.total, dtype=np.float32) + 0.99; nn_ = np.zeros(SLOTS.n_normals, dtype=np.float32)
+    u2 = np.ones(5, dtype=np.float32)
+    _, _, i1 = rw.step(1, draws=(z, nn_, u2))                           # up onto food
+    rw.reflex_timer = 0
+    rw.ar, rw.ac = 5, 5; rw.haz_pos[0] = (6, 5); e0 = float(rw.e)
+    _, _, i2 = rw.step(2, draws=(z, nn_, u2))                           # down onto the hazard
+    out["inverted_food_injures"] = bool(i1["hazard_contact"]) and not bool(i1["ate"])
+    out["inverted_hazard_feeds"] = bool(i2["ate"]) and float(rw.e) > e0 - 0.05
+    return out
 
 
 # ----------------------------------------------------------------------------- 2. properties
@@ -240,6 +307,13 @@ def main():
     cfg_nov = WorldConfig(**{**cfg.__dict__, "n_novel": 1})
     be2 = bit_exact(cfg_nov, 8, 1500, args.seed + 5, device=args.device)
     print(json.dumps({k: be2[k] for k in ("transitions", "mismatches", "first_mismatch")}))
+    print("== 1d. bit-exact with per-env meaning flips + parent shaping on (ADR-E38, rates raised to exercise every path) ==")
+    cfg_sh = WorldConfig(**{**cfg.__dict__, "inv_switch_prob": 0.02, "shaping": True})
+    be3 = bit_exact(cfg_sh, 16, 3000, args.seed + 11, device=args.device, reshape_every=40)
+    print(json.dumps({k: be3[k] for k in ("transitions", "mismatches", "first_mismatch", "events")}))
+    print("== 1e. shaping properties (math/06) ==")
+    sp = shaping_properties(cfg, args.seed)
+    print(json.dumps(sp))
     print("== 1c. novel hazard properties + transform sanity ==")
     wn = ReferenceWorld(cfg_nov); wn.reset(seed=args.seed + 9); rng9 = np.random.default_rng(9)
     novel_seen = skin_ok = True; n_nov_contacts = 0
@@ -271,7 +345,8 @@ def main():
     print("== 2. properties ==")
     pr = properties(cfg, args.seed)
     print(json.dumps(pr, indent=1))
-    out = dict(bit_exact=be, bit_exact_novel=be2, throughput=thr, properties=pr, extra=props_extra)
+    out = dict(bit_exact=be, bit_exact_novel=be2, bit_exact_shaping=be3, shaping_properties=sp,
+               throughput=thr, properties=pr, extra=props_extra)
     if not args.skip_calib:
         print("== 3. calibration ==")
         cal = calibrate(cfg, args.seed)
@@ -280,7 +355,10 @@ def main():
         out["calibration"] = cal
     Path("results").mkdir(exist_ok=True)
     json.dump(out, open("results/world_verification.json", "w"), indent=1, default=str)
-    passed = (be["mismatches"] == 0 and be2["mismatches"] == 0 and all(v for k, v in pr.items() if isinstance(v, bool))
+    passed = (be["mismatches"] == 0 and be2["mismatches"] == 0 and be3["mismatches"] == 0
+              and be3["events"]["flips"] > 0 and be3["events"].get("gifts", 0) > 0
+              and all(v for k, v in sp.items() if isinstance(v, bool))
+              and all(v for k, v in pr.items() if isinstance(v, bool))
               and all(v for k, v in props_extra.items() if isinstance(v, bool)))
     print("\nGATE:", "PASS" if passed else "FAIL")
     sys.exit(0 if passed else 1)

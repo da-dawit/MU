@@ -89,7 +89,7 @@ def gate_v3_isolation(child, parent: ParentLearned) -> dict:
     body = torch.rand(B, 31, device=dev); nb = torch.rand(B, 31, device=dev); a = torch.randint(0, 5, (B,), device=dev)
     for m in child.modules():
         m.zero_grad(set_to_none=True)
-    f = child.perception(child.grounding.encode(planes, child.grounding.G_obj[:B]))
+    f = child.perception(child.grounding.encode(planes, child.grounding.G_obj[:B], child.grounding.U()[:B]))
     child.body_model.loss(f, body, a, nb, torch.ones(B, device=dev)).backward()
     body_touches = dict(mode=any(p.grad is not None and p.grad.abs().sum() > 0 for p in child.mode.parameters()),
                         actor=any(p.grad is not None and p.grad.abs().sum() > 0 for p in child.actor.parameters()),

@@ -24,6 +24,21 @@ _DEFAULT_KNOBS = (0.06, 1.0, 0.97, 0.30)
 VANILLA_KNOBS = (0.02, 1.0, 0.99, 0.30)
 
 
+# ADR-E38 (math/06): the SHAPING lever. The parent chooses what each child meets, not how it learns.
+#   food gift probability / step, hazard gift probability / step, protection (injury x (1 - pi))
+_SHAPE_HI = (0.25, 0.25, 0.9)
+N_SHAPE = 3
+SHAPE_NEUTRAL = (0.0, 0.0, 0.0)
+
+
+def shape_ranges(raw: torch.Tensor):
+    return tuple(hi * torch.sigmoid(raw[..., i]) for i, hi in enumerate(_SHAPE_HI))
+
+
+def inverse_shape_ranges(*vals):
+    return [_logit(v / hi) for v, hi in zip(vals, _SHAPE_HI)]
+
+
 def ranges(raw: torch.Tensor):
     ent = _ENT_FLOOR + (_ENT_CEIL - _ENT_FLOOR) * torch.sigmoid(raw[..., 0])
     lr = 2.0 * torch.sigmoid(raw[..., 1])
@@ -43,8 +58,15 @@ def inverse_ranges(ent, lr, gamma, eta=0.30):
 
 
 class ParentLearned(nn.Module):
-    def __init__(self, in_dim: int, hidden: int = 64, gru_hidden: int = 32, n_active: int = 3):
+    def __init__(self, in_dim: int, hidden: int = 64, gru_hidden: int = 32, n_active: int = 3,
+                 lever: str = "curriculum", init_shape=(0.03, 0.03, 0.2)):
         super().__init__()
+        assert lever in ("curriculum", "shaping"), lever
+        self.lever = lever
+        self.n_knobs = N_KNOBS if lever == "curriculum" else N_SHAPE
+        self._ranges = ranges if lever == "curriculum" else shape_ranges
+        if lever == "shaping":
+            n_active = N_SHAPE
         # Knobs beyond n_active are emitted at their MEAN (no sampling noise) and excluded from the
         # policy gradient, so a knob known to be inert cannot dilute the learning signal. Restored
         # from the original igen_ppo parent; dropping it meant the 4th knob (eta_obj), which ADR-E29
@@ -53,12 +75,13 @@ class ParentLearned(nn.Module):
         self.in_dim = int(in_dim)                    # child signal dim (+1 for gen_frac added here)
         self.enc = nn.Sequential(nn.Linear(self.in_dim + 1, hidden), nn.Tanh())
         self.gru = nn.GRUCell(hidden, gru_hidden)
-        self.head = nn.Linear(gru_hidden, N_KNOBS)
+        self.head = nn.Linear(gru_hidden, self.n_knobs)
         self.gru_hidden = gru_hidden
-        self.log_std = nn.Parameter(torch.full((N_KNOBS,), float(np.log(0.6))))
+        self.log_std = nn.Parameter(torch.full((self.n_knobs,), float(np.log(0.6))))
         with torch.no_grad():
             self.head.weight.mul_(0.1)
-            self.head.bias.copy_(torch.tensor(inverse_ranges(*_DEFAULT_KNOBS)))
+            self.head.bias.copy_(torch.tensor(inverse_ranges(*_DEFAULT_KNOBS) if lever == "curriculum"
+                                              else inverse_shape_ranges(*init_shape)))
 
     def initial_state(self, B: int | None = None):
         return torch.zeros(self.gru_hidden) if B is None else torch.zeros(int(B), self.gru_hidden)
@@ -84,10 +107,10 @@ class ParentLearned(nn.Module):
     def act(self, x, gen_frac: float, h=None):
         with torch.no_grad():
             raw, h2 = self.phi(torch.as_tensor(x, dtype=torch.float32), gen_frac, h)
-            ent, lr, g, eta = ranges(raw)
+            knobs = self._ranges(raw)
         if raw.dim() == 2:
-            return (ent, lr, g, eta), h2.detach()
-        return (float(ent), float(lr), float(g), float(eta)), h2.detach()
+            return tuple(knobs), h2.detach()
+        return tuple(float(v) for v in knobs), h2.detach()
 
     def sample(self, x: torch.Tensor, gen_frac: float, h=None):
         """x may carry a graph (child bottleneck). Returns knobs, log_prob (graph kept), mean, h.
@@ -105,14 +128,12 @@ class ParentLearned(nn.Module):
             a[:, k:] = mean[:, k:].detach()
             lp = (-0.5 * (((a[:, :k] - mean[:, :k]) / std[:k]) ** 2)
                   - self.log_std[:k] - 0.5 * float(np.log(2 * np.pi))).sum(dim=1)
-            ent, lr, g, eta = ranges(a)
-            return (ent, lr, g, eta), lp, mean.detach(), h2.detach()
-        for i in range(k, N_KNOBS):
+            return tuple(self._ranges(a)), lp, mean.detach(), h2.detach()
+        for i in range(k, self.n_knobs):
             a[i] = mean[i].detach()
         log_prob = (-0.5 * (((a[:k] - mean[:k]) / std[:k]) ** 2)
                     - self.log_std[:k] - 0.5 * float(np.log(2 * np.pi))).sum()
-        ent, lr, g, eta = ranges(a)
-        return (float(ent), float(lr), float(g), float(eta)), log_prob, mean.detach(), h2.detach()
+        return tuple(float(v) for v in self._ranges(a)), log_prob, mean.detach(), h2.detach()
 
     def policy_entropy(self):
         k = self.n_active
@@ -139,6 +160,15 @@ class ParentRandom:
     def act(self, x=None, gen_frac: float = 0.0, h=None):
         return (float(self.rng.uniform(_ENT_FLOOR, _ENT_CEIL)), float(self.rng.uniform(0.5, 1.5)),
                 float(self.rng.uniform(_GAMMA_LO, _GAMMA_HI)), float(self.rng.uniform(_ETA_LO, _ETA_HI))), None
+
+
+class ShaperRandom:
+    """Control (math/06 §4): per-env shaping drawn uniformly each window, ignoring the child."""
+    def __init__(self, rng: np.random.Generator):
+        self.rng = rng
+
+    def act(self, B: int):
+        return tuple(torch.as_tensor(self.rng.uniform(0, hi, B), dtype=torch.float32) for hi in _SHAPE_HI)
 
 
 def reinforce_parent_generation(parent, parent_opt, baseline, baseline_opt, records,

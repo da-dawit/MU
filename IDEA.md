@@ -419,3 +419,13 @@ Step 1/
     world/transforms.py    held-out isomorphic families
   scripts/{verify_world,smoke_test,run_sweep}.py
 ```
+
+## ADR-E38 (2026-09-27): the parent shapes the child's world
+
+The parent's lever moves from *how the child learns* (curriculum knobs, whose best values track the clock)
+to *what the child meets*: per child, gifts of food or hazards placed next to it and protection from
+injury, chosen from that child's z. Each child's world has a hidden meaning regime that flips at random
+times (food injures, hazards feed), so only something that reads the child can know when it needs help.
+The child gains a belief-uncertainty input (staleness + surprise, math/05) so a wrong, avoided belief
+becomes visibly unchecked. The parent is scored only on an unshaped test phase after a washout update
+(math/06; gate V4). Decisive arms and gates: `Step 1/math/06_world_shaping.md` §4, `docs/ADR.md` E38.

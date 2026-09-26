@@ -5,6 +5,7 @@
 # inside tmux so it survives disconnects.
 set -euo pipefail
 IP="$1"; PORT="${2:-22}"; PAR="${3:-auto}"; USER="${4:-root}"; KEY="${5:-$HOME/.ssh/vast_ed25519}"; RDIR="${6:-igen_q}"
+QUEUE="${7:-run_queue.sh}"; QOUT="${8:-results/q1}"      # e.g. run_queue_e38.sh results/e38
 SSH="ssh -i $KEY -o IdentitiesOnly=yes -p $PORT -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30"
 HERE="$(cd "$(dirname "$0")/../.." && pwd)"          # igen_emergent/
 
@@ -24,12 +25,12 @@ $SSH "$USER@$IP" "bash -lc '
 '"
 
 echo "== 3/5 verify the remote copy really has today's code =="
-$SSH "$USER@$IP" "cd ~/$RDIR/'Step 1' && for pat in 'per_env' 'mu_variant' 'withdraw_after_gen' 'plan_max' 'b6_mu_variants' 'b11_occlusion' '_drive_true' 'set_ent_ceil' 'refusing to fall back'; do
+$SSH "$USER@$IP" "cd ~/$RDIR/'Step 1' && for pat in 'per_env' 'mu_variant' 'withdraw_after_gen' 'plan_max' 'b6_mu_variants' 'b11_occlusion' '_drive_true' 'set_ent_ceil' 'refusing to fall back' 'set_shaping' 'unc_in_view' 'washout' 'report_e38'; do
     n=\$(grep -rl \"\$pat\" step1 scripts 2>/dev/null | wc -l); printf '  %-22s in %s files\n' \"\$pat\" \"\$n\"; [ \"\$n\" -gt 0 ] || { echo \"MISSING \$pat — aborting\"; exit 1; }
   done"
 
 echo "== 4/5 launch in tmux =="
-$SSH "$USER@$IP" "cd ~/$RDIR/'Step 1' && mkdir -p results && tmux kill-session -t queue 2>/dev/null; tmux new-session -d -s queue 'bash scripts/run_queue.sh $PAR results/q1 2>&1 | tee results/queue.log' && sleep 20 && tmux ls && echo launched"
+$SSH "$USER@$IP" "cd ~/$RDIR/'Step 1' && mkdir -p results && tmux kill-session -t queue 2>/dev/null; tmux new-session -d -s queue 'bash scripts/$QUEUE $PAR $QOUT 2>&1 | tee results/queue.log' && sleep 20 && tmux ls && echo launched"
 
 echo "== 5/5 first status =="
 $SSH "$USER@$IP" "cd ~/$RDIR/'Step 1' && tail -20 results/queue.log 2>/dev/null; nvidia-smi --query-gpu=name,utilization.gpu,memory.used --format=csv,noheader"

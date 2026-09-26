@@ -43,6 +43,36 @@ class Slots:
 SLOTS = Slots()
 
 
+@dataclass(frozen=True)
+class Slots2:
+    """Second uniform stream (ADR-E38), drawn only when meaning flips or shaping are enabled, so the
+    main stream is untouched and every earlier configuration stays bit-identical."""
+    inv: int = 0          # meaning-regime flip
+    food_gift: int = 1    # food gift trigger
+    food_dir: int = 2     # which free adjacent cell
+    haz_gift: int = 3     # hazard gift trigger
+    haz_dir: int = 4
+    total: int = 5
+
+
+SLOTS2 = Slots2()
+GIFT_SLOT = N_HAZ_MAX - 1   # the hazard gift lives in the last slot (the novel slot; n_novel = 0 in training)
+
+
+def uses_stream2(cfg: WorldConfig) -> bool:
+    return bool(cfg.shaping) or float(cfg.inv_switch_prob) > 0.0
+
+
+def adjacent_free(empty: np.ndarray, ar: int, ac: int, G: int):
+    """Free 4-neighbours of (ar,ac) in side order up, down, left, right. Shared by both worlds."""
+    out = []
+    for k in range(N_SIDES):
+        r, c = ar + int(DR[k]), ac + int(DC[k])
+        if 0 <= r < G and 0 <= c < G and empty[r, c]:
+            out.append((r, c))
+    return out
+
+
 def make_warmth_table(cfg: WorldConfig) -> np.ndarray:
     """table[dist] for dist in 0..R; 0 at dist 0 and beyond R. Shared array -> identical."""
     t = np.zeros(cfg.warmth_radius + 1, dtype=f32)
@@ -147,14 +177,19 @@ class ReferenceWorld:
         self._spawn = {0: f32(cfg.food_spawn_scarce), 1: f32(cfg.food_spawn_plentiful)}
         self.w_damage = float(cfg.penalty_weight) if cfg.pain_grounding in ("penalty", "both") else 0.0
         self.think_cost_units = 0.0   # extra energy-drain units spent thinking (P2)
+        # ADR-E38: the parent's shaping of this child's world (math/06). 0 = unshaped.
+        self.gift_food_p, self.gift_haz_p, self.protect = f32(0.0), f32(0.0), f32(0.0)
 
     # ---------------------------------------------------------------- draws
     def _draw_reset(self):
         return self.rng.random(SLOTS.reset_total, dtype=f32)
 
     def _draw_step(self):
-        return (self.rng.random(SLOTS.total, dtype=f32),
-                self.rng.standard_normal(SLOTS.n_normals, dtype=f32))
+        d = (self.rng.random(SLOTS.total, dtype=f32),
+             self.rng.standard_normal(SLOTS.n_normals, dtype=f32))
+        if uses_stream2(self.cfg):
+            d = d + (self.rng.random(SLOTS2.total, dtype=f32),)
+        return d
 
     # ---------------------------------------------------------------- reset
     def reset(self, seed: int | None = None, draws: np.ndarray | None = None):
@@ -173,6 +208,7 @@ class ReferenceWorld:
             self.k_haz = int(u[SLOTS.reset_reg + 1] < f32(0.5))
             self.k_nut = int(u[SLOTS.reset_reg + 2] < f32(0.5)) if self.cfg.latent_regimes else 0
             self.k_frag = int(u[SLOTS.reset_reg + 3] < f32(0.5)) if self.cfg.latent_regimes else 0
+        self.k_inv = 0
         self._rebirth(u[SLOTS.reset_layout:SLOTS.reset_layout + 100])
         self.alive = True
         self.dead_counter = 0
@@ -184,6 +220,8 @@ class ReferenceWorld:
         self.walls, self.food = walls, food
         self.ar, self.ac = ar, ac
         self.haz_pos, self.haz_active, self.haz_novel = haz_pos, haz_active, haz_novel
+        self.haz_gift = np.zeros(N_HAZ_MAX, dtype=bool)
+        self.gift_food = np.zeros((self.G, self.G), dtype=bool)
         self.e = f32(1.0)
         self.d = np.zeros(N_SIDES, dtype=f32)
         self.skin = np.zeros(N_SIDES, dtype=f32)
@@ -222,6 +260,8 @@ class ReferenceWorld:
         self.skin[k] = f32(self.cfg.skin_novel if novel else self.cfg.skin_hazard)
         if self.cfg.vulnerability:
             iota = f32(self.cfg.injury_per_contact) * (f32(self.cfg.fragility_high) if self.k_frag else f32(1.0))
+            if self.cfg.shaping:                                 # protection (ADR-E38)
+                iota = iota * (f32(1.0) - self.protect)
             self.d[k] = min(f32(1.0), self.d[k] + iota)
         self.injured_side = k
         self.reflex_timer = self.cfg.reflex_steps if self.cfg.reflex_enabled else 0
@@ -231,12 +271,15 @@ class ReferenceWorld:
     # ---------------------------------------------------------------- step
     def step(self, action: int, draws: tuple | None = None):
         cfg = self.cfg
-        u, n = self._draw_step() if draws is None else draws
+        dr_ = self._draw_step() if draws is None else draws
+        u, n = dr_[0], dr_[1]
+        u2 = dr_[2] if len(dr_) > 2 else None
+        q_inv = f32(cfg.inv_switch_prob)
         info = dict(alive_before=self.alive, terminal=False, truncated=False, mask=True,
                     rebirth=False, injured_side=-1, ate=False, guarded=False, hazard_contact=False, novel_contact=False,
                     moved=False, failed_move=False, reflexed=False, D_before=f32(0),
                     D_after=f32(0), k_food=self.k_food, k_haz=self.k_haz, k_nut=self.k_nut, k_frag=self.k_frag,
-                    latent_switch=False,
+                    latent_switch=False, k_inv=self.k_inv, meaning_switch=False, gift_food=False, gift_haz=False,
                     life_step=self.life_step, n_food=int(self.food.sum()))
         if not self.alive:                              # dead time
             if cfg.regimes_enabled:                     # the world keeps turning while dead
@@ -251,6 +294,9 @@ class ReferenceWorld:
                     if u[SLOTS.reg + 3] < q:
                         self.k_frag ^= 1; info["latent_switch"] = True
                 info["k_food"], info["k_haz"], info["k_nut"], info["k_frag"] = self.k_food, self.k_haz, self.k_nut, self.k_frag
+            if q_inv > 0 and u2[SLOTS2.inv] < q_inv:           # the meaning of things keeps changing too
+                self.k_inv ^= 1; info["meaning_switch"] = True
+            info["k_inv"] = self.k_inv
             self.dead_counter -= 1
             info["mask"] = False
             if self.dead_counter == 0:
@@ -292,7 +338,7 @@ class ReferenceWorld:
                     self.skin[k] = f32(cfg.skin_wall)
                 else:
                     hi = self._haz_at(tr, tc)
-                    inv = (cfg.mu_variant == "inverted")           # the rules flip (ADR-E33)
+                    inv = (cfg.mu_variant == "inverted") or self.k_inv == 1   # the rules flip (ADR-E33/E38)
                     if hi >= 0 and inv:
                         gain = f32(cfg.food) * (f32(cfg.nutrition_poor) if self.k_nut else f32(1.0))
                         self.e = min(f32(1.0), self.e + gain)
@@ -303,11 +349,11 @@ class ReferenceWorld:
                         info["hazard_contact"] = True
                     else:
                         if self.food[tr, tc] and inv:
-                            self.food[tr, tc] = False
+                            self.food[tr, tc] = False; self.gift_food[tr, tc] = False
                             self._injure(k, False)
                             info["hazard_contact"] = True
                         elif self.food[tr, tc]:
-                            self.food[tr, tc] = False
+                            self.food[tr, tc] = False; self.gift_food[tr, tc] = False
                             gain = f32(cfg.food) * (f32(cfg.nutrition_poor) if self.k_nut else f32(1.0))
                             if self._guarded(tr, tc):              # richer food next to a hazard (ADR-E22)
                                 gain = gain * f32(cfg.guarded_food_mult)
@@ -321,6 +367,8 @@ class ReferenceWorld:
         # 3. moving hazards (sequential over slots)
         m = self._haz_move[self.k_haz]
         for i in range(N_HAZ_MAX):
+            if self.haz_gift[i]:                                   # a gift stays where it was put
+                continue
             if not self.haz_active[i] or not (u[SLOTS.haz_move + i] < m):
                 continue
             hr, hc = int(self.haz_pos[i, 0]), int(self.haz_pos[i, 1])
@@ -384,6 +432,22 @@ class ReferenceWorld:
                 self.food[r, c] = True
                 n_food += 1
 
+        # 6b. the parent's gifts (ADR-E38, math/06): an ordinary object placed next to the child
+        if cfg.shaping:
+            if u2[SLOTS2.food_gift] < self.gift_food_p and n_food < cfg.max_food:
+                free = adjacent_free(self._empty_mask(), self.ar, self.ac, self.G)
+                if free:
+                    r, c = free[min(int(np.floor(u2[SLOTS2.food_dir] * f32(len(free)))), len(free) - 1)]
+                    self.food[r, c] = True; self.gift_food[r, c] = True
+                    info["gift_food"] = True
+            if u2[SLOTS2.haz_gift] < self.gift_haz_p and not self.haz_active[GIFT_SLOT]:
+                free = adjacent_free(self._empty_mask(), self.ar, self.ac, self.G)
+                if free:
+                    r, c = free[min(int(np.floor(u2[SLOTS2.haz_dir] * f32(len(free)))), len(free) - 1)]
+                    self.haz_pos[GIFT_SLOT] = (r, c); self.haz_active[GIFT_SLOT] = True
+                    self.haz_novel[GIFT_SLOT] = False; self.haz_gift[GIFT_SLOT] = True
+                    info["gift_haz"] = True
+
         # 7. regime
         if cfg.regimes_enabled:
             q = f32(cfg.switch_prob)
@@ -393,11 +457,15 @@ class ReferenceWorld:
                 self.k_haz ^= 1
                 apply_regime_hazards(self.haz_pos, self.haz_active, self.haz_novel,
                                      u[SLOTS.place:SLOTS.place + 100], self._empty_mask(), self._n_haz[self.k_haz])
+                self.haz_gift &= self.haz_active
             if cfg.latent_regimes:
                 if u[SLOTS.reg + 2] < q:
                     self.k_nut ^= 1; info["latent_switch"] = True
                 if u[SLOTS.reg + 3] < q:
                     self.k_frag ^= 1; info["latent_switch"] = True
+        if q_inv > 0 and u2[SLOTS2.inv] < q_inv:
+            self.k_inv ^= 1; info["meaning_switch"] = True
+        info["k_inv"] = self.k_inv
 
         # 8. death
         self.life_step += 1
@@ -482,4 +550,5 @@ class ReferenceWorld:
                     last_action=self.last_action, injured_side=self.injured_side,
                     reflex_timer=self.reflex_timer, life_step=self.life_step,
                     alive=self.alive, dead_counter=self.dead_counter,
-                    k_food=self.k_food, k_haz=self.k_haz, k_nut=self.k_nut, k_frag=self.k_frag)
+                    k_food=self.k_food, k_haz=self.k_haz, k_nut=self.k_nut, k_frag=self.k_frag,
+                    k_inv=self.k_inv, haz_gift=self.haz_gift.copy(), gift_food=self.gift_food.copy())

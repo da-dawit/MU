@@ -1,19 +1,20 @@
 {
  "bit_exact": {
-  "transitions": 7200,
+  "transitions": 24000,
   "mismatches": 0,
   "first_mismatch": null,
   "events": {
-   "deaths": 93,
-   "rebirths": 93,
-   "contacts": 87,
-   "ate": 59,
-   "reflex": 75,
+   "deaths": 312,
+   "rebirths": 311,
+   "contacts": 370,
+   "ate": 230,
+   "reflex": 323,
    "flips": 0,
-   "trunc": 0
+   "trunc": 0,
+   "gifts": 0
   },
-  "seconds": 1.4,
-  "batched_steps_per_s": 4980
+  "seconds": 4.0,
+  "batched_steps_per_s": 6067
  },
  "bit_exact_novel": {
   "transitions": 12000,
@@ -26,14 +27,41 @@
    "ate": 139,
    "reflex": 232,
    "flips": 0,
-   "trunc": 0
+   "trunc": 0,
+   "gifts": 0
   },
-  "seconds": 3.0,
-  "batched_steps_per_s": 3949
+  "seconds": 3.1,
+  "batched_steps_per_s": 3910
+ },
+ "bit_exact_shaping": {
+  "transitions": 48000,
+  "mismatches": 0,
+  "first_mismatch": null,
+  "events": {
+   "deaths": 489,
+   "rebirths": 488,
+   "contacts": 1923,
+   "ate": 2218,
+   "reflex": 1860,
+   "flips": 965,
+   "trunc": 0,
+   "gifts": 3132
+  },
+  "seconds": 8.5,
+  "batched_steps_per_s": 5643
+ },
+ "shaping_properties": {
+  "V0_zero_shaping_is_unshaped": true,
+  "gifts_placed": 653,
+  "gift_hazard_adjacent": true,
+  "clear_removes_exactly_gifts": true,
+  "protection_scales_injury": true,
+  "inverted_food_injures": true,
+  "inverted_hazard_feeds": true
  },
  "throughput": {
-  "env_steps_per_s": 102410,
-  "ms_per_batched_step": 2.5
+  "env_steps_per_s": 104130,
+  "ms_per_batched_step": 2.46
  },
  "properties": {
   "energy_accounting": true,

@@ -87,6 +87,29 @@ ARMS = {
                                                            ent_ceil=0.30, init_knobs=[0.133, 0.70, 0.956])),
 }
 
+# --- ADR-E38 (math/06): the parent SHAPES each child's world. Every arm: the searched blind schedule
+# for the curriculum knobs, per-env hidden meaning flips (the inverted rule set, q = 1/1500 per step),
+# the child's belief-uncertainty channel on (math/05), lesson (3 updates) / test (3 updates) cadence
+# with the parent scored on the last 2 TEST updates only (the first is a washout, gate V4). Only the source of the shaping differs.
+_SH_WORLD = dict(shaping=True, inv_switch_prob=1.0 / 1500)
+_SH_CHILD = dict(grounding=dict(uncertainty=True))
+def _sh(mode, method="vanilla", child=None, **kw):
+    par = dict(schedule=SEARCHED, update_every=6, shaping=dict(mode=mode, lesson=3, washout=1, **kw))
+    if method == "emergent":
+        par.update(update_mode="per_window", learn_from_gen0=True, entropy_coef=1e-3, log_std_min=0.05)
+    return dict(method=method, world=dict(_SH_WORLD), child=child or dict(_SH_CHILD), parent=par)
+ARMS.update({
+    "sh_none":        _sh("none"),                                          # control: blind schedule, no shaping
+    "sh_fixed_lo":    _sh("fixed", fixed=[0.03, 0.03, 0.2]),                # controls: the best a clock can do
+    "sh_fixed_mid":   _sh("fixed", fixed=[0.10, 0.10, 0.5]),
+    "sh_fixed_hi":    _sh("fixed", fixed=[0.20, 0.20, 0.8]),
+    "sh_oracle_mid":  _sh("oracle", oracle_k=[0.10, 0.10, 0.5], oracle_H=1000),   # headroom bound (privileged)
+    "sh_oracle_hi":   _sh("oracle", oracle_k=[0.20, 0.20, 0.8], oracle_H=1000),
+    "sh_random":      _sh("random"),                                        # control: shaping without reading
+    "sh_learned":     _sh("learned", method="emergent"),                    # THE SYSTEM
+    "sh_learned_noU": _sh("learned", method="emergent", child=dict(grounding=dict(uncertainty=False))),
+})
+
 
 def main():
     ap = argparse.ArgumentParser()

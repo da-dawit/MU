@@ -1097,3 +1097,43 @@ negative + headroom methodology) is a by-product, not the destination.
   Silenced-parent and blind-schedule arms exist as **controls** only; they may never become the system
   or the headline configuration. When a lever shows the parent cannot help, change the lever, not the
   architecture.
+
+### 5.22 ADR-E38 built and gated locally (2026-09-27, Mac CPU, no GPU time)
+
+**What was built.** math/05 (belief uncertainty) and math/06 (world shaping, per-env meaning flips,
+lesson/test reward) first, then code: per-env `k_inv` meaning regime and parent gifts/protection in BOTH
+worlds, drawn from a second random stream so every earlier configuration is bit-identical; uncertainty
+channel in grounding; parent lever `shaping` (3 knobs, per env); dynasty lesson/test cadence with 5
+shaping sources; arms `sh_*`; `scripts/shaping_gates.py`, `run_queue_e38.sh`, `report_e38.py`.
+
+**Gates (all PASS).**
+| gate | result |
+|---|---|
+| world bit-exact, default config | 24 000 transitions, 0 mismatches (unchanged) |
+| world bit-exact, flips + shaping at raised rates | 48 000 transitions, 965 flips, 3 132 gifts, **0 mismatches** |
+| V0 zero shaping ≡ unshaped world | identical state for state over 1 500 steps × 64 envs |
+| gifts adjacent / clear removes exactly gifts / protection ×(1−π) / inverted food injures, hazard feeds | all true |
+| uncertainty P1–P5 | untouched 1.0; consolidated 6e-8; age 100 → 0.18, 346 → 0.50, 1000 → 0.86 |
+| agent V1 finite-difference / V2 Monte-Carlo / V3 isolation, uncertainty ON | pass (V1 max rel err 8e-6) |
+| smoke, 5 arms | all run; oracle shapes only flipped envs (0.1/0.1/0.5 vs 0); none gives 0 gifts |
+
+**Gate V4 caught a gameable reward before any GPU time.** With the child's learning frozen, maximal
+shaping raised the *test* level with no learning at all: +0.0100 overall (paired sd 0.0028) on a trained
+child. Localised per test rollout: **+0.025 in the first, −0.005 / +0.005 after** (seed 0 checkpoint,
+6 seeds); replicated **+0.039 → +0.0009 / −0.0022** (seed 1 checkpoint, 10 seeds). Cause: the lesson's
+body state (energy from gifts, less damage from protection) survives the switch for about one rollout.
+Fix per math/06 Prop. 3 ("lengthen the test, never the reward"): test phase 3 updates, the parent is
+scored on the last 2. Carry-over in the scored updates: **−0.0007**. Window is now 6 updates (25 per
+generation).
+
+**A pre-existing leak fixed.** `ChildEmergent.evaluate` re-grounded the *training* belief tables on the
+held-out evaluation world (it saved obs/h/z but not grounding). Harmless-ish before; with per-env meaning
+flips the eval env's regime differs from the training env's, so evaluation would have corrupted what
+each child knows. Beliefs are now saved and restored around evaluation. Earlier numbers carry this leak;
+it applied equally to every arm.
+
+**One smoke-time bug caught by the gates:** V3 isolation sliced G_obj without the uncertainty rows
+(test code only); `encode` now refuses a sliced table without matching U.
+
+**Ready for the A100:** `bash "Step 1/scripts/remote_queue.sh" <ip> <port> auto root ~/.ssh/vast_ed25519 igen_q run_queue_e38.sh results/e38`
+— 45 runs (9 arms × 5 seeds), ≈2–2.5 h on one A100 40GB; `verdict.txt` prints G1 / D / M / U.

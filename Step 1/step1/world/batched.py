@@ -11,8 +11,8 @@ import numpy as np
 import torch
 
 from ..config import (WorldConfig, N_SIDES, N_ACTIONS, N_PLANES, N_HAZ_MAX, BODY_DIM)
-from .reference import (SLOTS, make_warmth_table, layout_from_uniforms, apply_regime_hazards,
-                        DR, DC, AWAY_ACTION)
+from .reference import (SLOTS, SLOTS2, GIFT_SLOT, uses_stream2, make_warmth_table, layout_from_uniforms,
+                        apply_regime_hazards, DR, DC, AWAY_ACTION)
 
 
 class BatchedWorld:
@@ -23,6 +23,9 @@ class BatchedWorld:
         self.device = torch.device(device)
         self.gen = torch.Generator(device=self.device)
         self.gen.manual_seed(int(seed))
+        self.gen2 = torch.Generator(device=self.device)            # ADR-E38 second stream
+        self.gen2.manual_seed(int(seed) + 7919)
+        self.stream2 = uses_stream2(cfg)
         dev = self.device
         self.table = torch.from_numpy(make_warmth_table(cfg)).to(dev)
         self.DR = torch.from_numpy(DR).to(dev)
@@ -38,6 +41,10 @@ class BatchedWorld:
         # what the child is trained to care about beyond energy; the parent may set it per update
         self.w_damage = float(cfg.penalty_weight) if cfg.pain_grounding in ("penalty", "both") else 0.0
         self.think_cost_units = 0.0   # extra energy-drain units the agent chose to spend thinking (P2)
+        # ADR-E38 (math/06): per-env shaping set by the parent; zeros = the unshaped world
+        self.gift_food_p = torch.zeros(self.B, dtype=torch.float32, device=dev)
+        self.gift_haz_p = torch.zeros(self.B, dtype=torch.float32, device=dev)
+        self.protect = torch.zeros(self.B, dtype=torch.float32, device=dev)
         self.obs_planes_shape = (N_PLANES, self.G, self.G)
         self.body_dim = BODY_DIM
         self.n_actions = N_ACTIONS
@@ -62,12 +69,17 @@ class BatchedWorld:
         self.dead_counter = torch.zeros(B, dtype=torch.long, device=dev)
         self.k_food = torch.zeros(B, dtype=torch.long, device=dev); self.k_haz = torch.zeros(B, dtype=torch.long, device=dev)
         self.k_nut = torch.zeros(B, dtype=torch.long, device=dev); self.k_frag = torch.zeros(B, dtype=torch.long, device=dev)
+        self.k_inv = torch.zeros(B, dtype=torch.long, device=dev)
+        self.since_flip = torch.full((B,), 10 ** 9, dtype=torch.long, device=dev)   # oracle arm only (privileged)
+        self.haz_gift = torch.zeros(B, N_HAZ_MAX, dtype=torch.bool, device=dev)
+        self.gift_food = torch.zeros(B, G, G, dtype=torch.bool, device=dev)
         self._bidx = torch.arange(B, device=dev)
 
     # ---------------------------------------------------------------- reset
     def reset(self, seed: int | None = None):
         if seed is not None:
             self.gen.manual_seed(int(seed))
+            self.gen2.manual_seed(int(seed) + 7919)
         self._alloc()
         u = torch.rand(self.B, SLOTS.reset_total, generator=self.gen, device=self.device)
         self.last_draws = {"reset_u": u}
@@ -112,6 +124,7 @@ class BatchedWorld:
         self.ar[idx] = a_cell // G; self.ac[idx] = a_cell % G
         # hazards: picks nw+1 .. nw+n_haz+n_nov ; slot j active iff j < n_haz+n_nov ; novel iff j >= n_haz
         self.haz_active[idx] = False; self.haz_pos[idx] = -1; self.haz_novel[idx] = False
+        self.haz_gift[idx] = False; self.gift_food[idx] = False
         tot = n_haz + n_nov
         for j in range(N_HAZ_MAX):
             live_j = j < tot                                            # (n,) bool
@@ -174,6 +187,8 @@ class BatchedWorld:
         self.skin[b, kk] = inten
         if self.cfg.vulnerability:
             iota = float(self.cfg.injury_per_contact) * self._frag[self.k_frag[b]]
+            if self.cfg.shaping:                                   # protection (ADR-E38)
+                iota = iota * (1.0 - self.protect[b])
             self.d[b, kk] = torch.minimum(torch.ones_like(inten), self.d[b, kk] + iota)
         self.injured_side[b] = kk
         self.reflex_timer[b] = self.cfg.reflex_steps if self.cfg.reflex_enabled else 0
@@ -187,13 +202,19 @@ class BatchedWorld:
         u = torch.rand(B, SLOTS.total, generator=self.gen, device=dev)
         n = torch.randn(B, SLOTS.n_normals, generator=self.gen, device=dev)
         self.last_draws = {"u": u, "n": n}
+        u2 = None
+        if self.stream2:
+            u2 = torch.rand(B, SLOTS2.total, generator=self.gen2, device=dev)
+            self.last_draws["u2"] = u2
+        q_inv = float(cfg.inv_switch_prob)
         zb = lambda: torch.zeros(B, dtype=torch.bool, device=dev)
         info = dict(alive_before=self.alive.clone(), terminal=zb(), truncated=zb(), mask=torch.ones(B, dtype=torch.bool, device=dev),
                     rebirth=zb(), injured_side=torch.full((B,), -1, dtype=torch.long, device=dev),
                     ate=zb(), guarded=zb(), hazard_contact=zb(), novel_contact=zb(), moved=zb(), failed_move=zb(), reflexed=zb(),
                     D_before=torch.zeros(B, device=dev), D_after=torch.zeros(B, device=dev),
                     k_food=self.k_food.clone(), k_haz=self.k_haz.clone(), k_nut=self.k_nut.clone(), k_frag=self.k_frag.clone(),
-                    latent_switch=zb(), life_step=self.life_step.clone(), n_food=self.food.flatten(1).sum(1))
+                    latent_switch=zb(), life_step=self.life_step.clone(), n_food=self.food.flatten(1).sum(1),
+                    k_inv=self.k_inv.clone(), meaning_switch=zb(), gift_food=zb(), gift_haz=zb())
         reward = torch.zeros(B, dtype=torch.float32, device=dev)
         q = float(cfg.switch_prob)
 
@@ -210,6 +231,11 @@ class BatchedWorld:
                     info["latent_switch"] |= f2 | f3
                 for key, val in (("k_food", self.k_food), ("k_haz", self.k_haz), ("k_nut", self.k_nut), ("k_frag", self.k_frag)):
                     info[key] = torch.where(dead, val, info[key])
+            if q_inv > 0:                                   # the meaning of things keeps changing too
+                fi = dead & (u2[:, SLOTS2.inv] < q_inv)
+                self.k_inv = torch.where(fi, 1 - self.k_inv, self.k_inv)
+                info["meaning_switch"] |= fi
+                info["k_inv"] = torch.where(dead, self.k_inv, info["k_inv"])
             self.dead_counter[dead] -= 1
             info["mask"][dead] = False
             reborn_now = dead & (self.dead_counter == 0)
@@ -253,28 +279,32 @@ class BatchedWorld:
             bump = att & oob_or_wall
             self.skin[bump, k[bump]] = float(cfg.skin_wall)
             hi = self._haz_index_at(tr, tc)
-            inv = (cfg.mu_variant == "inverted")                    # ADR-E33
+            inv_v = (self.k_inv == 1) | (cfg.mu_variant == "inverted")   # ADR-E33 / E38, per env
             hazcontact = att & ~oob_or_wall & (hi >= 0)
-            hazhit = hazcontact & (not inv)
+            hazhit = hazcontact & ~inv_v
             if hazhit.any():
                 nov = self.haz_novel[bidx, hi.clamp(min=0)]
                 self._injure(hazhit, k, nov)
                 info["hazard_contact"] |= hazhit
-            if inv and hazcontact.any():                            # hazards now feed
-                gain_h = float(cfg.food) * self._nut[self.k_nut[hazcontact]]
-                self.e[hazcontact] = torch.minimum(torch.ones_like(self.e[hazcontact]), self.e[hazcontact] + gain_h)
-                self.skin[hazcontact, k[hazcontact]] = float(cfg.skin_hazard)
-                info["ate"] |= hazcontact
+            hazfeed = hazcontact & inv_v
+            if hazfeed.any():                                       # hazards now feed
+                gain_h = float(cfg.food) * self._nut[self.k_nut[hazfeed]]
+                self.e[hazfeed] = torch.minimum(torch.ones_like(self.e[hazfeed]), self.e[hazfeed] + gain_h)
+                self.skin[hazfeed, k[hazfeed]] = float(cfg.skin_hazard)
+                info["ate"] |= hazfeed
             go = att & ~oob_or_wall & (hi < 0)
             if go.any():
                 onfood = go & self._cell(self.food, tr, tc, False)
-                if inv and onfood.any():                            # food now injures
-                    self.food[onfood, tr[onfood], tc[onfood]] = False
-                    self._injure(onfood, k, torch.zeros_like(onfood))
-                    info["hazard_contact"] |= onfood
-                    onfood = onfood & False
+                badfood = onfood & inv_v
+                if badfood.any():                                   # food now injures
+                    self.food[badfood, tr[badfood], tc[badfood]] = False
+                    self.gift_food[badfood, tr[badfood], tc[badfood]] = False
+                    self._injure(badfood, k, torch.zeros_like(badfood))
+                    info["hazard_contact"] |= badfood
+                    onfood = onfood & ~inv_v
                 if onfood.any():
                     self.food[onfood, tr[onfood], tc[onfood]] = False
+                    self.gift_food[onfood, tr[onfood], tc[onfood]] = False
                     gain = float(cfg.food) * self._nut[self.k_nut[onfood]]
                     # guarded: the food cell is 4-adjacent to an active hazard (before hazards move)
                     dist = (self.haz_pos[:, :, 0] - tr.unsqueeze(1)).abs() + (self.haz_pos[:, :, 1] - tc.unsqueeze(1)).abs()
@@ -291,7 +321,7 @@ class BatchedWorld:
             # 3. moving hazards, sequential over slots
             m = self._haz_move[self.k_haz]
             for i in range(N_HAZ_MAX):
-                mvh = live & self.haz_active[:, i] & (u[:, SLOTS.haz_move + i] < m)
+                mvh = live & self.haz_active[:, i] & ~self.haz_gift[:, i] & (u[:, SLOTS.haz_move + i] < m)
                 if not mvh.any():
                     continue
                 hr = self.haz_pos[:, i, 0]; hc = self.haz_pos[:, i, 1]
@@ -351,6 +381,24 @@ class BatchedWorld:
             if allow.any():
                 self.food |= allow.view(B, G, G)
 
+            # 6b. the parent's gifts (ADR-E38, math/06)
+            if cfg.shaping:
+                n_food2 = self.food.flatten(1).sum(1)
+                fg = live & (u2[:, SLOTS2.food_gift] < self.gift_food_p) & (n_food2 < cfg.max_food)
+                if fg.any():
+                    r, c, ok = self._pick_adjacent(fg, u2[:, SLOTS2.food_dir])
+                    b_ = torch.nonzero(ok).squeeze(1)
+                    self.food[b_, r[b_], c[b_]] = True; self.gift_food[b_, r[b_], c[b_]] = True
+                    info["gift_food"] |= ok
+                hg = live & (u2[:, SLOTS2.haz_gift] < self.gift_haz_p) & ~self.haz_active[:, GIFT_SLOT]
+                if hg.any():
+                    r, c, ok = self._pick_adjacent(hg, u2[:, SLOTS2.haz_dir])
+                    b_ = torch.nonzero(ok).squeeze(1)
+                    self.haz_pos[b_, GIFT_SLOT, 0] = r[b_]; self.haz_pos[b_, GIFT_SLOT, 1] = c[b_]
+                    self.haz_active[b_, GIFT_SLOT] = True; self.haz_novel[b_, GIFT_SLOT] = False
+                    self.haz_gift[b_, GIFT_SLOT] = True
+                    info["gift_haz"] |= ok
+
             # 7. regime
             if cfg.regimes_enabled:
                 flip_f = live & (u[:, SLOTS.reg] < q)
@@ -368,10 +416,16 @@ class BatchedWorld:
                                              empty_all[b].detach().cpu().numpy(), n_target)
                         self.haz_pos[b] = torch.from_numpy(hp).to(dev); self.haz_active[b] = torch.from_numpy(ha).to(dev)
                         self.haz_novel[b] = torch.from_numpy(hn).to(dev)
+                    self.haz_gift &= self.haz_active
                 if cfg.latent_regimes:
                     f2 = live & (u[:, SLOTS.reg + 2] < q); f3 = live & (u[:, SLOTS.reg + 3] < q)
                     self.k_nut = torch.where(f2, 1 - self.k_nut, self.k_nut); self.k_frag = torch.where(f3, 1 - self.k_frag, self.k_frag)
                     info["latent_switch"] |= f2 | f3
+            if q_inv > 0:
+                fi = live & (u2[:, SLOTS2.inv] < q_inv)
+                self.k_inv = torch.where(fi, 1 - self.k_inv, self.k_inv)
+                info["meaning_switch"] |= fi
+                info["k_inv"] = torch.where(live, self.k_inv, info["k_inv"])
 
             # 8. death
             self.life_step[live] += 1
@@ -405,11 +459,48 @@ class BatchedWorld:
                 info["rebirth"][idx] = True
                 n = n.clone(); n[idx] = 0.0
 
+        if q_inv > 0:
+            self.since_flip = torch.where(info["meaning_switch"], torch.zeros_like(self.since_flip), self.since_flip + 1)
         planes, body = self.observe(n)
         dead_now = ~self.alive
         if dead_now.any():
             planes[dead_now] = 0.0; body[dead_now] = 0.0
         return (planes, body), reward, info
+
+    # ---------------------------------------------------------------- shaping (ADR-E38)
+    def _pick_adjacent(self, want: torch.Tensor, u_dir: torch.Tensor):
+        """Free 4-neighbours of the agent in side order up, down, left, right (as reference.adjacent_free);
+        pick floor(u * n_free). Returns (r, c, ok)."""
+        empty = self._empty_mask()
+        free = torch.zeros(self.B, N_SIDES, dtype=torch.bool, device=self.device)
+        for kk in range(N_SIDES):
+            r = self.ar + int(DR[kk]); c = self.ac + int(DC[kk])
+            free[:, kk] = self._cell(empty, r, c, False)
+        n_free = free.sum(1)
+        ok = want & (n_free > 0)
+        idx = torch.minimum(torch.floor(u_dir * n_free.float()).long(), (n_free - 1).clamp(min=0))
+        cum = free.long().cumsum(1) - 1
+        kk = torch.argmax((free & (cum == idx.unsqueeze(1))).long(), dim=1)
+        return self.ar + self.DR[kk], self.ac + self.DC[kk], ok
+
+    def set_shaping(self, food_p=None, haz_p=None, protect=None):
+        """Per-env (B,) tensors or floats. Requires cfg.shaping (the draws must exist)."""
+        assert self.cfg.shaping, "set_shaping needs world.shaping: true"
+        for name, v in (("gift_food_p", food_p), ("gift_haz_p", haz_p), ("protect", protect)):
+            if v is None:
+                continue
+            t = torch.as_tensor(v, dtype=torch.float32).to(self.device)
+            setattr(self, name, t.expand(self.B).clone() if t.dim() == 0 else t.reshape(self.B).clone())
+
+    def clear_gifts(self):
+        """End of a lesson (math/06 Prop 3): gifted objects still in the world are removed, so the
+        test phase sees the world the child would have had anyway."""
+        self.food &= ~self.gift_food
+        self.gift_food[:] = False
+        g = self.haz_gift[:, GIFT_SLOT]
+        self.haz_active[:, GIFT_SLOT] &= ~g
+        self.haz_pos[g, GIFT_SLOT] = -1
+        self.haz_gift[:] = False
 
     # ---------------------------------------------------------------- drives
     # ADR-E30. TWO drives, deliberately separated:
@@ -496,4 +587,5 @@ class BatchedWorld:
                     last_action=int(self.last_action[b]), injured_side=int(self.injured_side[b]),
                     reflex_timer=int(self.reflex_timer[b]), life_step=int(self.life_step[b]),
                     alive=bool(self.alive[b]), dead_counter=int(self.dead_counter[b]),
-                    k_food=int(self.k_food[b]), k_haz=int(self.k_haz[b]), k_nut=int(self.k_nut[b]), k_frag=int(self.k_frag[b]))
+                    k_food=int(self.k_food[b]), k_haz=int(self.k_haz[b]), k_nut=int(self.k_nut[b]), k_frag=int(self.k_frag[b]),
+                    k_inv=int(self.k_inv[b]), haz_gift=c(self.haz_gift[b]).numpy().copy(), gift_food=c(self.gift_food[b]).numpy().copy())

@@ -482,7 +482,8 @@ stores (body signals) and how it updates; we do not say what food is.
 
 ## ADR-E24 — Proposed: uncertainty about consequences, because pessimistic body-beliefs are self-confirming
 
-**Status.** Proposed 2026-09-22 from sweep-3 evidence; not implemented.
+**Status.** Proposed 2026-09-22 from sweep-3 evidence. **Accepted and implemented 2026-09-27 as ADR-E38
+part A** (math/05); the definition there replaces the sketch below (staleness + surprise, noisy-OR).
 
 **The finding that motivates it.** Body-grounded actions transferred (relabeled actions recovered to
 0.95 of baseline survival vs 0.41 without grounding) but body-grounded *objects* did not (recolored
@@ -891,3 +892,48 @@ architecture.
 **Consequence for the search line.** The searched blind schedule (−0.192) stays a *baseline to beat*,
 never the deliverable. ADR-E27's population search is a way to set a strong reference, not a substitute
 architecture.
+
+---
+
+## ADR-E38 — The parent shapes the child's WORLD; the child knows what it has not checked (2026-09-27)
+
+**Status.** Accepted, implemented, locally gated. A100 sweep pending. Math: `Step 1/math/05_uncertainty.md`,
+`Step 1/math/06_world_shaping.md`.
+
+**Context.** Seven sweeps show every curriculum knob tried (entropy, lr, γ, η, w_damage) has an optimum
+that tracks the clock, so a blind searched schedule ties or beats any state-reading parent (OBS 5.10–5.21).
+ADR-E37 forbids answering this by removing the parent. The same sweeps show the child's weakest point is
+**knowledge that cannot correct itself**: the `inverted` world collapses survival to 0.45 because an
+avoided object is never touched, so its wrong body-belief is never revised (ADR-E24).
+
+**Decision.**
+*A. The child: belief uncertainty (math/05).* Each object row carries U = noisy-OR(staleness
+1−(1−q)^age, surprise m/(m+κ)). An input only (one perception channel, one mode scalar); no loss or reward
+uses it (ADR-E02). Proven: range, untouched = 1, monotone, consolidates to ≈0, an avoided row reaches
+1/2 after ~346 steps.
+*B. The parent: world shaping (math/06).* Per child, the parent sets (food-gift rate, hazard-gift rate,
+protection), ordinary objects placed next to that child, injury scaled by (1−π). The curriculum knobs
+follow the searched schedule in every arm, so the only thing that differs is the shaping source.
+*C. A world where the child's state matters.* A hidden per-env meaning regime (the inverted rule set)
+flips independently per child at random times (q = 1/1500). Prop. 1: at every clock time the same
+fraction of children needs help, so a blind schedule's best choice is a constant. Prop. 2: the headroom
+is oracle − best constant ≥ (1−ρ)·C(k*).
+*D. A reward the parent cannot game.* Each window = lesson (3 updates, shaped) → gifts removed → test
+(3 updates, unshaped). The parent is scored only on the last 2 test updates. The first test update is a
+washout: gate V4 measured that it still carries the lesson's body state (+0.025 / +0.039 on two trained
+children), while the scored updates carry −0.0007 (noise).
+
+**Gates before GPU (all passed locally, OBS 5.22).** World bit-exact with flips and shaping on (48 000
+transitions, 965 flips, 3 132 gifts, 0 mismatches); zero shaping ≡ the old world state-for-state;
+uncertainty P1–P5; agent V1–V3 with the channel on; carry-over V4 after washout.
+
+**The decisive test (pre-registered, math/06 §4).** 9 arms × 5 seeds: none, fixed ×3, oracle ×2, random,
+learned, learned without U. G1: oracle − best constant > 3 sd (else the lever has no state-dependent
+headroom and we change the lever again, not the architecture). D: learned beats the best constant
+(d > 0.8) and random. M: learned's shaping is higher for children whose world flipped recently, which it
+can know only through z. U: learned vs learned_noU.
+
+**Why this is the thesis and not a detour.** A parent that notices, from its child's emotional signal
+alone, that the child's world has changed, and then arranges safe encounters so the child re-learns what
+things mean, is the intergenerational-affect claim in its sharpest testable form. If it works it is the
+first result in this project where the parent does something a clock cannot.

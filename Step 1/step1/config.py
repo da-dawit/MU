@@ -64,6 +64,13 @@ class WorldConfig:
     # "fire_cooks": food spawns ONLY adjacent to a hazard, so pure hazard-avoidance starves.
     # "inverted":   food injures and hazards restore energy, so every grounded belief is backwards.
     mu_variant: str = "none"                 # none | fire_cooks | inverted
+    # ADR-E38 / math/06: per-env hidden MEANING regime k_inv (1 = the inverted rule set), flipping
+    # independently per env with this probability per step (0 = off, the default). Starts at 0.
+    inv_switch_prob: float = 0.0
+    # ADR-E38 / math/06: the parent may shape each child's world (adjacent food / hazard gifts,
+    # protection). Off by default; when on, the extra draws come from a SECOND random stream so the
+    # main stream (and every earlier result) is unchanged.
+    shaping: bool = False
     # pressures
     vulnerability: bool = True               # P1: injury has effects and death exists
     energy_floor_no_vuln: float = 0.2        # energy floor when P1 is off
@@ -122,6 +129,8 @@ class WorldConfig:
         # and `n_novel` overrides for probe B4 were dropped the same way).
         c.n_novel = int(raw.get('n_novel', 0))
         c.mu_variant = str(raw.get('mu_variant', 'none'))
+        c.inv_switch_prob = float(raw.get('inv_switch_prob', 0.0))
+        c.shaping = bool(raw.get('shaping', False))
         for k, v in (overrides or {}).items():
             if not hasattr(c, k):
                 raise KeyError(f"WorldConfig has no field {k!r}; a typo'd override would be silently ignored")

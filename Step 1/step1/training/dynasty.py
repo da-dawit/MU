@@ -16,8 +16,8 @@ import yaml
 from ..config import WorldConfig, N_ACTIONS
 from ..world.batched import BatchedWorld
 from ..agent.child import ChildEmergent
-from ..agent.parent import (ParentLearned, ParentValueBaseline, ParentRandom, VANILLA_KNOBS,
-                            reinforce_parent_generation, set_ent_ceil, inverse_ranges)
+from ..agent.parent import (ParentLearned, ParentValueBaseline, ParentRandom, VANILLA_KNOBS, ShaperRandom,
+                            SHAPE_NEUTRAL, reinforce_parent_generation, set_ent_ceil, inverse_ranges)
 from ..agent.telemetry import AffectiveTracker, AFFECT_DIM
 from .wandb_logger import WandbLogger
 
@@ -62,7 +62,24 @@ def run_dynasty(cfg_path: str, method: str, seed: int, overrides: dict | None = 
     in_dim = acfg["mode"]["z_dim"] if method == "emergent" else AFFECT_DIM
     if "ent_ceil" in pcfg:
         set_ent_ceil(pcfg["ent_ceil"])                       # ADR-E28: must precede ParentLearned()
-    parent = ParentLearned(in_dim, n_active=int(pcfg.get("n_active", 3))) if learned else None
+    # ADR-E38 (math/06): the parent's lever is the child's WORLD. mode: learned | random | fixed | oracle | none.
+    # Curriculum knobs then follow the searched schedule for every arm; only the shaping source differs.
+    shp = pcfg.get("shaping")
+    sh_mode = shp["mode"] if shp else None
+    if sh_mode:
+        assert wcfg.shaping, "shaping arms need world.shaping: true"
+        assert pcfg.get("schedule") is not None, "shaping arms hold the curriculum on the searched schedule"
+        assert (sh_mode == "learned") == learned, f"shaping mode {sh_mode} with method {method}"
+        sh_lesson = int(shp.get("lesson", 3))
+        # gate V4 (OBS 5.22): the FIRST unshaped rollout still carries the lesson's body state (+0.025 on a
+        # trained child); from the second on it is noise. The reward skips `washout` test updates.
+        sh_washout = int(shp.get("washout", 1))
+        assert 0 < sh_lesson and sh_lesson + sh_washout < int(pcfg["update_every"]), "no scored test update left"
+        sh_fixed = tuple(shp.get("fixed", SHAPE_NEUTRAL))
+        sh_oracle_k = tuple(shp.get("oracle_k", (0.1, 0.1, 0.5))); sh_oracle_H = int(shp.get("oracle_H", 1000))
+        shaper_rand = ShaperRandom(np.random.default_rng(seed + 31)) if sh_mode == "random" else None
+    parent = (ParentLearned(in_dim, lever="shaping", init_shape=tuple(shp.get("init", (0.03, 0.03, 0.2))))
+              if sh_mode == "learned" else ParentLearned(in_dim, n_active=int(pcfg.get("n_active", 3)))) if learned else None
     if parent is not None and pcfg.get("init_knobs"):         # start the parent at a known-good curriculum
         with torch.no_grad():
             parent.head.bias.copy_(torch.tensor(inverse_ranges(*pcfg["init_knobs"])))
@@ -80,7 +97,7 @@ def run_dynasty(cfg_path: str, method: str, seed: int, overrides: dict | None = 
     learn_eta_only = bool(pcfg.get("learn_eta_only", False))   # if set, use parent.n_active: 4
     # ADR-E31: one curriculum per environment. The parent reads each child's own z instead of the
     # batch mean, and its REINFORCE gets B samples per window instead of 1.
-    per_env = bool(pcfg.get("per_env", False))
+    per_env = bool(pcfg.get("per_env", False)) or sh_mode == "learned"
     eta_default = float(pcfg.get("eta_obj", 0.30))
     # ADR-E30: the candidate lever. Deliberately NOT a parent knob yet — the headroom pre-test
     # (scripts/lever_headroom.py) must pass Q1 and Q2 before any controller is built for it.
@@ -130,6 +147,8 @@ def run_dynasty(cfg_path: str, method: str, seed: int, overrides: dict | None = 
         parent_h = (parent.initial_state(B) if per_env else parent.initial_state()) if learned else None
         records, prev = [], None            # prev = (logp, theta, x_det, gen_frac, level)
         cur_knobs = VANILLA_KNOBS
+        shape_k = SHAPE_NEUTRAL; shape_applied = SHAPE_NEUTRAL; test_levels = []
+        sh_stats = dict(flipped=[], other=[])            # mechanism check: shaping vs (privileged) time since flip
         gen_best_perf, gen_best_snap = -1e30, child.snapshot()
         window_levels, gen_log = [], []
         curve_every = max(W, U // 10)
@@ -193,6 +212,8 @@ def run_dynasty(cfg_path: str, method: str, seed: int, overrides: dict | None = 
                     else:
                         cur_knobs, parent_h = parent.act(x.detach(), gen_frac, parent_h)
                         cur_win = None
+                    if sh_mode:                                # the parent's output is the world, not the knobs
+                        shape_k, cur_knobs = cur_knobs, None
                 elif method == "random_parent":
                     cur_knobs, _ = randp.act()
                 elif sched is not None:                        # searched schedule (ADR-E27)
@@ -208,6 +229,17 @@ def run_dynasty(cfg_path: str, method: str, seed: int, overrides: dict | None = 
                     cur_knobs = (e0 + (e1 - e0) * gen_frac, 1.0, 0.99)
                 else:
                     cur_knobs = VANILLA_KNOBS
+                if sh_mode:
+                    f = gen_frac
+                    cur_knobs = tuple(float(sched[k][0] + (sched[k][1] - sched[k][0]) * f) for k in ("ent", "lr", "gamma")) \
+                        + ((float(sched["eta"][0] + (sched["eta"][1] - sched["eta"][0]) * f) if "eta" in sched else eta_default),)
+                    if sh_mode == "random":
+                        shape_k = shaper_rand.act(B)
+                    elif sh_mode == "fixed":
+                        shape_k = sh_fixed
+                    elif sh_mode == "none":
+                        shape_k = SHAPE_NEUTRAL
+                    test_levels = []
                 window_levels = []
             knobs4 = (tuple(cur_knobs) + (eta_default,)) if len(cur_knobs) == 3 else tuple(cur_knobs)
             if withdrawn:                                  # ADR-E34: parent silent; child on its own
@@ -220,21 +252,42 @@ def run_dynasty(cfg_path: str, method: str, seed: int, overrides: dict | None = 
                                for k in ("ent", "lr", "gamma")) + (knobs4[3],)   # eta from the parent
             ent, lr_s, gam, eta_o = knobs4
             cur_knobs = knobs4
+            if sh_mode:                                        # lesson: shaped world ; test: the real one
+                in_lesson = (u % W) < sh_lesson
+                if in_lesson:
+                    k_now = shape_k
+                    if sh_mode == "oracle":                    # privileged upper bound (math/06 Prop 2)
+                        near = (world.since_flip < sh_oracle_H).float()
+                        k_now = tuple(near * v for v in sh_oracle_k)
+                    world.set_shaping(*k_now)
+                    shape_applied = k_now
+                    kv = torch.stack([torch.as_tensor(v, dtype=torch.float32).expand(B) for v in k_now], 1)
+                    nf = (world.since_flip < sh_oracle_H)
+                    if nf.any(): sh_stats["flipped"].append(kv[nf].mean(0))
+                    if (~nf).any(): sh_stats["other"].append(kv[~nf].mean(0))
+                elif (u % W) == sh_lesson:
+                    world.clear_gifts(); world.set_shaping(*SHAPE_NEUTRAL)
+                    shape_applied = SHAPE_NEUTRAL
             st = child.update(world, ent, lr_s, gam, eta_obj=eta_o, w_damage=w_damage_cfg)
             global_update += 1
             window_levels.append(st["level"])
+            if sh_mode and (u % W) >= sh_lesson + sh_washout:
+                test_levels.append(child.window_level_per_env())
             wb.log_update(global_update, g, st, [_m(v) for v in cur_knobs])
             if tracker is not None:
                 tracker.update_returns([st["level"]])
                 affect = tracker.compute(st["entropy"], N_ACTIONS, st["value_loss"])
             if u % 5 == 0:
                 gen_log.append(dict(u=u, **{k: st[k] for k in ("level", "deaths", "contacts", "ate", "entropy", "body_loss", "value_loss", "kl", "clipfrac", "policy_loss", "grad_norm", "mean_life_at_death")},
-                                    knobs=[_m(v) for v in cur_knobs], knob_spread=float(st.get("knob_spread", 0.0))))
+                                    knobs=[_m(v) for v in cur_knobs], knob_spread=float(st.get("knob_spread", 0.0)),
+                                    **({"shape": [_m(v) for v in shape_applied], "flips": st.get("flips", 0), "gifts": st.get("gifts", 0)} if sh_mode else {})))
                 log(f"  g{g} u{u:4d} level={st['level']:+.3f} deaths={st['deaths']:3d} contacts={st['contacts']:3d} ate={st['ate']:4d} "
                     f"H={st['entropy']:.3f} body={st['body_loss']:.4f} knobs=({_m(ent):.3f},{_m(lr_s):.2f},{_m(gam):.3f}) "
                     f"spread={st.get('knob_spread', 0.0):.4f}")
             if (u + 1) % W == 0 and is_learn_gen and cur_win is not None:   # ---- window end: reward
                 level = child.window_level_per_env() if per_env else float(np.mean(window_levels))
+                if sh_mode:                                 # math/06 Prop 3: reward = TEST phase only
+                    level = torch.stack(test_levels).mean(0)
                 if per_env:
                     reward = level                          # (B,) each child scored on its own outcome
                 elif best_level_run is None:
@@ -283,6 +336,9 @@ def run_dynasty(cfg_path: str, method: str, seed: int, overrides: dict | None = 
         ev = child.evaluate(eval_world, n_rollouts=2, greedy=False, seed=seed + 7 * g)
         if ev["level"] > gen_best_perf:
             gen_best_perf, gen_best_snap = ev["level"], child.snapshot()
+        if sh_mode:   # does shaping track the hidden flips? (it can only know them through z)
+            diag = dict(diag, shape_flipped=(torch.stack(sh_stats["flipped"]).mean(0).tolist() if sh_stats["flipped"] else None),
+                        shape_other=(torch.stack(sh_stats["other"]).mean(0).tolist() if sh_stats["other"] else None))
         per_gen.append(dict(gen=g, perf=gen_best_perf, final_eval=ev, parent=diag, log=gen_log, withdrawn=bool(withdrawn)))
         curves.append(dict(steps=steps_axis, perf=perf_axis))
         wb.log_generation(global_update, g, gen_best_perf, ev, diag)

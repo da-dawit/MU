@@ -24,8 +24,10 @@ class ChildEmergent:
         self.device = torch.device(device)
         pc, bm, md, ac = acfg["perception"], acfg["body_model"], acfg["mode"], acfg["actor"]
         gc = acfg.get("grounding", {})
-        self.grounding = Grounding(world.B, self.device, gc.get("eta_obj", 0.3), gc.get("eta_act", 0.3), gc.get("enabled", True))
-        self.n_extra = 2 if self.grounding.enabled else 0
+        self.grounding = Grounding(world.B, self.device, gc.get("eta_obj", 0.3), gc.get("eta_act", 0.3), gc.get("enabled", True),
+                                   uncertainty=bool(gc.get("uncertainty", False)), unc_q=float(gc.get("unc_q", 0.002)),
+                                   unc_kappa=float(gc.get("unc_kappa", 0.1)))
+        self.n_extra = self.grounding.n_scalars
         self.perception = Perception(world.G, pc["conv1"], pc["conv2"], pc["feat"], in_ch=self.grounding.in_channels).to(self.device)
         self.body_model = BodyModel(pc["feat"], bm["hidden"]).to(self.device)
         self.mode = ModeModule(pc["feat"], GUT_DIM, md["gru_hidden"], md["z_dim"], md["ema"], md["noise_std"], extra_in=self.n_extra).to(self.device)
@@ -92,6 +94,9 @@ class ChildEmergent:
         # world knowledge in body terms: the mean grounding over envs (tables are per env)
         out["grounding.G_obj"] = self.grounding.G_obj.mean(0).cpu().clone()
         out["grounding.G_act"] = self.grounding.G_act.mean(0).cpu().clone()
+        if self.grounding.uncertainty:                # inherited confidence travels with the beliefs (math/05 §4)
+            out["grounding.age"] = self.grounding.age.clamp(max=1e6).mean(0).cpu().clone()
+            out["grounding.m"] = self.grounding.m.mean(0).cpu().clone()
         return out
 
     def load(self, snap: OrderedDict):
@@ -102,6 +107,9 @@ class ChildEmergent:
             if "grounding.G_obj" in snap:
                 self.grounding.G_obj[:] = snap["grounding.G_obj"].to(self.device)
                 self.grounding.G_act[:] = snap["grounding.G_act"].to(self.device)
+            if "grounding.age" in snap and self.grounding.uncertainty:
+                self.grounding.age[:] = snap["grounding.age"].to(self.device)
+                self.grounding.m[:] = snap["grounding.m"].to(self.device)
 
     def _asvec(self, x, B: int):
         """float -> (B,) tensor; (B,) tensor -> itself. Lets every knob be per-environment (ADR-E31)."""
@@ -116,8 +124,13 @@ class ChildEmergent:
             g["lr"] = self.base_lr * v
 
     # ------------------------------------------------------------------ one forward step
-    def _errs(self):
-        return torch.stack([self.grounding.err_obj, self.grounding.err_act], 1) if self.n_extra else None
+    def _errs(self, planes=None):
+        if not self.n_extra:
+            return None
+        cols = [self.grounding.err_obj, self.grounding.err_act]
+        if self.grounding.uncertainty:
+            cols.append(self.grounding.unc_in_view(planes) if planes is not None else torch.zeros_like(cols[0]))
+        return torch.stack(cols, 1)
 
     def _occlude(self, body):
         """Probe B11: a removed sense is replaced by the body model's own prediction of it, with a
@@ -141,9 +154,9 @@ class ChildEmergent:
         frac = float(torch.sigmoid(z[:, 0].mean()))
         return 1 + int(round(frac * (self.plan_max - 1)))
 
-    def _forward_step(self, planes, body, h, z, eps, G_obj=None, errs=None):
+    def _forward_step(self, planes, body, h, z, eps, G_obj=None, errs=None, U=None):
         body = self._occlude(body)
-        f = self.perception(self.grounding.encode(planes, G_obj))
+        f = self.perception(self.grounding.encode(planes, G_obj, U))
         depth = self._plan_depth(z)
         self._last_depth = depth
         gut = self.body_model.gut(f, body, depth=depth)
@@ -158,7 +171,8 @@ class ChildEmergent:
         B, T = self.B, self.T
         keys = ["planes", "body", "gut", "actions", "logp", "values", "rewards", "mask", "terminal",
                 "truncated", "v_final", "eps", "reset", "h", "z", "u", "Dtil", "k_food", "k_haz", "k_nut", "k_frag", "latent",
-                "contact", "ate", "rebirth", "life_step", "bm_err", "logits", "novel", "G_obj", "errs", "action_id"]
+                "contact", "ate", "rebirth", "life_step", "bm_err", "logits", "novel", "G_obj", "errs", "action_id",
+                "U", "k_inv", "meaning_switch", "gift"]
         buf = {k: [] for k in keys}
         h0, z0 = self.h.clone(), self.z.clone()
         for t in range(T):
@@ -167,8 +181,9 @@ class ChildEmergent:
                 self.h = self.h * (~reset).float().unsqueeze(1); self.z = self.z * (~reset).float().unsqueeze(1)
             planes, body = self.obs
             eps = torch.randn(B, self.z_dim, generator=self.gen, device=self.device)
-            G_now = self.grounding.G_obj.clone(); errs_now = self._errs()
-            f, gut, h2, z2, u, zt, logits, v = self._forward_step(planes, body, self.h, self.z, eps, G_now, errs_now)
+            G_now = self.grounding.G_obj.clone(); errs_now = self._errs(planes)
+            U_now = self.grounding.U() if self.grounding.uncertainty else torch.zeros(B, G_now.shape[1], device=self.device)
+            f, gut, h2, z2, u, zt, logits, v = self._forward_step(planes, body, self.h, self.z, eps, G_now, errs_now, U_now)
             if greedy:
                 a = logits.argmax(-1)
             else:
@@ -186,8 +201,8 @@ class ChildEmergent:
             if info["truncated"].any():
                 idx = torch.nonzero(info["truncated"]).squeeze(1)
                 pf, bf = info["final_obs"]; pf, bf = self._dev(pf), self._dev(bf)
-                ff = self.perception(self.grounding.encode(pf[idx], self.grounding.G_obj[idx])); gg = self.body_model.gut(ff, bf[idx])
-                _, zz, _ = self.mode(ff, bf[idx], gg, h2[idx], z2[idx], (self._errs()[idx] if self.n_extra else None))
+                ff = self.perception(self.grounding.encode(pf[idx], self.grounding.G_obj[idx], self.grounding.U()[idx])); gg = self.body_model.gut(ff, bf[idx])
+                _, zz, _ = self.mode(ff, bf[idx], gg, h2[idx], z2[idx], (self._errs(pf)[idx] if self.n_extra else None))
                 _, vf = self.actor(ff, bf[idx], zz)
                 v_final[idx] = vf
             # body-model one-step error for the executed action (for C4 / traces)
@@ -203,7 +218,11 @@ class ChildEmergent:
                            ("contact", info["hazard_contact"]), ("ate", info["ate"]), ("rebirth", info["rebirth"]),
                            ("life_step", info["life_step"]), ("novel", info.get("novel_contact", torch.zeros(B, dtype=torch.bool, device=self.device))),
                            ("G_obj", G_now), ("errs", errs_now if errs_now is not None else torch.zeros(B, 2, device=self.device)),
-                           ("action_id", action_id)):
+                           ("action_id", action_id), ("U", U_now),
+                           ("k_inv", info.get("k_inv", torch.zeros(B, dtype=torch.long, device=self.device))),
+                           ("meaning_switch", info.get("meaning_switch", torch.zeros(B, dtype=torch.bool, device=self.device))),
+                           ("gift", info.get("gift_food", torch.zeros(B, dtype=torch.bool, device=self.device))
+                                    | info.get("gift_haz", torch.zeros(B, dtype=torch.bool, device=self.device)))):
                 buf[k].append(val)
             buf["Dtil"].append(torch.where(info["mask"], info["D_after"],
                                            torch.where(info["rebirth"], torch.zeros(B, device=self.device), torch.ones(B, device=self.device))))
@@ -214,7 +233,7 @@ class ChildEmergent:
         reset = self.pending_reset
         h = self.h * (~reset).float().unsqueeze(1); z = self.z * (~reset).float().unsqueeze(1)
         planes, body = self.obs
-        *_, v_last = self._forward_step(planes, body, h, z, torch.zeros(B, self.z_dim, device=self.device), None, self._errs())
+        *_, v_last = self._forward_step(planes, body, h, z, torch.zeros(B, self.z_dim, device=self.device), None, self._errs(planes))
         out = {k: torch.stack(v) for k, v in buf.items() if len(v)}
         out["h0"], out["z0"], out["v_last"] = h0, z0, v_last
         return out
@@ -257,7 +276,8 @@ class ChildEmergent:
                 idx = perm[mi * Bm:(mi + 1) * Bm]
                 planes = buf["planes"][:, idx].reshape(T * Bm, *buf["planes"].shape[2:])
                 Gs = buf["G_obj"][:, idx].reshape(T * Bm, *buf["G_obj"].shape[2:])
-                f = self.perception(self.grounding.encode(planes, Gs)).view(T, Bm, -1)
+                Us = buf["U"][:, idx].reshape(T * Bm, -1)
+                f = self.perception(self.grounding.encode(planes, Gs, Us)).view(T, Bm, -1)
                 body, gut, eps, reset = buf["body"][:, idx], buf["gut"][:, idx], buf["eps"][:, idx], buf["reset"][:, idx]
                 errs = buf["errs"][:, idx]
                 # --- chunks in parallel: batch element = (chunk c, env). Init from the STORED state just
@@ -339,6 +359,8 @@ class ChildEmergent:
                      contacts=int(buf["contact"].sum()), novel_contacts=int(buf["novel"].sum()), ate=int(buf["ate"].sum()),
                      mean_life_at_death=float(buf["life_step"][buf["terminal"]].float().mean()) if buf["terminal"].any() else float("nan"),
                      eta_obj=float(torch.as_tensor(self.grounding.eta_obj).float().mean()),
+                     flips=int(buf["meaning_switch"].sum()), gifts=int(buf["gift"].sum()),
+                     unc_view=float(buf["errs"][..., 2].mean()) if self.grounding.uncertainty else 0.0,
                      knob_spread=float(ent_coef.std()) if torch.is_tensor(ent_coef) else 0.0, plan_depth=float(getattr(self, "_last_depth", 1)), w_damage=float(torch.as_tensor(getattr(world, "w_damage", 0.0)).float().mean()),
                      z_mean=buf["z"].mean((0, 1)).tolist(), z_std=buf["z"].std((0, 1)).tolist(),
                      u_std=buf["u"].std((0, 1)).tolist(), frac_masked=float(1 - m.float().mean()))
@@ -360,7 +382,8 @@ class ChildEmergent:
         with torch.no_grad():
             pl = self.buf["planes"][k0:].reshape(K * self.B, *self.buf["planes"].shape[2:])
             Gs = self.buf["G_obj"][k0:].reshape(K * self.B, *self.buf["G_obj"].shape[2:])
-            f = self.perception(self.grounding.encode(pl, Gs)).view(K, self.B, -1)
+            Us = self.buf["U"][k0:].reshape(K * self.B, -1)
+            f = self.perception(self.grounding.encode(pl, Gs, Us)).view(K, self.B, -1)
         h = (self.buf["h"][k0 - 1] if k0 > 0 else self.buf["h0"]).detach()
         z = (self.buf["z"][k0 - 1] if k0 > 0 else self.buf["z0"]).detach()
         for j in range(K):
@@ -392,7 +415,8 @@ class ChildEmergent:
         with torch.no_grad():
             pl = self.buf["planes"][k0:].reshape(K * self.B, *self.buf["planes"].shape[2:])
             Gs = self.buf["G_obj"][k0:].reshape(K * self.B, *self.buf["G_obj"].shape[2:])
-            f = self.perception(self.grounding.encode(pl, Gs)).view(K, self.B, -1)
+            Us = self.buf["U"][k0:].reshape(K * self.B, -1)
+            f = self.perception(self.grounding.encode(pl, Gs, Us)).view(K, self.B, -1)
         h = (self.buf["h"][k0 - 1] if k0 > 0 else self.buf["h0"]).detach()
         z = (self.buf["z"][k0 - 1] if k0 > 0 else self.buf["z0"]).detach()
         for j in range(K):
@@ -422,7 +446,9 @@ class ChildEmergent:
     # ------------------------------------------------------------------ evaluation on a separate world
     @torch.no_grad()
     def evaluate(self, eval_world, n_rollouts: int = 2, greedy: bool = True, with_traces: bool = False, seed: int = 0) -> dict:
-        saved = (self.obs, self.h.clone(), self.z.clone(), self.pending_reset.clone(), self.buf)
+        # the per-env beliefs are saved and restored too: before 2026-09-27 evaluation re-grounded the
+        # TRAINING tables on the held-out world, so evaluation leaked into what each child knew
+        saved = (self.obs, self.h.clone(), self.z.clone(), self.pending_reset.clone(), self.buf, self.grounding.state())
         self.attach(eval_world.reset(seed))
         levels, deaths, lives, tr = [], 0, [], []
         for _ in range(n_rollouts):
@@ -432,12 +458,13 @@ class ChildEmergent:
             if with_traces:
                 d = {k: buf[k].detach().cpu().numpy() for k in ("z", "u", "body", "Dtil", "k_food", "k_haz", "k_nut", "k_frag", "latent",
                                                                "contact", "ate", "rebirth", "terminal", "mask", "bm_err", "logits", "actions",
-                                                               "G_obj", "errs", "action_id")}
+                                                               "G_obj", "errs", "action_id", "U", "k_inv", "meaning_switch", "gift")}
                 pl = buf["planes"].detach().cpu().numpy()                       # (S,B,5,G,G) in {0,1}
                 d["planes_packed"] = np.packbits(pl.reshape(pl.shape[0], pl.shape[1], -1).astype(np.uint8), axis=-1)
                 d["planes_dim"] = np.array(pl.shape[2:])
                 tr.append(d)
-        self.obs, self.h, self.z, self.pending_reset, self.buf = saved
+        self.obs, self.h, self.z, self.pending_reset, self.buf, g_state = saved
+        self.grounding.load(g_state)
         out = dict(level=float(np.mean(levels)), deaths=deaths,
                    mean_life=float(np.mean(lives)) if lives else float(self.T * n_rollouts))
         if with_traces:
