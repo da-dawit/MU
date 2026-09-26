@@ -69,3 +69,29 @@ because re-grounding increases expected return in this world, not because it was
 arm: higher level in the 1000 steps after a flip. (b) High-U object approach in the first rollout of a
 flipped world exceeds the unflipped baseline. (c) z carries U: a linear probe from z to the mean-U scalar
 has R² > 0.3, and z shifts at flips (C4 event type "meaning switch").
+
+## 6. Revision v2 (2026-09-27): surprise relative to the row's own baseline
+
+**Defect found in v1.** κ is a fixed scale, but objects differ in how variable their consequences are
+(food: nutrition regime ×0.4, guarded ×2, energy cap). With per-contact update size ≈ 0.25 on food,
+r = 0.25/0.35 ≈ 0.71 *forever*: ordinary noise reads as permanent surprise, U saturates (smoke: food U
+median 0.82, never < 0.2) and carries little information about change. ADR-E24's sketch had the right
+normalisation ("divided by its own running scale"); v1 dropped it.
+
+**v2.** Keep a slow EMA of the same update size, `m_s ← (1−β_s) m_s + β_s ‖o − G‖` (β_s = 0.03), and set
+
+    x = max(0, m − m_s) / (m_s + κ′),    r = x / (1 + x),      κ′ = 0.05
+
+U = 1 − (1−s)(1−r) as before.
+
+**P1′ (range)** r ∈ [0,1) since x ≥ 0. **P2′** untouched: s = 1 ⇒ U = 1. **P3′** r non-decreasing in
+m, non-increasing in m_s. **P4′ (steady noise reads low).** If update sizes are i.i.d. with mean μ,
+E[m] = E[m_s] = μ in steady state, so x is driven only by the fluctuation of m − m_s, whose sd is
+O(σ√β) for update-size sd σ; hence E[r] = O(σ√β/(μ+κ′)), small for β = 0.3 at the scales here.
+Measured (gate): update sizes N(0.25, 0.08) → mean r 0.03, 95th pct 0.11 (v1 on the same stream: 0.71).
+**P6′ (change reads high).** A shift of the update-size mean from μ to μ′ > μ raises m within ~1/β
+contacts while m_s lags ~1/β_s: after 3 contacts with μ′ = 0.9, U = 0.50 (gate: > 10× steady and > 0.3).
+
+**Status.** The first E38 sweep (box, 2026-09-26/27) ran v1 in every arm, so its G1/D comparisons are
+valid (the same U for all arms) but its U-specific readouts (learned vs noU, predictions b and c) test a
+saturated signal. v2 is `grounding.unc_mode: rel`; the follow-up batch uses it.

@@ -1157,3 +1157,15 @@ deliberation are unaffected (no depth head; identical PPO path). **Not deployed 
 runs start lazily from disk, so syncing now would give later seeds different code than earlier ones.
 The in-queue `deliberate` seeds therefore run the OLD design and serve as its confirmation; the new
 design runs as a separate batch after the sweep.
+
+**Uncertainty v1 is saturated; v2 built (math/05 §6, 2026-09-27, local).** Checking prediction (b) on
+smoke traces showed U never below 0.2, food median 0.82: v1's surprise uses a fixed scale κ, and food's
+consequences are inherently variable, so ordinary noise reads as permanent surprise (on a steady
+N(0.25, 0.08) stream v1 reads 0.71 forever). v2 measures surprise against the row's own slow baseline:
+steady stream 0.03 (p95 0.11), after a real change 0.50 within 3 contacts. On a 12-update smoke child:
+hazard U median 0.79 → 0.40 (5th pct 0.46 → 0.04); after-flip rise +0.04 → +0.08. **Consequence for the
+running sweep:** v1 is in every arm, so G1 and D remain valid; the U-specific readouts (learned vs noU,
+predictions b, c) test a saturated signal and must not be read as a verdict on the uncertainty idea.
+Follow-up arms `sh_none_u2`, `sh_random_u2`, `sh_learned_u2`. Also prepared: `sh_learned_fast` (window 4,
+37 parent decisions per generation, parent lr 1e-2) for the case G1 passes but learned under-captures;
+`report_e38.py` now measures prediction (b) (approach to adjacent unchecked vs checked objects, per type).

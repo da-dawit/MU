@@ -108,6 +108,15 @@ ARMS.update({
     "sh_random":      _sh("random"),                                        # control: shaping without reading
     "sh_learned":     _sh("learned", method="emergent"),                    # THE SYSTEM
     "sh_learned_noU": _sh("learned", method="emergent", child=dict(grounding=dict(uncertainty=False))),
+    # uncertainty v2 (math/05 §6, relative surprise): same comparisons on a child whose U is informative
+    "sh_none_u2":     _sh("none", child=dict(grounding=dict(uncertainty=True, unc_mode="rel"))),
+    "sh_random_u2":   _sh("random", child=dict(grounding=dict(uncertainty=True, unc_mode="rel"))),
+    "sh_learned_u2":  _sh("learned", method="emergent", child=dict(grounding=dict(uncertainty=True, unc_mode="rel"))),
+    # follow-up if G1 passes but the learned parent under-captures: more decisions per run. Lesson 2,
+    # washout 1, scored test 1 -> window 4 (37 per generation instead of 25), higher parent lr.
+    "sh_learned_fast": dict(_sh("learned", method="emergent"), parent=dict(
+        schedule=SEARCHED, update_every=4, shaping=dict(mode="learned", lesson=2, washout=1),
+        update_mode="per_window", learn_from_gen0=True, entropy_coef=1e-3, log_std_min=0.05, lr=1e-2)),
 })
 
 

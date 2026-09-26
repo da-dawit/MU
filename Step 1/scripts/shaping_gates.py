@@ -45,6 +45,35 @@ def uncertainty_props() -> dict:
     return out
 
 
+def uncertainty_v2_props() -> dict:
+    """math/05 §6: relative surprise. Steady outcome noise reads low; a real change in what an object does
+    reads high; untouched is still 1."""
+    g = Grounding(1, "cpu", uncertainty=True, unc_mode="rel")
+    out = {"v2_untouched_is_1": bool(torch.allclose(g.U()[0, 1:], torch.ones(N_PLANES - 1)))}
+    rng = np.random.default_rng(0)
+    upd = torch.zeros(1, N_PLANES, dtype=torch.bool); upd[0, 1] = True
+    def feed(x):
+        dn = torch.zeros(1, N_PLANES); dn[0, 1] = float(x)
+        g.m = torch.where(upd, (1 - g.unc_beta) * g.m + g.unc_beta * dn, g.m)
+        g.ms = torch.where(upd, (1 - g.unc_beta_slow) * g.ms + g.unc_beta_slow * dn, g.ms)
+        g.age = torch.where(upd, torch.zeros_like(g.age), g.age + 1.0)
+    for _ in range(400):                                  # steady but noisy outcomes (like food)
+        feed(abs(rng.normal(0.25, 0.08)))
+    steady = [float(g.U()[0, 1])]
+    for _ in range(100):
+        feed(abs(rng.normal(0.25, 0.08))); steady.append(float(g.U()[0, 1]))
+    for _ in range(3):                                    # what the object does changes
+        feed(abs(rng.normal(0.9, 0.08)))
+    jump = float(g.U()[0, 1])
+    out["v2_steady_noise_low"] = float(np.mean(steady)) < 0.25
+    out["v2_change_high"] = jump > 10 * float(np.mean(steady)) and jump > 0.3
+    out["v2_values"] = dict(steady_mean=float(np.mean(steady)), steady_p95=float(np.percentile(steady, 95)), after_change=jump)
+    # the v1 definition on the same stream, for the record
+    g1 = Grounding(1, "cpu", uncertainty=True, unc_mode="abs"); g1.m[0, 1] = 0.25; g1.age[0, 1] = 0.0
+    out["v1_on_same_steady_stream"] = float(g1.U()[0, 1])
+    return out
+
+
 def carry_over(cfg_path: str, ckpt: str | None, seeds: int, B: int = 128, n_test: int = 3) -> dict:
     raw = yaml.safe_load(open(cfg_path)); acfg = dict(raw["child"]); acfg["grounding"] = {**acfg["grounding"], "uncertainty": ckpt is None}   # an old checkpoint has no U input
     T = int(raw["world"]["rollout_len"])
@@ -82,6 +111,7 @@ def main():
     a = ap.parse_args()
     torch.set_num_threads(4)
     up = uncertainty_props(); print("U:", json.dumps(up))
+    up.update(uncertainty_v2_props()); print("U v2:", json.dumps({k: v for k, v in up.items() if k.startswith("v")}))
     co = carry_over(a.config, a.ckpt, a.seeds); print("V4:", json.dumps(co))
     ok_u = all(v for k, v in up.items() if isinstance(v, bool))
     print("\nGATE U :", "PASS" if ok_u else "FAIL")

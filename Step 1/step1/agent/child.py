@@ -26,7 +26,7 @@ class ChildEmergent:
         gc = acfg.get("grounding", {})
         self.grounding = Grounding(world.B, self.device, gc.get("eta_obj", 0.3), gc.get("eta_act", 0.3), gc.get("enabled", True),
                                    uncertainty=bool(gc.get("uncertainty", False)), unc_q=float(gc.get("unc_q", 0.002)),
-                                   unc_kappa=float(gc.get("unc_kappa", 0.1)))
+                                   unc_kappa=float(gc.get("unc_kappa", 0.1)), unc_mode=str(gc.get("unc_mode", "abs")))
         self.n_extra = self.grounding.n_scalars
         self.perception = Perception(world.G, pc["conv1"], pc["conv2"], pc["feat"], in_ch=self.grounding.in_channels).to(self.device)
         self.body_model = BodyModel(pc["feat"], bm["hidden"]).to(self.device)
@@ -102,6 +102,7 @@ class ChildEmergent:
         if self.grounding.uncertainty:                # inherited confidence travels with the beliefs (math/05 §4)
             out["grounding.age"] = self.grounding.age.clamp(max=1e6).mean(0).cpu().clone()
             out["grounding.m"] = self.grounding.m.mean(0).cpu().clone()
+            out["grounding.ms"] = self.grounding.ms.mean(0).cpu().clone()
         return out
 
     def load(self, snap: OrderedDict):
@@ -115,6 +116,8 @@ class ChildEmergent:
             if "grounding.age" in snap and self.grounding.uncertainty:
                 self.grounding.age[:] = snap["grounding.age"].to(self.device)
                 self.grounding.m[:] = snap["grounding.m"].to(self.device)
+                if "grounding.ms" in snap:
+                    self.grounding.ms[:] = snap["grounding.ms"].to(self.device)
 
     def _asvec(self, x, B: int):
         """float -> (B,) tensor; (B,) tensor -> itself. Lets every knob be per-environment (ADR-E31)."""

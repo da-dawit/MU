@@ -29,12 +29,18 @@ INTENT_DISP = torch.tensor([[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]], dtype=tor
 
 class Grounding:
     def __init__(self, B: int, device, eta_obj: float = 0.3, eta_act: float = 0.3, enabled: bool = True,
-                 uncertainty: bool = False, unc_q: float = 0.002, unc_kappa: float = 0.1, unc_beta: float = 0.3):
+                 uncertainty: bool = False, unc_q: float = 0.002, unc_kappa: float = 0.1, unc_beta: float = 0.3,
+                 unc_mode: str = "abs", unc_beta_slow: float = 0.03, unc_kappa_rel: float = 0.05):
         self.B, self.device, self.enabled = int(B), torch.device(device), bool(enabled)
         self.eta_obj, self.eta_act = float(eta_obj), float(eta_act)
         self.uncertainty = bool(uncertainty) and self.enabled
         self.frozen = False           # gate V4 (math/06): a child that learns nothing, to isolate world carry-over
         self.unc_q, self.unc_kappa, self.unc_beta = float(unc_q), float(unc_kappa), float(unc_beta)
+        # math/05 §6 (v2, "rel"): surprise RELATIVE to the row's own typical update size, so a belief about
+        # an inherently variable object (food: nutrition regime, guarded x2, energy cap) is not read as
+        # permanently surprising. "abs" is the v1 definition the first E38 sweep ran with.
+        assert unc_mode in ("abs", "rel"), unc_mode
+        self.unc_mode, self.unc_beta_slow, self.unc_kappa_rel = unc_mode, float(unc_beta_slow), float(unc_kappa_rel)
         self.disp = INTENT_DISP.to(self.device)
         self.reset()
 
@@ -45,14 +51,15 @@ class Grounding:
         self.err_act = torch.zeros(self.B, device=self.device)
         self.age = torch.full((self.B, N_PLANES), float("inf"), device=self.device)   # steps since row update
         self.m = torch.zeros(self.B, N_PLANES, device=self.device)                      # EMA of update size
+        self.ms = torch.zeros(self.B, N_PLANES, device=self.device)                     # slow EMA (v2 baseline)
 
     def state(self):
-        return dict(G_obj=self.G_obj.clone(), G_act=self.G_act.clone(), age=self.age.clone(), m=self.m.clone(),
+        return dict(G_obj=self.G_obj.clone(), G_act=self.G_act.clone(), age=self.age.clone(), m=self.m.clone(), ms=self.ms.clone(),
                     err_obj=self.err_obj.clone(), err_act=self.err_act.clone())
 
     def load(self, st):
         self.G_obj = st["G_obj"].clone(); self.G_act = st["G_act"].clone()
-        for k in ("age", "m", "err_obj", "err_act"):
+        for k in ("age", "m", "ms", "err_obj", "err_act"):
             if k in st:
                 setattr(self, k, st[k].clone())
 
@@ -69,7 +76,11 @@ class Grounding:
         """(B, P) uncertainty in [0,1] (math/05). Plane 0 (the agent) is meaningless and set to 0."""
         age = self.age if age is None else age; m = self.m if m is None else m
         stale = 1.0 - torch.pow(torch.tensor(1.0 - self.unc_q, device=age.device), age)   # inf -> 1
-        surpr = m / (m + self.unc_kappa)
+        if self.unc_mode == "rel":                     # v2: excess of recent over typical update size
+            x = torch.relu(m - self.ms) / (self.ms + self.unc_kappa_rel)
+            surpr = x / (1.0 + x)
+        else:
+            surpr = m / (m + self.unc_kappa)
         u = 1.0 - (1.0 - stale) * (1.0 - surpr)
         u = u.clone(); u[:, 0] = 0.0
         return u
@@ -147,4 +158,5 @@ class Grounding:
         if self.uncertainty:                                          # math/05: age and surprise per row
             dn = delta.norm(dim=-1)                                   # (B,P)
             self.m = torch.where(upd, (1 - self.unc_beta) * self.m + self.unc_beta * dn, self.m)
+            self.ms = torch.where(upd, (1 - self.unc_beta_slow) * self.ms + self.unc_beta_slow * dn, self.ms)
             self.age = torch.where(upd, torch.zeros_like(self.age), self.age + valid.float().unsqueeze(1))
