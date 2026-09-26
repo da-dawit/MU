@@ -1137,3 +1137,13 @@ it applied equally to every arm.
 
 **Ready for the A100:** `bash "Step 1/scripts/remote_queue.sh" <ip> <port> auto root ~/.ssh/vast_ed25519 igen_q run_queue_e38.sh results/e38`
 — 45 runs (9 arms × 5 seeds), ≈2–2.5 h on one A100 40GB; `verdict.txt` prints G1 / D / M / U.
+
+**Added the same day (no compute).** (1) math/05 prediction (c) is now measured by `report_e38.py`
+(R² z → uncertainty-in-view on held-out steps; |Δz| over 10 steps after a hidden flip vs random steps);
+prediction (b), approach to high-U objects, is still unmeasured. (2) Plan depth is now logged as the
+rollout mean (it was the last step's value and never written to the log). (3) The `deliberate` re-run
+(3 seeds) rides in the idle last-wave slots of the E38 queue. **Design flaw found while wiring it:**
+depth is chosen ONCE for all 256 children from the batch mean of z[0], which sits near 0 → sigmoid 0.5 →
+depth rounds to 2 of 3 for every child almost always (smoke: 2.00 throughout). So OBS 5.20's "thinking
+did not pay" may mean the agent never effectively chose. The re-run will show whether depth moves at all;
+per-child depth (per-env think cost in both worlds) is the real fix, not built yet.

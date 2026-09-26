@@ -175,6 +175,7 @@ class ChildEmergent:
                 "U", "k_inv", "meaning_switch", "gift"]
         buf = {k: [] for k in keys}
         h0, z0 = self.h.clone(), self.z.clone()
+        depths = []
         for t in range(T):
             reset = self.pending_reset.clone()
             if reset.any():
@@ -184,6 +185,7 @@ class ChildEmergent:
             G_now = self.grounding.G_obj.clone(); errs_now = self._errs(planes)
             U_now = self.grounding.U() if self.grounding.uncertainty else torch.zeros(B, G_now.shape[1], device=self.device)
             f, gut, h2, z2, u, zt, logits, v = self._forward_step(planes, body, self.h, self.z, eps, G_now, errs_now, U_now)
+            depths.append(self._last_depth)
             if greedy:
                 a = logits.argmax(-1)
             else:
@@ -229,6 +231,7 @@ class ChildEmergent:
             self.h, self.z = h2, z2
             self.pending_reset = info["rebirth"].clone() if self.reset_on_rebirth else torch.zeros(B, dtype=torch.bool, device=self.device)
             self.obs = (p2, b2)
+        self._mean_depth = float(np.mean(depths))          # ADR-E35: logged per update (was never recorded)
         # bootstrap value for the state after the last step
         reset = self.pending_reset
         h = self.h * (~reset).float().unsqueeze(1); z = self.z * (~reset).float().unsqueeze(1)
@@ -361,7 +364,7 @@ class ChildEmergent:
                      eta_obj=float(torch.as_tensor(self.grounding.eta_obj).float().mean()),
                      flips=int(buf["meaning_switch"].sum()), gifts=int(buf["gift"].sum()),
                      unc_view=float(buf["errs"][..., 2].mean()) if self.grounding.uncertainty else 0.0,
-                     knob_spread=float(ent_coef.std()) if torch.is_tensor(ent_coef) else 0.0, plan_depth=float(getattr(self, "_last_depth", 1)), w_damage=float(torch.as_tensor(getattr(world, "w_damage", 0.0)).float().mean()),
+                     knob_spread=float(ent_coef.std()) if torch.is_tensor(ent_coef) else 0.0, plan_depth=float(getattr(self, "_mean_depth", 1.0)), w_damage=float(torch.as_tensor(getattr(world, "w_damage", 0.0)).float().mean()),
                      z_mean=buf["z"].mean((0, 1)).tolist(), z_std=buf["z"].std((0, 1)).tolist(),
                      u_std=buf["u"].std((0, 1)).tolist(), frac_masked=float(1 - m.float().mean()))
         return stats

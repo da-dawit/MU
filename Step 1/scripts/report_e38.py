@@ -73,6 +73,52 @@ def main():
         if pr:
             print(f"B6 inverted ({a}): life ratio first {np.mean([x['life_ratio_first'] for x in pr]):.2f} -> third "
                   f"{np.mean([x['life_ratio_third'] for x in pr]):.2f}")
+    extra(sys.argv[1] if len(sys.argv) > 1 else "results/e38/runs")
+
+
+def z_reads_uncertainty(root, arm):
+    """math/05 prediction (c): z carries U (linear R^2 z -> mean-U-in-view, held-out half) and z moves at
+    hidden meaning flips (|dz| over 10 steps after a flip vs the same statistic at random live steps)."""
+    r2s, jumps = [], []
+    for f in sorted((Path(root) / arm).glob("*_traces.npz")):
+        t = np.load(f)
+        if "errs" not in t.files or t["errs"].shape[-1] < 3:
+            continue
+        m = t["mask"].astype(bool)
+        Z = t["z"][m]; y = t["errs"][..., 2][m]
+        n = len(y) // 2
+        X = np.c_[Z, np.ones(len(Z))]
+        w, *_ = np.linalg.lstsq(X[:n], y[:n], rcond=None)
+        res = y[n:] - X[n:] @ w
+        r2s.append(1 - res.var() / max(y[n:].var(), 1e-12))
+        z, ms = t["z"], t["meaning_switch"].astype(bool)
+        S = z.shape[0]
+        ts, bs = np.nonzero(ms[:S - 10])
+        if len(ts):
+            flip = np.abs(z[ts + 10, bs] - z[ts, bs]).sum(-1).mean()
+            rng = np.random.default_rng(0); rt = rng.integers(0, S - 10, 4000); rb = rng.integers(0, z.shape[1], 4000)
+            base = np.abs(z[rt + 10, rb] - z[rt, rb]).sum(-1).mean()
+            jumps.append(flip / max(base, 1e-9))
+    return (float(np.mean(r2s)) if r2s else None), (float(np.mean(jumps)) if jumps else None)
+
+
+def deliberation(root):
+    runs = [json.load(open(f)) for f in sorted((Path(root) / "deliberate").glob("emergent_seed*.json"))
+            if not f.name.endswith(("_criteria.json", "_probes.json"))]
+    if not runs:
+        return
+    d = [e.get("plan_depth") for r in runs for g in r["logs"] for e in g if e.get("plan_depth") is not None]
+    print(f"\nDELIBERATION (OBS 5.20 re-run): level {np.mean(lv(runs)):+.4f}, mean chosen depth "
+          f"{np.mean(d):.2f} of max 3 (first 10% {np.mean(d[:max(1, len(d)//10)]):.2f} -> last 10% {np.mean(d[-max(1, len(d)//10):]):.2f})")
+
+
+def extra(root):
+    for a in ("sh_learned", "sh_learned_noU", "sh_none"):
+        r2, jump = z_reads_uncertainty(root, a)
+        if r2 is not None or jump is not None:
+            print(f"math/05 (c) {a}: R^2(z -> uncertainty in view) = {r2 if r2 is None else round(r2, 3)} (pre-registered > 0.3); "
+                  f"|dz| after a hidden flip / baseline = {jump if jump is None else round(jump, 2)}")
+    deliberation(root)
 
 
 if __name__ == "__main__":

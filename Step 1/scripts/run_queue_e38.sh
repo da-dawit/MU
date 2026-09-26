@@ -39,7 +39,8 @@ $PY scripts/smoke_test.py --config "${CFG%.yaml}_unc.yaml" --envs 64 --gens 3 --
 
 banner "STAGE 2  9 arms x 5 seeds (headroom arms first)"
 ARMS="sh_none sh_fixed_lo sh_fixed_mid sh_fixed_hi sh_oracle_mid sh_oracle_hi sh_learned sh_learned_noU sh_random"
-{ for a in $ARMS; do for s in 0 1 2 3 4; do echo "$a $s"; done; done; } > /tmp/qe38.txt
+# + the deliberation re-run owed from OBS 5.20, now with plan depth logged; fills the idle last-wave slots
+{ for a in $ARMS; do for s in 0 1 2 3 4; do echo "$a $s"; done; done; for s in 0 1 2; do echo "deliberate $s"; done; } > /tmp/qe38.txt
 xargs -P "$PAR" -L 1 bash -c "$PY scripts/run_sweep.py --config $CFG --arms \$0 --seeds \$1 --device cuda --threads 2 --out $OUT/runs --probes > $OUT/\$0_\$1.log 2>&1; echo done \$0 \$1" < /tmp/qe38.txt
 
 banner "DONE — verdicts"

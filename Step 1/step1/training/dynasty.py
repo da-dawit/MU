@@ -278,7 +278,7 @@ def run_dynasty(cfg_path: str, method: str, seed: int, overrides: dict | None = 
                 tracker.update_returns([st["level"]])
                 affect = tracker.compute(st["entropy"], N_ACTIONS, st["value_loss"])
             if u % 5 == 0:
-                gen_log.append(dict(u=u, **{k: st[k] for k in ("level", "deaths", "contacts", "ate", "entropy", "body_loss", "value_loss", "kl", "clipfrac", "policy_loss", "grad_norm", "mean_life_at_death")},
+                gen_log.append(dict(u=u, **{k: st[k] for k in ("level", "deaths", "contacts", "ate", "entropy", "body_loss", "value_loss", "kl", "clipfrac", "policy_loss", "grad_norm", "mean_life_at_death", "plan_depth", "unc_view")},
                                     knobs=[_m(v) for v in cur_knobs], knob_spread=float(st.get("knob_spread", 0.0)),
                                     **({"shape": [_m(v) for v in shape_applied], "flips": st.get("flips", 0), "gifts": st.get("gifts", 0)} if sh_mode else {})))
                 log(f"  g{g} u{u:4d} level={st['level']:+.3f} deaths={st['deaths']:3d} contacts={st['contacts']:3d} ate={st['ate']:4d} "
