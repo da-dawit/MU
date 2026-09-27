@@ -1338,3 +1338,39 @@ crying stays high (43 %) and costs energy alone (−0.462 vs −0.456); the full
 the call too. Poison probe works (food-stepping falls after the change). Probe merge bug for new child keys fixed.
 Queue `run_queue_e42.sh`: care_learned, care_blind, care_none, care_noinnate, plain_ppo × 5 = 25 runs, one wave
 on a ≥ 90 GB card.
+
+### 5.30 ADR-E42 co-regulation batch (RTX PRO 6000 Max-Q 96GB, 2026-09-27 14:31–16:04 UTC, 29 runs, all pulled)
+
+Launch at 29 parallel hit CUDA OOM (a 256-env child peaks ~4.3 GB, not 2.8); killed and relaunched at 20
+(~58 GB steady). Verdict: `results/e42_remote/e42/verdict.txt`; W&B artifact `results_e42`.
+
+| arm | deployed ALONE | notes |
+|---|---|---|
+| **care_learned** (n=7) | **−0.3929 ± 0.0060** | best; vs care_none d +0.50, vs plain d +0.52 |
+| care_none (n=7) | −0.3959 ± 0.0060 | |
+| plain_ppo (n=5) | −0.3962 ± 0.0065 | equal experience now: the 5.27 gap is gone |
+| care_noinnate (n=5) | −0.3981 ± 0.0039 | |
+| care_blind (n=5) | −0.4667 ± 0.0060 | care that ignores the child creates dependence (d −12 vs learned) |
+
+**1. Honest distress emerges in infancy — only with a responsive caregiver.** Early-life cry(needy) −
+cry(sated): care_learned **+0.041 ± 0.012** vs care_none −0.002 (d +4.4), care_noinnate −0.041 (d +8.9),
+care_blind −0.121 (d +15). The caregiver answers cries (tend(cry) − tend(silent) +0.18 early). After weaning
+the signal extinguishes (late −0.130, same as with nobody listening): honest crying is a feature of infancy,
+as in humans. The innate responsiveness prior is necessary (no-innate arm: no honest signal).
+**2. Weaning emerged completely** from the age-rising cost: tending 12.4 % → 0.2 % over each life
+(blind: 23 → 25 %).
+**3. Adaptation without learning — ours adapts, plain PPO does not.** Food turns poisonous mid-life, weights
+frozen. Within-life improvement (late − early): every affect-route agent recovers (+0.014 to +0.031), plain
+PPO keeps getting worse (−0.010); d vs plain **+2.1 to +5.6**, and **holds with the belief tables frozen**
+(care_learned +0.020 vs −0.008, d +2.4) — not the designed update rule. **Honest caveat:** the pre-registered
+primary X1 statistic (late − before) TIES (−0.051 vs −0.050): our agents are hit harder at first (they rely
+on food more), then recover; plain loses less at first but never recovers. It is an architecture effect
+(care_none has it too), not a caregiving effect.
+**4. THESIS lesion: the affect channel is used to adapt.** Zeroing z during the poison test removes the
+recovery in every affect-route arm (paired d +0.73 learned, +0.77 none, +1.91 noinnate, +5.6 blind); in
+plain PPO lesioning z does not hurt (−0.66). Caveat: in our agents z is the only route for interoception to
+action (ADR-E19), so the lesion also removes body sense — which is what the affect channel is by design.
+**5. Valence-like signature (E3):** a z dimension tracks the change in policy confidence at |r| 0.24–0.26 in
+affect-route arms vs 0.12 in plain PPO (null ≈ 0.01) — 2×, regardless of care.
+**6. Not replicated:** the local 4.5× injury-in-z result (5.29): damage R² 0.117 learned vs 0.114 none.
+Withdrawn. Need R² ≈ equal (0.65 vs 0.66); blind care 0.88.
