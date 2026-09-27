@@ -13,6 +13,7 @@ criteria written down before any run, whether the message becomes slow,
 valenced, and causally used, and whether removing the pressures makes it vanish.
 
     docs/ADR.md   decisions and why (E01..)
+    docs/REFERENCES.md  bibliography + what is new against the closest work (the paradigm statement)
     docs/FDR.md   what the system must do, incl. pre-registered emergence criteria
     docs/OBS.md   decision log, verification log, results (only from real runs)
     docs/BENCHMARK.md  capability battery, baselines, scoring rules
