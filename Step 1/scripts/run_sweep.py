@@ -11,6 +11,7 @@ import torch, yaml
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from step1.config import default_config_path            # noqa: E402
 from step1.training.dynasty import run_dynasty          # noqa: E402
+from step1.training.family import run_family            # noqa: E402
 from step1.analysis.criteria import run_all             # noqa: E402
 from step1.analysis.probes import (c5_causal, b3_isomorphic, b4_novel_hazard,      # noqa: E402
                                    b6_mu_variants, b11_occlusion)
@@ -112,6 +113,17 @@ ARMS.update({
     "sh_none_u2":     _sh("none", child=dict(grounding=dict(uncertainty=True, unc_mode="rel"))),
     "sh_random_u2":   _sh("random", child=dict(grounding=dict(uncertainty=True, unc_mode="rel"))),
     "sh_learned_u2":  _sh("learned", method="emergent", child=dict(grounding=dict(uncertainty=True, unc_mode="rel"))),
+    # --- ADR-E39 (math/07): a parent with K = 4 children (own networks, 64 envs each), credited by each
+    # child's LEARNING PROGRESS; best sibling seeds the next generation. Uncertainty v2 child. ---
+    **{name: dict(method="family", world=dict(_SH_WORLD), child=dict(grounding=dict(uncertainty=True, unc_mode="rel")),
+                  parent=dict(schedule=SEARCHED, update_every=6, family=dict(K=4, lesson=3, washout=1, **fam)))
+       for name, fam in (("fam_none", dict(mode="none")),
+                         ("fam_fixed_hi", dict(mode="fixed", fixed=[0.20, 0.20, 0.8])),
+                         ("fam_fixed_max", dict(mode="fixed", fixed=[0.25, 0.25, 0.9])),
+                         ("fam_sched_down", dict(mode="sched", **{"from": [0.25, 0.25, 0.9], "to": [0.0, 0.0, 0.0]})),
+                         ("fam_sched_up", dict(mode="sched", **{"from": [0.0, 0.0, 0.0], "to": [0.25, 0.25, 0.9]})),
+                         ("fam_random", dict(mode="random")),
+                         ("fam_learned", dict(mode="learned", init=[0.10, 0.10, 0.5], parent_lr=3e-3)))},
     # follow-up if G1 passes but the learned parent under-captures: more decisions per run. Lesson 2,
     # washout 1, scored test 1 -> window 4 (37 per generation instead of 25), higher parent lr.
     "sh_learned_fast": dict(_sh("learned", method="emergent"), parent=dict(
@@ -168,9 +180,10 @@ def main():
                 if args.gens: ov["generations"] = args.gens
                 if args.updates: ov["updates_per_gen"] = args.updates
                 t0 = time.time(); print(f"[run] {tag} ...", flush=True)
-                res = run_dynasty(args.config, spec["method"], seed, overrides=ov, out_dir=str(arm_dir),
-                                  trace_rollouts=args.trace_rollouts, log=lambda m: None, device=args.device,
-                                  wandb_group=arm, wandb_name=f"{arm}_seed{seed}", wandb_tags=[arm, f"seed{seed}", "sweep"])
+                runner = run_family if spec["method"] == "family" else (lambda *a, **k: run_dynasty(a[0], spec["method"], *a[1:], **k))
+                res = runner(args.config, seed, overrides=ov, out_dir=str(arm_dir),
+                             trace_rollouts=args.trace_rollouts, log=lambda m: None, device=args.device,
+                             wandb_group=arm, wandb_name=f"{arm}_seed{seed}", wandb_tags=[arm, f"seed{seed}", "sweep"])
                 print(f"[done] {tag} best={res['best_perf']:+.4f} deployed={res['deployed']} {time.time() - t0:.0f}s", flush=True)
             tf = arm_dir / f"{spec['method']}_seed{seed}_traces.npz"
             crit_res = None
@@ -202,6 +215,16 @@ def main():
             wb = res.pop("_wb", None)
             if wb is not None:
                 wb.log_final(res["config"]["G"] * res["config"]["U"] + 1, res["deployed"], crit_res, (crit_res or {}).get("probes"))
+                # the run's result files go to W&B as soon as it finishes, so a lost box loses nothing (OBS 5.23)
+                try:
+                    if wb.run is not None:
+                        import wandb
+                        art = wandb.Artifact(f"{arm}_seed{seed}", type="run-results")
+                        for f in arm_dir.glob(f"{spec['method']}_seed{seed}*.json"):
+                            art.add_file(str(f))
+                        wb.run.log_artifact(art)
+                except Exception as e:                  # never let logging kill a finished run
+                    print(f"[wandb] artifact upload failed ({e})")
                 wb.finish()
             table.setdefault(arm, []).append(dict(seed=seed, best=res["best_perf"], deployed=res["deployed"], criteria=crit_res))
     # aggregate

@@ -1207,3 +1207,15 @@ where the entire effect lives. The parent was structurally unable to learn the t
 flip-timed. Next (local first, per ADR-E37 — keep the parent, change how it learns and what it reads):
 sibling children with separate networks so a shaping choice has a measurable consequence of its own;
 headroom test of shaping over the child's development (schedules, and range above "hi").
+
+### 5.24 ADR-E39 built (2026-09-27, Mac): siblings, learning-progress credit, development arms
+
+`step1/training/family.py` (K children, own networks and worlds, per-sibling shaping from each child's
+mean z, progress reward standardised across siblings, sender gradient into each sibling's own mode,
+best sibling seeds the next generation). Arms `fam_none / fixed_hi / fixed_max / sched_down / sched_up /
+random / learned`; `run_queue_e39.sh` (+ deliberation with depth as an action ×3); `report_e39.py`;
+per-run W&B artifacts and `upload_results.py` (tested: 7 files uploaded as `results_smoketest`).
+Smoke (32 envs, 2 gens, 18 updates): learned parent emitted distinct per-sibling shaping (e.g. protection
+0.25–0.60 across the four children at the first window) and updated from progress; weaning arm went
+0.25/0.25/0.9 → 0; probes ran. Cost: 4 siblings × 64 envs = 1.21× one child × 256 per update (Mac CPU).
+Box estimate: 38 runs, ≈1 h 45 on A100 80GB (2 waves), ≈3 h on 40GB.

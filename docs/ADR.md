@@ -937,3 +937,32 @@ can know only through z. U: learned vs learned_noU.
 alone, that the child's world has changed, and then arranges safe encounters so the child re-learns what
 things mean, is the intergenerational-affect claim in its sharpest testable form. If it works it is the
 first result in this project where the parent does something a clock cannot.
+
+---
+
+## ADR-E39 — A parent with several children, credited by learning progress (2026-09-27)
+
+**Status.** Accepted, implemented, smoke-tested; A100 batch pending. Math: `Step 1/math/07_siblings.md`.
+
+**Context (OBS 5.23).** World shaping is the strongest parent lever found (+0.089 deployed in the unshaped
+world), but the learned parent never moved from its initialisation. Shaping helps through the child's
+network, shared by all 256 environments, while the parent was credited per environment: its signal was
+O(1/B) of the effect. Timing help to the hidden flips added nothing (children raised with flips no longer
+collapse), so the flip-timed premise of E38 is retired; the lever stays.
+
+**Decision.** The parent raises K = 4 children per generation, each with its own network and world
+(64 envs each). It reads each child's affect (mean z) and sets that child's shaping; it is credited by
+the child's learning progress between windows (teacher–student curriculum), standardised across siblings
+(paired design). The best sibling seeds the next generation. Uncertainty v2 (math/05 §6) in the child;
+deliberation depth is a learned per-child action (ADR-E35 revised).
+
+**The fair comparison.** A parent that learns online, in one dynasty, what a ~100-run search found is a
+result even at parity; the report prints runs-needed next to level.
+
+**Tests (math/07 §5).** D′ learned ≥ best constant − 1 sd and > random (d > 0.8). M′ the learned
+shaping moves from init toward the good region. G2 weaning (hi → 0) vs constant hi. Uncertainty
+predictions (b), (c) on v2. Deliberation depth trajectory.
+
+**Robustness (from the lost-results failure of 5.23).** Every run uploads its result files to W&B the
+moment it finishes; the queue uploads the verdict and all small files at the end
+(`scripts/upload_results.py`, tested).
