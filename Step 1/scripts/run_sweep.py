@@ -14,7 +14,7 @@ from step1.training.dynasty import run_dynasty          # noqa: E402
 from step1.training.family import run_family            # noqa: E402
 from step1.analysis.criteria import run_all             # noqa: E402
 from step1.analysis.probes import (c5_causal, b3_isomorphic, b4_novel_hazard,      # noqa: E402
-                                   b6_mu_variants, b11_occlusion)
+                                   b6_mu_variants, b11_occlusion, adapt_probe)
 from step1.config import WorldConfig                    # noqa: E402
 from step1.world.batched import BatchedWorld            # noqa: E402
 from step1.agent.child import ChildEmergent             # noqa: E402
@@ -101,6 +101,13 @@ def _sh(mode, method="vanilla", child=None, **kw):
     return dict(method=method, world=dict(_SH_WORLD), child=child or dict(_SH_CHILD), parent=par)
 ARMS.update({
     "sh_none":        _sh("none"),                                          # control: blind schedule, no shaping
+    # math/08 "basic learning": recurrent PPO in the same flipping world, no parent / beliefs / U, sees body.
+    # Born fresh every generation with the schedule over its own life, exactly like the E41 children, so
+    # the deployed plain agent has had the same one life of experience (not 4 generations of cloning).
+    "plain_ppo":      dict(method="vanilla", world=dict(_SH_WORLD), dynasty=dict(warm_start=False),
+                           child=dict(grounding=dict(enabled=False, uncertainty=False), actor=dict(sees_body=True)),
+                           parent=dict(schedule=SEARCHED, schedule_over="life", update_every=6,
+                                       shaping=dict(mode="none", lesson=3, washout=1))),
     "sh_fixed_lo":    _sh("fixed", fixed=[0.03, 0.03, 0.2]),                # controls: the best a clock can do
     "sh_fixed_mid":   _sh("fixed", fixed=[0.10, 0.10, 0.5]),
     "sh_fixed_hi":    _sh("fixed", fixed=[0.20, 0.20, 0.8]),
@@ -124,6 +131,20 @@ ARMS.update({
                          ("fam_sched_up", dict(mode="sched", **{"from": [0.0, 0.0, 0.0], "to": [0.25, 0.25, 0.9]})),
                          ("fam_random", dict(mode="random")),
                          ("fam_learned", dict(mode="learned", init=[0.10, 0.10, 0.5], parent_lr=3e-3)))},
+    # --- ADR-E41 (math/09): born fresh, raised, grown up, becomes the parent. No child is ever cloned. ---
+    **{name: dict(method="family", world=dict(_SH_WORLD),
+                  child=dict(grounding=dict(uncertainty=True, unc_mode="rel"), **extra_child),
+                  parent=dict(schedule=SEARCHED, update_every=6,
+                              family=dict(K=4, lesson=3, washout=1, born_fresh=True, **fam)))
+       for name, fam, extra_child in (
+           ("life_none", dict(mode="none"), {}),
+           ("life_fixed_hi", dict(mode="fixed", fixed=[0.20, 0.20, 0.8]), {}),
+           ("life_wean", dict(mode="sched", **{"from": [0.25, 0.25, 0.9], "to": [0.0, 0.0, 0.0]}), {}),
+           ("life_random", dict(mode="random"), {}),
+           ("life_learned", dict(mode="learned", appraisal=True, init=[0.10, 0.10, 0.5], parent_lr=3e-3), {}),
+           ("life_learned_noapp", dict(mode="learned", appraisal=False, init=[0.10, 0.10, 0.5], parent_lr=3e-3), {}),
+           ("life_deliberate", dict(mode="learned", appraisal=True, init=[0.10, 0.10, 0.5], parent_lr=3e-3),
+            dict(plan_max=3, plan_cost=0.5)))},
     # follow-up if G1 passes but the learned parent under-captures: more decisions per run. Lesson 2,
     # washout 1, scored test 1 -> window 4 (37 per generation instead of 25), higher parent lr.
     "sh_learned_fast": dict(_sh("learned", method="emergent"), parent=dict(
@@ -175,7 +196,7 @@ def main():
                 print(f"[skip] {tag}"); res = json.load(open(jf))
             else:
                 ov = dict(world=spec.get("world", {}), child=spec.get("child", {}),
-                          parent=spec.get("parent", {}), world_device=args.world_device)   # parent was missing: sweep 4 was void
+                          parent=spec.get("parent", {}), dynasty=spec.get("dynasty", {}), world_device=args.world_device)   # parent was missing: sweep 4 was void
                 if args.envs: ov["num_envs"] = args.envs
                 if args.gens: ov["generations"] = args.gens
                 if args.updates: ov["updates_per_gen"] = args.updates
@@ -208,6 +229,7 @@ def main():
                                       B3=b3_isomorphic(child, wcfg, B, seed=seed),
                                       B6=b6_mu_variants(child, wcfg, B, seed=seed),
                                       B11=b11_occlusion(child, wcfg, B, seed=seed),
+                                      ADAPT=adapt_probe(child, wcfg, B, seed=seed),
                                       B4=b4_novel_hazard(ck["child"], acfg_run, wcfg, B, T, K=args.novel_updates, seed=seed, device=args.device))
                         json.dump(probes, open(pf, "w"), indent=1, default=float)
                         crit_res["probes"] = probes
@@ -220,8 +242,8 @@ def main():
                     if wb.run is not None:
                         import wandb
                         art = wandb.Artifact(f"{arm}_seed{seed}", type="run-results")
-                        for f in arm_dir.glob(f"{spec['method']}_seed{seed}*.json"):
-                            art.add_file(str(f))
+                        for f in list(arm_dir.glob(f"{spec['method']}_seed{seed}*.json")) + list(arm_dir.glob(f"{spec['method']}_seed{seed}.pt")):
+                            art.add_file(str(f))                # the checkpoint too (~1 MB): P4 and re-probing need it
                         wb.run.log_artifact(art)
                 except Exception as e:                  # never let logging kill a finished run
                     print(f"[wandb] artifact upload failed ({e})")

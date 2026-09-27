@@ -966,3 +966,49 @@ predictions (b), (c) on v2. Deliberation depth trajectory.
 **Robustness (from the lost-results failure of 5.23).** Every run uploads its result files to W&B the
 moment it finishes; the queue uploads the verdict and all small files at the end
 (`scripts/upload_results.py`, tested).
+
+---
+
+## ADR-E40 — The claim is emergence; test it against plain learning with weights frozen (2026-09-27)
+
+**Status.** Accepted; battery implemented (math/08); runs with the E39 batch.
+
+**Context.** Dawit, 2026-09-27: the focus is that intelligence *emerges* — not that it is passed on
+(a "grandparent" / cultural-transmission proposal was rejected on these grounds) — and we need emergent
+behaviour that basic learning cannot show.
+
+**Decision.** A pre-registered battery (math/08) against `plain_ppo` (recurrent PPO, same world and
+budget, no parent / belief tables / uncertainty, actor sees the body), everything measured with weights
+frozen: X1 adaptation when the rules invert mid-life, including with the belief tables frozen so that any
+recovery is the recurrent state and z rather than the designed update rule; X2 checking after surprise;
+X3 calibrated fear from a protected upbringing; X4 whether z predicts the child's own next-window learning
+progress beyond its current level (legible emotion — what a parent could read).
+
+**Honesty rule.** If recovery appears only with live tables, it is the designed grounding rule and is
+reported as such, not as emergence.
+
+---
+
+## ADR-E41 — Born, raised, grown up, becomes the parent (2026-09-27)
+
+**Status.** Accepted, implemented, smoke-verified; runs as the next A100 batch. Math: `Step 1/math/09_born_raised_grown.md`.
+
+**Context.** Dawit named the two pillars of the idea: (1) a human-like parent–child relationship across
+generations in which the parent *induces* the child's emotions and intelligence, and (2) the child bumping
+into and experiencing the world with its own body. A check of the code against them: pillar 2 holds;
+pillar 1 held within a generation but NOT across generations — every new child was a clone of the best
+previous child's weights and beliefs (born knowing everything, never needing to bump into anything), and
+the parent was a separate network that had never been a child. That also contradicted the E40 focus
+(intelligence emerges; it is not passed on).
+
+**Decision.** Children are born fresh every generation (fresh networks, empty belief tables; only the
+body is inherited). Each lives one generation; schedules and the parent's sense of time run over the
+child's age. The best-raised child grows up and parents the next generation, appraising each child's
+surroundings with its own life's belief tables; the parenting policy carries over and keeps learning by
+doing. The plain-PPO baseline is likewise born fresh each generation with the same per-life schedule.
+
+**Tests.** P1 later generations' children beat generation 0's although nothing is copied into them;
+P2 the gain is larger when the parent uses its own life knowledge; P3 no parenting → no gain;
+P4 (from saved checkpoints) the child's emotional code aligns with its own parent's. Plus the E39 tests
+and the math/08 emergence battery against plain PPO, on these arms. The cloned `fam_*` arms stay in the
+code as the E39 reference but are not the system.

@@ -7,6 +7,11 @@ parent's reward is the sibling's LEARNING PROGRESS between consecutive windows (
 across siblings. At generation end the best sibling seeds the next generation (family selection).
 
 Shaping sources: learned | random | fixed | sched | none. Curriculum knobs follow the searched schedule.
+
+ADR-E41 (math/09), `born_fresh: true`: every generation's children are BORN with fresh networks and empty
+belief tables (nothing is copied into a child); schedules and the parent's sense of time run over the
+child's AGE (u/U); the best child grows up and parents the next generation, bringing its own belief
+tables, with which it appraises each child's surroundings (`appraisal: true`).
 """
 from __future__ import annotations
 
@@ -22,6 +27,21 @@ from ..world.batched import BatchedWorld
 from ..agent.child import ChildEmergent
 from ..agent.parent import ParentLearned, ParentValueBaseline, ShaperRandom, SHAPE_NEUTRAL, N_SHAPE
 from .wandb_logger import WandbLogger
+
+
+def appraise(planes: torch.Tensor, G_parent: torch.Tensor) -> torch.Tensor:
+    """math/09: what is around the child (Manhattan radius 2), valued by what those things did to the
+    PARENT's body. planes (T,B,P,G,G) -> (2,): mean (delta energy, delta damage) the parent expects nearby."""
+    T, B, P, G, _ = planes.shape
+    x = planes.reshape(T * B, P, G, G).float()
+    k = torch.zeros(1, 1, 5, 5)
+    for i in range(5):
+        for j in range(5):
+            if abs(i - 2) + abs(j - 2) <= 2:
+                k[0, 0, i, j] = 1.0
+    near = (F.conv2d(x[:, :1], k.to(x.device), padding=2) > 0).float()              # cells near the child
+    counts = (x[:, 1:] * near).sum((2, 3))                                          # (N, P-1) objects nearby
+    return (counts @ G_parent[1:, :2].to(x.device)).mean(0).cpu()                   # (2,)
 
 
 def _merge(base, over):
@@ -67,8 +87,12 @@ def run_family(cfg_path: str, seed: int, overrides: dict | None = None, log=prin
 
     z_dim = int(acfg["mode"]["z_dim"])
     learned = mode == "learned"
-    parent = ParentLearned(z_dim, lever="shaping", init_shape=tuple(fam.get("init", (0.10, 0.10, 0.5)))) if learned else None
-    baseline = ParentValueBaseline(z_dim) if learned else None
+    born_fresh = bool(fam.get("born_fresh", False))
+    use_app = bool(fam.get("appraisal", False)) and learned
+    G_parent = torch.zeros(5, 4)                                  # generation 0's parent has lived no life
+    in_dim = z_dim + (2 if use_app else 0)
+    parent = ParentLearned(in_dim, lever="shaping", init_shape=tuple(fam.get("init", (0.10, 0.10, 0.5)))) if learned else None
+    baseline = ParentValueBaseline(in_dim) if learned else None
     p_opt = torch.optim.Adam(parent.parameters(), lr=float(fam.get("parent_lr", pcfg["lr"]))) if learned else None
     b_opt = torch.optim.Adam(baseline.parameters(), lr=float(pcfg["lr"])) if learned else None
     ent_coef_p = float(fam.get("entropy_coef", 1e-3))
@@ -78,6 +102,7 @@ def run_family(cfg_path: str, seed: int, overrides: dict | None = None, log=prin
     s_from, s_to = tuple(fam.get("from", SHAPE_NEUTRAL)), tuple(fam.get("to", SHAPE_NEUTRAL))
 
     best_params, best_perf = None, -1e30
+    parent_life = parent_of_last = None
     per_gen, curves, logs = [], [], []
     n_parent_updates, global_update = 0, 0
     t0 = time.time()
@@ -86,7 +111,7 @@ def run_family(cfg_path: str, seed: int, overrides: dict | None = None, log=prin
         kids = []
         for i in range(K):
             c = ChildEmergent(acfg, worlds[i], seed * 100 + g * 10 + i, T, device=device)
-            if best_params is not None:
+            if best_params is not None and not born_fresh:           # E39 cloning; E41 children are born
                 c.load(best_params)
             c.attach(worlds[i].reset(seed * 1000 + g * 10 + i))
             kids.append(c)
@@ -96,26 +121,31 @@ def run_family(cfg_path: str, seed: int, overrides: dict | None = None, log=prin
         shape_k = [SHAPE_NEUTRAL] * K
         best_snap = [(-1e30, None)] * K
         gen_log, steps_axis, perf_axis = [], [], []
-        shape_hist, reward_hist = [], []
+        shape_hist, reward_hist, windows = [], [], []      # windows: math/08 X4 (does z predict progress?)
         curve_every = max(W, U // 10)
         for u in range(U):
             if u % W == 0:                                     # ---- window start
-                ent, lr_s, gam = (float(sched[k][0] + (sched[k][1] - sched[k][0]) * gf) for k in ("ent", "lr", "gamma"))
+                tf = (u / U) if born_fresh else gf              # the child's AGE when each life is one generation
+                ent, lr_s, gam = (float(sched[k][0] + (sched[k][1] - sched[k][0]) * tf) for k in ("ent", "lr", "gamma"))
                 if learned:
                     xs, thetas = zip(*[c.parent_input() for c in kids])
                     X = torch.stack(xs)                         # (K, z_dim), graph into each sibling's snapshot
+                    noise = sigma * torch.randn(X.shape)
+                    if use_app:                                 # the grown child's own knowledge of the world
+                        A = torch.stack([appraise(c.buf["planes"], G_parent) if c.buf is not None else torch.zeros(2) for c in kids])
+                        X = torch.cat([X, A], 1); noise = torch.cat([noise, torch.zeros(K, 2)], 1)
                     if learn_gen:
-                        knobs, logp, _, h = parent.sample(X + sigma * torch.randn(X.shape), gf, h)
-                        cur = (logp, thetas, X.detach().clone())
+                        knobs, logp, _, h = parent.sample(X + noise, tf, h)
+                        cur = (logp, thetas, X.detach().clone(), tf)
                     else:
-                        knobs, h = parent.act(X.detach(), gf, h); cur = None
+                        knobs, h = parent.act(X.detach(), tf, h); cur = None
                     shape_k = [tuple(float(v[i]) for v in knobs) for i in range(K)]
                 elif mode == "random":
                     r = shaper_rand.act(K); shape_k = [tuple(float(v[i]) for v in r) for i in range(K)]
                 elif mode == "fixed":
                     shape_k = [fixed] * K
                 elif mode == "sched":
-                    shape_k = [tuple(a + (b - a) * gf for a, b in zip(s_from, s_to))] * K
+                    shape_k = [tuple(a + (b - a) * tf for a, b in zip(s_from, s_to))] * K
                 else:
                     shape_k = [SHAPE_NEUTRAL] * K
                 shape_hist.append(np.mean(shape_k, 0).tolist())
@@ -137,15 +167,18 @@ def run_family(cfg_path: str, seed: int, overrides: dict | None = None, log=prin
                 gen_log.append(dict(u=u, level=[round(s["level"], 5) for s in sts], shape=[list(map(float, k)) for k in shape_k],
                                     entropy=float(np.mean([s["entropy"] for s in sts])),
                                     unc_view=float(np.mean([s.get("unc_view", 0.0) for s in sts])),
+                                    plan_depth=float(np.mean([s.get("plan_depth", 1.0) for s in sts])),
                                     flips=int(sum(s.get("flips", 0) for s in sts)), gifts=int(sum(s.get("gifts", 0) for s in sts))))
                 log(f"  g{g} u{u:4d} level={st_avg['level']:+.3f} shape={np.round(np.mean(shape_k, 0), 3).tolist()}")
             if ph == W - 1:                                    # ---- window end: learning progress
                 L = torch.tensor([float(np.mean(v)) for v in test_lv])
+                windows.append(dict(z=[kids[i].buf["z"].mean((0, 1)).tolist() for i in range(K)], L=L.tolist(),
+                                    shape=[list(map(float, k)) for k in shape_k]))
                 if prev_L is not None and cur is not None and learn_gen:
                     r = L - prev_L                              # math/07: progress credits THIS lesson
-                    logp, thetas, Xd = cur
+                    logp, thetas, Xd, tf_w = cur
                     with torch.no_grad():
-                        v = baseline(Xd, gf)
+                        v = baseline(Xd, tf_w)
                     a = r - v
                     A = (a - a.mean()) / (a.std() + 1e-6) if K > 1 else a
                     obj = -(A.detach() * logp).mean()
@@ -161,7 +194,7 @@ def run_family(cfg_path: str, seed: int, overrides: dict | None = None, log=prin
                     torch.nn.utils.clip_grad_norm_(parent.parameters(), 1.0); p_opt.step()
                     with torch.no_grad():
                         parent.log_std.clamp_(log_std_min, log_std_max)
-                    vl = F.mse_loss(baseline(Xd, gf), r)
+                    vl = F.mse_loss(baseline(Xd, tf_w), r)
                     b_opt.zero_grad(); vl.backward(); b_opt.step()
                     n_parent_updates += 1
                     reward_hist.append(r.tolist())
@@ -180,16 +213,23 @@ def run_family(cfg_path: str, seed: int, overrides: dict | None = None, log=prin
                 best_snap[i] = (evs[i]["level"], kids[i].snapshot())
         bi = int(np.argmax([b[0] for b in best_snap]))
         gen_best = best_snap[bi][0]
-        if gen_best > best_perf:
+        if born_fresh:
+            # the deployed agent is the last generation's best child (raised by the lineage, never cloned);
+            # the best child GROWS UP and parents the next generation with what it learned (math/09)
+            best_perf, best_params = gen_best, best_snap[bi][1]
+            G_parent = best_snap[bi][1]["grounding.G_obj"].clone()
+            parent_of_last, parent_life = parent_life, best_snap[bi][1]
+        elif gen_best > best_perf:
             best_perf, best_params = gen_best, best_snap[bi][1]
         elif best_params is None:
             best_params = best_snap[bi][1]
         diag = dict(parent_updates=n_parent_updates, siblings=[round(b[0], 5) for b in best_snap], best_sibling=bi,
+                    sibling_final_mean=float(np.mean([e["level"] for e in evs])),       # math/09 P1
                     shape_mean_first=shape_hist[0] if shape_hist else None, shape_mean_last=shape_hist[-1] if shape_hist else None,
                     progress_mean=float(np.mean(reward_hist)) if reward_hist else None)
         if learned:
             diag["parent_log_std"] = [float(v) for v in parent.log_std.detach()]
-        per_gen.append(dict(gen=g, perf=gen_best, final_eval=evs[bi], parent=diag))
+        per_gen.append(dict(gen=g, perf=gen_best, final_eval=evs[bi], parent=diag, windows=windows))
         curves.append(dict(steps=steps_axis, perf=perf_axis)); logs.append(gen_log)
         wb.log_generation(global_update, g, gen_best, evs[bi], {k: v for k, v in diag.items() if isinstance(v, (int, float))})
         log(f"gen {g}: siblings={diag['siblings']} best={gen_best:+.4f} shape {diag['shape_mean_first']} -> {diag['shape_mean_last']} "
@@ -207,6 +247,8 @@ def run_family(cfg_path: str, seed: int, overrides: dict | None = None, log=prin
         json.dump(res, open(Path(out_dir) / f"family_seed{seed}.json", "w"), indent=1, default=float)
         if traces is not None:
             np.savez_compressed(Path(out_dir) / f"family_seed{seed}_traces.npz", **traces)
-        torch.save(dict(child=best_params, parent=(parent.state_dict() if learned else None)), Path(out_dir) / f"family_seed{seed}.pt")
+        torch.save(dict(child=best_params, parent=(parent.state_dict() if learned else None),
+                        grown_parent=(parent_of_last if born_fresh and G > 1 else None)),     # math/09 P4 (CKA) later
+                   Path(out_dir) / f"family_seed{seed}.pt")
     res["_wb"] = wb
     return res

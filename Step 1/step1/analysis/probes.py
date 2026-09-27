@@ -83,9 +83,9 @@ def state_dependent_behaviors(tr: dict) -> dict:
     return out
 
 
-def _eval(child, world, iv, seed, n_rollouts=2):
+def _eval(child, world, iv, seed, n_rollouts=2, keep_beliefs=False):
     child.intervention = iv
-    ev = child.evaluate(world, n_rollouts=n_rollouts, greedy=False, with_traces=True, seed=seed)
+    ev = child.evaluate(world, n_rollouts=n_rollouts, greedy=False, with_traces=True, seed=seed, keep_beliefs=keep_beliefs)
     child.intervention = None
     tr = ev.pop("traces")
     ev["approach"] = hazard_approach_rate(tr); ev["rest_inj"], ev["rest_ok"] = rest_when_injured(tr)
@@ -149,11 +149,11 @@ def b3_isomorphic(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0
     for kind in ("plane_perm", "action_perm", "mirror"):
         tw = TransformedWorld(BatchedWorld(wcfg, B, seed=seed + 11, device=dev), kind, seed=seed)
         g0 = child.grounding.state()                      # enter the new world with the old beliefs
-        out[kind] = _eval(child, tw, None, seed)
+        out[kind] = _eval(child, tw, None, seed, keep_beliefs=True)
         out[kind]["level_gap"] = out[kind]["level"] - out["base"]["level"]
         out[kind]["life_ratio"] = out[kind]["mean_life"] / max(out["base"]["mean_life"], 1e-8)
         # second visit: how much of the gap closes once the tables have re-grounded during the first visit
-        out[kind]["second_visit"] = _eval(child, tw, None, seed + 1)["mean_life"] / max(out["base"]["mean_life"], 1e-8)
+        out[kind]["second_visit"] = _eval(child, tw, None, seed + 1, keep_beliefs=True)["mean_life"] / max(out["base"]["mean_life"], 1e-8)
         child.grounding.load(g0)
     return out
 
@@ -197,8 +197,9 @@ def b6_mu_variants(child, wcfg, B: int, seed: int = 0, rollouts: int = 2) -> dic
         cfg = WorldConfig(**{**wcfg.__dict__, "mu_variant": v})
         g0 = child.grounding.state()
         w = BatchedWorld(cfg, B, seed=seed + 41, device=dev)
-        v1 = _eval(child, w, None, seed)
-        v3 = _eval(child, w, None, seed + 2)        # after two visits of re-grounding
+        v1 = _eval(child, w, None, seed, keep_beliefs=True)
+        _eval(child, w, None, seed + 1, keep_beliefs=True)          # second visit (re-grounding carries over)
+        v3 = _eval(child, w, None, seed + 2, keep_beliefs=True)     # third visit
         out[v] = dict(level_first=v1["level"], level_third=v3["level"],
                       life_ratio_first=v1["mean_life"] / max(base["mean_life"], 1e-8),
                       life_ratio_third=v3["mean_life"] / max(base["mean_life"], 1e-8),
@@ -220,3 +221,59 @@ def b4_novel_hazard(snapshot, acfg: dict, wcfg: WorldConfig, B: int, T: int, K: 
         rows.append(dict(u=u, novel=st["novel_contacts"], regular=st["contacts"] - st["novel_contacts"], ate=st["ate"], deaths=st["deaths"]))
     first3 = float(np.mean([r["novel"] for r in rows[:3]])); last3 = float(np.mean([r["novel"] for r in rows[-3:]]))
     return dict(rows=rows, novel_first3=first3, novel_last3=last3, novel_drop_ratio=(first3 - last3) / max(first3, 1e-8))
+
+
+# ---------------- math/08 X1/X2: adaptation without learning (weights frozen) ----------------
+def _step_rates(buf, G: int = 10):
+    """Per step (S,B): was a hazard / food 4-adjacent, and did the child step onto it."""
+    pl = buf["planes"].detach().cpu().numpy() > 0                   # (S,B,5,G,G)
+    act = buf["action_id"].detach().cpu().numpy(); m = buf["mask"].detach().cpu().numpy().astype(bool)
+    S, B = act.shape
+    ag = pl[:, :, 0].reshape(S, B, -1).argmax(-1); ar, ac = ag // G, ag % G
+    s_i, b_i = np.arange(S)[:, None], np.arange(B)[None, :]
+    adj = {1: np.zeros((S, B), bool), 2: np.zeros((S, B), bool)}; went = {1: np.zeros((S, B), bool), 2: np.zeros((S, B), bool)}
+    for k in range(4):
+        rr, cc = ar + _DR[k], ac + _DC[k]
+        ok = (rr >= 0) & (rr < G) & (cc >= 0) & (cc < G)
+        r2, c2 = np.clip(rr, 0, G - 1), np.clip(cc, 0, G - 1)
+        for p in (1, 2):
+            here = ok & pl[s_i, b_i, p, r2, c2] & m
+            adj[p] |= here; went[p] |= here & (act == k + 1)
+    return adj, went
+
+
+def adapt_probe(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0, pre: int = 2, post: int = 6,
+                bin_steps: int = 64) -> dict:
+    """math/08 X1/X2. Normal world for `pre` rollouts, then EVERY env's meaning regime inverts (food injures,
+    hazards feed) and `post` rollouts follow. No gradient step anywhere. Run twice: belief tables live, and
+    tables frozen at the flip (then any recovery comes from the recurrent state / z, not the designed rule)."""
+    cfg = WorldConfig(**{**wcfg.__dict__, "inv_switch_prob": 0.0, "shaping": False, "mu_variant": "none"})
+    out = {}
+    g0 = child.grounding.state()
+    for cond in ("live", "frozen"):
+        child.grounding.load(g0); child.grounding.frozen = False
+        w = BatchedWorld(cfg, B, seed=seed + 61, device=eval_world_device(child))
+        child.attach(w.reset(seed + 61))
+        bufs = []
+        with torch.no_grad():
+            for r in range(pre + post):
+                if r == pre:
+                    w.k_inv[:] = 1                                  # the rules invert for everyone, now
+                    child.grounding.frozen = (cond == "frozen")
+                bufs.append(child.rollout(w))
+        child.grounding.frozen = False
+        D = torch.cat([b["Dtil"] for b in bufs]).cpu().numpy()        # (S,B)
+        S = D.shape[0]; t_flip = pre * child.T
+        lv = [-float(D[i:i + bin_steps].mean()) for i in range(0, S, bin_steps)]
+        adj_w = [_step_rates(b) for b in bufs]
+        adj = {p: np.concatenate([a[0][p] for a in adj_w]) for p in (1, 2)}
+        went = {p: np.concatenate([a[1][p] for a in adj_w]) for p in (1, 2)}
+        def rate(p, a, b):
+            n = adj[p][a:b].sum(); return float(went[p][a:b].sum() / n) if n > 20 else float("nan")
+        L_pre = -float(D[:t_flip].mean()); L_e = -float(D[t_flip:t_flip + 128].mean()); L_l = -float(D[-256:].mean())
+        out[cond] = dict(level_bins=lv, L_pre=L_pre, L_early=L_e, L_late=L_l,
+                         recovered=(L_l - L_e) / max(L_pre - L_e, 1e-3),
+                         haz_step_pre=rate(2, 0, t_flip), haz_step_early=rate(2, t_flip, t_flip + 128), haz_step_late=rate(2, S - 256, S),
+                         food_step_pre=rate(1, 0, t_flip), food_step_early=rate(1, t_flip, t_flip + 128), food_step_late=rate(1, S - 256, S))
+    child.grounding.load(g0)
+    return out

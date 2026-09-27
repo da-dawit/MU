@@ -37,9 +37,9 @@ $PY scripts/verify_world.py --config "$CFG" --envs 16 --steps 3000 --skip-calib 
 $PY scripts/shaping_gates.py --config "$CFG" --seeds 4 2>&1 | grep -E "GATE|V4 per"
 $PY scripts/smoke_test.py --config "${CFG%.yaml}_unc.yaml" --envs 64 --gens 3 --updates 10 --methods emergent --device cuda 2>&1 | grep -E "GATES|SMOKE"
 
-banner "STAGE 2  family arms x 5 seeds + deliberation (new design) x 3"
-ARMS="fam_none fam_fixed_hi fam_fixed_max fam_sched_down fam_sched_up fam_random fam_learned"
-{ for a in $ARMS; do for s in 0 1 2 3 4; do echo "$a $s"; done; done; for s in 0 1 2; do echo "deliberate $s"; done; } > /tmp/qe39.txt
+banner "STAGE 2  ADR-E41 life arms x 5 seeds + plain PPO + deliberation x 3"
+ARMS="plain_ppo life_none life_fixed_hi life_wean life_random life_learned life_learned_noapp"
+{ for a in $ARMS; do for s in 0 1 2 3 4; do echo "$a $s"; done; done; for s in 0 1 2; do echo "life_deliberate $s"; done; } > /tmp/qe39.txt
 xargs -P "$PAR" -L 1 bash -c "$PY scripts/run_sweep.py --config $CFG --arms \$0 --seeds \$1 --device cuda --threads 2 --out $OUT/runs --probes > $OUT/\$0_\$1.log 2>&1; echo done \$0 \$1" < /tmp/qe39.txt
 
 banner "DONE — verdicts"

@@ -34,7 +34,7 @@ def run_dynasty(cfg_path: str, method: str, seed: int, overrides: dict | None = 
     wb = WandbLogger(project=wb_cfg.get("project", "igen-emergent-step1"), entity=wb_cfg.get("entity"),
                      enabled=bool(wb_cfg.get("enabled", False)), mode=wb_cfg.get("mode", "online"))
     wcfg = WorldConfig.from_yaml(cfg_path, ov.get("world", {}))
-    acfg, pcfg, dcfg = raw["child"], raw["parent"], raw["dynasty"]
+    acfg, pcfg, dcfg = raw["child"], raw["parent"], dict(raw["dynasty"], **ov.get("dynasty", {}))
     def _merge(base, over):
         out = dict(base)
         for k, v in (over or {}).items():
@@ -230,7 +230,8 @@ def run_dynasty(cfg_path: str, method: str, seed: int, overrides: dict | None = 
                 else:
                     cur_knobs = VANILLA_KNOBS
                 if sh_mode:
-                    f = gen_frac
+                    # "life": each generation is a fresh life and replays the schedule over its age (math/09)
+                    f = (u / U) if pcfg.get("schedule_over") == "life" else gen_frac
                     cur_knobs = tuple(float(sched[k][0] + (sched[k][1] - sched[k][0]) * f) for k in ("ent", "lr", "gamma")) \
                         + ((float(sched["eta"][0] + (sched["eta"][1] - sched["eta"][0]) * f) if "eta" in sched else eta_default),)
                     if sh_mode == "random":

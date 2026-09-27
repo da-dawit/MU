@@ -1219,3 +1219,31 @@ Smoke (32 envs, 2 gens, 18 updates): learned parent emitted distinct per-sibling
 0.25–0.60 across the four children at the first window) and updated from progress; weaning arm went
 0.25/0.25/0.9 → 0; probes ran. Cost: 4 siblings × 64 envs = 1.21× one child × 256 per update (Mac CPU).
 Box estimate: 38 runs, ≈1 h 45 on A100 80GB (2 waves), ≈3 h on 40GB.
+
+### 5.25 Emergent battery (math/08, ADR-E40) + a probe bug from 5.22 (2026-09-27, Mac)
+
+**Probe bug found and fixed.** The 5.22 fix that stopped evaluation leaking into training beliefs made
+`evaluate()` restore the belief tables — which silently disabled the *multi-visit* probes (B3 second visit,
+B6 first → third visit) that exist to measure re-grounding across visits. The E38 sweep ran with it, so its
+B6 "first → third" numbers (1.05 → 1.09 etc.) compare two visits that both started from the same beliefs:
+**the across-visit recovery in 5.23 is WITHDRAWN**; the single-visit ratios (children raised with flips do
+not collapse, 1.0–1.17) stand, since beliefs still update within a visit. `evaluate(keep_beliefs=True)` is
+now used only by B3/B6; the old B6 "third" visit was really the second and is now a true third.
+
+**Built.** `plain_ppo` arm; `adapt_probe` (X1/X2: 256 normal steps, then every env's rules invert, 768
+more; bins of 64; live vs tables-frozen); family windows record per-sibling z and test level (X4); X3 from
+C5 behaviours + event-locked z at hazard contacts; all in `report_e39.py`. The E39 queue now has
+plain_ppo × 5 (43 runs).
+
+### 5.26 ADR-E41 built and verified (2026-09-27, Mac)
+
+Checked the code against Dawit's two pillars (ADR-E41): cross-generation cloning found and replaced.
+Smoke (32 envs, 3 gens × 18 updates): every generation's children start at an untrained level (first-update
+level ≈ −0.29 in each generation — nothing copied); the grown parent's appraisal is non-zero from
+generation 1 (e.g. (0.067, 0.682)) and exactly zero for generation 0's parent; plain PPO restarts its
+schedule each life (entropy 0.216 → 0.075 in every generation); the parent of the final generation is
+saved in the checkpoint (P4); checkpoints now ride in each run's W&B artifact. Deliberation inside the
+family loop logs depth (1.98 → 1.87). math/08 X1 statistic amended before any real data (ratio ill-posed
+when the flip barely hurts; now Δ_late = L_late − L_pre). Queue `run_queue_e39.sh`: plain_ppo, life_none,
+life_fixed_hi, life_wean, life_random, life_learned, life_learned_noapp × 5 + life_deliberate × 3 = 38
+runs, ≈1 h 45 on an A100 80GB.

@@ -469,7 +469,10 @@ class ChildEmergent:
 
     # ------------------------------------------------------------------ evaluation on a separate world
     @torch.no_grad()
-    def evaluate(self, eval_world, n_rollouts: int = 2, greedy: bool = True, with_traces: bool = False, seed: int = 0) -> dict:
+    def evaluate(self, eval_world, n_rollouts: int = 2, greedy: bool = True, with_traces: bool = False, seed: int = 0,
+                 keep_beliefs: bool = False) -> dict:
+        """keep_beliefs=True lets the belief tables carry what this evaluation taught them (multi-visit
+        probes B3/B6 measure exactly that); the default restores them so evaluation never leaks into training."""
         # the per-env beliefs are saved and restored too: before 2026-09-27 evaluation re-grounded the
         # TRAINING tables on the held-out world, so evaluation leaked into what each child knew
         saved = (self.obs, self.h.clone(), self.z.clone(), self.pending_reset.clone(), self.buf, self.grounding.state(),
@@ -489,7 +492,8 @@ class ChildEmergent:
                 d["planes_dim"] = np.array(pl.shape[2:])
                 tr.append(d)
         self.obs, self.h, self.z, self.pending_reset, self.buf, g_state, self.next_depth = saved
-        self.grounding.load(g_state)
+        if not keep_beliefs:
+            self.grounding.load(g_state)
         out = dict(level=float(np.mean(levels)), deaths=deaths,
                    mean_life=float(np.mean(lives)) if lives else float(self.T * n_rollouts))
         if with_traces:
