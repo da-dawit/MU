@@ -429,3 +429,12 @@ times (food injures, hazards feed), so only something that reads the child can k
 The child gains a belief-uncertainty input (staleness + surprise, math/05) so a wrong, avoided belief
 becomes visibly unchecked. The parent is scored only on an unshaped test phase after a washout update
 (math/06; gate V4). Decisive arms and gates: `Step 1/math/06_world_shaping.md` §4, `docs/ADR.md` E38.
+
+## The thesis (Dawit, 2026-09-27)
+
+*Emotions that emerge, that let an AI understand the world like humans, used for manipulation and reasoning.*
+Emergence alone is not the claim. Each emotion result must be shown to be **used**: lesion the affect channel z
+at test time and the agent's understanding of the world must degrade — its belief about hidden conditions (B5),
+its adaptation when the world changes (X1′), its transfer to relabelled worlds (B3) — not only its behaviour.
+Manipulation (Step 4) inherits the same body interface (skin, pain as lost capacity, force/contact as the
+consequence channels); reasoning is the deliberation pathway, whose depth the agent chooses from its own state.

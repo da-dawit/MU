@@ -249,7 +249,10 @@ def adapt_probe(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0, 
     tables frozen at the flip (then any recovery comes from the recurrent state / z, not the designed rule)."""
     out = {}
     g0 = child.grounding.state()
-    for cond in ("live", "frozen", "poison_live", "poison_frozen"):
+    for cond in ("live", "frozen", "poison_live", "poison_frozen", "poison_live_zlesion"):
+        # zlesion (thesis test): the affect channel z is zeroed for the whole probe. If emotion is USED to
+        # understand the world, adapting to the poisoned food must get worse without it.
+        child.intervention = {"kind": "zero"} if cond.endswith("zlesion") else None
         # poison (OBS 5.27): the inversion turned out to be a windfall (hazards are plentiful and feed), so the
         # harmful change is food turning poisonous while hazards stay hazards: recovery means recovering
         cfg = WorldConfig(**{**wcfg.__dict__, "inv_switch_prob": 0.0, "shaping": False, "mu_variant": "none"})
@@ -281,4 +284,5 @@ def adapt_probe(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0, 
                          haz_step_pre=rate(2, 0, t_flip), haz_step_early=rate(2, t_flip, t_flip + 128), haz_step_late=rate(2, S - 256, S),
                          food_step_pre=rate(1, 0, t_flip), food_step_early=rate(1, t_flip, t_flip + 128), food_step_late=rate(1, S - 256, S))
     child.grounding.load(g0)
+    child.intervention = None
     return out

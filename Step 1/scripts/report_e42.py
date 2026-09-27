@@ -98,15 +98,38 @@ def main():
     for a in arms:
         pr = [json.load(open(f)).get("ADAPT") for f in sorted((Path(root) / a).glob("*_probes.json"))]
         pr = [p for p in pr if p and "poison_live" in p]
-        for cond in ("poison_live", "poison_frozen"):
+        for cond in ("poison_live", "poison_frozen", "poison_live_zlesion"):
+            pr_all = pr
+            pr = [p for p in pr_all if cond in p]
             if not pr:
+                pr = pr_all
                 continue
             dl = np.array([p[cond]["L_late"] - p[cond]["L_pre"] for p in pr])
             fd = np.array([p[cond]["food_step_late"] - p[cond]["food_step_pre"] for p in pr])
             print(f"{a:14s} {cond:14s}: late-minus-before {dl.mean():+.4f} | food-stepping change {np.nanmean(fd):+.3f} "
                   f"| L pre {np.mean([p[cond]['L_pre'] for p in pr]):+.3f} early {np.mean([p[cond]['L_early'] for p in pr]):+.3f} "
                   f"late {np.mean([p[cond]['L_late'] for p in pr]):+.3f}")
+            pr = pr_all
+
+
+def thesis_lesion(root):
+    """Is emotion USED to understand a changing world? poison adaptation with z intact vs z zeroed."""
+    arms = load(root)
+    print("\n=== THESIS: adaptation to poisoned food with the affect channel intact vs lesioned ===")
+    for a in arms:
+        pr = [json.load(open(f)).get("ADAPT") for f in sorted((Path(root) / a).glob("*_probes.json"))]
+        pr = [p for p in pr if p and "poison_live_zlesion" in p]
+        if not pr:
+            continue
+        L = np.array([p["poison_live"]["L_late"] - p["poison_live"]["L_early"] for p in pr])
+        Z = np.array([p["poison_live_zlesion"]["L_late"] - p["poison_live_zlesion"]["L_early"] for p in pr])
+        fL = np.array([p["poison_live"]["food_step_late"] - p["poison_live"]["food_step_pre"] for p in pr])
+        fZ = np.array([p["poison_live_zlesion"]["food_step_late"] - p["poison_live_zlesion"]["food_step_pre"] for p in pr])
+        dd = (L - Z).mean() / (L - Z).std(ddof=1) if len(L) > 1 and (L - Z).std(ddof=1) > 0 else float("nan")
+        print(f"{a:14s} within-life improvement after poisoning: z intact {L.mean():+.4f} vs z lesioned {Z.mean():+.4f} "
+              f"(paired d {dd:+.2f}) | food-avoidance learned: {np.nanmean(fL):+.3f} vs {np.nanmean(fZ):+.3f}")
 
 
 if __name__ == "__main__":
     main()
+    thesis_lesion(sys.argv[1] if len(sys.argv) > 1 else "results/e42/runs")
