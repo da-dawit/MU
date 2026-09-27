@@ -1012,3 +1012,35 @@ P2 the gain is larger when the parent uses its own life knowledge; P3 no parenti
 P4 (from saved checkpoints) the child's emotional code aligns with its own parent's. Plus the E39 tests
 and the math/08 emergence battery against plain PPO, on these arms. The cloned `fam_*` arms stay in the
 code as the E39 reference but are not the system.
+
+---
+
+## ADR-E42 — Emotion from co-regulation: the parent tends the child's body, the child learns to call (2026-09-27)
+
+**Status.** Accepted; implemented; local runs in progress. Math: `Step 1/math/10_coregulation.md` (with references).
+
+**Context.** E38–E41: no emotion-like signal became legible (X4 ΔR² ≈ 0), the learned parent equalled
+random, and plain PPO won the (confounded) comparison. Read against the neuroscience of emotional
+development — the infant's allostasis is regulated by a caregiver who reads its cues, and the emotional
+system is wired around that regulation (Atzil, Gao, Fradkin & Barrett 2018; Feldman's biobehavioral
+synchrony); infant crying is a graded, largely honest signal of need that elicits care (Godfray 1991/95) —
+our parent lacked exactly that loop: it changed world parameters once per window from the average affect of
+64 environments, so a child's momentary state never changed what happened to that child.
+
+**Decision.** (1) The child gets a CALL action (silent/cry, costing energy); the actor sees the body only
+through z, so a need-dependent cry can only arise through z. (2) A caregiver hears the call (never the body)
+and decides per environment, per step, whether to TEND (feed + soothe). (3) The caregiver's reward is the
+child's immediate homeostatic relief (Keramati & Gutkin 2014) minus a cost of care that rises with the
+child's age — weaning as a pressure, not a schedule; with the adult cost above the largest possible relief,
+tending an adult never pays. (4) The child's own reward includes the relief it receives. (5) One child per
+family with all 256 environments (fixes the 1/4-experience confound of OBS 5.27); born fresh; the caregiver
+persists across generations. Costly-signalling analysis (math/10 §3): an honest separating equilibrium exists
+because the drive is convex; convergence is empirical.
+
+**Tests (pre-registered).** E1 honest distress (cry by need, tend by cry) vs blind and no-listener controls;
+E2 need decodable from z; E3 valence correlates that nothing trains (Joffily & Coricelli 2013; Hesp et al.
+2021); E4 the child deployed ALONE is no worse than without care (no dependence) and vs plain PPO; X1′
+adaptation to food turning poisonous (the inversion probe measured a windfall, OBS 5.27).
+
+**Novelty check.** Closest prior work, Tsubamoto & Horii 2026 (arXiv:2605.07524): parent–infant homeostatic
+co-regulation via a naming game — no RL, no damage or death, no generations, no emergent affect.

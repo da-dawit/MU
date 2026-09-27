@@ -1296,3 +1296,45 @@ DONE because the watcher again did not fire (lesson recorded: poll directly).
 envs, and/or siblings with 256 envs each; (b) attribution ablations of the child: actor sees body vs
 through z; grounding on/off; (c) an X1 world change that HURTS (e.g. food turns poisonous while hazards stay
 hazards), so recovery means recovering.
+
+### 5.28 Why we are "worse", literature review, and ADR-E42 (2026-09-27, Mac)
+
+**Decomposition of the drop from −0.23 (earlier best) to −0.42 (E41), from runs already pulled:**
+no flips / cloned / 256 envs −0.234 → + per-env meaning flips −0.379 (**−0.145: the world got much harder**
+— flips go both ways at equal rates, so each child's world is inverted about half the time) → born fresh, one
+life −0.395 (−0.016) → our child at 64 envs −0.426 (−0.031). **At equal experience our child learns faster
+than plain PPO**: plain's within-life eval curve at ¼ of its experience ≈ −0.40, our un-parented child with that
+¼ ends at −0.375. The deficit is the experience split, not the child.
+
+**Literature → design (math/10, ADR-E42):** Atzil et al. 2018; Feldman (biobehavioral synchrony); Godfray
+(honest begging); Keramati & Gutkin 2014; Joffily & Coricelli 2013; Hesp et al. 2021; Seth 2013; Moerland et
+al. 2018; closest prior: Tsubamoto & Horii 2026.
+
+**Implemented:** call head (joint log-prob with move and depth), per-step caregiver (`Carer`, REINFORCE on
+every (env, step) decision with a baseline), `BatchedWorld.apply_tend`, evaluation always ALONE, K = 1 child
+with 256 envs, poison variant in both worlds (bit-exact, 32 000 transitions, 0 mismatches, ate = 0) and in
+the adaptation probe, `report_e42.py`.
+**First smoke (32 envs, 2 gens × 24 updates):** mechanics work; tending rose 17 % → 37 % and began to favour
+cries (39 % vs 36 %); crying fell 50 % → 25 % as its cost was learned (not yet need-dependent). **Care created
+dependence:** training level −0.08 while fed, deployed alone −0.535. Cause: adult care cost 0.05 < relief, so
+tending never stopped. Fixed: care cost 0.005 → 0.3 over a life (above the maximum relief ≈ 0.1), so the
+parent must learn to wean and the second half of each life is independent.
+
+### 5.29 Co-regulation, local (1 seed, 64 envs, 2 gens × 60 updates) — the deadlock and its fix
+
+**Random-start caregiver:** weaning emerged from the rising cost alone (tending 10 % → 4.4 % over each
+life) but **no honest signal**: cry(needy) − cry(sated) −0.02, parent's tend(cry) − tend(silent) +0.01. The
+signalling-game deadlock: a parent cannot learn to answer cries that carry no information and a child cannot
+learn informative cries that nobody answers. **Fix, from biology:** parents' responses to infant crying are
+culturally common with a common neural signature (Bornstein et al. 2017, PNAS) — an innate responsiveness on
+the PARENT side (initial P(tend | cry) 0.8, P(tend | silent) 0.1), which then keeps learning. The child's crying
+is not primed: when to cry is learned through its own z. Control arm `care_noinnate` tests whether it is needed.
+**With it:** cry(needy) − cry(sated) **+0.045** (no listener: ≈0); tend(cry) − tend(silent) +0.46 → +0.23;
+tending 30 % → 15 % over a life. **The caregiving loop sculpted the affect:** injury decodable from the child's
+z **R² 0.165 vs 0.037** without a caregiver (4.5×) — soothing made pain part of the emotional state (Atzil et al.
+prediction); need R² 0.705 vs 0.695. A **valence-like correlate** is present in every arm: a z dimension tracks
+the change in policy confidence |r| ≈ 0.29 vs 0.01–0.02 shuffled (Hesp et al.), nothing trains it. Open: late-life
+crying stays high (43 %) and costs energy alone (−0.462 vs −0.456); the full-length run must show weaning of
+the call too. Poison probe works (food-stepping falls after the change). Probe merge bug for new child keys fixed.
+Queue `run_queue_e42.sh`: care_learned, care_blind, care_none, care_noinnate, plain_ppo × 5 = 25 runs, one wave
+on a ≥ 90 GB card.

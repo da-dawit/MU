@@ -32,8 +32,13 @@ class ChildEmergent:
         self.body_model = BodyModel(pc["feat"], bm["hidden"]).to(self.device)
         self.mode = ModeModule(pc["feat"], GUT_DIM, md["gru_hidden"], md["z_dim"], md["ema"], md["noise_std"], extra_in=self.n_extra).to(self.device)
         self.plan_max = int(acfg.get("plan_max", 1))          # 1 = off (the default; no extra cost)
+        # ADR-E42 co-regulation: a call action (cost per crying step, in energy) and an optional caregiver
+        cc = acfg.get("call", {})
+        self.n_call = 2 if cc.get("enabled", False) else 1
+        self.call_cost = float(cc.get("cost", 0.03))
+        self.carer = None                                    # set by the family loop; None = nobody listens
         self.actor = ActorCritic(pc["feat"], md["z_dim"], ac["hidden"], sees_body=bool(ac.get("sees_body", False)),
-                                 n_depth=self.plan_max).to(self.device)
+                                 n_depth=self.plan_max, n_call=self.n_call).to(self.device)
         self.ppo, self.comm = acfg["ppo"], acfg["comm"]
         self.lambda_body = float(acfg.get("body_loss_coef", 1.0))
         self.base_lr = float(self.ppo["base_lr"])
@@ -168,7 +173,7 @@ class ChildEmergent:
         gut = self.body_model.gut(f, body, depth=depth)
         h2, z2, u = self.mode(f, body, gut, h, z, errs if self.n_extra else None)
         zt = self._apply_intervention(z2 + self.sigma * eps)
-        logits, v, self._last_logits_d = self.actor(f, body, zt, with_depth=True)
+        logits, v, self._last_logits_d, self._last_logits_c = self.actor(f, body, zt, with_depth=True)
         return f, gut, h2, z2, u, zt, logits, v
 
     # ------------------------------------------------------------------ rollout
@@ -178,7 +183,7 @@ class ChildEmergent:
         keys = ["planes", "body", "gut", "actions", "logp", "values", "rewards", "mask", "terminal",
                 "truncated", "v_final", "eps", "reset", "h", "z", "u", "Dtil", "k_food", "k_haz", "k_nut", "k_frag", "latent",
                 "contact", "ate", "rebirth", "life_step", "bm_err", "logits", "novel", "G_obj", "errs", "action_id",
-                "U", "k_inv", "meaning_switch", "gift", "dact", "logp_d"]
+                "U", "k_inv", "meaning_switch", "gift", "dact", "logp_d", "cact", "logp_c", "tend"]
         buf = {k: [] for k in keys}
         h0, z0 = self.h.clone(), self.z.clone()
         depths = []
@@ -203,10 +208,30 @@ class ChildEmergent:
                 a = torch.multinomial(F.softmax(logits, -1), 1, generator=self.gen).squeeze(1)
             logp = F.log_softmax(logits, -1).gather(1, a.unsqueeze(1)).squeeze(1)
             action_id = self.grounding.map_intent(a)                       # intent -> executed action id
+            cost_units = None
             if self.plan_max > 1:                          # per-child cost of the depth used THIS step
-                world.think_cost_units = (self.plan_cost * (self._last_depth - 1).float()).cpu()
+                cost_units = self.plan_cost * (self._last_depth - 1).float()
+            relief = torch.zeros(B, device=self.device)
+            if self.n_call > 1:                            # ADR-E42: call, and maybe be tended
+                pc_ = F.softmax(self._last_logits_c, -1)
+                call = pc_.argmax(-1) if greedy else torch.multinomial(pc_, 1, generator=self.gen).squeeze(1)
+                logp_c = F.log_softmax(self._last_logits_c, -1).gather(1, call.unsqueeze(1)).squeeze(1)
+                buf["cact"].append(call); buf["logp_c"].append(logp_c)
+                # a crying step costs energy in drive units of the move cost: drain x (move + cost units)
+                cc_units = (self.call_cost / 0.01) * call.float()          # 0.03 energy = 3 drain units
+                cost_units = cc_units if cost_units is None else cost_units + cc_units
+                tend = torch.zeros(B, dtype=torch.bool, device=self.device)
+                if self.carer is not None:
+                    tend = self.carer.act(call, self._dev(world.alive))       # only a living child can be tended
+                    relief_c, relief_p = world.apply_tend(tend.cpu(), self.carer.kf, self.carer.kh)
+                    relief = self._dev(relief_c)
+                    self.carer.record(relief_p, tend)
+                buf["tend"].append(tend)
+            if cost_units is not None:
+                world.think_cost_units = cost_units.cpu()
             (p2, b2), r, info = world.step(action_id.cpu())
             p2, b2, r = self._dev(p2), self._dev(b2), self._dev(r)
+            r = r + relief                                 # the child's relief from being tended is its reward
             info = {k: (self._dev(v) if torch.is_tensor(v) else v) for k, v in info.items()}
             self.grounding.update(planes, body, action_id, p2, b2,
                                   info["mask"] & ~info["terminal"] & ~info["truncated"])
@@ -313,7 +338,7 @@ class ChildEmergent:
                         h2, z2, _ = self.mode(ft, bt, gt, h * keep, z * keep, xt)
                         vm = valid.repeat_interleave(Bm).float().unsqueeze(1)
                         h = vm * h2 + (1 - vm) * h; z = vm * z2 + (1 - vm) * z
-                logits_l, values_l, dlog_l = [], [], []
+                logits_l, values_l, dlog_l, clog_l = [], [], [], []
                 for j in range(C):                                                   # the chunk (grad)
                     t_idx = starts + j
                     ft, bt, gt, rt, et = (f[t_idx].reshape(nC * Bm, -1), body[t_idx].reshape(nC * Bm, -1),
@@ -321,10 +346,12 @@ class ChildEmergent:
                     xt = errs[t_idx].reshape(nC * Bm, -1) if self.n_extra else None
                     keep = (~rt).float().unsqueeze(1)
                     h, z, _ = self.mode(ft, bt, gt, h * keep, z * keep, xt)
-                    lg, v, lgd = self.actor(ft, bt, z + self.sigma * et, with_depth=True)
+                    lg, v, lgd, lgc = self.actor(ft, bt, z + self.sigma * et, with_depth=True)
                     logits_l.append(lg.view(nC, Bm, -1)); values_l.append(v.view(nC, Bm))
                     if lgd is not None:
                         dlog_l.append(lgd.view(nC, Bm, -1))
+                    if lgc is not None:
+                        clog_l.append(lgc.view(nC, Bm, -1))
                 logits = torch.stack(logits_l, 1).reshape(T, Bm, -1)                 # (C, nC, Bm, A) -> (T, Bm, A)
                 values = torch.stack(values_l, 1).reshape(T, Bm)
                 logp_all = F.log_softmax(logits, -1)
@@ -336,6 +363,11 @@ class ChildEmergent:
                     logp = logp + ld_all.gather(2, buf["dact"][:, idx].unsqueeze(2)).squeeze(2)
                     old_logp = old_logp + buf["logp_d"][:, idx]
                     entropy = entropy - (ld_all.exp() * ld_all).sum(-1)
+                if clog_l:                                    # joint action: move x call
+                    lc_all = F.log_softmax(torch.stack(clog_l, 1).reshape(T, Bm, -1), -1)
+                    logp = logp + lc_all.gather(2, buf["cact"][:, idx].unsqueeze(2)).squeeze(2)
+                    old_logp = old_logp + buf["logp_c"][:, idx]
+                    entropy = entropy - (lc_all.exp() * lc_all).sum(-1)
                 mk = mask[:, idx]; msum = mk.sum().clamp(min=1.0)
                 ratio = torch.exp(logp - old_logp)
                 a_mb = adv_n[:, idx]
@@ -477,6 +509,7 @@ class ChildEmergent:
         # TRAINING tables on the held-out world, so evaluation leaked into what each child knew
         saved = (self.obs, self.h.clone(), self.z.clone(), self.pending_reset.clone(), self.buf, self.grounding.state(),
                  self.next_depth.clone())
+        carer, self.carer = self.carer, None          # evaluation is always the child ALONE (math/10 E4)
         self.attach(eval_world.reset(seed))
         levels, deaths, lives, tr = [], 0, [], []
         for _ in range(n_rollouts):
@@ -487,6 +520,9 @@ class ChildEmergent:
                 d = {k: buf[k].detach().cpu().numpy() for k in ("z", "u", "body", "Dtil", "k_food", "k_haz", "k_nut", "k_frag", "latent",
                                                                "contact", "ate", "rebirth", "terminal", "mask", "bm_err", "logits", "actions",
                                                                "G_obj", "errs", "action_id", "U", "k_inv", "meaning_switch", "gift")}
+                for k in ("cact", "tend"):
+                    if k in buf:
+                        d[k] = buf[k].detach().cpu().numpy()
                 pl = buf["planes"].detach().cpu().numpy()                       # (S,B,5,G,G) in {0,1}
                 d["planes_packed"] = np.packbits(pl.reshape(pl.shape[0], pl.shape[1], -1).astype(np.uint8), axis=-1)
                 d["planes_dim"] = np.array(pl.shape[2:])
@@ -494,6 +530,7 @@ class ChildEmergent:
         self.obs, self.h, self.z, self.pending_reset, self.buf, g_state, self.next_depth = saved
         if not keep_beliefs:
             self.grounding.load(g_state)
+        self.carer = carer
         out = dict(level=float(np.mean(levels)), deaths=deaths,
                    mean_life=float(np.mean(lives)) if lives else float(self.T * n_rollouts))
         if with_traces:

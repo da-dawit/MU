@@ -311,6 +311,9 @@ def main():
     cfg_sh = WorldConfig(**{**cfg.__dict__, "inv_switch_prob": 0.02, "shaping": True})
     be3 = bit_exact(cfg_sh, 16, 3000, args.seed + 11, device=args.device, reshape_every=40)
     print(json.dumps({k: be3[k] for k in ("transitions", "mismatches", "first_mismatch", "events")}))
+    print("== 1f. bit-exact under the poison variant (food injures, hazards still injure) ==")
+    be4 = bit_exact(WorldConfig(**{**cfg.__dict__, "mu_variant": "poison"}), 16, 2000, args.seed + 13, device=args.device)
+    print(json.dumps({k: be4[k] for k in ("transitions", "mismatches", "first_mismatch", "events")}))
     print("== 1e. shaping properties (math/06) ==")
     sp = shaping_properties(cfg, args.seed)
     print(json.dumps(sp))
@@ -355,7 +358,7 @@ def main():
         out["calibration"] = cal
     Path("results").mkdir(exist_ok=True)
     json.dump(out, open("results/world_verification.json", "w"), indent=1, default=str)
-    passed = (be["mismatches"] == 0 and be2["mismatches"] == 0 and be3["mismatches"] == 0
+    passed = (be["mismatches"] == 0 and be2["mismatches"] == 0 and be3["mismatches"] == 0 and be4["mismatches"] == 0
               and be3["events"]["flips"] > 0 and be3["events"].get("gifts", 0) > 0
               and all(v for k, v in sp.items() if isinstance(v, bool))
               and all(v for k, v in pr.items() if isinstance(v, bool))

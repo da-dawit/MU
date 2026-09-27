@@ -63,7 +63,7 @@ class WorldConfig:
     # MU-variants (ADR-E33): rule changes under which the TRAINED strategy provably cannot work.
     # "fire_cooks": food spawns ONLY adjacent to a hazard, so pure hazard-avoidance starves.
     # "inverted":   food injures and hazards restore energy, so every grounded belief is backwards.
-    mu_variant: str = "none"                 # none | fire_cooks | inverted
+    mu_variant: str = "none"                 # none | fire_cooks | inverted | poison (food injures, hazards still do)
     # ADR-E38 / math/06: per-env hidden MEANING regime k_inv (1 = the inverted rule set), flipping
     # independently per env with this probability per step (0 = off, the default). Starts at 0.
     inv_switch_prob: float = 0.0

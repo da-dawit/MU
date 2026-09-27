@@ -348,7 +348,7 @@ class ReferenceWorld:
                         self._injure(k, bool(self.haz_novel[hi]))
                         info["hazard_contact"] = True
                     else:
-                        if self.food[tr, tc] and inv:
+                        if self.food[tr, tc] and (inv or cfg.mu_variant == "poison"):   # poison: food injures, hazards still do
                             self.food[tr, tc] = False; self.gift_food[tr, tc] = False
                             self._injure(k, False)
                             info["hazard_contact"] = True

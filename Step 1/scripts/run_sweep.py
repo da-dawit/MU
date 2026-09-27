@@ -145,6 +145,17 @@ ARMS.update({
            ("life_learned_noapp", dict(mode="learned", appraisal=False, init=[0.10, 0.10, 0.5], parent_lr=3e-3), {}),
            ("life_deliberate", dict(mode="learned", appraisal=True, init=[0.10, 0.10, 0.5], parent_lr=3e-3),
             dict(plan_max=3, plan_cost=0.5)))},
+    # --- ADR-E42 (math/10): co-regulation. One child per family with ALL 256 envs (equal experience to plain
+    # PPO), born fresh each generation; the caregiver hears the child's call and tends its body. ---
+    **{name: dict(method="family", world=dict(_SH_WORLD),
+                  child=dict(grounding=dict(uncertainty=True, unc_mode="rel"), call=dict(enabled=True, cost=0.03)),
+                  parent=dict(schedule=SEARCHED, update_every=6,
+                              family=dict(K=1, lesson=3, washout=1, born_fresh=True, mode="none", **fam)))
+       for name, fam in (("care_learned", dict(care=dict(mode="learned", lam=[0.005, 0.3]))),
+                         ("care_blind", dict(care=dict(mode="blind", p_blind=0.25, lam=[0.005, 0.3]))),
+                         ("care_none", dict(care=dict(mode="none"))),
+                         # control: is the parent's innate responsiveness needed to break the deadlock? (OBS 5.29)
+                         ("care_noinnate", dict(care=dict(mode="learned", lam=[0.005, 0.3], innate=[0.27, 0.27]))))},
     # follow-up if G1 passes but the learned parent under-captures: more decisions per run. Lesson 2,
     # washout 1, scored test 1 -> window 4 (37 per generation instead of 25), higher parent lr.
     "sh_learned_fast": dict(_sh("learned", method="emergent"), parent=dict(
@@ -222,7 +233,7 @@ def main():
                         ew = BatchedWorld(wcfg, B, seed=seed + 100_000, device=args.world_device)
                         acfg_run = raw["child"]
                         for k, v in spec.get("child", {}).items():
-                            acfg_run = dict(acfg_run); acfg_run[k] = {**acfg_run[k], **v} if isinstance(v, dict) else v
+                            acfg_run = dict(acfg_run); acfg_run[k] = {**acfg_run.get(k, {}), **v} if isinstance(v, dict) else v
                         child = ChildEmergent(acfg_run, ew, seed=seed + 5, rollout_len=T, device=args.device)
                         child.load(ck["child"]); child.attach(ew.reset(seed + 5))
                         probes = dict(C5=c5_causal(child, ew, tr, crit, seed=seed),

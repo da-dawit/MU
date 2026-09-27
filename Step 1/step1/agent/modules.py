@@ -114,7 +114,8 @@ class ActorCritic(nn.Module):
     critic only makes the policy gradient noisier without changing what the actor can do."""
     INTERO = slice(0, 1 + N_SIDES)          # energy + per-side damage: interoception (ADR-E19)
 
-    def __init__(self, feat: int = 128, z_dim: int = 4, hidden: int = 128, sees_body: bool = False, n_depth: int = 1):
+    def __init__(self, feat: int = 128, z_dim: int = 4, hidden: int = 128, sees_body: bool = False, n_depth: int = 1,
+                 n_call: int = 1):
         super().__init__()
         self.sees_body = bool(sees_body)
         self.n_depth = int(n_depth)
@@ -126,6 +127,9 @@ class ActorCritic(nn.Module):
         # ADR-E35 revised: how hard to think on the NEXT step is part of the action, so PPO credits the
         # choice with its energy cost and its benefit. Absent (n_depth = 1) in every other arm.
         self.pi_d = _orth(nn.Linear(hidden, self.n_depth), gain=0.01) if self.n_depth > 1 else None
+        # ADR-E42: the CALL (silent / cry) is an action like any other; its only effect is on a caregiver
+        self.n_call = int(n_call)
+        self.pi_c = _orth(nn.Linear(hidden, self.n_call), gain=0.01) if self.n_call > 1 else None
 
     def actor_input(self, f, body, ztilde):
         if self.sees_body:
@@ -137,7 +141,8 @@ class ActorCritic(nn.Module):
         logits = self.pi(hid)
         value = self.v(F.relu(self.vfc(torch.cat([f, body, ztilde], -1)))).squeeze(-1)
         if with_depth:
-            return logits, value, (self.pi_d(hid) if self.pi_d is not None else None)
+            return (logits, value, (self.pi_d(hid) if self.pi_d is not None else None),
+                    (self.pi_c(hid) if self.pi_c is not None else None))
         return logits, value
 
 

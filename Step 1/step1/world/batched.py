@@ -295,13 +295,13 @@ class BatchedWorld:
             go = att & ~oob_or_wall & (hi < 0)
             if go.any():
                 onfood = go & self._cell(self.food, tr, tc, False)
-                badfood = onfood & inv_v
+                badfood = onfood & (inv_v | (cfg.mu_variant == "poison"))   # poison: food injures, hazards still do
                 if badfood.any():                                   # food now injures
                     self.food[badfood, tr[badfood], tc[badfood]] = False
                     self.gift_food[badfood, tr[badfood], tc[badfood]] = False
                     self._injure(badfood, k, torch.zeros_like(badfood))
                     info["hazard_contact"] |= badfood
-                    onfood = onfood & ~inv_v
+                    onfood = onfood & ~badfood
                 if onfood.any():
                     self.food[onfood, tr[onfood], tc[onfood]] = False
                     self.gift_food[onfood, tr[onfood], tc[onfood]] = False
@@ -484,6 +484,20 @@ class BatchedWorld:
         cum = free.long().cumsum(1) - 1
         kk = torch.argmax((free & (cum == idx.unsqueeze(1))).long(), dim=1)
         return self.ar + self.DR[kk], self.ac + self.DC[kk], ok
+
+    def apply_tend(self, mask, kf: float, kh: float):
+        """ADR-E42 (math/10): a caregiver feeds (+kf energy) and soothes (-kh damage per side) the tended,
+        living children. Returns (relief in the child's training drive, relief in energy drive + damage^2),
+        both per env and >= 0; zero where not tended."""
+        m = torch.as_tensor(mask, dtype=torch.bool).to(self.device) & self.alive
+        if not m.any():
+            z = torch.zeros(self.B, device=self.device); return z, z.clone()
+        e0, d0 = self.e.clone(), self.d.clone()
+        self.e = torch.where(m, torch.minimum(torch.ones_like(self.e), self.e + float(kf)), self.e)
+        self.d = torch.where(m.unsqueeze(1), torch.clamp(self.d - float(kh), min=0.0), self.d)
+        rc = self._drive_train(e0, d0) - self._drive_train(self.e, self.d)
+        rp = (self._drive_true(e0) + self._damage_sq(d0)) - (self._drive_true(self.e) + self._damage_sq(self.d))
+        return torch.where(m, rc, torch.zeros_like(rc)), torch.where(m, rp, torch.zeros_like(rp))
 
     def set_shaping(self, food_p=None, haz_p=None, protect=None):
         """Per-env (B,) tensors or floats. Requires cfg.shaping (the draws must exist)."""

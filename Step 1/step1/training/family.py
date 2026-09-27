@@ -25,7 +25,7 @@ import yaml
 from ..config import WorldConfig
 from ..world.batched import BatchedWorld
 from ..agent.child import ChildEmergent
-from ..agent.parent import ParentLearned, ParentValueBaseline, ShaperRandom, SHAPE_NEUTRAL, N_SHAPE
+from ..agent.parent import ParentLearned, ParentValueBaseline, ShaperRandom, SHAPE_NEUTRAL, N_SHAPE, Carer
 from .wandb_logger import WandbLogger
 
 
@@ -101,6 +101,12 @@ def run_family(cfg_path: str, seed: int, overrides: dict | None = None, log=prin
     fixed = tuple(fam.get("fixed", SHAPE_NEUTRAL))
     s_from, s_to = tuple(fam.get("from", SHAPE_NEUTRAL)), tuple(fam.get("to", SHAPE_NEUTRAL))
 
+    # ADR-E42 (math/10): co-regulation. The caregiver persists across generations (the grown child's
+    # tending policy raises the next child); every child is born fresh.
+    care = fam.get("care")
+    carer = Carer(mode=care["mode"], kf=care.get("kf", 0.08), kh=care.get("kh", 0.05),
+                  lam=tuple(care.get("lam", (0.005, 0.05))), p_blind=care.get("p_blind", 0.25),
+                  lr=care.get("lr", 3e-3), seed=seed, innate=tuple(care.get("innate", (0.10, 0.80)))) if care and care.get("mode") in ("learned", "blind") else None
     best_params, best_perf = None, -1e30
     parent_life = parent_of_last = None
     per_gen, curves, logs = [], [], []
@@ -114,6 +120,7 @@ def run_family(cfg_path: str, seed: int, overrides: dict | None = None, log=prin
             if best_params is not None and not born_fresh:           # E39 cloning; E41 children are born
                 c.load(best_params)
             c.attach(worlds[i].reset(seed * 1000 + g * 10 + i))
+            c.carer = carer
             kids.append(c)
         learn_gen = learned and g <= G - 2                     # explore-then-consolidate, as the dynasty
         h = parent.initial_state(K) if learned else None
@@ -156,7 +163,17 @@ def run_family(cfg_path: str, seed: int, overrides: dict | None = None, log=prin
                     worlds[i].set_shaping(*shape_k[i])
                 elif ph == lesson:
                     worlds[i].clear_gifts(); worlds[i].set_shaping(*SHAPE_NEUTRAL)
+            if carer is not None:
+                carer.age = u / U                              # the child's age sets the cost of care
             sts = [kids[i].update(worlds[i], ent, lr_s, gam, eta_obj=eta_default) for i in range(K)]
+            care_st = carer.update() if carer is not None else {}
+            call_st = {}
+            if kids[0].n_call > 1 and kids[0].buf is not None and "cact" in kids[0].buf:
+                bb = kids[0].buf; m = bb["mask"]; cry = bb["cact"].float(); need = 1.0 - bb["body"][..., 0]
+                hi, lo = m & (need > 0.5), m & (need < 0.15)
+                call_st = dict(cry_rate=float(cry[m].mean()),
+                               cry_needy=float(cry[hi].mean()) if hi.any() else float("nan"),
+                               cry_sated=float(cry[lo].mean()) if lo.any() else float("nan"))
             global_update += 1
             if ph >= lesson + washout:
                 for i in range(K):
@@ -168,6 +185,7 @@ def run_family(cfg_path: str, seed: int, overrides: dict | None = None, log=prin
                                     entropy=float(np.mean([s["entropy"] for s in sts])),
                                     unc_view=float(np.mean([s.get("unc_view", 0.0) for s in sts])),
                                     plan_depth=float(np.mean([s.get("plan_depth", 1.0) for s in sts])),
+                                    **care_st, **call_st,
                                     flips=int(sum(s.get("flips", 0) for s in sts)), gifts=int(sum(s.get("gifts", 0) for s in sts))))
                 log(f"  g{g} u{u:4d} level={st_avg['level']:+.3f} shape={np.round(np.mean(shape_k, 0), 3).tolist()}")
             if ph == W - 1:                                    # ---- window end: learning progress

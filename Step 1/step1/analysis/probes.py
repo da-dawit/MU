@@ -247,10 +247,12 @@ def adapt_probe(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0, 
     """math/08 X1/X2. Normal world for `pre` rollouts, then EVERY env's meaning regime inverts (food injures,
     hazards feed) and `post` rollouts follow. No gradient step anywhere. Run twice: belief tables live, and
     tables frozen at the flip (then any recovery comes from the recurrent state / z, not the designed rule)."""
-    cfg = WorldConfig(**{**wcfg.__dict__, "inv_switch_prob": 0.0, "shaping": False, "mu_variant": "none"})
     out = {}
     g0 = child.grounding.state()
-    for cond in ("live", "frozen"):
+    for cond in ("live", "frozen", "poison_live", "poison_frozen"):
+        # poison (OBS 5.27): the inversion turned out to be a windfall (hazards are plentiful and feed), so the
+        # harmful change is food turning poisonous while hazards stay hazards: recovery means recovering
+        cfg = WorldConfig(**{**wcfg.__dict__, "inv_switch_prob": 0.0, "shaping": False, "mu_variant": "none"})
         child.grounding.load(g0); child.grounding.frozen = False
         w = BatchedWorld(cfg, B, seed=seed + 61, device=eval_world_device(child))
         child.attach(w.reset(seed + 61))
@@ -258,8 +260,11 @@ def adapt_probe(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0, 
         with torch.no_grad():
             for r in range(pre + post):
                 if r == pre:
-                    w.k_inv[:] = 1                                  # the rules invert for everyone, now
-                    child.grounding.frozen = (cond == "frozen")
+                    if cond.startswith("poison"):
+                        w.cfg.mu_variant = "poison"                 # food turns poisonous, now
+                    else:
+                        w.k_inv[:] = 1                              # the rules invert for everyone, now
+                    child.grounding.frozen = cond.endswith("frozen")
                 bufs.append(child.rollout(w))
         child.grounding.frozen = False
         D = torch.cat([b["Dtil"] for b in bufs]).cpu().numpy()        # (S,B)

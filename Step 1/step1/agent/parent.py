@@ -202,3 +202,77 @@ def reinforce_parent_generation(parent, parent_opt, baseline, baseline_opt, reco
     return dict(parent_windows=float(n), parent_mean_return=float(np.mean(G)),
                 parent_pg_loss=float(pg_loss.detach()), parent_grad_norm=float(grad_norm),
                 parent_log_std=[float(v) for v in parent.log_std.detach()])
+
+
+class Carer(nn.Module):
+    """ADR-E42 (math/10): the caregiver. Hears each child's call (never sees its body) and the child's age;
+    decides per environment and per step whether to TEND (feed + soothe). Reward per decision: the child's
+    immediate relief minus the cost of care, which rises with age (weaning as a pressure, not a schedule).
+    mode: learned | blind (tends with probability p_blind, ignoring the call)."""
+    def __init__(self, mode: str = "learned", kf: float = 0.08, kh: float = 0.05, lam=(0.005, 0.05),
+                 p_blind: float = 0.25, lr: float = 3e-3, hidden: int = 16, seed: int = 0,
+                 innate=(0.10, 0.80)):
+        super().__init__()
+        assert mode in ("learned", "blind"), mode
+        self.mode, self.kf, self.kh, self.lam, self.p_blind = mode, float(kf), float(kh), tuple(lam), float(p_blind)
+        self.net = nn.Sequential(nn.Linear(3, hidden), nn.Tanh(), nn.Linear(hidden, 1))
+        self.skip = nn.Linear(3, 1, bias=False)
+        self.base = nn.Sequential(nn.Linear(3, hidden), nn.Tanh(), nn.Linear(hidden, 1))
+        # Innate responsiveness to crying (culturally common maternal responses to infant cry and their neural
+        # signature: Bornstein et al. 2017, PNAS). A random caregiver cannot break the signalling-game
+        # deadlock (OBS 5.29): it cannot learn to answer cries that carry no information, and the child cannot
+        # learn informative cries nobody answers. The PRIOR sits on the parent; it keeps learning from here.
+        # The child's crying is not primed at all — when to cry must be learned through its own z.
+        with torch.no_grad():
+            self.net[-1].weight.zero_(); self.net[-1].bias.zero_()
+            p0, p1 = innate
+            self.skip.weight.copy_(torch.tensor([[float(np.log(p0 / (1 - p0))), float(np.log(p1 / (1 - p1))), 0.0]]))
+        self.opt = torch.optim.Adam(list(self.net.parameters()) + list(self.skip.parameters()) + list(self.base.parameters()), lr=lr)
+        self.gen = torch.Generator().manual_seed(int(seed) + 991)
+        self.age = 0.0
+        self.clear()
+
+    def clear(self):
+        self._x, self._t, self._r = [], [], []
+
+    def _feat(self, call):
+        c = call.float().cpu().unsqueeze(1)
+        return torch.cat([1 - c, c, torch.full_like(c, self.age)], 1)
+
+    def logit(self, x):
+        return self.net(x) + self.skip(x)
+
+    def lam_now(self) -> float:
+        return self.lam[0] + (self.lam[1] - self.lam[0]) * self.age
+
+    @torch.no_grad()
+    def act(self, call, alive):
+        x = self._feat(call)
+        p = torch.full((x.shape[0],), self.p_blind) if self.mode == "blind" else torch.sigmoid(self.logit(x)).squeeze(1)
+        tend = (torch.rand(p.shape, generator=self.gen) < p) & alive.cpu()
+        self._x.append(x); self._t.append(tend)
+        return tend.to(call.device)
+
+    def record(self, relief_p, tend):
+        self._r.append(relief_p.detach().cpu().float() - self.lam_now() * tend.cpu().float())
+
+    def update(self) -> dict:
+        """REINFORCE over every (child, step) decision of the last rollout, with a learned baseline."""
+        if not self._x:
+            return {}
+        X = torch.cat(self._x); Tn = torch.cat(self._t).float(); R = torch.cat(self._r)
+        call = X[:, 1]
+        out = dict(tend_rate=float(Tn.mean()),
+                   tend_given_cry=float(Tn[call > 0.5].mean()) if (call > 0.5).any() else float("nan"),
+                   tend_given_silent=float(Tn[call < 0.5].mean()) if (call < 0.5).any() else float("nan"),
+                   parent_reward=float(R.mean()), lam=self.lam_now())
+        if self.mode == "learned":
+            p = torch.sigmoid(self.logit(X)).squeeze(1).clamp(1e-4, 1 - 1e-4)
+            logp = Tn * torch.log(p) + (1 - Tn) * torch.log(1 - p)
+            b = self.base(X).squeeze(1)
+            adv = (R - b).detach()
+            ent = -(p * torch.log(p) + (1 - p) * torch.log(1 - p)).mean()
+            loss = -(adv * logp).mean() - 1e-3 * ent + F.mse_loss(b, R)
+            self.opt.zero_grad(); loss.backward(); self.opt.step()
+        self.clear()
+        return out

@@ -25,7 +25,7 @@ $SSH "$USER@$IP" "bash -lc '
 '"
 
 echo "== 3/5 verify the remote copy really has today's code =="
-$SSH "$USER@$IP" "cd ~/$RDIR/'Step 1' && for pat in 'per_env' 'mu_variant' 'withdraw_after_gen' 'plan_max' 'b6_mu_variants' 'b11_occlusion' '_drive_true' 'set_ent_ceil' 'refusing to fall back' 'set_shaping' 'unc_in_view' 'washout' 'report_e38' 'run_family' 'upload_results' 'unc_mode' 'adapt_probe' 'keep_beliefs' 'plain_ppo' 'born_fresh' 'appraise' 'life_report'; do
+$SSH "$USER@$IP" "cd ~/$RDIR/'Step 1' && for pat in 'per_env' 'mu_variant' 'withdraw_after_gen' 'plan_max' 'b6_mu_variants' 'b11_occlusion' '_drive_true' 'set_ent_ceil' 'refusing to fall back' 'set_shaping' 'unc_in_view' 'washout' 'report_e38' 'run_family' 'upload_results' 'unc_mode' 'adapt_probe' 'keep_beliefs' 'plain_ppo' 'born_fresh' 'appraise' 'life_report' 'apply_tend' 'Carer' 'report_e42' 'poison'; do
     n=\$(grep -rl \"\$pat\" step1 scripts 2>/dev/null | wc -l); printf '  %-22s in %s files\n' \"\$pat\" \"\$n\"; [ \"\$n\" -gt 0 ] || { echo \"MISSING \$pat — aborting\"; exit 1; }
   done"
 
