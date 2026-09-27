@@ -1169,3 +1169,41 @@ predictions b, c) test a saturated signal and must not be read as a verdict on t
 Follow-up arms `sh_none_u2`, `sh_random_u2`, `sh_learned_u2`. Also prepared: `sh_learned_fast` (window 4,
 37 parent decisions per generation, parent lr 1e-2) for the case G1 passes but learned under-captures;
 `report_e38.py` now measures prediction (b) (approach to adjacent unchecked vs checked objects, per type).
+
+### 5.23 ADR-E38 sweep result (A100 80GB, 2026-09-26 18:58–20:30 UTC; 48 runs; verdict transcribed)
+
+Raw run files were NOT pulled: my completion watcher never fired, the box sat idle ~9 h, and Dawit
+released it before download. The verdict text survives (`results/e38_remote/verdict.txt`); per-run curves
+are in W&B. **Process fix owed:** the queue must push its own results off the box on completion, and a
+watcher must time out and report instead of waiting silently.
+
+| arm | level (deployed, UNSHAPED world) | life |
+|---|---|---|
+| sh_none | −0.3790 ± 0.0095 | 88 |
+| sh_fixed_lo / mid / hi | −0.3487 / −0.2982 / **−0.2905 ± 0.0155** | 103 / 118 / 116 |
+| sh_oracle_mid / hi | −0.3405 / −0.3107 | 102 / 114 |
+| sh_random | −0.3071 ± 0.0332 | 111 |
+| sh_learned / learned_noU | −0.3638 ± 0.0385 / −0.3478 | 95 / 101 |
+
+**1. World shaping is a real teaching lever — the largest effect any parent lever has had.** Children
+raised with gifts + protection score +0.089 better (−0.379 → −0.291) *when tested in the ordinary,
+unshaped world*, so it is learning, not gaming. Monotone in amount (lo < mid ≈ hi); the top of the range
+may not be saturated.
+**2. G1 FAILS: the benefit is not tied to the hidden flips.** Shaping only after a flip (oracle) is worse
+than shaping always (−0.311 vs −0.291). Children raised in a flipping world no longer collapse when the
+rules invert (B6 life ratio 1.0–1.17 vs 0.45 in 5.19): they re-ground on their own, so there is little
+flip-specific need for a parent to fill. The optimum is "a lot, always" — a constant.
+**3. The learned parent never moved** from its initial (low) shaping (0.035/0.037/0.24 vs init
+0.03/0.03/0.20), which is why it lost to random (mean ≈ 0.125/0.125/0.45) and every fixed arm. Diagnosis:
+shaping helps through the SHARED network — a public good across all 256 children — while the parent is
+credited per child; one child's knob barely moves that child's own test score, so per-env REINFORCE sees
+almost no signal. math/06 Prop 4 treated this cross-child coupling as O(1/B) noise; the data says it is
+where the entire effect lives. The parent was structurally unable to learn the thing that mattered.
+**4. Mechanism M: none** (ratio 1.00). **U (v1): saturated** as found in math/05 §6; R²(z→U) 0.04–0.10.
+**5. Deliberation (old design): depth 2.00 throughout** — confirms the design flaw; redesign is built.
+
+**What this changes.** The parent CAN teach through the world, strongly. The two things that failed are
+(i) the credit assignment, which cannot see a shared benefit, and (ii) the premise that the need is
+flip-timed. Next (local first, per ADR-E37 — keep the parent, change how it learns and what it reads):
+sibling children with separate networks so a shaping choice has a measurable consequence of its own;
+headroom test of shaping over the child's development (schedules, and range above "hi").

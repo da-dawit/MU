@@ -1,0 +1,23 @@
+# ADR-E38 sweep, A100-SXM4-80GB (80.188.223.202:10141), stage 2 18:58 -> 20:30 UTC 2026-09-26.
+# Transcribed from results/e38/verdict.txt read over ssh at 05:24 UTC 2026-09-27; the box was then
+# released before the run files could be pulled. Per-run curves remain in W&B (igen-emergent-step1).
+arm               n            level       life
+deliberate        3 -0.3958 ± 0.0416    77.8
+sh_fixed_hi       5 -0.2905 ± 0.0155   115.7
+sh_fixed_lo       5 -0.3487 ± 0.0643   102.9
+sh_fixed_mid      5 -0.2982 ± 0.0206   117.8
+sh_learned        5 -0.3638 ± 0.0385    94.6
+sh_learned_noU    5 -0.3478 ± 0.0495   100.8
+sh_none           5 -0.3790 ± 0.0095    88.3
+sh_oracle_hi      5 -0.3107 ± 0.0484   113.9
+sh_oracle_mid     5 -0.3405 ± 0.0444   102.2
+sh_random         5 -0.3071 ± 0.0332   110.5
+
+G1 HEADROOM: best oracle sh_oracle_hi -0.3107 - best constant sh_fixed_hi -0.2905 = -0.0202 vs 3 x seed sd 0.1013 -> FAIL
+D  learned -0.3638 vs best constant sh_fixed_hi: diff -0.0733, d = -2.50
+   learned vs random: diff -0.0567, d = -1.58
+M  learned shaping in envs flipped < H ago [0.035, 0.037, 0.238] vs others [0.035, 0.038, 0.237] -> ratio 1.0
+U  learned -0.3638 vs noU -0.3478, d = -0.36   (U v1, saturated — see math/05 §6)
+B6 inverted life ratio first -> third: sh_learned 1.05 -> 1.09 ; sh_learned_noU 1.01 -> 1.03 ; sh_none 1.17 -> 1.17
+math/05 (c) R^2(z -> U in view): sh_learned 0.039, sh_none 0.098 (pre-registered > 0.3); |dz| after flip / baseline 1.06, 0.97
+DELIBERATION (old design): level -0.3958, depth 2.00 throughout
