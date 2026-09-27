@@ -243,13 +243,16 @@ def _step_rates(buf, G: int = 10):
 
 
 def adapt_probe(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0, pre: int = 2, post: int = 6,
-                bin_steps: int = 64) -> dict:
+                bin_steps: int = 64, watcher_factory=None) -> dict:
     """math/08 X1/X2. Normal world for `pre` rollouts, then EVERY env's meaning regime inverts (food injures,
     hazards feed) and `post` rollouts follow. No gradient step anywhere. Run twice: belief tables live, and
     tables frozen at the flip (then any recovery comes from the recurrent state / z, not the designed rule)."""
     out = {}
     g0 = child.grounding.state()
-    for cond in ("live", "frozen", "poison_live", "poison_frozen", "poison_live_zlesion"):
+    conds = ["live", "frozen", "poison_live", "poison_frozen", "poison_live_zlesion"]
+    if watcher_factory is not None:              # math/11 S2/S3: the parent watching during the poisoning
+        conds += ["poison_live_parent", "poison_live_parent_zlesion", "poison_live_shuffled"]
+    for cond in conds:
         # zlesion (thesis test): the affect channel z is zeroed for the whole probe. If emotion is USED to
         # understand the world, adapting to the poisoned food must get worse without it.
         child.intervention = {"kind": "zero"} if cond.endswith("zlesion") else None
@@ -259,6 +262,8 @@ def adapt_probe(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0, 
         child.grounding.load(g0); child.grounding.frozen = False
         w = BatchedWorld(cfg, B, seed=seed + 61, device=eval_world_device(child))
         child.attach(w.reset(seed + 61))
+        child.watcher = (watcher_factory(w, shuffle=cond.endswith("shuffled"))
+                         if watcher_factory is not None and ("parent" in cond or "shuffled" in cond) else None)
         bufs = []
         with torch.no_grad():
             for r in range(pre + post):
@@ -285,4 +290,5 @@ def adapt_probe(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0, 
                          food_step_pre=rate(1, 0, t_flip), food_step_early=rate(1, t_flip, t_flip + 128), food_step_late=rate(1, S - 256, S))
     child.grounding.load(g0)
     child.intervention = None
+    child.watcher = None
     return out

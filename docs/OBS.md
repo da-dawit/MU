@@ -1374,3 +1374,13 @@ action (ADR-E19), so the lesion also removes body sense — which is what the af
 affect-route arms vs 0.12 in plain PPO (null ≈ 0.01) — 2×, regardless of care.
 **6. Not replicated:** the local 4.5× injury-in-z result (5.29): damage R² 0.117 learned vs 0.114 none.
 Withdrawn. Need R² ≈ equal (0.65 vs 0.66); blind care 0.88.
+
+### 5.31 ADR-E43 built and verified (2026-09-28, Mac)
+
+`ParentMind` (the grown child's own perception, body model, mode module and belief tables watching each
+child's scene with a healthy body; optional shuffle control), social input in the child's mode module,
+probe conditions with the parent watching (+ child z lesioned, + shuffled parent), arms `ref_parent` /
+`ref_shuffled`, `report_e43.py`, `run_queue_e43.sh`. Verified: the parent's expression varies across scenes
+(sd 0.06–0.13 per dimension) and already correlates with hazards near the child (r ≈ 0.16) from a
+barely-trained smoke parent; the social input is exactly zero with no parent (generation 0 / alone);
+gates V1–V3 pass with the social input on.

@@ -24,7 +24,7 @@ import yaml
 
 from ..config import WorldConfig
 from ..world.batched import BatchedWorld
-from ..agent.child import ChildEmergent
+from ..agent.child import ChildEmergent, ParentMind
 from ..agent.parent import ParentLearned, ParentValueBaseline, ShaperRandom, SHAPE_NEUTRAL, N_SHAPE, Carer
 from .wandb_logger import WandbLogger
 
@@ -121,6 +121,11 @@ def run_family(cfg_path: str, seed: int, overrides: dict | None = None, log=prin
                 c.load(best_params)
             c.attach(worlds[i].reset(seed * 1000 + g * 10 + i))
             c.carer = carer
+            # ADR-E43: from generation 1 on, the grown child of the previous generation watches and reacts
+            sref = fam.get("social")
+            if sref in ("parent", "shuffled") and parent_life is not None:
+                c.watcher = ParentMind(acfg, worlds[i], parent_life, device=device, shuffle=(sref == "shuffled"),
+                                       seed=seed * 100 + g * 10 + i)
             kids.append(c)
         learn_gen = learned and g <= G - 2                     # explore-then-consolidate, as the dynasty
         h = parent.initial_state(K) if learned else None

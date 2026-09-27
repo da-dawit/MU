@@ -17,7 +17,7 @@ from step1.analysis.probes import (c5_causal, b3_isomorphic, b4_novel_hazard,   
                                    b6_mu_variants, b11_occlusion, adapt_probe)
 from step1.config import WorldConfig                    # noqa: E402
 from step1.world.batched import BatchedWorld            # noqa: E402
-from step1.agent.child import ChildEmergent             # noqa: E402
+from step1.agent.child import ChildEmergent, ParentMind  # noqa: E402
 
 SEARCHED = {"ent": [0.2158, 0.005], "lr": [1.4922, 0.6509], "gamma": [0.9561, 0.9657]}   # search round-3 winner
 
@@ -156,6 +156,15 @@ ARMS.update({
                          ("care_none", dict(care=dict(mode="none"))),
                          # control: is the parent's innate responsiveness needed to break the deadlock? (OBS 5.29)
                          ("care_noinnate", dict(care=dict(mode="learned", lam=[0.005, 0.3], innate=[0.27, 0.27]))))},
+    # --- ADR-E43 (math/11): social referencing. The grown child of the previous generation watches each
+    # child's scene with its OWN networks and shows its affect; the child receives it in its mode module. ---
+    **{name: dict(method="family", world=dict(_SH_WORLD),
+                  child=dict(grounding=dict(uncertainty=True, unc_mode="rel"), call=dict(enabled=True, cost=0.03),
+                             social=dict(enabled=True)),
+                  parent=dict(schedule=SEARCHED, update_every=6,
+                              family=dict(K=1, lesson=3, washout=1, born_fresh=True, mode="none",
+                                          care=dict(mode="learned", lam=[0.005, 0.3]), social=sref)))
+       for name, sref in (("ref_parent", "parent"), ("ref_shuffled", "shuffled"))},
     # follow-up if G1 passes but the learned parent under-captures: more decisions per run. Lesson 2,
     # washout 1, scored test 1 -> window 4 (37 per generation instead of 25), higher parent lr.
     "sh_learned_fast": dict(_sh("learned", method="emergent"), parent=dict(
@@ -240,7 +249,10 @@ def main():
                                       B3=b3_isomorphic(child, wcfg, B, seed=seed),
                                       B6=b6_mu_variants(child, wcfg, B, seed=seed),
                                       B11=b11_occlusion(child, wcfg, B, seed=seed),
-                                      ADAPT=adapt_probe(child, wcfg, B, seed=seed),
+                                      ADAPT=adapt_probe(child, wcfg, B, seed=seed, watcher_factory=(
+                                          (lambda w, shuffle=False, _s=ck.get("grown_parent"), _a=acfg_run:
+                                           ParentMind(_a, w, _s, device=args.device, shuffle=shuffle, seed=seed))
+                                          if child.social and ck.get("grown_parent") is not None else None)),
                                       B4=b4_novel_hazard(ck["child"], acfg_run, wcfg, B, T, K=args.novel_updates, seed=seed, device=args.device))
                         json.dump(probes, open(pf, "w"), indent=1, default=float)
                         crit_res["probes"] = probes

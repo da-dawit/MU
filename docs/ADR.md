@@ -1044,3 +1044,30 @@ adaptation to food turning poisonous (the inversion probe measured a windfall, O
 
 **Novelty check.** Closest prior work, Tsubamoto & Horii 2026 (arXiv:2605.07524): parent–infant homeostatic
 co-regulation via a naming game — no RL, no damage or death, no generations, no emergent affect.
+
+---
+
+## ADR-E43 — Social referencing: the child understands the world through its parent's emotion (2026-09-28)
+
+**Status.** Accepted, implemented, locally verified; A100/RTX batch pending. Math: `Step 1/math/11_social_referencing.md`.
+
+**Context (OBS 5.30).** Emotion emerged from being raised (honest infant distress, weaning), and the affect
+channel is what the agent uses to adapt to a changed world — but that adaptation came from the child's design,
+not from the caregiver. The thesis needs emotion to help the child *understand the world*, and pillar 1 needs
+the parent to help induce that. Developmental psychology's mechanism is social referencing: one-year-olds
+look to a caregiver's emotional expression to decide what an ambiguous thing means (Sorce et al. 1985).
+
+**Decision.** The parent of generation g+1 is the grown child of generation g; it watches each child's scene
+with its own networks and belief tables (as if standing there, unhurt) and its own affect z^P is shown to the
+child. The child receives z^P in its mode module (its emotional system), so the parent's emotion can reach
+action only through the child's own affect. Generation 0 has no grown parent (zero input). Nothing is designed
+to be fear; nothing about the world is copied into the child.
+
+**Tests.** S1 generational gain vs generation 0 (pillar 1, testable at last) vs a shuffled-parent control; S2
+recovery from poisoned food with the parent watching vs alone vs shuffled; S3 the benefit vanishes when the
+child's own z is lesioned; S4 no dependence when alone. Queue `run_queue_e43.sh` (ref_parent, ref_shuffled,
+care_learned, plain_ppo × 5; 16 parallel on a 96 GB card, ≈ 1 h 45).
+
+**Next after this (planned, not built):** emotion-guided reasoning (deliberation depth driven by the
+confidence signature found in OBS 5.30); the manipulation bridge (Step 4: the same body interface on a
+robot hand, with contact/force/damage as skin and pain and a caregiver during early learning).

@@ -27,7 +27,13 @@ class ChildEmergent:
         self.grounding = Grounding(world.B, self.device, gc.get("eta_obj", 0.3), gc.get("eta_act", 0.3), gc.get("enabled", True),
                                    uncertainty=bool(gc.get("uncertainty", False)), unc_q=float(gc.get("unc_q", 0.002)),
                                    unc_kappa=float(gc.get("unc_kappa", 0.1)), unc_mode=str(gc.get("unc_mode", "abs")))
-        self.n_extra = self.grounding.n_scalars
+        # ADR-E43 social referencing: the parent's own affect reaction enters the child's MODE module (its
+        # emotional system), so it can reach action only through the child's own z (math/11)
+        self.social = bool(acfg.get("social", {}).get("enabled", False))
+        self.n_social = int(md["z_dim"]) if self.social else 0
+        self.n_extra = self.grounding.n_scalars + self.n_social
+        self.watcher = None                                  # ParentMind or None (generation 0, or alone)
+        self.social_expr = torch.zeros(world.B, self.n_social, device=self.device)
         self.perception = Perception(world.G, pc["conv1"], pc["conv2"], pc["feat"], in_ch=self.grounding.in_channels).to(self.device)
         self.body_model = BodyModel(pc["feat"], bm["hidden"]).to(self.device)
         self.mode = ModeModule(pc["feat"], GUT_DIM, md["gru_hidden"], md["z_dim"], md["ema"], md["noise_std"], extra_in=self.n_extra).to(self.device)
@@ -140,10 +146,18 @@ class ChildEmergent:
     def _errs(self, planes=None):
         if not self.n_extra:
             return None
-        cols = [self.grounding.err_obj, self.grounding.err_act]
-        if self.grounding.uncertainty:
-            cols.append(self.grounding.unc_in_view(planes) if planes is not None else torch.zeros_like(cols[0]))
-        return torch.stack(cols, 1)
+        cols = []
+        if self.grounding.n_scalars:
+            cols = [self.grounding.err_obj, self.grounding.err_act]
+            if self.grounding.uncertainty:
+                cols.append(self.grounding.unc_in_view(planes) if planes is not None else torch.zeros_like(cols[0]))
+        x = torch.stack(cols, 1) if cols else torch.zeros(self.B, 0, device=self.device)
+        if self.n_social:
+            se = self.social_expr
+            if planes is not None and se.shape[0] != planes.shape[0]:
+                se = torch.zeros(planes.shape[0], self.n_social, device=self.device)
+            x = torch.cat([x[:se.shape[0]] if x.shape[0] != se.shape[0] else x, se], 1)
+        return x
 
     def _occlude(self, body):
         """Probe B11: a removed sense is replaced by the body model's own prediction of it, with a
@@ -193,6 +207,9 @@ class ChildEmergent:
                 self.h = self.h * (~reset).float().unsqueeze(1); self.z = self.z * (~reset).float().unsqueeze(1)
             planes, body = self.obs
             eps = torch.randn(B, self.z_dim, generator=self.gen, device=self.device)
+            if self.n_social:                              # the parent watches this child's scene and reacts
+                self.social_expr = (self.watcher.react(planes, reset) if self.watcher is not None
+                                    else torch.zeros(B, self.n_social, device=self.device))
             G_now = self.grounding.G_obj.clone(); errs_now = self._errs(planes)
             U_now = self.grounding.U() if self.grounding.uncertainty else torch.zeros(B, G_now.shape[1], device=self.device)
             f, gut, h2, z2, u, zt, logits, v = self._forward_step(planes, body, self.h, self.z, eps, G_now, errs_now, U_now)
@@ -510,6 +527,7 @@ class ChildEmergent:
         saved = (self.obs, self.h.clone(), self.z.clone(), self.pending_reset.clone(), self.buf, self.grounding.state(),
                  self.next_depth.clone())
         carer, self.carer = self.carer, None          # evaluation is always the child ALONE (math/10 E4)
+        watcher, self.watcher = self.watcher, None    # ... and with no parent watching (math/11 S4)
         self.attach(eval_world.reset(seed))
         levels, deaths, lives, tr = [], 0, [], []
         for _ in range(n_rollouts):
@@ -531,8 +549,44 @@ class ChildEmergent:
         if not keep_beliefs:
             self.grounding.load(g_state)
         self.carer = carer
+        self.watcher = watcher
         out = dict(level=float(np.mean(levels)), deaths=deaths,
                    mean_life=float(np.mean(lives)) if lives else float(self.T * n_rollouts))
         if with_traces:
             out["traces"] = {k: (tr[0][k] if k == "planes_dim" else np.concatenate([t[k] for t in tr], 0)) for k in tr[0]}
         return out
+
+
+class ParentMind:
+    """ADR-E43 (math/11). The grown child's OWN networks and belief tables, watching each child's scene as if
+    it stood there with a healthy body; its affect z is its genuine reaction, shown to the child. Nothing in it
+    is designed to be fear: z^P is whatever the parent's own life made of such scenes.
+    shuffle=True gives each child SOME OTHER child's parent reaction (control: same marginal, no relation)."""
+    def __init__(self, acfg: dict, world, snapshot, device="cpu", shuffle: bool = False, seed: int = 0):
+        self.mind = ChildEmergent(acfg, world, seed=seed + 4242, rollout_len=1, device=device)
+        self.mind.load(snapshot)
+        self.B, self.device, self.shuffle = world.B, torch.device(device), bool(shuffle)
+        self.h, self.z = self.mind.mode.initial_state(self.B, self.device)
+        self.gen = torch.Generator().manual_seed(int(seed) + 17)
+        self.perm = torch.randperm(self.B, generator=self.gen)
+
+    @torch.no_grad()
+    def react(self, planes, reset=None):
+        m = self.mind
+        if reset is not None and reset.any():
+            keep = (~reset).float().unsqueeze(1).to(self.h.device)
+            self.h = self.h * keep; self.z = self.z * keep
+        body = torch.zeros(planes.shape[0], BODY_DIM, device=planes.device)
+        body[:, 0] = 1.0                                              # a healthy body: the parent is not hurt
+        f = m.perception(m.grounding.encode(planes, m.grounding.G_obj[:planes.shape[0]], m.grounding.U()[:planes.shape[0]]))
+        gut = m.body_model.gut(f, body)
+        extra = None
+        if m.n_extra:
+            cols = [torch.zeros(planes.shape[0], device=planes.device)] * 2
+            if m.grounding.uncertainty:
+                cols.append(m.grounding.unc_in_view(planes))
+            extra = torch.stack(cols, 1) if m.grounding.n_scalars else torch.zeros(planes.shape[0], 0, device=planes.device)
+            if m.n_social:                                            # the parent's own parent is not here
+                extra = torch.cat([extra, torch.zeros(planes.shape[0], m.n_social, device=planes.device)], 1)
+        self.h, self.z, _ = m.mode(f, body, gut, self.h, self.z, extra)
+        return self.z[self.perm] if self.shuffle else self.z.clone()
