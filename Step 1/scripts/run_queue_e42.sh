@@ -13,7 +13,7 @@ PY=/venv/main/bin/python; [ -x $PY ] || PY=python
 nvidia-cuda-mps-control -d 2>/dev/null; sleep 2
 if [ "$PAR" = "auto" ]; then
   MEM=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | head -1)
-  PAR=$(python3 -c "m=$MEM; print(max(2, min(25, int(m*0.85/2800))))")
+  PAR=$(python3 -c "m=$MEM; print(max(2, min(29, int(m*0.85/2800))))")
   echo "GPU has ${MEM} MiB -> running ${PAR} in parallel (~2.8 GB per run)"
 fi
 CORES=$(nproc)
@@ -39,7 +39,8 @@ $PY scripts/smoke_test.py --config "${CFG%.yaml}_unc.yaml" --envs 64 --gens 3 --
 
 banner "STAGE 2  co-regulation arms + controls x 5 seeds"
 ARMS="care_learned care_blind care_none care_noinnate plain_ppo"
-{ for a in $ARMS; do for s in 0 1 2 3 4; do echo "$a $s"; done; done; } > /tmp/qe42.txt
+# extra seeds for the headline comparison fill the card (29 x ~2.8 GB in one wave on a 96 GB GPU)
+{ for a in $ARMS; do for s in 0 1 2 3 4; do echo "$a $s"; done; done; for a in care_learned care_none; do for s in 5 6; do echo "$a $s"; done; done; } > /tmp/qe42.txt
 xargs -P "$PAR" -L 1 bash -c "$PY scripts/run_sweep.py --config $CFG --arms \$0 --seeds \$1 --device cuda --threads 2 --out $OUT/runs --probes > $OUT/\$0_\$1.log 2>&1; echo done \$0 \$1" < /tmp/qe42.txt
 
 banner "DONE — verdicts"
