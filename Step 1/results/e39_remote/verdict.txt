@@ -1,0 +1,52 @@
+arm               n            level    life  runs needed
+life_deliberate   3 -0.4535 ± 0.0023    54.3  
+life_fixed_hi     5 -0.4303 ± 0.0133    64.3  
+life_learned      5 -0.4229 ± 0.0071    65.4  
+life_learned_noapp  5 -0.4296 ± 0.0047    63.1  
+life_none         5 -0.4263 ± 0.0103    64.0  
+life_random       5 -0.4229 ± 0.0049    64.0  
+life_wean         5 -0.4155 ± 0.0063    70.3  
+plain_ppo         5 -0.3953 ± 0.0052    75.3  
+
+=== ADR-E41: born, raised, grown up, becomes the parent ===
+arm                   n     deployed level   gen0 -> last (children's mean, held-out)   P1 d
+life_deliberate       3 -0.4535 ± 0.0023   -0.4537 -> -0.4467 (gain +0.0070)   +2.35
+life_fixed_hi         5 -0.4303 ± 0.0133   -0.4296 -> -0.4248 (gain +0.0048)   +1.30
+life_learned          5 -0.4229 ± 0.0071   -0.4281 -> -0.4269 (gain +0.0012)   +0.20
+life_learned_noapp    5 -0.4296 ± 0.0047   -0.4309 -> -0.4260 (gain +0.0049)   +1.37
+life_none             5 -0.4263 ± 0.0103   -0.4174 -> -0.4239 (gain -0.0065)   -0.70
+life_random           5 -0.4229 ± 0.0049   -0.4256 -> -0.4219 (gain +0.0037)   +0.36
+life_wean             5 -0.4155 ± 0.0063   -0.4164 -> -0.4182 (gain -0.0018)   -0.26
+plain_ppo             5 -0.3953 ± 0.0052   -0.3960 -> -0.4002 (gain -0.0042)   -0.32
+P1 (induced, not copied): life_learned generational gain +0.0012 (paired d above; pass if > 0.8)
+P2 (the grown child's life matters): gain with appraisal +0.0012 vs without +0.0049, d = -0.75
+P3 (no parenting, no gain): life_none gain -0.0065 (expected ~0)
+D' life_learned -0.4229 vs best constant life_none -0.4263: d = +0.38; vs random d = +0.00; vs plain d = -4.41
+G2 weaning within a life -0.4155 vs constant hi -0.4303: d = +1.42
+deliberation (depth as action, life setting): level -0.4535, depth 1.88
+
+=== math/08 EMERGENT BATTERY (weights frozen at test) ===
+X1/X2 plain_ppo     live  : late-minus-before +0.2610 ± 0.0116 | late-minus-early +0.1255 | hazard-step rise after flip +0.130 | L pre -0.406 early -0.270 late -0.145
+X1/X2 plain_ppo     frozen: late-minus-before +0.2632 ± 0.0135 | late-minus-early +0.1353 | hazard-step rise after flip +0.133 | L pre -0.405 early -0.277 late -0.142
+X1/X2 life_none     live  : late-minus-before +0.2156 ± 0.0245 | late-minus-early +0.0733 | hazard-step rise after flip +0.063 | L pre -0.442 early -0.299 late -0.226
+X1/X2 life_none     frozen: late-minus-before +0.1978 ± 0.0230 | late-minus-early +0.0626 | hazard-step rise after flip +0.066 | L pre -0.438 early -0.303 late -0.240
+X1/X2 life_fixed_hi live  : late-minus-before +0.2110 ± 0.0241 | late-minus-early +0.1065 | hazard-step rise after flip +0.049 | L pre -0.439 early -0.335 late -0.228
+X1/X2 life_fixed_hi frozen: late-minus-before +0.1205 ± 0.0309 | late-minus-early +0.0499 | hazard-step rise after flip -0.003 | L pre -0.437 early -0.367 late -0.317
+X1/X2 life_learned  live  : late-minus-before +0.2338 ± 0.0119 | late-minus-early +0.1155 | hazard-step rise after flip +0.069 | L pre -0.436 early -0.317 late -0.202
+X1/X2 life_learned  frozen: late-minus-before +0.1495 ± 0.0364 | late-minus-early +0.0480 | hazard-step rise after flip +0.021 | L pre -0.436 early -0.335 late -0.287
+X1/X2 life_learned_noapp live  : late-minus-before +0.2146 ± 0.0064 | late-minus-early +0.1004 | hazard-step rise after flip +0.068 | L pre -0.441 early -0.327 late -0.226
+X1/X2 life_learned_noapp frozen: late-minus-before +0.1436 ± 0.0218 | late-minus-early +0.0438 | hazard-step rise after flip +0.026 | L pre -0.444 early -0.344 late -0.300
+   X1 life_none (tables frozen) vs plain: late-minus-before d = -3.11  | X2 checking d = -3.61 
+   X1 life_fixed_hi (tables frozen) vs plain: late-minus-before d = -5.35  | X2 checking d = -6.66 
+   X1 life_learned (tables frozen) vs plain: late-minus-before d = -3.71  | X2 checking d = -6.58 
+   X1 life_learned_noapp (tables frozen) vs plain: late-minus-before d = -5.91  | X2 checking d = -5.90 
+X3 plain_ppo    : hunger-gated risk (guarded food, hungry - full) +0.072 | z response at hazard contact 1.14x baseline
+X3 life_none    : hunger-gated risk (guarded food, hungry - full) +0.067 | z response at hazard contact 1.33x baseline
+X3 life_fixed_hi: hunger-gated risk (guarded food, hungry - full) +0.058 | z response at hazard contact 1.29x baseline
+X3 life_learned : hunger-gated risk (guarded food, hungry - full) +0.077 | z response at hazard contact 1.30x baseline
+X3 life_learned_noapp: hunger-gated risk (guarded food, hungry - full) +0.023 | z response at hazard contact 1.34x baseline
+X4 life_none    : next-window progress R^2 from level +0.049, from level + z +0.046; z adds -0.003 (permutation p = 0.440, n = 1920)
+X4 life_fixed_hi: next-window progress R^2 from level +0.118, from level + z +0.115; z adds -0.003 (permutation p = 0.700, n = 1920)
+X4 life_learned : next-window progress R^2 from level +0.093, from level + z +0.091; z adds -0.001 (permutation p = 0.270, n = 1920)
+X4 life_learned_noapp: next-window progress R^2 from level +0.096, from level + z +0.094; z adds -0.002 (permutation p = 0.375, n = 1920)
+X4 life_random  : next-window progress R^2 from level +0.074, from level + z +0.072; z adds -0.002 (permutation p = 0.350, n = 1920)

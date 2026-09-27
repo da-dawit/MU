@@ -1247,3 +1247,52 @@ family loop logs depth (1.98 → 1.87). math/08 X1 statistic amended before any 
 when the flip barely hurts; now Δ_late = L_late − L_pre). Queue `run_queue_e39.sh`: plain_ppo, life_none,
 life_fixed_hi, life_wean, life_random, life_learned, life_learned_noapp × 5 + life_deliberate × 3 = 38
 runs, ≈1 h 45 on an A100 80GB.
+
+### 5.27 ADR-E41 batch result (RTX PRO 6000 96GB, 2026-09-27 10:33–~12:40 UTC, 38 runs, all pulled)
+
+Full verdict: `results/e39_remote/verdict.txt` (also W&B artifact `results_e39`). Box idled ~45 min after
+DONE because the watcher again did not fire (lesson recorded: poll directly).
+
+| arm | deployed level | gen0 → last (children, held-out) |
+|---|---|---|
+| **plain_ppo** | **−0.3953 ± 0.0052** | −0.396 → −0.400 |
+| life_wean | −0.4155 ± 0.0063 | −0.416 → −0.418 |
+| life_learned | −0.4229 ± 0.0071 | −0.428 → −0.427 |
+| life_random | −0.4229 ± 0.0049 | −0.426 → −0.422 |
+| life_none | −0.4263 ± 0.0103 | −0.417 → −0.424 |
+| life_learned_noapp / fixed_hi | −0.4296 / −0.4303 | +0.005 / +0.005 |
+| life_deliberate | −0.4535 ± 0.0023 | |
+
+**Honest reading.**
+1. **Plain PPO beats every raised child** (−0.395 vs best −0.416; vs life_learned d = −4.4). **But the
+   comparison is confounded by my design:** a family child learns from 64 environments per update (the
+   256 are split over 4 siblings) while plain PPO learns from all 256 — each raised child gets **one quarter
+   of plain's experience** in the same number of updates. Second confound: our child's actor sees energy
+   and damage only through z (ADR-E19); plain's actor sees them directly. The emergence comparison is
+   therefore VOID as run; equal-experience controls are the next batch.
+2. **P1 fails (no generational induction):** life_learned gain +0.0012 (d 0.2). The ±0.005 gains of
+   fixed_hi (d 1.3) and noapp (d 1.4) cannot be generational — nothing crosses generations in fixed_hi —
+   so d > 0.8 on 5 paired seeds is reachable by noise here; the P1 threshold was too weak. P2 fails
+   (appraisal −0.75). P3 consistent (none −0.0065).
+3. **Development (G2): weaning is the best raised arm** (−0.4155; vs constant help d = +1.42, vs no help
+   better): help early in life, tapering off, beats constant help. A clock of *age* does it; no
+   state-dependence shown.
+4. **D′:** learned parent = random (d 0.00) ≈ none (d 0.38). The parent still does not learn anything
+   useful to read from z.
+5. **X4 legible emotion: fails.** z adds nothing to predicting next-window progress (ΔR² ≈ −0.002,
+   p 0.27–0.70, n = 1920 per arm).
+6. **X3:** our children's z responds to hazard contact 1.29–1.34× baseline vs plain 1.14× (an affective
+   response to pain exists in every arm with the bottleneck); hunger-gated risk ≈ equal (+0.06–0.08,
+   noapp +0.02).
+7. **X1/X2 probe is flawed:** the inverted world turned out *easier* — level RISES right after the flip for
+   every agent (e.g. plain −0.406 → −0.270) because hazards are plentiful and now feed. "Adaptation" there
+   measures exploiting a windfall, not recovering from a loss. Plain adapts more (+0.26 vs +0.12–0.20 with
+   tables frozen) — but see confound 1. Our agents adapt more with live tables than frozen (0.21–0.23 vs
+   0.12–0.20): part of their adaptation is the designed update rule.
+8. **Deliberation** with depth as an action: worse (−0.454), depth 1.88 — thinking is still not worth its
+   energy here.
+
+**Next (fix the confounds before any conclusion):** (a) equal experience per network — plain_ppo at 64
+envs, and/or siblings with 256 envs each; (b) attribution ablations of the child: actor sees body vs
+through z; grounding on/off; (c) an X1 world change that HURTS (e.g. food turns poisonous while hazards stay
+hazards), so recovery means recovering.
