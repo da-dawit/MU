@@ -25,9 +25,24 @@ def main():
         g = np.array([gen_gain(r) for r in rs]); G[a] = g
         dd = g.mean() / g.std(ddof=1) if len(g) > 1 and g.std(ddof=1) > 0 else float("nan")
         print(f"{a:14s} gain {g.mean():+.4f} ± {g.std(ddof=1) if len(g) > 1 else 0:.4f}  paired d {dd:+.2f}")
-    for c in ("ref_shuffled", "care_learned"):
-        if "ref_parent" in G and c in G:
-            print(f"   ref_parent vs {c}: d = {d(G['ref_parent'], G[c]):+.2f}")
+    for sys_arm, ctrls in (("ref_parent", ("ref_shuffled", "care_learned")),
+                           ("cliff_parent", ("cliff_shuffled", "cliff_care")), ("cliff_care", ("cliff_care_reset",))):
+        for c in ctrls:
+            if sys_arm in G and c in G:
+                print(f"   {sys_arm} vs {c}: d = {d(G[sys_arm], G[c]):+.2f}")
+    print("\n=== S2' visual cliff: early-life hits from the NOVEL hazard, generations whose parent has lived (g >= 1) ===")
+    H = {}
+    for a, rs in arms.items():
+        v = []
+        for r in rs:
+            e = [np.mean([x["novel_contacts"] for x in gl[:max(1, len(gl) // 3)] if "novel_contacts" in x]) for gl in r["logs"][1:]]
+            if e and all(x == x for x in e):
+                v.append(float(np.mean(e)))
+        if v:
+            H[a] = np.array(v); print(f"{a:16s} {H[a].mean():6.1f} ± {H[a].std(ddof=1) if len(v) > 1 else 0:.1f} hits per update (n={len(v)})")
+    for c in ("cliff_shuffled", "cliff_care"):
+        if "cliff_parent" in H and c in H:
+            print(f"   cliff_parent vs {c}: d = {d(-H['cliff_parent'], -H[c]):+.2f} (positive = fewer hits with the real parent)")
     print("\n=== S2/S3 understanding a change through the parent's emotion (poison, weights frozen) ===")
     for a in arms:
         pr = [json.load(open(f)).get("ADAPT") for f in sorted((Path(root) / a).glob("*_probes.json"))]
@@ -41,6 +56,9 @@ def main():
               f"| shuffled parent {S.mean():+.4f} | parent watching + child z lesioned {Z.mean():+.4f}")
         print(f"{'':14s} food-stepping change: alone {np.nanmean(food('poison_live')):+.3f} | parent {np.nanmean(food('poison_live_parent')):+.3f} "
               f"| shuffled {np.nanmean(food('poison_live_shuffled')):+.3f}")
+    for sa, ca in (("cliff_parent", "cliff_care"),):
+        if sa in arms and ca in arms:
+            print(f"S4 deployed ALONE: {sa} {lv(arms[sa]).mean():+.4f} vs {ca} {lv(arms[ca]).mean():+.4f} d = {d(lv(arms[sa]), lv(arms[ca])):+.2f}")
     if "ref_parent" in arms and "care_learned" in arms:
         print(f"\nS4 deployed ALONE: ref_parent {lv(arms['ref_parent']).mean():+.4f} vs care_learned {lv(arms['care_learned']).mean():+.4f} "
               f"d = {d(lv(arms['ref_parent']), lv(arms['care_learned'])):+.2f}")

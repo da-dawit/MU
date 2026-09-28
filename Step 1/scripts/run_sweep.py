@@ -174,6 +174,12 @@ ARMS.update({
                               family=dict(K=1, lesson=3, washout=1, born_fresh=True, mode="none",
                                           care=dict(mode="learned", lam=[0.005, 0.3]), **({"social": sref} if sref else {}))))
        for name, sref in (("cliff_parent", "parent"), ("cliff_shuffled", "shuffled"), ("cliff_care", None))},
+    # control: the caregiver starts over every generation (does caregiving continuity carry the generational gain?)
+    "cliff_care_reset": dict(method="family", world=dict(shaping=True, inv_switch_prob=0.0, n_novel=1),
+                             child=dict(grounding=dict(uncertainty=True, unc_mode="rel"), call=dict(enabled=True, cost=0.03)),
+                             parent=dict(schedule=SEARCHED, update_every=6,
+                                         family=dict(K=1, lesson=3, washout=1, born_fresh=True, mode="none",
+                                                     care=dict(mode="learned", lam=[0.005, 0.3], reset_each_gen=True)))),
     "cliff_plain": dict(method="vanilla", world=dict(shaping=True, inv_switch_prob=0.0, n_novel=1), dynasty=dict(warm_start=False),
                         child=dict(grounding=dict(enabled=False, uncertainty=False), actor=dict(sees_body=True)),
                         parent=dict(schedule=SEARCHED, schedule_over="life", update_every=6,

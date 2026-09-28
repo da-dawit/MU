@@ -1071,3 +1071,11 @@ care_learned, plain_ppo × 5; 16 parallel on a 96 GB card, ≈ 1 h 45).
 **Next after this (planned, not built):** emotion-guided reasoning (deliberation depth driven by the
 confidence signature found in OBS 5.30); the manipulation bridge (Step 4: the same body interface on a
 robot hand, with contact/force/damage as skin and pain and a caregiver during early learning).
+
+**ADR-E43 revision (2026-09-28, after three local pilots, OBS 5.32–5.34).** (1) The parent's expression is not
+its affect z (by design z carries the body's own state and was shown to carry nothing about the scene) nor its
+gut (does not carry what its tables know) but its **as-if bodily consequence per direction**: for each cell next
+to the child, what the parent's own belief tables say touching it does to a body. (2) The test world has stable
+meanings plus a novel hazard type (the visual-cliff setup); the flipping world hides meaning from any onlooker.
+(3) Generations are compared on the same held-out world (paired). (4) Control `cliff_care_reset` separates
+caregiving continuity from referencing.

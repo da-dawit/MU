@@ -1423,3 +1423,14 @@ All three pilot arms "improved" by +0.14 over generations, including the one whe
 generations; E41's constant-care arm showed a "gain" of d 1.3 with nothing inherited. Now every generation is
 evaluated on the same held-out world (family and dynasty loops). **The E41 P1/P2/P3 generational-gain numbers
 (5.27) are WITHDRAWN** as unpaired.
+
+### 5.34 Pilot 3 (visual cliff, parent's belief-table expression) — the right direction, one seed
+
+Early-life hits from the novel hazard in generations whose parent has lived (g ≥ 1), per update: **real parent
+37.0**, shuffled parent 42.5, no referencing 40.5 (g2 alone: 30 / 38 / 36.5) — ≈ 13–20 % fewer with the real
+parent, one seed. With evaluations now paired, children still improve across generations in EVERY arm
+(−0.587 → −0.45), including the one where only the caregiver persists: the caregiver may be learning to raise
+better children across generations (a genuine pillar-1 route). Control added: `cliff_care_reset` (the caregiver
+restarts from its innate prior each generation). Box queue `run_queue_e43.sh` now: cliff_parent, cliff_shuffled,
+cliff_care, cliff_care_reset, cliff_plain × 5 = 25 runs (16 parallel on a 96 GB card, ≈ 1 h 45). regress.py
+static + tiny runs pass.

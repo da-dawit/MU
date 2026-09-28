@@ -120,6 +120,11 @@ def run_family(cfg_path: str, seed: int, overrides: dict | None = None, log=prin
             if best_params is not None and not born_fresh:           # E39 cloning; E41 children are born
                 c.load(best_params)
             c.attach(worlds[i].reset(seed * 1000 + g * 10 + i))
+            if care and care.get("reset_each_gen") and i == 0 and g > 0 and carer is not None:
+                # control (OBS 5.33): a caregiver with no continuity - every generation starts from the innate prior
+                carer = Carer(mode=care["mode"], kf=care.get("kf", 0.08), kh=care.get("kh", 0.05),
+                              lam=tuple(care.get("lam", (0.005, 0.05))), p_blind=care.get("p_blind", 0.25),
+                              lr=care.get("lr", 3e-3), seed=seed + g, innate=tuple(care.get("innate", (0.10, 0.80))))
             c.carer = carer
             # ADR-E43: from generation 1 on, the grown child of the previous generation watches and reacts
             sref = fam.get("social")

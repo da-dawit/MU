@@ -28,7 +28,7 @@ import sys, yaml
 raw = yaml.safe_load(open("configs/step1.yaml"))
 raw["child"]["ppo"]["chunk"] = 16; raw["child"]["ppo"]["burn_in"] = 8
 open(sys.argv[1], "w").write(yaml.safe_dump(raw))
-raw["child"]["grounding"]["uncertainty"] = True; raw["child"]["grounding"]["unc_mode"] = "rel"; raw["child"]["plan_max"] = 3; raw["child"]["call"] = {"enabled": True, "cost": 0.03}; raw["child"]["social"] = {"enabled": True}; raw["world"]["shaping"] = True; raw["world"]["inv_switch_prob"] = 0.002
+raw["child"]["grounding"]["uncertainty"] = True; raw["child"]["grounding"]["unc_mode"] = "rel"; raw["child"]["plan_max"] = 3; raw["child"]["call"] = {"enabled": True, "cost": 0.03}; raw["child"]["social"] = {"enabled": True, "expr": "sides"}; raw["world"]["n_novel"] = 1; raw["world"]["shaping"] = True; raw["world"]["inv_switch_prob"] = 0.002
 open(sys.argv[1].replace(".yaml", "_unc.yaml"), "w").write(yaml.safe_dump(raw))     # gates with the new paths on
 PYEOF
 
@@ -37,9 +37,9 @@ $PY scripts/verify_world.py --config "$CFG" --envs 16 --steps 3000 --skip-calib 
 $PY scripts/shaping_gates.py --config "$CFG" --seeds 4 2>&1 | grep -E "GATE|V4 per"
 $PY scripts/smoke_test.py --config "${CFG%.yaml}_unc.yaml" --envs 64 --gens 3 --updates 10 --methods emergent --device cuda 2>&1 | grep -E "GATES|SMOKE"
 
-banner "STAGE 2  social referencing + controls x 5 seeds"
+banner "STAGE 2  visual cliff: social referencing + controls x 5 seeds"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
-ARMS="ref_parent ref_shuffled care_learned plain_ppo"
+ARMS="cliff_parent cliff_shuffled cliff_care cliff_care_reset cliff_plain"
 { for a in $ARMS; do for s in 0 1 2 3 4; do echo "$a $s"; done; done; } > /tmp/qe43.txt
 xargs -P "$PAR" -L 1 bash -c "$PY scripts/run_sweep.py --config $CFG --arms \$0 --seeds \$1 --device cuda --threads 2 --out $OUT/runs --probes > $OUT/\$0_\$1.log 2>&1; echo done \$0 \$1" < /tmp/qe43.txt
 
