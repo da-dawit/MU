@@ -1479,3 +1479,13 @@ EMA-filtered (fastest dimension lags ≈ 3 steps, slowest ≈ 100) — a very lo
 thesis mechanism (interoception reaches action only through the affect channel) but giving the channel
 fidelity closes most of the gap for the z-route child (−0.450 → −0.400 vs plain −0.392). Our full child
 recovers part (−0.443 → −0.425). One seed each; needs the box to confirm.
+
+### 5.37 Foundation, local 3-seed ablation: parity with plain PPO is reachable (2026-09-28, Mac)
+
+Visual-cliff world, one fresh life (150 updates), 64 envs, no caregiver: plain −0.409 ± 0.028 (seeds −0.392,
+−0.441, −0.392); z-route with high-fidelity z −0.406 ± 0.021; + grounding −0.412 ± 0.001; + grounding + uncertainty
+input −0.423 ± 0.002. **With the high-fidelity affect channel our child is at parity with plain PPO**; the single-seed
+"gap" of 5.36 was mostly seed noise (plain alone swings 0.05). The one consistent cost is the uncertainty input
+(≈ 0.012, tight spread) — never shown to help anywhere — so it is OFF in the frozen core (ADR-E44). Pipeline
+verified end to end on tiny runs (all core arms, all probes, `report_core.py`, gates V1–V3 on the 8-dim z).
+Box batch ready: `run_queue_core.sh`, 43 runs.

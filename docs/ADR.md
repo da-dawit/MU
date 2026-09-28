@@ -1079,3 +1079,18 @@ to the child, what the parent's own belief tables say touching it does to a body
 meanings plus a novel hazard type (the visual-cliff setup); the flipping world hides meaning from any onlooker.
 (3) Generations are compared on the same held-out world (paired). (4) Control `cliff_care_reset` separates
 caregiving continuity from referencing.
+
+---
+
+## ADR-E44 — Fix the foundation first: one frozen core configuration (2026-09-28)
+
+**Status.** Accepted (Dawit: "yeah fix the foundation first"). Pre-registration: `Step 1/math/12_foundation.md`.
+
+**Context.** Seven batches stacked mechanisms before the base was solid; in the stable world plain PPO beat our
+child by a wide margin (OBS 5.35), traced to a crude affect channel (OBS 5.36). **Decision.** Freeze one core
+configuration — body, body-grounded beliefs with uncertainty, interoception only through a high-fidelity affect
+channel (8 dims, two unfiltered, noise 0.05), the co-regulating caregiver, fresh children per generation — and
+switch everything else off (curriculum parent, world shaping, siblings, social referencing, deliberation: documented
+negatives). Re-establish the positive claims on this core in both worlds against plain PPO at equal experience.
+**F1 (parity with plain PPO in both worlds) gates every other claim.** No new mechanism is added until F1 passes.
+Queue: `run_queue_core.sh` (43 runs). Launch only after local evidence that F1 is passable.

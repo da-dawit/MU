@@ -99,6 +99,11 @@ def _sh(mode, method="vanilla", child=None, **kw):
     if method == "emergent":
         par.update(update_mode="per_window", learn_from_gen0=True, entropy_coef=1e-3, log_std_min=0.05)
     return dict(method=method, world=dict(_SH_WORLD), child=child or dict(_SH_CHILD), parent=par)
+# ADR-E44 core child (math/12): grounding + uncertainty v2, interoception only through a HIGH-FIDELITY affect
+# channel (8 dims, two unfiltered, noise 0.05; OBS 5.36), and the co-regulation call head (math/10)
+_CORE_MODE = dict(z_dim=8, ema=[1.0, 1.0, 0.3, 0.3, 0.1, 0.1, 0.03, 0.01], noise_std=0.05)
+# uncertainty input OFF (OBS 5.37): it costs ~0.012 consistently and has shown no benefit anywhere
+_CORE_CHILD = dict(grounding=dict(uncertainty=False), call=dict(enabled=True, cost=0.03), mode=dict(_CORE_MODE))
 ARMS.update({
     "sh_none":        _sh("none"),                                          # control: blind schedule, no shaping
     # math/08 "basic learning": recurrent PPO in the same flipping world, no parent / beliefs / U, sees body.
@@ -199,7 +204,25 @@ ARMS.update({
                   child=dict(grounding=dict(enabled=g, uncertainty=u, unc_mode="rel"), actor=dict(sees_body=False),
                              mode=dict(z_dim=8, ema=[1.0, 1.0, 0.3, 0.3, 0.1, 0.1, 0.03, 0.01], noise_std=0.05)),
                   parent=dict(schedule=SEARCHED, schedule_over="life", update_every=6, shaping=dict(mode="none", lesson=3, washout=1)))
-       for name, g, u in (("abl_zroute_wide", False, False), ("abl_ours_wide", True, True))},
+       for name, g, u in (("abl_zroute_wide", False, False), ("abl_ours_wide", True, True),
+                          ("abl_ground_wide", True, False))},          # grounding + high-fidelity z-route, no uncertainty input
+    # ================= ADR-E44 THE FOUNDATION (math/12): one frozen core configuration =================
+    **{f"{name}_{wname}": spec for wname, wdict in (("stable", dict(shaping=True, inv_switch_prob=0.0, n_novel=1)),
+                                                    ("flip", dict(shaping=True, inv_switch_prob=1.0 / 1500)))
+       for name, spec in (
+           ("core", dict(method="family", world=dict(wdict), child=dict(_CORE_CHILD),
+                         parent=dict(schedule=SEARCHED, update_every=6, family=dict(K=1, lesson=3, washout=1, born_fresh=True,
+                                     mode="none", care=dict(mode="learned", lam=[0.005, 0.3]))))),
+           ("core_alone", dict(method="family", world=dict(wdict), child=dict(_CORE_CHILD),
+                               parent=dict(schedule=SEARCHED, update_every=6, family=dict(K=1, lesson=3, washout=1, born_fresh=True,
+                                           mode="none", care=dict(mode="none"))))),
+           ("core_reset", dict(method="family", world=dict(wdict), child=dict(_CORE_CHILD),
+                               parent=dict(schedule=SEARCHED, update_every=6, family=dict(K=1, lesson=3, washout=1, born_fresh=True,
+                                           mode="none", care=dict(mode="learned", lam=[0.005, 0.3], reset_each_gen=True))))),
+           ("plain", dict(method="vanilla", world=dict(wdict), dynasty=dict(warm_start=False),
+                          child=dict(grounding=dict(enabled=False, uncertainty=False), actor=dict(sees_body=True), mode=dict(_CORE_MODE)),
+                          parent=dict(schedule=SEARCHED, schedule_over="life", update_every=6,
+                                      shaping=dict(mode="none", lesson=3, washout=1)))))},
     # follow-up if G1 passes but the learned parent under-captures: more decisions per run. Lesson 2,
     # washout 1, scored test 1 -> window 4 (37 per generation instead of 25), higher parent lr.
     "sh_learned_fast": dict(_sh("learned", method="emergent"), parent=dict(
