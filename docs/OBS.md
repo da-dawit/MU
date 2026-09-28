@@ -1460,3 +1460,22 @@ static + tiny runs pass.
    gain (care vs reset d +0.70). Suggestive of pillar 1 through caregiving, not referencing.
 4. **Thesis lesion replicates** in the affect-route arms (paired d +0.85 parent, +0.66 care, +0.62 shuffled;
    reset +0.11); plain does not depend on z (−0.64).
+
+### 5.36 Why plain PPO wins in the stable world: the affect channel is too low-fidelity (local ablation, 1 seed)
+
+Visual-cliff world, one fresh life (150 updates), 64 envs, no parent, no caregiver:
+
+| child | deployed alone | life |
+|---|---|---|
+| plain PPO | −0.392 | 82 |
+| + body-grounded perception (ADR-E23), sees body | −0.388 | 83 |
+| + body state ONLY through z (ADR-E19), no grounding | **−0.450** | **68** |
+| our child (grounding + U + z-route) | −0.443 | 70 |
+| z-route, **high-fidelity z** (8 dims, two unfiltered, noise 0.05) | **−0.400** | 76 |
+| our child, high-fidelity z | −0.425 | 70.5 |
+
+**Grounding is not the cost; the z-route is** (≈ −0.06, lives 20 % shorter): z was 4 dims, noise σ 0.1, and
+EMA-filtered (fastest dimension lags ≈ 3 steps, slowest ≈ 100) — a very low-fidelity body sense. Keeping the
+thesis mechanism (interoception reaches action only through the affect channel) but giving the channel
+fidelity closes most of the gap for the z-route child (−0.450 → −0.400 vs plain −0.392). Our full child
+recovers part (−0.443 → −0.425). One seed each; needs the box to confirm.

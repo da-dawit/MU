@@ -193,6 +193,13 @@ ARMS.update({
                               ("abl_ground", True, False, True),        # + body-grounded perception (ADR-E23)
                               ("abl_zroute", False, False, False),      # + interoception only through z (ADR-E19)
                               ("abl_ours", True, True, False))},        # our child (grounding + U + z-route), no care
+    # OBS 5.36: the z-route costs ~0.06. Same routes, a higher-FIDELITY affect channel: 8 dims (two unfiltered),
+    # half the noise. Keeps interoception reaching action only through z (the thesis mechanism).
+    **{name: dict(method="vanilla", world=dict(shaping=True, inv_switch_prob=0.0, n_novel=1), dynasty=dict(warm_start=False),
+                  child=dict(grounding=dict(enabled=g, uncertainty=u, unc_mode="rel"), actor=dict(sees_body=False),
+                             mode=dict(z_dim=8, ema=[1.0, 1.0, 0.3, 0.3, 0.1, 0.1, 0.03, 0.01], noise_std=0.05)),
+                  parent=dict(schedule=SEARCHED, schedule_over="life", update_every=6, shaping=dict(mode="none", lesson=3, washout=1)))
+       for name, g, u in (("abl_zroute_wide", False, False), ("abl_ours_wide", True, True))},
     # follow-up if G1 passes but the learned parent under-captures: more decisions per run. Lesson 2,
     # washout 1, scored test 1 -> window 4 (37 per generation instead of 25), higher parent lr.
     "sh_learned_fast": dict(_sh("learned", method="emergent"), parent=dict(
