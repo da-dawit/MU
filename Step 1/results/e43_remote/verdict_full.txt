@@ -1,0 +1,68 @@
+  return _methods._mean(a, axis=axis, dtype=dtype,
+  ret = ret.dtype.type(ret / rcount)
+arm             n     deployed ALONE   life
+cliff_care      7 -0.4205 ± 0.0187   78.2
+cliff_care_reset  5 -0.4296 ± 0.0056   75.3
+cliff_parent    7 -0.4181 ± 0.0157   83.5
+cliff_plain     5 -0.2854 ± 0.0105  134.3
+cliff_shuffled  7 -0.4208 ± 0.0235   78.8
+
+=== E1 honest distress (early -> late in each life) ===
+
+=== E2/E3 affect readouts on the deployed child (alone) ===
+cliff_care     need R^2 from z +0.618 | damage R^2 +0.077 | valence: |corr| z vs -d(body-model err) 0.107 (null 0.005), vs d(policy confidence) 0.234 (null 0.009)
+cliff_care_reset need R^2 from z +0.512 | damage R^2 +0.029 | valence: |corr| z vs -d(body-model err) 0.103 (null 0.005), vs d(policy confidence) 0.231 (null 0.008)
+cliff_parent   need R^2 from z +0.658 | damage R^2 +0.049 | valence: |corr| z vs -d(body-model err) 0.115 (null 0.004), vs d(policy confidence) 0.218 (null 0.007)
+cliff_plain    need R^2 from z +0.414 | damage R^2 +0.136 | valence: |corr| z vs -d(body-model err) 0.093 (null 0.008), vs d(policy confidence) 0.095 (null 0.007)
+cliff_shuffled need R^2 from z +0.607 | damage R^2 +0.064 | valence: |corr| z vs -d(body-model err) 0.125 (null 0.005), vs d(policy confidence) 0.262 (null 0.007)
+
+=== E4 internalisation: deployed ALONE ===
+
+=== X1' adaptation when food turns poisonous (weights frozen) ===
+cliff_care     poison_live   : late-minus-before -0.0653 | food-stepping change -0.003 | L pre -0.400 early -0.478 late -0.465
+cliff_care     poison_frozen : late-minus-before -0.0663 | food-stepping change +0.001 | L pre -0.398 early -0.479 late -0.464
+cliff_care     poison_live_zlesion: late-minus-before -0.0608 | food-stepping change -0.000 | L pre -0.433 early -0.492 late -0.493
+cliff_care_reset poison_live   : late-minus-before -0.0567 | food-stepping change -0.003 | L pre -0.407 early -0.485 late -0.464
+cliff_care_reset poison_frozen : late-minus-before -0.0579 | food-stepping change +0.001 | L pre -0.406 early -0.487 late -0.464
+cliff_care_reset poison_live_zlesion: late-minus-before -0.0577 | food-stepping change +0.004 | L pre -0.424 early -0.501 late -0.481
+cliff_parent   poison_live   : late-minus-before -0.0675 | food-stepping change +0.000 | L pre -0.392 early -0.481 late -0.460
+cliff_parent   poison_frozen : late-minus-before -0.0655 | food-stepping change -0.001 | L pre -0.393 early -0.481 late -0.458
+cliff_parent   poison_live_zlesion: late-minus-before -0.0623 | food-stepping change +0.001 | L pre -0.424 early -0.485 late -0.487
+cliff_plain    poison_live   : late-minus-before -0.2307 | food-stepping change -0.031 | L pre -0.265 early -0.492 late -0.496
+cliff_plain    poison_frozen : late-minus-before -0.2309 | food-stepping change -0.036 | L pre -0.264 early -0.493 late -0.495
+cliff_plain    poison_live_zlesion: late-minus-before -0.2252 | food-stepping change -0.003 | L pre -0.270 early -0.495 late -0.495
+cliff_shuffled poison_live   : late-minus-before -0.0701 | food-stepping change -0.002 | L pre -0.399 early -0.486 late -0.469
+cliff_shuffled poison_frozen : late-minus-before -0.0700 | food-stepping change +0.005 | L pre -0.398 early -0.485 late -0.468
+cliff_shuffled poison_live_zlesion: late-minus-before -0.0663 | food-stepping change -0.000 | L pre -0.428 early -0.492 late -0.495
+
+=== THESIS: adaptation to poisoned food with the affect channel intact vs lesioned ===
+cliff_care     within-life improvement after poisoning: z intact +0.0131 vs z lesioned -0.0018 (paired d +0.66) | food-avoidance learned: -0.003 vs -0.000
+cliff_care_reset within-life improvement after poisoning: z intact +0.0212 vs z lesioned +0.0199 (paired d +0.11) | food-avoidance learned: -0.003 vs +0.004
+cliff_parent   within-life improvement after poisoning: z intact +0.0215 vs z lesioned -0.0013 (paired d +0.85) | food-avoidance learned: +0.000 vs +0.001
+cliff_plain    within-life improvement after poisoning: z intact -0.0041 vs z lesioned +0.0003 (paired d -0.64) | food-avoidance learned: -0.031 vs -0.003
+cliff_shuffled within-life improvement after poisoning: z intact +0.0167 vs z lesioned -0.0029 (paired d +0.62) | food-avoidance learned: -0.002 vs -0.000
+
+=== S1 generational gain (children of parents who have lived vs generation 0; nothing is copied) ===
+cliff_care     gain +0.0118 ± 0.0184  paired d +0.64
+cliff_care_reset gain +0.0013 ± 0.0103  paired d +0.13
+cliff_parent   gain +0.0103 ± 0.0117  paired d +0.88
+cliff_plain    gain +0.0025 ± 0.0110  paired d +0.23
+cliff_shuffled gain +0.0161 ± 0.0180  paired d +0.89
+   cliff_parent vs cliff_shuffled: d = -0.38
+   cliff_parent vs cliff_care: d = -0.10
+   cliff_care vs cliff_care_reset: d = +0.70
+
+=== S2' visual cliff: early-life hits from the NOVEL hazard, generations whose parent has lived (g >= 1) ===
+cliff_care        117.6 ± 4.8 hits per update (n=7)
+cliff_care_reset  169.7 ± 3.8 hits per update (n=5)
+cliff_parent      118.2 ± 2.7 hits per update (n=7)
+cliff_shuffled    118.4 ± 1.8 hits per update (n=7)
+   cliff_parent vs cliff_shuffled: d = +0.08 (positive = fewer hits with the real parent)
+   cliff_parent vs cliff_care: d = -0.17 (positive = fewer hits with the real parent)
+
+=== S2/S3 understanding a change through the parent's emotion (poison, weights frozen) ===
+cliff_parent   recovery alone +0.0215 | parent watching +0.0193 (paired d -0.37) | shuffled parent +0.0234 | parent watching + child z lesioned -0.0053
+               food-stepping change: alone +0.000 | parent -0.004 | shuffled +0.001
+cliff_shuffled recovery alone +0.0167 | parent watching +0.0182 (paired d +0.26) | shuffled parent +0.0167 | parent watching + child z lesioned -0.0013
+               food-stepping change: alone -0.002 | parent -0.009 | shuffled -0.009
+S4 deployed ALONE: cliff_parent -0.4181 vs cliff_care -0.4205 d = +0.14

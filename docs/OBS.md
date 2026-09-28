@@ -1434,3 +1434,29 @@ better children across generations (a genuine pillar-1 route). Control added: `c
 restarts from its innate prior each generation). Box queue `run_queue_e43.sh` now: cliff_parent, cliff_shuffled,
 cliff_care, cliff_care_reset, cliff_plain × 5 = 25 runs (16 parallel on a 96 GB card, ≈ 1 h 45). regress.py
 static + tiny runs pass.
+
+### 5.35 E43 visual-cliff batch (RTX PRO 6000 WS 96GB, 2026-09-28 07:32–08:28 UTC, 31 runs, all pulled)
+
+16 parallel + a slot-filler that added 6 extra seeds to the second wave (31 runs in the time of 25). Full report:
+`results/e43_remote/verdict_full.txt` (the on-box report ran before the extra seeds finished).
+
+| arm (n) | deployed alone | life | early novel-hazard hits (g ≥ 1) | generational gain (paired) |
+|---|---|---|---|---|
+| cliff_parent (7) | −0.418 ± 0.016 | 83 | 118.2 ± 2.7 | +0.010 (d 0.88) |
+| cliff_shuffled (7) | −0.421 ± 0.024 | 79 | 118.4 ± 1.8 | +0.016 (d 0.89) |
+| cliff_care (7) | −0.421 ± 0.019 | 78 | 117.6 ± 4.8 | +0.012 (d 0.64) |
+| cliff_care_reset (5) | −0.430 ± 0.006 | 75 | **169.7 ± 3.8** | +0.001 (d 0.13) |
+| **cliff_plain (5)** | **−0.285 ± 0.011** | **134** | — | +0.003 |
+
+1. **Social referencing: null.** Novel-hazard hits identical with the real parent, a shuffled parent, or none
+   (d +0.08, −0.17); poison recovery with the parent watching no better (d −0.37). The child did not learn to use
+   the parent's belief-table expression.
+2. **Plain PPO far better in the stable world** (−0.285 vs ≈ −0.42, life 134 vs ≈ 80). In the flipping world
+   (E42) they were equal. Hypothesis: our child perceives objects only through belief tables that start empty
+   every life (ADR-E23) and reaches its body state only through z (ADR-E19); in a stable world plain PPO learns
+   object meaning into its weights. Ablation running locally (OBS 5.36).
+3. **Caregiving continuity:** a caregiver that keeps learning across generations → children take far fewer
+   early novel-hazard hits than with a caregiver reset each generation (118 vs 170) and a small generational
+   gain (care vs reset d +0.70). Suggestive of pillar 1 through caregiving, not referencing.
+4. **Thesis lesion replicates** in the affect-route arms (paired d +0.85 parent, +0.66 care, +0.62 shuffled;
+   reset +0.11); plain does not depend on z (−0.64).

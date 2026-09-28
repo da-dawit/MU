@@ -184,6 +184,15 @@ ARMS.update({
                         child=dict(grounding=dict(enabled=False, uncertainty=False), actor=dict(sees_body=True)),
                         parent=dict(schedule=SEARCHED, schedule_over="life", update_every=6,
                                     shaping=dict(mode="none", lesson=3, washout=1))),
+    # --- OBS 5.36 ablation: why is plain PPO far better in the STABLE world? One component at a time,
+    # single fresh life, visual-cliff world, no parent, no caregiver. ---
+    **{name: dict(method="vanilla", world=dict(shaping=True, inv_switch_prob=0.0, n_novel=1), dynasty=dict(warm_start=False),
+                  child=dict(grounding=dict(enabled=g, uncertainty=u, unc_mode="rel"), actor=dict(sees_body=sb)),
+                  parent=dict(schedule=SEARCHED, schedule_over="life", update_every=6, shaping=dict(mode="none", lesson=3, washout=1)))
+       for name, g, u, sb in (("abl_plain", False, False, True),        # = cliff_plain
+                              ("abl_ground", True, False, True),        # + body-grounded perception (ADR-E23)
+                              ("abl_zroute", False, False, False),      # + interoception only through z (ADR-E19)
+                              ("abl_ours", True, True, False))},        # our child (grounding + U + z-route), no care
     # follow-up if G1 passes but the learned parent under-captures: more decisions per run. Lesson 2,
     # washout 1, scored test 1 -> window 4 (37 per generation instead of 25), higher parent lr.
     "sh_learned_fast": dict(_sh("learned", method="emergent"), parent=dict(
