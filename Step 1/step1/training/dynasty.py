@@ -334,7 +334,7 @@ def run_dynasty(cfg_path: str, method: str, seed: int, overrides: dict | None = 
                         per_env=bool(per_env),
                         parent_log_std=[float(v) for v in parent.log_std.detach()],
                         parent_mean_window_reward=float(np.mean([_m(r[3]) for r in records])) if records else 0.0)
-        ev = child.evaluate(eval_world, n_rollouts=2, greedy=False, seed=seed + 7 * g)
+        ev = child.evaluate(eval_world, n_rollouts=2, greedy=False, seed=seed + 7)   # same world every generation (OBS 5.33)
         if ev["level"] > gen_best_perf:
             gen_best_perf, gen_best_snap = ev["level"], child.snapshot()
         if sh_mode:   # does shaping track the hidden flips? (it can only know them through z)

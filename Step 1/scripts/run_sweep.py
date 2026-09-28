@@ -169,7 +169,7 @@ ARMS.update({
     # the parent's expression is its somatic marker (gut). The visual-cliff setup. ---
     **{name: dict(method="family", world=dict(shaping=True, inv_switch_prob=0.0, n_novel=1),
                   child=dict(grounding=dict(uncertainty=True, unc_mode="rel"), call=dict(enabled=True, cost=0.03),
-                             **({"social": dict(enabled=True, expr="gut")} if sref else {})),
+                             **({"social": dict(enabled=True, expr="sides")} if sref else {})),
                   parent=dict(schedule=SEARCHED, update_every=6,
                               family=dict(K=1, lesson=3, washout=1, born_fresh=True, mode="none",
                                           care=dict(mode="learned", lam=[0.005, 0.3]), **({"social": sref} if sref else {}))))

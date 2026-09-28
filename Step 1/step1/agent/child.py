@@ -33,7 +33,9 @@ class ChildEmergent:
         # expression: "gut" = the parent's somatic marker (its body model's predicted body change for each move
         # in the child's scene); "z" = the parent's affect (OBS 5.32: carries no scene information by design)
         self.social_expr_kind = str(acfg.get("social", {}).get("expr", "gut"))
-        self.n_social = (GUT_DIM if self.social_expr_kind == "gut" else int(md["z_dim"])) if self.social else 0
+        # "sides" (OBS 5.33): for each cell next to the child, what the PARENT's belief tables say touching it does
+        # to a body (dEnergy, dDamage) — the parent's as-if bodily consequence per direction, 8 numbers
+        self.n_social = ({"gut": GUT_DIM, "z": int(md["z_dim"]), "sides": 8}[self.social_expr_kind]) if self.social else 0
         self.n_extra = self.grounding.n_scalars + self.n_social
         self.watcher = None                                  # ParentMind or None (generation 0, or alone)
         self.social_expr = torch.zeros(world.B, self.n_social, device=self.device)
@@ -574,6 +576,20 @@ class ParentMind:
         self.gen = torch.Generator().manual_seed(int(seed) + 17)
         self.perm = torch.randperm(self.B, generator=self.gen)
 
+    def sides(self, planes):
+        """(N, 8): for up, down, left, right of the child, sum over object planes present in that cell of the
+        parent's own belief row (dEnergy, dDamage). Zero for empty / out-of-grid cells."""
+        N, P, G, _ = planes.shape
+        Gp = self.mind.grounding.G_obj.mean(0)[:, :2].to(planes.device)          # (P, 2) the parent's knowledge
+        ag = planes[:, 0].flatten(1).argmax(1); ar, ac = ag // G, ag % G
+        out = []
+        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            r, c = ar + dr, ac + dc
+            ok = ((r >= 0) & (r < G) & (c >= 0) & (c < G)).float().unsqueeze(1)
+            cell = planes[torch.arange(N, device=planes.device), 1:, r.clamp(0, G - 1), c.clamp(0, G - 1)]   # (N, P-1)
+            out.append(ok * (cell @ Gp[1:]))
+        return torch.cat(out, 1)
+
     @torch.no_grad()
     def react(self, planes, reset=None):
         m = self.mind
@@ -593,5 +609,8 @@ class ParentMind:
             if m.n_social:                                            # the parent's own parent is not here
                 extra = torch.cat([extra, torch.zeros(planes.shape[0], m.n_social, device=planes.device)], 1)
         self.h, self.z, _ = m.mode(f, body, gut, self.h, self.z, extra)
-        out = gut if self.expr == "gut" else self.z                     # the somatic marker, or the affect
+        if self.expr == "sides":
+            out = self.sides(planes)
+        else:
+            out = gut if self.expr == "gut" else self.z                 # the somatic marker, or the affect
         return out[self.perm] if self.shuffle else out.clone()

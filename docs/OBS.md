@@ -1403,3 +1403,23 @@ referencing test uses stable meanings plus a NOVEL hazard type that parents have
 newborn has not (the visual-cliff setup): arms `cliff_parent`, `cliff_shuffled`, `cliff_care`, `cliff_plain`.
 Also built: `scripts/regress.py` (static check that every override key is read by some code — verified to
 catch injected typos in child, parent and world keys; optional tiny run of every arm), E42 figures and GIFs.
+
+### 5.33 Pilot 2 (visual cliff, gut expression) + two fixes (2026-09-28, Mac)
+
+**Pilot 2 (1 seed, 64 envs, 3 gens × 40 updates):** early-life novel-hazard hits, parent / shuffled / no
+referencing: g1 50 / 55 / 44.5, g2 30 / 32 / 36.5 — no referencing effect. **Why:** the grown parent's belief
+tables DO know the novel hazard injures (dDamage 0.42, same as a regular hazard) but its gut does not express it
+(R² −0.008 for "novel hazard adjacent"): the knowledge lives in the tables, not in the body model's per-move
+predictions (learned from rare contacts). **Fix:** expression `sides` — for each cell next to the child, what
+the parent's own belief tables say touching it does to a body (dEnergy, dDamage): the parent's as-if bodily
+consequence per direction. Verified: "up" damage channel 0.425 with a novel hazard above (n = 99) vs 0.000 for an
+empty cell (n = 11 109). Content is entirely the parent's learned knowledge; the fixed part is only the read-out
+(8 numbers). Gates V1–V3 and regress.py pass.
+
+**Measurement flaw found and fixed (affects E41 P1 and every "generational gain"):** the end-of-generation
+held-out evaluation used a different world seed each generation (`seed + 7g`), so the mix of hidden conditions
+(poor food, fragile body) changed between generations and generation-to-generation comparisons were UNPAIRED.
+All three pilot arms "improved" by +0.14 over generations, including the one where only the caregiver crosses
+generations; E41's constant-care arm showed a "gain" of d 1.3 with nothing inherited. Now every generation is
+evaluated on the same held-out world (family and dynasty loops). **The E41 P1/P2/P3 generational-gain numbers
+(5.27) are WITHDRAWN** as unpaired.

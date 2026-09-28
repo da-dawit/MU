@@ -232,7 +232,9 @@ def run_family(cfg_path: str, seed: int, overrides: dict | None = None, log=prin
                     if ev[i]["level"] > best_snap[i][0]:
                         best_snap[i] = (ev[i]["level"], kids[i].snapshot())
                 steps_axis.append((u + 1) * T * B); perf_axis.append(float(np.mean([e["level"] for e in ev])))
-        evs = [kids[i].evaluate(evals[i], n_rollouts=2, greedy=False, seed=seed + 7 * g + i) for i in range(K)]
+        # the SAME held-out world every generation (OBS 5.33): a per-generation seed changed the mix of hidden
+        # conditions between generations, so generation-to-generation "gains" were unpaired noise
+        evs = [kids[i].evaluate(evals[i], n_rollouts=2, greedy=False, seed=seed + 7 + i) for i in range(K)]
         for i in range(K):
             if evs[i]["level"] > best_snap[i][0]:
                 best_snap[i] = (evs[i]["level"], kids[i].snapshot())
