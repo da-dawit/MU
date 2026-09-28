@@ -22,6 +22,19 @@ valenced, and causally used, and whether removing the pressures makes it vanish.
 
 Keep these three current. They are the memory of the project.
 
+## Co-regulation results (ADR-E42, OBS 5.30)
+
+| infancy: the child cries, the caregiver hears it (never sees the body) and tends | food turns poisonous, all learning off: ours vs plain PPO |
+|---|---|
+| ![infancy](figures/e42/infancy_crying.gif) | ![poison](figures/e42/poison_side_by_side.gif) |
+
+- `figures/e42/e42_1_deployed_alone.png`: every arm deployed alone. Blind care creates dependence.
+- `figures/e42/e42_2_distress_and_weaning.png`: honest crying appears in infancy only if someone answers; weaning emerges.
+- `figures/e42/e42_3_poison_recovery.png`: within-life recovery with weights frozen (ours recover, plain PPO does not); the pre-registered deficit ties, and is shown.
+- `figures/e42/e42_4_z_lesion.png`: switching off the affect channel reduces recovery in our agents, not in plain PPO.
+
+Regenerate: `python "Step 1/scripts/make_figures_e42.py"` and `python "Step 1/scripts/make_gifs_e42.py"`.
+
 ## Figures
 
 ![rollout](figures/rollout_env187.gif)

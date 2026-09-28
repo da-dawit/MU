@@ -165,6 +165,19 @@ ARMS.update({
                               family=dict(K=1, lesson=3, washout=1, born_fresh=True, mode="none",
                                           care=dict(mode="learned", lam=[0.005, 0.3]), social=sref)))
        for name, sref in (("ref_parent", "parent"), ("ref_shuffled", "shuffled"))},
+    # --- ADR-E43 revised (OBS 5.32): stable meanings + a NOVEL hazard type the parent has met in its life;
+    # the parent's expression is its somatic marker (gut). The visual-cliff setup. ---
+    **{name: dict(method="family", world=dict(shaping=True, inv_switch_prob=0.0, n_novel=1),
+                  child=dict(grounding=dict(uncertainty=True, unc_mode="rel"), call=dict(enabled=True, cost=0.03),
+                             **({"social": dict(enabled=True, expr="gut")} if sref else {})),
+                  parent=dict(schedule=SEARCHED, update_every=6,
+                              family=dict(K=1, lesson=3, washout=1, born_fresh=True, mode="none",
+                                          care=dict(mode="learned", lam=[0.005, 0.3]), **({"social": sref} if sref else {}))))
+       for name, sref in (("cliff_parent", "parent"), ("cliff_shuffled", "shuffled"), ("cliff_care", None))},
+    "cliff_plain": dict(method="vanilla", world=dict(shaping=True, inv_switch_prob=0.0, n_novel=1), dynasty=dict(warm_start=False),
+                        child=dict(grounding=dict(enabled=False, uncertainty=False), actor=dict(sees_body=True)),
+                        parent=dict(schedule=SEARCHED, schedule_over="life", update_every=6,
+                                    shaping=dict(mode="none", lesson=3, washout=1))),
     # follow-up if G1 passes but the learned parent under-captures: more decisions per run. Lesson 2,
     # washout 1, scored test 1 -> window 4 (37 per generation instead of 25), higher parent lr.
     "sh_learned_fast": dict(_sh("learned", method="emergent"), parent=dict(

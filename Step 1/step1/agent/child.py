@@ -30,7 +30,10 @@ class ChildEmergent:
         # ADR-E43 social referencing: the parent's own affect reaction enters the child's MODE module (its
         # emotional system), so it can reach action only through the child's own z (math/11)
         self.social = bool(acfg.get("social", {}).get("enabled", False))
-        self.n_social = int(md["z_dim"]) if self.social else 0
+        # expression: "gut" = the parent's somatic marker (its body model's predicted body change for each move
+        # in the child's scene); "z" = the parent's affect (OBS 5.32: carries no scene information by design)
+        self.social_expr_kind = str(acfg.get("social", {}).get("expr", "gut"))
+        self.n_social = (GUT_DIM if self.social_expr_kind == "gut" else int(md["z_dim"])) if self.social else 0
         self.n_extra = self.grounding.n_scalars + self.n_social
         self.watcher = None                                  # ParentMind or None (generation 0, or alone)
         self.social_expr = torch.zeros(world.B, self.n_social, device=self.device)
@@ -563,6 +566,7 @@ class ParentMind:
     is designed to be fear: z^P is whatever the parent's own life made of such scenes.
     shuffle=True gives each child SOME OTHER child's parent reaction (control: same marginal, no relation)."""
     def __init__(self, acfg: dict, world, snapshot, device="cpu", shuffle: bool = False, seed: int = 0):
+        self.expr = str(acfg.get("social", {}).get("expr", "gut"))
         self.mind = ChildEmergent(acfg, world, seed=seed + 4242, rollout_len=1, device=device)
         self.mind.load(snapshot)
         self.B, self.device, self.shuffle = world.B, torch.device(device), bool(shuffle)
@@ -589,4 +593,5 @@ class ParentMind:
             if m.n_social:                                            # the parent's own parent is not here
                 extra = torch.cat([extra, torch.zeros(planes.shape[0], m.n_social, device=planes.device)], 1)
         self.h, self.z, _ = m.mode(f, body, gut, self.h, self.z, extra)
-        return self.z[self.perm] if self.shuffle else self.z.clone()
+        out = gut if self.expr == "gut" else self.z                     # the somatic marker, or the affect
+        return out[self.perm] if self.shuffle else out.clone()

@@ -190,6 +190,8 @@ def run_family(cfg_path: str, seed: int, overrides: dict | None = None, log=prin
                                     entropy=float(np.mean([s["entropy"] for s in sts])),
                                     unc_view=float(np.mean([s.get("unc_view", 0.0) for s in sts])),
                                     plan_depth=float(np.mean([s.get("plan_depth", 1.0) for s in sts])),
+                                    contacts=int(sum(s.get("contacts", 0) for s in sts)),
+                                    novel_contacts=int(sum(s.get("novel_contacts", 0) for s in sts)),
                                     **care_st, **call_st,
                                     flips=int(sum(s.get("flips", 0) for s in sts)), gifts=int(sum(s.get("gifts", 0) for s in sts))))
                 log(f"  g{g} u{u:4d} level={st_avg['level']:+.3f} shape={np.round(np.mean(shape_k, 0), 3).tolist()}")

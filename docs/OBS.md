@@ -1384,3 +1384,22 @@ probe conditions with the parent watching (+ child z lesioned, + shuffled parent
 (sd 0.06–0.13 per dimension) and already correlates with hazards near the child (r ≈ 0.16) from a
 barely-trained smoke parent; the social input is exactly zero with no parent (generation 0 / alone);
 gates V1–V3 pass with the social input on.
+
+### 5.32 Social-referencing pilot 1 failed informatively — the parent's emotion carried no scene information (2026-09-28, Mac)
+
+Pilot (1 seed, 64 envs, 3 gens × 40 updates): generational gain +0.094 with the parent watching but +0.100
+with a SHUFFLED parent (not referencing-specific — likely the persisting caregiver improving); poison recovery
+with the parent watching no better than alone (−0.005 vs −0.002). Measured why, with fully grown E42 adults as
+the parent: **the parent's z predicts nothing about danger near the child** (held-out R² ≤ 0, |r| ≤ 0.09,
+3 parents). By design (ADR-E19) z is the channel that carries the body's own state to action, so a parent
+watching with a healthy body expresses almost nothing about the scene. **The gut** (body-model predicted body
+change per move) of the same flipping-world adults also predicts nothing (R² ≈ 0): in the E38+ world each
+child's meaning regime is inverted about half the time, so what an object means is not in the scene at all.
+Parents raised in the STABLE world (5.19 checkpoints): gut predicts adjacent food R² 0.24–0.30 (hazards ≈ 0 —
+they are rarely touched, so rarely learned), z still ≈ 0.
+**Revision (ADR-E43 revised):** (1) the parent's expression is its somatic marker — its gut, what it feels
+would happen to a body in each direction here (Damasio's as-if body loop), learned in its own life; (2) the
+referencing test uses stable meanings plus a NOVEL hazard type that parents have met in their lives and a
+newborn has not (the visual-cliff setup): arms `cliff_parent`, `cliff_shuffled`, `cliff_care`, `cliff_plain`.
+Also built: `scripts/regress.py` (static check that every override key is read by some code — verified to
+catch injected typos in child, parent and world keys; optional tiny run of every arm), E42 figures and GIFs.
