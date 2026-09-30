@@ -1558,3 +1558,20 @@ emerges when someone answers" — not yet "emotions that let the agent understan
 (1) F1 non-inferiority at 256 envs in both worlds for a child that is actually cared for; (2) M0 + F2 in generations
 ≥ 1; (3) a sham-corrected within-life behavioural adaptation that depends on the non-body part of z and beats plain PPO
 (the crux; E42/E43 predict a null); (4) a two-sided induction effect, then the grown child as caregiver.
+
+### 5.40 Launch checks M2 and M3 (Mac, 2026-09-30) — M2 passes, M3 FAILS: do not rent
+
+**M2 — caregiver at the real life length** (core_stable, 1 seed, 64 envs, 3 gens × 150 updates; control = old shared-net
+caregiver). New per-stage caregiver: early P(tend | cry) **0.786 → 0.543 → 0.544**, P(tend | silent) 0.108 → 0.053 → 0.028
+→ **M0 PASS**; late-life tending 0.261 → 0.007 → 0.004 (weaning inside every generation ≥ 1); honest crying −0.013 →
+**+0.096 → +0.090** (the lineage dyad works, and the signal is stronger in later generations than in generation 0).
+Control: 0.800 → 0.051 → 0.040 (collapses, as in 21/21 earlier seeds). Dependence warning: deployed alone −0.440 vs
+−0.389 for the control (whose later children were effectively uncared for); end-of-generation held-out evaluations
+are similar (−0.392 / −0.404 vs −0.398 / −0.395), so the gap appears on the longer deployed horizon.
+
+**M3 — F1 at the box's scale** (stable world, 256 envs, one life, 2 seeds): plain PPO **−0.271** (−0.283, −0.260); our
+child alone (high-fidelity z, no caregiver) **−0.392** (−0.396, −0.388); our child with a generation-0 caregiver −0.502.
+**Gap 0.12 ≫ the 0.05 "do not rent" line.** The 64-env parity of 5.37 was a small-scale illusion: from 64 to 256 envs
+plain improves by ≈ 0.14, our child by ≈ 0.03. The foundation still loses to basic learning at scale; the batch would
+have failed F1-stable on its first wave. Next (review M3 rule): the component ablation at 256 envs — grounding with
+direct body sense; the high-fidelity z-route without grounding; both — running locally.
