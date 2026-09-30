@@ -212,14 +212,16 @@ ARMS.update({
        for name, spec in (
            ("core", dict(method="family", world=dict(wdict), child=dict(_CORE_CHILD),
                          parent=dict(schedule=SEARCHED, update_every=6, family=dict(K=1, lesson=3, washout=1, born_fresh=True,
-                                     mode="none", care=dict(mode="learned", lam=[0.005, 0.3]))))),
+                                     mode="none", care=dict(mode="learned", lam=[0.005, 0.3], policy="binned", lr=0.05))))),
            ("core_alone", dict(method="family", world=dict(wdict), child=dict(_CORE_CHILD),
                                parent=dict(schedule=SEARCHED, update_every=6, family=dict(K=1, lesson=3, washout=1, born_fresh=True,
                                            mode="none", care=dict(mode="none"))))),
            ("core_reset", dict(method="family", world=dict(wdict), child=dict(_CORE_CHILD),
                                parent=dict(schedule=SEARCHED, update_every=6, family=dict(K=1, lesson=3, washout=1, born_fresh=True,
-                                           mode="none", care=dict(mode="learned", lam=[0.005, 0.3], reset_each_gen=True))))),
-           ("plain", dict(method="vanilla", world=dict(wdict), dynasty=dict(warm_start=False),
+                                           mode="none", care=dict(mode="learned", lam=[0.005, 0.3], reset_each_gen=True, policy="binned", lr=0.05))))),
+           # ONE life, deployed as is: plain used to deploy the best of 4 independent lives while core deploys its
+           # last life only - a selection advantage about the size of F1's margin (pre-box review, OBS 5.39)
+           ("plain", dict(method="vanilla", world=dict(wdict), dynasty=dict(warm_start=False, generations=1),
                           child=dict(grounding=dict(enabled=False, uncertainty=False), actor=dict(sees_body=True), mode=dict(_CORE_MODE)),
                           parent=dict(schedule=SEARCHED, schedule_over="life", update_every=6,
                                       shaping=dict(mode="none", lesson=3, washout=1)))))},
@@ -249,6 +251,8 @@ def main():
     ap.add_argument("--arm-name", default="_json", help="directory name for the ad-hoc arm")
     ap.add_argument("--probes", action="store_true", help="run C5 / B3 / B4 on each deployed child")
     ap.add_argument("--novel-updates", type=int, default=15)
+    ap.add_argument("--probe-set", default="all", choices=["all", "core"],
+                    help="core = only the adaptation probe with poison/sham twins (all that report_core uses)")
     args = ap.parse_args()
     torch.set_num_threads(args.threads)
     raw = yaml.safe_load(open(args.config)); crit = raw["criteria"]
@@ -303,7 +307,11 @@ def main():
                             acfg_run = dict(acfg_run); acfg_run[k] = {**acfg_run.get(k, {}), **v} if isinstance(v, dict) else v
                         child = ChildEmergent(acfg_run, ew, seed=seed + 5, rollout_len=T, device=args.device)
                         child.load(ck["child"]); child.attach(ew.reset(seed + 5))
-                        probes = dict(C5=c5_causal(child, ew, tr, crit, seed=seed),
+                        if args.probe_set == "core":        # only what report_core uses (review, compute lens)
+                            probes = dict(ADAPT=adapt_probe(child, wcfg, B, seed=seed, conds=[
+                                "poison_live", "poison_frozen", "poison_live_zlesion", "sham_live", "sham_frozen", "sham_live_zlesion"]))
+                        else:
+                          probes = dict(C5=c5_causal(child, ew, tr, crit, seed=seed),
                                       B3=b3_isomorphic(child, wcfg, B, seed=seed),
                                       B6=b6_mu_variants(child, wcfg, B, seed=seed),
                                       B11=b11_occlusion(child, wcfg, B, seed=seed),

@@ -27,6 +27,9 @@ experience, with weights frozen, against criteria written down before the runs.
 | Ndousse et al. 2021 (emergent social learning) | agents learn from experts in the environment | a caregiver that regulates the learner, not a demonstrator; developmental timing |
 | Matiisen et al. 2017/2020 (teacher–student curriculum); Dennis et al. 2020 (PAIRED) | a teacher shapes a student's tasks, credited by learning progress / regret | the teacher reads only the student's *affect*; it can act on the student's body; the student later becomes the teacher |
 
+**Honest scope (corrected 2026-09-30).** In the current core (ADR-E44) the caregiver is a separate learner with an
+innate prior; the grown child does NOT yet become the caregiver, and co-regulation results so far hold only when the
+caregiver keeps responding (OBS 5.38). The table above describes the design goal; the evidence is in OBS.
 **Honest scope.** Each ingredient has precedent; the claim is the synthesis and its specific mechanisms
 (costly learned call + age-rising care cost; affect bottleneck through which alone the body reaches action;
 body-grounded beliefs; born-fresh generations with the grown child as caregiver; a frozen-weight emergence

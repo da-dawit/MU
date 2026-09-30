@@ -1088,9 +1088,17 @@ caregiving continuity from referencing.
 
 **Context.** Seven batches stacked mechanisms before the base was solid; in the stable world plain PPO beat our
 child by a wide margin (OBS 5.35), traced to a crude affect channel (OBS 5.36). **Decision.** Freeze one core
-configuration — body, body-grounded beliefs with uncertainty, interoception only through a high-fidelity affect
+configuration — body, body-grounded beliefs (uncertainty input OFF, OBS 5.37), interoception only through a high-fidelity affect
 channel (8 dims, two unfiltered, noise 0.05), the co-regulating caregiver, fresh children per generation — and
 switch everything else off (curriculum parent, world shaping, siblings, social referencing, deliberation: documented
 negatives). Re-establish the positive claims on this core in both worlds against plain PPO at equal experience.
 **F1 (parity with plain PPO in both worlds) gates every other claim.** No new mechanism is added until F1 passes.
 Queue: `run_queue_core.sh` (43 runs). Launch only after local evidence that F1 is passable.
+
+**ADR-E44 amendments (2026-09-30, six-lens pre-box review, OBS 5.38/5.39).** Per-life-stage caregiver (the shared-net
+caregiver stopped answering infants after generation 0); plain PPO lives one life (no best-of-4 selection);
+sham-controlled probe with common random numbers; F1 as a per-world non-inferiority test and a batch gate with a stop
+rule; M0 manipulation check; F2/F3/F6 per generation; F4/F5 sham-corrected; queue with a real smoke gate, FAIL
+detection and a pull script. **Scope:** the core's caregiver is a separate learner with an innate prior, not the grown
+child — pillar 1's "the grown child becomes the parent" is deferred until F1 passes. Launch only after M2 (caregiver at
+real life length) and M3 (F1 at 256 envs on the Mac) pass.

@@ -243,14 +243,17 @@ def _step_rates(buf, G: int = 10):
 
 
 def adapt_probe(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0, pre: int = 2, post: int = 6,
-                bin_steps: int = 64, watcher_factory=None) -> dict:
+                bin_steps: int = 64, watcher_factory=None, conds=None) -> dict:
     """math/08 X1/X2. Normal world for `pre` rollouts, then EVERY env's meaning regime inverts (food injures,
     hazards feed) and `post` rollouts follow. No gradient step anywhere. Run twice: belief tables live, and
     tables frozen at the flip (then any recovery comes from the recurrent state / z, not the designed rule)."""
     out = {}
     g0 = child.grounding.state()
-    conds = ["live", "frozen", "poison_live", "poison_frozen", "poison_live_zlesion"]
-    if watcher_factory is not None:              # math/11 S2/S3: the parent watching during the poisoning
+    # OBS 5.38: every poison condition has a SHAM twin (identical, the poison never arrives) so the statistic
+    # can be corrected for the synchronized death/rebirth transient that the windowed level otherwise measures
+    conds = list(conds) if conds is not None else ["live", "frozen", "poison_live", "poison_frozen", "poison_live_zlesion",
+                                                   "sham_live", "sham_frozen", "sham_live_zlesion"]
+    if watcher_factory is not None and conds is not None and "poison_live_parent" not in conds:
         conds += ["poison_live_parent", "poison_live_parent_zlesion", "poison_live_shuffled"]
     for cond in conds:
         # zlesion (thesis test): the affect channel z is zeroed for the whole probe. If emotion is USED to
@@ -262,6 +265,7 @@ def adapt_probe(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0, 
         child.grounding.load(g0); child.grounding.frozen = False
         w = BatchedWorld(cfg, B, seed=seed + 61, device=eval_world_device(child))
         child.attach(w.reset(seed + 61))
+        child.gen.manual_seed(seed + 61)          # common random numbers: every condition sees the same draws
         child.watcher = (watcher_factory(w, shuffle=cond.endswith("shuffled"))
                          if watcher_factory is not None and ("parent" in cond or "shuffled" in cond) else None)
         bufs = []
@@ -270,6 +274,8 @@ def adapt_probe(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0, 
                 if r == pre:
                     if cond.startswith("poison"):
                         w.cfg.mu_variant = "poison"                 # food turns poisonous, now
+                    elif cond.startswith("sham"):
+                        pass                                        # SHAM twin: nothing changes (OBS 5.38)
                     else:
                         w.k_inv[:] = 1                              # the rules invert for everyone, now
                     child.grounding.frozen = cond.endswith("frozen")

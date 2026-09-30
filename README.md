@@ -24,14 +24,14 @@ Keep these three current. They are the memory of the project.
 
 ## Co-regulation results (ADR-E42, OBS 5.30)
 
-| infancy: the child cries, the caregiver hears it (never sees the body) and tends | food turns poisonous, all learning off: ours vs plain PPO |
+| infancy: the child cries, the caregiver hears it (never sees the body) and tends | food turns poisonous, all learning off: ours vs plain PPO (**see OBS 5.38: the recovery shown is mostly a transient**) |
 |---|---|
 | ![infancy](figures/e42/infancy_crying.gif) | ![poison](figures/e42/poison_side_by_side.gif) |
 
 - `figures/e42/e42_1_deployed_alone.png`: every arm deployed alone. Blind care creates dependence.
-- `figures/e42/e42_2_distress_and_weaning.png`: honest crying appears in infancy only if someone answers; weaning emerges.
-- `figures/e42/e42_3_poison_recovery.png`: within-life recovery with weights frozen (ours recover, plain PPO does not); the pre-registered deficit ties, and is shown.
-- `figures/e42/e42_4_z_lesion.png`: switching off the affect channel reduces recovery in our agents, not in plain PPO.
+- `figures/e42/e42_2_distress_and_weaning.png`: honest crying appears in infancy only if someone answers; weaning emerges. **Note (OBS 5.38):** pooled over generations; in the persisting-caregiver arm it is a generation-0 effect (the caregiver stopped answering infants afterwards).
+- ~~`figures/e42/e42_3_poison_recovery.png`~~ **SUPERSEDED (OBS 5.38):** the within-life "recovery" is mostly a death/rebirth transient that also appears with no poison (sham).
+- ~~`figures/e42/e42_4_z_lesion.png`~~ **SUPERSEDED (OBS 5.38):** the lesion effect shrinks to a small, noisy difference after sham correction; re-tested in the foundation batch (F4).
 
 Regenerate: `python "Step 1/scripts/make_figures_e42.py"` and `python "Step 1/scripts/make_gifs_e42.py"`.
 

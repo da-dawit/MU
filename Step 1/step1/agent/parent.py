@@ -211,9 +211,14 @@ class Carer(nn.Module):
     mode: learned | blind (tends with probability p_blind, ignoring the call)."""
     def __init__(self, mode: str = "learned", kf: float = 0.08, kh: float = 0.05, lam=(0.005, 0.05),
                  p_blind: float = 0.25, lr: float = 3e-3, hidden: int = 16, seed: int = 0,
-                 innate=(0.10, 0.80)):
+                 innate=(0.10, 0.80), policy: str = "mlp", n_age_bins: int = 5):
         super().__init__()
         assert mode in ("learned", "blind"), mode
+        # policy "binned" (OBS 5.38): one learned log-odds per (life stage x cry/silent), each starting at the innate
+        # prior, so learning to wean ADULTS cannot overwrite how INFANTS are answered. With "mlp" (E42/E43) the age
+        # was one scalar into a shared net and the caregiver stopped tending infants after generation 0.
+        assert policy in ("mlp", "binned"), policy
+        self.policy, self.n_bins = policy, int(n_age_bins)
         self.mode, self.kf, self.kh, self.lam, self.p_blind = mode, float(kf), float(kh), tuple(lam), float(p_blind)
         self.net = nn.Sequential(nn.Linear(3, hidden), nn.Tanh(), nn.Linear(hidden, 1))
         self.skip = nn.Linear(3, 1, bias=False)
@@ -227,7 +232,13 @@ class Carer(nn.Module):
             self.net[-1].weight.zero_(); self.net[-1].bias.zero_()
             p0, p1 = innate
             self.skip.weight.copy_(torch.tensor([[float(np.log(p0 / (1 - p0))), float(np.log(p1 / (1 - p1))), 0.0]]))
-        self.opt = torch.optim.Adam(list(self.net.parameters()) + list(self.skip.parameters()) + list(self.base.parameters()), lr=lr)
+        p0, p1 = innate
+        init = torch.tensor([float(np.log(p0 / (1 - p0))), float(np.log(p1 / (1 - p1)))]).repeat(self.n_bins)
+        self.table = nn.Parameter(init.clone())                  # (bins*2,) log-odds, index = bin*2 + call
+        self.btable = nn.Parameter(torch.zeros(self.n_bins * 2))  # baseline per (bin, call)
+        params = ([self.table, self.btable] if self.policy == "binned"
+                  else list(self.net.parameters()) + list(self.skip.parameters()) + list(self.base.parameters()))
+        self.opt = torch.optim.Adam(params, lr=lr)
         self.gen = torch.Generator().manual_seed(int(seed) + 991)
         self.age = 0.0
         self.clear()
@@ -239,8 +250,17 @@ class Carer(nn.Module):
         c = call.float().cpu().unsqueeze(1)
         return torch.cat([1 - c, c, torch.full_like(c, self.age)], 1)
 
+    def _idx(self, x):
+        b = torch.clamp((x[:, 2] * self.n_bins).long(), 0, self.n_bins - 1)
+        return b * 2 + (x[:, 1] > 0.5).long()
+
     def logit(self, x):
+        if self.policy == "binned":
+            return self.table[self._idx(x)].unsqueeze(1)
         return self.net(x) + self.skip(x)
+
+    def baseline(self, x):
+        return self.btable[self._idx(x)] if self.policy == "binned" else self.base(x).squeeze(1)
 
     def lam_now(self) -> float:
         return self.lam[0] + (self.lam[1] - self.lam[0]) * self.age
@@ -269,7 +289,7 @@ class Carer(nn.Module):
         if self.mode == "learned":
             p = torch.sigmoid(self.logit(X)).squeeze(1).clamp(1e-4, 1 - 1e-4)
             logp = Tn * torch.log(p) + (1 - Tn) * torch.log(1 - p)
-            b = self.base(X).squeeze(1)
+            b = self.baseline(X)
             adv = (R - b).detach()
             ent = -(p * torch.log(p) + (1 - p) * torch.log(1 - p)).mean()
             loss = -(adv * logp).mean() - 1e-3 * ent + F.mse_loss(b, R)

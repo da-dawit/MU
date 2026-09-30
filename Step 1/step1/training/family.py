@@ -106,7 +106,8 @@ def run_family(cfg_path: str, seed: int, overrides: dict | None = None, log=prin
     care = fam.get("care")
     carer = Carer(mode=care["mode"], kf=care.get("kf", 0.08), kh=care.get("kh", 0.05),
                   lam=tuple(care.get("lam", (0.005, 0.05))), p_blind=care.get("p_blind", 0.25),
-                  lr=care.get("lr", 3e-3), seed=seed, innate=tuple(care.get("innate", (0.10, 0.80)))) if care and care.get("mode") in ("learned", "blind") else None
+                  lr=care.get("lr", 3e-3), seed=seed, innate=tuple(care.get("innate", (0.10, 0.80))),
+                  policy=care.get("policy", "mlp")) if care and care.get("mode") in ("learned", "blind") else None
     best_params, best_perf = None, -1e30
     parent_life = parent_of_last = None
     per_gen, curves, logs = [], [], []
@@ -124,7 +125,8 @@ def run_family(cfg_path: str, seed: int, overrides: dict | None = None, log=prin
                 # control (OBS 5.33): a caregiver with no continuity - every generation starts from the innate prior
                 carer = Carer(mode=care["mode"], kf=care.get("kf", 0.08), kh=care.get("kh", 0.05),
                               lam=tuple(care.get("lam", (0.005, 0.05))), p_blind=care.get("p_blind", 0.25),
-                              lr=care.get("lr", 3e-3), seed=seed + g, innate=tuple(care.get("innate", (0.10, 0.80))))
+                              lr=care.get("lr", 3e-3), seed=seed + g, innate=tuple(care.get("innate", (0.10, 0.80))),
+                              policy=care.get("policy", "mlp"))
             c.carer = carer
             # ADR-E43: from generation 1 on, the grown child of the previous generation watches and reacts
             sref = fam.get("social")
@@ -181,9 +183,13 @@ def run_family(cfg_path: str, seed: int, overrides: dict | None = None, log=prin
             if kids[0].n_call > 1 and kids[0].buf is not None and "cact" in kids[0].buf:
                 bb = kids[0].buf; m = bb["mask"]; cry = bb["cact"].float(); need = 1.0 - bb["body"][..., 0]
                 hi, lo = m & (need > 0.5), m & (need < 0.15)
+                hurt = m & (bb["body"][..., 1:5].max(-1).values > 0.3); unhurt = m & (bb["body"][..., 1:5].max(-1).values < 0.05)
                 call_st = dict(cry_rate=float(cry[m].mean()),
                                cry_needy=float(cry[hi].mean()) if hi.any() else float("nan"),
-                               cry_sated=float(cry[lo].mean()) if lo.any() else float("nan"))
+                               cry_sated=float(cry[lo].mean()) if lo.any() else float("nan"),
+                               # need split by INJURY too (review S1): a need signal vs a fuel gauge
+                               cry_hurt=float(cry[hurt].mean()) if hurt.any() else float("nan"),
+                               cry_unhurt=float(cry[unhurt].mean()) if unhurt.any() else float("nan"))
             global_update += 1
             if ph >= lesson + washout:
                 for i in range(K):
@@ -197,6 +203,8 @@ def run_family(cfg_path: str, seed: int, overrides: dict | None = None, log=prin
                                     plan_depth=float(np.mean([s.get("plan_depth", 1.0) for s in sts])),
                                     contacts=int(sum(s.get("contacts", 0) for s in sts)),
                                     novel_contacts=int(sum(s.get("novel_contacts", 0) for s in sts)),
+                                    alive=float(np.mean([1.0 - s.get("frac_masked", 0.0) for s in sts])),
+                                    deaths=int(sum(s.get("deaths", 0) for s in sts)),
                                     **care_st, **call_st,
                                     flips=int(sum(s.get("flips", 0) for s in sts)), gifts=int(sum(s.get("gifts", 0) for s in sts))))
                 log(f"  g{g} u{u:4d} level={st_avg['level']:+.3f} shape={np.round(np.mean(shape_k, 0), 3).tolist()}")
@@ -261,6 +269,8 @@ def run_family(cfg_path: str, seed: int, overrides: dict | None = None, log=prin
                     progress_mean=float(np.mean(reward_hist)) if reward_hist else None)
         if learned:
             diag["parent_log_std"] = [float(v) for v in parent.log_std.detach()]
+        if carer is not None and getattr(carer, "policy", "") == "binned":    # the caregiver's state, each generation
+            diag["carer_table_p"] = torch.sigmoid(carer.table.detach()).tolist()
         per_gen.append(dict(gen=g, perf=gen_best, final_eval=evs[bi], parent=diag, windows=windows))
         curves.append(dict(steps=steps_axis, perf=perf_axis)); logs.append(gen_log)
         wb.log_generation(global_update, g, gen_best, evs[bi], {k: v for k, v in diag.items() if isinstance(v, (int, float))})
@@ -280,7 +290,8 @@ def run_family(cfg_path: str, seed: int, overrides: dict | None = None, log=prin
         if traces is not None:
             np.savez_compressed(Path(out_dir) / f"family_seed{seed}_traces.npz", **traces)
         torch.save(dict(child=best_params, parent=(parent.state_dict() if learned else None),
-                        grown_parent=(parent_of_last if born_fresh and G > 1 else None)),     # math/09 P4 (CKA) later
+                        grown_parent=(parent_of_last if born_fresh and G > 1 else None),      # math/09 P4 (CKA) later
+                        carer=(carer.state_dict() if carer is not None else None)),
                    Path(out_dir) / f"family_seed{seed}.pt")
     res["_wb"] = wb
     return res

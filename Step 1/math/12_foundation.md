@@ -24,23 +24,52 @@ positive claims on it, in both worlds, against plain PPO at equal experience.
 * **Everything else is off:** no curriculum parent, no world shaping, no siblings, no social referencing, no
   deliberation, no uncertainty input. They are documented negatives (OBS), not part of the system.
 
-## Arms
+## Amendments before launch (2026-09-30, after the six-lens pre-box review; OBS 5.38/5.39)
 
-Two worlds — **stable** (meanings fixed, plus a novel hazard type) and **flipping** (per-child meaning flips,
-q = 1/1500) — each with:
-`core` (the configuration above), `core_alone` (same child, nobody listens), `plain` (recurrent PPO, sees its body,
-no grounding, no call), and in the stable world `core_reset` (caregiver restarts every generation).
-Fresh children every generation; the same held-out world for every generation (paired).
+* **Caregiver:** per-life-stage policy (5 age bins × cry/silent, each starting at the innate prior; learning rate
+  0.05). The previous caregiver (one shared network with a scalar age input) stopped answering infants after
+  generation 0 in 21/21 seeds (early P(tend|cry) 0.76 → 0.02). Local check (1 seed, short lives): 0.79 / 0.68 / 0.61
+  across generations, weaning 0.53 → 0.19 → 0.05, honest crying in every generation.
+* **Plain PPO lives ONE life**, deployed as is (it used to deploy the best of 4 independent lives while core deploys
+  its last life only). Equal experience per deployed learner; the only thing in core that learns across generations
+  is the 10-entry caregiver table.
+* **Probe:** every poison condition has a sham twin (nothing changes) and every condition starts from the same random
+  numbers; the old windowed "recovery" was mostly the synchronized death/rebirth transient (OBS 5.38).
+* **Scope, stated plainly:** in this core the caregiver is a separate learner with an innate prior. It was never a
+  child. "The grown child becomes the caregiver" (pillar 1, math/09) is NOT tested here; it is deferred until F1 passes.
 
-## Foundation criteria (pre-registered; F1 is the gate for everything else)
+## Arms and seeds (60 runs, queue order = stable-world F1 arms first)
 
-* **F1 Parity with basic learning.** Deployed alone, core ≥ plain − 1 sd (plain's) in BOTH worlds. If F1 fails,
-  no other claim is made from this batch; the foundation is fixed again first.
-* **F2 Honest distress in infancy.** Early-life P(cry | needy) − P(cry | sated): core > core_alone, d > 0.8.
-* **F3 Weaning.** Tending falls with age to near zero (last fifth of life < 0.2 × first fifth).
-* **F4 The affect channel is used to adapt.** Poison probe, weights frozen: switching z off reduces within-life
-  recovery in core (paired d > 0.8) and not in plain.
-* **F5 Frozen-weight recovery vs plain.** Within-life improvement after poisoning, core > plain (d > 0.8); the
-  pre-registered deficit (late − before) is reported alongside, whichever way it goes.
-* **F6 Caregiver continuity** (stable world). Early-life novel-hazard hits in generations ≥ 1: core < core_reset,
-  d > 0.8.
+core_stable ×10, plain_stable ×14 (one life), core_alone_stable ×5, core_reset_stable ×5, core_flip ×7,
+core_alone_flip ×5, plain_flip ×14 (one life). Fresh children every generation; the same held-out world every
+generation (paired). The two worlds differ in two ways (meaning flips; the novel hazard only in stable), so
+cross-world differences are not interpreted.
+
+## Criteria (exactly what `scripts/report_core.py` computes)
+
+* **M0 manipulation check** — in every generation ≥ 1: early-life (first 30 % of life) P(tend | cry) ≥ 0.5 × its
+  generation-0 value AND ≥ 0.3, and P(tend | cry) − P(tend | silent) ≥ 0.2. If M0 fails, F2/F3/F6 read "no lineage
+  caregiving" and are not scored.
+* **F1 non-inferiority (the gate)** — level = deployed traces, steps 256–1024 (after the synchronized-reset
+  transient); one-sided 90 % Welch lower bound of (core − plain) > −δ, δ_stable = 0.02, δ_flip = 0.01. Reported as
+  "non-inferior within δ", never "parity". **Batch gate:** unless F1 passes in BOTH worlds, F2–F6 are NOT CLAIMABLE
+  anywhere. Diagnostic (pre-registered): the same test for core_alone vs plain — core fails but alone passes ⇒
+  care-induced dependence, not an architecture failure. **Stop rule on the box:** once core_stable (10) and
+  plain_stable (14) are complete, F1-stable is computed; if it fails the queue stops.
+* **F2 honest infant distress** — generations ≥ 1: early-life P(cry | energy deficit > 0.5) − P(cry | deficit < 0.15),
+  core vs core_alone, d > 0.8 (bootstrap CI printed). Generation 0 (innate-prior generation) shown separately; the
+  injury split (hurt − unhurt) is reported to tell a need signal from a fuel gauge.
+* **F3** checks that the cost pressure works (not a thesis claim): in every generation ≥ 1, first-fifth tending ≥ 0.3
+  and last-fifth < 0.2 × first-fifth.
+* **F4 (primary thesis test)** — within core, paired over seeds: [(poison − sham)_z intact − (poison − sham)_z off],
+  with the statistic mean(level bins 12–15) − mean(bins 4–7) (256-step windows); dz > 0.8. The lesion's cost before the
+  switch and food-stepping (poison − sham) are reported. Plain is shown as a reference (zeroing its z removes memory,
+  not its body route), not as a control.
+* **F5** — (poison − sham) with frozen weights AND frozen belief tables, core vs plain, d > 0.8.
+* **F6 (two-sided)** — core vs core_reset, generations ≥ 1: novel-hazard hits PER CONTACT in early life; raw hits and
+  all contacts alongside; scored only if the caregiver-free B4 novel_first3 probe agrees in direction.
+* **F8 (descriptive, two-sided)** — core vs core_alone, last generation: deployed level, learning-curve AUC, need/damage
+  decodable from z. A negative sign means dependence.
+F2–F6 are separate replications with no family-wise claim; F4 is the primary thesis test; d comes with a bootstrap
+95 % CI. Honest expectation (review): F4/F5 may well be null and F1 carries a real dependence risk; the point of this
+batch is to report those cleanly.

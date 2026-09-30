@@ -5,7 +5,7 @@
 # inside tmux so it survives disconnects.
 set -euo pipefail
 IP="$1"; PORT="${2:-22}"; PAR="${3:-auto}"; USER="${4:-root}"; KEY="${5:-$HOME/.ssh/vast_ed25519}"; RDIR="${6:-igen_q}"
-QUEUE="${7:-run_queue.sh}"; QOUT="${8:-results/q1}"      # e.g. run_queue_e38.sh results/e38
+QUEUE="${7:?give the queue script explicitly, e.g. run_queue_core.sh}"; QOUT="${8:?give the output dir, e.g. results/core}"
 SSH="ssh -i $KEY -o IdentitiesOnly=yes -p $PORT -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30"
 HERE="$(cd "$(dirname "$0")/../.." && pwd)"          # igen_emergent/
 
@@ -16,6 +16,7 @@ rsync -az --delete -e "$SSH" \
 
 echo "== 2/5 deps + W&B =="
 KEYV=$(awk '/api.wandb.ai/{f=1} f&&/password/{print $2; exit}' "$HOME/.netrc" 2>/dev/null || true)
+[ -n "$KEYV" ] || { echo "W&B key not found in ~/.netrc — refusing to launch with logging silently off"; exit 1; }
 $SSH "$USER@$IP" "bash -lc '
   PY=/venv/main/bin/python; [ -x \$PY ] || PY=python
   if command -v uv >/dev/null; then uv pip install -q --python \$PY numpy pyyaml gymnasium scikit-learn wandb;
@@ -25,7 +26,7 @@ $SSH "$USER@$IP" "bash -lc '
 '"
 
 echo "== 3/5 verify the remote copy really has today's code =="
-$SSH "$USER@$IP" "cd ~/$RDIR/'Step 1' && for pat in 'per_env' 'mu_variant' 'withdraw_after_gen' 'plan_max' 'b6_mu_variants' 'b11_occlusion' '_drive_true' 'set_ent_ceil' 'refusing to fall back' 'set_shaping' 'unc_in_view' 'washout' 'report_e38' 'run_family' 'upload_results' 'unc_mode' 'adapt_probe' 'keep_beliefs' 'plain_ppo' 'born_fresh' 'appraise' 'life_report' 'apply_tend' 'Carer' 'report_e42' 'poison' 'ParentMind' 'report_e43' 'social_expr' 'report_core' '_CORE_CHILD'; do
+$SSH "$USER@$IP" "cd ~/$RDIR/'Step 1' && for pat in 'per_env' 'mu_variant' 'withdraw_after_gen' 'plan_max' 'b6_mu_variants' 'b11_occlusion' '_drive_true' 'set_ent_ceil' 'refusing to fall back' 'set_shaping' 'unc_in_view' 'washout' 'report_e38' 'run_family' 'upload_results' 'unc_mode' 'adapt_probe' 'keep_beliefs' 'plain_ppo' 'born_fresh' 'appraise' 'life_report' 'apply_tend' 'Carer' 'report_e42' 'poison' 'ParentMind' 'report_e43' 'social_expr' 'report_core' '_CORE_CHILD' 'binned' 'sham_' 'noninf'; do
     n=\$(grep -rl \"\$pat\" step1 scripts 2>/dev/null | wc -l); printf '  %-22s in %s files\n' \"\$pat\" \"\$n\"; [ \"\$n\" -gt 0 ] || { echo \"MISSING \$pat — aborting\"; exit 1; }
   done"
 
