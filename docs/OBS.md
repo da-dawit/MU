@@ -1489,3 +1489,35 @@ input −0.423 ± 0.002. **With the high-fidelity affect channel our child is at
 (≈ 0.012, tight spread) — never shown to help anywhere — so it is OFF in the frozen core (ADR-E44). Pipeline
 verified end to end on tiny runs (all core arms, all probes, `report_core.py`, gates V1–V3 on the 8-dim z).
 Box batch ready: `run_queue_core.sh`, 43 runs.
+
+### 5.38 CORRECTIONS from the pre-box review (2026-09-30) — two E42/E43 claims withdrawn or shrunk
+
+A six-lens review (validity, code, statistics, thesis, literature, compute; findings adversarially verified)
+found, and I re-checked directly:
+
+**1. The persisting caregiver stops caring after generation 0.** Early-life P(tend | cry) by generation:
+care_learned (E42) **0.761 → 0.022 → 0.011 → 0.007**; care_noinnate 0.305 → 0.010 → …; cliff_care (E43) 0.757 →
+0.045 → 0.048 → 0.056. Only the reset arm keeps caring (0.74–0.79 every generation). Honest infant crying by
+generation: care_learned +0.165 in g0, **0.000** in g1–g3; cliff_care_reset +0.13 / +0.14 / +0.10 / +0.14.
+Consequences:
+- The E42 honest-distress effect (+0.041, d 4.4, 5.30 item 1) is a generation-0 effect averaged over four
+  generations. The phenomenon is REAL and ROBUST whenever the caregiver responds (every generation of the reset
+  arm), but the persisting caregiver does not keep responding.
+- **"Caregiver continuity" (5.35 item 3, 118 vs 170 novel-hazard hits) is WITHDRAWN**: it compared neglect
+  (continuing caregiver, ~5 % tending) with care (reset, ~75 %), and follows total contacts.
+- The deployed "core" child of E42/E43 was raised almost alone; E42's deployed-alone ranking is not a
+  co-regulation effect.
+- Cause (review, code lens): the caregiver's policy shares one small network across ages with a scalar age
+  input, so late-life learning at high care cost overwrites infancy responsiveness.
+
+**2. The frozen-weight "recovery after poisoning" is mostly a death/rebirth transient.** With common random
+numbers, 4 E42 seeds, 128 envs: care_learned "improvement" poison +0.019 vs **SHAM (no poison) +0.0135**;
+sham-corrected +0.005 ± 0.010 vs plain −0.006 ± 0.004; z-lesion difference-in-differences +0.009 (plain −0.003).
+The E42 claims "ours recover within life, plain does not (d 2–5.6)" and the thesis-lesion effect "paired d
+0.7–1.9" (5.30 items 3–4; 5.35 item 4) are **WITHDRAWN as stated**; a small poison-specific difference in our
+favour may remain and must be re-tested with sham-corrected, pre-registered statistics.
+
+**What still stands:** the world and verification discipline; honest infant distress WHEN a caregiver responds;
+weaning dynamics in generation 0; blind care creating dependence; the social-referencing null; the
+affect-channel-fidelity diagnosis (5.36/5.37). Figures in `figures/e42/` that show the withdrawn statistics
+(e42_3, e42_4, the poison GIF caption) must be marked as superseded.
