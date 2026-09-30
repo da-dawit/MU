@@ -1521,3 +1521,40 @@ favour may remain and must be re-tested with sham-corrected, pre-registered stat
 weaning dynamics in generation 0; blind care creating dependence; the social-referencing null; the
 affect-channel-fidelity diagnosis (5.36/5.37). Figures in `figures/e42/` that show the withdrawn statistics
 (e42_3, e42_4, the poison GIF caption) must be marked as superseded.
+
+### 5.39 Six-lens pre-box review of the foundation batch, and what was changed (2026-09-30)
+
+**Method.** Six independent reviewers (scientific validity, code audit, statistics/power, thesis alignment,
+literature, compute), 45 findings; every blocker/major finding checked by two skeptics told to refute it (one lens:
+reproduce the evidence; one: is the change necessary and safe), minor ones by one judge; then a synthesis. A usage
+limit interrupted verification; the workflow was resumed from cache and completed (83 agents). The two blockers were
+re-checked by hand (5.38).
+
+**Changed (committed before any launch):**
+1. **Lineage caregiver** — per-life-stage policy (5 age bins × cry/silent, innate prior per bin, lr 0.05). Local, 1 seed,
+   64 envs, 3 gens × 60 updates: shared-net control collapses (0.80 → 0.23 → 0.13); per-stage at lr 0.003 keeps infants
+   (0.79 / 0.78 / 0.78) but never weans (late tending 0.54); **lr 0.05: 0.79 / 0.68 / 0.61, weaning 0.53 → 0.19 → 0.05,
+   honest crying +0.047 / +0.084 / +0.057**; lr 0.15 unstable. Warning seen already: the actually-cared-for child did
+   worse alone (−0.451 vs −0.426) — dependence is a real F1 risk.
+2. **Plain PPO = one life**, deployed as is (was best of 4 lives).
+3. **Probe** — sham twin for every poison condition, common random numbers; a live bug caught by the review (the sham
+   fell into the rule-inversion branch) fixed before any use.
+4. **report_core** — M0; F1 per-world non-inferiority (δ 0.02 stable / 0.01 flip, one-sided 90 %) as a batch gate with a
+   core_alone-vs-plain dependence diagnostic; F1 level from deployed traces steps 256–1024 (the old full window flips
+   verdicts near parity: on E42 data the flip-world core now reads −0.006 below plain and FAILS δ 0.01); F2/F3/F6 per
+   generation; F4/F5 sham-corrected on 256-step windows; F6 per contact with a B4 direction check; F8; bootstrap CIs.
+5. **Queue** — smoke gate over all 7 arms (aborts on failure or missing sham keys), FAIL detection, F1-stable stop
+   rule, re-feed of missing runs, completeness check, DONE marker; `pull_results.sh` pulls .pt/.npz too;
+   `remote_queue.sh` requires explicit queue arguments and a W&B key.
+6. **math/12 pre-registration** rewritten to exactly what the report computes; **scope stated**: the core's caregiver is
+   a separate learner with an innate prior, not the grown child (pillar 1's "grown child becomes the parent" deferred).
+
+**Launch conditions (review M2/M3):** M2 — the caregiver at the real life length (3 gens × 150 updates) keeps M0 and the
+shared-net control collapses; M3 — F1 at the box's scale (256 envs, one life) on the Mac: plain vs core_alone vs core
+(gap ≤ 0.03 → rent; ≥ 0.05 → don't, redo the fidelity ablation at 256 envs). Both running now.
+
+**The review's honest assessment (kept on record).** After 5.38 the thesis currently supports "an honest need signal
+emerges when someone answers" — not yet "emotions that let the agent understand the world". A strong result needs:
+(1) F1 non-inferiority at 256 envs in both worlds for a child that is actually cared for; (2) M0 + F2 in generations
+≥ 1; (3) a sham-corrected within-life behavioural adaptation that depends on the non-body part of z and beats plain PPO
+(the crux; E42/E43 predict a null); (4) a two-sided induction effect, then the grown child as caregiver.
