@@ -51,6 +51,14 @@ single-seed and local.
 - Sterling P. (2012). Allostasis: a model of predictive regulation. *Physiology & Behavior* 106(1), 5–15.
 - Garcia J., Koelling R.A. (1966). Relation of cue to consequence in avoidance learning. *Psychonomic Science* 4, 123–124. — Aversion learned from a single pairing. **Why the one-contact memory must believe its first contact fully (math/13 §2b).**
 
+### Dual-process thinking: emotion as System 1 (Dawit's framing, IDEA.md, 2026-10-01)
+- Kahneman D. (2011). *Thinking, Fast and Slow.* Farrar, Straus and Giroux. — System 1 (fast, automatic, intuitive) and System 2 (slow, effortful). **The framing of the developed gut.**
+- Evans J.St.B.T., Stanovich K.E. (2013). Dual-process theories of higher cognition: advancing the debate. *Perspectives on Psychological Science* 8(3), 223–241.
+- Finucane M.L., Alhakami A., Slovic P., Johnson S.M. (2000). The affect heuristic in judgments of risks and benefits. *Journal of Behavioral Decision Making* 13(1), 1–17; Slovic P., Finucane M.L., Peters E., MacGregor D.G. (2007). The affect heuristic. *European Journal of Operational Research* 177(3), 1333–1352. — Options judged by the feeling they evoke. **What the fast gut is.**
+- Gigerenzer G., Gaissmaier W. (2011). Heuristic decision making. *Annual Review of Psychology* 62, 451–482. — Heuristics are fast and accurate in the environment they fit.
+- Thompson V.A., Prowse Turner J.A., Pennycook G. (2011). Intuition, reason, and metacognition. *Cognitive Psychology* 63(3), 107–140. — A feeling of rightness decides whether System 2 is engaged. **The planned System 2 test.**
+- Daw N.D., Niv Y., Dayan P. (2005). Uncertainty-based competition between prefrontal and dorsolateral striatal systems for behavioral control. *Nature Neuroscience* 8, 1704–1711; Keramati M., Dezfouli A., Piray P. (2011). Speed/accuracy trade-off between the habitual and the goal-directed processes. *PLoS Computational Biology* 7(5), e1002055. — Habit vs deliberation arbitrated by uncertainty and the cost of time. **Why deliberation is an action charged in energy.**
+
 ### Computational accounts of affect
 - †Joffily M., Coricelli G. (2013). Emotional valence and the free-energy principle. *PLoS Computational Biology* 9(6), e1003094. — Valence as the negative rate of change of free energy. **E3 correlate.**
 - †Hesp C., Smith R., Parr T., Allen M., Friston K.J., Ramstead M.J.D. (2021). Deeply felt affect: the emergence of valence in deep active inference. *Neural Computation* 33(2), 398–446. — Valence as confidence in one's own action model. **E3 correlate (policy confidence).**

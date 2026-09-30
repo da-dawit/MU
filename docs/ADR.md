@@ -1127,3 +1127,7 @@ memory (`first_full`) in every diagnostic arm with belief tables, and one arm wi
 prediction G5) to isolate it — 9 arms × 4 seeds; (4) G3's statistic is the after-first-contact rate of the live agent
 against the same agent with its memory frozen (the before-rate is 0 by construction); (5) the queue scripts size their
 parallelism from GPU memory (`auto`, 5 GB per run, at most 20), which is what `remote_queue.sh` passes by default.
+
+**Framing (Dawit, 2026-10-01; IDEA.md "Emotion as System 1").** The developed gut is System 1's affect heuristic: moves
+are judged by how they feel from the child's own experience, with no search. System 2 (deliberation that emotion calls on
+when the gut is uncertain or conflicted) is the next mechanism, deferred under ADR-E44 until F1 passes.

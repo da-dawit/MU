@@ -439,6 +439,30 @@ its adaptation when the world changes (X1′), its transfer to relabelled worlds
 Manipulation (Step 4) inherits the same body interface (skin, pain as lost capacity, force/contact as the
 consequence channels); reasoning is the deliberation pathway, whose depth the agent chooses from its own state.
 
+## Emotion as System 1 (Dawit, 2026-10-01)
+
+*"Our idea was to bring out emotions and that System 1's heuristical thinking."* Emotions are the substrate of fast,
+intuitive, heuristic thinking — Kahneman's System 1: an option is judged by how it feels, from one's own bodily
+experience, instantly and without reasoning (the affect heuristic, Slovic et al. 2007). Reasoning — System 2 — is slow
+and costly, and emotion decides when to call on it (the feeling of rightness, Thompson et al. 2011; in the brain and in
+RL, the arbitration between habitual and deliberative control by uncertainty and the cost of time, Daw et al. 2005,
+Keramati et al. 2011). Heuristics are not errors: in the world they were learned in they are fast and usually right
+(Gigerenzer & Gaissmaier 2011).
+
+In IGEN:
+- **System 1** = the reactive policy that reaches action only through the affect channel z, now with the developed gut
+  (ADR-E45): every possible move is felt through the child's own one-contact memory. The heuristics are learned from
+  experience, never designed — one burn is enough.
+- **Its signature errors are evidence too:** over-generalisation (a new thing that behaves like a bad thing feels bad)
+  and avoidance that keeps a wrong belief from ever being corrected — the self-confirming pessimism we measured
+  (OBS 5.5, ADR-E24), which is how avoidance keeps fears alive in people.
+- **System 2** = deliberation with the body model (lookahead charged in energy; depth is an action the child chooses).
+  Deferred until the foundation passes (ADR-E44). The test then: emotion decides WHEN to think — deeper deliberation
+  when the gut is uncertain or conflicted (food next to a hazard), none when it is clear.
+
+What shows System 1 emerged, tested now in the diagnostic batch: good fast decisions with no deliberation (G1, G2),
+learning from a single bad experience (G3), and that effect shrinking when the emotion channel is switched off (G3 z-off).
+
 ## The developed gut feeling (ADR-E45, 2026-09-30) — the mechanism the thesis names first
 
 §0 says emotions are "a gut feeling before an action"; §1(c) says understanding is "an internal state that predicts
