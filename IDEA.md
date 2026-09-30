@@ -438,3 +438,29 @@ at test time and the agent's understanding of the world must degrade — its bel
 its adaptation when the world changes (X1′), its transfer to relabelled worlds (B3) — not only its behaviour.
 Manipulation (Step 4) inherits the same body interface (skin, pain as lost capacity, force/contact as the
 consequence channels); reasoning is the deliberation pathway, whose depth the agent chooses from its own state.
+
+## The developed gut feeling (ADR-E45, 2026-09-30) — the mechanism the thesis names first
+
+§0 says emotions are "a gut feeling before an action"; §1(c) says understanding is "an internal state that predicts
+self-relevant consequences before they happen". Measured: the agent's gut (§4.3 body model) was undeveloped —
+it predicted nearby danger with R² ≈ 0 while the agent's own belief tables knew a hazard costs 0.42 damage. Knowledge
+existed but never became a feeling before an action (Bechara et al. 1997: "without such biases, overt knowledge may be
+insufficient to ensure advantageous behavior").
+
+**Now the gut has two systems, as in brains** (`Step 1/math/13_gut_feeling.md`): a FAST gut — for every possible move,
+what the child's own one-contact memory says touching the thing there would do to its body (one burn is enough) — and
+the SLOW gut, the learned body model. Both flow into the emotion system z; the actor feels its body and its gut ONLY
+through z. Nothing says what is good or bad; the content is the child's own experience; whether and how the feeling is
+used is learned from reward.
+
+**Why emotion-driven learning should then be far better than plain learning, and where:** learning from one bad
+experience (a never-seen hazard avoided after a single contact, weights frozen), learning speed early in life,
+re-learning when the world changes, transfer to new objects. The diagnostic batch tests exactly these (G1–G4), with the
+decisive control of plain PPO handed the same gut directly — which separates "the information helps" from "the emotion
+route helps".
+
+**One burn is enough — now literally (2026-09-30).** The one-contact memory used to remember a contact as 30 % of
+itself (an average that starts at "unknown"); it now believes the first contact fully and averages the next few — a
+correction of the memory's statistics, not a value (math/13 §2b). And the 256-env ladder showed where our child loses to
+plain learning at scale: not in the emotion route (≈ 0.01) but in perceiving the world only through what things did to
+the body (≈ 0.09). The diagnostic batch tests whether a true one-contact memory closes that gap (G5).

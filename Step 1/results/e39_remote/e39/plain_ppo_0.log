@@ -1,0 +1,53 @@
+[run] plain_ppo_seed0 ...
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run f5tgi0ed
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20260927_103133-f5tgi0ed
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run plain_ppo_seed0
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/f5tgi0ed
+[done] plain_ppo_seed0 best=-0.3472 deployed={'level': -0.39947090297937393, 'deaths': 1223, 'mean_life': 76.11201962387571} 971s
+/venv/main/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py:3036: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/venv/main/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+wandb: uploading artifact plain_ppo_seed0; updating run metadata
+wandb: uploading artifact plain_ppo_seed0
+wandb: uploading artifact plain_ppo_seed0; uploading history steps 605-605, summary
+wandb: uploading config.yaml; uploading output.log
+wandb: uploading data
+wandb: 
+wandb: Run history:
+wandb:                body/loss ▄▄▂▂▂▂▂▁▁▄▄▃▃▃▂▂▁▆▅▄▃▂▂▂▂█▄▄▅▄▄▄▃▃▃▂▂▁▂▁
+wandb:                child/ate ▁▄▄▄▄▅▅▅▅▁▂▄▄▄▄▄▄▅▅▅█▂▂▄▄▄▄▅▄▄▁▃▅▄▄▅▄▄▄▆
+wandb:           child/contacts ▂▂▅▅▄▅▆▆█▇▂▆▇▆▆▆▅▆▆▇▆█▇▁▁▇▅▆▆▅▆▇▇▆▅▅▆▆▆▆
+wandb:             child/deaths █▆▆▃▄▅▅▅▄▅▄▃▃▄▄▃▂▁▆▅▅▅▅▄▄▄▃▃▂▁▇▇▇▇▄▄▃▂▂▁
+wandb:        child/frac_masked ▆▆▅▄▃▃▃▂▂█▄▄▄▄▄▃▄▄▃▃▂▂▂▁▇▆▅▆▂▂▂▂▆▆▅▅▄▄▃▂
+wandb:              child/level ▁▂▂▅▅▆▆▆▆▅▆▇▅▅▅▆▆▆▇▇██▃▅▅▅▅▅▆█▂▂▂▂▅▅▅▆▆█
+wandb: child/mean_life_at_death ▁▂▄▄▃▄▆▇▆▇▃▄▅▃▅▅▆▅▇▇▁▁▁▂▂▅▄▄▅▆▆▇█▇▁▂▄▅█▇
+wandb:     child/novel_contacts ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:             crit/C1_pass ▁
+wandb:       crit/C1_rho_logits ▁
+wandb:                      +57 ...
+wandb: 
+wandb: Run summary:
+wandb:                body/loss 0.00161
+wandb:                child/ate 2508
+wandb:           child/contacts 665
+wandb:             child/deaths 231
+wandb:        child/frac_masked 0.13803
+wandb:              child/level -0.30696
+wandb: child/mean_life_at_death 103.36797
+wandb:     child/novel_contacts 0
+wandb:             crit/C1_pass 1
+wandb:       crit/C1_rho_logits 0.22512
+wandb:                      +57 ...
+wandb: 
+wandb: 🚀 View run plain_ppo_seed0 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/f5tgi0ed
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 5 W&B file(s), 0 media file(s), 5 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20260927_103133-f5tgi0ed/logs
+plain_ppo          n=1 level=-0.3995±0.0000 life=  76.1±0.0 C1=1 C2=0 C3=1 C4=0 C5=0 lesion=+0.04 B3={'plane_perm': 1.07, 'action_perm': 0.66, 'mirror': 0.99} B4drop=+0.30

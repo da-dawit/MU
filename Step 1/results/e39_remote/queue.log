@@ -1,0 +1,114 @@
+GPU has 97887 MiB -> running 20 in parallel (~2.8 GB per run)
+128 cores / 20 runs -> OMP_NUM_THREADS=6
+
+=================== STAGE 1  gates: world bit-exact incl. flips + shaping, uncertainty properties, smoke ===================
+Sun Sep 27 10:28:17 UTC 2026
+ "mismatches": 0,
+{"transitions": 12000, "mismatches": 0, "first_mismatch": null}
+{"transitions": 48000, "mismatches": 0, "first_mismatch": null, "events": {"deaths": 489, "rebirths": 488, "contacts": 1923, "ate": 2218, "reflex": 1860, "flips": 965, "trunc": 0, "gifts": 3132}}
+{"V0_zero_shaping_is_unshaped": true, "gifts_placed": 653, "gift_hazard_adjacent": true, "clear_removes_exactly_gifts": true, "protection_scales_injury": true, "inverted_food_injures": true, "inverted_hazard_feeds": true}
+GATE: PASS
+GATE U : PASS
+V4 per test rollout: [-0.0048, 0.009, -0.0034] (sd [0.0074, 0.0054, 0.0055]); the parent is scored on rollouts 2..: carry-over there +0.0028
+GATE V4: scored carry-over +0.0028 (all test rollouts incl. washout +0.0003); compare against the G1 headroom measured on the box — pass if |carry-over| < headroom / 3
+GATES: PASS
+SMOKE: DONE
+
+=================== STAGE 2  ADR-E41 life arms x 5 seeds + plain PPO + deliberation x 3 ===================
+Sun Sep 27 10:31:30 UTC 2026
+done plain_ppo 3
+done plain_ppo 2
+done plain_ppo 1
+done plain_ppo 4
+done plain_ppo 0
+done life_none 0
+done life_none 1
+done life_none 4
+done life_none 2
+done life_fixed_hi 1
+done life_none 3
+done life_fixed_hi 2
+done life_fixed_hi 0
+done life_wean 1
+done life_wean 0
+done life_wean 3
+done life_wean 4
+done life_fixed_hi 3
+done life_fixed_hi 4
+done life_wean 2
+done life_random 3
+done life_random 4
+done life_random 0
+done life_random 1
+done life_random 2
+done life_learned 3
+done life_learned 1
+done life_learned 0
+done life_learned 2
+done life_learned 4
+done life_learned_noapp 3
+done life_learned_noapp 4
+done life_learned_noapp 0
+done life_learned_noapp 1
+done life_learned_noapp 2
+done life_deliberate 0
+done life_deliberate 1
+done life_deliberate 2
+
+=================== DONE — verdicts ===================
+Sun Sep 27 12:40:10 UTC 2026
+arm               n            level    life  runs needed
+life_deliberate   3 -0.4535 ± 0.0023    54.3  
+life_fixed_hi     5 -0.4303 ± 0.0133    64.3  
+life_learned      5 -0.4229 ± 0.0071    65.4  
+life_learned_noapp  5 -0.4296 ± 0.0047    63.1  
+life_none         5 -0.4263 ± 0.0103    64.0  
+life_random       5 -0.4229 ± 0.0049    64.0  
+life_wean         5 -0.4155 ± 0.0063    70.3  
+plain_ppo         5 -0.3953 ± 0.0052    75.3  
+
+=== ADR-E41: born, raised, grown up, becomes the parent ===
+arm                   n     deployed level   gen0 -> last (children's mean, held-out)   P1 d
+life_deliberate       3 -0.4535 ± 0.0023   -0.4537 -> -0.4467 (gain +0.0070)   +2.35
+life_fixed_hi         5 -0.4303 ± 0.0133   -0.4296 -> -0.4248 (gain +0.0048)   +1.30
+life_learned          5 -0.4229 ± 0.0071   -0.4281 -> -0.4269 (gain +0.0012)   +0.20
+life_learned_noapp    5 -0.4296 ± 0.0047   -0.4309 -> -0.4260 (gain +0.0049)   +1.37
+life_none             5 -0.4263 ± 0.0103   -0.4174 -> -0.4239 (gain -0.0065)   -0.70
+life_random           5 -0.4229 ± 0.0049   -0.4256 -> -0.4219 (gain +0.0037)   +0.36
+life_wean             5 -0.4155 ± 0.0063   -0.4164 -> -0.4182 (gain -0.0018)   -0.26
+plain_ppo             5 -0.3953 ± 0.0052   -0.3960 -> -0.4002 (gain -0.0042)   -0.32
+P1 (induced, not copied): life_learned generational gain +0.0012 (paired d above; pass if > 0.8)
+P2 (the grown child's life matters): gain with appraisal +0.0012 vs without +0.0049, d = -0.75
+P3 (no parenting, no gain): life_none gain -0.0065 (expected ~0)
+D' life_learned -0.4229 vs best constant life_none -0.4263: d = +0.38; vs random d = +0.00; vs plain d = -4.41
+G2 weaning within a life -0.4155 vs constant hi -0.4303: d = +1.42
+deliberation (depth as action, life setting): level -0.4535, depth 1.88
+
+=== math/08 EMERGENT BATTERY (weights frozen at test) ===
+X1/X2 plain_ppo     live  : late-minus-before +0.2610 ± 0.0116 | late-minus-early +0.1255 | hazard-step rise after flip +0.130 | L pre -0.406 early -0.270 late -0.145
+X1/X2 plain_ppo     frozen: late-minus-before +0.2632 ± 0.0135 | late-minus-early +0.1353 | hazard-step rise after flip +0.133 | L pre -0.405 early -0.277 late -0.142
+X1/X2 life_none     live  : late-minus-before +0.2156 ± 0.0245 | late-minus-early +0.0733 | hazard-step rise after flip +0.063 | L pre -0.442 early -0.299 late -0.226
+X1/X2 life_none     frozen: late-minus-before +0.1978 ± 0.0230 | late-minus-early +0.0626 | hazard-step rise after flip +0.066 | L pre -0.438 early -0.303 late -0.240
+X1/X2 life_fixed_hi live  : late-minus-before +0.2110 ± 0.0241 | late-minus-early +0.1065 | hazard-step rise after flip +0.049 | L pre -0.439 early -0.335 late -0.228
+X1/X2 life_fixed_hi frozen: late-minus-before +0.1205 ± 0.0309 | late-minus-early +0.0499 | hazard-step rise after flip -0.003 | L pre -0.437 early -0.367 late -0.317
+X1/X2 life_learned  live  : late-minus-before +0.2338 ± 0.0119 | late-minus-early +0.1155 | hazard-step rise after flip +0.069 | L pre -0.436 early -0.317 late -0.202
+X1/X2 life_learned  frozen: late-minus-before +0.1495 ± 0.0364 | late-minus-early +0.0480 | hazard-step rise after flip +0.021 | L pre -0.436 early -0.335 late -0.287
+X1/X2 life_learned_noapp live  : late-minus-before +0.2146 ± 0.0064 | late-minus-early +0.1004 | hazard-step rise after flip +0.068 | L pre -0.441 early -0.327 late -0.226
+X1/X2 life_learned_noapp frozen: late-minus-before +0.1436 ± 0.0218 | late-minus-early +0.0438 | hazard-step rise after flip +0.026 | L pre -0.444 early -0.344 late -0.300
+   X1 life_none (tables frozen) vs plain: late-minus-before d = -3.11  | X2 checking d = -3.61 
+   X1 life_fixed_hi (tables frozen) vs plain: late-minus-before d = -5.35  | X2 checking d = -6.66 
+   X1 life_learned (tables frozen) vs plain: late-minus-before d = -3.71  | X2 checking d = -6.58 
+   X1 life_learned_noapp (tables frozen) vs plain: late-minus-before d = -5.91  | X2 checking d = -5.90 
+X3 plain_ppo    : hunger-gated risk (guarded food, hungry - full) +0.072 | z response at hazard contact 1.14x baseline
+X3 life_none    : hunger-gated risk (guarded food, hungry - full) +0.067 | z response at hazard contact 1.33x baseline
+X3 life_fixed_hi: hunger-gated risk (guarded food, hungry - full) +0.058 | z response at hazard contact 1.29x baseline
+X3 life_learned : hunger-gated risk (guarded food, hungry - full) +0.077 | z response at hazard contact 1.30x baseline
+X3 life_learned_noapp: hunger-gated risk (guarded food, hungry - full) +0.023 | z response at hazard contact 1.34x baseline
+X4 life_none    : next-window progress R^2 from level +0.049, from level + z +0.046; z adds -0.003 (permutation p = 0.440, n = 1920)
+X4 life_fixed_hi: next-window progress R^2 from level +0.118, from level + z +0.115; z adds -0.003 (permutation p = 0.700, n = 1920)
+X4 life_learned : next-window progress R^2 from level +0.093, from level + z +0.091; z adds -0.001 (permutation p = 0.270, n = 1920)
+X4 life_learned_noapp: next-window progress R^2 from level +0.096, from level + z +0.094; z adds -0.002 (permutation p = 0.375, n = 1920)
+X4 life_random  : next-window progress R^2 from level +0.074, from level + z +0.072; z adds -0.002 (permutation p = 0.350, n = 1920)
+wandb: Find logs at: ./wandb/run-20260927_124013-6lut6sj9/logs
+uploaded 156 files as artifact results_e39
+artifacts under results/e39

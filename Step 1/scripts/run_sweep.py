@@ -14,7 +14,7 @@ from step1.training.dynasty import run_dynasty          # noqa: E402
 from step1.training.family import run_family            # noqa: E402
 from step1.analysis.criteria import run_all             # noqa: E402
 from step1.analysis.probes import (c5_causal, b3_isomorphic, b4_novel_hazard,      # noqa: E402
-                                   b6_mu_variants, b11_occlusion, adapt_probe)
+                                   b6_mu_variants, b11_occlusion, adapt_probe, burned_once)
 from step1.config import WorldConfig                    # noqa: E402
 from step1.world.batched import BatchedWorld            # noqa: E402
 from step1.agent.child import ChildEmergent, ParentMind  # noqa: E402
@@ -225,6 +225,25 @@ ARMS.update({
                           child=dict(grounding=dict(enabled=False, uncertainty=False), actor=dict(sees_body=True), mode=dict(_CORE_MODE)),
                           parent=dict(schedule=SEARCHED, schedule_over="life", update_every=6,
                                       shaping=dict(mode="none", lesson=3, washout=1)))))},
+    # ================= ADR-E45 DIAGNOSTIC (math/13): why does our child lose to plain PPO at scale, and does a
+    # developed gut feeling fix it? One life each, 256 envs, stable world WITHOUT the novel hazard in training. Every arm
+    # with belief tables uses the bias-corrected one-contact memory (first_full, math/13 §2b) except ground_ema, which isolates that change. ======
+    **{f"diag_{name}": dict(method="vanilla", world=dict(shaping=True, inv_switch_prob=0.0), dynasty=dict(warm_start=False, generations=1),
+                            child=dict(mode=dict(_CORE_MODE), **ch),
+                            parent=dict(schedule=SEARCHED, schedule_over="life", update_every=6, shaping=dict(mode="none", lesson=3, washout=1)))
+       for name, ch in (
+           ("plain", dict(grounding=dict(enabled=False, uncertainty=False), actor=dict(sees_body=True))),
+           # CONTROL: plain PPO handed the same fast gut directly (tables learn; perception and actions stay plain)
+           ("plain_gut", dict(grounding=dict(enabled=True, uncertainty=False, first_full=True, perceive="raw", map_actions=False),
+                              actor=dict(sees_body=True), gut=dict(fast="body_slots"))),
+           ("ours", dict(grounding=dict(uncertainty=False, first_full=True), actor=dict(sees_body=False), call=dict(enabled=True, cost=0.03))),
+           ("ours_nocry", dict(grounding=dict(uncertainty=False, first_full=True), actor=dict(sees_body=False))),
+           ("ours_gut", dict(grounding=dict(uncertainty=False, first_full=True), actor=dict(sees_body=False), gut=dict(fast="mode"))),
+           ("ours_gut_both", dict(grounding=dict(uncertainty=False, first_full=True, perceive="both"), actor=dict(sees_body=False), gut=dict(fast="mode"))),
+           ("zroute", dict(grounding=dict(enabled=False, uncertainty=False), actor=dict(sees_body=False))),
+           ("ground", dict(grounding=dict(uncertainty=False, first_full=True), actor=dict(sees_body=True))),
+           # the one arm with the OLD memory (30 % of a contact remembered, math/13 §2b): isolates first_full itself
+           ("ground_ema", dict(grounding=dict(uncertainty=False, first_full=False), actor=dict(sees_body=True))))},
     # follow-up if G1 passes but the learned parent under-captures: more decisions per run. Lesson 2,
     # washout 1, scored test 1 -> window 4 (37 per generation instead of 25), higher parent lr.
     "sh_learned_fast": dict(_sh("learned", method="emergent"), parent=dict(
@@ -251,7 +270,7 @@ def main():
     ap.add_argument("--arm-name", default="_json", help="directory name for the ad-hoc arm")
     ap.add_argument("--probes", action="store_true", help="run C5 / B3 / B4 on each deployed child")
     ap.add_argument("--novel-updates", type=int, default=15)
-    ap.add_argument("--probe-set", default="all", choices=["all", "core"],
+    ap.add_argument("--probe-set", default="all", choices=["all", "core", "diag"],
                     help="core = only the adaptation probe with poison/sham twins (all that report_core uses)")
     args = ap.parse_args()
     torch.set_num_threads(args.threads)
@@ -307,7 +326,9 @@ def main():
                             acfg_run = dict(acfg_run); acfg_run[k] = {**acfg_run.get(k, {}), **v} if isinstance(v, dict) else v
                         child = ChildEmergent(acfg_run, ew, seed=seed + 5, rollout_len=T, device=args.device)
                         child.load(ck["child"]); child.attach(ew.reset(seed + 5))
-                        if args.probe_set == "core":        # only what report_core uses (review, compute lens)
+                        if args.probe_set == "diag":        # math/13 diagnostic: only the burned-once probe
+                            probes = dict(BURN=burned_once(child, wcfg, B, seed=seed))
+                        elif args.probe_set == "core":      # only what report_core uses (review, compute lens)
                             probes = dict(ADAPT=adapt_probe(child, wcfg, B, seed=seed, conds=[
                                 "poison_live", "poison_frozen", "poison_live_zlesion", "sham_live", "sham_frozen", "sham_live_zlesion"]))
                         else:
@@ -346,7 +367,8 @@ def main():
                  life_mean=float(np.mean(ml)), life_std=float(np.std(ml)))
         for c in ("C1", "C2", "C3", "C4"):
             a[f"{c}_pass"] = sum(int(bool(r["criteria"] and r["criteria"][c]["passed"])) for r in rows)
-        pr = [r["criteria"]["probes"] for r in rows if r["criteria"] and "probes" in r["criteria"]]
+        pr = [r["criteria"]["probes"] for r in rows if r["criteria"] and "probes" in r["criteria"]
+              and all(k in r["criteria"]["probes"] for k in ("C5", "B3", "B4"))]      # lean probe sets skip the summary
         if pr:
             a["C5_pass"] = sum(int(p["C5"]["passed"]) for p in pr)
             a["C5_lesion_drop"] = float(np.mean([p["C5"]["lesion_survival_drop"] for p in pr]))

@@ -1575,3 +1575,36 @@ child alone (high-fidelity z, no caregiver) **−0.392** (−0.396, −0.388); o
 plain improves by ≈ 0.14, our child by ≈ 0.03. The foundation still loses to basic learning at scale; the batch would
 have failed F1-stable on its first wave. Next (review M3 rule): the component ablation at 256 envs — grounding with
 direct body sense; the high-fidelity z-route without grounding; both — running locally.
+
+### 5.41 The 256-env ladder, the one-contact memory, and a logging bug (Mac, 2026-09-30)
+
+**Ladder at 256 envs** (M3's world and format: stable, one life, deployed level; 2 seeds each):
+high-fidelity z-route without grounding (`abl_zroute_wide`) **−0.280** (−0.292, −0.268); grounding + the same z-route
+(`abl_ground_wide`) **−0.367** (−0.382, −0.352); grounding with direct body sense (`abl_ground`) **−0.365** (−0.377,
+−0.354). Against M3's plain PPO −0.271 and our child −0.392: the emotion route alone costs ≈ 0.01; body-grounded
+perception costs ≈ 0.09 whether the body reaches the actor directly or only through z; a wider network recovers none of
+it, so it is not capacity. The scaling gap is in perceiving the world only through consequences, not in emotion.
+
+**Ruled out: the reflex corrupting the action map.** A reflex step executes "away" while the action map credits the
+displacement to the action the child chose. Measured in a trained grounded agent (`abl_ground` seed 0, fresh tables,
+256 envs, 8 rollouts): 0.000–0.002 of steps executed an action other than the intent, 0.00–0.01 intents per env mapped
+wrong, max |G_act − identity| 0.16–0.22. Real in principle, harmless in practice; left as is.
+
+**Found: the memory remembered a contact at 30 % of itself** (math/13 §2b), and two bumps into an unknown blocker could
+stop further contacts from being attributed (unit test, true ΔD 0.5: 0.15, 0.255, 0.255, 0.255). With the bias-corrected
+memory (`first_full`) the row reads 0.5 after one contact; per-env η (the ADR-E29 lever), state/load and freezing
+checked. It is on in every diagnostic arm with belief tables; `diag_ground_ema` keeps the old memory (G5).
+
+**G3 statistic amended before any real data.** In the dry run the before-first-contact rate was 0.000 in most arms:
+stepping onto the novel hazard IS the first contact, so "before" is 0 by construction. Now: the after-first-contact
+rate of the live agent against the same agent (same world and random numbers) with its memory frozen, plus repeat
+contacts per env.
+
+**Logging bug (fixed).** `WANDB_MODE=disabled` was ignored: the logger passed the config's mode explicitly. The local
+checks of 2026-09-30, including the ladder above, were logged to the W&B project under names that can collide with box
+runs (e.g. `plain_stable_seed0`, `core_stable_seed0`, `abl_*_seed0/1`, `diag_*_seed99`). The environment variable now
+wins; the 9-arm smoke run logged nothing. The stray runs are left for Dawit to delete or keep.
+
+**Queue.** `remote_queue.sh` passes `auto` by default, which the queue scripts did not understand (`xargs -P auto`
+fails at once). They now size parallelism from GPU memory (5 GB per run, at most 20: 96 GB → 19, 80 GB → 16). All 9
+diagnostic arms and the report pass the local smoke run (16 envs, 12 updates, W&B off).

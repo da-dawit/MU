@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 # ADR-E44 FOUNDATION batch (math/12 as amended 2026-09-30, OBS 5.39). Run ON the box from "Step 1":
-#   bash scripts/run_queue_core.sh [PARALLEL=16] [OUT=results/core]
+#   bash scripts/run_queue_core.sh [PARALLEL=auto|N] [OUT=results/core]
 # Stage 1 smoke-runs EVERY arm at tiny size and aborts on any failure. Stage 2 runs 60 runs, stable-world F1 arms
 # first; a watcher computes F1-stable once those are complete and, if it fails, stops the queue (touch STOP) so
 # the box can be released. Crashed runs print FAIL. Missing runs are re-fed once. DONE marks completion.
 set -uo pipefail
-PAR="${1:-16}"; OUT="${2:-results/core}"
+PAR="${1:-auto}"; OUT="${2:-results/core}"
+if [ "$PAR" = auto ]; then          # as many 256-env runs as fit (4.3-5 GB peak each; 20 ran fine, 29 ran out), at most 20
+  MEM=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null | head -1)
+  PAR=$(( ${MEM:-0} / 5000 )); [ "$PAR" -gt 20 ] && PAR=20; [ "$PAR" -lt 1 ] && PAR=1
+fi
 cd "$(dirname "$0")/.."
 export PYTHONPATH="$(pwd)"
 export CUDA_MPS_PIPE_DIRECTORY=/tmp/mps CUDA_MPS_LOG_DIRECTORY=/tmp/mps_log PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True

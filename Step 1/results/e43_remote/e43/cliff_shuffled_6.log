@@ -1,0 +1,49 @@
+[run] cliff_shuffled_seed6 ...
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run lrwuu3s4
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20260928_080057-lrwuu3s4
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run cliff_shuffled_seed6
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/lrwuu3s4
+[done] cliff_shuffled_seed6 best=-0.3249 deployed={'level': -0.3688598722219467, 'deaths': 1011, 'mean_life': 95.39762611275964} 1436s
+wandb: uploading artifact cliff_shuffled_seed6; updating run metadata
+wandb: uploading artifact cliff_shuffled_seed6
+wandb: uploading output.log; uploading wandb-summary.json; uploading config.yaml
+wandb: uploading output.log; uploading wandb-summary.json
+wandb: uploading history steps 605-605, summary
+wandb: 
+wandb: Run history:
+wandb:                body/loss ▆▆▅▅▅▃▃▁▁█▄▄▄▄▄▃▃▃▃▂▅▅▅▃▃▃▃▃▁▆▅▅▄▄▄▄▃▃▃▃
+wandb:                child/ate ▄▄▃▃▂▂▂▁▁▁▂▃▂▃▃▃▃▄▅▅▃▃▃▂▃▃▂▃▃▂▂▂▁▂▃▃▃▄▆█
+wandb:           child/contacts ▅▄▃▂▁▂▁▁▄▄▄▄▄▃▃▃▃▂▃▂▁█▄▃▃▂▃▂▂▁▄▄▃▃▂▄▃▃▂▃
+wandb:             child/deaths ▁▁▁▁▃█▅▅▅▅███▇▇▆▆▆▆▅▅██▇▇▇▇▆▆▆▅▅▅██▇▇▇▆▅
+wandb:        child/frac_masked ▁▁▁▁▁▆▅▅▅▅█▇▇▇▇▅▅▅▅▅▇▇▆▇▆▆▆▅▅▅▇▇▇▇▇▇▆▆▆▄
+wandb:              child/level ███▆▅▃▂▂▂▂▂▃▃▃▁▂▂▂▂▂▃▃▃▃▃▁▂▂▂▂▂▂▃▂▂▂▂▃▃▃
+wandb: child/mean_life_at_death █▇█▆▁▁▁▁▁▁▁▂▂▁▁▁▁▁▁▂▂▂▁▁▁▂▂▁▁▁▁▁▁▁▁▁▁▂▂▂
+wandb:     child/novel_contacts ▇█▇▇██▇▇▅▂▅▃▆▄▅▄▅▄▄▆▅▃▅▅▄▁▂▃▅▅▄▆▄▅▅▅▆▅▄▃
+wandb:             crit/C1_pass ▁
+wandb:       crit/C1_rho_logits ▁
+wandb:                      +54 ...
+wandb: 
+wandb: Run summary:
+wandb:                body/loss 0.00125
+wandb:                child/ate 962
+wandb:           child/contacts 240
+wandb:             child/deaths 283
+wandb:        child/frac_masked 0.16541
+wandb:              child/level -0.39423
+wandb: child/mean_life_at_death 97.44523
+wandb:     child/novel_contacts 97
+wandb:             crit/C1_pass 0
+wandb:       crit/C1_rho_logits 0.08062
+wandb:                      +54 ...
+wandb: 
+wandb: 🚀 View run cliff_shuffled_seed6 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/lrwuu3s4
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 5 W&B file(s), 0 media file(s), 5 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20260928_080057-lrwuu3s4/logs
+cliff_shuffled     n=1 level=-0.3689±0.0000 life=  95.4±0.0 C1=0 C2=0 C3=0 C4=0 C5=0 lesion=+0.02 B3={'plane_perm': 0.63, 'action_perm': 0.9, 'mirror': 1.0} B4drop=+0.08

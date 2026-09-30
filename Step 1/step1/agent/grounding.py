@@ -15,6 +15,12 @@ staleness 1-(1-q)^age and surprise m/(m+kappa). It is an input only (one more pe
 one more mode scalar); no loss or reward uses it. A never-touched row reads 1, a stable and recently
 checked row reads ~0, and a row the agent has stopped touching drifts up — which is what lets a wrong,
 avoided belief become visibly uncertain instead of silently wrong.
+
+ADR-E45 (math/13 §2b): optional FIRST_FULL. The table is an exponential average started at 0 ("unknown"), so after
+one contact a row holds only eta (30 %) of what the contact did: a burn is remembered as a mild warmth. With first_full
+the row is the bias-corrected average (Kingma & Ba 2015, Adam's correction): step eta / (1 - (1 - eta)^n) after the
+row's n-th update, so the first contact is believed fully, the next few are averaged, and the rate settles to eta.
+An untouched row stays 0. This is a statistics fix to the memory, not a value: nothing says what is good or bad.
 """
 from __future__ import annotations
 
@@ -30,8 +36,14 @@ INTENT_DISP = torch.tensor([[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]], dtype=tor
 class Grounding:
     def __init__(self, B: int, device, eta_obj: float = 0.3, eta_act: float = 0.3, enabled: bool = True,
                  uncertainty: bool = False, unc_q: float = 0.002, unc_kappa: float = 0.1, unc_beta: float = 0.3,
-                 unc_mode: str = "abs", unc_beta_slow: float = 0.03, unc_kappa_rel: float = 0.05):
+                 unc_mode: str = "abs", unc_beta_slow: float = 0.03, unc_kappa_rel: float = 0.05,
+                 perceive: str = "consequence", map_actions: bool = True, first_full: bool = False):
         self.B, self.device, self.enabled = int(B), torch.device(device), bool(enabled)
+        self.first_full = bool(first_full)
+        # perceive: what the perception network sees — "consequence" (ADR-E23, default), "raw" (the object planes;
+        # tables still learn, e.g. to feed the fast gut of a plain-perception control) or "both" (raw + consequence)
+        assert perceive in ("consequence", "raw", "both"), perceive
+        self.perceive, self.map_actions = perceive, bool(map_actions)
         self.eta_obj, self.eta_act = float(eta_obj), float(eta_act)
         self.uncertainty = bool(uncertainty) and self.enabled
         self.frozen = False           # gate V4 (math/06): a child that learns nothing, to isolate world carry-over
@@ -52,20 +64,40 @@ class Grounding:
         self.age = torch.full((self.B, N_PLANES), float("inf"), device=self.device)   # steps since row update
         self.m = torch.zeros(self.B, N_PLANES, device=self.device)                      # EMA of update size
         self.ms = torch.zeros(self.B, N_PLANES, device=self.device)                     # slow EMA (v2 baseline)
+        self.n = torch.zeros(self.B, N_PLANES, device=self.device)                      # updates per row (first_full)
 
     def state(self):
         return dict(G_obj=self.G_obj.clone(), G_act=self.G_act.clone(), age=self.age.clone(), m=self.m.clone(), ms=self.ms.clone(),
-                    err_obj=self.err_obj.clone(), err_act=self.err_act.clone())
+                    err_obj=self.err_obj.clone(), err_act=self.err_act.clone(), n=self.n.clone())
 
     def load(self, st):
         self.G_obj = st["G_obj"].clone(); self.G_act = st["G_act"].clone()
-        for k in ("age", "m", "ms", "err_obj", "err_act"):
+        for k in ("age", "m", "ms", "err_obj", "err_act", "n"):
             if k in st:
                 setattr(self, k, st[k].clone())
 
     @property
     def in_channels(self) -> int:
-        return (1 + K_OBJ + int(self.uncertainty)) if self.enabled else N_PLANES
+        if not self.enabled or self.perceive == "raw":
+            return N_PLANES
+        base = N_PLANES if self.perceive == "both" else 1
+        return base + K_OBJ + int(self.uncertainty)
+
+    def fast_gut(self, planes: torch.Tensor) -> torch.Tensor:
+        """math/13: the developed gut feeling. For each intent (stay, up, down, left, right), what the child's own
+        one-contact memory says touching the thing in that cell would do to its body: (dEnergy, dDamage) -> (N, 10).
+        Zero for stay, empty cells and off-grid targets. Content = experience only; nothing says what is good."""
+        N, P, G, _ = planes.shape
+        Gm = self.G_obj[:N, 1:, :2]                                                   # (N, P-1, 2)
+        ag = planes[:, 0].flatten(1).argmax(1); ar, ac = ag // G, ag % G
+        out = [torch.zeros(N, 2, device=planes.device)]
+        idx = torch.arange(N, device=planes.device)
+        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            r, c = ar + dr, ac + dc
+            ok = ((r >= 0) & (r < G) & (c >= 0) & (c < G)).float().unsqueeze(1)
+            cell = planes[idx, 1:, r.clamp(0, G - 1), c.clamp(0, G - 1)]                  # (N, P-1)
+            out.append(ok * torch.einsum("np,npk->nk", cell, Gm))
+        return torch.cat(out, 1)
 
     @property
     def n_scalars(self) -> int:
@@ -94,21 +126,22 @@ class Grounding:
     # ------------------------------------------------------------ perception input
     def encode(self, planes: torch.Tensor, G_obj: torch.Tensor | None = None, U: torch.Tensor | None = None) -> torch.Tensor:
         """planes (N,P,G,G) -> (N, 1+K[+1], G, G): agent plane + consequence channels [+ uncertainty map]."""
-        if not self.enabled:
+        if not self.enabled or self.perceive == "raw":
             return planes
         G = self.G_obj if G_obj is None else G_obj
         cons = torch.einsum("npij,npk->nkij", planes[:, 1:], G[:, 1:])                    # exclude the agent plane
+        head = planes if self.perceive == "both" else planes[:, :1]
         if not self.uncertainty:
-            return torch.cat([planes[:, :1], cons], 1)
+            return torch.cat([head, cons], 1)
         if U is None and G_obj is not None and G_obj.shape[0] != self.B:
             raise ValueError("encode() got a sliced G_obj without its uncertainty rows; pass U sliced the same way")
         Uu = self.U() if U is None else U
         umap = torch.einsum("npij,np->nij", planes[:, 1:], Uu[:, 1:]).unsqueeze(1)
-        return torch.cat([planes[:, :1], cons, umap], 1)
+        return torch.cat([head, cons, umap], 1)
 
     # ------------------------------------------------------------ intent -> action id
     def map_intent(self, intent: torch.Tensor) -> torch.Tensor:
-        if not self.enabled:
+        if not self.enabled or not self.map_actions:
             return intent
         want = self.disp[intent]                                                            # (B,2)
         d2 = ((self.G_act - want.unsqueeze(1)) ** 2).sum(-1)                                 # (B,A)
@@ -154,7 +187,13 @@ class Grounding:
         delta = torch.where(upd.unsqueeze(-1), outcome.unsqueeze(1) - self.G_obj, torch.zeros_like(self.G_obj))
         self.err_obj = delta.norm(dim=-1).sum(1)
         eta = self.eta_obj if torch.is_tensor(self.eta_obj) else float(self.eta_obj)
-        self.G_obj += (eta.unsqueeze(-1) if torch.is_tensor(eta) else eta) * delta
+        if self.first_full:                                           # math/13 §2b: bias-corrected average
+            self.n = self.n + upd.float()
+            e = eta if torch.is_tensor(eta) else torch.tensor(eta, device=self.device)   # scalar or (B,1)
+            step = torch.where(self.n > 0, e / (1.0 - torch.pow(1.0 - e, self.n)).clamp(min=1e-6), e)
+            self.G_obj += step.unsqueeze(-1) * delta
+        else:
+            self.G_obj += (eta.unsqueeze(-1) if torch.is_tensor(eta) else eta) * delta
         if self.uncertainty:                                          # math/05: age and surprise per row
             dn = delta.norm(dim=-1)                                   # (B,P)
             self.m = torch.where(upd, (1 - self.unc_beta) * self.m + self.unc_beta * dn, self.m)

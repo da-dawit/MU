@@ -13,6 +13,14 @@ class WandbLogger:
     def __init__(self, project: str = "igen-emergent-step1", entity: str | None = None,
                  enabled: bool = True, mode: str = "online"):
         self.enabled = bool(enabled); self._wandb = None; self.run = None; self._fail = 0
+        # the WANDB_MODE environment variable wins over the config (local checks run with WANDB_MODE=disabled);
+        # before 2026-09-30 the config's mode was passed explicitly and silently overrode it (OBS 5.41)
+        import os
+        env_mode = os.environ.get("WANDB_MODE")
+        if env_mode == "disabled":
+            self.enabled = False
+        elif env_mode in ("online", "offline"):
+            mode = env_mode
         if not self.enabled:
             return
         try:
@@ -83,7 +91,7 @@ class WandbLogger:
                       "crit/C4_d_switch": criteria["C4"]["regime_switch"]["cohens_d"], "crit/C4_d_contact": criteria["C4"]["hazard_contact"]["cohens_d"],
                       "crit/C4_d_bmspike": criteria["C4"]["body_model_error_spike"]["cohens_d"]})
             d.update({f"crit/{c}_pass": int(criteria[c]["passed"]) for c in ("C1", "C2", "C3", "C4")})
-        if probes:
+        if probes and all(k in probes for k in ("C5", "B3", "B4")):     # lean probe sets (core/diag) skip this
             c5, b3, b4 = probes["C5"], probes["B3"], probes["B4"]
             d.update({"crit/C5_clamp_effect": c5["clamp_rel_effect"], "crit/C5_lesion_drop": c5["lesion_survival_drop"],
                       "crit/C5_pass": int(c5["passed"]), "probe/approach_hot": c5["base"]["approach"],

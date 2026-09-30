@@ -26,7 +26,15 @@ class ChildEmergent:
         gc = acfg.get("grounding", {})
         self.grounding = Grounding(world.B, self.device, gc.get("eta_obj", 0.3), gc.get("eta_act", 0.3), gc.get("enabled", True),
                                    uncertainty=bool(gc.get("uncertainty", False)), unc_q=float(gc.get("unc_q", 0.002)),
-                                   unc_kappa=float(gc.get("unc_kappa", 0.1)), unc_mode=str(gc.get("unc_mode", "abs")))
+                                   unc_kappa=float(gc.get("unc_kappa", 0.1)), unc_mode=str(gc.get("unc_mode", "abs")),
+                                   perceive=str(gc.get("perceive", "consequence")), map_actions=bool(gc.get("map_actions", True)),
+                                   first_full=bool(gc.get("first_full", False)))
+        # ADR-E45 (math/13): the developed gut feeling. "mode" = into the emotion system (our child: it reaches action
+        # only through z); "body_slots" = straight into the body vector's spare slots (CONTROL only: a body-seeing
+        # plain actor gets the same information without the emotion route). Needs the belief tables (grounding on).
+        self.gut_fast = str(acfg.get("gut", {}).get("fast", "off"))
+        assert self.gut_fast in ("off", "mode", "body_slots"), self.gut_fast
+        assert self.gut_fast == "off" or self.grounding.enabled, "the fast gut reads the belief tables: grounding must be on"
         # ADR-E43 social referencing: the parent's own affect reaction enters the child's MODE module (its
         # emotional system), so it can reach action only through the child's own z (math/11)
         self.social = bool(acfg.get("social", {}).get("enabled", False))
@@ -36,7 +44,7 @@ class ChildEmergent:
         # "sides" (OBS 5.33): for each cell next to the child, what the PARENT's belief tables say touching it does
         # to a body (dEnergy, dDamage) — the parent's as-if bodily consequence per direction, 8 numbers
         self.n_social = ({"gut": GUT_DIM, "z": int(md["z_dim"]), "sides": 8}[self.social_expr_kind]) if self.social else 0
-        self.n_extra = self.grounding.n_scalars + self.n_social
+        self.n_extra = self.grounding.n_scalars + self.n_social + (GUT_DIM if self.gut_fast == "mode" else 0)
         self.watcher = None                                  # ParentMind or None (generation 0, or alone)
         self.social_expr = torch.zeros(world.B, self.n_social, device=self.device)
         self.perception = Perception(world.G, pc["conv1"], pc["conv2"], pc["feat"], in_ch=self.grounding.in_channels).to(self.device)
@@ -119,6 +127,8 @@ class ChildEmergent:
             out["grounding.age"] = self.grounding.age.clamp(max=1e6).mean(0).cpu().clone()
             out["grounding.m"] = self.grounding.m.mean(0).cpu().clone()
             out["grounding.ms"] = self.grounding.ms.mean(0).cpu().clone()
+        if self.grounding.first_full:
+            out["grounding.n"] = self.grounding.n.mean(0).cpu().clone()
         return out
 
     def load(self, snap: OrderedDict):
@@ -129,6 +139,9 @@ class ChildEmergent:
             if "grounding.G_obj" in snap:
                 self.grounding.G_obj[:] = snap["grounding.G_obj"].to(self.device)
                 self.grounding.G_act[:] = snap["grounding.G_act"].to(self.device)
+                if self.grounding.first_full:     # loaded beliefs count as experienced, not overwritten at the next contact
+                    known = (self.grounding.G_obj.abs().sum(-1) > 0).float() * 1e3
+                    self.grounding.n[:] = snap["grounding.n"].to(self.device) if "grounding.n" in snap else known
             if "grounding.age" in snap and self.grounding.uncertainty:
                 self.grounding.age[:] = snap["grounding.age"].to(self.device)
                 self.grounding.m[:] = snap["grounding.m"].to(self.device)
@@ -157,6 +170,12 @@ class ChildEmergent:
             if self.grounding.uncertainty:
                 cols.append(self.grounding.unc_in_view(planes) if planes is not None else torch.zeros_like(cols[0]))
         x = torch.stack(cols, 1) if cols else torch.zeros(self.B, 0, device=self.device)
+        if self.gut_fast == "mode":                               # the developed gut feeling -> emotion system
+            if planes is not None:
+                gf = self.grounding.fast_gut(planes)
+            else:
+                gf = torch.zeros(x.shape[0], GUT_DIM, device=self.device)
+            x = torch.cat([x[:gf.shape[0]], gf], 1)
         if self.n_social:
             se = self.social_expr
             if planes is not None and se.shape[0] != planes.shape[0]:
@@ -211,6 +230,8 @@ class ChildEmergent:
             if reset.any():
                 self.h = self.h * (~reset).float().unsqueeze(1); self.z = self.z * (~reset).float().unsqueeze(1)
             planes, body = self.obs
+            if self.gut_fast == "body_slots":                     # CONTROL: the same gut, handed to the actor directly
+                body = body.clone(); body[:, 18:18 + GUT_DIM] = self.grounding.fast_gut(planes)
             eps = torch.randn(B, self.z_dim, generator=self.gen, device=self.device)
             if self.n_social:                              # the parent watches this child's scene and reacts
                 self.social_expr = (self.watcher.react(planes, reset) if self.watcher is not None

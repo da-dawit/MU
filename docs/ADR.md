@@ -1102,3 +1102,28 @@ rule; M0 manipulation check; F2/F3/F6 per generation; F4/F5 sham-corrected; queu
 detection and a pull script. **Scope:** the core's caregiver is a separate learner with an innate prior, not the grown
 child — pillar 1's "the grown child becomes the parent" is deferred until F1 passes. Launch only after M2 (caregiver at
 real life length) and M3 (F1 at 256 envs on the Mac) pass.
+
+---
+
+## ADR-E45 — A developed gut feeling; diagnose the scaling gap before the foundation batch (2026-09-30)
+
+**Status.** Accepted (Dawit: improve the idea; "get that gut feeling really developed"); implemented and gated locally;
+diagnostic batch ready. Math: `Step 1/math/13_gut_feeling.md`.
+
+**Context.** OBS 5.40: at 256 envs plain PPO beats our child by 0.12; our child starts worse even at 10 % of training and
+plateaus. OBS 5.32–5.33: the gut (body model) predicts nearby danger with R² ≈ 0 although the belief tables know it.
+
+**Decision.** (1) Fast gut: per intent, the one-contact memory's (ΔE, ΔD) for the target cell, into the mode module (the
+emotion system); the actor still reaches body and gut only through z. (2) A diagnostic batch of 8 arms × 4 seeds, one
+life at 256 envs, that both locates the scaling gap (plain / + grounding / z-route / our child ± crying head) and tests
+the developed gut (G1 floor, G2 learning speed, G3 burned once — a never-seen hazard, weights frozen — and G4 the same gut
+handed straight to a plain actor). The foundation batch (ADR-E44) waits for this result.
+
+**ADR-E45 amendment (2026-09-30, OBS 5.41), before any box data.** The local ladder at 256 envs located the scaling gap:
+the high-fidelity z-route alone costs ≈ 0.01 against plain PPO, body-grounded perception ≈ 0.09, and a wider network
+recovers none of it. Ruled out: reflex steps corrupting the action map (≤ 0.2 % of steps mis-mapped in a trained agent).
+Found: the one-contact memory remembers a contact at 30 % of itself (math/13 §2b). Decisions: (3) the bias-corrected
+memory (`first_full`) in every diagnostic arm with belief tables, and one arm with the old memory (`diag_ground_ema`,
+prediction G5) to isolate it — 9 arms × 4 seeds; (4) G3's statistic is the after-first-contact rate of the live agent
+against the same agent with its memory frozen (the before-rate is 0 by construction); (5) the queue scripts size their
+parallelism from GPU memory (`auto`, 5 GB per run, at most 20), which is what `remote_queue.sh` passes by default.

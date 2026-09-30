@@ -1,0 +1,187 @@
+child:
+  actor:
+    hidden: 128
+    sees_body: false
+  body_model:
+    hidden: 128
+  call:
+    cost: 0.03
+    enabled: true
+  comm:
+    coef: 0.1
+    mode: snapshot_delayed
+  grounding:
+    enabled: true
+    eta_act: 0.3
+    eta_obj: 0.3
+    unc_mode: rel
+    uncertainty: true
+  mode:
+    ema:
+    - 0.3
+    - 0.1
+    - 0.03
+    - 0.01
+    gru_hidden: 64
+    noise_std: 0.1
+    reset_on_rebirth: true
+    z_dim: 4
+  param_budget: 1000000
+  perception:
+    conv1: 16
+    conv2: 32
+    feat: 128
+  plan_max: 3
+  ppo:
+    adam_eps: 1.0e-05
+    base_lr: 0.001
+    burn_in: 8
+    chunk: 16
+    clip: 0.2
+    epochs: 4
+    gae_lambda: 0.95
+    max_grad_norm: 0.5
+    minibatches: 4
+    value_coef: 0.5
+  social:
+    enabled: true
+    expr: sides
+criteria:
+  C1:
+    lag: 20
+    margin_over_logits: 0.2
+    rho_u_min: 0.5
+  C2:
+    min_nats_per_step: 0.05
+  C3:
+    future_window: 100
+    min_abs_corr: 0.3
+  C4:
+    min_cohens_d: 0.8
+    min_event_types: 2
+    post_event_steps: 10
+  C5:
+    clamp_sd: 2.0
+    max_survival_drop_off: 0.05
+    min_rel_change: 0.3
+    min_survival_drop_on: 0.2
+  holdout_steps: 100000
+  pass_seeds: 4/5
+dynasty:
+  explore_then_consolidate: true
+  generations: 4
+  updates_per_gen: 150
+  warm_start: elitist
+parent:
+  active_knobs:
+  - ent_coef
+  - lr_scale
+  - gamma
+  ent_range:
+  - 0.02
+  - 0.1
+  escape: false
+  gamma_range:
+  - 0.95
+  - 0.999
+  input_dim: 5
+  lr: 0.003
+  lr_scale_range:
+  - 0.0
+  - 2.0
+  record_bonus: 1.0
+  reuse: igen_ppo.ParentLearned
+  reward: level_with_dead_time
+  update_every: 5
+smoke:
+  generations: 3
+  num_envs: 64
+  updates_per_gen: 100
+sweep:
+  arms:
+  - all_pressures
+  - no_vulnerability
+  - no_regimes
+  - no_bottleneck
+  - telemetry_parent
+  - random_parent
+  - vanilla_ppo
+  - penalty_grounding
+  contested_seeds: 10
+  seeds:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+wandb:
+  enabled: true
+  entity: dchun4748-taejae-university
+  mode: online
+  project: igen-emergent-step1
+world:
+  actions: 5
+  death:
+    dead_time: 20
+    life_truncation: 1000
+  energy:
+    drain: 0.01
+    drain_damage_mult: 0.5
+    food: 0.25
+    guarded_food_mult: 2.0
+    move_cost_mult: 2.0
+  grid: 10
+  injury:
+    heal_per_rest_step: 0.05
+    move_fail_at_full: 0.9
+    per_contact: 0.34
+    sensor_noise_per_unit: 0.2
+  inv_switch_prob: 0.002
+  layout:
+    n_food_init: 2
+    n_walls: 8
+  n_novel: 1
+  num_envs: 256
+  pain_grounding: capacity
+  penalty_weight: 1.0
+  pressures:
+    bottleneck: true
+    bounded_compute: false
+    hidden_regimes: true
+    vulnerability: true
+  reflex:
+    enabled: true
+    steps: 1
+  regimes:
+    enabled: true
+    food_spawn:
+      plentiful: 0.0015
+      scarce: 0.0004
+    hazards:
+      dangerous:
+        move_prob: 0.25
+        n: 5
+      safe:
+        move_prob: 0.0
+        n: 2
+    latent:
+      enabled: true
+      fragility_high: 1.75
+      nutrition_poor: 0.4
+    max_food: 6
+    switch_prob: 0.002
+  rollout_len: 128
+  sensor_dropout:
+    enabled: false
+    prob: 0.1
+    substitute: body_model
+  shaping: true
+  skin_intensity:
+    food: 0.3
+    hazard: 1.0
+    novel_hazard: 0.7
+    wall: 0.5
+  warmth:
+    novel_hazard_emits: false
+    radius: 3
+    tau: 1.5

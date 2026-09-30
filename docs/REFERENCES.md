@@ -47,7 +47,9 @@ single-seed and local.
 - †Seth A.K. (2013). Interoceptive inference, emotion, and the embodied self. *Trends in Cognitive Sciences* 17(11), 565–573. — Emotion as inference about interoceptive causes. **Why interoception reaches action only through z (ADR-E19).**
 - Barrett L.F. (2017). The theory of constructed emotion: an active inference account of interoception and categorization. *Social Cognitive and Affective Neuroscience* 12(1), 1–23. — Emotions are constructed, not innate modules. **Why nothing emotional is designed in (ADR-E02).**
 - Damasio A. (1994). *Descartes' Error: Emotion, Reason, and the Human Brain.* Putnam. — Somatic markers: body states bias decisions.
+- †Bechara A., Damasio H., Tranel D., Damasio A.R. (1997). Deciding advantageously before knowing the advantageous strategy. *Science* 275, 1293–1295. — Anticipatory skin-conductance responses (gut feelings) develop before explicit knowledge and guide choices; without them, knowledge is insufficient. **Basis of ADR-E45 (the developed gut feeling).**
 - Sterling P. (2012). Allostasis: a model of predictive regulation. *Physiology & Behavior* 106(1), 5–15.
+- Garcia J., Koelling R.A. (1966). Relation of cue to consequence in avoidance learning. *Psychonomic Science* 4, 123–124. — Aversion learned from a single pairing. **Why the one-contact memory must believe its first contact fully (math/13 §2b).**
 
 ### Computational accounts of affect
 - †Joffily M., Coricelli G. (2013). Emotional valence and the free-energy principle. *PLoS Computational Biology* 9(6), e1003094. — Valence as the negative rate of change of free energy. **E3 correlate.**
@@ -84,6 +86,7 @@ single-seed and local.
 - Schulman J., Wolski F., Dhariwal P., Radford A., Klimov O. (2017). Proximal policy optimization algorithms. arXiv:1707.06347.
 - Kapturowski S., Ostrovski G., Quan J., Munos R., Dabney W. (2019). Recurrent experience replay in distributed reinforcement learning (R2D2). *ICLR*. — Stored state + burn-in for recurrent replay.
 - Williams R.J. (1992). Simple statistical gradient-following algorithms for connectionist reinforcement learning. *Machine Learning* 8, 229–256. — REINFORCE (parent, caregiver).
+- Kingma D.P., Ba J. (2015). Adam: a method for stochastic optimization. *ICLR*; arXiv:1412.6980. — The bias correction of an exponential average started at zero; used for the belief tables (`first_full`, math/13 §2b).
 
 ### The framing
 - Hofstadter D.R. (1979). *Gödel, Escher, Bach: an Eternal Golden Braid.* Basic Books. — Isomorphism as understanding; jumping out of the system (the MU-puzzle probes, B6).

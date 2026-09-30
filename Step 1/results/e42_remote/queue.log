@@ -1,0 +1,104 @@
+GPU has 97887 MiB -> running 29 in parallel (~2.8 GB per run)
+256 cores / 29 runs -> OMP_NUM_THREADS=8
+
+=================== STAGE 1  gates: world bit-exact incl. flips + shaping, uncertainty properties, smoke ===================
+Sun Sep 27 14:20:59 UTC 2026
+ "mismatches": 0,
+{"transitions": 12000, "mismatches": 0, "first_mismatch": null}
+{"transitions": 48000, "mismatches": 0, "first_mismatch": null, "events": {"deaths": 489, "rebirths": 488, "contacts": 1923, "ate": 2218, "reflex": 1860, "flips": 965, "trunc": 0, "gifts": 3132}}
+{"transitions": 32000, "mismatches": 0, "first_mismatch": null, "events": {"deaths": 465, "rebirths": 458, "contacts": 717, "ate": 0, "reflex": 659, "flips": 0, "trunc": 0, "gifts": 0}}
+{"V0_zero_shaping_is_unshaped": true, "gifts_placed": 653, "gift_hazard_adjacent": true, "clear_removes_exactly_gifts": true, "protection_scales_injury": true, "inverted_food_injures": true, "inverted_hazard_feeds": true}
+GATE: PASS
+GATE U : PASS
+V4 per test rollout: [-0.0048, 0.009, -0.0034] (sd [0.0074, 0.0054, 0.0055]); the parent is scored on rollouts 2..: carry-over there +0.0028
+GATE V4: scored carry-over +0.0028 (all test rollouts incl. washout +0.0003); compare against the G1 headroom measured on the box — pass if |carry-over| < headroom / 3
+GATES: PASS
+SMOKE: DONE
+
+=================== STAGE 2  co-regulation arms + controls x 5 seeds ===================
+Sun Sep 27 14:25:46 UTC 2026
+done care_blind 1
+=== RELAUNCH stage 2 at 20 parallel (OOM at 29: ~4.4 GB per 256-env run) ===
+Sun Sep 27 14:31:40 UTC 2026
+done care_none 4
+done care_none 0
+done care_none 3
+done care_none 1
+done care_learned 2
+done care_noinnate 4
+done care_learned 4
+done care_blind 2
+done care_blind 0
+done care_learned 3
+done care_none 2
+done care_blind 1
+done care_noinnate 1
+done care_blind 3
+done care_blind 4
+done care_learned 0
+done care_noinnate 3
+done care_learned 1
+done care_noinnate 2
+done care_noinnate 0
+done plain_ppo 0
+done plain_ppo 3
+done plain_ppo 1
+done plain_ppo 2
+done plain_ppo 4
+done care_none 5
+done care_none 6
+done care_learned 5
+done care_learned 6
+=================== DONE — verdicts ===================
+Sun Sep 27 15:53:35 UTC 2026
+arm             n     deployed ALONE   life
+care_blind      5 -0.4667 ± 0.0060   79.3
+care_learned    7 -0.3929 ± 0.0060   77.9
+care_noinnate   5 -0.3981 ± 0.0039   81.8
+care_none       7 -0.3959 ± 0.0060   79.5
+plain_ppo       5 -0.3962 ± 0.0065   72.0
+
+=== E1 honest distress (early -> late in each life) ===
+care_learned   cry(needy)-cry(sated): +0.041 -> -0.130 | tend(cry)-tend(silent): +0.176 -> +0.008 | tend rate 0.124 -> 0.002 (weaning) | cry rate late 0.126
+care_blind     cry(needy)-cry(sated): -0.121 -> -0.126 | tend(cry)-tend(silent): +0.003 -> +0.002 | tend rate 0.226 -> 0.247 (weaning) | cry rate late 0.100
+/root/igen_q/Step 1/scripts/report_e42.py:84: RuntimeWarning: Mean of empty slice
+  f"{np.nanmean(t_e):+.3f} -> {np.nanmean(t_l):+.3f} | tend rate {np.nanmean(tr_e):.3f} -> {np.nanmean(tr_l):.3f} "
+care_none      cry(needy)-cry(sated): -0.002 -> -0.145 | tend(cry)-tend(silent): +nan -> +nan | tend rate nan -> nan (weaning) | cry rate late 0.118
+
+=== E2/E3 affect readouts on the deployed child (alone) ===
+care_blind     need R^2 from z +0.884 | damage R^2 +0.060 | valence: |corr| z vs -d(body-model err) 0.145 (null 0.010), vs d(policy confidence) 0.156 (null 0.010)
+care_learned   need R^2 from z +0.648 | damage R^2 +0.117 | valence: |corr| z vs -d(body-model err) 0.149 (null 0.006), vs d(policy confidence) 0.249 (null 0.008)
+care_noinnate  need R^2 from z +0.706 | damage R^2 +0.114 | valence: |corr| z vs -d(body-model err) 0.131 (null 0.006), vs d(policy confidence) 0.237 (null 0.010)
+care_none      need R^2 from z +0.655 | damage R^2 +0.114 | valence: |corr| z vs -d(body-model err) 0.147 (null 0.006), vs d(policy confidence) 0.261 (null 0.011)
+plain_ppo      need R^2 from z +0.589 | damage R^2 +0.154 | valence: |corr| z vs -d(body-model err) 0.132 (null 0.004), vs d(policy confidence) 0.124 (null 0.006)
+
+=== E4 internalisation: deployed ALONE ===
+care_learned -0.3929 vs care_none -0.3959: d = +0.50
+care_learned -0.3929 vs care_blind -0.4667: d = +12.25
+care_learned -0.3929 vs plain_ppo -0.3962: d = +0.52
+
+=== X1' adaptation when food turns poisonous (weights frozen) ===
+care_blind     poison_live   : late-minus-before -0.0618 | food-stepping change +0.003 | L pre -0.433 early -0.525 late -0.494
+care_blind     poison_frozen : late-minus-before -0.0641 | food-stepping change -0.007 | L pre -0.432 early -0.527 late -0.496
+care_blind     poison_live_zlesion: late-minus-before -0.0464 | food-stepping change -0.000 | L pre -0.451 early -0.477 late -0.497
+care_learned   poison_live   : late-minus-before -0.0512 | food-stepping change -0.003 | L pre -0.400 early -0.464 late -0.451
+care_learned   poison_frozen : late-minus-before -0.0503 | food-stepping change -0.005 | L pre -0.399 early -0.469 late -0.449
+care_learned   poison_live_zlesion: late-minus-before -0.0463 | food-stepping change -0.005 | L pre -0.430 early -0.479 late -0.477
+care_noinnate  poison_live   : late-minus-before -0.0574 | food-stepping change -0.004 | L pre -0.392 early -0.476 late -0.449
+care_noinnate  poison_frozen : late-minus-before -0.0556 | food-stepping change -0.002 | L pre -0.392 early -0.473 late -0.448
+care_noinnate  poison_live_zlesion: late-minus-before -0.0526 | food-stepping change -0.005 | L pre -0.424 early -0.486 late -0.477
+care_none      poison_live   : late-minus-before -0.0568 | food-stepping change -0.003 | L pre -0.396 early -0.472 late -0.453
+care_none      poison_frozen : late-minus-before -0.0522 | food-stepping change -0.007 | L pre -0.397 early -0.470 late -0.449
+care_none      poison_live_zlesion: late-minus-before -0.0499 | food-stepping change -0.002 | L pre -0.429 early -0.484 late -0.479
+plain_ppo      poison_live   : late-minus-before -0.0496 | food-stepping change -0.001 | L pre -0.413 early -0.453 late -0.463
+plain_ppo      poison_frozen : late-minus-before -0.0506 | food-stepping change -0.002 | L pre -0.412 early -0.454 late -0.462
+plain_ppo      poison_live_zlesion: late-minus-before -0.0522 | food-stepping change -0.001 | L pre -0.428 early -0.477 late -0.480
+
+=== THESIS: adaptation to poisoned food with the affect channel intact vs lesioned ===
+care_blind     within-life improvement after poisoning: z intact +0.0304 vs z lesioned -0.0197 (paired d +5.62) | food-avoidance learned: +0.003 vs -0.000
+care_learned   within-life improvement after poisoning: z intact +0.0136 vs z lesioned +0.0020 (paired d +0.73) | food-avoidance learned: -0.003 vs -0.005
+care_noinnate  within-life improvement after poisoning: z intact +0.0262 vs z lesioned +0.0091 (paired d +1.91) | food-avoidance learned: -0.004 vs -0.005
+care_none      within-life improvement after poisoning: z intact +0.0194 vs z lesioned +0.0052 (paired d +0.77) | food-avoidance learned: -0.003 vs -0.002
+plain_ppo      within-life improvement after poisoning: z intact -0.0098 vs z lesioned -0.0034 (paired d -0.66) | food-avoidance learned: -0.001 vs -0.001
+wandb: Find logs at: ./wandb/run-20260927_155339-j8gyfwci/logs
+uploaded 149 files as artifact results_e42

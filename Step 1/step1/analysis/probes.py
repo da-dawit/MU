@@ -298,3 +298,47 @@ def adapt_probe(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0, 
     child.intervention = None
     child.watcher = None
     return out
+
+
+# ---------------- math/13 G3: burned once (a hazard type never seen in training; weights frozen) ----------------
+def burned_once(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0, rollouts: int = 8) -> dict:
+    """A novel hazard (its own plane, never present in training) is in the world; no gradient step anywhere.
+    Per env: the rate of stepping onto an ADJACENT novel hazard before vs after the env's first contact with one.
+    Conditions: live (the one-contact memory learns), tables_frozen (it cannot), zlesion (the feeling cannot reach
+    action through the emotion system). One bad experience should be enough: a drop after the first contact."""
+    cfg = WorldConfig(**{**wcfg.__dict__, "n_novel": 1, "inv_switch_prob": 0.0, "shaping": False, "mu_variant": "none"})
+    g0 = child.grounding.state()
+    out = {}
+    for cond in ("live", "tables_frozen", "zlesion"):
+        child.grounding.load(g0); child.grounding.frozen = (cond == "tables_frozen") and child.grounding.enabled
+        child.intervention = {"kind": "zero"} if cond == "zlesion" else None
+        w = BatchedWorld(cfg, B, seed=seed + 71, device=eval_world_device(child))
+        child.attach(w.reset(seed + 71)); child.gen.manual_seed(seed + 71)
+        with torch.no_grad():
+            bufs = [child.rollout(w) for _ in range(rollouts)]
+        child.grounding.frozen = False; child.intervention = None
+        pl = torch.cat([b["planes"] for b in bufs]).cpu().numpy() > 0            # (S,B,P,G,G)
+        act = torch.cat([b["action_id"] for b in bufs]).cpu().numpy()
+        m = torch.cat([b["mask"] for b in bufs]).cpu().numpy().astype(bool)
+        nov = torch.cat([b["novel"] for b in bufs]).cpu().numpy().astype(bool)    # novel contact at this step
+        D = torch.cat([b["Dtil"] for b in bufs]).cpu().numpy()
+        S, Bn = act.shape; G = pl.shape[-1]
+        ag = pl[:, :, 0].reshape(S, Bn, -1).argmax(-1); ar, ac = ag // G, ag % G
+        s_i, b_i = np.arange(S)[:, None], np.arange(Bn)[None, :]
+        adj = np.zeros((S, Bn), bool); went = np.zeros((S, Bn), bool)
+        for k in range(4):
+            rr, cc = ar + _DR[k], ac + _DC[k]
+            ok = (rr >= 0) & (rr < G) & (cc >= 0) & (cc < G)
+            here = ok & pl[s_i, b_i, 4, np.clip(rr, 0, G - 1), np.clip(cc, 0, G - 1)] & m
+            adj |= here; went |= here & (act == k + 1)
+        first = np.where(nov.any(0), nov.argmax(0), S)                             # (B,) first novel contact
+        t = np.arange(S)[:, None]
+        before, after = t < first[None, :], t > first[None, :]
+        rate = lambda sel: float(went[sel & adj].sum() / max((sel & adj).sum(), 1))
+        upto = t <= first[None, :]                                                   # up to and including the first burn
+        out[cond] = dict(before=rate(before), first_approach=rate(upto), after=rate(after),
+                         n_before=int((before & adj).sum()), n_after=int((after & adj).sum()),
+                         envs_burned=int((first < S).sum()), novel_contacts_per_env=float(nov.sum() / Bn),
+                         contacts_after_first_per_env=float((nov & (t > first[None, :])).sum() / Bn), level=-float(D.mean()))
+    child.grounding.load(g0)
+    return out
