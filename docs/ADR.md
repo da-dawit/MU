@@ -1179,3 +1179,35 @@ plus one new arm that also perceives through memory (pillar 2 on top of the para
 recolour that keeps the self's appearance — the old B3 permutation could move the agent's own plane — plus relabel and
 mirror, two visits), U2 a change never met in training, U3 `fire_cooks`, U4 the hidden-condition belief under lesions.
 Runner `run_probes.py`; queue `run_queue_und.sh`; report `report_und.py`.
+
+---
+
+## ADR-E48 — MU: understanding by felt analogy; simulation first (2026-10-01)
+
+**Status.** Accepted (Dawit: "so go"; goal ICML 2027 or NeurIPS 2027; "show my breakthrough in robotics … in sim, like
+the TD3 paper"). Blueprint and pre-registered predictions: `Step 1/math/16_mu.md`.
+
+**Context.** Dawit wants robots that understand the world like people — body, memory, emotion, experience, isomorphic
+thinking (Hofstadter) — and manipulate well without massive training. He does not want PPO as the agent, nor a large VLA.
+Steps E19–E47 built and tested a body, a one-contact Bayesian memory, an emotion system and their parallel organisation;
+§0's other two parts — recognising the same pattern (analogy) and changing level when stuck (the jump) — were never built.
+
+**Decision.**
+1. *Name:* the model family is **MU**, after the MU-puzzle in *Gödel, Escher, Bach* (stepping outside the system).
+2. *MU-1's new parts:*
+   - felt similarity, trained so that distance predicts felt difference;
+   - an analogical prior for things never touched;
+   - structure mapping with slippage (Gentner; Copycat);
+   - a learned meta-level jump (slip, switch, doubt, or call the parent) triggered by an emotional progress signal.
+3. *Learning:* nothing but memory and emotion change at deployment. Small networks learn in a simulated childhood with a
+   parent. PPO is not the agent; reinforcement is used only for the few meta-decisions.
+4. *Evidence, simulation first:*
+   - the grid, for mechanisms and lesions;
+   - **MU-Bench** in MuJoCo, for manipulation with hidden physical properties, using parameterised movement schemas and
+     standard baselines (SAC/TD3, PPO, RL², episodic control) over at least 10 seeds;
+   - a low-cost real arm as a bonus.
+5. *Plan* to ICML 2027 with go/no-go points (math/16 §6); NeurIPS 2027 is the fallback.
+
+**Consequences.** IDEA.md opens with MU; the parallel emotion–memory child becomes MU's tested foundation. The
+understanding battery (E47) is MU's first evidence for §1(a)/(b). The novelty claims wait for the literature check
+(Copycat, structure mapping, Schema Networks, episodic control, tactile property inference, affect-modulated learning).

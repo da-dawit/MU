@@ -7,7 +7,52 @@ before code). **If a number here disagrees with `Step 1/configs/step1.yaml`, the
 
 ---
 
-## The idea now (2026-10-01): emotion and memory in parallel
+## MU — the direction (Dawit, 2026-10-01)
+
+**Goal.** Robots that understand the world the way people do — through their body, memory, emotion and experience,
+and by seeing the new as the same pattern as the known — so they can manipulate as well as humans without massive
+training or fine-tuning. Target: ICML 2027 (~January 22), NeurIPS 2027 (~May) as the fallback.
+
+**The name.** In *Gödel, Escher, Bach*, the MU-puzzle cannot be solved from inside its rules; you only see that by stepping
+outside the system. That is Hofstadter's picture of intelligence and §0's "stuck feeling that triggers the jump". The model
+family is **MU models**; the first system is **MU-1** (`Step 1/math/16_mu.md`).
+
+**What MU is — §0 of this file, built as a machine.**
+- **Body as the source domain.** Every contact is described by what it did to me: force, slip, give, effort, damage,
+  success.
+- **Felt memory.** What each thing does, from one contact; re-learned at once when the world changes. *Built.*
+- **Emotion.** What matters now, how far to trust memory, and when I am stuck. *Built in part.*
+- **Analogy.** The new is mapped onto felt experience by structure; "alike" means *acts alike on my body*, so essences
+  count, not surfaces; concepts may slip (left↔right, push↔pull, grasp↔pinch) as in Hofstadter's Copycat. *New: the
+  breakthrough piece.*
+- **The MU jump.** When emotion says "stuck", MU steps outside its framing: it re-maps, slips a concept, switches movement,
+  or calls the parent. *New.*
+- **Motor schemas.** A small vocabulary of movements with parameters (reach, grasp, lift, push, twist).
+- **Parent.** Answers honest calls for help and weans. *Built.*
+
+**How it acts.** Feel each candidate movement by analogy to past felt experience; choose the one that feels best given
+what matters now; act; feel the outcome; remember. If nothing feels right, jump. **No weight changes at deployment, no
+reward function, no policy gradient:** value is what an outcome does to the body's needs, so energy matters more when
+hungry and risk becomes acceptable only when the need is great (the energy-budget rule of animal foraging, emerging
+rather than designed). Even the jump is chosen from felt memory of what jumping did before.
+**What it is not:** a vision-language-action model, a big pretrained policy, or "a policy plus memory" or "a policy plus a
+value function". It aims at millions of parameters, not billions. The brain is not small (≈ 86 billion neurons); what
+people lack is internet-scale data, so the claim is learning from little experience through structure, not small brains.
+
+**Where it is shown — simulation first, as TD3 did.**
+1. The grid: mechanisms and lesions.
+2. **MU-Bench**, a MuJoCo tabletop arm with objects whose physical properties vision cannot see: fragile, heavy,
+   slippery, hot, springy.
+3. A low-cost arm, as a bonus.
+
+**Pre-registered predictions** (math/16 §5):
+- **M1:** a never-seen object is handled within ≤ 2 tries.
+- **M2:** analogy makes the first try safer.
+- **M3:** recovery within ≤ 2 tries when an object's properties change.
+- **M4:** the jump rescues setups where the usual way fails.
+- **M5:** memory, emotion and analogy can each be lesioned separately, and each loses only its own ability.
+
+## MU's foundation, built and tested (2026-10-01): emotion and memory in parallel
 
 **Thesis (Dawit).** *Emotions that emerge, that let an AI understand the world like humans, used for manipulation and
 reasoning.* Understanding needs two things at once: **memory** — what each kind of thing does to my body — and

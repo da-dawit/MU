@@ -73,6 +73,14 @@ single-seed and local.
 - †Cabanac M. (1971). Physiological role of pleasure. *Science* 173(4002), 1103–1107. doi:10.1126/science.173.4002.1103 — Alliesthesia: how pleasant a stimulus feels depends on internal state.
 - †Schaul T., Quan J., Antonoglou I., Silver D. (2016). Prioritized experience replay. *ICLR*; arXiv:1511.05952. — For the deferred emotion-prioritised replay.
 
+### MU (ADR-E48): analogy, the jump, value from the body (to be verified — literature check running 2026-10-01)
+- Hofstadter D.R. (1979). *Gödel, Escher, Bach.* — the MU-puzzle; stepping outside the system. **The name.**
+- Hofstadter D.R., Mitchell M. (1995). The Copycat project: a model of mental fluidity and analogy-making. In *Fluid Concepts and Creative Analogies*, Basic Books. — Analogy with conceptual slippage. **MU's slippage.**
+- Hofstadter D.R., Sander E. (2013). *Surfaces and Essences: Analogy as the Fuel and Fire of Thinking.* Basic Books. — Essences, not surfaces. **Felt similarity.**
+- Gentner D. (1983). Structure-mapping: a theoretical framework for analogy. *Cognitive Science* 7(2), 155–170. — **MU's structure mapping.**
+- Stephens D.W. (1981). The logic of risk-sensitive foraging preferences. *Animal Behaviour* 29, 628–629; Caraco T., Martindale S., Whittam T.S. (1980). An empirical demonstration of risk-sensitive foraging preferences. *Animal Behaviour* 28, 820–830. — The energy-budget rule. **Prediction M6.**
+- Fujimoto S., van Hoof H., Meger D. (2018). Addressing function approximation error in actor-critic methods (TD3). *ICML*. — The simulation-first model of evidence.
+
 ### Contrast: dual-system (fast/slow) architectures — what ADR-E46 is NOT
 - †NVIDIA: Bjorck J., Castañeda F., Cherniadev N., et al. (2025). GR00T N1: an open foundation model for generalist humanoid robots. arXiv:2503.14734. — A vision-language module (System 2) feeding a diffusion-transformer action module (System 1).
 - †Figure AI (2025, 20 Feb). Helix: a vision-language-action model for generalist humanoid control. https://www.figure.ai/news/helix (a blog post). — System 2 at 7–9 Hz, System 1 at 200 Hz.
