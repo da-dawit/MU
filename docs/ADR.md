@@ -1136,7 +1136,10 @@ direction: that split by speed is what dual-system robot models already use (GR0
 ## ADR-E46 — Emotion and memory in parallel (2026-10-01)
 
 **Status.** Accepted (Dawit: "rather than sys1 and sys2 — which is similar to what gr00t n1 uses, i think emotions and
-memory need to go in parallel"). Implemented and gated locally; box batch ready. Math: `Step 1/math/14_parallel_emotion_memory.md`.
+memory need to go in parallel"). Math: `Step 1/math/14_parallel_emotion_memory.md`. **Batch run 2026-10-01 (OBS 5.43):
+P1 parity PASS in both worlds, P2 PASS, P3 double dissociation PASS (both worlds, 4/4 seeds), P4 PASS within the agent
+(training without the link largely compensates), P4b PASS, P5 half (plain PPO adapts to trained-on flips through
+recurrence).**
 
 **Context.** The serial gut (ADR-E45: memory reaches action only through z) learned from one burn but lost level
 (OBS 5.42: −0.345 vs plain PPO −0.267, one seed); the same memory handed straight to a plain actor kept plain's level

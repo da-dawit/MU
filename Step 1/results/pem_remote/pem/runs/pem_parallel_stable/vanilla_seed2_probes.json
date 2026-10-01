@@ -1,0 +1,64 @@
+{
+ "BURN": {
+  "live": {
+   "before": 0.002459016393442623,
+   "first_approach": 0.1361731843575419,
+   "after": 0.04274204560972279,
+   "n_before": 1220,
+   "n_after": 7323,
+   "envs_burned": 251,
+   "novel_contacts_per_env": 2.80078125,
+   "contacts_after_first_per_env": 1.8203125,
+   "level": -0.28699004650115967,
+   "rest_injured": 0.4422786547700755,
+   "rest_healthy": 0.4169085233962161,
+   "food_hungry": 0.858307562552713,
+   "food_sated": 0.7494487031397669
+  },
+  "tables_frozen": {
+   "before": 0.0008130081300813008,
+   "first_approach": 0.13959917069799585,
+   "after": 0.17056694813027745,
+   "n_before": 1230,
+   "n_after": 8290,
+   "envs_burned": 249,
+   "novel_contacts_per_env": 6.34765625,
+   "contacts_after_first_per_env": 5.375,
+   "level": -0.29132145643234253,
+   "rest_injured": 0.4378723771695018,
+   "rest_healthy": 0.4189256682904937,
+   "food_hungry": 0.9332923455272056,
+   "food_sated": 0.7619614635202425
+  },
+  "zlesion": {
+   "before": 0.001040582726326743,
+   "first_approach": 0.17983193277310924,
+   "after": 0.04758386286389833,
+   "n_before": 961,
+   "n_after": 6767,
+   "envs_burned": 252,
+   "novel_contacts_per_env": 2.84375,
+   "contacts_after_first_per_env": 1.859375,
+   "level": -0.3465491533279419,
+   "rest_injured": 0.24647505422993493,
+   "rest_healthy": 0.32874804779160033,
+   "food_hungry": 0.6400093261832595,
+   "food_sated": 0.7204691426975706
+  },
+  "both_off": {
+   "before": 0.0,
+   "first_approach": 0.16858552631578946,
+   "after": 0.1849671412924425,
+   "n_before": 993,
+   "n_after": 7304,
+   "envs_burned": 251,
+   "novel_contacts_per_env": 5.9375,
+   "contacts_after_first_per_env": 4.95703125,
+   "level": -0.34826135635375977,
+   "rest_injured": 0.2659797748521275,
+   "rest_healthy": 0.3288728647326498,
+   "food_hungry": 0.6842786842786843,
+   "food_sated": 0.7159028161236886
+  }
+ }
+}

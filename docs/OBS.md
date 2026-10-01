@@ -1655,3 +1655,50 @@ Two design corrections made before any data:
 Synthetic check of the emotion → memory fit: P(change over 20 steps | alarmed) 0.98 vs 0.006 when calm within one life,
 at learning rate 0.01 (0.74 at 0.003). All 10 `pem_*` arms pass the smoke run with their probes; the local 256-env runs
 of the parallel child (stable, flip), plain PPO (flip) and the link-off control (flip) started 10:06.
+
+### 5.43 ADR-E46 batch: emotion and memory in parallel (RTX PRO 6000 Blackwell 96 GB, 2026-10-01 07:36–07:50 UTC)
+
+28 runs (7 arms × 4 seeds), one life at 256 envs, 19 in parallel; smoke gate passed; 28/28 done, 0 failures; W&B
+artifact `results_pem`. Pulled: every run summary, probe file and checkpoint, the verdict and the queue log; 13 of 28
+trace files (the link ran at ~55 KB/s; the rest can be regenerated from the checkpoints). The box sat idle ~30 min after
+DONE because my status poller was broken (zsh does not split `$SSH` into words; every poll was "command not found").
+Verdict: `Step 1/results/pem_remote/pem/verdict.txt`; per-seed statistics: `scripts/stats_pem.py`; figures:
+`figures/pem/`.
+
+**Level** (traces, steps 256–1024; mean ± sd over 4 seeds):
+
+| world | plain PPO | plain + memory, direct | **parallel** | serial | parallel, link off in training |
+|---|---|---|---|---|---|
+| stable | −0.2986 ± 0.0037 | −0.2942 ± 0.0080 | **−0.2976 ± 0.0071** | −0.3426 ± 0.0196 | — |
+| flip | −0.3885 ± 0.0107 | — | **−0.3849 ± 0.0036** | — | −0.3824 ± 0.0069 |
+
+**Verdicts (math/14 §5; per-seed paired statistics, n = 4, t with 3 df):**
+- **P1 parity — PASS in both worlds.** Parallel − plain: stable +0.0010 (90 % LB −0.0049), flip +0.0036 (LB −0.0050),
+  against −0.02. The 0.12 gap of M3 (OBS 5.40) is closed at full scale. Serial − plain −0.044 [−0.061, −0.029]: the
+  serial route's cost is confirmed.
+- **P2 one burn — PASS.** Repeat burns on a never-seen hazard, memory frozen − live: parallel +3.66 ± 0.25 (t = 28.9;
+  1.98 vs 5.64), plain + memory +3.61, serial +3.16; flip parallel +1.81 ± 0.18 (t = 20.4); plain PPO exactly 0 (6.45
+  repeats either way).
+- **P3 double dissociation — PASS in both worlds, 4/4 seeds.** Parallel child, stable: with z zeroed 95 ± 7 % of the
+  one-burn effect remains (repeats 2.18 vs 1.98 intact), while hunger-dependent food approach drops by +0.158 ± 0.061
+  (t = 5.2; +0.077 → −0.082) and injury-dependent resting by +0.077 ± 0.040 (t = 3.9); with memory frozen the one-burn
+  effect is gone (5.64) while the food dependence stays (+0.144) and resting is unchanged (−0.011 ± 0.015). Flip: z off
+  keeps 96 ± 8 % of the one-burn effect and removes injury-dependent resting (+0.244 ± 0.042, t = 11.5); memory frozen
+  keeps resting (+0.186 vs +0.172). Both off: both lost. The Bechara et al. (1995) pattern, in an agent.
+- **P4 emotion tells memory — PASS within the agent.** Flip-world parallel child, hidden inversion, weights frozen,
+  sham-corrected: recovery +0.311; link cut at test +0.267 (difference +0.044 ± 0.011, t = 8.2, 4/4 seeds); stepping
+  onto the now-feeding hazards +0.027 ± 0.008 (t = 6.5); memory frozen +0.066 (−0.245, t = 31.5); z off +0.123. An agent
+  *trained* without the link recovers +0.301 (vs +0.311; +0.010, not significant): the link is used when present, but
+  training without it largely compensates.
+- **P4b over-generalised doubt — PASS.** After a poison onset (only food changes), the link raises stepping onto hazards
+  from 0.067 to 0.098 (+0.031 ± 0.009, t = 6.7, 4/4 seeds): doubt spreads to beliefs that did not change.
+- **P5 plain cannot — HALF.** Plain PPO cannot learn from one burn (0 effect), but plain PPO *trained* in the flip world
+  recovers from an inversion as well as the parallel child (+0.317 vs sham, through its recurrent state; z off +0.130):
+  in-context adaptation to a *trained-on* kind of change does not need a fast memory. The parallel child's advantage is
+  with things never met in training.
+
+**Readings.** First foundation-level parity with plain PPO at the box's scale, with two capabilities plain PPO lacks under
+frozen weights: one-contact learning about never-seen things, and a dissociable memory/emotion organisation in which each
+system can be lesioned alone. The emotion → memory link has a measurable causal role and a human-like side effect (P4b),
+but is not yet necessary. Next: the foundation batch (ADR-E44) with the parallel child; a P5 test with a change never
+met in training; whether training pressure can make the link necessary.

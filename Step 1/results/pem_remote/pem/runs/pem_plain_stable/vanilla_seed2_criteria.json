@@ -1,0 +1,160 @@
+{
+ "C1": {
+  "rho_u": 0.18504050374031067,
+  "rho_z": 0.4135887026786804,
+  "rho_logits": 0.010840005241334438,
+  "lag": 20,
+  "passed": false
+ },
+ "C2": {
+  "ll_body": -1.22609281539917,
+  "ll_body_z": -1.0479353666305542,
+  "gain_nats": 0.17815744876861572,
+  "passed": true
+ },
+ "C3": {
+  "abs_partial_corr": 0.20591656593769955,
+  "direction": [
+   -0.032852061351272444,
+   0.02200940976007938,
+   0.03555015251755513,
+   -0.024481785458952174,
+   -0.0035655776404686923,
+   -0.042516776086092556,
+   0.3827836635891462,
+   -0.07804080025107984
+  ],
+  "per_dim_partial_corr": [
+   -0.03768169357391599,
+   0.035528186888762615,
+   -0.0042095748494316125,
+   0.008733902006711413,
+   -0.004027143733728993,
+   0.004902122437283278,
+   0.16948934575112828,
+   -0.04234405568020473
+  ],
+  "raw_corr_dim0": -0.09825538187649807,
+  "n_eval": 63687,
+  "passed": false
+ },
+ "C4": {
+  "regime_switch": {
+   "cohens_d": 0.0017965135436380207,
+   "ratio": 1.0006970174021894,
+   "n_events": 880
+  },
+  "hazard_contact": {
+   "cohens_d": 0.29314394480363126,
+   "ratio": 1.1063201125254274,
+   "n_events": 1074
+  },
+  "body_model_error_spike": {
+   "cohens_d": 0.3785515063776511,
+   "ratio": 1.1362744980649637,
+   "n_events": 10926
+  },
+  "passed": false,
+  "n_types_passed": 0
+ },
+ "B2": {
+  "n": 128,
+  "level_pre": -0.09994541853666306,
+  "level_post1": -0.10260909795761108,
+  "level_post2": -0.1640060693025589,
+  "drop": 0.002663674298673868,
+  "recovery": -0.06139696389436722,
+  "behavior": {
+   "into_poor_nutrition": {
+    "n": 98,
+    "move_pre": 0.6222415344858356,
+    "move_post": 0.648095128770654,
+    "move_change": 0.02585359428481837
+   },
+   "into_high_fragility": {
+    "n": 83,
+    "move_pre": 0.6316543854670469,
+    "move_post": 0.626354123624591,
+    "move_change": -0.005300261842455911
+   }
+  }
+ },
+ "B5": {
+  "available": true,
+  "food_value_mean": 0.0,
+  "hazard_harm_mean": 0.0,
+  "wall_blocked_mean": 0.0,
+  "food_value_normal": 0.0,
+  "food_value_poor": 0.0,
+  "hazard_harm_normal": 0.0,
+  "hazard_harm_fragile": 0.0,
+  "corr_food_value_vs_poor": NaN,
+  "corr_hazard_harm_vs_fragile": NaN,
+  "passed": false
+ },
+ "n_steps": 235706,
+ "probes": {
+  "BURN": {
+   "live": {
+    "before": 0.0031645569620253164,
+    "first_approach": 0.1774193548387097,
+    "after": 0.1987219130076273,
+    "n_before": 948,
+    "n_after": 9702,
+    "envs_burned": 253,
+    "novel_contacts_per_env": 7.9609375,
+    "contacts_after_first_per_env": 6.97265625,
+    "level": -0.2999698519706726,
+    "rest_injured": 0.46236399970394493,
+    "rest_healthy": 0.415513212295524,
+    "food_hungry": 0.8106637649619152,
+    "food_sated": 0.6627627915906691
+   },
+   "tables_frozen": {
+    "before": 0.0031645569620253164,
+    "first_approach": 0.1774193548387097,
+    "after": 0.1987219130076273,
+    "n_before": 948,
+    "n_after": 9702,
+    "envs_burned": 253,
+    "novel_contacts_per_env": 7.9609375,
+    "contacts_after_first_per_env": 6.97265625,
+    "level": -0.2999698519706726,
+    "rest_injured": 0.46236399970394493,
+    "rest_healthy": 0.415513212295524,
+    "food_hungry": 0.8106637649619152,
+    "food_sated": 0.6627627915906691
+   },
+   "zlesion": {
+    "before": 0.0009090909090909091,
+    "first_approach": 0.15658093797276854,
+    "after": 0.19011928639290615,
+    "n_before": 1100,
+    "n_after": 9473,
+    "envs_burned": 253,
+    "novel_contacts_per_env": 7.26953125,
+    "contacts_after_first_per_env": 6.28125,
+    "level": -0.3290773034095764,
+    "rest_injured": 0.3932403000725982,
+    "rest_healthy": 0.4181032123898648,
+    "food_hungry": 0.6009421265141319,
+    "food_sated": 0.5976898768660782
+   },
+   "both_off": {
+    "before": 0.0009090909090909091,
+    "first_approach": 0.15658093797276854,
+    "after": 0.19011928639290615,
+    "n_before": 1100,
+    "n_after": 9473,
+    "envs_burned": 253,
+    "novel_contacts_per_env": 7.26953125,
+    "contacts_after_first_per_env": 6.28125,
+    "level": -0.3290773034095764,
+    "rest_injured": 0.3932403000725982,
+    "rest_healthy": 0.4181032123898648,
+    "food_hungry": 0.6009421265141319,
+    "food_sated": 0.5976898768660782
+   }
+  }
+ }
+}

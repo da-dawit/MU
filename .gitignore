@@ -6,3 +6,4 @@ __pycache__/
 *.npz
 Step 1/results/*/logs/
 Step 1/results/sweep1_remote/
+*.partial

@@ -1,0 +1,51 @@
+[run] pem_plain_flip_seed2 ...
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run iszlh7db
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261001_073754-iszlh7db
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run pem_plain_flip_seed2
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/iszlh7db
+[done] pem_plain_flip_seed2 best=-0.3660 deployed={'level': -0.4061613902449608, 'deaths': 2401, 'mean_life': 79.60932944606414} 327s
+/venv/main/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py:3036: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/venv/main/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+wandb: uploading artifact pem_plain_flip_seed2; updating run metadata
+wandb: uploading artifact pem_plain_flip_seed2
+wandb: uploading history steps 152-152, summary
+wandb: 
+wandb: Run history:
+wandb:                body/loss █▇▇▇▇██▇▆▆▅▅▅▅▄▄▄▄▄▄▄▄▃▃▃▃▃▃▃▃▃▃▃▂▂▂▂▂▁▁
+wandb:                child/ate ▁▁▁▂▃▅▄▃▃▄▄▅▅▅▅▅▇▆▅▆▇▆▆▅▆█▇█▇▆▆▅▅▆▇▇▇▇█▇
+wandb:           child/contacts ▁▁▁▂▃▂▄▅▅▆▅▅▆▆▅▅▅▆▇▇▇█▇▇▆▆▇▆▆▇▆▅▇▆▆▆▆▇▆▅
+wandb:             child/deaths █▇▇▇▇▅▅▅▅▅▆▅▅▅▃▄▄▄▄▄▃▃▃▄▃▃▃▃▂▃▃▂▂▂▂▂▂▂▁▁
+wandb:        child/frac_masked ██▇█▇▅▅▆▆▆▆▅▅▅▅▅▅▅▄▃▄▅▄▄▃▄▃▃▃▃▃▂▂▂▂▁▂▁▂▁
+wandb:              child/level ▁▂▂▃▅▃▄▄▄▃▃▃▃▄▄▅▄▆▅▆▆▆▆▆▆▇▇▇▇▇▇▆▆▇████▇█
+wandb: child/mean_life_at_death ▁▁▁▂▂▃▂▃▃▂▃▃▂▃▃▄▄▆▃▃▅▄▄▅▅▆▄▄▆▆▅▆▆██▇▇▆██
+wandb:     child/novel_contacts ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:             crit/C1_pass ▁
+wandb:       crit/C1_rho_logits ▁
+wandb:                      +57 ...
+wandb: 
+wandb: Run summary:
+wandb:                body/loss 0.00135
+wandb:                child/ate 3353
+wandb:           child/contacts 691
+wandb:             child/deaths 211
+wandb:        child/frac_masked 0.12726
+wandb:              child/level -0.31298
+wandb: child/mean_life_at_death 120.47868
+wandb:     child/novel_contacts 0
+wandb:             crit/C1_pass 0
+wandb:       crit/C1_rho_logits 0.27091
+wandb:                      +57 ...
+wandb: 
+wandb: 🚀 View run pem_plain_flip_seed2 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/iszlh7db
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 5 W&B file(s), 0 media file(s), 5 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261001_073754-iszlh7db/logs
+pem_plain_flip     n=1 level=-0.4062±0.0000 life=  79.6±0.0 C1=0 C2=0 C3=1 C4=0

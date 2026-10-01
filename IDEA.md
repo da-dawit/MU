@@ -73,12 +73,19 @@ each be lost alone (Bechara et al. 1995), and each changes the other (McGaugh 20
 - **P4 emotion tells memory:** after a hidden inversion, with weights frozen, recovery needs the emotion → memory link.
 - **P4b** over-generalised doubt after a poison onset, as anxiety generalises.
 
-**Evidence so far** (one seed each, 256 envs, OBS 5.42):
-- *Memory handed directly:* plain PPO plus memory handed to the actor keeps plain PPO's level (−0.277 vs −0.267) and
-  learns from one burn (repeat burns 2.5 vs 6.3 with memory frozen).
-- *Memory forced through emotion only:* also learns (1.7 vs 3.4; 58 % of the effect needs z) but loses level (−0.345).
-  That is why the design is parallel.
-- *The parallel child itself* is being measured.
+**Evidence** (box batch, 4 seeds per arm, 256 envs, OBS 5.43; figures in `figures/pem/`):
+- **P1 parity — passed in both worlds.** The parallel child matches plain PPO (stable +0.001, flip +0.004; 90 % lower
+  bounds −0.005 against −0.02). The serial design stays 0.044 behind.
+- **P2 one burn — passed.** With weights frozen, a never-seen hazard is touched again 2.0 times per env instead of 5.6
+  when memory is frozen; plain PPO: 6.4 either way.
+- **P3 double dissociation — passed, both worlds, 4/4 seeds.** Emotion off keeps 95 % of the one-burn knowledge but
+  loses hunger-driven eating and injury-driven resting; memory off loses the knowledge but keeps that behaviour.
+- **P4 emotion tells memory — passed within the agent.** Cutting the link lowers recovery after a hidden inversion by
+  0.044 (t = 8.2); an agent trained without the link mostly compensates.
+- **P4b — passed.** After only food changes, the link makes the child re-check hazards too (+0.031, t = 6.7): doubt
+  spreads, as anxiety does.
+- **P5 — half.** Plain PPO cannot learn from one burn, but once trained with flips it recovers from one as well as our
+  child does, through its recurrent state. Our advantage is with what was never met in training.
 
 **Toward manipulation and reasoning.** Manipulation inherits the same body interface (contact, force, pain as lost
 capacity). Reasoning is not a separate slow system on top: it will be operations over memory that emotion directs —

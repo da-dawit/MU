@@ -149,6 +149,10 @@ one life each at 256 envs; 4 seeds per arm. Arms: plain PPO; plain + memory hand
 
 Each prediction can fail separately; a failed P3 or P4 is reported as such.
 
+**Outcome (2026-10-01, OBS 5.43).** P1 PASS (both worlds), P2 PASS, P3 PASS (both worlds, 4/4 seeds), P4 PASS within the
+agent (+0.044, t = 8.2; an agent trained without the link recovers +0.301 vs +0.311), P4b PASS (+0.031, t = 6.7), P5 half
+(plain PPO trained with flips recovers as well through recurrence; it cannot learn from one burn).
+
 ## References (verified 2026-10-01, docs/REFERENCES.md)
 Bechara A., Tranel D., Damasio H., Adolphs R., Rockland C., Damasio A.R. (1995) Science 269:1115–1118. · McGaugh J.L.
 (2004) Annu Rev Neurosci 27:1–28. · Phelps E.A. (2004) Curr Opin Neurobiol 14:198–202. · McClelland J.L., McNaughton

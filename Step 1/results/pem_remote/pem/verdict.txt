@@ -1,0 +1,74 @@
+
+=================== STABLE WORLD ===================
+arm                                           n            level   curve 10% / 50% / 100%
+plain PPO                                     4 -0.2986 ± 0.0037   -0.384 / -0.308 / -0.213
+plain + memory, direct (no emotion route)     4 -0.2942 ± 0.0080   -0.380 / -0.297 / -0.211
+PARALLEL emotion + memory                     4 -0.2976 ± 0.0071   -0.381 / -0.296 / -0.213
+serial (memory only through emotion)          4 -0.3426 ± 0.0196   -0.385 / -0.342 / -0.262
+P1 parity (stable): parallel - plain +0.0010, 90% LB -0.0049 vs -0.02 -> PASS
+   plain + memory, direct (no emotion route)    vs plain +0.0044 [-0.0026, +0.0121]
+   PARALLEL emotion + memory                    vs plain +0.0010 [-0.0060, +0.0073]
+   serial (memory only through emotion)         vs plain -0.0439 [-0.0612, -0.0289]
+
+P2/P3 never-seen hazard, weights frozen (stable). Memory measure: repeat contacts per env after the first; emotion measures: rest(injured) - rest(healthy), food(hungry) - food(sated)
+arm / condition                                             repeats   after  rest diff  food diff
+plain PPO                                    live              6.45   0.189     -0.001     +0.152
+                                             tables_frozen     6.45   0.189     -0.001     +0.152
+                                             zlesion           5.50   0.172     -0.026     +0.039
+                                             both_off          5.50   0.172     -0.026     +0.039
+plain + memory, direct (no emotion route)    live              2.17   0.044     -0.017     +0.104
+                                             tables_frozen     5.78   0.168     -0.027     +0.169
+                                             zlesion           1.89   0.047     -0.012     +0.061
+                                             both_off          4.13   0.146     -0.003     +0.115
+PARALLEL emotion + memory                    live              1.98   0.041     +0.004     +0.077
+                                             tables_frozen     5.64   0.175     -0.007     +0.144
+                                             zlesion           2.18   0.062     -0.073     -0.082
+                                             both_off          5.08   0.206     -0.069     -0.013
+serial (memory only through emotion)         live              1.83   0.055     +0.065     -0.037
+                                             tables_frozen     4.99   0.162     +0.059     +0.063
+                                             zlesion           2.33   0.118     -0.055     -0.009
+                                             both_off          2.70   0.125     -0.049     -0.009
+
+=================== FLIP WORLD ===================
+arm                                           n            level   curve 10% / 50% / 100%
+plain PPO                                     4 -0.3885 ± 0.0107   -0.399 / -0.394 / -0.367
+PARALLEL emotion + memory                     4 -0.3849 ± 0.0036   -0.401 / -0.394 / -0.372
+parallel, emotion->memory link off            4 -0.3824 ± 0.0069   -0.400 / -0.395 / -0.370
+P1 parity (flip): parallel - plain +0.0036, 90% LB -0.0050 vs -0.02 -> PASS
+   PARALLEL emotion + memory                    vs plain +0.0036 [-0.0053, +0.0136]
+   parallel, emotion->memory link off           vs plain +0.0060 [-0.0040, +0.0171]
+
+P2/P3 never-seen hazard, weights frozen (flip). Memory measure: repeat contacts per env after the first; emotion measures: rest(injured) - rest(healthy), food(hungry) - food(sated)
+arm / condition                                             repeats   after  rest diff  food diff
+plain PPO                                    live              1.96   0.082     +0.173     -0.036
+                                             tables_frozen     1.96   0.082     +0.173     -0.036
+                                             zlesion           2.23   0.131     +0.042     -0.002
+                                             both_off          2.23   0.131     +0.042     -0.002
+PARALLEL emotion + memory                    live              1.00   0.027     +0.172     -0.036
+                                             tables_frozen     2.81   0.146     +0.186     -0.038
+                                             zlesion           1.07   0.033     -0.072     -0.040
+                                             both_off          2.84   0.175     -0.063     +0.001
+parallel, emotion->memory link off           live              1.10   0.032     +0.142     -0.035
+                                             tables_frozen     2.34   0.114     +0.165     -0.022
+                                             zlesion           1.31   0.056     -0.084     -0.046
+                                             both_off          2.65   0.176     -0.080     -0.011
+
+P4 hidden inversion at a known time, weights frozen (sham-corrected: L_late - sham L_late; haz/food step = rate of stepping onto an adjacent hazard/food late after the switch; after inversion hazards FEED and food INJURES)
+plain PPO                                    live               recovery +0.3174   haz step 0.471   food step 0.100
+                                             live_emoff         recovery +0.3174   haz step 0.471   food step 0.100
+                                             live_zlesion       recovery +0.1296   haz step 0.394   food step 0.139
+                                             frozen             recovery +0.3174   haz step 0.471   food step 0.100
+                                             poison_live        recovery -0.0173   haz step 0.268   food step 0.101
+                                             poison_live_emoff  recovery -0.0173   haz step 0.268   food step 0.101
+PARALLEL emotion + memory                    live               recovery +0.3108   haz step 0.504   food step 0.029
+                                             live_emoff         recovery +0.2672   haz step 0.477   food step 0.033
+                                             live_zlesion       recovery +0.1226   haz step 0.480   food step 0.043
+                                             frozen             recovery +0.0657   haz step 0.186   food step 0.197
+                                             poison_live        recovery -0.0445   haz step 0.098   food step 0.039
+                                             poison_live_emoff  recovery -0.0441   haz step 0.067   food step 0.041
+parallel, emotion->memory link off           live               recovery +0.3015   haz step 0.506   food step 0.051
+                                             live_emoff         recovery +0.3015   haz step 0.506   food step 0.051
+                                             live_zlesion       recovery +0.1265   haz step 0.522   food step 0.067
+                                             frozen             recovery +0.0901   haz step 0.208   food step 0.179
+                                             poison_live        recovery -0.0416   haz step 0.124   food step 0.059
+                                             poison_live_emoff  recovery -0.0416   haz step 0.124   food step 0.059

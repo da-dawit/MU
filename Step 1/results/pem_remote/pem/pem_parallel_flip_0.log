@@ -1,0 +1,45 @@
+[run] pem_parallel_flip_seed0 ...
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261001_074346-no06rv8u
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run pem_parallel_flip_seed0
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/no06rv8u
+[done] pem_parallel_flip_seed0 best=-0.3662 deployed={'level': -0.39353326708078384, 'deaths': 2374, 'mean_life': 78.45113732097725} 270s
+wandb: uploading artifact pem_parallel_flip_seed0; updating run metadata
+wandb: uploading artifact pem_parallel_flip_seed0
+wandb: 
+wandb: Run history:
+wandb:                body/loss █▅▄▄▄▅▅▄▄▄▃▃▃▃▂▃▂▂▂▂▂▂▂▂▂▂▂▂▂▁▂▁▁▁▁▁▁▁▁▁
+wandb:                child/ate ▁▁▁▂▂▅▅▅▅▅▅▅▄▅▅▅▅▅▅▅▅▆▆▆▅▆▆▆▇▇▆▆▆▆▆▆▇▇▇█
+wandb:           child/contacts ▁▃▃▂▃▅▆▆▇▅▇▆▇█▆▄▆▄▆▅▆▅▇▆▇▅▅▆▅▅▆▄▅▅▅▇▆▆▄▅
+wandb:             child/deaths ▇██▆▅▅▄▅▅▄▄▄▄▃▃▅▃▃▃▂▃▃▃▃▂▂▂▂▂▂▂▂▂▂▂▂▁▁▂▁
+wandb:        child/frac_masked ███▅▆▅▄▄▃▅▃▅▂▂▃▄▃▃▂▃▃▃▂▃▃▂▁▂▂▂▃▁▂▁▁▃▂▂▂▁
+wandb:              child/level ▁▁▁▂▂▃▄▄▄▄▅▅▅▅▅▅▅▅▅▆▆▄▆▆▆▆▆▇▆▆▇▇▇▇█▇▇▇▇█
+wandb: child/mean_life_at_death ▁▂▂▂▂▂▂▃▃▃▄▅▅▅▄▄▆▅▅▆▅▆▅▆▄▅▆▇▆▆▇▅▆▆▆█▇▅█▆
+wandb:     child/novel_contacts ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:             crit/C1_pass ▁
+wandb:       crit/C1_rho_logits ▁
+wandb:                      +61 ...
+wandb: 
+wandb: Run summary:
+wandb:                body/loss 0.0017
+wandb:                child/ate 3626
+wandb:           child/contacts 613
+wandb:             child/deaths 228
+wandb:        child/frac_masked 0.13718
+wandb:              child/level -0.30637
+wandb: child/mean_life_at_death 108.23684
+wandb:     child/novel_contacts 0
+wandb:             crit/C1_pass 0
+wandb:       crit/C1_rho_logits 0.16319
+wandb:                      +61 ...
+wandb: 
+wandb: 🚀 View run pem_parallel_flip_seed0 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/no06rv8u
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 5 W&B file(s), 0 media file(s), 5 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261001_074346-no06rv8u/logs
+pem_parallel_flip  n=1 level=-0.3935±0.0000 life=  78.5±0.0 C1=0 C2=1 C3=1 C4=0
