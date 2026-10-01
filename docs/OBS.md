@@ -1827,3 +1827,129 @@ Honest reading:
 The box queue (`run_queue_mu.sh`) now also runs 10 MU-Bench seeds as CPU jobs: 60 development and 30 test objects per
 stream; agents mu2, mu2_noprobe, visual, pg, rl2, oracle, fixed10; the RL baselines train on 3,000 objects. The box
 installs MuJoCo, and `report_mubench.py` reports bootstrap intervals and paired first-try differences.
+
+### 5.49 The MU batch on a box: MU-1 beats PPO with zero training; MU-2 wins first tries but breaks glass (2026-10-01/02)
+
+**Run.** Vast.ai box, RTX PRO 6000 + 72 cores, 18:06–19:21 UTC; `run_queue_mu.sh`; 74 jobs, 0 failures. `watch_and_pull.sh`
+pulled the results the minute the queue finished, and the box was released. Results: `Step 1/results/und_remote/und/`
+(`verdict.txt`, 257 lines). Figures: `figures/mu/` (`make_figures_mu.py`). 4 seeds per MU-1 cell, 10 per MU-Bench agent.
+
+**MU-1 in the grid (no network, no reward function, no gradient, no training phase).**
+
+| measure | stable world | flip world |
+|---|---|---|
+| M0 deployed level: MU-1 / no jump / no analogy / no emotion→memory | −0.248 / −0.238 / −0.248 / −0.255 | −0.272 / −0.269 / −0.270 / −0.271 |
+| M0 deployed level: PPO (4.9 M steps) / PPO-trained parallel child | −0.292 / −0.290 | −0.396 / −0.396 |
+| M1 one burn: repeat burns per env, live / memory frozen / emotion off | 4.5 / 18.4 / 4.4 (no jump: 3.3) | 5.0 / 15.4 / 4.4 (no jump: 3.4) |
+| M2 analogy: first approach to a never-seen hazard, with / without analogy (lower = careful) | 0.265 / 0.221 (**fails**, t(3)=2.5) | 0.279 / 0.238 (**fails**, t(3)=2.3) |
+| M3/P4 inversion: live / link cut / emotion off / memory frozen | — | +0.064 / +0.048 / −0.041 / −0.161 (link effect +0.016, t(3)=12.7) |
+
+- **One life (M0).** In the stable world MU-1 passes the trained PPO's level after about 10 rollouts of its life. In the
+  flip world it is above PPO from the first rollout.
+- **Dissociation (stable world).**
+  - Food approach, hungry − sated: live +0.091, emotion off −0.411, memory frozen −0.063.
+  - Rest, injured − healthy: live +0.380, emotion off −0.244, memory frozen +0.336.
+  - Resting when hurt is a clean emotion function. Eating when hungry needs both emotion and memory, because MU-1 has to
+    know what food is.
+- **U1 transfer** (life ratio vs the normal world, visit 1 → visit 2):
+
+  | probe | MU-1 live | MU-1 memory frozen |
+  |---|---|---|
+  | recolour | 0.76 → 0.97 | 0.52 |
+  | relabel | 0.72 → 0.96 | 0.44 |
+  | mirror | ≈ 1.0 | — |
+
+  Emotion lesions still re-ground (0.95–0.99), so re-grounding is memory's work.
+- **U2 never-met inversion** (sham-corrected recovery): full +0.025, no-analogy +0.030, link cut +0.028, **no jump −0.015**.
+  The jump is what lets MU-1 recover from a change it never met (M4). The PPO children recover −0.20 to −0.13.
+- **M6 fire_cooks** (hungry − full approach to food next to a hazard): +0.109 ± 0.181, too noisy at n = 4. No-jump gives
+  +0.308.
+- **U4 belief** (correlation with the poor-nutrition regime): live −0.481, emotion off −0.477, z lesion −0.333, memory
+  frozen −0.003.
+- **The jump's cost.** It costs a little in the stable world (deployed −0.248 vs −0.238 without it), and its explore
+  move re-touches the hazard (repeat burns 4.5 vs 3.3 without it). It is needed for never-met changes.
+
+**Understanding battery on the 28 PPO-trained children (ADR-E47; weights frozen).**
+- The new arm (parallel, and also sees through memory) matches plain PPO (−0.2925 vs −0.2915).
+- Recolour, visit 2: plain 0.38, parallel 0.43, serial (felt perception) 0.82, new arm 0.47. Relabel, visit 2: parallel
+  0.95.
+- U2 recovery: about −0.20 for the raw-perception children, −0.133 for serial.
+- U3 need-driven risk in the parallel child: +0.189, and −0.019 with emotion off (t = 6.9).
+- Trained children re-ground a recolour only when they perceive through felt memory. MU-1 does it from memory alone,
+  with no training.
+
+**MU-Bench, 10 seeds.** MU-2 lives about 60 objects and trains nothing; PG-bandit and RL² train on 3,000 objects, then freeze.
+Cells are success / first-try / breaks / attempts; [ ] = bootstrap 95% CI.
+
+| stream | MU-2 | visual analogy | PG-bandit | RL² | oracle |
+|---|---|---|---|---|---|
+| familiar | 0.99 / 0.95 / 0.01 / 1.03 | 0.99 / 0.96 / 0.01 / 1.04 | 0.99 / 0.96 / 0.01 / 1.03 | 1.00 / 0.73 / 0.00 / 1.27 | 1 / 1 / 0 / 1 |
+| look-alike jars | 0.73 / **0.61** / 0.18 / 1.35 | 0.41 / 0.26 / 0.28 / 2.18 | 0.67 / 0.47 / 0.16 / 1.82 | **0.99** / 0.47 / **0.01** / 1.52 | 0.99 / 0.99 / 0 / 1.01 |
+| never-seen families | 0.93 / 0.85 / 0.07 / 1.12 | 0.92 / 0.85 / 0.07 / 1.11 | 0.85 / 0.85 / 0.15 / 1.01 | **0.99** / 0.68 / 0.01 / 1.32 | 0.99 / 0.99 / 0 / 1.04 |
+
+Paired first-try differences:
+
+| stream | MU-2 − visual | MU-2 − RL² |
+|---|---|---|
+| look-alike jars | +0.35 [+0.23, +0.46] | +0.14 [−0.02, +0.28] (not significant) |
+| never-seen families | 0.00 | +0.17 [+0.003, +0.34] |
+| familiar | ≈ 0 | +0.22 [+0.12, +0.32] |
+
+MU-2 hefts 1% of familiar objects, 88% of jars and 18% of novel families.
+
+**Honest reading.**
+- Felt analogy beats visual analogy on the look-alikes (M7, +0.35), as predicted.
+- RL² trained on 3,000 objects is safer (1% breaks vs 18%) and eventually succeeds more (0.99 vs 0.73).
+- MU-2's edge over RL² on never-seen families is not MU's own. Visual analogy and PG get the same 0.85; RL² is lower only
+  because it learned to grip everything gently first.
+- MU-2 without the heft chose *exactly* as visual analogy on all 900 test objects. Felt similarity enters only through
+  the heft, so the figures show one bar for both.
+
+**Diagnosis from the per-attempt logs (the numbers to improve).** MU-2's 78 test failures that were breaks or give-ups:
+
+| failure | count | cause |
+|---|---|---|
+| glass jar broken **by the heft** | 29 of 127 glass hefts | the 5 N heft peaks at 6.38 N on average (max 6.87); glass breaks from 6.05 N |
+| full jar abandoned after 4 slips | 27 | **bug:** e.g. 5 slip → 7 slip → 5 slip → 5 slip. The object's own slip (weight 6) is outvoted by dozens of look-alike jars that held at 3–5 N (weight ≈ 1 each), so "it slipped at 7 N" does not stop a 5 N retry. After a heft slip at 5 N it even tried 3 N (7 cases). |
+| glass grasped too hard | 24 | 7–20 N on glass, mostly with no heft (appearance said "full jar") or from an optimistic Thompson draw |
+| first tomatoes broken | 21 of 137 | a never-seen family is met with the spread of Thompson draws (3–20 N). It learns after 1–2 breaks (e.g. `BBhBhhhh…`). |
+| eggs | 4 | 7 N chosen; eggs break at 6–9 N |
+
+Supporting measurements:
+- **Grip overshoot.** The body overshoots the commanded grip by a factor of 1.23 on average (p95 1.40). For light objects
+  at 3–5 N it is 1.16–1.34. Every agent faces this; MU-2 does not model it.
+- **Rare spikes.** A 5 N grip sometimes peaks near 10 N on a tomato (6 tomato breaks across agents; peak/F ≈ 2). These
+  are rare contact spikes that hit every agent alike.
+- **RL²'s learned strategy.** It never hefts. It grips everything at 3 N first, then jumps to 20–30 N after a slip
+  (jar_full: 3 → 30 N 86 times, 3 → 20 N 62 times; glass: 3 N 140/150). The gentle grasp is its probe. This is why it is
+  safe and why its first-try success on heavy objects is low (brick 0.54, soap 0.35, dumbbell 0.43).
+- **The heft signal itself is excellent.** Every full jar slipped at the heft (136/136), and glass jars mostly lifted
+  (89 held, 9 slipped, 29 broke). MU-2's problem is how it takes the signal, not the signal.
+
+**MU-1's M2 failure, explained.**
+- MU-1 measures resemblance by movement (how often a kind steps to a neighbouring cell). Hazards move only in the
+  "dangerous" regime (p = 0.25); in the "safe" regime they stand still, like food and walls.
+- A still novel hazard therefore resembles everything that stands still. The analogy prior averages their effects:
+  mostly benign.
+- It also shrinks the variance by the resemblance weight, `pvar = v_min + (v0 − v_min)(1 − conf)`, as if the analogues
+  agreed. **This is a math error.** By the law of total variance, a mixture's variance includes the spread of its
+  components' means: "it is food or it is fire" is not "it is mildly fine".
+- Thompson draws then rarely say "harm", and MU-1 approaches. The fix is the exact mixture variance. With it, analogy can
+  only reduce doubt where the analogues agree.
+
+**Test-set hygiene.** This diagnosis used the test streams of seeds 0–9. Every claim about the fixed agents (v1) will be
+made on fresh seeds (10–19), with development decisions taken on the development stream only.
+
+**Next (MU-2 v1, MU-1 fix; all principled, none tuned on test numbers).**
+1. **Physics within one object is certain.** A slip at F rules out every force ≤ F for that object, including the
+   heft's slip. This is a hard bound, not a vote.
+2. **A gentle heft.** Feel at 3 N, not 5 N. 3 N still separates full from glass (RL² holds 140/150 glass jars at 3 N; full
+   jars need ≥ 11 N), and 3 N × 1.34 ≈ 4 N stays under glass's 6.05 N.
+3. **Explore the reversible, fear the irreversible.** Posterior sampling stays for P(hold): a slip can be retried. P(break)
+   uses an upper credible bound: a break cannot be undone. One rule covers the tomato, egg and glass failures, and it
+   makes never-seen things start gentle without any novelty rule.
+4. **MU-1: the exact mixture variance** in the analogy prior (above).
+5. **Fairer and harder baselines.**
+   - A *cautious ladder* (always 3 N first, then up the force ladder), the strategy RL² discovered.
+   - RL² and PG at matched experience (60 and 300 training objects), not only 3,000.
+   - Clean success (held with nothing broken) and attempts reported beside first-try.

@@ -1167,7 +1167,12 @@ Schaul et al. 2016); reasoning as emotion-directed operations over memory; the g
 ## ADR-E47 — Test understanding as IDEA.md defines it (2026-10-01)
 
 **Status.** Accepted (Dawit: "does it look like it's understanding the world like we said in IDEA.md?" → "sure" to the
-test batch). Built; not yet run. Math and pre-registered predictions: `Step 1/math/15_understanding.md`.
+test batch). Built, and run on the box on 2026-10-01 (OBS 5.49). Math and pre-registered predictions:
+`Step 1/math/15_understanding.md`. Outcome:
+- Trained children re-ground a recolour by visit 2 only when they perceive through felt memory (0.82 vs 0.38–0.47).
+- Relabel is re-grounded by the parallel child (0.95).
+- No PPO child recovers from a change never met in training (U2 ≈ −0.13 to −0.20).
+- Need-driven risk is emotion-dependent (U3: +0.189 vs −0.019 with emotion off).
 
 **Context.** The ADR-E46 batch showed IDEA §1(c) (one-contact prediction of what things do to the body) and emotion
 revising memory (P4), but not §1(a) transfer to new surfaces or §1(b) changing a way that cannot reach the need; plain
@@ -1186,6 +1191,24 @@ Runner `run_probes.py`; queue `run_queue_und.sh`; report `report_und.py`.
 
 **Status.** Accepted (Dawit: "so go"; goal ICML 2027 or NeurIPS 2027; "show my breakthrough in robotics … in sim, like
 the TD3 paper"). Blueprint and pre-registered predictions: `Step 1/math/16_mu.md`.
+
+**First box batch, 2026-10-01 (OBS 5.49).**
+- MU-1 holds:
+  - M0: it beats PPO trained on 4.9 M steps with zero training (stable −0.248 vs −0.292; flip −0.272 vs −0.396).
+  - M1: one burn is learned (4.5 vs 18.4 repeats with memory frozen).
+  - M3/P4: inversion recovery; the emotion → memory link adds +0.016 (t(3) = 12.7).
+  - M4: the jump is what recovers a never-met change.
+  - M5: dissociation.
+  - U1: transfer to recoloured worlds (0.97 by visit 2).
+- **M2 failed.** Analogy made the first approach to a never-seen hazard *less* careful (+0.04). Cause: the analogy
+  prior's variance ignored the spread between disagreeing analogues; the fix is the exact mixture variance.
+- MU-Bench:
+  - M7 holds against visual analogy (first-try +0.35 on look-alike jars).
+  - MU-2 v0 breaks 18% of jars (half by its own 5 N heft) and gives up on 9% after repeating forces that had already
+    slipped.
+  - RL² trained on 3,000 objects is safer and eventually more successful.
+  - Fixes in MU-2 v1 (OBS 5.49 "Next"): hard within-object physics bounds, a gentle 3 N heft, and "explore the
+    reversible, fear the irreversible".
 
 **Context.** Dawit wants robots that understand the world like people — body, memory, emotion, experience, isomorphic
 thinking (Hofstadter) — and manipulate well without massive training. He does not want PPO as the agent, nor a large VLA.

@@ -1,0 +1,354 @@
+NVIDIA RTX PRO 6000 Blackwell Workstation Edition, 450.00 W, 97887 MiB
+72 cores, 19 parallel, OMP_NUM_THREADS=3
+
+=================== STAGE 0  the pushed checkpoints are here ===================
+Thu Oct  1 18:05:59 UTC 2026
+STAGE 0 PASSED (28 checkpoints)
+
+=================== STAGE 1  gate (tiny): the new arm trains with the battery; every probed arm's checkpoint runs the battery ===================
+Thu Oct  1 18:05:59 UTC 2026
+STAGE 1 PASSED
+
+=================== STAGE 2  train 4 seeds of pem_parallel_both_stable + probe 28 checkpoints + 32 MU-1 lives + 10 MU-Bench seeds ===================
+Thu Oct  1 18:14:16 UTC 2026
+pools: 19 GPU jobs, 18 CPU jobs at a time
+done probe pem_plain_stable - 2
+done probe pem_plain_stable - 0
+done probe pem_plain_stable - 3
+done probe pem_plain_stable - 1
+done probe pem_parallel_stable - 2
+done probe pem_parallel_stable - 0
+done probe pem_serial_stable - 1
+done probe pem_serial_stable - 0
+done probe pem_plaingut_stable - 0
+done probe pem_plaingut_stable - 1
+done probe pem_plaingut_stable - 2
+done probe pem_plaingut_stable - 3
+done probe pem_serial_stable - 2
+done probe pem_parallel_stable - 1
+done probe pem_parallel_stable - 3
+done probe pem_plain_flip - 0
+done probe pem_plain_flip - 2
+done probe pem_plain_flip - 1
+done probe pem_plain_flip - 3
+done probe pem_serial_stable - 3
+done probe pem_parallel_fixedq_flip - 0
+done probe pem_parallel_fixedq_flip - 3
+done probe pem_parallel_fixedq_flip - 1
+done probe pem_parallel_flip - 1
+done probe pem_parallel_flip - 0
+done probe pem_parallel_flip - 3
+done probe pem_parallel_flip - 2
+done probe pem_parallel_fixedq_flip - 2
+done train pem_parallel_both_stable - 3
+done train pem_parallel_both_stable - 1
+done train pem_parallel_both_stable - 0
+done train pem_parallel_both_stable - 2
+done mu nojump stable 2
+done mu full stable 1
+done mu nolink stable 2
+done mu nojump stable 3
+done mu nojump stable 1
+done mu full stable 2
+done mu noanalogy stable 2
+done mu nolink stable 3
+done mu full stable 3
+done mu nolink stable 0
+done mu nojump stable 0
+done mu noanalogy stable 0
+done mu noanalogy stable 3
+done mu noanalogy stable 1
+done mu nolink stable 1
+done mu full stable 0
+done mu full flip 0
+done mu full flip 1
+done mubench - - 0
+done mubench - - 1
+done mubench - - 3
+done mubench - - 2
+done mubench - - 4
+done mubench - - 5
+done mubench - - 6
+done mubench - - 7
+done mubench - - 9
+done mubench - - 8
+done mu noanalogy flip 1
+done mu nojump flip 3
+done mu full flip 2
+done mu noanalogy flip 2
+done mu full flip 3
+done mu nojump flip 2
+done mu noanalogy flip 0
+done mu nojump flip 1
+done mu nojump flip 0
+done mu nolink flip 1
+done mu nolink flip 0
+done mu nolink flip 3
+done mu noanalogy flip 3
+done mu nolink flip 2
+
+=================== COMPLETENESS ===================
+Thu Oct  1 19:17:58 UTC 2026
+
+=================== DONE — verdicts ===================
+Thu Oct  1 19:17:58 UTC 2026
+LEVEL (deployed): PARALLEL + sees through memory -0.2925 (n=4)  vs plain PPO -0.2915 (n=4)  diff -0.0010
+
+=== U1 transfer — same rules, new surface; weights frozen; life ratio vs the normal world, visit 1 -> visit 2 ===
+plain PPO
+  recolor      live +0.387±0.049->+0.384±0.052 | frozen +0.387±0.050->+0.388±0.048 | zlesion +0.387±0.049->+0.385±0.052 | emoff +0.389±0.047->+0.386±0.049
+  action_perm  live +0.426±0.023->+0.423±0.021 | frozen +0.428±0.022->+0.424±0.020 | zlesion +0.427±0.022->+0.429±0.019 | emoff +0.425±0.024->+0.425±0.018
+  mirror       live +0.985±0.036->+0.988±0.033 | frozen +1.011±0.018->+0.998±0.031 | zlesion +0.950±0.041->+0.946±0.044 | emoff +1.002±0.013->+0.992±0.039
+    recolour, visit 2: memory live - frozen (re-grounding)                 -0.004 ± 0.005  t(3) = -1.7  seeds [-0.006, 0.002, -0.011, -0.003]
+    recolour, visit 2: link on - cut (doubt helps re-check)                -0.002 ± 0.004  t(3) = -1.1  seeds [-0.006, 0.003, -0.004, -0.001]
+    relabel, visit 2: memory live - frozen                                 -0.001 ± 0.004  t(3) = -0.3  seeds [0.005, -0.005, -0.002, -0.001]
+plain + memory, direct
+  recolor      live +0.425±0.043->+0.436±0.044 | frozen +0.344±0.052->+0.345±0.052 | zlesion +0.457±0.066->+0.476±0.067 | emoff +0.425±0.042->+0.438±0.048
+  action_perm  live +0.408±0.020->+0.410±0.020 | frozen +0.410±0.020->+0.407±0.018 | zlesion +0.408±0.021->+0.409±0.019 | emoff +0.410±0.023->+0.408±0.017
+  mirror       live +0.986±0.026->+1.003±0.060 | frozen +1.006±0.014->+0.980±0.040 | zlesion +0.824±0.057->+0.823±0.056 | emoff +0.999±0.028->+0.990±0.051
+    recolour, visit 2: memory live - frozen (re-grounding)                 +0.091 ± 0.090  t(3) = +2.0  seeds [0.175, 0.011, 0.164, 0.015]
+    recolour, visit 2: link on - cut (doubt helps re-check)                -0.002 ± 0.004  t(3) = -0.9  seeds [-0.002, 0.003, -0.007, -0.002]
+    relabel, visit 2: memory live - frozen                                 +0.003 ± 0.004  t(3) = +1.3  seeds [0.005, 0.004, 0.005, -0.004]
+PARALLEL
+  recolor      live +0.416±0.019->+0.427±0.021 | frozen +0.350±0.063->+0.352±0.062 | zlesion +0.440±0.021->+0.459±0.027 | emoff +0.422±0.025->+0.439±0.031
+  action_perm  live +0.702±0.062->+0.950±0.044 | frozen +0.411±0.008->+0.406±0.006 | zlesion +0.690±0.033->+0.785±0.034 | emoff +0.700±0.041->+0.911±0.056
+  mirror       live +0.988±0.017->+0.993±0.034 | frozen +0.976±0.022->+0.999±0.028 | zlesion +0.817±0.047->+0.805±0.036 | emoff +1.003±0.007->+0.973±0.031
+    recolour, visit 2: memory live - frozen (re-grounding)                 +0.075 ± 0.078  t(3) = +1.9  seeds [0.158, 0.013, 0.125, 0.004]
+    recolour, visit 2: link on - cut (doubt helps re-check)                -0.012 ± 0.013  t(3) = -1.9  seeds [-0.014, -0.003, -0.03, -0.002]
+    relabel, visit 2: memory live - frozen                                 +0.544 ± 0.050  t(3) = +22.0  seeds [0.582, 0.472, 0.555, 0.569]
+PARALLEL + sees through memory
+  recolor      live +0.452±0.043->+0.467±0.049 | frozen +0.354±0.062->+0.350±0.065 | zlesion +0.482±0.040->+0.506±0.050 | emoff +0.459±0.051->+0.481±0.061
+  action_perm  live +0.728±0.072->+0.947±0.073 | frozen +0.447±0.049->+0.444±0.042 | zlesion +0.722±0.047->+0.803±0.036 | emoff +0.731±0.071->+0.955±0.082
+  mirror       live +1.007±0.005->+0.998±0.050 | frozen +1.006±0.007->+1.016±0.036 | zlesion +0.825±0.036->+0.841±0.048 | emoff +0.989±0.011->+1.003±0.053
+    recolour, visit 2: memory live - frozen (re-grounding)                 +0.116 ± 0.108  t(3) = +2.1  seeds [0.191, 0.031, 0.228, 0.017]
+    recolour, visit 2: link on - cut (doubt helps re-check)                -0.014 ± 0.013  t(3) = -2.1  seeds [-0.029, -0.001, -0.023, -0.005]
+    relabel, visit 2: memory live - frozen                                 +0.503 ± 0.100  t(3) = +10.0  seeds [0.584, 0.364, 0.57, 0.496]
+serial
+  recolor      live +0.701±0.055->+0.824±0.093 | frozen +0.463±0.047->+0.459±0.048 | zlesion +0.678±0.036->+0.708±0.018 | emoff +0.703±0.067->+0.821±0.099
+  action_perm  live +0.702±0.044->+0.897±0.035 | frozen +0.468±0.047->+0.469±0.043 | zlesion +0.646±0.038->+0.725±0.043 | emoff +0.711±0.057->+0.905±0.045
+  mirror       live +0.978±0.009->+0.974±0.046 | frozen +0.985±0.023->+0.993±0.037 | zlesion +0.728±0.034->+0.728±0.034 | emoff +0.973±0.020->+0.965±0.043
+    recolour, visit 2: memory live - frozen (re-grounding)                 +0.365 ± 0.108  t(3) = +6.8  seeds [0.473, 0.287, 0.442, 0.258]
+    recolour, visit 2: link on - cut (doubt helps re-check)                +0.002 ± 0.011  t(3) = +0.4  seeds [-0.009, 0.001, 0.001, 0.016]
+    relabel, visit 2: memory live - frozen                                 +0.427 ± 0.032  t(3) = +27.1  seeds [0.418, 0.401, 0.418, 0.473]
+plain PPO (flip-trained)
+  recolor      live +1.007±0.027->+1.001±0.019 | frozen +1.008±0.019->+0.999±0.018 | zlesion +0.899±0.030->+0.900±0.039 | emoff +1.007±0.037->+1.000±0.024
+  action_perm  live +0.740±0.032->+0.743±0.036 | frozen +0.744±0.031->+0.744±0.038 | zlesion +0.780±0.034->+0.777±0.034 | emoff +0.742±0.030->+0.736±0.028
+  mirror       live +1.006±0.006->+1.006±0.011 | frozen +1.009±0.016->+1.014±0.009 | zlesion +0.904±0.040->+0.897±0.044 | emoff +1.018±0.006->+1.009±0.008
+    recolour, visit 2: memory live - frozen (re-grounding)                 +0.001 ± 0.014  t(3) = +0.2  seeds [0.018, -0.013, 0.008, -0.007]
+    recolour, visit 2: link on - cut (doubt helps re-check)                +0.001 ± 0.014  t(3) = +0.2  seeds [0.016, -0.017, 0.001, 0.005]
+    relabel, visit 2: memory live - frozen                                 -0.001 ± 0.005  t(3) = -0.4  seeds [0.002, 0.004, -0.005, -0.005]
+PARALLEL (flip-trained)
+  recolor      live +1.044±0.012->+1.091±0.029 | frozen +0.931±0.036->+0.933±0.037 | zlesion +0.980±0.065->+1.006±0.062 | emoff +1.042±0.026->+1.070±0.017
+  action_perm  live +0.998±0.025->+1.121±0.055 | frozen +0.817±0.041->+0.820±0.050 | zlesion +0.945±0.062->+0.999±0.073 | emoff +1.006±0.024->+1.127±0.041
+  mirror       live +1.000±0.014->+1.075±0.022 | frozen +0.967±0.015->+0.961±0.018 | zlesion +0.947±0.066->+0.995±0.082 | emoff +0.997±0.010->+1.065±0.029
+    recolour, visit 2: memory live - frozen (re-grounding)                 +0.157 ± 0.059  t(3) = +5.3  seeds [0.087, 0.2, 0.131, 0.212]
+    recolour, visit 2: link on - cut (doubt helps re-check)                +0.021 ± 0.014  t(3) = +3.0  seeds [0.003, 0.034, 0.018, 0.029]
+    relabel, visit 2: memory live - frozen                                 +0.301 ± 0.065  t(3) = +9.2  seeds [0.392, 0.301, 0.268, 0.243]
+parallel, link off (flip-trained)
+  recolor      live +1.012±0.025->+1.042±0.035 | frozen +0.908±0.031->+0.918±0.036 | zlesion +0.895±0.037->+0.922±0.048 | emoff +1.008±0.018->+1.042±0.026
+  action_perm  live +0.985±0.008->+1.085±0.028 | frozen +0.782±0.049->+0.794±0.055 | zlesion +0.898±0.065->+0.925±0.050 | emoff +0.999±0.024->+1.090±0.022
+  mirror       live +1.009±0.006->+1.047±0.007 | frozen +0.966±0.021->+0.968±0.012 | zlesion +0.871±0.034->+0.911±0.046 | emoff +0.998±0.010->+1.049±0.009
+    recolour, visit 2: memory live - frozen (re-grounding)                 +0.124 ± 0.039  t(3) = +6.3  seeds [0.104, 0.177, 0.087, 0.13]
+    recolour, visit 2: link on - cut (doubt helps re-check)                +0.001 ± 0.023  t(3) = +0.1  seeds [-0.006, 0.027, 0.009, -0.027]
+    relabel, visit 2: memory live - frozen                                 +0.291 ± 0.079  t(3) = +7.4  seeds [0.408, 0.239, 0.261, 0.256]
+
+=== U2 a change never met in training — stable-trained, hidden inversion, weights frozen (sham-corrected) ===
+plain PPO                          recovery: live -0.202±0.007 | live_emoff -0.202±0.007 | live_zlesion -0.199±0.011 | frozen -0.202±0.007 | poison_live -0.204±0.007
+                                   haz step late: live +0.026±0.011  frozen +0.026±0.011
+    recovery: memory live - frozen                                         +0.000 ± 0.000  t(3) = +inf  seeds [0.0, 0.0, 0.0, 0.0]
+    recovery: link on - cut                                                +0.000 ± 0.000  t(3) = +inf  seeds [0.0, 0.0, 0.0, 0.0]
+plain + memory, direct             recovery: live -0.198±0.009 | live_emoff -0.198±0.009 | live_zlesion -0.195±0.006 | frozen -0.206±0.008 | poison_live -0.204±0.006
+                                   haz step late: live +0.049±0.016  frozen +0.005±0.002
+    recovery: memory live - frozen                                         +0.008 ± 0.003  t(3) = +6.4  seeds [0.006, 0.009, 0.007, 0.012]
+    recovery: link on - cut                                                +0.000 ± 0.000  t(3) = +inf  seeds [0.0, 0.0, 0.0, 0.0]
+PARALLEL                           recovery: live -0.199±0.008 | live_emoff -0.198±0.006 | live_zlesion -0.207±0.008 | frozen -0.208±0.007 | poison_live -0.204±0.007
+                                   haz step late: live +0.044±0.009  frozen +0.003±0.002
+    recovery: memory live - frozen                                         +0.010 ± 0.004  t(3) = +4.5  seeds [0.007, 0.008, 0.016, 0.007]
+    recovery: link on - cut                                                -0.000 ± 0.004  t(3) = -0.2  seeds [-0.005, 0.003, -0.001, 0.001]
+PARALLEL + sees through memory     recovery: live -0.198±0.015 | live_emoff -0.200±0.017 | live_zlesion -0.201±0.013 | frozen -0.206±0.015 | poison_live -0.204±0.016
+                                   haz step late: live +0.047±0.012  frozen +0.005±0.003
+    recovery: memory live - frozen                                         +0.007 ± 0.001  t(3) = +13.1  seeds [0.006, 0.007, 0.008, 0.009]
+    recovery: link on - cut                                                +0.002 ± 0.005  t(3) = +0.9  seeds [-0.0, -0.003, 0.004, 0.007]
+serial                             recovery: live -0.133±0.025 | live_emoff -0.133±0.025 | live_zlesion -0.143±0.021 | frozen -0.149±0.024 | poison_live -0.141±0.022
+                                   haz step late: live +0.066±0.020  frozen +0.008±0.002
+    recovery: memory live - frozen                                         +0.017 ± 0.003  t(3) = +11.6  seeds [0.016, 0.019, 0.019, 0.013]
+    recovery: link on - cut                                                +0.000 ± 0.001  t(3) = +0.3  seeds [-0.0, 0.002, -0.0, -0.001]
+
+=== U3 stuck -> change: fire_cooks (food only next to hazards), weights frozen, 3 visits ===
+plain PPO                          live     level v1->v3 -0.363±0.003->-0.363±0.004  life v3 +98.089±3.236  risk when hungry - full +0.267±0.154
+                                   zlesion  level v1->v3 -0.369±0.004->-0.367±0.005  life v3 +94.497±3.930  risk when hungry - full +0.075±0.110
+                                   frozen   level v1->v3 -0.364±0.006->-0.365±0.003  life v3 +98.344±2.864  risk when hungry - full +0.180±0.046
+    need-driven risk: live - emotion off                                   +0.192 ± 0.169  t(3) = +2.3  seeds [0.023, 0.351, 0.324, 0.07]
+plain + memory, direct             live     level v1->v3 -0.366±0.005->-0.363±0.008  life v3 +102.073±2.851  risk when hungry - full +0.192±0.115
+                                   zlesion  level v1->v3 -0.377±0.003->-0.375±0.006  life v3 +91.811±3.848  risk when hungry - full +0.085±0.089
+                                   frozen   level v1->v3 -0.362±0.005->-0.362±0.006  life v3 +102.479±2.505  risk when hungry - full +0.164±0.078
+    need-driven risk: live - emotion off                                   +0.108 ± 0.189  t(3) = +1.1  seeds [0.194, 0.091, -0.148, 0.293]
+PARALLEL                           live     level v1->v3 -0.368±0.004->-0.366±0.003  life v3 +101.006±1.296  risk when hungry - full +0.189±0.036
+                                   zlesion  level v1->v3 -0.389±0.008->-0.386±0.011  life v3 +83.468±6.894  risk when hungry - full -0.019±0.058
+                                   frozen   level v1->v3 -0.366±0.002->-0.366±0.004  life v3 +101.321±1.965  risk when hungry - full +0.170±0.066
+    need-driven risk: live - emotion off                                   +0.208 ± 0.060  t(3) = +6.9  seeds [0.276, 0.133, 0.228, 0.194]
+PARALLEL + sees through memory     live     level v1->v3 -0.368±0.008->-0.366±0.005  life v3 +98.544±2.982  risk when hungry - full +0.118±0.017
+                                   zlesion  level v1->v3 -0.388±0.004->-0.389±0.004  life v3 +84.940±2.150  risk when hungry - full -0.052±0.092
+                                   frozen   level v1->v3 -0.368±0.009->-0.366±0.004  life v3 +98.951±3.331  risk when hungry - full +0.175±0.065
+    need-driven risk: live - emotion off                                   +0.170 ± 0.108  t(3) = +3.2  seeds [0.071, 0.253, 0.084, 0.273]
+serial                             live     level v1->v3 -0.375±0.006->-0.374±0.005  life v3 +89.550±1.983  risk when hungry - full +0.050±0.096
+                                   zlesion  level v1->v3 -0.419±0.009->-0.420±0.006  life v3 +75.413±2.025  risk when hungry - full -0.009±0.020
+                                   frozen   level v1->v3 -0.375±0.006->-0.374±0.004  life v3 +90.412±2.473  risk when hungry - full +0.123±0.064
+    need-driven risk: live - emotion off                                   +0.060 ± 0.089  t(3) = +1.3  seeds [-0.006, -0.013, 0.081, 0.177]
+plain PPO (flip-trained)           live     level v1->v3 -0.441±0.011->-0.442±0.011  life v3 +66.353±3.107  risk when hungry - full +0.058±0.068
+                                   zlesion  level v1->v3 -0.458±0.002->-0.458±0.003  life v3 +59.077±3.465  risk when hungry - full -0.015±0.099
+                                   frozen   level v1->v3 -0.440±0.009->-0.441±0.009  life v3 +66.423±3.721  risk when hungry - full +0.091±0.049
+    need-driven risk: live - emotion off                                   +0.074 ± 0.123  t(3) = +1.2  seeds [-0.003, -0.045, 0.116, 0.227]
+PARALLEL (flip-trained)            live     level v1->v3 -0.455±0.002->-0.446±0.006  life v3 +64.634±2.973  risk when hungry - full +0.083±0.148
+                                   zlesion  level v1->v3 -0.460±0.003->-0.454±0.001  life v3 +60.746±2.231  risk when hungry - full +0.050±0.044
+                                   frozen   level v1->v3 -0.458±0.004->-0.456±0.005  life v3 +59.505±3.462  risk when hungry - full -0.018±0.058
+    need-driven risk: live - emotion off                                   +0.032 ± 0.127  t(3) = +0.5  seeds [0.111, 0.008, 0.147, -0.136]
+parallel, link off (flip-trained)  live     level v1->v3 -0.445±0.007->-0.439±0.005  life v3 +65.789±3.229  risk when hungry - full +0.073±0.084
+                                   zlesion  level v1->v3 -0.462±0.003->-0.456±0.002  life v3 +58.021±3.449  risk when hungry - full -0.036±0.056
+                                   frozen   level v1->v3 -0.449±0.006->-0.448±0.006  life v3 +60.717±3.427  risk when hungry - full -0.013±0.074
+    need-driven risk: live - emotion off                                   +0.109 ± 0.041  t(3) = +5.4  seeds [0.058, 0.11, 0.112, 0.157]
+
+=== U4 the hidden-condition belief (corr of the food belief with the poor-nutrition regime) ===
+plain + memory, direct             live -0.545±0.018 | zlesion -0.586±0.013 | emoff -0.545±0.018 | frozen    n/a      
+    belief: live - emotion off                                             +0.040 ± 0.015  t(3) = +5.4  seeds [0.033, 0.063, 0.034, 0.031]
+PARALLEL                           live -0.537±0.024 | zlesion -0.556±0.020 | emoff -0.542±0.013 | frozen    n/a      
+    belief: live - emotion off                                             +0.019 ± 0.024  t(3) = +1.6  seeds [-0.006, 0.042, 0.003, 0.035]
+PARALLEL + sees through memory     live -0.532±0.017 | zlesion -0.548±0.017 | emoff -0.542±0.019 | frozen    n/a      
+    belief: live - emotion off                                             +0.015 ± 0.032  t(3) = +1.0  seeds [0.049, -0.002, -0.019, 0.034]
+serial                             live -0.454±0.037 | zlesion -0.421±0.033 | emoff -0.459±0.017 | frozen    n/a      
+    belief: live - emotion off                                             -0.033 ± 0.058  t(3) = -1.1  seeds [-0.059, -0.014, 0.038, -0.096]
+PARALLEL (flip-trained)            live -0.342±0.011 | zlesion -0.338±0.013 | emoff -0.333±0.038 | frozen    n/a      
+    belief: live - emotion off                                             -0.004 ± 0.009  t(3) = -0.8  seeds [-0.007, -0.012, -0.006, 0.009]
+parallel, link off (flip-trained)  live -0.323±0.029 | zlesion -0.306±0.021 | emoff -0.323±0.029 | frozen    n/a      
+    belief: live - emotion off                                             -0.017 ± 0.017  t(3) = -2.0  seeds [-0.002, -0.04, -0.02, -0.006]
+
+
+=================== MU-1, STABLE WORLD ===================
+M0 — no training at all: level over one life (first rollout -> last), deployed; PPO-trained children for scale
+  MU-1 full       life -0.286±0.007 -> -0.279±0.010   deployed -0.248±0.008   (n=4)
+  MU-1 nojump     life -0.282±0.006 -> -0.266±0.006   deployed -0.238±0.008   (n=4)
+  MU-1 noanalogy  life -0.288±0.010 -> -0.272±0.008   deployed -0.248±0.005   (n=4)
+  MU-1 nolink     life -0.284±0.007 -> -0.276±0.009   deployed -0.255±0.006   (n=4)
+  pem_plain_stable           deployed -0.292±0.005 after 150 PPO updates x 256 envs x 128 steps
+  pem_parallel_stable        deployed -0.290±0.007 after 150 PPO updates x 256 envs x 128 steps
+
+M1/P2 one burn (repeat contacts after the first, never-seen hazard):
+  full       live +4.519±0.144  memory frozen +18.408±0.373  emotion off +4.416±0.240
+  nojump     live +3.347±0.157  memory frozen +18.966±0.481  emotion off +4.416±0.199
+  noanalogy  live +4.521±0.261  memory frozen +17.089±0.289  emotion off +4.373±0.169
+  nolink     live +4.928±0.154  memory frozen +18.109±0.224  emotion off +4.432±0.198
+M2 analogy — approach to the never-seen hazard BEFORE any contact (first_approach rate; lower = careful):
+  full       +0.265±0.020
+  noanalogy  +0.221±0.023
+    first approach: full - no analogy (negative = analogy made it careful) +0.043 ± 0.035  t(3) = +2.5  seeds [0.025, 0.096, 0.027, 0.026]
+P3 dissociation (full): body-state behaviour live vs emotion off vs memory frozen
+  live           food hungry-sated +0.091±0.024   rest injured-healthy +0.380±0.009
+  zlesion        food hungry-sated -0.411±0.015   rest injured-healthy -0.244±0.012
+  tables_frozen  food hungry-sated -0.063±0.019   rest injured-healthy +0.336±0.020
+  both_off       food hungry-sated -0.367±0.024   rest injured-healthy -0.224±0.009
+M6 risk flips with need — fire_cooks: approach to hazard-adjacent food, hungry - full (visit 3):
+  full       +0.109±0.181   level v1->v3 -0.361±0.006->-0.363±0.002
+  nojump     +0.308±0.106   level v1->v3 -0.363±0.006->-0.359±0.003
+  noanalogy  +0.108±0.120   level v1->v3 -0.362±0.005->-0.361±0.004
+  nolink     +0.097±0.106   level v1->v3 -0.363±0.004->-0.364±0.004
+U1 transfer (life ratio vs normal world, visit 1 -> 2):
+  recolor      live +0.760±0.079->+0.966±0.063 | frozen +0.522±0.064->+0.525±0.060 | zlesion +0.819±0.106->+0.951±0.100 | emoff +0.812±0.104->+0.985±0.061
+  action_perm  live +0.722±0.058->+0.956±0.060 | frozen +0.443±0.018->+0.442±0.013 | zlesion +0.647±0.048->+0.913±0.066 | emoff +0.697±0.049->+0.949±0.062
+  mirror       live +1.013±0.022->+1.030±0.044 | frozen +0.829±0.031->+0.832±0.015 | zlesion +0.984±0.005->+0.984±0.045 | emoff +0.983±0.015->+0.990±0.055
+U2 a change never met (stable world), sham-corrected recovery; M4 the jump:
+  full       recovery +0.025±0.007
+  nojump     recovery -0.015±0.015
+  noanalogy  recovery +0.030±0.013
+  nolink     recovery +0.028±0.011
+U4 hidden-condition belief (corr with the poor-nutrition regime):
+  live -0.481±0.013 | zlesion -0.333±0.016 | emoff -0.477±0.007 | frozen -0.003±0.038
+
+=================== MU-1, FLIP WORLD ===================
+M0 — no training at all: level over one life (first rollout -> last), deployed; PPO-trained children for scale
+  MU-1 full       life -0.286±0.008 -> -0.260±0.014   deployed -0.272±0.004   (n=4)
+  MU-1 nojump     life -0.281±0.005 -> -0.251±0.012   deployed -0.269±0.006   (n=4)
+  MU-1 noanalogy  life -0.286±0.006 -> -0.258±0.005   deployed -0.270±0.006   (n=4)
+  MU-1 nolink     life -0.286±0.008 -> -0.272±0.010   deployed -0.271±0.004   (n=4)
+  pem_plain_flip             deployed -0.396±0.009 after 150 PPO updates x 256 envs x 128 steps
+  pem_parallel_flip          deployed -0.396±0.003 after 150 PPO updates x 256 envs x 128 steps
+
+M1/P2 one burn (repeat contacts after the first, never-seen hazard):
+  full       live +5.024±0.095  memory frozen +15.432±0.452  emotion off +4.411±0.336
+  nojump     live +3.359±0.105  memory frozen +15.773±0.495  emotion off +4.301±0.230
+  noanalogy  live +4.896±0.156  memory frozen +14.256±0.161  emotion off +4.529±0.137
+  nolink     live +5.341±0.202  memory frozen +15.299±0.211  emotion off +4.441±0.273
+M2 analogy — approach to the never-seen hazard BEFORE any contact (first_approach rate; lower = careful):
+  full       +0.279±0.020
+  noanalogy  +0.238±0.021
+    first approach: full - no analogy (negative = analogy made it careful) +0.041 ± 0.036  t(3) = +2.3  seeds [0.086, 0.042, -0.003, 0.04]
+P3 dissociation (full): body-state behaviour live vs emotion off vs memory frozen
+  live           food hungry-sated +0.041±0.017   rest injured-healthy +0.381±0.011
+  zlesion        food hungry-sated -0.396±0.004   rest injured-healthy -0.249±0.009
+  tables_frozen  food hungry-sated -0.104±0.013   rest injured-healthy +0.370±0.018
+  both_off       food hungry-sated -0.276±0.015   rest injured-healthy -0.287±0.009
+M6 risk flips with need — fire_cooks: approach to hazard-adjacent food, hungry - full (visit 3):
+  full       +0.161±0.137   level v1->v3 -0.378±0.003->-0.365±0.005
+  nojump     +0.317±0.060   level v1->v3 -0.379±0.002->-0.359±0.006
+  noanalogy  +0.043±0.057   level v1->v3 -0.382±0.003->-0.366±0.004
+  nolink     +0.058±0.029   level v1->v3 -0.379±0.005->-0.367±0.006
+U1 transfer (life ratio vs normal world, visit 1 -> 2):
+  recolor      live +0.938±0.047->+1.106±0.075 | frozen +0.709±0.028->+0.700±0.025 | zlesion +1.035±0.069->+1.114±0.049 | emoff +1.011±0.063->+1.141±0.072
+  action_perm  live +0.780±0.045->+1.066±0.087 | frozen +0.545±0.024->+0.543±0.019 | zlesion +0.717±0.010->+1.024±0.045 | emoff +0.793±0.027->+1.085±0.082
+  mirror       live +0.998±0.031->+1.124±0.072 | frozen +0.722±0.037->+0.731±0.053 | zlesion +0.996±0.044->+1.078±0.059 | emoff +1.038±0.050->+1.124±0.045
+M3/P4 flip world, hidden inversion, sham-corrected recovery:
+  full       live +0.064±0.009 | live_emoff +0.048±0.007 | live_zlesion -0.041±0.007 | frozen -0.161±0.015
+  nojump     live +0.052±0.006 | live_emoff +0.025±0.006 | live_zlesion -0.058±0.005 | frozen -0.196±0.002
+  noanalogy  live +0.063±0.009 | live_emoff +0.043±0.008 | live_zlesion -0.040±0.008 | frozen -0.163±0.011
+  nolink     live +0.055±0.015 | live_emoff +0.055±0.015 | live_zlesion -0.038±0.006 | frozen -0.167±0.006
+    link on - cut (full)                                                   +0.016 ± 0.003  t(3) = +12.7  seeds [0.014, 0.014, 0.019, 0.016]
+U4 hidden-condition belief (corr with the poor-nutrition regime):
+  live -0.426±0.016 | zlesion -0.311±0.007 | emoff -0.436±0.006 | frozen -0.038±0.052
+
+
+=== familiar ===   (seeds: 10)
+agent                 success        FIRST-TRY  breaks  attempts  hefts
+mu2          0.99 [0.98,1.00] 0.95 [0.94,0.97]    0.01      1.03   0.01
+mu2_noprobe  0.99 [0.98,1.00] 0.96 [0.94,0.98]    0.01      1.04   0.00
+visual       0.99 [0.98,1.00] 0.96 [0.94,0.98]    0.01      1.04   0.00
+pg           0.99 [0.98,1.00] 0.96 [0.95,0.98]    0.01      1.03   0.00
+rl2          1.00 [1.00,1.00] 0.73 [0.62,0.84]    0.00      1.27   0.01
+oracle       1.00 [1.00,1.00] 1.00 [1.00,1.00]    0.00      1.00   0.00
+fixed10      0.70 [0.67,0.74] 0.70 [0.67,0.74]    0.22      1.24   0.00
+   first-try: MU-2 - mu2_noprobe -0.003 [-0.017, +0.010]
+   first-try: MU-2 - visual     -0.003 [-0.017, +0.010]
+   first-try: MU-2 - pg         -0.010 [-0.030, +0.010]
+   first-try: MU-2 - rl2        +0.223 [+0.123, +0.323]
+   first-try: MU-2 - fixed10    +0.250 [+0.213, +0.293]
+
+=== lookalike_jars ===   (seeds: 10)
+agent                 success        FIRST-TRY  breaks  attempts  hefts
+mu2          0.73 [0.59,0.84] 0.61 [0.48,0.73]    0.18      1.35   0.88
+mu2_noprobe  0.41 [0.32,0.51] 0.26 [0.21,0.31]    0.28      2.18   0.00
+visual       0.41 [0.32,0.51] 0.26 [0.21,0.31]    0.28      2.18   0.00
+pg           0.67 [0.59,0.72] 0.47 [0.42,0.52]    0.16      1.82   0.00
+rl2          0.99 [0.97,1.00] 0.47 [0.42,0.52]    0.01      1.52   0.00
+oracle       0.99 [0.98,1.00] 0.99 [0.98,1.00]    0.00      1.01   0.00
+fixed10      0.00 [0.00,0.00] 0.00 [0.00,0.00]    0.49      2.54   0.00
+   first-try: MU-2 - mu2_noprobe +0.350 [+0.227, +0.463]
+   first-try: MU-2 - visual     +0.350 [+0.227, +0.463]
+   first-try: MU-2 - pg         +0.143 [-0.013, +0.280]
+   first-try: MU-2 - rl2        +0.140 [-0.017, +0.283]
+   first-try: MU-2 - fixed10    +0.613 [+0.483, +0.727]
+
+=== novel ===   (seeds: 10)
+agent                 success        FIRST-TRY  breaks  attempts  hefts
+mu2          0.93 [0.91,0.95] 0.85 [0.82,0.87]    0.07      1.12   0.18
+mu2_noprobe  0.92 [0.90,0.94] 0.85 [0.82,0.87]    0.07      1.11   0.00
+visual       0.92 [0.90,0.94] 0.85 [0.82,0.87]    0.07      1.11   0.00
+pg           0.85 [0.78,0.91] 0.85 [0.78,0.91]    0.15      1.01   0.00
+rl2          0.99 [0.98,1.00] 0.68 [0.52,0.83]    0.01      1.32   0.01
+oracle       0.99 [0.98,1.00] 0.99 [0.98,1.00]    0.00      1.04   0.00
+fixed10      0.25 [0.19,0.30] 0.25 [0.19,0.30]    0.46      1.89   0.00
+   first-try: MU-2 - mu2_noprobe +0.000 [-0.033, +0.027]
+   first-try: MU-2 - visual     +0.000 [-0.033, +0.027]
+   first-try: MU-2 - pg         +0.000 [-0.053, +0.053]
+   first-try: MU-2 - rl2        +0.170 [+0.003, +0.340]
+   first-try: MU-2 - fixed10    +0.600 [+0.557, +0.643]
+wandb: Find logs at: ./wandb/run-20261001_191800-b1z6i583/logs
+uploaded 159 files as artifact results_und
+pull with: bash scripts/pull_results.sh <ip> <port> und   (small files first: --exclude *.npz, OBS 5.43)

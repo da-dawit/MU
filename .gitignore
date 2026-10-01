@@ -7,3 +7,6 @@ __pycache__/
 Step 1/results/*/logs/
 Step 1/results/sweep1_remote/
 *.partial
+
+# box /tmp logs pulled by watch_and_pull.sh (system internals, not results)
+Step 1/results/*_remote/tmp_logs/
