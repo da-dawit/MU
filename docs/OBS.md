@@ -1711,3 +1711,21 @@ visits; memory frozen / emotion off / link cut), a change never met in training,
 hidden-condition belief under lesions; a checkpoint-probe runner; a queue that trains one new arm (the parallel child
 that also perceives through memory) and probes the 28 ADR-E46 checkpoints; a report with per-seed paired statistics.
 Only static checks ran locally (compile, override-key check); the box's stage-1 smoke gate exercises the code.
+
+### 5.45 MU-1 built for the grid (ADR-E48, math/16) — not run
+
+`step1/mu/agent.py`: no policy network, no reward function, no policy gradient. Each step it feels the possible moves
+through the Bayesian felt memory (math/14), or — for a thing never touched — through the analogy prior from kinds that move
+alike (math/16 §3.2). Imagination (batched value iteration over its own moves, horizon 15) values outcomes by what they do
+to the body's needs, D = (1 − e)² + d², death = 2 (math/16 §3.0).
+
+The emotion state carries need, harm, progress, alarm, mood and stuck. It sets doubt through a felt memory of how often
+things changed when it felt alarmed vs calm (the emotion → memory link, gradient-free) and triggers the jump: doubt all,
+explore, or continue, chosen by felt memory of what each jump did before (math/16 §3.4).
+
+Innate: the body schema (drain, healing, death limits). Everything about the world is learned by living. MU-1 exposes the
+Step-1 rollout interface, so every probe applies unchanged: memory frozen, emotion off (intervention "zero"), link cut.
+
+`run_mu.py` (a life, then a deployed evaluation, then the probes), `report_mu.py` (M0–M6) and `run_queue_mu.sh` (the
+understanding battery and 32 MU-1 lives, MU on CPU) were written without running anything on the Mac; only compile and
+static checks ran. The box's stage-1 smoke gate exercises everything before the real runs.
