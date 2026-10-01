@@ -75,7 +75,13 @@ case \$k in
 esac && echo "done \$k \$a \$w \$s" || echo "FAIL \$k \$a \$w \$s"
 SH
 chmod +x /tmp/qmu_run.sh
-xargs -P "$PAR" -L 1 /tmp/qmu_run.sh < $Q
+# two pools: GPU jobs (training, checkpoint probes) limited by GPU memory; CPU jobs (MU-1, MU-Bench) by CPU cores
+PAR_CPU=$(( CORES / 4 )); [ "$PAR_CPU" -gt 40 ] && PAR_CPU=40; [ "$PAR_CPU" -lt 2 ] && PAR_CPU=2
+echo "pools: $PAR GPU jobs, $PAR_CPU CPU jobs at a time"
+grep -E "^(train|probe) " $Q > /tmp/qmu_gpu.txt; grep -E "^(mu|mubench) " $Q > /tmp/qmu_cpu.txt
+xargs -P "$PAR" -L 1 /tmp/qmu_run.sh < /tmp/qmu_gpu.txt &
+xargs -P "$PAR_CPU" -L 1 /tmp/qmu_run.sh < /tmp/qmu_cpu.txt &
+wait
 missing() { while read k a w s; do
     case $k in
       train) [ -f "$OUT/runs/$a/vanilla_seed$s.json" ] && [ -f "$OUT/runs/$a/vanilla_seed${s}_probes.json" ] || echo "$k $a $w $s" ;;
@@ -84,7 +90,12 @@ missing() { while read k a w s; do
       mubench) [ -f "$OUT/mubench/mubench_seeds$s.json" ] || echo "$k $a $w $s" ;;
     esac; done < $Q; }
 missing > /tmp/qmu_missing.txt
-if [ -s /tmp/qmu_missing.txt ]; then banner "re-feeding $(wc -l < /tmp/qmu_missing.txt) missing jobs"; xargs -P "$PAR" -L 1 /tmp/qmu_run.sh < /tmp/qmu_missing.txt; fi
+if [ -s /tmp/qmu_missing.txt ]; then
+  banner "re-feeding $(wc -l < /tmp/qmu_missing.txt) missing jobs"
+  grep -E "^(train|probe) " /tmp/qmu_missing.txt | xargs -P "$PAR" -L 1 /tmp/qmu_run.sh &
+  grep -E "^(mu|mubench) " /tmp/qmu_missing.txt | xargs -P "$PAR_CPU" -L 1 /tmp/qmu_run.sh &
+  wait
+fi
 banner "COMPLETENESS"
 missing | sed 's/^/MISSING /'
 for a in $PROBED; do mkdir -p "$OUT/probed/$a"; cp $CK/$a/vanilla_seed?_und.json "$OUT/probed/$a/" 2>/dev/null; done   # small; pulled with the rest
