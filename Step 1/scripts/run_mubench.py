@@ -39,13 +39,17 @@ def run_stream(agent, env, objs, K):
     for o in objs:
         app = env.reset(o)
         agent.start_object(app)
-        r = dict(family=o.family, success=0, broke=0, attempts=0, probes=0, pain=0.0, first_try=None)
+        r = dict(family=o.family, success=0, broke=0, attempts=0, probes=0, pain=0.0, first_try=None,
+                 mass=o.mass, friction=o.friction, break_force=o.break_force if np.isfinite(o.break_force) else -1.0,
+                 trail=[])
         for _ in range(K + 1):                                    # a heft does not count as an attempt
             kind, F = agent.choose()
             env.reset(o)
             felt = env.attempt(**PROBE) if kind == "probe" else env.attempt(F, 0.3)
             out = agent.observe(kind, F, felt)
             r["pain"] += felt["pain"]
+            r["trail"].append(dict(kind=kind, F=F, out=out, lifted=round(felt["lifted"], 3), heft=round(felt["heft"], 3),
+                                   peak=round(felt["peak"] * 100, 2), slip=round(felt["slip"], 3)))
             if kind == "probe":
                 r["probes"] += 1
                 if out == "broke":
@@ -104,15 +108,17 @@ def main():
                 tr = run_stream(agent, env, train, args.K)
                 agent.train_mode = False
                 out["train_last500"] = summary(tr[-500:])
-            out["dev"] = summary(run_stream(agent, env, dev, args.K))
+                out["train_curve"] = [float(np.mean([x["success"] for x in tr[i:i + 100]])) for i in range(0, len(tr), 100)]
+            dev_rows = run_stream(agent, env, dev, args.K)
+            out["dev"] = summary(dev_rows); out["dev_rows"] = dev_rows
             for k, objs in tests.items():
                 rows = run_stream(agent, env, objs, args.K)
-                out[k] = summary(rows)
+                out[k] = summary(rows); out[k + "_rows"] = rows
                 out[k]["by_family"] = {f: summary([r for r in rows if r["family"] == f]) for f in sorted({r["family"] for r in rows})}
             out["seconds"] = time.time() - t0
             res.setdefault(name, []).append(out)
             print(f"[{name} seed {seed}] " + " | ".join(f"{k}: succ {v['success']:.2f} brk {v['broke']:.2f} att {v['attempts']:.2f} probe {v['probes']:.2f}"
-                                                    for k, v in out.items() if isinstance(v, dict)) + f" | {out['seconds']:.0f}s", flush=True)
+                                                    for k, v in out.items() if isinstance(v, dict) and "success" in v) + f" | {out['seconds']:.0f}s", flush=True)
     if args.out:
         Path(args.out).mkdir(parents=True, exist_ok=True)
         json.dump(res, open(Path(args.out) / f"mubench_seeds{'-'.join(map(str, args.seeds))}.json", "w"), indent=1, default=float)
