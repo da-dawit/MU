@@ -13,6 +13,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from step1.mubench.env import MUBenchEnv, FAMILIES, NOVEL, sample_object          # noqa: E402
 from step1.mubench.mu2 import MU2, Oracle, Fixed, PROBE                           # noqa: E402
+from step1.mubench.baselines import PGBandit, RL2                                 # noqa: E402
 
 
 def make(name, env, seed):
@@ -24,6 +25,10 @@ def make(name, env, seed):
         return MU2(felt=False, probe=False, seed=seed)
     if name == "oracle":
         return Oracle(env)
+    if name == "pg":
+        return PGBandit(seed=seed)
+    if name == "rl2":
+        return RL2(seed=seed)
     if name.startswith("fixed"):
         return Fixed(float(name[5:]))
     raise ValueError(name)
@@ -55,6 +60,8 @@ def run_stream(agent, env, objs, K):
                 r["broke"] = 1; break
             if r["attempts"] >= K:
                 break
+        if hasattr(agent, "end_object"):
+            agent.end_object(r["success"], r["attempts"], r["probes"])
         rows.append(r)
     return rows
 
@@ -73,6 +80,7 @@ def main():
     ap.add_argument("--dev", type=int, default=60)
     ap.add_argument("--test", type=int, default=30)
     ap.add_argument("--K", type=int, default=4)
+    ap.add_argument("--train", type=int, default=3000, help="development objects the RL baselines TRAIN on before freezing")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
     known = [f for f in FAMILIES if not f.name.startswith("jar")]
@@ -88,7 +96,15 @@ def main():
             env = MUBenchEnv(seed)
             agent = make(name, env, seed)
             t0 = time.time()
-            out = {"dev": summary(run_stream(agent, env, dev, args.K))}
+            out = {}
+            if hasattr(agent, "train_mode"):                       # RL: train on many objects, then freeze
+                trng = np.random.default_rng(10_000 + seed)
+                train = [sample_object(FAMILIES[i], trng) for i in trng.integers(0, len(FAMILIES), args.train)]
+                agent.train_mode = True
+                tr = run_stream(agent, env, train, args.K)
+                agent.train_mode = False
+                out["train_last500"] = summary(tr[-500:])
+            out["dev"] = summary(run_stream(agent, env, dev, args.K))
             for k, objs in tests.items():
                 rows = run_stream(agent, env, objs, args.K)
                 out[k] = summary(rows)

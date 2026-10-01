@@ -19,14 +19,14 @@ KEYV=$(awk '/api.wandb.ai/{f=1} f&&/password/{print $2; exit}' "$HOME/.netrc" 2>
 [ -n "$KEYV" ] || { echo "W&B key not found in ~/.netrc — refusing to launch with logging silently off"; exit 1; }
 $SSH "$USER@$IP" "bash -lc '
   PY=/venv/main/bin/python; [ -x \$PY ] || PY=python
-  if command -v uv >/dev/null; then uv pip install -q --python \$PY numpy pyyaml gymnasium scikit-learn wandb;
-  else \$PY -m pip install -q numpy pyyaml gymnasium scikit-learn wandb; fi
-  \$PY -c \"import torch,numpy,yaml,gymnasium,sklearn,wandb;print(\\\"deps ok\\\", torch.__version__, torch.cuda.is_available())\"
+  if command -v uv >/dev/null; then uv pip install -q --python \$PY numpy pyyaml gymnasium scikit-learn wandb mujoco;
+  else \$PY -m pip install -q numpy pyyaml gymnasium scikit-learn wandb mujoco; fi
+  \$PY -c \"import torch,numpy,yaml,gymnasium,sklearn,wandb,mujoco;print(\\\"deps ok\\\", torch.__version__, torch.cuda.is_available())\"
   ${KEYV:+/venv/main/bin/wandb login --relogin ${KEYV} >/dev/null 2>&1 && echo \"wandb registered\"}
 '"
 
 echo "== 3/5 verify the remote copy really has today's code =="
-$SSH "$USER@$IP" "cd ~/$RDIR/'Step 1' && for pat in 'per_env' 'mu_variant' 'withdraw_after_gen' 'plan_max' 'b6_mu_variants' 'b11_occlusion' '_drive_true' 'set_ent_ceil' 'refusing to fall back' 'set_shaping' 'unc_in_view' 'washout' 'report_e38' 'run_family' 'upload_results' 'unc_mode' 'adapt_probe' 'keep_beliefs' 'plain_ppo' 'born_fresh' 'appraise' 'life_report' 'apply_tend' 'Carer' 'report_e42' 'poison' 'ParentMind' 'report_e43' 'social_expr' 'report_core' '_CORE_CHILD' 'binned' 'sham_' 'noninf' 'fast_gut' 'burned_once' 'report_diag' 'first_full' 'contacts_after_first' '_bayes_update' 'em_head' 'report_pem' 'pem_parallel' 'transfer_probe' 'run_probes' 'report_und' 'parallel_both' 'MUAgent' 'run_mu' 'report_mu'; do
+$SSH "$USER@$IP" "cd ~/$RDIR/'Step 1' && for pat in 'per_env' 'mu_variant' 'withdraw_after_gen' 'plan_max' 'b6_mu_variants' 'b11_occlusion' '_drive_true' 'set_ent_ceil' 'refusing to fall back' 'set_shaping' 'unc_in_view' 'washout' 'report_e38' 'run_family' 'upload_results' 'unc_mode' 'adapt_probe' 'keep_beliefs' 'plain_ppo' 'born_fresh' 'appraise' 'life_report' 'apply_tend' 'Carer' 'report_e42' 'poison' 'ParentMind' 'report_e43' 'social_expr' 'report_core' '_CORE_CHILD' 'binned' 'sham_' 'noninf' 'fast_gut' 'burned_once' 'report_diag' 'first_full' 'contacts_after_first' '_bayes_update' 'em_head' 'report_pem' 'pem_parallel' 'transfer_probe' 'run_probes' 'report_und' 'parallel_both' 'MUAgent' 'run_mu' 'report_mu' 'MUBenchEnv' 'PGBandit' 'report_mubench'; do
     n=\$(grep -rl \"\$pat\" step1 scripts 2>/dev/null | wc -l); printf '  %-22s in %s files\n' \"\$pat\" \"\$n\"; [ \"\$n\" -gt 0 ] || { echo \"MISSING \$pat — aborting\"; exit 1; }
   done"
 

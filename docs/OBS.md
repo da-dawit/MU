@@ -1798,3 +1798,32 @@ MU-2 hefts 100 % of the jars and 0–33 % of the familiar objects. Indicative on
 - RL baselines (a frozen contextual-bandit policy; recurrent meta-RL, RL²);
 - MU-2 ablations (no heft, no posterior sampling);
 - 10 seeds with longer streams on the box.
+
+### 5.48 RL baselines on MU-Bench; first-try success is where felt analogy shows (tiny, 2026-10-02)
+
+Two baselines (`step1/mubench/baselines.py`), each TRAINED with gradient descent on development objects and then frozen:
+- **PG-bandit:** a policy network from appearance to grip force (REINFORCE).
+- **RL²:** recurrent meta-RL (Duan et al. 2016; Wang et al. 2016). A GRU sees each attempt's outcome and still weight and
+  chooses from {heft, 7 forces}, so it can learn to heft or to adapt within an object.
+
+Tiny run (3 seeds; the RL baselines trained on only 300 objects, MU-2 lived 30), look-alike jars:
+
+| agent | eventual success | first-try success | breaks | attempts |
+|---|---|---|---|---|
+| **MU-2** | 0.81 | **0.64** | 0.19 | **1.14** |
+| RL² | 0.81 | 0.28 | 0.17 | 1.92 |
+| PG-bandit | 0.67 | 0.44 | 0.17 | 1.94 |
+| visual analogy | 0.61 | 0.22 | 0.31 | 1.81 |
+| oracle | 0.97 | 0.97 | 0 | 1.08 |
+
+Honest reading:
+- The look-alike jars can be solved *eventually* by trial and error (grip gently, and if it slips, grip hard). RL² learns
+  this and matches MU-2's eventual success.
+- Felt analogy's advantage is getting it right on the first real try, about twice RL²'s rate, with half the attempts.
+  This matters when a failed attempt is costly.
+- MU-2's 0.19 break rate on jars comes partly from hefting the most fragile glass jars.
+- The claim must survive RL baselines trained on 3,000 objects, which is the box run.
+
+The box queue (`run_queue_mu.sh`) now also runs 10 MU-Bench seeds as CPU jobs: 60 development and 30 test objects per
+stream; agents mu2, mu2_noprobe, visual, pg, rl2, oracle, fixed10; the RL baselines train on 3,000 objects. The box
+installs MuJoCo, and `report_mubench.py` reports bootstrap intervals and paired first-try differences.

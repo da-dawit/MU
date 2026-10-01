@@ -45,23 +45,25 @@ for a in $PROBED; do mkdir -p /tmp/und_smoke/ck/$a; cp $CK/$a/vanilla_seed0.pt /
 printf "%s\n" $PROBED | WANDB_MODE=disabled xargs -P 7 -I ARM bash -c \
   "$PY scripts/run_probes.py --config $CFG --runs /tmp/und_smoke/ck --arms ARM --seeds 0 --envs 16 --device cuda > /tmp/und_smoke_ARM.log 2>&1 || echo SMOKE-FAIL ARM"
 wait
+( $PY scripts/run_mubench.py --agents mu2 visual pg rl2 oracle --seeds 99 --dev 6 --test 3 --train 20 --out /tmp/und_smoke/mubench > /tmp/und_smoke_mubench.log 2>&1 || echo "SMOKE-FAIL mubench" ) &
 for w in stable flip; do for v in full nojump noanalogy nolink; do
   $PY scripts/run_mu.py --config $CFG --world $w --variant $v --seeds 99 --envs 16 --life-rollouts 2 --out /tmp/und_smoke/mu \
     --device cpu --threads 2 > /tmp/und_smoke_mu_${v}_$w.log 2>&1 || echo "SMOKE-FAIL mu $v $w" &
 done; done; wait
 n=$(ls /tmp/und_smoke/ck/*/vanilla_seed0_und.json 2>/dev/null | wc -l); m=$(ls /tmp/und_smoke/runs/$NEW/vanilla_seed99_probes.json 2>/dev/null | wc -l)
-k=$(ls /tmp/und_smoke/mu/*/mu_seed99.json 2>/dev/null | wc -l)
-if [ "$n" -lt 7 ] || [ "$m" -lt 1 ] || [ "$k" -lt 8 ]; then
-  echo "STAGE 1 FAILED: $n/7 probe files, $m/1 trained+probed, $k/8 MU runs"; grep -l Traceback /tmp/und_smoke_*.log; touch "$OUT/ABORTED"; exit 1
+k=$(ls /tmp/und_smoke/mu/*/mu_seed99.json 2>/dev/null | wc -l); j=$(ls /tmp/und_smoke/mubench/*.json 2>/dev/null | wc -l)
+if [ "$n" -lt 7 ] || [ "$m" -lt 1 ] || [ "$k" -lt 8 ] || [ "$j" -lt 1 ]; then
+  echo "STAGE 1 FAILED: $n/7 probe files, $m/1 trained+probed, $k/8 MU runs, $j/1 MU-Bench"; grep -l Traceback /tmp/und_smoke_*.log; touch "$OUT/ABORTED"; exit 1
 fi
 echo "STAGE 1 PASSED"
 
-banner "STAGE 2  train 4 seeds of $NEW + probe 28 checkpoints + 32 MU-1 lives"
+banner "STAGE 2  train 4 seeds of $NEW + probe 28 checkpoints + 32 MU-1 lives + 10 MU-Bench seeds"
 # job lines: "train <arm> - <seed>" | "probe <arm> - <seed>" | "mu <variant> <world> <seed>"  (always 4 fields)
 Q=/tmp/qmu.txt; : > $Q
 for s in 0 1 2 3; do echo "train $NEW - $s" >> $Q; done                     # longest jobs first
 for w in stable flip; do for v in full nojump noanalogy nolink; do for s in 0 1 2 3; do echo "mu $v $w $s" >> $Q; done; done; done
 for a in $PROBED; do for s in 0 1 2 3; do echo "probe $a - $s" >> $Q; done; done
+for s in 0 1 2 3 4 5 6 7 8 9; do echo "mubench - - $s" >> $Q; done             # MU-Bench (MuJoCo, CPU): 10 seeds
 cat > /tmp/qmu_run.sh <<SH
 #!/usr/bin/env bash
 k=\$1; a=\$2; w=\$3; s=\$4
@@ -69,6 +71,7 @@ case \$k in
   train) $PY scripts/run_sweep.py --config $CFG --arms \$a --seeds \$s --device cuda --threads 2 --trace-rollouts 8 --probes --probe-set und --out $OUT/runs > $OUT/\${a}_\$s.log 2>&1 ;;
   probe) $PY scripts/run_probes.py --config $CFG --runs $CK --arms \$a --seeds \$s --device cuda > $OUT/probe_\${a}_\$s.log 2>&1 ;;
   mu)    $PY scripts/run_mu.py --config $CFG --world \$w --variant \$a --seeds \$s --out $OUT/mu --device cpu --threads 4 > $OUT/mu_\${a}_\${w}_\$s.log 2>&1 ;;
+  mubench) $PY scripts/run_mubench.py --agents mu2 mu2_noprobe visual pg rl2 oracle fixed10 --seeds \$s --dev 60 --test 30 --train 3000 --out $OUT/mubench > $OUT/mubench_\$s.log 2>&1 ;;
 esac && echo "done \$k \$a \$w \$s" || echo "FAIL \$k \$a \$w \$s"
 SH
 chmod +x /tmp/qmu_run.sh
@@ -78,6 +81,7 @@ missing() { while read k a w s; do
       train) [ -f "$OUT/runs/$a/vanilla_seed$s.json" ] && [ -f "$OUT/runs/$a/vanilla_seed${s}_probes.json" ] || echo "$k $a $w $s" ;;
       probe) [ -f "$CK/$a/vanilla_seed${s}_und.json" ] || echo "$k $a $w $s" ;;
       mu)    [ -f "$OUT/mu/mu_${a}_${w}/mu_seed$s.json" ] || echo "$k $a $w $s" ;;
+      mubench) [ -f "$OUT/mubench/mubench_seeds$s.json" ] || echo "$k $a $w $s" ;;
     esac; done < $Q; }
 missing > /tmp/qmu_missing.txt
 if [ -s /tmp/qmu_missing.txt ]; then banner "re-feeding $(wc -l < /tmp/qmu_missing.txt) missing jobs"; xargs -P "$PAR" -L 1 /tmp/qmu_run.sh < /tmp/qmu_missing.txt; fi
@@ -85,7 +89,7 @@ banner "COMPLETENESS"
 missing | sed 's/^/MISSING /'
 for a in $PROBED; do mkdir -p "$OUT/probed/$a"; cp $CK/$a/vanilla_seed?_und.json "$OUT/probed/$a/" 2>/dev/null; done   # small; pulled with the rest
 banner "DONE — verdicts"
-{ $PY scripts/report_und.py "$OUT"; echo; $PY scripts/report_mu.py "$OUT/mu" "$CK"; } 2>&1 | tee "$OUT/verdict.txt"
+{ $PY scripts/report_und.py "$OUT"; echo; $PY scripts/report_mu.py "$OUT/mu" "$CK"; echo; $PY scripts/report_mubench.py "$OUT/mubench"; } 2>&1 | tee "$OUT/verdict.txt"
 $PY scripts/upload_results.py "$OUT" und 2>&1 | tail -2
 touch $OUT/DONE
 echo "pull with: bash scripts/pull_results.sh <ip> <port> und   (small files first: --exclude *.npz, OBS 5.43)"
