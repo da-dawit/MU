@@ -76,10 +76,13 @@ class MUAgent:
         self.grounding = MUMemory(self.B, self.device, enabled=True, perceive="raw", map_actions=True, mem_rule="bayes",
                                   bayes_q=float(cfg.get("q0", 1e-4)))
         self.H = int(cfg.get("horizon", 15)); self.gamma = float(cfg.get("gamma", 0.95))
-        self.temp = float(cfg.get("temperature", 0.02))
+        self.temp = float(cfg.get("temperature", 0.002))
         self.analogy = bool(cfg.get("analogy", True)); self.sigma_beta = float(cfg.get("analogy_sigma", 0.05))
+        self.thompson = bool(cfg.get("thompson", True)); self.ts_every = int(cfg.get("ts_every", 32))
+        self._ts_eps, self._ts_t = None, 0
         self.em_link = bool(cfg.get("em_link", True)); self.jump_enabled = bool(cfg.get("jump", True))
-        self.stuck_steps = int(cfg.get("stuck_steps", 25)); self.jump_len = int(cfg.get("jump_len", 30))
+        self.stuck_steps = int(cfg.get("stuck_steps", 15)); self.jump_len = int(cfg.get("jump_len", 30))
+        self.stuck_need = float(cfg.get("stuck_need", 0.25))
         wc = world.cfg                                                   # the body schema (innate)
         self.drain, self.move_mult = float(wc.drain), float(wc.move_cost_mult)
         self.c_dmg, self.heal = float(wc.drain_damage_mult), float(wc.heal_per_rest_step)
@@ -97,7 +100,8 @@ class MUAgent:
             self.stuck_cnt = torch.zeros(B, device=dev); self.jump_timer = torch.zeros(B, device=dev)
             self.jump_opt = torch.zeros(B, dtype=torch.long, device=dev); self.jump_D0 = torch.zeros(B, device=dev)
             self.jump_bin = torch.zeros(B, dtype=torch.long, device=dev); self.pred_v = torch.zeros(B, device=dev)
-        for t in (self.progress, self.stuck_cnt, self.jump_timer):
+            self.d_trend = torch.zeros(B, device=dev)
+        for t in (self.progress, self.stuck_cnt, self.jump_timer, self.d_trend):
             t[idx] = 0.0
 
     def attach(self, obs):
@@ -128,19 +132,41 @@ class MUAgent:
         g.beta[:, 1:] = torch.where(upd, 0.98 * g.beta[:, 1:] + 0.02 * rate, g.beta[:, 1:])
 
     def _beliefs(self):
-        """(B, P, K) what each kind is expected to do to the body: memory's predictive mean if touched, else the
-        analogy prior from kinds that behave alike (confidence = the best resemblance), else 'unknown' (0)."""
+        """(B, P, K) mean and variance of what each kind is expected to do to the body. Touched kinds: memory's predictive
+        distribution (doubt S mixes the belief with 'unknown'). Untouched kinds: the analogy prior — a resemblance-weighted
+        mixture of touched kinds and 'anything' (weight 1, mean 0, variance v0), so one weak resemblance cannot make MU
+        sure (math/16 §3.2). Without analogy: 'anything'."""
         g = self.grounding
-        Y = g.readout()                                                               # S * m
+        S = g.S.unsqueeze(-1)
+        Y = g.G_obj * S
+        Vt = g.v + (1 - S) * g.v0 + S * (1 - S) * g.G_obj ** 2
         touched = (g.v < 0.5 * g.v0).any(-1).float(); touched[:, 0] = 0.0             # (B, P)
-        if not self.analogy:
-            return Y * touched.unsqueeze(-1)
-        d2 = (g.beta.unsqueeze(2) - g.beta.unsqueeze(1)) ** 2                         # (B, P, P)
-        w = torch.exp(-d2 / (2 * self.sigma_beta ** 2)) * touched.unsqueeze(1)        # resemblance to touched kinds
-        w = w * (1.0 - torch.eye(N_PLANES, device=self.device)).unsqueeze(0)
-        prior = torch.einsum("bpq,bqk->bpk", w, Y) / w.sum(-1, keepdim=True).clamp(min=1e-6)
-        conf = (w.max(-1).values * g.seen).unsqueeze(-1)
-        return torch.where(touched.unsqueeze(-1) > 0, Y, conf * prior)
+        if self.analogy:
+            d2 = (g.beta.unsqueeze(2) - g.beta.unsqueeze(1)) ** 2                     # (B, P, P)
+            w = torch.exp(-d2 / (2 * self.sigma_beta ** 2)) * touched.unsqueeze(1)
+            w = w * (1.0 - torch.eye(N_PLANES, device=self.device)).unsqueeze(0)
+            den = 1.0 + w.sum(-1, keepdim=True)                                       # 'anything' has weight 1
+            prior = torch.einsum("bpq,bqk->bpk", w, Y) / den
+            conf = (w.sum(-1, keepdim=True) / den) * g.seen.unsqueeze(-1)
+        else:
+            prior = torch.zeros_like(Y); conf = torch.zeros_like(Y[..., :1])
+        v_min = g.kmin / (1 - g.kmin) * g.rmin
+        pvar = v_min + (g.v0 - v_min) * (1 - conf)
+        t = touched.unsqueeze(-1) > 0
+        return torch.where(t, Y, prior), torch.where(t, Vt, pvar.expand_as(Vt))
+
+    def _sample_beliefs(self, Y, V):
+        """Posterior sampling: act on one plausible belief, redrawn every `ts_every` steps — what is known stays put, what
+        is doubted is sometimes worth trying. Exploration from MU's own uncertainty, no curiosity bonus."""
+        if not self.thompson:
+            return Y
+        if self._ts_eps is None or self._ts_t % self.ts_every == 0:
+            self._ts_eps = torch.randn(Y.shape, generator=self.gen).to(self.device)
+        self._ts_t += 1
+        Ys = Y + V.clamp(min=0).sqrt() * self._ts_eps
+        Ys[..., 1] = Ys[..., 1].clamp(min=0.0)                                        # contact does not heal
+        Ys[..., 3] = Ys[..., 3].clamp(0.0, 1.0)                                       # blocking is a probability
+        return Ys
 
     # ------------------------------------------------------------------ value from the body (math/16 §3.0)
     @staticmethod
@@ -162,13 +188,17 @@ class MUAgent:
         # expected harm per step from moving things next to a cell (they step onto you): how often they move x harm
         mover = torch.einsum("bpij,bp->bij", planes[:, 1:], (self.grounding.beta[:, 1:] / 4) * Yk[:, 1:, 1].clamp(min=0))
         risk_d = sum(_nb(mover, dr, dc, 0.0) for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)))
-        enter = self._felt_value(move_e + dE, dD + risk_d, e, d)                     # step into a free cell
-        bump = self._felt_value(move_e + dE, dD, e, d)                               # push against a blocking thing
-        rest = self._felt_value(rest_e.expand(B, G, G), (-self.heal) * (d > 0).float() + risk_d, e, d)
         terminal = (dE > 0.02) & ~blocked                                             # eating ends the imagined path
-        wall_bump = self._felt_value(move_e, torch.zeros_like(dD), e, d)
+        avg_drain = 0.5 * (move_e + rest_e)                                           # per imagined step, roughly
         V = torch.zeros(B, G, G, device=planes.device)
-        for _ in range(self.H):
+        for i in range(self.H):
+            # imagination drains the body: i iterations before the horizon the agent is (H-1-i) steps into the future,
+            # so it feels the energy it will have THEN (resting while hungry ends in starvation inside the horizon)
+            e_t = (e + (self.H - 1 - i) * avg_drain).clamp(min=0.0)
+            enter = self._felt_value(move_e + dE, dD + risk_d, e_t, d)                # step into a free cell
+            bump = self._felt_value(move_e + dE, dD, e_t, d)                          # push against a blocking thing
+            rest = self._felt_value(rest_e.expand(B, G, G), (-self.heal) * (d > 0).float() + risk_d, e_t, d)
+            wall_bump = self._felt_value(move_e, torch.zeros_like(dD), e_t, d)
             Qs = [rest + self.gamma * V]
             for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
                 inb = _nb(torch.ones_like(V), dr, dc, 0.0) > 0
@@ -198,7 +228,7 @@ class MUAgent:
             e_f = torch.full_like(e, 0.5); d_f = torch.zeros_like(e); dsum = torch.zeros_like(e)
         else:
             e_f, d_f, dsum = e, d.max(1).values, d.sum(1)
-        Yk = self._beliefs()
+        Yk = self._sample_beliefs(*self._beliefs())
         q_at, imm = self._plan(planes, Yk, e_f, d_f, dsum)
         explore = (self.jump_timer > 0) & (self.jump_opt == OPTIONS.index("explore"))
         temp = self.temp * (1.0 + 9.0 * explore.float())                              # a jump to explore: looser choices
@@ -224,6 +254,7 @@ class MUAgent:
         surprise = g.omega
         self.mood = torch.where(live, 0.95 * self.mood + 0.05 * surprise, self.mood)
         self.progress = torch.where(live, 0.9 * self.progress + 0.1 * (real - self.pred_v), self.progress)
+        self.d_trend = torch.where(live, 0.9 * self.d_trend + 0.1 * (-real), self.d_trend)   # > 0: the need keeps growing
         alarmed = (self.mood > 0.02).long()
         if not g.frozen:
             self.grounding.expo[torch.arange(self.B, device=self.device), alarmed] += live.float()
@@ -248,7 +279,8 @@ class MUAgent:
                 g.meta_mu[idx, bb, oo] = (g.meta_mu[idx, bb, oo] * n + gain) / (n + 1)
                 g.meta_n[idx, bb, oo] = n + 1
             self.jump_timer = (self.jump_timer - live.float()).clamp(min=0)
-            stuck = live & (self.progress < -0.005) & (need > 0.4)
+            # stuck (IDEA §0): "the current way of acting cannot reach what you need" — need is high and still growing
+            stuck = live & (self.d_trend > 0) & (need > self.stuck_need)
             self.stuck_cnt = torch.where(stuck, self.stuck_cnt + 1, torch.zeros_like(self.stuck_cnt))
             start = (self.stuck_cnt >= self.stuck_steps) & (self.jump_timer <= 0)
             if start.any():
@@ -309,7 +341,7 @@ class MUAgent:
 
     def evaluate(self, eval_world, n_rollouts: int = 2, greedy: bool = True, with_traces: bool = False, seed: int = 0,
                  keep_beliefs: bool = False) -> dict:
-        emo = ("progress", "mood", "stuck_cnt", "jump_timer", "jump_opt", "jump_D0", "jump_bin", "pred_v")
+        emo = ("progress", "mood", "stuck_cnt", "jump_timer", "jump_opt", "jump_D0", "jump_bin", "pred_v", "d_trend")
         saved = (self.obs, self.prev_planes, self.grounding.state(), {k: getattr(self, k).clone() for k in emo})
         self.attach(eval_world.reset(seed))
         levels, deaths, lives, tr = [], 0, [], []

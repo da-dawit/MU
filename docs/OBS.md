@@ -1729,3 +1729,27 @@ Step-1 rollout interface, so every probe applies unchanged: memory frozen, emoti
 `run_mu.py` (a life, then a deployed evaluation, then the probes), `report_mu.py` (M0–M6) and `run_queue_mu.sh` (the
 understanding battery and 32 MU-1 lives, MU on CPU) were written without running anything on the Mac; only compile and
 static checks ran. The box's stage-1 smoke gate exercises everything before the real runs.
+
+### 5.46 MU-1's first runs — tiny tests on the Mac (2026-10-02; Dawit allowed tiny tests), and three design fixes
+
+16–32 envs, 2 seeds, a few rollouts of life: indicative only. Three flaws were found and fixed, each a lesson for the idea:
+
+1. **"Stuck" was defined wrong.** It meant "worse than predicted". Resting while hungry goes exactly as predicted, so MU-1
+   starved calmly and never jumped. Now stuck means *need high and still growing*: IDEA §0's "the current way cannot reach
+   what you need". After the fix, the jump raised meals from 1.7 to 4.1 per 128 steps (M4 shows already).
+2. **Imagination did not feel the future body.** Every imagined step was valued at today's energy, so starving inside
+   the horizon was invisible. Now imagined energy drains along the imagined path.
+3. **Analogy on too thin a clue.** Untouched food "resembled" walls, since neither moves. MU-1 expected food to block
+   and never tried it: in 17 of 32 environments it never touched food — a surface-over-essence mistake (Hofstadter &
+   Sander). Fixes:
+   - **Humility:** the analogy prior mixes in "anything" with weight 1, so one resemblance cannot make MU sure.
+   - **Exploration from doubt:** MU acts on a plausible belief sampled from its uncertainty, redrawn every 32 steps
+     (posterior sampling). The known stays put; the untouched is sometimes worth a try. No curiosity bonus.
+
+Result at the 4th rollout of life, zero training: level −0.300, deaths 21.5 per 32 envs, food learned in 100 % of envs. Before
+the fixes: −0.391, 33.5 deaths, food learned in 47 %. For comparison:
+- plain PPO after ~4.9 M training steps: −0.29;
+- the same planner told the true effects from birth: −0.273 (MU-1's ceiling with this body and world).
+
+Integration test (8 envs): `run_mu.py` and every probe (burned once, transfer, fire_cooks, hidden belief, never-met change,
+flip adaptation) run end to end in both worlds.
