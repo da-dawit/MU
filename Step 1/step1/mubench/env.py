@@ -114,7 +114,7 @@ def sample_object(fam: Family, rng: np.random.Generator, colour_noise: float = 0
 class MUBenchEnv:
     """One simulated table. reset(obj) places an object; attempt(params) runs one grasp-lift and returns the felt signature."""
 
-    FELT = ("lifted", "broke", "slip", "peak", "pain", "effort", "heft")
+    FELT = ("lifted", "broke", "slip", "peak", "pain", "effort", "heft", "load")
 
     def __init__(self, seed: int = 0):
         self.model = mujoco.MjModel.from_xml_string(XML)
@@ -177,6 +177,8 @@ class MUBenchEnv:
             d.ctrl[self.aid["lfm"]] = d.ctrl[self.aid["rfm"]] = f_start + min(1.0, 2 * a) * (finger_force - f_start)
             mujoco.mj_step(m, d)
             fl, fr = self._finger_forces()
+            if getattr(self, "_w_hand", None) is not None:
+                self._load_peak = max(self._load_peak, float(d.actuator_force[self.aid["az"]]) - self._w_hand)
             f_raw = max(fl, fr)
             self._f_filt = 0.8 * self._f_filt + 0.2 * f_raw                  # ~10 ms: what a material actually feels
             f = self._f_filt
@@ -192,12 +194,12 @@ class MUBenchEnv:
     def attempt(self, force: float, speed: float, lift: float = 0.15):
         """One grasp-lift with squeeze `force` (N) and lift `speed` (m/s). Returns the felt signature (dict)."""
         d, o = self.data, self.obj
-        felt = dict(lifted=0.0, broke=0.0, slip=0.0, peak=0.0, pain=0.0, effort=0.0, heft=0.0, contact_t=0.0)
+        felt = dict(lifted=0.0, broke=0.0, slip=0.0, peak=0.0, pain=0.0, effort=0.0, heft=0.0, load=0.0, contact_t=0.0)
         top = 0.4 + 2 * self.h
         # hand z offsets (the hand body starts at 0.65; the fingertips are 0.11 below it)
         z_above = top + 0.12 - 0.65
         z_grasp = 0.4 + 0.11 + 0.005 - 0.65                                        # fingertips 5 mm above the table
-        self._f_filt = 0.0
+        self._f_filt = 0.0; self._w_hand = None
         ok = self._run((0, 0, z_above), -10.0, 0.4, felt)                          # open, move above
         ok = ok and self._run((0, 0, z_grasp), -10.0, 0.5, felt)                    # descend around the object
         ok = ok and self._run((0, 0, z_grasp), 1.5, 0.6, felt)                      # close gently until contact
@@ -207,7 +209,9 @@ class MUBenchEnv:
         w_hand = float(self.model.body_subtreemass[self.hand_bid]) * 9.81                # the arm's own load
         if ok:
             t_lift = max(lift / max(speed, 1e-3), 0.05)
+            self._load_peak = 0.0; self._w_hand = w_hand
             ok = self._run((0, 0, z_grasp + lift), float(force), t_lift, felt)       # lift at the chosen speed
+            felt["load"] = self._load_peak / 10.0                                    # resistance felt by the arm, held or not
         if ok:
             ok = self._run((0, 0, z_grasp + lift), float(force), 0.5, felt)          # hold
         rise = float(d.qpos[self.qadr + 2]) - z0_obj

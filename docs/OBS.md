@@ -1753,3 +1753,48 @@ the fixes: −0.391, 33.5 deaths, food learned in 47 %. For comparison:
 
 Integration test (8 envs): `run_mu.py` and every probe (burned once, transfer, fire_cooks, hidden belief, never-met change,
 flip adaptation) run end to end in both worlds.
+
+### 5.47 MU-Bench v0 and MU-2 v0 — first tiny runs on the Mac (2026-10-02)
+
+**MU-Bench v0** (`step1/mubench/env.py`, MuJoCo 3.14) is a two-finger gripper over a table. Each object has hidden mass,
+friction, break force and heat. An attempt is a grasp-lift with a chosen squeeze force. The felt signature is: lifted, broke,
+slip, peak force, pain, effort, and heft (the still weight felt by the arm).
+
+Physics fixes found by tiny tests:
+- the fingers now close gently and then squeeze (impact spikes had crushed eggs at 2 N);
+- breakage uses the sustained (~10 ms filtered) force, not single-step solver spikes;
+- fingertips stop 5 mm above the table;
+- the object's friction has priority (MuJoCo otherwise takes the higher of the two surfaces);
+- objects collide as boxes (cylinder–box contacts slipped), with "round" kept as appearance only;
+- lifts start smoothly.
+
+The resulting families behave physically: eggs hold at 3–7 N and break at ≥ 10 N; bricks need ≥ 14 N; soap needs ≥ 7 N;
+**the look-alike jars need opposite grips — full ≥ 20 N, empty glass ≈ 5 N (breaks ≥ 7 N)**. An attempt takes about 13 ms
+of compute.
+
+**MU-2 v0** (`step1/mubench/mu2.py`) has no network, no reward function and no gradient:
+- one-shot felt memory of every attempt;
+- an innate monotone physics sense (breaking at F means breaking above F; holding at F means holding above F);
+- analogy by appearance and, once felt, by felt similarity (held at a still 5 N heft? its still weight);
+- posterior sampling over Beta beliefs;
+- **knowing what it does not know:** it hefts first when the expected value of knowing which past object this one is
+  really like exceeds the risk and cost of the heft. When looks agree with experience this is about 0; when they contradict
+  it (jars) it is large; when nothing similar was ever met, it feels first.
+
+Fixes found by tiny tests:
+- an exploration deadlock (it never hefted because it had never hefted) was fixed by the ignorance rule;
+- a heft that read the arm's own jerk instead of the object's weight now reads the still weight;
+- 3–4 N hefts let the glass jar slip like the full one; at 5 N they separate.
+
+Tiny comparison (3 seeds; 30 development objects, then 12 per test stream; nothing reset between streams):
+
+| agent | look-alike jars | attempts | familiar | never-seen families |
+|---|---|---|---|---|
+| MU-2 | **0.80** | **1.1** | 0.94 | 0.92 |
+| visual analogy (same memory, no felt similarity or heft) | 0.61 | 1.8 | 0.97 | 0.92 |
+| oracle (knows the hidden physics) | 0.97 | 1.1 | 1.00 | 1.00 |
+
+MU-2 hefts 100 % of the jars and 0–33 % of the familiar objects. Indicative only. Next:
+- RL baselines (a frozen contextual-bandit policy; recurrent meta-RL, RL²);
+- MU-2 ablations (no heft, no posterior sampling);
+- 10 seeds with longer streams on the box.
