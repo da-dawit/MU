@@ -1702,3 +1702,12 @@ frozen weights: one-contact learning about never-seen things, and a dissociable 
 system can be lesioned alone. The emotion → memory link has a measurable causal role and a human-like side effect (P4b),
 but is not yet necessary. Next: the foundation batch (ADR-E44) with the parallel child; a P5 test with a change never
 met in training; whether training pressure can make the link necessary.
+
+### 5.44 Understanding battery prepared (ADR-E47, math/15) — not run
+
+Built without running anything on the Mac: a recolour transform that keeps the self's appearance (the existing B3
+`plane_perm` can permute the agent's own plane, which breaks self-location for any agent); probes for transfer (two
+visits; memory frozen / emotion off / link cut), a change never met in training, `fire_cooks` need-driven risk, and the
+hidden-condition belief under lesions; a checkpoint-probe runner; a queue that trains one new arm (the parallel child
+that also perceives through memory) and probes the 28 ADR-E46 checkpoints; a report with per-seed paired statistics.
+Only static checks ran locally (compile, override-key check); the box's stage-1 smoke gate exercises the code.

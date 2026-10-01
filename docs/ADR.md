@@ -1161,3 +1161,21 @@ double dissociation and for adaptation.
 objects* (memory) reaches it directly as well. Pillar 2 is kept in memory rather than in the perception encoding. If P1
 passes, the foundation batch (E44) uses the parallel child. Deferred: replay prioritised by emotion (McGaugh 2004;
 Schaul et al. 2016); reasoning as emotion-directed operations over memory; the grown child as caregiver.
+
+---
+
+## ADR-E47 — Test understanding as IDEA.md defines it (2026-10-01)
+
+**Status.** Accepted (Dawit: "does it look like it's understanding the world like we said in IDEA.md?" → "sure" to the
+test batch). Built; not yet run. Math and pre-registered predictions: `Step 1/math/15_understanding.md`.
+
+**Context.** The ADR-E46 batch showed IDEA §1(c) (one-contact prediction of what things do to the body) and emotion
+revising memory (P4), but not §1(a) transfer to new surfaces or §1(b) changing a way that cannot reach the need; plain
+PPO matched recovery from a trained-on kind of change (OBS 5.43). Criteria C1 (slow) and C4 (appraisal) fail for every
+arm, and C2/C3 also pass for plain PPO's z.
+
+**Decision.** A frozen-weight battery on the 28 trained ADR-E46 children (checkpoints pushed to the box, no retraining)
+plus one new arm that also perceives through memory (pillar 2 on top of the parallel design): U1 transfer (a proper
+recolour that keeps the self's appearance — the old B3 permutation could move the agent's own plane — plus relabel and
+mirror, two visits), U2 a change never met in training, U3 `fire_cooks`, U4 the hidden-condition belief under lesions.
+Runner `run_probes.py`; queue `run_queue_und.sh`; report `report_und.py`.

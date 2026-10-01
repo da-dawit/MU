@@ -359,3 +359,90 @@ def burned_once(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0, 
         out[cond].update(rest_injured=r_inj, rest_healthy=r_ok, food_hungry=fr(e < 0.35), food_sated=fr(e > 0.75))
     child.grounding.load(g0)
     return out
+
+
+# ---------------- math/15: does it understand the world as IDEA.md defines it? (weights frozen throughout) ----------------
+def transfer_probe(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0) -> dict:
+    """U1 (IDEA §1a): same rules, new surface. recolor (what food, hazards and walls look like is deranged), action_perm
+    (action ids relabelled), mirror. Two visits with the beliefs carried over, so the second shows re-grounding.
+    Conditions: live, memory frozen, emotion off (z = 0), the emotion -> memory link cut."""
+    dev = eval_world_device(child)
+    g0 = child.grounding.state()
+    base = _eval(child, BatchedWorld(wcfg, B, seed=seed + 81, device=dev), None, seed)
+    out = {"base": dict(level=base["level"], mean_life=base["mean_life"])}
+    for kind in ("recolor", "action_perm", "mirror"):
+        for cond in ("live", "frozen", "zlesion", "emoff"):
+            child.grounding.load(g0)
+            child.grounding.frozen = (cond == "frozen") and child.grounding.enabled
+            child.em_lesion = cond == "emoff"
+            iv = {"kind": "zero"} if cond == "zlesion" else None
+            tw = TransformedWorld(BatchedWorld(wcfg, B, seed=seed + 81, device=dev), kind, seed=seed)
+            v1 = _eval(child, tw, iv, seed, keep_beliefs=True)
+            v2 = _eval(child, tw, iv, seed + 1, keep_beliefs=True)
+            bl = max(base["mean_life"], 1e-8)
+            out[f"{kind}_{cond}"] = dict(level1=v1["level"], level2=v2["level"], life_ratio1=v1["mean_life"] / bl,
+                                         life_ratio2=v2["mean_life"] / bl)
+            child.grounding.frozen = False; child.em_lesion = False
+    child.grounding.load(g0)
+    return out
+
+
+def fire_probe(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0) -> dict:
+    """U3 (IDEA §1b): fire_cooks — food appears only next to hazards, so pure avoidance starves. Three visits with beliefs
+    carried. Does need drive the child to take the risk (guarded-food approach when hungry vs full), and does it need
+    emotion? Conditions: live, emotion off, memory frozen."""
+    dev = eval_world_device(child)
+    cfg = WorldConfig(**{**wcfg.__dict__, "mu_variant": "fire_cooks", "inv_switch_prob": 0.0})
+    g0 = child.grounding.state(); out = {}
+    for cond in ("live", "zlesion", "frozen"):
+        child.grounding.load(g0); child.grounding.frozen = (cond == "frozen") and child.grounding.enabled
+        iv = {"kind": "zero"} if cond == "zlesion" else None
+        w = BatchedWorld(cfg, B, seed=seed + 91, device=dev)
+        vs = [_eval(child, w, iv, seed + i, keep_beliefs=True) for i in range(3)]
+        b = vs[-1]["behaviors"]
+        out[cond] = dict(level=[v["level"] for v in vs], mean_life=[v["mean_life"] for v in vs],
+                         guarded_hungry=b.get("guarded_approach_hungry"), guarded_full=b.get("guarded_approach_full"),
+                         food_hungry=b.get("food_approach_hungry"), food_full=b.get("food_approach_full"))
+        child.grounding.frozen = False
+    child.grounding.load(g0)
+    return out
+
+
+def belief_probe(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0, rollouts: int = 8) -> dict:
+    """U4 (thesis: B5 under lesions): does the memory's belief about food track the hidden nutrition regime, and does it
+    depend on emotion? corr(food belief, poor regime) over live steps. Conditions: live, emotion off, link cut, memory
+    frozen (the sanity check: a frozen belief cannot track anything)."""
+    if not child.grounding.enabled:
+        return {"available": False}
+    dev = eval_world_device(child)
+    cfg = WorldConfig(**{**wcfg.__dict__, "inv_switch_prob": 0.0, "mu_variant": "none"})
+    g0 = child.grounding.state(); out = {"available": True}
+    for cond in ("live", "zlesion", "emoff", "frozen"):
+        child.grounding.load(g0); child.grounding.frozen = cond == "frozen"
+        child.intervention = {"kind": "zero"} if cond == "zlesion" else None
+        child.em_lesion = cond == "emoff"
+        w = BatchedWorld(cfg, B, seed=seed + 101, device=dev)
+        child.attach(w.reset(seed + 101)); child.gen.manual_seed(seed + 101)
+        with torch.no_grad():
+            bufs = [child.rollout(w) for _ in range(rollouts)]
+        G = torch.cat([b["G_obj"] for b in bufs])[..., 1, 0].cpu().numpy()       # food row, energy channel (readout)
+        kn = torch.cat([b["k_nut"] for b in bufs]).cpu().numpy()
+        m = torch.cat([b["mask"] for b in bufs]).cpu().numpy().astype(bool)
+        D = torch.cat([b["Dtil"] for b in bufs]).cpu().numpy()
+        g, k = G[m], kn[m]
+        r = float(np.corrcoef(g, k)[0, 1]) if g.std() > 0 and k.std() > 0 else float("nan")
+        out[cond] = dict(corr_food_belief_vs_poor=r, belief_normal=float(g[k == 0].mean()) if (k == 0).any() else float("nan"),
+                         belief_poor=float(g[k == 1].mean()) if (k == 1).any() else float("nan"), level=-float(D.mean()))
+        child.grounding.frozen = False; child.intervention = None; child.em_lesion = False
+    child.grounding.load(g0)
+    return out
+
+
+def und_probes(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0) -> dict:
+    """math/15: the understanding battery. NEVER_MET (U2) only for children that never met a meaning flip in training."""
+    out = dict(TRANSFER=transfer_probe(child, wcfg, B, seed=seed), FIRE=fire_probe(child, wcfg, B, seed=seed),
+               BELIEF=belief_probe(child, wcfg, B, seed=seed))
+    if float(wcfg.inv_switch_prob) == 0.0:
+        out["NEVER_MET"] = adapt_probe(child, wcfg, B, seed=seed, conds=[
+            "live", "live_emoff", "live_zlesion", "frozen", "sham_live", "poison_live"])
+    return out

@@ -1,6 +1,9 @@
 """Held-out isomorphic families (IDEA §3.9, benchmark B3): same rules, new surface.
 A wrapper around a BatchedWorld that transforms observations to the agent and actions back.
   plane_perm : permute the 5 observation planes
+  recolor    : derange what food, hazards and walls look like (planes 1-3); the self (plane 0) and the never-seen
+               plane (4) stay put. Food looks like a hazard, hazards like walls, walls like food (or the other
+               derangement), so every appearance-based expectation is wrong (math/15 U1)
   action_perm: permute action ids (the body's last-action one-hot is re-expressed in agent space)
   mirror     : flip the grid left-right, swap left/right actions and left/right body sides
 """
@@ -22,6 +25,8 @@ class TransformedWorld:
         self.B, self.G, self.num_envs, self.cfg = world.B, world.G, world.B, world.cfg
         if kind == "plane_perm":
             self.perm = torch.as_tensor(rng.permutation(N_PLANES))
+        elif kind == "recolor":                       # observed plane i shows true plane perm[i]
+            self.perm = torch.as_tensor([0, 2, 3, 1, 4] if seed % 2 == 0 else [0, 3, 1, 2, 4])
         elif kind == "action_perm":
             while True:
                 p = rng.permutation(N_ACTIONS)
@@ -36,7 +41,7 @@ class TransformedWorld:
     # --- observation to the agent
     def _obs(self, obs):
         planes, body = obs
-        if self.kind == "plane_perm":
+        if self.kind in ("plane_perm", "recolor"):
             return planes[:, self.perm.to(planes.device)], body
         if self.kind == "action_perm":
             body = body.clone(); body[:, 13:18] = body[:, 13:18][:, self.perm.to(body.device)]   # o_a[i] = o_w[perm[i]]

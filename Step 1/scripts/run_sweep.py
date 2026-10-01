@@ -14,7 +14,7 @@ from step1.training.dynasty import run_dynasty          # noqa: E402
 from step1.training.family import run_family            # noqa: E402
 from step1.analysis.criteria import run_all             # noqa: E402
 from step1.analysis.probes import (c5_causal, b3_isomorphic, b4_novel_hazard,      # noqa: E402
-                                   b6_mu_variants, b11_occlusion, adapt_probe, burned_once)
+                                   b6_mu_variants, b11_occlusion, adapt_probe, burned_once, und_probes)
 from step1.config import WorldConfig                    # noqa: E402
 from step1.world.batched import BatchedWorld            # noqa: E402
 from step1.agent.child import ChildEmergent, ParentMind  # noqa: E402
@@ -263,7 +263,10 @@ ARMS.update({
            ("plaingut", dict(grounding=_PEM_G(em_link=False, map_actions=False), actor=dict(sees_body=True), gut=dict(fast="body_slots"))),
            ("parallel", dict(grounding=_PEM_G(), actor=dict(sees_body=False), gut=dict(fast="body_slots"))),
            ("parallel_fixedq", dict(grounding=_PEM_G(em_link=False), actor=dict(sees_body=False), gut=dict(fast="body_slots"))),
-           ("serial", dict(grounding=_PEM_G(perceive="consequence"), actor=dict(sees_body=False), gut=dict(fast="mode"))))},
+           ("serial", dict(grounding=_PEM_G(perceive="consequence"), actor=dict(sees_body=False), gut=dict(fast="mode"))),
+           # math/15 U1: the parallel child that also SEES through its memory (raw planes + what each thing does to the
+           # body, as maps): does body-grounded perception (pillar 2) make transfer to a recoloured world work?
+           ("parallel_both", dict(grounding=_PEM_G(perceive="both"), actor=dict(sees_body=False), gut=dict(fast="body_slots"))))},
     # follow-up if G1 passes but the learned parent under-captures: more decisions per run. Lesson 2,
     # washout 1, scored test 1 -> window 4 (37 per generation instead of 25), higher parent lr.
     "sh_learned_fast": dict(_sh("learned", method="emergent"), parent=dict(
@@ -290,7 +293,7 @@ def main():
     ap.add_argument("--arm-name", default="_json", help="directory name for the ad-hoc arm")
     ap.add_argument("--probes", action="store_true", help="run C5 / B3 / B4 on each deployed child")
     ap.add_argument("--novel-updates", type=int, default=15)
-    ap.add_argument("--probe-set", default="all", choices=["all", "core", "diag", "pem"],
+    ap.add_argument("--probe-set", default="all", choices=["all", "core", "diag", "pem", "und"],
                     help="core = only the adaptation probe with poison/sham twins (all that report_core uses)")
     args = ap.parse_args()
     torch.set_num_threads(args.threads)
@@ -348,6 +351,8 @@ def main():
                         child.load(ck["child"]); child.attach(ew.reset(seed + 5))
                         if args.probe_set == "diag":        # math/13 diagnostic: only the burned-once probe
                             probes = dict(BURN=burned_once(child, wcfg, B, seed=seed))
+                        elif args.probe_set == "und":       # math/15: pem's dissociation + the understanding battery
+                            probes = dict(BURN=burned_once(child, wcfg, B, seed=seed), **und_probes(child, wcfg, B, seed=seed))
                         elif args.probe_set == "pem":       # math/14: dissociation in every arm; adaptation in the flip world
                             probes = dict(BURN=burned_once(child, wcfg, B, seed=seed))
                             if float(spec.get("world", {}).get("inv_switch_prob", 0.0)) > 0:

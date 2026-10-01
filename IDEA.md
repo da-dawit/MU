@@ -87,6 +87,12 @@ each be lost alone (Bechara et al. 1995), and each changes the other (McGaugh 20
 - **P5 — half.** Plain PPO cannot learn from one burn, but once trained with flips it recovers from one as well as our
   child does, through its recurrent state. Our advantage is with what was never met in training.
 
+**Next: does it understand, by IDEA.md's own definition?** (ADR-E47, `Step 1/math/15_understanding.md`, prepared)
+- **U1, §1a:** transfer to a recoloured, relabelled or mirrored world, with weights frozen.
+- **U2:** a change never met in training.
+- **U3, §1b:** "fire cooks", where food only appears next to hazards: does need, through emotion, drive the change?
+- **U4:** does the hidden-condition belief depend on emotion?
+
 **Toward manipulation and reasoning.** Manipulation inherits the same body interface (contact, force, pain as lost
 capacity). Reasoning is not a separate slow system on top: it will be operations over memory that emotion directs —
 which belief to check, when to doubt, what to try — once P1–P4 are settled.
