@@ -7,12 +7,14 @@ perception. L_comm (through the parent's log-prob) -> mode only, via parameter s
 from __future__ import annotations
 
 from collections import OrderedDict
+import math
 import numpy as np
 import torch
+import torch.nn as nn
 import torch.nn.functional as F
 from torch.func import functional_call
 
-from ..config import N_ACTIONS, BODY_DIM
+from ..config import N_ACTIONS, BODY_DIM, N_PLANES
 from .modules import (Perception, BodyModel, ModeModule, ActorCritic, count_params,
                       BODY_TARGET_DIM, GUT_DIM)
 from .grounding import Grounding, K_OBJ
@@ -28,7 +30,8 @@ class ChildEmergent:
                                    uncertainty=bool(gc.get("uncertainty", False)), unc_q=float(gc.get("unc_q", 0.002)),
                                    unc_kappa=float(gc.get("unc_kappa", 0.1)), unc_mode=str(gc.get("unc_mode", "abs")),
                                    perceive=str(gc.get("perceive", "consequence")), map_actions=bool(gc.get("map_actions", True)),
-                                   first_full=bool(gc.get("first_full", False)))
+                                   first_full=bool(gc.get("first_full", False)), mem_rule=gc.get("mem_rule"),
+                                   bayes_q=float(gc.get("bayes_q", 1e-4)))
         # ADR-E45 (math/13): the developed gut feeling. "mode" = into the emotion system (our child: it reaches action
         # only through z); "body_slots" = straight into the body vector's spare slots (CONTROL only: a body-seeing
         # plain actor gets the same information without the emotion route). Needs the belief tables (grounding on).
@@ -58,6 +61,18 @@ class ChildEmergent:
         self.carer = None                                    # set by the family loop; None = nobody listens
         self.actor = ActorCritic(pc["feat"], md["z_dim"], ac["hidden"], sees_body=bool(ac.get("sees_body", False)),
                                  n_depth=self.plan_max, n_call=self.n_call).to(self.device)
+        # ADR-E46 (math/14 §3): EMOTION TELLS MEMORY WHEN THE WORLD MAY HAVE CHANGED. A readout of the emotion system's
+        # state (GRU state and z) gives every memory row a per-step change probability. It is fitted by EM to the
+        # memory's own posterior change probabilities at contacts; the emotion system itself is not trained by it.
+        self.em_link = bool(gc.get("em_link", False))
+        assert not self.em_link or self.grounding.bayes, "em_link needs the Bayesian memory (grounding.mem_rule: bayes)"
+        self.em_head, self.em_lesion = None, False
+        if self.em_link:
+            self.em_head = nn.Linear(int(md["gru_hidden"]) + int(md["z_dim"]), N_PLANES).to(self.device)
+            nn.init.zeros_(self.em_head.weight)
+            nn.init.constant_(self.em_head.bias, math.log(self.grounding.q0 / (1.0 - self.grounding.q0)))
+            self.em_opt = torch.optim.Adam(self.em_head.parameters(), lr=float(gc.get("em_lr", 1e-2)))
+            self.em_steps = int(gc.get("em_steps", 10))
         self.ppo, self.comm = acfg["ppo"], acfg["comm"]
         self.lambda_body = float(acfg.get("body_loss_coef", 1.0))
         self.base_lr = float(self.ppo["base_lr"])
@@ -129,6 +144,9 @@ class ChildEmergent:
             out["grounding.ms"] = self.grounding.ms.mean(0).cpu().clone()
         if self.grounding.first_full:
             out["grounding.n"] = self.grounding.n.mean(0).cpu().clone()
+        if self.em_head is not None:
+            for n_, p_ in self.em_head.named_parameters():
+                out[f"em_head.{n_}"] = p_.detach().cpu().clone()
         return out
 
     def load(self, snap: OrderedDict):
@@ -142,6 +160,13 @@ class ChildEmergent:
                 if self.grounding.first_full:     # loaded beliefs count as experienced, not overwritten at the next contact
                     known = (self.grounding.G_obj.abs().sum(-1) > 0).float() * 1e3
                     self.grounding.n[:] = snap["grounding.n"].to(self.device) if "grounding.n" in snap else known
+                if self.grounding.bayes:          # loaded beliefs count as well known (variance at its floor)
+                    g = self.grounding
+                    known = (g.G_obj.abs().sum(-1, keepdim=True) > 0).expand_as(g.v)
+                    g.v[:] = torch.where(known, torch.full_like(g.v, g.kmin / (1 - g.kmin) * g.r0), torch.full_like(g.v, g.v0))
+            if self.em_head is not None and "em_head.weight" in snap:
+                for n_, p_ in self.em_head.named_parameters():
+                    p_.copy_(snap[f"em_head.{n_}"].to(p_.device, p_.dtype))
             if "grounding.age" in snap and self.grounding.uncertainty:
                 self.grounding.age[:] = snap["grounding.age"].to(self.device)
                 self.grounding.m[:] = snap["grounding.m"].to(self.device)
@@ -169,6 +194,8 @@ class ChildEmergent:
             cols = [self.grounding.err_obj, self.grounding.err_act]
             if self.grounding.uncertainty:
                 cols.append(self.grounding.unc_in_view(planes) if planes is not None else torch.zeros_like(cols[0]))
+            if self.grounding.bayes:                                  # math/14: memory's surprise -> emotion system
+                cols.append(self.grounding.omega)
         x = torch.stack(cols, 1) if cols else torch.zeros(self.B, 0, device=self.device)
         if self.gut_fast == "mode":                               # the developed gut feeling -> emotion system
             if planes is not None:
@@ -221,7 +248,7 @@ class ChildEmergent:
         keys = ["planes", "body", "gut", "actions", "logp", "values", "rewards", "mask", "terminal",
                 "truncated", "v_final", "eps", "reset", "h", "z", "u", "Dtil", "k_food", "k_haz", "k_nut", "k_frag", "latent",
                 "contact", "ate", "rebirth", "life_step", "bm_err", "logits", "novel", "G_obj", "errs", "action_id",
-                "U", "k_inv", "meaning_switch", "gift", "dact", "logp_d", "cact", "logp_c", "tend"]
+                "U", "k_inv", "meaning_switch", "gift", "dact", "logp_d", "cact", "logp_c", "tend", "em_upd", "em_omega", "em_dt"]
         buf = {k: [] for k in keys}
         h0, z0 = self.h.clone(), self.z.clone()
         depths = []
@@ -236,7 +263,7 @@ class ChildEmergent:
             if self.n_social:                              # the parent watches this child's scene and reacts
                 self.social_expr = (self.watcher.react(planes, reset) if self.watcher is not None
                                     else torch.zeros(B, self.n_social, device=self.device))
-            G_now = self.grounding.G_obj.clone(); errs_now = self._errs(planes)
+            G_now = self.grounding.readout().clone(); errs_now = self._errs(planes)
             U_now = self.grounding.U() if self.grounding.uncertainty else torch.zeros(B, G_now.shape[1], device=self.device)
             f, gut, h2, z2, u, zt, logits, v = self._forward_step(planes, body, self.h, self.z, eps, G_now, errs_now, U_now)
             depths.append(float(torch.as_tensor(self._last_depth, dtype=torch.float32).mean()))
@@ -278,11 +305,15 @@ class ChildEmergent:
             info = {k: (self._dev(v) if torch.is_tensor(v) else v) for k, v in info.items()}
             self.grounding.update(planes, body, action_id, p2, b2,
                                   info["mask"] & ~info["terminal"] & ~info["truncated"])
+            if self.grounding.bayes:                       # math/14 §3: a step passes; emotion sets the change rate
+                buf["em_upd"].append(self.grounding.em_upd); buf["em_omega"].append(self.grounding.em_omega)
+                buf["em_dt"].append(self.grounding.em_dt)
+                self.grounding.step_hazard(self._hazard(h2, z2))
             v_final = torch.zeros(B, device=self.device)
             if info["truncated"].any():
                 idx = torch.nonzero(info["truncated"]).squeeze(1)
                 pf, bf = info["final_obs"]; pf, bf = self._dev(pf), self._dev(bf)
-                ff = self.perception(self.grounding.encode(pf[idx], self.grounding.G_obj[idx], self.grounding.U()[idx])); gg = self.body_model.gut(ff, bf[idx])
+                ff = self.perception(self.grounding.encode(pf[idx], self.grounding.readout()[idx], self.grounding.U()[idx])); gg = self.body_model.gut(ff, bf[idx])
                 _, zz, _ = self.mode(ff, bf[idx], gg, h2[idx], z2[idx], (self._errs(pf)[idx] if self.n_extra else None))
                 _, vf = self.actor(ff, bf[idx], zz)
                 v_final[idx] = vf
@@ -321,6 +352,37 @@ class ChildEmergent:
         out = {k: torch.stack(v) for k, v in buf.items() if len(v)}
         out["h0"], out["z0"], out["v_last"] = h0, z0, v_last
         return out
+
+    # ------------------------------------------------------------------ emotion -> memory (ADR-E46, math/14 §3)
+    def _hazard(self, h, z):
+        """Per-step change probability for every memory row, (B, P). Without the link: the memory's fixed prior.
+        Lesions: em_lesion (the link alone) or a zeroed affect channel (the whole emotion system) -> the readout's bias."""
+        if self.em_head is None:
+            return self.grounding.q0
+        x = torch.cat([h, z], -1)
+        if self.em_lesion or (self.intervention is not None and self.intervention.get("kind") == "zero"):
+            x = torch.zeros_like(x)
+        return torch.sigmoid(self.em_head(x))
+
+    def _em_fit(self, buf) -> dict:
+        """EM M-step for the change rate: at each contact the memory's posterior change probability Omega is the target
+        for the prior h = 1 - (1 - q(x))^dt implied by the emotion readout q(x) at that step. Stop-gradient into the
+        emotion system: memory reads emotion, it does not shape it."""
+        upd = buf.get("em_upd")
+        if upd is None or not bool(upd.any()):
+            return dict(em_loss=float("nan"), em_q=float("nan"), em_omega=float("nan"), em_n=0)
+        t_i, b_i, p_i = upd.nonzero(as_tuple=True)
+        x = torch.cat([buf["h"][t_i, b_i], buf["z"][t_i, b_i]], -1).detach()
+        dt = buf["em_dt"][t_i, b_i, p_i].clamp(min=1.0); om = buf["em_omega"][t_i, b_i, p_i]
+        for _ in range(self.em_steps):
+            logit = self.em_head(x).gather(1, p_i.unsqueeze(1)).squeeze(1)
+            log_surv = dt * F.logsigmoid(-logit)                          # log P(no change over dt steps)
+            log_h = torch.log((-torch.expm1(log_surv)).clamp(min=1e-12))  # log P(changed)
+            loss = -(om * log_h + (1.0 - om) * log_surv).mean()
+            self.em_opt.zero_grad(); loss.backward(); self.em_opt.step()
+        with torch.no_grad():
+            q = torch.sigmoid(self.em_head(x).gather(1, p_i.unsqueeze(1)).squeeze(1))
+        return dict(em_loss=float(loss.detach()), em_q=float(q.mean()), em_omega=float(om.mean()), em_n=int(om.numel()))
 
     # ------------------------------------------------------------------ GAE (math/02: terminal has no bootstrap)
     def _gae(self, buf, gamma, lam: float):
@@ -452,6 +514,8 @@ class ChildEmergent:
         gam_v = self._asvec(gamma, B) if torch.is_tensor(gamma) else float(gamma)
         adv, ret = self._gae(buf, gam_v, float(self.ppo["gae_lambda"]))
         stats = self._ppo_epochs(buf, adv, ret, ent_coef)
+        if self.em_head is not None:
+            stats.update(self._em_fit(buf))
         self.buf = buf
         m = buf["mask"]
         stats.update(level=float(-buf["Dtil"].mean()), deaths=int(buf["terminal"].sum()),

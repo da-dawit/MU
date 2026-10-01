@@ -1608,3 +1608,50 @@ wins; the 9-arm smoke run logged nothing. The stray runs are left for Dawit to d
 **Queue.** `remote_queue.sh` passes `auto` by default, which the queue scripts did not understand (`xargs -P auto`
 fails at once). They now size parallelism from GPU memory (5 GB per run, at most 20: 96 GB → 19, 80 GB → 16). All 9
 diagnostic arms and the report pass the local smoke run (16 envs, 12 updates, W&B off).
+
+### 5.42 Local 256-env diagnostic (Mac, 2026-10-01, ONE seed each) — and the parallel redesign (ADR-E46)
+
+Stable world, novel hazard held out, one life of 150 updates, 256 envs, W&B off. Burned once: a never-seen hazard,
+weights frozen; repeat contacts per env after the first, memory live vs frozen; "z off" = after-first-contact rate with z
+zeroed.
+
+| arm | deployed | curve 10/30/50/100 % | after-rate live / frozen / z off | repeats live vs frozen |
+|---|---|---|---|---|
+| plain PPO | −0.2665 | −0.384 −0.359 −0.315 −0.208 | 0.204 / 0.204 / 0.192 | 7.91 vs 7.91 |
+| grounded, old memory (EMA 0.3) | −0.3657 | −0.381 −0.379 −0.373 −0.318 | 0.114 / 0.138 / 0.147 | 3.47 vs 3.54 |
+| grounded, one-contact memory | −0.3361 | −0.388 −0.375 −0.372 −0.282 | 0.120 / 0.169 / 0.125 | 3.10 vs 4.27 |
+| our child, no gut | −0.3502 | −0.380 −0.376 −0.376 −0.299 | 0.131 / 0.156 / 0.148 | 3.12 vs 4.11 |
+| our child + gut through emotion (serial) | −0.3450 | −0.385 −0.362 −0.355 −0.307 | 0.057 / 0.129 / 0.099 | **1.70 vs 3.38** |
+| plain + the same gut, direct | **−0.2773** | −0.378 −0.358 −0.311 −0.222 | 0.047 / 0.177 / 0.055 | **2.48 vs 6.29** |
+
+Readings (one seed; seed sd ≈ 0.025 at this scale, so level differences under ~0.05 are not established):
+1. **The old memory did not learn from one burn** (repeats 3.47 vs 3.54 frozen); the one-contact memory does (−27 %),
+   and its level is +0.030 higher.
+2. **A fast memory gives what plain PPO cannot:** with weights frozen, plain PPO repeats the burn 7.9 times per env;
+   with the gut, 2.5 (direct) or 1.7 (through emotion).
+3. **Through emotion only (serial):** the strongest one-burn effect (−50 %), 58 % of it needs z ((0.099 − 0.057) /
+   (0.129 − 0.057)) — but level −0.345, no better than without the gut.
+4. **Handed directly:** level at plain PPO's (−0.277 vs −0.267) with a −61 % one-burn effect.
+5. Consequence-only perception still costs ≈ 0.07 with the better memory.
+
+Also measured: the food memory of a trained grounded agent reaches 0.099 of a true 0.152 after the first rollout with the
+one-contact memory vs 0.046 with the old one (0.146 vs 0.110 after three); no meal ended at the energy cap, so there is
+no cap bias.
+
+**Decision → ADR-E46 (Dawit: emotion and memory in parallel, not System 1/System 2).** Built: the Bayesian change-point
+memory, the two routes, both links, the dissociation probe (memory frozen / z zeroed / both, with body-state measures)
+and the emotion → memory lesion in the adaptation probe. Unit tests, with the new rule vs the old:
+- food that now injures: re-learned in one contact (Ω = 1.000);
+- a hazard that now feeds: re-learned in one contact (Ω = 1.000; 0.945 even with no time since the last contact);
+- a guarded meal: Ω < 10⁻⁴;
+- a fragility shift: Ω = 0.0004, averaged rather than believed;
+- the old rules after two contacts: about 50 % of the way.
+
+Two design corrections made before any data:
+- A change model centred on the old belief was tried and dropped: it was inconsistent with reading a doubted belief as
+  "unknown".
+- The redraw model needed faster noise learning (β_r 0.2) to detect a feeding hazard.
+
+Synthetic check of the emotion → memory fit: P(change over 20 steps | alarmed) 0.98 vs 0.006 when calm within one life,
+at learning rate 0.01 (0.74 at 0.003). All 10 `pem_*` arms pass the smoke run with their probes; the local 256-env runs
+of the parallel child (stable, flip), plain PPO (flip) and the link-off control (flip) started 10:06.

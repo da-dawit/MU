@@ -1,12 +1,96 @@
 # IDEA.md — IGEN emergent-affect line, to the technical detail
 
-Draft 2026-09-21 · Dawit Chun with Claude · Status: design, nothing built or verified.
+Dawit Chun with Claude · first draft 2026-09-21 · current design 2026-10-01 (the next section).
 Companions: `docs/ADR.md` (why), `docs/FDR.md` (requirements), `docs/OBS.md` (log),
-`docs/BENCHMARK.md` (how we score), `Step 1/math/` (what is proved before code).
-**If a number here disagrees with `Step 1/configs/step1.yaml`, the yaml wins and this
-file gets corrected.**
+`docs/BENCHMARK.md` (how we score), `docs/REFERENCES.md` (verified literature), `Step 1/math/` (what is proved
+before code). **If a number here disagrees with `Step 1/configs/step1.yaml`, the yaml wins and this file gets corrected.**
 
 ---
+
+## The idea now (2026-10-01): emotion and memory in parallel
+
+**Thesis (Dawit).** *Emotions that emerge, that let an AI understand the world like humans, used for manipulation and
+reasoning.* Understanding needs two things at once: **memory** — what each kind of thing does to my body — and
+**emotion** — what matters to my body now, and when what I remember may no longer be true. They run in parallel and
+change each other. Neither is designed: memory holds only the child's own contacts, and no loss or reward says what a
+feeling means.
+
+**The two pillars.**
+1. *Parent and child, across generations.* Each child is born fresh; nothing is copied. A caregiver tends the child's
+   body when it calls, at a cost that grows as the child grows (co-regulation, ADR-E42): honest distress emerges only
+   where someone answers (OBS 5.30; M2 in OBS 5.40). Social referencing — the parent's own feeling about the child's
+   scene reaching the child's emotion system — was tried (ADR-E43) and has shown no effect yet.
+2. *Bumping into the world with its own body.* What a thing is, is what touching it did to the body: energy gained,
+   damage taken, the touch, whether it blocked (ADR-E23). Memory stores exactly this.
+
+```
+        pillar 1: the parent (a caregiver across generations; children born fresh; nothing copied)
+             | tends the body when the child calls                 | its own feeling about the child's scene
+             v                                                     v
+   body -- interoception (energy, damage) ----------------->  EMOTION E   GRU state h, affect z (feelings -> moods)
+                                                               ^       |
+                      surprise (Omega), per-move gut g         |       | how likely each belief has changed (q)
+                                                               |       v
+   world -- contacts: what touching it did to the body ---->  MEMORY M    one-contact beliefs per kind of thing
+     (pillar 2: bumping into the world)                                |
+                                                                       | per-move gut g: what touching each
+   planes -- PERCEPTION f -----------------+                           | neighbour would do to the body
+                                           v                           v
+                                         ACTOR  <--------------------- z               --> action
+```
+
+| system | what it holds | how it learns | brain analogue |
+|---|---|---|---|
+| memory M | per kind of thing: belief, its uncertainty, how variable it is, P(unchanged since last checked) | a Bayesian change-point rule, no parameters | hippocampus |
+| emotion E | GRU state h and affect z (8 dims: two instant, six slower — feelings into moods) | only through the actor's use of z | amygdala, insula |
+| slow learner | perception, actor–critic, body model | PPO and body regression over the whole life | cortex, striatum |
+
+- **Two routes to action.** Memory's per-move gut g goes to the actor directly *and* into emotion. The body's current
+  state (energy, damage) reaches action only through z (ADR-E19).
+- **Memory → emotion.** g and memory's surprise Ω (how likely a belief just turned out to have changed) enter E.
+- **Emotion → memory.** E's state sets, per kind of thing, the per-step probability that its meaning has changed,
+  q = σ(w·[h, z] + b), fitted by EM to memory's own surprises (z itself is not trained by it). Once the emotion system
+  has learned that changes come together, one betrayal makes memory doubt every belief, so an avoided belief gets
+  re-checked instead of staying wrong forever (the self-confirming pessimism of OBS 5.5).
+
+**The math in brief** (`Step 1/math/14_parallel_emotion_memory.md`).
+- Memory's learning rate is **η = Ω + (1 − Ω)·v/(v + r)** (Nassar et al. 2010, 2012): a first contact is believed
+  (η ≈ 1), consistent ones are averaged (η ≈ 1/n, down to 0.1), and a changed meaning is re-learned in one contact.
+  For this world's flips the evidence is +19 to +98 nats; a noisy meal is −8 nats and is not mistaken for a change.
+  The old fixed rate needed 7 contacts.
+- **Doubt:** perception and the gut use S·m, where S = Π(1 − q) since the belief was last checked.
+
+**Not System 1 / System 2.** Dual-system robot models split control by speed — a slow vision–language reasoner above a
+fast action module (GR00T N1, NVIDIA 2025; Helix, Figure AI 2025). We split by function — what happened, and what it
+means to my body now — side by side, like the hippocampus and the amygdala: emotional memory and factual memory can
+each be lost alone (Bechara et al. 1995), and each changes the other (McGaugh 2004; Phelps 2004).
+
+**What would show it** (pre-registered, math/14 §5; batch `Step 1/scripts/run_queue_pem.sh`).
+- **P1 parity** with plain PPO in a stable and a changing world.
+- **P2** learning from one burn with weights frozen — plain PPO cannot.
+- **P3 a double dissociation:** memory off loses the one-burn learning but keeps body-state behaviour; emotion off
+  loses body-state behaviour but keeps most of the knowledge.
+- **P4 emotion tells memory:** after a hidden inversion, with weights frozen, recovery needs the emotion → memory link.
+- **P4b** over-generalised doubt after a poison onset, as anxiety generalises.
+
+**Evidence so far** (one seed each, 256 envs, OBS 5.42):
+- *Memory handed directly:* plain PPO plus memory handed to the actor keeps plain PPO's level (−0.277 vs −0.267) and
+  learns from one burn (repeat burns 2.5 vs 6.3 with memory frozen).
+- *Memory forced through emotion only:* also learns (1.7 vs 3.4; 58 % of the effect needs z) but loses level (−0.345).
+  That is why the design is parallel.
+- *The parallel child itself* is being measured.
+
+**Toward manipulation and reasoning.** Manipulation inherits the same body interface (contact, force, pain as lost
+capacity). Reasoning is not a separate slow system on top: it will be operations over memory that emotion directs —
+which belief to check, when to doubt, what to try — once P1–P4 are settled.
+
+---
+
+# Original Step-1 specification (2026-09-21)
+
+Kept as written. Later decisions in `docs/ADR.md` supersede parts of it: interoception only through z (E19), body-grounded
+beliefs (E23), co-regulation (E42), the frozen foundation (E44), the developed gut (E45), emotion and memory in parallel
+(E46).
 
 ## 0. Thesis
 
@@ -439,30 +523,6 @@ its adaptation when the world changes (X1′), its transfer to relabelled worlds
 Manipulation (Step 4) inherits the same body interface (skin, pain as lost capacity, force/contact as the
 consequence channels); reasoning is the deliberation pathway, whose depth the agent chooses from its own state.
 
-## Emotion as System 1 (Dawit, 2026-10-01)
-
-*"Our idea was to bring out emotions and that System 1's heuristical thinking."* Emotions are the substrate of fast,
-intuitive, heuristic thinking — Kahneman's System 1: an option is judged by how it feels, from one's own bodily
-experience, instantly and without reasoning (the affect heuristic, Slovic et al. 2007). Reasoning — System 2 — is slow
-and costly, and emotion decides when to call on it (the feeling of rightness, Thompson et al. 2011; in the brain and in
-RL, the arbitration between habitual and deliberative control by uncertainty and the cost of time, Daw et al. 2005,
-Keramati et al. 2011). Heuristics are not errors: in the world they were learned in they are fast and usually right
-(Gigerenzer & Gaissmaier 2011).
-
-In IGEN:
-- **System 1** = the reactive policy that reaches action only through the affect channel z, now with the developed gut
-  (ADR-E45): every possible move is felt through the child's own one-contact memory. The heuristics are learned from
-  experience, never designed — one burn is enough.
-- **Its signature errors are evidence too:** over-generalisation (a new thing that behaves like a bad thing feels bad)
-  and avoidance that keeps a wrong belief from ever being corrected — the self-confirming pessimism we measured
-  (OBS 5.5, ADR-E24), which is how avoidance keeps fears alive in people.
-- **System 2** = deliberation with the body model (lookahead charged in energy; depth is an action the child chooses).
-  Deferred until the foundation passes (ADR-E44). The test then: emotion decides WHEN to think — deeper deliberation
-  when the gut is uncertain or conflicted (food next to a hazard), none when it is clear.
-
-What shows System 1 emerged, tested now in the diagnostic batch: good fast decisions with no deliberation (G1, G2),
-learning from a single bad experience (G3), and that effect shrinking when the emotion channel is switched off (G3 z-off).
-
 ## The developed gut feeling (ADR-E45, 2026-09-30) — the mechanism the thesis names first
 
 §0 says emotions are "a gut feeling before an action"; §1(c) says understanding is "an internal state that predicts
@@ -473,9 +533,10 @@ insufficient to ensure advantageous behavior").
 
 **Now the gut has two systems, as in brains** (`Step 1/math/13_gut_feeling.md`): a FAST gut — for every possible move,
 what the child's own one-contact memory says touching the thing there would do to its body (one burn is enough) — and
-the SLOW gut, the learned body model. Both flow into the emotion system z; the actor feels its body and its gut ONLY
-through z. Nothing says what is good or bad; the content is the child's own experience; whether and how the feeling is
-used is learned from reward.
+the SLOW gut, the learned body model. In this first (serial) version both flow into the emotion system z and the actor
+feels its body and its gut ONLY through z; the parallel design above (ADR-E46) also hands the fast gut to the actor
+directly, because the serial route cost level (OBS 5.42). Nothing says what is good or bad; the content is the child's
+own experience; whether and how the feeling is used is learned from reward.
 
 **Why emotion-driven learning should then be far better than plain learning, and where:** learning from one bad
 experience (a never-seen hazard avoided after a single contact, weights frozen), learning speed early in life,

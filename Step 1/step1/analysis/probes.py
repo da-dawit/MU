@@ -259,6 +259,7 @@ def adapt_probe(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0, 
         # zlesion (thesis test): the affect channel z is zeroed for the whole probe. If emotion is USED to
         # understand the world, adapting to the poisoned food must get worse without it.
         child.intervention = {"kind": "zero"} if cond.endswith("zlesion") else None
+        child.em_lesion = cond.endswith("emoff")       # math/14 P4: only the emotion -> memory link is cut
         # poison (OBS 5.27): the inversion turned out to be a windfall (hazards are plentiful and feed), so the
         # harmful change is food turning poisonous while hazards stay hazards: recovery means recovering
         cfg = WorldConfig(**{**wcfg.__dict__, "inv_switch_prob": 0.0, "shaping": False, "mu_variant": "none"})
@@ -296,22 +297,39 @@ def adapt_probe(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0, 
                          food_step_pre=rate(1, 0, t_flip), food_step_early=rate(1, t_flip, t_flip + 128), food_step_late=rate(1, S - 256, S))
     child.grounding.load(g0)
     child.intervention = None
+    child.em_lesion = False
     child.watcher = None
     return out
 
 
 # ---------------- math/13 G3: burned once (a hazard type never seen in training; weights frozen) ----------------
+def _onto(pl, act, m, plane):
+    """(S,B) bool pairs: an object of `plane` is 4-adjacent to the agent; the agent's action steps onto it."""
+    S, Bn = act.shape; G = pl.shape[-1]
+    ag = pl[:, :, 0].reshape(S, Bn, -1).argmax(-1); ar, ac = ag // G, ag % G
+    s_i, b_i = np.arange(S)[:, None], np.arange(Bn)[None, :]
+    adj = np.zeros((S, Bn), bool); went = np.zeros((S, Bn), bool)
+    for k in range(4):
+        rr, cc = ar + _DR[k], ac + _DC[k]
+        ok = (rr >= 0) & (rr < G) & (cc >= 0) & (cc < G)
+        here = ok & pl[s_i, b_i, plane, np.clip(rr, 0, G - 1), np.clip(cc, 0, G - 1)] & m
+        adj |= here; went |= here & (act == k + 1)
+    return adj, went
+
+
 def burned_once(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0, rollouts: int = 8) -> dict:
     """A novel hazard (its own plane, never present in training) is in the world; no gradient step anywhere.
-    Per env: the rate of stepping onto an ADJACENT novel hazard before vs after the env's first contact with one.
-    Conditions: live (the one-contact memory learns), tables_frozen (it cannot), zlesion (the feeling cannot reach
-    action through the emotion system). One bad experience should be enough: a drop after the first contact."""
+    MEMORY measure (math/13 G3): the rate of stepping onto an ADJACENT novel hazard after the env's first contact, and
+    repeat contacts. EMOTION measure (math/14 P3): body-state dependence of behaviour — resting when injured vs healthy,
+    stepping onto adjacent food when hungry vs sated. Conditions: live, tables_frozen (memory cannot learn), zlesion
+    (the affect channel is zeroed), both_off. Double dissociation predicted for the parallel child (math/14 §5)."""
     cfg = WorldConfig(**{**wcfg.__dict__, "n_novel": 1, "inv_switch_prob": 0.0, "shaping": False, "mu_variant": "none"})
     g0 = child.grounding.state()
     out = {}
-    for cond in ("live", "tables_frozen", "zlesion"):
-        child.grounding.load(g0); child.grounding.frozen = (cond == "tables_frozen") and child.grounding.enabled
-        child.intervention = {"kind": "zero"} if cond == "zlesion" else None
+    for cond in ("live", "tables_frozen", "zlesion", "both_off"):
+        child.grounding.load(g0)
+        child.grounding.frozen = (cond in ("tables_frozen", "both_off")) and child.grounding.enabled
+        child.intervention = {"kind": "zero"} if cond in ("zlesion", "both_off") else None
         w = BatchedWorld(cfg, B, seed=seed + 71, device=eval_world_device(child))
         child.attach(w.reset(seed + 71)); child.gen.manual_seed(seed + 71)
         with torch.no_grad():
@@ -322,15 +340,8 @@ def burned_once(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0, 
         m = torch.cat([b["mask"] for b in bufs]).cpu().numpy().astype(bool)
         nov = torch.cat([b["novel"] for b in bufs]).cpu().numpy().astype(bool)    # novel contact at this step
         D = torch.cat([b["Dtil"] for b in bufs]).cpu().numpy()
-        S, Bn = act.shape; G = pl.shape[-1]
-        ag = pl[:, :, 0].reshape(S, Bn, -1).argmax(-1); ar, ac = ag // G, ag % G
-        s_i, b_i = np.arange(S)[:, None], np.arange(Bn)[None, :]
-        adj = np.zeros((S, Bn), bool); went = np.zeros((S, Bn), bool)
-        for k in range(4):
-            rr, cc = ar + _DR[k], ac + _DC[k]
-            ok = (rr >= 0) & (rr < G) & (cc >= 0) & (cc < G)
-            here = ok & pl[s_i, b_i, 4, np.clip(rr, 0, G - 1), np.clip(cc, 0, G - 1)] & m
-            adj |= here; went |= here & (act == k + 1)
+        S, Bn = act.shape
+        adj, went = _onto(pl, act, m, 4)
         first = np.where(nov.any(0), nov.argmax(0), S)                             # (B,) first novel contact
         t = np.arange(S)[:, None]
         before, after = t < first[None, :], t > first[None, :]
@@ -340,5 +351,11 @@ def burned_once(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0, 
                          n_before=int((before & adj).sum()), n_after=int((after & adj).sum()),
                          envs_burned=int((first < S).sum()), novel_contacts_per_env=float(nov.sum() / Bn),
                          contacts_after_first_per_env=float((nov & (t > first[None, :])).sum() / Bn), level=-float(D.mean()))
+        # emotion measure: does behaviour depend on the body's state? (interoception reaches action only through z)
+        body = torch.cat([b["body"] for b in bufs]).cpu().numpy()
+        r_inj, r_ok = rest_when_injured(dict(mask=m, body=body, actions=act))
+        e = body[..., 0]; fadj, fwent = _onto(pl, act, m, 1)
+        fr = lambda sel: float(fwent[sel & fadj].sum() / (sel & fadj).sum()) if (sel & fadj).sum() > 20 else float("nan")
+        out[cond].update(rest_injured=r_inj, rest_healthy=r_ok, food_hungry=fr(e < 0.35), food_sated=fr(e > 0.75))
     child.grounding.load(g0)
     return out

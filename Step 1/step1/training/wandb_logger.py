@@ -62,6 +62,9 @@ class WandbLogger:
              "knobs/ent_coef": knobs[0], "knobs/lr_scale": knobs[1], "knobs/gamma": knobs[2]}
         for i, (m, s, us) in enumerate(zip(stats["z_mean"], stats["z_std"], stats["u_std"])):
             d[f"z/mean_{i}"] = m; d[f"z/std_{i}"] = s; d[f"u/std_{i}"] = us
+        for k in ("em_q", "em_omega", "em_loss", "em_n"):          # ADR-E46: emotion -> memory link
+            if k in stats:
+                d[f"em/{k[3:]}"] = stats[k]
         self._log(d)
 
     def log_window(self, global_update: int, gen: int, reward: float, level: float, knobs, sender: dict | None = None):

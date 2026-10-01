@@ -1128,6 +1128,33 @@ prediction G5) to isolate it — 9 arms × 4 seeds; (4) G3's statistic is the af
 against the same agent with its memory frozen (the before-rate is 0 by construction); (5) the queue scripts size their
 parallelism from GPU memory (`auto`, 5 GB per run, at most 20), which is what `remote_queue.sh` passes by default.
 
-**Framing (Dawit, 2026-10-01; IDEA.md "Emotion as System 1").** The developed gut is System 1's affect heuristic: moves
-are judged by how they feel from the child's own experience, with no search. System 2 (deliberation that emotion calls on
-when the gut is uncertain or conflicted) is the next mechanism, deferred under ADR-E44 until F1 passes.
+**Framing note (2026-10-01).** A System 1 / System 2 framing was written here and withdrawn the same day at Dawit's
+direction: that split by speed is what dual-system robot models already use (GR00T N1, Helix). Superseded by ADR-E46.
+
+---
+
+## ADR-E46 — Emotion and memory in parallel (2026-10-01)
+
+**Status.** Accepted (Dawit: "rather than sys1 and sys2 — which is similar to what gr00t n1 uses, i think emotions and
+memory need to go in parallel"). Implemented and gated locally; box batch ready. Math: `Step 1/math/14_parallel_emotion_memory.md`.
+
+**Context.** The serial gut (ADR-E45: memory reaches action only through z) learned from one burn but lost level
+(OBS 5.42: −0.345 vs plain PPO −0.267, one seed); the same memory handed straight to a plain actor kept plain's level
+(−0.277) and learned from one burn. A fixed-rate memory needs about 7 contacts to re-learn a changed meaning, and avoided
+beliefs stay wrong (OBS 5.5). In the brain, emotional and factual memory are separable and interact both ways
+(Bechara et al. 1995; McGaugh 2004; Phelps 2004).
+
+**Decision.** (1) *Memory:* a Bayesian change-point observer per kind of thing (`mem_rule: bayes`): it believes a first
+contact, averages consistent ones, re-learns a changed meaning in one contact, and learns each channel's noise;
+perception and the gut read predictive means S·m (doubt). (2) *Two routes to action:* memory's per-move gut goes to the
+actor directly and into emotion; interoception reaches action only through z. (3) *Links:* memory → emotion (gut,
+surprise Ω); emotion → memory (per-row change rate q = σ(w·[h, z] + b), fitted by EM to memory's posterior change
+probabilities, with no gradient into the emotion system). (4) *Raw perception:* consequence-only perception cost
+≈ 0.07–0.10 (OBS 5.41/5.42); the body-grounded knowledge now lives in memory. (5) *Box batch* `run_queue_pem.sh`:
+7 arms × 4 seeds in a stable and a flip world, with predictions P1–P5 (math/14 §5) and probes with lesions for the
+double dissociation and for adaptation.
+
+**Consequences.** ADR-E19 is narrowed: the body's *current state* reaches action only through z, while *knowledge about
+objects* (memory) reaches it directly as well. Pillar 2 is kept in memory rather than in the perception encoding. If P1
+passes, the foundation batch (E44) uses the parallel child. Deferred: replay prioritised by emotion (McGaugh 2004;
+Schaul et al. 2016); reasoning as emotion-directed operations over memory; the grown child as caregiver.

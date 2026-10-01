@@ -21,6 +21,16 @@ one contact a row holds only eta (30 %) of what the contact did: a burn is remem
 the row is the bias-corrected average (Kingma & Ba 2015, Adam's correction): step eta / (1 - (1 - eta)^n) after the
 row's n-th update, so the first contact is believed fully, the next few are averaged, and the rate settles to eta.
 An untouched row stays 0. This is a statistics fix to the memory, not a value: nothing says what is good or bad.
+
+ADR-E46 (math/14 §2): mem_rule "bayes", the memory of the parallel emotion-memory child. Per row a Bayesian
+change-point observer (Nassar et al. 2010; Adams & MacKay 2007): belief N(m, v) per channel, within-type outcome noise
+r per channel estimated online, and the probability S that the row's meaning has NOT changed since its last contact.
+A change REDRAWS the row's meaning from the broad prior N(0, v0) ("unknown"). At a contact: posterior change probability
+Omega from the two likelihoods, then the moment-matched mixture update — effective rate Omega * k0 + (1 - Omega) * v/(v + r)
+with k0 = v0/(v0 + r) ~ 1: the first contact is believed (v = v0), consistent contacts are averaged (rate ~1/n, floored
+at kmin), a meaning flip is re-learned in one contact (Omega ~ 1). Between contacts
+S decays by the per-step change probability q, which the parallel child's EMOTION system sets (child.em_head); the
+beliefs used for perception and the gut are the predictive means S * m (a doubted belief is felt as less certain).
 """
 from __future__ import annotations
 
@@ -37,9 +47,17 @@ class Grounding:
     def __init__(self, B: int, device, eta_obj: float = 0.3, eta_act: float = 0.3, enabled: bool = True,
                  uncertainty: bool = False, unc_q: float = 0.002, unc_kappa: float = 0.1, unc_beta: float = 0.3,
                  unc_mode: str = "abs", unc_beta_slow: float = 0.03, unc_kappa_rel: float = 0.05,
-                 perceive: str = "consequence", map_actions: bool = True, first_full: bool = False):
+                 perceive: str = "consequence", map_actions: bool = True, first_full: bool = False,
+                 mem_rule: str | None = None, bayes_v0: float = 1.0, bayes_r0: float = 0.01, bayes_rmin: float = 0.0025,
+                 bayes_kmin: float = 0.1, bayes_beta_r: float = 0.2, bayes_q: float = 1e-4):
         self.B, self.device, self.enabled = int(B), torch.device(device), bool(enabled)
-        self.first_full = bool(first_full)
+        # memory rule: "ema" (fixed rate from an unknown start), "first_full" (math/13 §2b), "bayes" (math/14 §2)
+        self.mem_rule = str(mem_rule) if mem_rule else ("first_full" if first_full else "ema")
+        assert self.mem_rule in ("ema", "first_full", "bayes"), self.mem_rule
+        self.first_full = self.mem_rule == "first_full"
+        self.bayes = self.mem_rule == "bayes"
+        self.v0, self.r0, self.rmin, self.kmin = float(bayes_v0), float(bayes_r0), float(bayes_rmin), float(bayes_kmin)
+        self.beta_r, self.q0 = float(bayes_beta_r), float(bayes_q)
         # perceive: what the perception network sees — "consequence" (ADR-E23, default), "raw" (the object planes;
         # tables still learn, e.g. to feed the fast gut of a plain-perception control) or "both" (raw + consequence)
         assert perceive in ("consequence", "raw", "both"), perceive
@@ -65,14 +83,24 @@ class Grounding:
         self.m = torch.zeros(self.B, N_PLANES, device=self.device)                      # EMA of update size
         self.ms = torch.zeros(self.B, N_PLANES, device=self.device)                     # slow EMA (v2 baseline)
         self.n = torch.zeros(self.B, N_PLANES, device=self.device)                      # updates per row (first_full)
+        # bayes (math/14 §2): per-channel belief variance and outcome noise, P(no change since last contact), steps since
+        self.v = torch.full((self.B, N_PLANES, K_OBJ), self.v0, device=self.device)
+        self.r = torch.full((self.B, N_PLANES, K_OBJ), self.r0, device=self.device)
+        self.S = torch.ones(self.B, N_PLANES, device=self.device)
+        self.dt = torch.zeros(self.B, N_PLANES, device=self.device)
+        self.omega = torch.zeros(self.B, device=self.device)                             # max posterior change prob, this step
+        self.em_upd = torch.zeros(self.B, N_PLANES, dtype=torch.bool, device=self.device)  # rows updated this step (EM samples)
+        self.em_omega = torch.zeros(self.B, N_PLANES, device=self.device)
+        self.em_dt = torch.zeros(self.B, N_PLANES, device=self.device)
 
     def state(self):
         return dict(G_obj=self.G_obj.clone(), G_act=self.G_act.clone(), age=self.age.clone(), m=self.m.clone(), ms=self.ms.clone(),
-                    err_obj=self.err_obj.clone(), err_act=self.err_act.clone(), n=self.n.clone())
+                    err_obj=self.err_obj.clone(), err_act=self.err_act.clone(), n=self.n.clone(),
+                    v=self.v.clone(), r=self.r.clone(), S=self.S.clone(), dt=self.dt.clone(), omega=self.omega.clone())
 
     def load(self, st):
         self.G_obj = st["G_obj"].clone(); self.G_act = st["G_act"].clone()
-        for k in ("age", "m", "ms", "err_obj", "err_act", "n"):
+        for k in ("age", "m", "ms", "err_obj", "err_act", "n", "v", "r", "S", "dt", "omega"):
             if k in st:
                 setattr(self, k, st[k].clone())
 
@@ -83,12 +111,26 @@ class Grounding:
         base = N_PLANES if self.perceive == "both" else 1
         return base + K_OBJ + int(self.uncertainty)
 
+    def readout(self) -> torch.Tensor:
+        """The beliefs that perception and the gut use. For the Bayesian memory, the predictive mean S * m: a row that
+        may have changed since it was last checked is shrunk toward 'unknown' (math/14 §3). Otherwise the table."""
+        return self.G_obj * self.S.unsqueeze(-1) if self.bayes else self.G_obj
+
+    @torch.no_grad()
+    def step_hazard(self, q):
+        """math/14 §3: one step passes; each row's meaning may change with probability q, (B, P) or a scalar."""
+        if not (self.bayes and self.enabled) or self.frozen:
+            return
+        q = q if torch.is_tensor(q) else torch.tensor(float(q), device=self.device)
+        self.S = self.S * (1.0 - q)
+        self.dt = self.dt + 1.0
+
     def fast_gut(self, planes: torch.Tensor) -> torch.Tensor:
         """math/13: the developed gut feeling. For each intent (stay, up, down, left, right), what the child's own
         one-contact memory says touching the thing in that cell would do to its body: (dEnergy, dDamage) -> (N, 10).
         Zero for stay, empty cells and off-grid targets. Content = experience only; nothing says what is good."""
         N, P, G, _ = planes.shape
-        Gm = self.G_obj[:N, 1:, :2]                                                   # (N, P-1, 2)
+        Gm = self.readout()[:N, 1:, :2]                                               # (N, P-1, 2)
         ag = planes[:, 0].flatten(1).argmax(1); ar, ac = ag // G, ag % G
         out = [torch.zeros(N, 2, device=planes.device)]
         idx = torch.arange(N, device=planes.device)
@@ -101,8 +143,8 @@ class Grounding:
 
     @property
     def n_scalars(self) -> int:
-        """Extra scalars for the mode module: surprise (obj, act) [+ mean uncertainty in view]."""
-        return (2 + int(self.uncertainty)) if self.enabled else 0
+        """Extra scalars for the mode module: surprise (obj, act) [+ mean uncertainty in view] [+ change prob, bayes]."""
+        return (2 + int(self.uncertainty) + int(self.bayes)) if self.enabled else 0
 
     def U(self, age=None, m=None) -> torch.Tensor:
         """(B, P) uncertainty in [0,1] (math/05). Plane 0 (the agent) is meaningless and set to 0."""
@@ -128,7 +170,7 @@ class Grounding:
         """planes (N,P,G,G) -> (N, 1+K[+1], G, G): agent plane + consequence channels [+ uncertainty map]."""
         if not self.enabled or self.perceive == "raw":
             return planes
-        G = self.G_obj if G_obj is None else G_obj
+        G = self.readout() if G_obj is None else G_obj
         cons = torch.einsum("npij,npk->nkij", planes[:, 1:], G[:, 1:])                    # exclude the agent plane
         head = planes if self.perceive == "both" else planes[:, :1]
         if not self.uncertainty:
@@ -186,6 +228,9 @@ class Grounding:
         upd = present & valid.unsqueeze(1) & (present.any(1) | ~moved).unsqueeze(1)
         delta = torch.where(upd.unsqueeze(-1), outcome.unsqueeze(1) - self.G_obj, torch.zeros_like(self.G_obj))
         self.err_obj = delta.norm(dim=-1).sum(1)
+        if self.bayes:                                                # math/14 §2: Bayesian change-point memory
+            self._bayes_update(outcome, upd)
+            return
         eta = self.eta_obj if torch.is_tensor(self.eta_obj) else float(self.eta_obj)
         if self.first_full:                                           # math/13 §2b: bias-corrected average
             self.n = self.n + upd.float()
@@ -199,3 +244,33 @@ class Grounding:
             self.m = torch.where(upd, (1 - self.unc_beta) * self.m + self.unc_beta * dn, self.m)
             self.ms = torch.where(upd, (1 - self.unc_beta_slow) * self.ms + self.unc_beta_slow * dn, self.ms)
             self.age = torch.where(upd, torch.zeros_like(self.age), self.age + valid.float().unsqueeze(1))
+
+    @torch.no_grad()
+    def _bayes_update(self, outcome: torch.Tensor, upd: torch.Tensor):
+        """math/14 §2. outcome (B, K) what this contact did to the body; upd (B, P) the rows it informs.
+        Change model: with probability h = 1 - S the row's meaning was redrawn from the broad prior N(0, v0)."""
+        y = outcome.unsqueeze(1)                                                        # (B, 1, K)
+        m, v, r = self.G_obj, self.v, self.r                                            # (B, P, K)
+        h = (1.0 - self.S).clamp(1e-6, 1.0 - 1e-6)                                      # P(changed since last contact)
+        s_nc, s_c = v + r, self.v0 + r                                                  # predictive variances
+        ll_ratio = (-0.5 * (y ** 2 / s_c + torch.log(s_c))                              # log N(y; 0, v0 + r)
+                    + 0.5 * ((y - m) ** 2 / s_nc + torch.log(s_nc))).sum(-1)            # - log N(y; m, v + r)
+        om = torch.sigmoid(torch.log(h) - torch.log1p(-h) + ll_ratio)                   # posterior change probability
+        kap, kap0 = v / s_nc, self.v0 / s_c                                             # Kalman gains: same / redrawn
+        m1, m2 = m + kap * (y - m), kap0 * y                                            # posterior means
+        o = om.unsqueeze(-1)
+        m_new = (1 - o) * m1 + o * m2                                                   # moment-matched mixture
+        v_new = (1 - o) * (1 - kap) * v + o * (1 - kap0) * self.v0 + o * (1 - o) * (m1 - m2) ** 2
+        v_new = torch.maximum(v_new, (self.kmin / (1.0 - self.kmin)) * r)              # never more rigid than kmin
+        r_new = (r + self.beta_r * (1 - o) * ((y - m_new) ** 2 + v_new - r)).clamp(min=self.rmin)  # within-type noise
+        u = upd.unsqueeze(-1)
+        self.G_obj = torch.where(u, m_new, m)
+        self.v = torch.where(u, v_new, v)
+        self.r = torch.where(u, r_new, r)
+        zero = torch.zeros_like(om)
+        self.em_upd = upd.clone()
+        self.em_omega = torch.where(upd, om, zero)
+        self.em_dt = torch.where(upd, self.dt, zero)
+        self.omega = self.em_omega.amax(1)
+        self.S = torch.where(upd, torch.ones_like(self.S), self.S)
+        self.dt = torch.where(upd, zero, self.dt)

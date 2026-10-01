@@ -104,6 +104,9 @@ def _sh(mode, method="vanilla", child=None, **kw):
 _CORE_MODE = dict(z_dim=8, ema=[1.0, 1.0, 0.3, 0.3, 0.1, 0.1, 0.03, 0.01], noise_std=0.05)
 # uncertainty input OFF (OBS 5.37): it costs ~0.012 consistently and has shown no benefit anywhere
 _CORE_CHILD = dict(grounding=dict(uncertainty=False), call=dict(enabled=True, cost=0.03), mode=dict(_CORE_MODE))
+# ADR-E46 (math/14): the memory of the parallel emotion-memory child — Bayesian change-point beliefs, raw perception,
+# and the emotion system telling memory how fast to doubt itself (em_link). Overrides per arm.
+_PEM_G = lambda **kw: dict(dict(uncertainty=False, mem_rule="bayes", perceive="raw", em_link=True), **kw)
 ARMS.update({
     "sh_none":        _sh("none"),                                          # control: blind schedule, no shaping
     # math/08 "basic learning": recurrent PPO in the same flipping world, no parent / beliefs / U, sees body.
@@ -244,6 +247,23 @@ ARMS.update({
            ("ground", dict(grounding=dict(uncertainty=False, first_full=True), actor=dict(sees_body=True))),
            # the one arm with the OLD memory (30 % of a contact remembered, math/13 §2b): isolates first_full itself
            ("ground_ema", dict(grounding=dict(uncertainty=False, first_full=False), actor=dict(sees_body=True))))},
+    # ================= ADR-E46 THE PARALLEL EMOTION-MEMORY CHILD (math/14) =================
+    # One life each, stable world (novel hazard held out) and flip world (hidden meaning flips, 1/1500 per step).
+    # parallel: memory -> actor directly (per-move gut) AND -> emotion; interoception only through z; emotion -> memory.
+    # Controls: plain PPO; plain + the same memory handed straight to the actor (body seen directly, no emotion route);
+    # the serial child (grounded perception, memory reaches action only through emotion); the link off (fixed q).
+    **{f"pem_{name}_{wname}": dict(method="vanilla", world=dict(wdict), dynasty=dict(warm_start=False, generations=1),
+                                   child=dict(mode=dict(_CORE_MODE), **ch),
+                                   parent=dict(schedule=SEARCHED, schedule_over="life", update_every=6,
+                                               shaping=dict(mode="none", lesson=3, washout=1)))
+       for wname, wdict in (("stable", dict(shaping=True, inv_switch_prob=0.0)),
+                            ("flip", dict(shaping=True, inv_switch_prob=1.0 / 1500)))
+       for name, ch in (
+           ("plain", dict(grounding=dict(enabled=False, uncertainty=False), actor=dict(sees_body=True))),
+           ("plaingut", dict(grounding=_PEM_G(em_link=False, map_actions=False), actor=dict(sees_body=True), gut=dict(fast="body_slots"))),
+           ("parallel", dict(grounding=_PEM_G(), actor=dict(sees_body=False), gut=dict(fast="body_slots"))),
+           ("parallel_fixedq", dict(grounding=_PEM_G(em_link=False), actor=dict(sees_body=False), gut=dict(fast="body_slots"))),
+           ("serial", dict(grounding=_PEM_G(perceive="consequence"), actor=dict(sees_body=False), gut=dict(fast="mode"))))},
     # follow-up if G1 passes but the learned parent under-captures: more decisions per run. Lesson 2,
     # washout 1, scored test 1 -> window 4 (37 per generation instead of 25), higher parent lr.
     "sh_learned_fast": dict(_sh("learned", method="emergent"), parent=dict(
@@ -270,7 +290,7 @@ def main():
     ap.add_argument("--arm-name", default="_json", help="directory name for the ad-hoc arm")
     ap.add_argument("--probes", action="store_true", help="run C5 / B3 / B4 on each deployed child")
     ap.add_argument("--novel-updates", type=int, default=15)
-    ap.add_argument("--probe-set", default="all", choices=["all", "core", "diag"],
+    ap.add_argument("--probe-set", default="all", choices=["all", "core", "diag", "pem"],
                     help="core = only the adaptation probe with poison/sham twins (all that report_core uses)")
     args = ap.parse_args()
     torch.set_num_threads(args.threads)
@@ -328,6 +348,11 @@ def main():
                         child.load(ck["child"]); child.attach(ew.reset(seed + 5))
                         if args.probe_set == "diag":        # math/13 diagnostic: only the burned-once probe
                             probes = dict(BURN=burned_once(child, wcfg, B, seed=seed))
+                        elif args.probe_set == "pem":       # math/14: dissociation in every arm; adaptation in the flip world
+                            probes = dict(BURN=burned_once(child, wcfg, B, seed=seed))
+                            if float(spec.get("world", {}).get("inv_switch_prob", 0.0)) > 0:
+                                probes["ADAPT"] = adapt_probe(child, wcfg, B, seed=seed, conds=[
+                                    "live", "live_emoff", "live_zlesion", "frozen", "sham_live", "poison_live", "poison_live_emoff"])
                         elif args.probe_set == "core":      # only what report_core uses (review, compute lens)
                             probes = dict(ADAPT=adapt_probe(child, wcfg, B, seed=seed, conds=[
                                 "poison_live", "poison_frozen", "poison_live_zlesion", "sham_live", "sham_frozen", "sham_live_zlesion"]))
