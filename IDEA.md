@@ -52,6 +52,34 @@ people lack is internet-scale data, so the claim is learning from little experie
 - **M4:** the jump rescues setups where the usual way fails.
 - **M5:** memory, emotion and analogy can each be lesioned separately, and each loses only its own ability.
 
+**The whole mind (ADR-E49, 2026-10-02): what understanding like a thoughtful person needs beyond MU-1.**
+Dawit: *"really understand the world and have human-like reasoning or better — like a smart human — to know itself, know
+the world."* MU-1 has the foundation: body as meaning, felt memory, emotion, imagination, and a first, thin analogy. Four
+parts are missing; each comes with a test so that it is shown rather than claimed (math/16 §7).
+
+| ability | what it is in MU | test |
+|---|---|---|
+| **Knowing itself** — Hofstadter's strange loop | MU learns its own body (not innate); predicts its own success or failure (knows what it does not know); tells what *it* caused from what the world did (two memories: of its actions and of things); watches its own failure patterns, which is what the jump acts on (Metacat) | calibration of its self-predictions; asks or explores exactly where its knowledge is thin; correct blame after a relabelled action vs a changed object |
+| **Concepts** — kinds by essence | felt experiences cluster into kinds defined by what they do ("burns", "feeds", "blocks", "breaks if squeezed"), formed and split by surprise (rational categorisation, Anderson 1991); a new thing is understood by being placed into a kind | the kinds it forms vs the world's true kinds; one fact learned about a kind reaches every member |
+| **Reasoning by structure** | relations ("food beside a hazard gives double"; "twisting opens") mapped across situations by structure mapping with slippage (Gentner; Copycat) and chained in imagination | relational transfer (lid:jar :: cap:bottle in felt terms); discovering a relational rule from a few cases |
+| **Words grounded in feeling** — the parent | the parent names felt kinds; words get their meaning from the body (Harnad 1990), so MU can be told "hot!" and believe it before touching | the first contact with a named but never-touched thing is already careful |
+
+**Substrate (ADR-E49): neural where the brain learns slowly, one-shot where it learns fast.** Neural networks for the
+senses (camera, touch), for felt similarity ("alike = acts alike on my body"), for the body and world model used in
+imagination, and for emotion's state. Memory is a neural memory over learned embeddings, **written in one shot** with Bayesian
+uncertainty (the hippocampus), so recalling the nearest felt experiences *is* analogy. Emotion acts as neuromodulation,
+gating how strongly experience is written and how boldly MU acts. Value from the body stays innate. No end-to-end giant
+network, which would bring back slow learning and lose the separable systems that the double dissociation shows.
+
+**Staging.**
+- *MU-1* (the grid, now): the foundation, transparent.
+- *MU-2* (MU-Bench, the January paper): neural senses, felt similarity, one-shot neural memory, a learned body model,
+  knowing itself, concepts.
+- *MU-3*: reasoning by structure and the parent's words.
+
+"Better than a smart human" is not a one-paper claim. The aim is understanding that is human-*like* in kind and shown
+step by step, and better where machines can be: a memory that is calibrated and does not forget.
+
 ## MU's foundation, built and tested (2026-10-01): emotion and memory in parallel
 
 **Thesis (Dawit).** *Emotions that emerge, that let an AI understand the world like humans, used for manipulation and

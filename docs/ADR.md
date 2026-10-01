@@ -1211,3 +1211,25 @@ Steps E19–E47 built and tested a body, a one-contact Bayesian memory, an emoti
 **Consequences.** IDEA.md opens with MU; the parallel emotion–memory child becomes MU's tested foundation. The
 understanding battery (E47) is MU's first evidence for §1(a)/(b). The novelty claims wait for the literature check
 (Copycat, structure mapping, Schema Networks, episodic control, tactile property inference, affect-modulated learning).
+
+---
+
+## ADR-E49 — The whole mind: neural substrate with brain-like learning rules; self, concepts, structure, words (2026-10-02)
+
+**Status.** Accepted (Dawit: "shouldn't we use neural nets … as like our brain?"; "okay, but make sure … the agent really
+understands the world and has human-like reasoning … to know itself, know the world"). Design: IDEA.md "The whole mind";
+math/16 §7.
+
+**Context.** MU-1 (grid) has no neural networks and matches PPO's level after ~500 steps of life (OBS 5.46), but it gets
+perception for free from the grid's symbolic view. It lacks a self-model, concepts, relational reasoning and words.
+
+**Decision.**
+1. *Substrate.* Neural networks where the brain learns slowly: senses, felt similarity, body and world model, emotion's
+   state. One-shot Bayesian memory writes over learned embeddings, where the brain learns fast (hippocampus). Emotion as
+   neuromodulation of plasticity and boldness. No end-to-end giant network.
+2. *Four abilities, each with a test:* knowing itself (learned body schema, calibrated competence, agency, self-watching);
+   concepts (kinds by essence, formed and split by surprise); reasoning by structure (relations, mapping, chaining in
+   imagination); words grounded in feeling (the parent names kinds).
+3. *Staging:* MU-1 grid (now); MU-2 on MU-Bench with self and concepts (the ICML paper); MU-3 with structure and words.
+
+**Consequences.** The paper's claims stay at what is tested. "Better than a smart human" is a direction, not a claim.

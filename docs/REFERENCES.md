@@ -89,6 +89,8 @@ single-seed and local.
 - Stephens D.W. (1981). The logic of risk-sensitive foraging preferences. *Animal Behaviour* 29, 628–629; Caraco T., Martindale S., Whittam T.S. (1980). An empirical demonstration of risk-sensitive foraging preferences. *Animal Behaviour* 28, 820–830. — The energy-budget rule. **Prediction M6.**
 - Fujimoto S., van Hoof H., Meger D. (2018). Addressing function approximation error in actor-critic methods (TD3). *ICML*. — The simulation-first model of evidence.
 
+- Anderson J.R. (1991). The adaptive nature of human categorization. *Psychological Review* 98(3), 409–429. — Rational categorisation with a Chinese-restaurant-like prior. **MU concepts (math/16 §7.2).** (To verify.)
+
 ### MU positioning — the closest work (checked 2026-10-01; recheck before submission)
 **Claim:** analogy whose similarity is *felt effect on the body*, and one affect state that jointly sets memory trust,
 exploration, and when to jump or call the parent — in manipulation. **Do not claim "first"** for analogical manipulation,
