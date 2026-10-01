@@ -73,13 +73,31 @@ single-seed and local.
 - †Cabanac M. (1971). Physiological role of pleasure. *Science* 173(4002), 1103–1107. doi:10.1126/science.173.4002.1103 — Alliesthesia: how pleasant a stimulus feels depends on internal state.
 - †Schaul T., Quan J., Antonoglou I., Silver D. (2016). Prioritized experience replay. *ICLR*; arXiv:1511.05952. — For the deferred emotion-prioritised replay.
 
-### MU (ADR-E48): analogy, the jump, value from the body (to be verified — literature check running 2026-10-01)
-- Hofstadter D.R. (1979). *Gödel, Escher, Bach.* — the MU-puzzle; stepping outside the system. **The name.**
-- Hofstadter D.R., Mitchell M. (1995). The Copycat project: a model of mental fluidity and analogy-making. In *Fluid Concepts and Creative Analogies*, Basic Books. — Analogy with conceptual slippage. **MU's slippage.**
-- Hofstadter D.R., Sander E. (2013). *Surfaces and Essences: Analogy as the Fuel and Fire of Thinking.* Basic Books. — Essences, not surfaces. **Felt similarity.**
-- Gentner D. (1983). Structure-mapping: a theoretical framework for analogy. *Cognitive Science* 7(2), 155–170. — **MU's structure mapping.**
+### MU (ADR-E48): analogy, the jump, value from the body († = checked 2026-10-01 against Crossref / arXiv / PMLR / publisher)
+- Hofstadter D.R. (1979). *Gödel, Escher, Bach.* Basic Books. — the MU-puzzle; stepping outside the system. **The name.**
+- †Hofstadter D.R. (2001). Epilogue: Analogy as the core of cognition. In D. Gentner, K.J. Holyoak, B.N. Kokinov (Eds.), *The Analogical Mind*, pp. 499–538. MIT Press. doi:10.7551/mitpress/1251.003.0020
+- †Hofstadter D.R., Mitchell M. (1995). The Copycat project: a model of mental fluidity and analogy-making. In Hofstadter & FARG, *Fluid Concepts and Creative Analogies*, ch. 5, pp. 205–267. Basic Books. — Analogy with conceptual slippage. **MU's slippage.** †Mitchell M. (1993). *Analogy-Making as Perception.* MIT Press.
+- †Marshall J.B. (2006). A self-watching model of analogy-making and perception (Metacat). *J. Exp. Theor. Artif. Intell.* 18(3). doi:10.1080/09528130600758626 — a computational "jump out of the system". **Precedent for the MU jump.**
+- †Hofstadter D.R., Sander E. (2013). *Surfaces and Essences.* Basic Books. — Essences, not surfaces. **Felt similarity.** †Hofstadter D.R. (2007). *I Am a Strange Loop.* Basic Books.
+- †Gentner D. (1983). Structure-mapping: a theoretical framework for analogy. *Cognitive Science* 7(2), 155–170. doi:10.1207/s15516709cog0702_3; †Falkenhainer B., Forbus K.D., Gentner D. (1989). The structure-mapping engine: algorithm and examples. *Artificial Intelligence* 41(1), 1–63. doi:10.1016/0004-3702(89)90077-5 — **MU's structure mapping.**
+- †Mitchell M. (2021). Abstraction and analogy-making in artificial intelligence. *Ann. N.Y. Acad. Sci.* 1505(1), 79–101. doi:10.1111/nyas.14619
+- †Kansky K., et al. (2017). Schema Networks: zero-shot transfer with a generative causal model of intuitive physics. *ICML*, PMLR 70, 1809–1818; arXiv:1706.04317.
+- †Harnad S. (1990). The symbol grounding problem. *Physica D* 42, 335–346. doi:10.1016/0167-2789(90)90087-6
+- †Agarwal R., Schwarzer M., Castro P.S., Courville A., Bellemare M.G. (2021). Deep RL at the edge of the statistical precipice. *NeurIPS* 34; arXiv:2108.13264. — IQM and bootstrap intervals.
+- †Hafner D. (2022). Benchmarking the spectrum of agent capabilities (Crafter). *ICLR 2022*; arXiv:2109.06780.
+- †Knox W.B., Stone P. (2009). Interactively shaping agents via human reinforcement: the TAMER framework. *K-CAP '09*, 9–16. doi:10.1145/1597735.1597738
 - Stephens D.W. (1981). The logic of risk-sensitive foraging preferences. *Animal Behaviour* 29, 628–629; Caraco T., Martindale S., Whittam T.S. (1980). An empirical demonstration of risk-sensitive foraging preferences. *Animal Behaviour* 28, 820–830. — The energy-budget rule. **Prediction M6.**
 - Fujimoto S., van Hoof H., Meger D. (2018). Addressing function approximation error in actor-critic methods (TD3). *ICML*. — The simulation-first model of evidence.
+
+### MU positioning — the closest work (checked 2026-10-01; recheck before submission)
+**Claim:** analogy whose similarity is *felt effect on the body*, and one affect state that jointly sets memory trust,
+exploration, and when to jump or call the parent — in manipulation. **Do not claim "first"** for analogical manipulation,
+hidden-property inference, help-seeking robots or affect-modulated learning.
+- *Analogical skill transfer* (similarity = shape, vision, semantics, or a human's match): MAGIC (Liu et al., ICRA 2025, arXiv:2411.09627; "contact analogies" by shape); Adapting by Analogy (Gupta, Admoni & Bajcsy, CoRL 2025, arXiv:2506.12678; a human picks the matching known situation); Robo-ABC (Ju et al., ECCV 2024, arXiv:2401.07487); DINOBot (Di Palo & Johns, ICRA 2024, arXiv:2402.13181); Instant Policy (Vosylius & Johns, ICLR 2025, arXiv:2411.12633; 1–2 demos, no gradient updates); Fitzgerald et al. 2018 (doi:10.1145/3277905). **MU's test against them: objects that look alike but act differently (M7).**
+- *Hidden physical properties from a few contacts:* Kruzliak et al., IROS 2024 (arXiv:2404.07344; a Bayesian network over mass, material and stiffness, actions by information gain); Yang, Si, Xu, Temel & Kroemer 2026 (arXiv:2609.33235, posted 27 Sep 2026); RMA² (Liang, Ellis & Henriques, CVPR 2024, arXiv:2312.04670; implicit, gradient-free adaptation); ASID (arXiv:2404.12308); Sinapov et al. 2014 (doi:10.1016/j.robot.2012.10.007; object categories from what actions do); Cully et al. 2015 (doi:10.1038/nature14422; adaptation in a few trials).
+- *Affect modulating learning:* Doya 2002 (doi:10.1016/S0893-6080(02)00044-8); Moerland et al. 2018 (arXiv:1705.05172); EILS (Tiwari 2025, arXiv:2512.22200; curiosity sets entropy, stress plasticity, confidence the trust region — a short preprint with no results); Kirtay, Hafner, Asada & Oztop 2023 (*IEEE TCDS* 15(4), doi:10.1109/TCDS.2023.3235974; emotion from the robot's energy budget sets trust in a helper); Assunção et al. 2023 (arXiv:2302.06615); Man & Damasio 2019 (doi:10.1038/s42256-019-0103-7); Kuehn & Haddadin 2017 (robot pain, doi:10.1109/LRA.2016.2536360).
+- *Asking for help:* KnowNo (Ren et al., CoRL 2023, arXiv:2307.01928; never needs less help); COIL (Vats et al., RSS 2025, arXiv:2505.00490); ThriftyDAgger (arXiv:2109.08273); Hiolle et al. 2014 (doi:10.3389/fnbot.2014.00017).
+- *Small, data-efficient learners:* HIL-SERL (Luo et al., *Science Robotics* 2025, arXiv:2410.21845); episodic RL with structural similarity (Foster & Jones, arXiv:1712.10070). "Human-like efficiency" is claimed only in Atari (BBF arXiv:2305.19452; EfficientZero arXiv:2111.00210) and physics puzzles (Allen et al., PNAS 2020) — **MU must not claim it for manipulation without a human baseline.**
 
 ### Contrast: dual-system (fast/slow) architectures — what ADR-E46 is NOT
 - †NVIDIA: Bjorck J., Castañeda F., Cherniadev N., et al. (2025). GR00T N1: an open foundation model for generalist humanoid robots. arXiv:2503.14734. — A vision-language module (System 2) feeding a diffusion-transformer action module (System 1).
