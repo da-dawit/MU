@@ -135,7 +135,11 @@ class MUAgent:
         """(B, P, K) mean and variance of what each kind is expected to do to the body. Touched kinds: memory's predictive
         distribution (doubt S mixes the belief with 'unknown'). Untouched kinds: the analogy prior — a resemblance-weighted
         mixture of touched kinds and 'anything' (weight 1, mean 0, variance v0), so one weak resemblance cannot make MU
-        sure (math/16 §3.2). Without analogy: 'anything'."""
+        sure (math/16 §3.2). Without analogy: 'anything'.
+        The prior's variance is the mixture's exact variance (law of total variance): the analogues' own doubt PLUS their
+        disagreement with each other. If a still, never-touched kind resembles both food and fire, MU is unsure whether
+        it is good or bad — not sure that it is mildly fine. Before OBS 5.49 the variance shrank with the resemblance
+        weight alone, which made analogy reduce doubt even when the analogues disagreed (M2 failed)."""
         g = self.grounding
         S = g.S.unsqueeze(-1)
         Y = g.G_obj * S
@@ -145,13 +149,15 @@ class MUAgent:
             d2 = (g.beta.unsqueeze(2) - g.beta.unsqueeze(1)) ** 2                     # (B, P, P)
             w = torch.exp(-d2 / (2 * self.sigma_beta ** 2)) * touched.unsqueeze(1)
             w = w * (1.0 - torch.eye(N_PLANES, device=self.device)).unsqueeze(0)
+            w = w * g.seen.unsqueeze(-1)                       # a kind's resemblance is known once it has been seen moving
             den = 1.0 + w.sum(-1, keepdim=True)                                       # 'anything' has weight 1
             prior = torch.einsum("bpq,bqk->bpk", w, Y) / den
-            conf = (w.sum(-1, keepdim=True) / den) * g.seen.unsqueeze(-1)
+            m2 = (torch.einsum("bpq,bqk->bpk", w, Vt + Y ** 2) + g.v0) / den          # E[y^2]: 'anything' adds v0
+            pvar = m2 - prior ** 2
         else:
-            prior = torch.zeros_like(Y); conf = torch.zeros_like(Y[..., :1])
+            prior = torch.zeros_like(Y); pvar = torch.full_like(Y, float(g.v0))
         v_min = g.kmin / (1 - g.kmin) * g.rmin
-        pvar = v_min + (g.v0 - v_min) * (1 - conf)
+        pvar = pvar.clamp(min=v_min)
         t = touched.unsqueeze(-1) > 0
         return torch.where(t, Y, prior), torch.where(t, Vt, pvar.expand_as(Vt))
 

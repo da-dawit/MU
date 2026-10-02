@@ -1210,6 +1210,21 @@ the TD3 paper"). Blueprint and pre-registered predictions: `Step 1/math/16_mu.md
   - Fixes in MU-2 v1 (OBS 5.49 "Next"): hard within-object physics bounds, a gentle 3 N heft, and "explore the
     reversible, fear the irreversible".
 
+**Amendment 2026-10-02: MU-Bench physics v1 and MU-2 v1 (OBS 5.50).**
+- **Physics v1.** The gripper's finger contact flickered (0 ↔ 8 N under a 3 N command), which caused the spikes and
+  sags behind most v0 breaks and false heft slips. v1 adds a 2 mm contact margin, closes until both fingers touch, and
+  uses impratio 1. Grip now tracks the command (peak/F 1.0–1.3).
+- **MU-2 v1** adds:
+  - certain within-object physics;
+  - a 3 N heft read by "airborne";
+  - fear of the irreversible (upper 90% bound on P(break), posterior draws for P(hold));
+  - a finite-horizon plan over its own remaining attempts instead of v0's fixed slip value;
+  - analogy by essence (feel connects different-looking things, weight 0.25);
+  - the RL baselines' costs.
+- **MU-1** uses the exact mixture variance in its analogy prior. M2 is run in fixed hazard regimes.
+- All claims about v1 use fresh seeds (MU-Bench 10–19, MU-1 4–7). The predictions V1a–V1f were written before the run
+  (OBS 5.50).
+
 **Context.** Dawit wants robots that understand the world like people — body, memory, emotion, experience, isomorphic
 thinking (Hofstadter) — and manipulate well without massive training. He does not want PPO as the agent, nor a large VLA.
 Steps E19–E47 built and tested a body, a one-contact Bayesian memory, an emotion system and their parallel organisation;

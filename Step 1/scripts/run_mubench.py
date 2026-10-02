@@ -3,6 +3,10 @@ streams with nothing reset — new instances of known families, look-alike jars 
 met (analogy by essence). Up to K attempts per object; an object ends when held (success), broken, or out of attempts.
 
   python scripts/run_mubench.py --agents mu2 visual oracle fixed10 --seeds 0 1 2 3 --dev 60 --test 30 --out results/mubench
+
+Agents: mu2 (v1) and its ablations mu2_nofear / mu2_noessence / mu2_noprobe, mu2_v0 (the frozen v0), visual (MU-2 v1 with
+looks only: no feel, no heft), ladder (gentle first, double after a slip), oracle, fixedN, and the trained baselines pg / rl2
+(trained on --train objects; `rl2@60` trains on 60, for matched experience).
 """
 from __future__ import annotations
 
@@ -12,22 +16,35 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from step1.mubench.env import MUBenchEnv, FAMILIES, NOVEL, sample_object          # noqa: E402
-from step1.mubench.mu2 import MU2, Oracle, Fixed, PROBE                           # noqa: E402
+from step1.mubench.mu2 import MU2, Oracle, Fixed, Ladder, PROBE                   # noqa: E402
+from step1.mubench.mu2_v0 import MU2v0                                            # noqa: E402
 from step1.mubench.baselines import PGBandit, RL2                                 # noqa: E402
+from step1.training.wandb_logger import WandbLogger                               # noqa: E402
 
 
 def make(name, env, seed):
-    if name == "mu2":
+    base = name.split("@")[0]
+    if base == "mu2":
         return MU2(seed=seed)
-    if name == "mu2_noprobe":
+    if base == "mu2_v0":
+        return MU2v0(seed=seed)
+    if base == "mu2_nofear":
+        return MU2(fear=None, seed=seed)
+    if base == "mu2_fear75":
+        return MU2(fear=0.75, seed=seed)
+    if base == "mu2_noessence":
+        return MU2(essence=0.0, seed=seed)
+    if base == "mu2_noprobe":
         return MU2(probe=False, seed=seed)
-    if name == "visual":
+    if base == "visual":
         return MU2(felt=False, probe=False, seed=seed)
-    if name == "oracle":
+    if base == "ladder":
+        return Ladder()
+    if base == "oracle":
         return Oracle(env)
-    if name == "pg":
+    if base == "pg":
         return PGBandit(seed=seed)
-    if name == "rl2":
+    if base == "rl2":
         return RL2(seed=seed)
     if name.startswith("fixed"):
         return Fixed(float(name[5:]))
@@ -45,7 +62,7 @@ def run_stream(agent, env, objs, K):
         for _ in range(K + 1):                                    # a heft does not count as an attempt
             kind, F = agent.choose()
             env.reset(o)
-            felt = env.attempt(**PROBE) if kind == "probe" else env.attempt(F, 0.3)
+            felt = env.attempt(**getattr(agent, "heft", PROBE)) if kind == "probe" else env.attempt(F, 0.3)
             out = agent.observe(kind, F, felt)
             r["pain"] += felt["pain"]
             r["trail"].append(dict(kind=kind, F=F, out=out, lifted=round(felt["lifted"], 3), heft=round(felt["heft"], 3),
@@ -86,6 +103,7 @@ def main():
     ap.add_argument("--K", type=int, default=4)
     ap.add_argument("--train", type=int, default=3000, help="development objects the RL baselines TRAIN on before freezing")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--tag", default=None, help="file name tag (one job per agent writes mubench_<tag>_seeds<s>.json)")
     args = ap.parse_args()
     known = [f for f in FAMILIES if not f.name.startswith("jar")]
     jars = [f for f in FAMILIES if f.name.startswith("jar")]
@@ -100,10 +118,15 @@ def main():
             env = MUBenchEnv(seed)
             agent = make(name, env, seed)
             t0 = time.time()
+            wb = WandbLogger(project="igen-emergent-step1")
+            wb.start(name=f"mubench_{name}_s{seed}", group=f"mubench_{name}", job_type="mubench",
+                     config=dict(agent=name, seed=seed, dev=args.dev, test=args.test, K=args.K, train=args.train),
+                     tags=["mubench", name.split("@")[0]])
             out = {}
             if hasattr(agent, "train_mode"):                       # RL: train on many objects, then freeze
                 trng = np.random.default_rng(10_000 + seed)
-                train = [sample_object(FAMILIES[i], trng) for i in trng.integers(0, len(FAMILIES), args.train)]
+                n_train = int(name.split("@")[1]) if "@" in name else args.train
+                train = [sample_object(FAMILIES[i], trng) for i in trng.integers(0, len(FAMILIES), n_train)]
                 agent.train_mode = True
                 tr = run_stream(agent, env, train, args.K)
                 agent.train_mode = False
@@ -117,11 +140,17 @@ def main():
                 out[k]["by_family"] = {f: summary([r for r in rows if r["family"] == f]) for f in sorted({r["family"] for r in rows})}
             out["seconds"] = time.time() - t0
             res.setdefault(name, []).append(out)
+            for i, c in enumerate(out.get("train_curve", [])):
+                wb.log(100 * (i + 1), {"train/success": c})
+            summ = {f"{k}/{m}": v[m] for k, v in out.items() if isinstance(v, dict) and "success" in v
+                    for m in ("success", "first_try_held", "broke", "attempts", "probes")}
+            wb.summary(summ); wb.log(10 ** 6, summ); wb.finish()
             print(f"[{name} seed {seed}] " + " | ".join(f"{k}: succ {v['success']:.2f} brk {v['broke']:.2f} att {v['attempts']:.2f} probe {v['probes']:.2f}"
                                                     for k, v in out.items() if isinstance(v, dict) and "success" in v) + f" | {out['seconds']:.0f}s", flush=True)
     if args.out:
         Path(args.out).mkdir(parents=True, exist_ok=True)
-        json.dump(res, open(Path(args.out) / f"mubench_seeds{'-'.join(map(str, args.seeds))}.json", "w"), indent=1, default=float)
+        tag = f"{args.tag}_" if args.tag else ""
+        json.dump(res, open(Path(args.out) / f"mubench_{tag}seeds{'-'.join(map(str, args.seeds))}.json", "w"), indent=1, default=float)
 
 
 if __name__ == "__main__":

@@ -1953,3 +1953,98 @@ made on fresh seeds (10–19), with development decisions taken on the developme
    - A *cautious ladder* (always 3 N first, then up the force ladder), the strategy RL² discovered.
    - RL² and PG at matched experience (60 and 300 training objects), not only 3,000.
    - Clean success (held with nothing broken) and attempts reported beside first-try.
+
+### 5.50 The simulator was chattering; MU-Bench physics v1, MU-2 v1, the MU-1 variance fix, and the next box (2026-10-02)
+
+**The simulator bug behind most of MU-Bench's breaks.** Single grasps on the Mac (seconds each) traced the "glass broken
+by a 3 N heft" and the "tomato slipped at 3 N" cases to the gripper, not to any agent.
+
+What the trace showed:
+- **The fingers had not touched the object when the 0.6 s gentle close ended.** They were still about 2 cm away, so
+  contact came as an impact at squeeze speed.
+- **Contact then flickered.** Finger–object contact switched between 0 and 8 N every few steps under a 3 N command. On
+  steps with no contact the object fell or was knocked sideways, and contact re-formed deeper with a force spike.
+- **The consequences:**
+  - A 3 N grip peaked at 6.7 N.
+  - A 0.11 kg tomato (friction 0.88), which needs about 0.6 N, sagged 2–3 cm out of every lift. A 3 cm heft therefore
+    read "slipped", while a 15 cm grasp still read "held".
+- **It hit every agent alike**, but it corrupted exactly the felt signal MU depends on.
+
+What did not fix it, and what did:
+
+| change | effect |
+|---|---|
+| finger coupling (equality constraint) | no change |
+| finger damping 200 | the fingers never reach the object |
+| stiffer contacts | worse |
+| capsule fingertips | no change |
+| noslip solver | no change |
+| multiccd off | no change |
+| **2 mm contact margin** | glass-jar heft lift 0.49 → 0.90 |
+| **close until both fingers touch** | eggs grip at exactly the command (peak/F 1.00) |
+| **impratio 10 → 1** | tomato peak/F 1.49 → 1.27 |
+
+**MU-Bench physics v1** keeps the last three (`step1/mubench/env.py`) and adds `airborne` (the object hung in the hand at
+the end). Check across all 9 families, 2 objects each:
+- **Grip tracks the command:** peak/F 1.00 on eggs, sponges, pans and on heavy objects at ≥ 14 N; 1.2–1.3 on glass jars
+  and tomatoes.
+- **Eggs** break exactly when the force passes their break force.
+- **Glass jars** hold at 3 N, sometimes 5 N, and break at ≥ 5–7 N.
+- **Full jars** hold at 14–20 N; bricks and dumbbells at ≥ 10–14 N; slippery soap at ≥ 7 N.
+- **The 3 N heft** lifts every light object (egg, sponge, pan, glass jar, tomato) and slips on every heavy or slippery one
+  (brick, full jar, dumbbell, soap).
+- OBS 5.49 was measured on physics v0 and stands as a record. Every agent is re-run on v1, with MU-2 v0 frozen in
+  `mu2_v0.py` for the comparison.
+
+**MU-2 v1** (`step1/mubench/mu2.py`), one change per diagnosed failure:
+1. **Within-object physics is certain.** A slip at F rules out every force ≤ F, the heft's slip included. Surviving F
+   rules out a break at ≤ F.
+2. **Gentle 3 N heft**, read by `airborne`.
+3. **Explore the reversible, fear the irreversible.** Act on a posterior draw of P(hold), but on the upper 90% credible
+   bound of P(break) (Delage & Mannor 2010; Moldovan & Abbeel 2012).
+4. **Imagination of the attempts left.** A finite-horizon plan over its own outcomes replaces v0's fixed "a slip is worth
+   0.5". With fear, the fixed value made known slips look better than uncertain grips.
+5. **Analogy by essence.** Feel alone connects different-looking things (weight 0.25 of a look-alike). In v0 felt
+   similarity was multiplied by appearance similarity, so it could separate look-alikes but never connect a never-seen
+   tomato to the light, fragile things it acts like. Every held grasp now also records the still weight (it reads true
+   mass at r = 0.92–1.00).
+6. **The same costs as the RL baselines** (0.05 per attempt, 0.03 per heft), so all agents pursue one objective.
+
+`visual` is MU-2 v1 with looks only (no feel, no heft).
+
+**Smoke check only (seed 100, 12 development and 4 test objects per stream; not evidence).** MU-2 v1 broke nothing. It
+felt glass jars and tomatoes gently and gripped them at 3 N, and escalated safely on heavy things. MU-2 v0 on the same
+physics broke 2 of 4 jars with its 5 N heft. With only 12 objects of experience, v1 still creeps up the force ladder on
+heavy jars: fear needs a few safe experiences before it trusts 14 N.
+
+**MU-1 fixes** (`step1/mu/agent.py`, `probes.burned_once`):
+- **Exact mixture variance** in the analogy prior. Toy check: analogues at +0.5 and −0.5 give variance 0.51 (was 0.34);
+  analogues that agree on harm give mean −0.33.
+- **M2 is now run in two fixed hazard regimes.** When hazards move, a never-seen hazard resembles known hazards, so
+  analogy should make MU-1 careful. When hazards stand still, it resembles food and walls too, so analogy must not make it
+  reckless.
+
+**Logging.** The MU runners now log to W&B: one run per MU-1 life, one per MU-Bench agent and seed, with life curves,
+stream summaries and RL training curves. The first MU batch's MU-1 and MU-Bench runs were not logged to W&B; that rule was
+missed.
+
+**The next box: `run_queue_v1.sh`.** CPU only, so a box with many cores matters, not the GPU.
+- Stage 1 smoke gate.
+- 32 MU-1 lives: 4 variants × 2 worlds × fresh seeds 4–7.
+- 150 MU-Bench jobs: 15 agents × fresh seeds 10–19.
+  - MU-2 family: mu2, mu2_fear75, mu2_nofear, mu2_noessence, mu2_noprobe, mu2_v0.
+  - Other baselines: visual, ladder, oracle, fixed10.
+  - Trained baselines: pg, rl2 (3,000 objects), rl2@300, rl2@60, pg@60.
+- Estimate: about 1 hour on 64+ cores. The 35-minute MU-1 lives dominate; MU-Bench needs about 10 minutes of the whole
+  machine.
+
+**Predictions for v1, written before the run (judged on seeds 10–19 only):**
+
+| id | prediction |
+|---|---|
+| V1a | MU-2 v1 breaks ≤ 5% of look-alike jars (v0: 18%) and succeeds on ≥ 95% |
+| V1b | MU-2 v1 first-try on look-alike jars > RL² (3,000 objects); paired 95% CI excludes 0 |
+| V1c | MU-2 v1 score (the RL objective) ≥ RL² (3,000) on all three streams (non-inferiority, δ = 0.02), and > RL² trained on 60 objects (matched experience) |
+| V1d | essence route: on never-seen families, MU-2 v1 first-try > MU-2 without essence, and > visual analogy |
+| V1e | the fear dial: breaks fall and attempts rise from no fear → fear 0.75 → fear 0.9 |
+| V1f | MU-1 M2 split: when hazards move, first approach with analogy < without; when they stand still, with analogy ≤ without + 0.02 |

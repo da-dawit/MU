@@ -34,7 +34,7 @@ def load_mu1(und):
 
 def load_mubench(und):
     runs = {}
-    for f in sorted(glob.glob(f"{und}/mubench/mubench_seeds*.json")):
+    for f in sorted(glob.glob(f"{und}/mubench/mubench_*seeds*.json")):
         for a, lst in json.load(open(f)).items():
             runs.setdefault(a, []).extend(lst)
     return runs

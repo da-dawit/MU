@@ -101,6 +101,11 @@ hidden-property inference, help-seeking robots or affect-modulated learning.
 - *Asking for help:* KnowNo (Ren et al., CoRL 2023, arXiv:2307.01928; never needs less help); COIL (Vats et al., RSS 2025, arXiv:2505.00490); ThriftyDAgger (arXiv:2109.08273); Hiolle et al. 2014 (doi:10.3389/fnbot.2014.00017).
 - *Small, data-efficient learners:* HIL-SERL (Luo et al., *Science Robotics* 2025, arXiv:2410.21845); episodic RL with structural similarity (Foster & Jones, arXiv:1712.10070). "Human-like efficiency" is claimed only in Atari (BBF arXiv:2305.19452; EfficientZero arXiv:2111.00210) and physics puzzles (Allen et al., PNAS 2020) — **MU must not claim it for manipulation without a human baseline.**
 
+### MU-2 v1: fear of the irreversible, and gentle feeling first (checked 2026-10-02)
+- †Delage E., Mannor S. (2010). Percentile optimization for Markov decision processes with parameter uncertainty. *Operations Research* 58(1), 203–213. — Acting on a percentile of the uncertain value instead of its mean; MU-2 v1 acts on an upper credible bound of P(break) ("fear the irreversible").
+- †Moldovan T.M., Abbeel P. (2012). Safe exploration in Markov decision processes. *ICML*. — Safety as ergodicity: exploration must avoid states it cannot come back from. MU-2 v1 explores what can be undone (a slip) and fears what cannot (a break).
+- †Johansson R.S., Westling G. (1984). Roles of glabrous skin receptors and sensorimotor memory in automatic control of precision grip when lifting rougher or more slippery objects. *Experimental Brain Research* 56, 550–564. — People set grip force from sensorimotor memory of the object and correct it from touch; the human pattern behind MU-2's "recall, feel gently, then grip".
+
 ### Contrast: dual-system (fast/slow) architectures — what ADR-E46 is NOT
 - †NVIDIA: Bjorck J., Castañeda F., Cherniadev N., et al. (2025). GR00T N1: an open foundation model for generalist humanoid robots. arXiv:2503.14734. — A vision-language module (System 2) feeding a diffusion-transformer action module (System 1).
 - †Figure AI (2025, 20 Feb). Helix: a vision-language-action model for generalist humanoid control. https://www.figure.ai/news/helix (a blog post). — System 2 at 7–9 Hz, System 1 at 200 Hz.

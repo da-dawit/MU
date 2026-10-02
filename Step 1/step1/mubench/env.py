@@ -1,4 +1,18 @@
-"""MU-Bench v0: a two-finger gripper over a table; one object at a time whose mass, friction, fragility and heat are hidden.
+"""MU-Bench: a two-finger gripper over a table; one object at a time whose mass, friction, fragility and heat are hidden.
+
+Physics v1 (2026-10-02, OBS 5.50). In v0 the finger-object contact flickered: on many 2 ms steps the fingers lost contact
+while squeezing, the object fell or was knocked sideways, and contact re-formed deeper with a force spike. A 3 N grip
+could peak at 6-8 N, and light objects sagged out of short lifts. That broke glass at gentle commands and made gentle
+hefts read "slipped". v1 fixes it three ways:
+  - a 2 mm contact margin on the fingers (contacts are found before they penetrate, so they do not vanish);
+  - the fingers close gently UNTIL BOTH TOUCH, then settle, then squeeze (as real grippers do), instead of hitting the
+    object at squeeze speed;
+  - softer friction coupling (impratio 1; it was 10).
+The grip now tracks the command:
+  - peak/command 1.00 on eggs, ~1.1 on glass jars;
+  - every light object lifts at 3 N;
+  - heavy objects hold at 14-20 N as before.
+A heft also reports `airborne`: the object left the table and hung in the hand.
 
 The robot's body: a hand moved by position servos (x, y, z) and two fingers pushed by force motors. An ATTEMPT is a movement
 schema with parameters, run by a scripted controller (as with parameterised primitives in robot learning):
@@ -11,6 +25,7 @@ What the robot FEELS after an attempt (the felt signature, math/16 §1):
   pain     — heat: contact time with a hot object (s) — damage to the hand
   effort   — squeeze impulse ∫F dt / 100 N·s — energy spent
   heft     — felt weight: the load on the arm's lifting servo during the hold, in N / 10 (0 if nothing was lifted)
+  airborne — 1 if the object hung in the hand at the end (rose > 5 mm off the table), whatever the lift length (v1)
 Objects come in FAMILIES: appearance (shape, colour, size) is visible; physics is hidden. Some families look alike but act
 differently with OPPOSITE needs (a full jar vs an empty thin-glass jar), the M7 test of felt vs visual analogy (math/16 §5).
 """
@@ -22,7 +37,7 @@ import mujoco
 
 XML = """
 <mujoco model="mubench">
-  <option timestep="0.002" gravity="0 0 -9.81" cone="elliptic" impratio="10"><flag multiccd="enable"/></option>
+  <option timestep="0.002" gravity="0 0 -9.81" cone="elliptic" impratio="1"><flag multiccd="enable"/></option>
   <default><geom condim="4" solref="0.004 1" solimp="0.95 0.99 0.001"/></default>
   <worldbody>
     <light pos="0 0 2" dir="0 0 -1"/>
@@ -35,11 +50,11 @@ XML = """
       <geom name="palm" type="box" size="0.03 0.07 0.01" mass="0.5" rgba="0.2 0.2 0.25 1" contype="0" conaffinity="0"/>
       <body name="lf" pos="0 0.06 -0.06">
         <joint name="lfj" type="slide" axis="0 -1 0" range="-0.01 0.06" damping="40"/>
-        <geom name="lfg" type="box" size="0.012 0.006 0.05" mass="0.05" friction="1.2 0.01 0.0001" solref="0.01 1" rgba="0.3 0.3 0.35 1"/>
+        <geom name="lfg" type="box" size="0.012 0.006 0.05" mass="0.05" friction="1.2 0.01 0.0001" solref="0.01 1" margin="0.002" gap="0.002" rgba="0.3 0.3 0.35 1"/>
       </body>
       <body name="rf" pos="0 -0.06 -0.06">
         <joint name="rfj" type="slide" axis="0 1 0" range="-0.01 0.06" damping="40"/>
-        <geom name="rfg" type="box" size="0.012 0.006 0.05" mass="0.05" friction="1.2 0.01 0.0001" solref="0.01 1" rgba="0.3 0.3 0.35 1"/>
+        <geom name="rfg" type="box" size="0.012 0.006 0.05" mass="0.05" friction="1.2 0.01 0.0001" solref="0.01 1" margin="0.002" gap="0.002" rgba="0.3 0.3 0.35 1"/>
       </body>
     </body>
     <body name="obj" pos="0 0 0.45">
@@ -194,7 +209,8 @@ class MUBenchEnv:
     def attempt(self, force: float, speed: float, lift: float = 0.15):
         """One grasp-lift with squeeze `force` (N) and lift `speed` (m/s). Returns the felt signature (dict)."""
         d, o = self.data, self.obj
-        felt = dict(lifted=0.0, broke=0.0, slip=0.0, peak=0.0, pain=0.0, effort=0.0, heft=0.0, load=0.0, contact_t=0.0)
+        felt = dict(lifted=0.0, broke=0.0, slip=0.0, peak=0.0, pain=0.0, effort=0.0, heft=0.0, load=0.0, airborne=0.0,
+                    contact_t=0.0)
         top = 0.4 + 2 * self.h
         # hand z offsets (the hand body starts at 0.65; the fingertips are 0.11 below it)
         z_above = top + 0.12 - 0.65
@@ -202,7 +218,12 @@ class MUBenchEnv:
         self._f_filt = 0.0; self._w_hand = None
         ok = self._run((0, 0, z_above), -10.0, 0.4, felt)                          # open, move above
         ok = ok and self._run((0, 0, z_grasp), -10.0, 0.5, felt)                    # descend around the object
-        ok = ok and self._run((0, 0, z_grasp), 1.5, 0.6, felt)                      # close gently until contact
+        for _ in range(40):                                                         # close gently UNTIL BOTH FINGERS
+            ok = ok and self._run((0, 0, z_grasp), 1.0, 0.05, felt)                 # TOUCH (at most 2 s), then settle
+            fl, fr = self._finger_forces()
+            if fl > 0 and fr > 0:
+                break
+        ok = ok and self._run((0, 0, z_grasp), 1.0, 0.15, felt)
         ok = ok and self._run((0, 0, z_grasp), float(force), 0.5, felt)             # squeeze (ramped)
         z0_obj = float(d.qpos[self.qadr + 2]); z0_hand = float(d.qpos[self.hz_qadr])
         az = self.aid["az"]
@@ -218,7 +239,8 @@ class MUBenchEnv:
         hand_rise = max(float(d.qpos[self.hz_qadr]) - z0_hand, 1e-3)
         felt["lifted"] = float(np.clip(rise / hand_rise, 0.0, 1.0)) if not felt["broke"] else 0.0
         felt["slip"] = float(np.clip(1.0 - rise / hand_rise, 0.0, 1.0)) if not felt["broke"] else 0.0
-        felt["heft"] = max(0.0, float(d.actuator_force[az]) - w_hand) / 10.0 if felt["lifted"] > 0.5 else 0.0
+        felt["airborne"] = float(rise > 0.005 and not felt["broke"])
+        felt["heft"] = max(0.0, float(d.actuator_force[az]) - w_hand) / 10.0 if (felt["lifted"] > 0.5 or felt["airborne"]) else 0.0
         felt["pain"] = o.hot * felt["contact_t"]
         felt["peak"] /= 100.0; felt["effort"] /= 100.0
         felt.pop("contact_t")

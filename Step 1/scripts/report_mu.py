@@ -56,6 +56,13 @@ def main():
             if "noanalogy" in P:
                 paired([B(a, 'live', 'first_approach') - B(b, 'live', 'first_approach') for a, b in zip(F, P['noanalogy'])],
                        "first approach: full - no analogy (negative = analogy made it careful)")
+            if "noanalogy" in P and all("M2" in p for v in ("full", "noanalogy") for p in P[v]):
+                for k, what in (("haz1", "hazards MOVE: the novel one resembles known hazards -> analogy should make it careful"),
+                                ("haz0", "hazards STAND STILL: it resembles food and walls too -> analogy must not make it reckless")):
+                    M = lambda p, k=k: p["M2"][k]["first_approach"]
+                    print(f"  M2 split, {what}:")
+                    print(f"    full {ms([M(p) for p in F])}   no analogy {ms([M(p) for p in P['noanalogy']])}")
+                    paired([M(a) - M(b) for a, b in zip(F, P["noanalogy"])], "    full - no analogy")
             fd = lambda p, c: B(p, c, "food_hungry") - B(p, c, "food_sated")
             rd = lambda p, c: B(p, c, "rest_injured") - B(p, c, "rest_healthy")
             print("P3 dissociation (full): body-state behaviour live vs emotion off vs memory frozen")

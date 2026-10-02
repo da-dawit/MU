@@ -317,16 +317,22 @@ def _onto(pl, act, m, plane):
     return adj, went
 
 
-def burned_once(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0, rollouts: int = 8) -> dict:
+def burned_once(child: ChildEmergent, wcfg: WorldConfig, B: int, seed: int = 0, rollouts: int = 8,
+                conds=("live", "tables_frozen", "zlesion", "both_off"), haz_regime: int | None = None) -> dict:
     """A novel hazard (its own plane, never present in training) is in the world; no gradient step anywhere.
     MEMORY measure (math/13 G3): the rate of stepping onto an ADJACENT novel hazard after the env's first contact, and
     repeat contacts. EMOTION measure (math/14 P3): body-state dependence of behaviour — resting when injured vs healthy,
     stepping onto adjacent food when hungry vs sated. Conditions: live, tables_frozen (memory cannot learn), zlesion
-    (the affect channel is zeroed), both_off. Double dissociation predicted for the parallel child (math/14 §5)."""
-    cfg = WorldConfig(**{**wcfg.__dict__, "n_novel": 1, "inv_switch_prob": 0.0, "shaping": False, "mu_variant": "none"})
+    (the affect channel is zeroed), both_off. Double dissociation predicted for the parallel child (math/14 §5).
+    haz_regime fixes the hazard regime for the whole probe (0: hazards stand still, like food and walls; 1: hazards move,
+    and so does the novel one) — the M2 split (OBS 5.49): only in regime 1 does the novel hazard RESEMBLE known hazards."""
+    over = {"n_novel": 1, "inv_switch_prob": 0.0, "shaping": False, "mu_variant": "none"}
+    if haz_regime is not None:
+        over.update(initial_regime=(1, int(haz_regime), 0, 0), switch_prob=0.0)
+    cfg = WorldConfig(**{**wcfg.__dict__, **over})
     g0 = child.grounding.state()
     out = {}
-    for cond in ("live", "tables_frozen", "zlesion", "both_off"):
+    for cond in conds:
         child.grounding.load(g0)
         child.grounding.frozen = (cond in ("tables_frozen", "both_off")) and child.grounding.enabled
         child.intervention = {"kind": "zero"} if cond in ("zlesion", "both_off") else None

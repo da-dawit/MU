@@ -110,6 +110,18 @@ class WandbLogger:
                         pass
         self._log(d)
 
+    def log(self, global_update: int, d: dict):
+        """Any flat dict of numbers against the global_update axis (MU-1 life curves, MU-Bench streams)."""
+        self._log({"global_update": global_update, **d})
+
+    def summary(self, d: dict):
+        if self.run is not None:
+            for k, v in d.items():
+                try:
+                    self.run.summary[k] = v
+                except Exception:
+                    pass
+
     def finish(self):
         if self.run is not None:
             try:
