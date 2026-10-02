@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from step1.mubench.env import MUBenchEnv, FAMILIES, NOVEL, sample_object          # noqa: E402
 from step1.mubench.mu2 import MU2, Oracle, Fixed, Ladder, PROBE                   # noqa: E402
 from step1.mubench.mu2_v0 import MU2v0                                            # noqa: E402
+from step1.mubench.mu2_v2 import MU2v2                                            # noqa: E402
 from step1.mubench.baselines import PGBandit, RL2                                 # noqa: E402
 from step1.training.wandb_logger import WandbLogger                               # noqa: E402
 
@@ -28,6 +29,16 @@ def make(name, env, seed):
         return MU2(seed=seed)
     if base == "mu2_v0":
         return MU2v0(seed=seed)
+    if base == "mu2v2":                                         # v2: concepts (kinds) — OBS 5.51
+        return MU2v2(seed=seed)
+    if base == "mu2v2_nofear":
+        return MU2v2(fear=None, seed=seed)
+    if base == "mu2v2_noessence":
+        return MU2v2(essence=0.0, seed=seed)
+    if base == "mu2v2_noprobe":
+        return MU2v2(probe=False, seed=seed)
+    if base == "visual2":                                       # v2 with looks only: no feel, no heft
+        return MU2v2(felt=False, probe=False, seed=seed)
     if base == "mu2_nofear":
         return MU2(fear=None, seed=seed)
     if base == "mu2_fear75":

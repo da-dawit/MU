@@ -2048,3 +2048,71 @@ missed.
 | V1d | essence route: on never-seen families, MU-2 v1 first-try > MU-2 without essence, and > visual analogy |
 | V1e | the fear dial: breaks fall and attempts rise from no fear → fear 0.75 → fear 0.9 |
 | V1f | MU-1 M2 split: when hazards move, first approach with analogy < without; when they stand still, with analogy ≤ without + 0.02 |
+
+### 5.51 The v1 batch: most predictions failed; the cause is pooled beliefs, and MU-2 v2 adds concepts (2026-10-02)
+
+**Run.** Vast.ai box 141.0.85.211, 224 cores (215-CPU quota) + RTX 5090; `run_queue_v1.sh`; 05:28–06:21 UTC; 182 jobs,
+0 failures. MU-Bench finished in 16 minutes and was pulled early (05:44); MU-1 finished at 06:21. The first rsync timed
+out and the retry pulled everything by 06:41. All runs logged to W&B. Results: `Step 1/results/v1_remote/v1/`.
+
+**Pre-registered verdicts (`report_v1.py`, committed before any result; fresh seeds MU-Bench 10–19, MU-1 4–7):**
+
+| id | result | verdict |
+|---|---|---|
+| V1a | MU-2 v1 on jars: breaks 0.143, success 0.857 | FAIL |
+| V1b | jar first-try, MU-2 v1 − RL² (3,000): −0.113 [−0.160, −0.073] | FAIL |
+| V1c | score vs RL² (3,000): familiar +0.001, jars −0.142, novel −0.009. vs RL² (60): +0.141, +0.160, +0.319, all CIs > 0 | FAIL |
+| V1d | never-seen first-try: − no essence +0.023 [−0.030, +0.063]; − visual +0.050 [+0.003, +0.087] | FAIL |
+| V1e | fear dial: breaks 0.059 → 0.052 → 0.050; actions 1.44 → 1.44 → 1.50 | PASS (tiny effect) |
+| V1f | M2 split: hazards move +0.005 [−0.005, +0.015]; hazards stand still +0.034 [+0.024, +0.047] | FAIL |
+
+**What held.**
+- **MU-1 replicates on fresh seeds.** Zero-training level −0.249 / −0.272 (stable / flip); one burn 4.6 repeats vs 17.4
+  with memory frozen; recolour transfer 0.97 by visit 2; the never-met change needs the jump (+0.021 vs −0.028 without);
+  flip recovery +0.053 live, −0.050 with z lesioned, −0.166 with memory frozen.
+- **MU-2 v1 beats RL² given the same experience.** Against RL² trained on 60 objects, every stream's score CI is above
+  zero.
+- **MU-2 v1 ties RL² (3,000) on familiar and never-seen families** (0.940 vs 0.939; 0.925 vs 0.934).
+
+**What failed, and why.**
+- **The look-alike jars.** MU-2 v1 hefted only 3% of test jars; v0 hefted 79%. On a fresh jar it chose 5–7 N, a middle
+  force: 28 glass jars broke at 7 N and 11 at 10 N, and full jars needed a second attempt.
+- **The cause is pooled beliefs.** v1 pooled all look-alike experience into one Beta belief per force, so it believed in
+  an "average jar" that does not exist.
+- **Its own history misled it.** 14 N looked safe for jars only because it had used 14 N on full jars: a selection bias.
+- **Pooled per-force beliefs cannot say** "it slipped at 5 N, so it is the heavy kind, so 14 N is safe". Both the plan
+  and the value of feeling first were therefore wrong.
+- **The strategy to beat.** RL² (3,000) and the ladder both grip gently first and escalate after a slip. Jar scores:
+  0.909 and 0.894, vs MU-2 v1 0.767.
+- **MU-1's movement-based analogy does not buy caution** even with the exact mixture variance. M2 fails in both regimes:
+  a robust negative across two batches. MU's analogy claim moves to MU-2, where similarity is felt.
+
+**MU-2 v2: concepts** (`step1/mubench/mu2_v2.py`).
+- **Kinds.** MU forms kinds of things from felt experience (Anderson 1991, the rational model of categorisation, with a
+  CRP prior). When an object ends it joins the kind that best explains its looks, felt weight, heft outcome and
+  force-by-force outcomes, or it founds a new kind.
+- **Per-kind beliefs.** Each kind keeps its own monotone Beta beliefs.
+- **The object in hand.** A posterior over which kind it is: looks first, then every touch.
+- **Planning over the attempts left.** An imagined slip at F also moves the posterior toward the kinds that slip at F,
+  so "slipped at 3 N" leads straight to the heavy kind's force.
+- **Feeling first** is valued by exact expectation over what the heft would show for each kind.
+- **Never-seen kinds** get a humble prior blended with the kinds they feel like (essence).
+- **Kept from v1:** fear of the irreversible (decisions only; inference uses means) and certain within-object physics.
+- **Development check (seeds 100–102, never used for claims):**
+  - On jars v2 grips gently, then jumps to 14 N after a slip, and sometimes feels first.
+  - Seed 100: jars success 1.00, breaks 0, 1.33 attempts; v1 0.93, 0.07, 1.80.
+  - The familiar-stream misses are borderline objects (pans at 3 vs 5 N, bricks at 10 vs 14 N) tried cheaply by
+    posterior sampling.
+
+**Predictions for v2, written before the run (`report_v2.py`; judged on FRESH seeds 20–29, every agent re-run):**
+
+| id | prediction |
+|---|---|
+| V2a | MU-2 v2 on jars: breaks ≤ 0.05 and success ≥ 0.95 |
+| V2b | score vs RL² (3,000), every stream: CI lower bound > −0.02 |
+| V2c | score vs RL² (60) and vs RL² (300), every stream: CI lower bounds > 0 |
+| V2d | first-try vs the ladder, every stream: CI lower bound > 0 |
+| V2e | concepts: jar score, v2 − v1: CI lower bound > 0 |
+| V2f | feel: jar first-try, v2 − visual2: CI lower bound > 0 |
+
+**Run:** `run_queue_v2.sh`, MU-Bench only, 15 agents × 10 seeds, about 20 minutes on 200 cores.
