@@ -2200,3 +2200,62 @@ objects. Two bugs were found and fixed on the way:
 
 **Run:** `run_queue_v22.sh`, MU-Bench only, 13 agents × 10 seeds, about 12 minutes on 200 cores. Any box with many CPU
 cores will do.
+
+### 5.54 Learning efficiency (AUC) against vanilla PPO, TD3 and meta-RL: the grid result, and the protocol for MU-Bench (2026-10-02/03)
+
+Dawit: "show substantial performance but also AUC (efficiency metrics) much better than vanilla PPO or TD3 agents."
+
+**Grid, from existing data (no new runs).** One MU-1 rollout and one PPO update are the same 256 envs × 128 steps
+(32,768 environment steps), so the two curves share an axis. Figure: `figures/auc/grid_mu1_vs_ppo.png`.
+
+AUC over the first 1.31 M steps (MU-1's whole life; 8 MU-1 seeds, 4 PPO seeds):
+
+| world | MU-1 (no training) | vanilla PPO (training) | gap |
+|---|---|---|---|
+| stable | −0.281 ± 0.004 | −0.469 ± 0.002 | +0.19 |
+| flip | −0.270 ± 0.003 | −0.434 ± 0.007 | +0.16 |
+
+- **PPO needs about 4.75 M steps (145 updates) to reach MU-1's FIRST rollout** in the stable world. Two of four PPO seeds
+  never reach it within 4.9 M steps, and none do in the flip world.
+- The PPO-trained parallel child is no different (stable −0.462; flip −0.426).
+- Caveat: MU-1's life was only 1.31 M steps. The next batch adds 8 long MU-1 lives (4.9 M steps, PPO's full budget, fresh
+  seeds 8–11) to complete the curve.
+
+**MU-Bench: new baselines** (`step1/mubench/baselines.py`), all on the RL objective and trained on the same 3,000 objects:
+- **vanilla PPO.** MLP actor-critic on the current step only; {heft, 7 forces}; clip 0.2, GAE 0.95, 4 epochs; greedy
+  once frozen.
+- **TD3.** CONTINUOUS force 3–30 N (finer than MU's 7 levels) plus a heft gate; twin critics, policy delay 2, target
+  noise 0.2.
+- **VariBAD.** Explicit Gaussian belief over a latent object vector, a decoder of every action's outcome, and a policy on
+  the belief; the meta-RL counterpart of MU's posterior over kinds.
+- **RL² now reads its heft through `airborne`**, the same felt signal MU-2 gets (a fairness fix; every agent is re-run).
+
+**MU-Bench: the online protocol** (`--online 3000`):
+- Every agent meets the SAME stream of 3,000 objects (the training stream: known families including the look-alike jars)
+  and learns as it goes. The RL agents train on it; MU-2 and the rules live it with a fresh instance.
+- Saved per object: score, break, success, attempts, hefts.
+- `report_auc.py` gives:
+  - **AUC@100/300/1000/3000** (mean score over the first n objects);
+  - **breaks while learning**;
+  - **competence**, the first object at which the rolling-100 score reaches 0.85 (90% of the oracle's 0.95).
+- MU-2 v2.2 recalls its 40 most similar past objects when judging whether to feel first (finite recall, needed for a
+  3,000-object life).
+- v1-family agents skip the online stream: their pooled beliefs re-count every record for every decision.
+- Figures: `make_figures_auc.py` (learning curves, AUC bars, cumulative breaks).
+- **The hand-written ladder rule also scores about 0.90** on this objective without learning anything (smoke check). It
+  is reported beside every agent; MU's edge over it is first-try success and fewer attempts, not raw score.
+
+**Predictions A1–A4, written before the run (`report_auc.py`; v2.2 batch, fresh seeds 30–39):**
+
+| id | prediction |
+|---|---|
+| A1 | AUC@300: MU-2 v2.2 − each of PPO, TD3, RL², VariBAD, PG: paired 95% CI lower bound > 0 |
+| A2 | AUC@3000: MU-2 v2.2 − PPO and − TD3: CI lower bounds > 0 |
+| A3 | breaks over the 3,000-object stream: MU-2 v2.2 − each of PPO, TD3, RL², VariBAD: CI upper bound < 0 |
+| A4 | competence: MU-2 v2.2's median is below one tenth of PPO's and of TD3's |
+
+**The batch: `run_queue_v22.sh`.**
+- MU-Bench: 18 agents × fresh seeds 30–39, with the 3,000-object online stream.
+- 8 long MU-1 lives.
+- CPU only. About 1 hour on 200 cores; the long MU-1 lives dominate.
+- Verdicts: `report_v22.py` (V22a–f), `report_auc.py` (A1–A4), `report_mubench.py`.

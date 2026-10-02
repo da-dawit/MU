@@ -19,8 +19,12 @@ from step1.mubench.env import MUBenchEnv, FAMILIES, NOVEL, sample_object        
 from step1.mubench.mu2 import MU2, Oracle, Fixed, Ladder, PROBE                   # noqa: E402
 from step1.mubench.mu2_v0 import MU2v0                                            # noqa: E402
 from step1.mubench.mu2_v2 import MU2v2, MU2v21, MU2v22                            # noqa: E402
-from step1.mubench.baselines import PGBandit, RL2                                 # noqa: E402
+from step1.mubench.baselines import PGBandit, RL2, VariBAD, PPO, TD3             # noqa: E402
 from step1.training.wandb_logger import WandbLogger                               # noqa: E402
+
+
+# v1-family agents re-pool every record for every decision (quadratic in experience): no 3,000-object online stream
+ONLINE_SKIP = {"mu2", "mu2_v0", "mu2_fear75", "mu2_nofear", "mu2_noessence", "mu2_noprobe", "visual"}
 
 
 def make(name, env, seed):
@@ -69,6 +73,12 @@ def make(name, env, seed):
         return PGBandit(seed=seed)
     if base == "rl2":
         return RL2(seed=seed)
+    if base == "varibad":
+        return VariBAD(seed=seed)
+    if base == "ppo":
+        return PPO(seed=seed)
+    if base == "td3":
+        return TD3(seed=seed)
     if name.startswith("fixed"):
         return Fixed(float(name[5:]))
     raise ValueError(name)
@@ -110,6 +120,13 @@ def run_stream(agent, env, objs, K):
     return rows
 
 
+def compact(rows):
+    """Per-object online record for learning curves and AUC (no trails: 3,000 objects per agent and seed)."""
+    sc = [r["success"] - 0.05 * r["attempts"] - 0.03 * r["probes"] for r in rows]
+    return dict(score=[round(x, 3) for x in sc], broke=[r["broke"] for r in rows], success=[r["success"] for r in rows],
+                attempts=[r["attempts"] for r in rows], probes=[r["probes"] for r in rows], family=[r["family"] for r in rows])
+
+
 def summary(rows):
     a = lambda k: float(np.mean([r[k] for r in rows])) if rows else float("nan")
     return dict(n=len(rows), success=a("success"), broke=a("broke"), attempts=a("attempts"), probes=a("probes"),
@@ -127,6 +144,9 @@ def main():
     ap.add_argument("--train", type=int, default=3000, help="development objects the RL baselines TRAIN on before freezing")
     ap.add_argument("--out", default=None)
     ap.add_argument("--tag", default=None, help="file name tag (one job per agent writes mubench_<tag>_seeds<s>.json)")
+    ap.add_argument("--online", type=int, default=0, help="AUC protocol (OBS 5.54): every agent meets the SAME stream of N "
+                    "objects and learns as it goes (RL agents: their training; MU and rules: a fresh instance living it); "
+                    "per-object score, breaks, success, attempts and hefts are saved compactly")
     args = ap.parse_args()
     known = [f for f in FAMILIES if not f.name.startswith("jar")]
     jars = [f for f in FAMILIES if f.name.startswith("jar")]
@@ -155,6 +175,13 @@ def main():
                 agent.train_mode = False
                 out["train_last500"] = summary(tr[-500:])
                 out["train_curve"] = [float(np.mean([x["success"] for x in tr[i:i + 100]])) for i in range(0, len(tr), 100)]
+                if args.online and "@" not in name:
+                    out["online"] = compact(tr[:args.online])
+            elif args.online and name.split("@")[0] not in ONLINE_SKIP:   # the same stream, lived by a fresh instance
+                trng = np.random.default_rng(10_000 + seed)
+                stream = [sample_object(FAMILIES[i], trng) for i in trng.integers(0, len(FAMILIES), args.online)]
+                e2 = MUBenchEnv(seed); fresh = make(name, e2, seed)
+                out["online"] = compact(run_stream(fresh, e2, stream, args.K))
             dev_rows = run_stream(agent, env, dev, args.K)
             out["dev"] = summary(dev_rows); out["dev_rows"] = dev_rows
             for k, objs in tests.items():
@@ -165,11 +192,19 @@ def main():
             res.setdefault(name, []).append(out)
             for i, c in enumerate(out.get("train_curve", [])):
                 wb.log(100 * (i + 1), {"train/success": c})
-            summ = {f"{k}/{m}": v[m] for k, v in out.items() if isinstance(v, dict) and "success" in v
+            summ = {f"{k}/{m}": v[m] for k, v in out.items() if isinstance(v, dict) and "first_try_held" in v
                     for m in ("success", "first_try_held", "broke", "attempts", "probes")}
+            if "online" in out:
+                sc = np.array(out["online"]["score"]); br = np.array(out["online"]["broke"])
+                summ.update({f"online/auc{n}": float(sc[:n].mean()) for n in (100, 300, 1000, 3000) if len(sc) >= n})
+                summ["online/breaks_total"] = int(br.sum())
+                for i in range(0, len(sc), 100):
+                    wb.log(i + 100, {"online/score": float(sc[i:i + 100].mean()), "online/breaks": int(br[i:i + 100].sum())})
             wb.summary(summ); wb.log(10 ** 6, summ); wb.finish()
             print(f"[{name} seed {seed}] " + " | ".join(f"{k}: succ {v['success']:.2f} brk {v['broke']:.2f} att {v['attempts']:.2f} probe {v['probes']:.2f}"
-                                                    for k, v in out.items() if isinstance(v, dict) and "success" in v) + f" | {out['seconds']:.0f}s", flush=True)
+                                                    for k, v in out.items() if isinstance(v, dict) and "first_try_held" in v)
+                  + (f" | online AUC {np.mean(out['online']['score']):.3f} breaks {sum(out['online']['broke'])}" if "online" in out else "")
+                  + f" | {out['seconds']:.0f}s", flush=True)
     if args.out:
         Path(args.out).mkdir(parents=True, exist_ok=True)
         tag = f"{args.tag}_" if args.tag else ""

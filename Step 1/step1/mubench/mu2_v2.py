@@ -377,14 +377,16 @@ class MU2v22(MU2v2):
     visible — this jar held at 3 N, that one needed 14 N, another broke at 7 N — so feeling first is worth it, the feel
     separates light jars from heavy ones, and a new kind forms by itself. Planning still uses the kinds (v2)."""
 
-    def __init__(self, *a, same_obj: float = 6.0, **kw):
+    def __init__(self, *a, same_obj: float = 6.0, max_ex: int = 40, **kw):
         super().__init__(*a, **kw)
-        self.same = same_obj
+        self.same, self.max_ex = same_obj, max_ex
         self.exemplars = []                                        # (appearance, records) of every past object
+        self._ex_app = np.zeros((0, 8))
 
     def end_object(self, success, attempts, probes):
         super().end_object(success, attempts, probes)
         self.exemplars.append((self.app.copy(), list(self.rec)))
+        self._ex_app = np.vstack([self._ex_app, self.app[None, :]])
 
     def _exemplar_probs(self, rec_o, PBf, PHf):
         """P(break), P(hold) at each force if this object WERE past object o: what o did is certain (the within-object
@@ -409,10 +411,13 @@ class MU2v22(MU2v2):
         agree on what to do (every egg needed a gentle grip); large when they disagree (this jar held at 3 N, that one
         needed 14 N, another broke at 7 N). Under total ignorance — nothing like it was ever met — feel first."""
         ex = []
-        for app_o, rec_o in self.exemplars:
-            w = float(np.exp(-np.sum((self.app - app_o) ** 2) / (2 * self.sa ** 2)))
-            if w > 0.05 and any(not p for _, _, p in rec_o):
-                ex.append((w, rec_o))
+        if self.exemplars:                                         # the `max_ex` most similar past objects (recall is finite)
+            W = np.exp(-np.sum((self._ex_app - self.app[None, :]) ** 2, 1) / (2 * self.sa ** 2))
+            for i in np.argsort(-W, kind="stable")[: self.max_ex * 2]:
+                if W[i] > 0.05 and any(not p for _, _, p in self.exemplars[i][1]):
+                    ex.append((float(W[i]), self.exemplars[i][1]))
+                if len(ex) >= self.max_ex:
+                    break
         if not ex:
             return np.inf
         post = self._posterior(self.felt, self.rec, use_felt=self.felt_on)
