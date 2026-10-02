@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from step1.mubench.env import MUBenchEnv, FAMILIES, NOVEL, sample_object          # noqa: E402
 from step1.mubench.mu2 import MU2, Oracle, Fixed, Ladder, PROBE                   # noqa: E402
 from step1.mubench.mu2_v0 import MU2v0                                            # noqa: E402
-from step1.mubench.mu2_v2 import MU2v2                                            # noqa: E402
+from step1.mubench.mu2_v2 import MU2v2, MU2v21, MU2v22                            # noqa: E402
 from step1.mubench.baselines import PGBandit, RL2                                 # noqa: E402
 from step1.training.wandb_logger import WandbLogger                               # noqa: E402
 
@@ -39,6 +39,18 @@ def make(name, env, seed):
         return MU2v2(probe=False, seed=seed)
     if base == "visual2":                                       # v2 with looks only: no feel, no heft
         return MU2v2(felt=False, probe=False, seed=seed)
+    if base == "mu2v21":                                        # v2.1: fear also covers the kinds' base rates (OBS 5.52)
+        return MU2v21(seed=seed)
+    if base == "mu2v21_noprobe":
+        return MU2v21(probe=False, seed=seed)
+    if base == "visual21":
+        return MU2v21(felt=False, probe=False, seed=seed)
+    if base == "mu2v22":                                        # v2.2: feel-first judged over individual past objects
+        return MU2v22(seed=seed)
+    if base == "mu2v22_noprobe":
+        return MU2v22(probe=False, seed=seed)
+    if base == "visual22":
+        return MU2v22(felt=False, probe=False, seed=seed)
     if base == "mu2_nofear":
         return MU2(fear=None, seed=seed)
     if base == "mu2_fear75":

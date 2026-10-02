@@ -269,3 +269,167 @@ class MU2v2:
             if Fv <= self.heft["force"]:
                 self.felt["gentle"] = 1
         return out
+
+
+class MU2v21(MU2v2):
+    """v2.1 (OBS 5.52): fear of the irreversible also covers WHICH kind the object is, while the kinds' base rates rest
+    on few objects. v2 weighed kinds by their counts, so a short life that met mostly full jars concluded "a jar is
+    almost surely full", gripped glass at 14 N and never felt first (3 of 10 seeds broke 33-57% of their jars).
+    v2.1 draws the base rates from their posterior (Dirichlet over the CRP counts), plans under each draw, and acts on a
+    pessimistic percentile (1 - fear) of each action's value across draws: percentile optimisation (Delage & Mannor
+    2010). A rare-but-real fragile kind weighs more than its frequency while the evidence for it is thin, and feeling
+    first becomes worth it exactly then. The same draws are used for every value compared within one decision."""
+
+    def __init__(self, *a, n_draws: int = 32, **kw):
+        super().__init__(*a, **kw)
+        self.S = n_draws
+        self._theta = None
+
+    def _draw_rates(self):
+        conc = np.array([k.n for k in self.kinds] + [self.alpha], float)
+        self._theta = self.rng.dirichlet(conc, size=self.S) if len(conc) > 1 else np.ones((self.S, 1))
+
+    def _posterior_draws(self, felt, records, use_felt=True):
+        """(S, kinds + 1): P(kind | looks, felt, outcomes) under each drawn set of base rates."""
+        f = felt if use_felt else dict(load=None, gentle=None)
+        L = []
+        for k in self.kinds:
+            pb, ph = self._means(k)
+            kern = float(np.exp(-np.sum((self.app - k.app) ** 2) / (2 * self.sa ** 2)))
+            L.append(kern * self._felt_lik(f, k) * self._outcome_lik(records, pb, ph))
+        pbn, phn = self._new_kind_means(f)
+        Ln = (C0 if f["load"] is not None else 1.0) * (0.5 if f["gentle"] is not None else 1.0)
+        L.append(C0 * Ln * self._outcome_lik(records, pbn, phn))
+        if self._theta is None or self._theta.shape[1] != len(L):
+            self._draw_rates()
+        w = self._theta * np.array(L)[None, :]
+        s = w.sum(1, keepdims=True)
+        return np.where(s > 0, w / np.maximum(s, 1e-300), 1.0 / w.shape[1])
+
+    def _plan_draws(self, POST, PB, PH, lo, k_left):
+        """The v2 plan, under every draw at once: Q is (forces, draws)."""
+        S = POST.shape[0]
+        j0 = int(np.searchsorted(FORCES, lo, side="right")) - 1
+        memo = {}
+
+        def surv(j):
+            return np.ones(PB.shape[0]) if j <= j0 else (1 - PB[:, j]) * (1 - PH[:, j])
+
+        def q(i, j, k):
+            pj = POST * surv(j)[None, :]
+            pj = pj / np.maximum(pj.sum(1, keepdims=True), 1e-300)
+            b0 = PB[:, j] if j >= 0 else 0.0; h0 = PH[:, j] if j >= 0 else 0.0
+            pbc = np.clip((PB[:, i] - b0) / np.maximum(1 - b0, 1e-9), 0, 1)
+            phc = np.clip((PH[:, i] - h0) / np.maximum(1 - h0, 1e-9), 0, 1)
+            cont = v(i, k - 1)
+            val = pj @ ((1 - pbc) * phc) + (pj @ ((1 - pbc) * (1 - phc))) * cont
+            return val - ATTEMPT_COST - EFFORT * FORCES[i]
+
+        def v(j, k):
+            if k <= 0 or j >= NF - 1:
+                return np.zeros(S)
+            if (j, k) not in memo:
+                memo[(j, k)] = np.maximum(0.0, np.max(np.stack([q(i, j, k) for i in range(j + 1, NF)]), axis=0))
+            return memo[(j, k)]
+
+        Q = np.full((NF, S), -np.inf)
+        for i in range(j0 + 1, NF):
+            Q[i] = q(i, j0, k_left)
+        return Q
+
+    def _act_value(self, Q):
+        """Per force: the pessimistic percentile of its value across base-rate draws (fear), or the mean."""
+        ok = np.isfinite(Q[:, 0])
+        if self.fear is None:
+            return np.where(ok, np.where(np.isfinite(Q), Q, 0.0).mean(1), -np.inf)
+        return np.where(ok, np.quantile(np.where(np.isfinite(Q), Q, -1e9), 1 - self.fear, axis=1), -np.inf)
+
+    def _value_now(self, felt, records, lo, safe):
+        saved = (self.felt, self.rec, self.lo, self.safe)
+        self.felt, self.rec, self.lo, self.safe = felt, records, lo, safe
+        try:
+            POST = self._posterior_draws(felt, records, use_felt=self.felt_on)
+            PB, PH = self._decision_probs(felt, sample=False)
+            Qv = self._act_value(self._plan_draws(POST, PB, PH, lo, max(self.K - self.used, 1)))
+            return float(max(0.0, np.max(Qv))) if np.isfinite(Qv).any() else 0.0
+        finally:
+            self.felt, self.rec, self.lo, self.safe = saved
+
+    def choose(self):
+        self._draw_rates()                                       # one set of base-rate draws per decision
+        if self.can_probe and not self.probed and self.felt["gentle"] is None and self.kinds:
+            if self._voi() > HEFT_COST:
+                return "probe", None
+        POST = self._posterior_draws(self.felt, self.rec, use_felt=self.felt_on)
+        PB, PH = self._decision_probs(self.felt, sample=self.thompson)
+        Qv = self._act_value(self._plan_draws(POST, PB, PH, self.lo, max(self.K - self.used, 1)))
+        if not np.isfinite(Qv).any():
+            return "grasp", float(FORCES[-1])
+        return "grasp", float(FORCES[int(np.argmax(Qv))])
+
+
+class MU2v22(MU2v2):
+    """v2.2 (OBS 5.53): the value of feeling first is judged over the INDIVIDUAL past objects that look like this one —
+    v0's question "which past object is this like?" — not over the merged kinds. Concepts merge what was never told
+    apart: a life whose early jars were full grips later glass jars at 14 N without feeling them, each broken glass jar
+    carries no felt weight, and it is folded into one "jar" kind ("jars sometimes break"). With one jar concept the heft
+    shows nothing new, so it is never worth it (v2, seeds 23/24/28). Individual past objects keep the disagreement
+    visible — this jar held at 3 N, that one needed 14 N, another broke at 7 N — so feeling first is worth it, the feel
+    separates light jars from heavy ones, and a new kind forms by itself. Planning still uses the kinds (v2)."""
+
+    def __init__(self, *a, same_obj: float = 6.0, **kw):
+        super().__init__(*a, **kw)
+        self.same = same_obj
+        self.exemplars = []                                        # (appearance, records) of every past object
+
+    def end_object(self, success, attempts, probes):
+        super().end_object(success, attempts, probes)
+        self.exemplars.append((self.app.copy(), list(self.rec)))
+
+    def _exemplar_probs(self, rec_o, PBf, PHf):
+        """P(break), P(hold) at each force if this object WERE past object o: what o did is certain (the within-object
+        physics) — held at F: holds above; slipped at F: slips at and below; survived F: safe at and below; broke at F:
+        breaks at and above. What o never showed is filled from the kinds, as MU believes now (fear included)."""
+        pb, ph = PBf.copy(), PHf.copy()
+        held = [F for F, out, pr in rec_o if out == "held" and not pr]
+        broke = [F for F, out, pr in rec_o if out == "broke"]
+        slips = [F for F, out, pr in rec_o if out == "slip"]
+        survived = [F for F, out, pr in rec_o if out != "broke"]
+        if held:
+            ph[FORCES >= min(held)] = 1.0
+        if broke:
+            pb[FORCES >= min(broke)] = 1.0
+        pb[FORCES <= max([self.safe] + survived)] = 0.0
+        ph[FORCES <= max([self.lo] + slips)] = 0.0
+        return pb, ph
+
+    def _voi(self):
+        """Expected value of knowing WHICH past object this one is like, minus the value of the best plan without knowing
+        it — both from the same look-alike past objects (the expected value of perfect information). Zero when they all
+        agree on what to do (every egg needed a gentle grip); large when they disagree (this jar held at 3 N, that one
+        needed 14 N, another broke at 7 N). Under total ignorance — nothing like it was ever met — feel first."""
+        ex = []
+        for app_o, rec_o in self.exemplars:
+            w = float(np.exp(-np.sum((self.app - app_o) ** 2) / (2 * self.sa ** 2)))
+            if w > 0.05 and any(not p for _, _, p in rec_o):
+                ex.append((w, rec_o))
+        if not ex:
+            return np.inf
+        post = self._posterior(self.felt, self.rec, use_felt=self.felt_on)
+        PB, PH = self._decision_probs(self.felt, sample=False)
+        PBf, PHf = post @ PB, post @ PH                              # what MU expects where o is silent
+        rows = [self._exemplar_probs(rec_o, PBf, PHf) for _, rec_o in ex]
+        PBx = np.array([r[0] for r in rows]); PHx = np.array([r[1] for r in rows])
+        w = np.array([e[0] for e in ex]); w /= w.sum()
+        k_left = max(self.K - self.used, 1)
+        best = lambda Q: float(max(0.0, np.max(Q))) if np.isfinite(Q).any() else 0.0
+        v_mix = best(self._plan(w, PBx, PHx, self.lo, k_left))                       # not knowing which one it is
+        v_known = sum(wi * best(self._plan(np.eye(len(w))[i], PBx, PHx, self.lo, k_left)) for i, wi in enumerate(w))
+        p_break = float(post @ PB[:, self._pi]) if FORCES[self._pi] > self.safe else 0.0
+        return (1 - p_break) * v_known - v_mix
+
+    def choose(self):
+        if self.can_probe and not self.probed and self.felt["gentle"] is None:
+            if self._voi() > HEFT_COST:
+                return "probe", None
+        return super().choose()

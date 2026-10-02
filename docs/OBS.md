@@ -2157,3 +2157,46 @@ out and the retry pulled everything by 06:41. All runs logged to W&B. Results: `
 
 Rare-but-real fragile kinds then weigh more than their frequency while the evidence for them is thin, and feeling
 first becomes worth it exactly then. The new claims must again use fresh seeds (30–39).
+
+### 5.53 Why concepts alone did not save the jars, and MU-2 v2.2 (2026-10-02; development seeds only)
+
+**v2.1 (Dirichlet base-rate fear) did not fix the trap.** On development seed 125, whose life shows 14 full and 4 glass
+jars, jars broke 50% with v2 and 50% with v2.1. It is kept in the code (`MU2v21`) but not used.
+
+**The real cause: concepts merge what was never told apart.** Replaying seed 125's life:
+- Its early jars were full, so later glass jars were gripped at 14 N without being felt.
+- A broken glass jar carries no felt weight, so it was folded into the one "jar" kind (17 objects, "jars sometimes
+  break at 14 N").
+- With one jar concept the heft shows nothing new, so feeling first is never worth it.
+- v0 hefted 79–88% of jars because it judged that value over INDIVIDUAL past objects ("which one is this like?").
+
+**v2.2** (`MU2v22`) keeps v2's concepts for planning, but judges feeling first over the individual look-alike past
+objects. Two bugs were found and fixed on the way:
+1. **Imagined objects must be certain.** Imagining "this object IS past object o" must make o's own outcomes certain
+   (the within-object physics), not 6 pseudo-observations under fear. With pseudo-observations even a jar that held at
+   14 N looked 19% likely to break, so feeling first looked worthless.
+2. **Value of information must compare like with like.** Comparing that certainty with the fear-laden plan of the moment
+   made MU hef everything, eggs included. The right quantity is the expected value of perfect information from the same
+   past objects: the expected value of knowing which one it is, minus the best plan without knowing. It is zero when they
+   agree (eggs) and large when they disagree (jars).
+
+**Development check (seeds 125, 100, 101; never used for claims):**
+- Trap seed 125: jars 0.90 success / 0.10 broken, hefts 47% (v2: 0.50 / 0.50).
+- Seeds 100 and 101: jars 1.00 success, 0 breaks.
+- No hefts on familiar families.
+- The learning curve is human-like: after a few broken glass jars it feels first, the feel separates light jars from
+  heavy ones, and later it settles on "3 N, then 14 N".
+
+**Predictions for v2.2, written before the run (`report_v22.py`; judged on FRESH seeds 30–39, every agent re-run):**
+
+| id | prediction |
+|---|---|
+| V22a | jars: breaks ≤ 0.05 and success ≥ 0.95 |
+| V22b | score vs RL² (3,000), every stream: CI lower bound > −0.02 |
+| V22c | score vs RL² (60) and vs RL² (300), every stream: CI lower bounds > 0 |
+| V22d | first-try vs ladder, every stream: CI lower bound > 0 |
+| V22e | jars score, v2.2 − v2: CI lower bound > 0 |
+| V22f | jars first-try, v2.2 − visual22: CI lower bound > 0 |
+
+**Run:** `run_queue_v22.sh`, MU-Bench only, 13 agents × 10 seeds, about 12 minutes on 200 cores. Any box with many CPU
+cores will do.
