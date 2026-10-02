@@ -2116,3 +2116,44 @@ out and the retry pulled everything by 06:41. All runs logged to W&B. Results: `
 | V2f | feel: jar first-try, v2 − visual2: CI lower bound > 0 |
 
 **Run:** `run_queue_v2.sh`, MU-Bench only, 15 agents × 10 seeds, about 20 minutes on 200 cores.
+
+### 5.52 MU-2 v2 (concepts) on fresh seeds: it matches RL² trained on 3,000 objects except on look-alike jars, where base rates hurt (2026-10-02)
+
+**Run.** Same box, 08:04–08:11 UTC; `run_queue_v2.sh`; 150 jobs, 0 failures; pulled 08:12. Results:
+`Step 1/results/v2_remote/v2/`. Figures: `figures/v2/`.
+
+**Pre-registered verdicts (`report_v2.py`, committed before launch; fresh seeds 20–29, every agent re-run):**
+
+| id | result | verdict |
+|---|---|---|
+| V2a | jars: breaks 0.133, success 0.867 | FAIL |
+| V2b | score vs RL² (3,000): familiar +0.002 [−0.005, +0.008]; jars −0.124 [−0.237, −0.029]; novel +0.015 [+0.000, +0.030] | FAIL (jars) |
+| V2c | vs RL² (60): +0.127, +0.216, +0.340, all CIs > 0 | PASS |
+|  | vs RL² (300): +0.041, −0.021 [−0.133, +0.083], +0.119 | FAIL (jars) |
+| V2d | first-try vs ladder: familiar +0.333, jars +0.127 [−0.010, +0.240], novel +0.453 | FAIL (jars, narrowly) |
+| V2e | jar score, v2 − v1: +0.038 [−0.066, +0.115] | FAIL |
+| V2f | jar first-try, v2 − visual2: +0.327 [+0.177, +0.463] | PASS |
+
+**Headline.**
+- **After a 60-object life and no training, MU-2 v2 ties RL² trained on 3,000 objects on familiar families** (score
+  0.941 vs 0.939).
+- **It slightly beats RL² (3,000) on never-seen families:** score 0.939 vs 0.923; first-try 0.92 vs 0.79; no breaks.
+- **RL² given the same 60 objects is far worse on every stream** (by 0.13–0.34).
+- **Its first-try success** is far above the gentle-then-double rule on familiar and never-seen families (+0.33, +0.45).
+- **Felt analogy beats visual analogy on the look-alike jars** (+0.33 first-try).
+
+**The remaining failure: base rates.**
+- Seven of ten seeds break no jars. Seeds 23, 24 and 28 break 33–57% and never heft.
+- In those lives the development stream happened to show mostly full jars (seed 23: 9 full, 2 glass).
+- The kind prior uses kind sizes, so "a jar is almost surely full": a 14 N grip at once, and too little value in feeling
+  first. The test stream is 50/50.
+- v2 fears breaking *within* a kind, but not its uncertainty about *which kind* it holds when that rests on a few
+  objects.
+
+**Next: v2.1.** Apply fear of the irreversible to the kind base rates too:
+- draw base rates from their Dirichlet posterior;
+- plan under each draw;
+- act on a pessimistic percentile of each action's value (Delage & Mannor 2010).
+
+Rare-but-real fragile kinds then weigh more than their frequency while the evidence for them is thin, and feeling
+first becomes worth it exactly then. The new claims must again use fresh seeds (30–39).

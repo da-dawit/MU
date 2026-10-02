@@ -1,0 +1,382 @@
+224 cores, 96 jobs at a time
+
+=================== STAGE 1  gate (tiny): every agent on MU-Bench; every MU-1 variant with probes ===================
+Fri Oct  2 05:28:41 UTC 2026
+STAGE 1 PASSED
+
+=================== STAGE 2  32 MU-1 lives + 150 MU-Bench (agent, seed) jobs ===================
+Fri Oct  2 05:37:46 UTC 2026
+done mubench mu2 - 18
+done mubench mu2 - 16
+done mubench mu2_fear75 - 12
+done mubench mu2_fear75 - 13
+done mubench mu2 - 12
+done mubench mu2_fear75 - 11
+done mubench pg@60 - 15
+done mubench pg@60 - 12
+done mubench mu2_fear75 - 10
+done mubench mu2 - 14
+done mubench mu2 - 15
+done mubench pg@60 - 17
+done mubench mu2 - 17
+done mubench pg@60 - 19
+done mubench rl2@60 - 15
+done mubench rl2@60 - 12
+done mubench mu2 - 19
+done mubench pg@60 - 10
+done mubench mu2 - 13
+done mubench pg@60 - 11
+done mubench rl2@60 - 11
+done mubench pg@60 - 18
+done mubench rl2@60 - 19
+done mubench rl2@60 - 17
+done mubench mu2 - 11
+done mubench pg@60 - 16
+done mubench rl2@60 - 10
+done mubench mu2 - 10
+done mubench rl2@60 - 13
+done mubench pg@60 - 14
+done mubench rl2@60 - 16
+done mubench pg@60 - 13
+done mubench rl2@60 - 14
+done mubench mu2_noprobe - 10
+done mubench mu2_fear75 - 19
+done mubench mu2_nofear - 17
+done mubench mu2_fear75 - 14
+done mubench mu2_nofear - 16
+done mubench mu2_nofear - 11
+done mubench mu2_nofear - 10
+done mubench mu2_fear75 - 18
+done mubench mu2_fear75 - 16
+done mubench rl2@300 - 13
+done mubench mu2_nofear - 19
+done mubench mu2_nofear - 13
+done mubench mu2_noessence - 17
+done mubench rl2@300 - 17
+done mubench rl2@300 - 14
+done mubench mu2_noprobe - 11
+done mubench mu2_nofear - 12
+done mubench mu2_noessence - 19
+done mubench mu2_noessence - 14
+done mubench mu2_nofear - 14
+done mubench mu2_noprobe - 13
+done mubench mu2_noprobe - 12
+done mubench mu2_noessence - 18
+done mubench mu2_noessence - 16
+done mubench rl2@300 - 12
+done mubench mu2_nofear - 18
+done mubench rl2@300 - 15
+done mubench mu2_noessence - 10
+done mubench mu2_noprobe - 14
+done mubench rl2@300 - 16
+done mubench mu2_noprobe - 16
+done mubench mu2_noessence - 15
+done mubench rl2@300 - 18
+done mubench mu2_noessence - 13
+done mubench mu2_noprobe - 15
+done mubench rl2@300 - 11
+done mubench mu2_noprobe - 18
+done mubench mu2_noprobe - 17
+done mubench mu2_v0 - 19
+done mubench mu2_v0 - 14
+done mubench mu2_noprobe - 19
+done mubench mu2_v0 - 13
+done mubench mu2_v0 - 12
+done mubench mu2_v0 - 11
+done mubench mu2_v0 - 15
+done mubench mu2_v0 - 10
+done mubench mu2_v0 - 18
+done mubench mu2_v0 - 16
+done mubench mu2_v0 - 17
+done mubench visual - 11
+done mubench visual - 17
+done mubench visual - 18
+done mubench oracle - 11
+done mubench visual - 14
+done mubench visual - 15
+done mubench ladder - 12
+done mubench ladder - 17
+done mubench visual - 13
+done mubench ladder - 11
+done mubench oracle - 10
+done mubench visual - 19
+done mubench oracle - 17
+done mubench oracle - 14
+done mubench oracle - 18
+done mubench ladder - 16
+done mubench ladder - 14
+done mubench ladder - 13
+done mubench ladder - 10
+done mubench ladder - 19
+done mubench oracle - 12
+done mubench oracle - 13
+done mubench ladder - 15
+done mubench fixed10 - 11
+done mubench fixed10 - 12
+done mubench fixed10 - 15
+done mubench fixed10 - 18
+done mubench oracle - 19
+done mubench visual - 12
+done mubench fixed10 - 10
+done mubench mu2_noessence - 11
+done mubench fixed10 - 13
+done mubench oracle - 15
+done mubench fixed10 - 19
+done mubench fixed10 - 17
+done mubench fixed10 - 16
+done mubench mu2_fear75 - 17
+done mubench mu2_fear75 - 15
+done mubench mu2_nofear - 15
+done mubench rl2@300 - 10
+done mubench mu2_noessence - 12
+done mubench visual - 16
+done mubench rl2@60 - 18
+done mubench ladder - 18
+done mubench rl2@300 - 19
+done mubench fixed10 - 14
+done mubench oracle - 16
+done mubench visual - 10
+done mubench pg - 19
+done mubench pg - 18
+done mubench pg - 10
+done mubench pg - 16
+done mubench pg - 15
+done mubench pg - 13
+done mubench pg - 17
+done mubench pg - 11
+done mubench rl2 - 16
+done mubench pg - 12
+done mubench pg - 14
+done mubench rl2 - 17
+done mubench rl2 - 15
+done mubench rl2 - 18
+done mubench rl2 - 13
+done mubench rl2 - 14
+done mubench rl2 - 11
+done mubench rl2 - 19
+done mubench rl2 - 10
+done mubench rl2 - 12
+done mu nojump stable 5
+done mu nojump stable 6
+done mu nojump stable 4
+done mu full stable 4
+done mu noanalogy stable 4
+done mu nolink stable 4
+done mu noanalogy stable 6
+done mu noanalogy stable 5
+done mu nolink stable 5
+done mu nolink stable 7
+done mu full stable 5
+done mu nolink stable 6
+done mu full stable 6
+done mu nojump stable 7
+done mu noanalogy stable 7
+done mu full stable 7
+done mu nojump flip 6
+done mu nojump flip 7
+done mu noanalogy flip 5
+done mu full flip 6
+done mu nojump flip 5
+done mu noanalogy flip 4
+done mu noanalogy flip 7
+done mu nojump flip 4
+done mu nolink flip 5
+done mu full flip 7
+done mu nolink flip 4
+done mu noanalogy flip 6
+done mu nolink flip 7
+done mu full flip 4
+done mu full flip 5
+done mu nolink flip 6
+
+=================== COMPLETENESS ===================
+Fri Oct  2 06:06:39 UTC 2026
+
+=================== DONE — verdicts ===================
+Fri Oct  2 06:06:39 UTC 2026
+
+=================== MU-1, STABLE WORLD ===================
+M0 — no training at all: level over one life (first rollout -> last), deployed; PPO-trained children for scale
+  MU-1 full       life -0.288±0.007 -> -0.277±0.011   deployed -0.249±0.004   (n=4)
+  MU-1 nojump     life -0.280±0.009 -> -0.269±0.010   deployed -0.239±0.005   (n=4)
+  MU-1 noanalogy  life -0.285±0.004 -> -0.284±0.015   deployed -0.251±0.004   (n=4)
+  MU-1 nolink     life -0.291±0.009 -> -0.288±0.010   deployed -0.254±0.005   (n=4)
+
+M1/P2 one burn (repeat contacts after the first, never-seen hazard):
+  full       live +4.646±0.197  memory frozen +17.386±0.231  emotion off +4.505±0.225
+  nojump     live +3.439±0.111  memory frozen +17.958±0.255  emotion off +4.422±0.210
+  noanalogy  live +4.651±0.067  memory frozen +17.221±0.572  emotion off +4.471±0.063
+  nolink     live +5.293±0.090  memory frozen +16.443±0.266  emotion off +4.489±0.044
+M2 analogy — approach to the never-seen hazard BEFORE any contact (first_approach rate; lower = careful):
+  full       +0.256±0.018
+  noanalogy  +0.237±0.013
+    first approach: full - no analogy (negative = analogy made it careful) +0.018 ± 0.021  t(3) = +1.8  seeds [0.009, 0.002, 0.048, 0.013]
+  M2 split, hazards MOVE: the novel one resembles known hazards -> analogy should make it careful:
+    full +0.216±0.006   no analogy +0.225±0.008
+        full - no analogy                                                  -0.009 ± 0.006  t(3) = -3.0  seeds [-0.006, -0.01, -0.017, -0.003]
+  M2 split, hazards STAND STILL: it resembles food and walls too -> analogy must not make it reckless:
+    full +0.223±0.019   no analogy +0.196±0.014
+        full - no analogy                                                  +0.028 ± 0.010  t(3) = +5.5  seeds [0.04, 0.031, 0.018, 0.021]
+P3 dissociation (full): body-state behaviour live vs emotion off vs memory frozen
+  live           food hungry-sated +0.096±0.029   rest injured-healthy +0.368±0.012
+  zlesion        food hungry-sated -0.404±0.017   rest injured-healthy -0.250±0.008
+  tables_frozen  food hungry-sated -0.048±0.011   rest injured-healthy +0.398±0.010
+  both_off       food hungry-sated -0.351±0.022   rest injured-healthy -0.224±0.010
+M6 risk flips with need — fire_cooks: approach to hazard-adjacent food, hungry - full (visit 3):
+  full       +0.132±0.105   level v1->v3 -0.366±0.002->-0.363±0.003
+  nojump     +0.359±0.095   level v1->v3 -0.359±0.007->-0.361±0.002
+  noanalogy  +0.067±0.051   level v1->v3 -0.364±0.004->-0.364±0.004
+  nolink     +0.153±0.097   level v1->v3 -0.363±0.004->-0.365±0.002
+U1 transfer (life ratio vs normal world, visit 1 -> 2):
+  recolor      live +0.759±0.088->+0.967±0.043 | frozen +0.514±0.046->+0.510±0.046 | zlesion +0.802±0.112->+0.934±0.058 | emoff +0.816±0.079->+0.960±0.014
+  action_perm  live +0.701±0.042->+0.954±0.030 | frozen +0.442±0.014->+0.439±0.022 | zlesion +0.676±0.042->+0.903±0.034 | emoff +0.710±0.043->+0.949±0.029
+  mirror       live +1.023±0.019->+0.994±0.031 | frozen +0.830±0.020->+0.811±0.018 | zlesion +0.975±0.026->+0.982±0.020 | emoff +1.002±0.020->+0.989±0.037
+U2 a change never met (stable world), sham-corrected recovery; M4 the jump:
+  full       recovery +0.021±0.017
+  nojump     recovery -0.028±0.015
+  noanalogy  recovery +0.023±0.006
+  nolink     recovery +0.017±0.014
+U4 hidden-condition belief (corr with the poor-nutrition regime):
+  live -0.465±0.029 | zlesion -0.343±0.017 | emoff -0.472±0.023 | frozen -0.006±0.031
+
+=================== MU-1, FLIP WORLD ===================
+M0 — no training at all: level over one life (first rollout -> last), deployed; PPO-trained children for scale
+  MU-1 full       life -0.289±0.011 -> -0.266±0.008   deployed -0.272±0.005   (n=4)
+  MU-1 nojump     life -0.279±0.009 -> -0.263±0.008   deployed -0.267±0.003   (n=4)
+  MU-1 noanalogy  life -0.284±0.007 -> -0.265±0.004   deployed -0.267±0.004   (n=4)
+  MU-1 nolink     life -0.285±0.009 -> -0.273±0.010   deployed -0.274±0.004   (n=4)
+
+M1/P2 one burn (repeat contacts after the first, never-seen hazard):
+  full       live +4.978±0.136  memory frozen +14.976±0.220  emotion off +4.426±0.236
+  nojump     live +3.479±0.131  memory frozen +15.808±0.172  emotion off +4.402±0.130
+  noanalogy  live +4.981±0.245  memory frozen +15.207±0.254  emotion off +4.444±0.093
+  nolink     live +5.291±0.132  memory frozen +15.277±0.554  emotion off +4.502±0.129
+M2 analogy — approach to the never-seen hazard BEFORE any contact (first_approach rate; lower = careful):
+  full       +0.265±0.021
+  noanalogy  +0.239±0.012
+    first approach: full - no analogy (negative = analogy made it careful) +0.026 ± 0.016  t(3) = +3.3  seeds [0.009, 0.021, 0.027, 0.047]
+  M2 split, hazards MOVE: the novel one resembles known hazards -> analogy should make it careful:
+    full +0.239±0.014   no analogy +0.220±0.008
+        full - no analogy                                                  +0.018 ± 0.006  t(3) = +5.8  seeds [0.012, 0.021, 0.014, 0.026]
+  M2 split, hazards STAND STILL: it resembles food and walls too -> analogy must not make it reckless:
+    full +0.254±0.017   no analogy +0.213±0.014
+        full - no analogy                                                  +0.041 ± 0.024  t(3) = +3.4  seeds [0.05, 0.068, 0.035, 0.011]
+P3 dissociation (full): body-state behaviour live vs emotion off vs memory frozen
+  live           food hungry-sated +0.048±0.014   rest injured-healthy +0.373±0.008
+  zlesion        food hungry-sated -0.416±0.019   rest injured-healthy -0.264±0.010
+  tables_frozen  food hungry-sated -0.106±0.028   rest injured-healthy +0.407±0.012
+  both_off       food hungry-sated -0.288±0.031   rest injured-healthy -0.270±0.005
+M6 risk flips with need — fire_cooks: approach to hazard-adjacent food, hungry - full (visit 3):
+  full       +0.087±0.164   level v1->v3 -0.378±0.003->-0.365±0.004
+  nojump     +0.278±0.148   level v1->v3 -0.377±0.003->-0.361±0.004
+  noanalogy  +0.150±0.095   level v1->v3 -0.378±0.004->-0.364±0.002
+  nolink     +0.107±0.119   level v1->v3 -0.377±0.004->-0.365±0.002
+U1 transfer (life ratio vs normal world, visit 1 -> 2):
+  recolor      live +0.907±0.017->+1.101±0.050 | frozen +0.684±0.017->+0.688±0.024 | zlesion +1.014±0.043->+1.103±0.030 | emoff +1.014±0.040->+1.118±0.037
+  action_perm  live +0.770±0.028->+1.049±0.025 | frozen +0.537±0.013->+0.541±0.012 | zlesion +0.732±0.046->+0.999±0.023 | emoff +0.793±0.030->+1.075±0.030
+  mirror       live +1.030±0.045->+1.099±0.016 | frozen +0.733±0.020->+0.713±0.007 | zlesion +0.989±0.039->+1.080±0.051 | emoff +1.034±0.045->+1.082±0.042
+M3/P4 flip world, hidden inversion, sham-corrected recovery:
+  full       live +0.053±0.016 | live_emoff +0.047±0.013 | live_zlesion -0.050±0.012 | frozen -0.166±0.016
+  nojump     live +0.037±0.011 | live_emoff +0.008±0.014 | live_zlesion -0.068±0.012 | frozen -0.201±0.012
+  noanalogy  live +0.059±0.008 | live_emoff +0.039±0.003 | live_zlesion -0.053±0.007 | frozen -0.173±0.007
+  nolink     live +0.039±0.014 | live_emoff +0.039±0.014 | live_zlesion -0.054±0.017 | frozen -0.180±0.016
+    link on - cut (full)                                                   +0.006 ± 0.007  t(3) = +1.9  seeds [-0.003, 0.013, 0.009, 0.007]
+U4 hidden-condition belief (corr with the poor-nutrition regime):
+  live -0.414±0.017 | zlesion -0.302±0.024 | emoff -0.420±0.006 | frozen -0.035±0.039
+
+
+=== familiar ===   (seeds: 10)
+agent                   success        FIRST-TRY  breaks  attempts  hefts            SCORE
+fixed10        0.73 [0.68,0.78] 0.73 [0.68,0.78]    0.20      1.21   0.00 0.673 [0.62,0.72]
+ladder         1.00 [1.00,1.00] 0.55 [0.49,0.61]    0.00      1.63   0.00 0.918 [0.91,0.92]
+mu2_fear75     1.00 [1.00,1.00] 0.89 [0.85,0.93]    0.00      1.11   0.03 0.944 [0.94,0.95]
+mu2_noessence  1.00 [1.00,1.00] 0.83 [0.77,0.89]    0.00      1.18   0.05 0.940 [0.94,0.94]
+mu2_nofear     1.00 [1.00,1.00] 0.90 [0.87,0.93]    0.00      1.10   0.02 0.944 [0.94,0.95]
+mu2_noprobe    1.00 [1.00,1.00] 0.85 [0.76,0.91]    0.00      1.16   0.00 0.942 [0.94,0.95]
+mu2            1.00 [1.00,1.00] 0.84 [0.80,0.89]    0.00      1.17   0.04 0.940 [0.94,0.94]
+mu2_v0         0.98 [0.97,0.99] 0.95 [0.94,0.97]    0.02      1.03   0.00 0.932 [0.92,0.94]
+oracle         1.00 [1.00,1.00] 1.00 [1.00,1.00]    0.00      1.00   0.00 0.950 [0.95,0.95]
+pg@60          0.90 [0.86,0.92] 0.79 [0.74,0.84]    0.10      1.18   0.00 0.838 [0.80,0.86]
+pg             1.00 [0.99,1.00] 0.97 [0.93,0.99]    0.00      1.04   0.00 0.945 [0.94,0.95]
+rl2@300        0.95 [0.93,0.98] 0.69 [0.64,0.74]    0.04      1.38   0.12 0.881 [0.86,0.90]
+rl2@60         0.87 [0.82,0.91] 0.73 [0.69,0.77]    0.12      1.23   0.19 0.800 [0.76,0.84]
+rl2            1.00 [1.00,1.00] 0.79 [0.69,0.88]    0.00      1.22   0.01 0.939 [0.93,0.94]
+visual         1.00 [1.00,1.00] 0.83 [0.76,0.89]    0.00      1.18   0.00 0.941 [0.94,0.94]
+   MU-2 - fixed10        first-try +0.107 [+0.053,+0.180]  success +0.267 [+0.223,+0.320]  breaks -0.197 [-0.240,-0.160]  score +0.268 [+0.221,+0.324]
+   MU-2 - ladder         first-try +0.287 [+0.263,+0.313]  success +0.000 [+0.000,+0.000]  breaks +0.000 [+0.000,+0.000]  score +0.022 [+0.019,+0.025]
+   MU-2 - mu2_fear75     first-try -0.053 [-0.083,-0.023]  success +0.000 [+0.000,+0.000]  breaks +0.000 [+0.000,+0.000]  score -0.003 [-0.006,-0.002]
+   MU-2 - mu2_noessence  first-try +0.007 [-0.037,+0.057]  success +0.000 [+0.000,+0.000]  breaks +0.000 [+0.000,+0.000]  score +0.001 [-0.002,+0.004]
+   MU-2 - mu2_nofear     first-try -0.063 [-0.107,-0.023]  success +0.000 [+0.000,+0.000]  breaks +0.000 [+0.000,+0.000]  score -0.004 [-0.006,-0.002]
+   MU-2 - mu2_noprobe    first-try -0.007 [-0.057,+0.050]  success +0.000 [+0.000,+0.000]  breaks +0.000 [+0.000,+0.000]  score -0.002 [-0.004,+0.001]
+   MU-2 - mu2_v0         first-try -0.113 [-0.147,-0.077]  success +0.017 [+0.007,+0.027]  breaks -0.017 [-0.027,-0.007]  score +0.009 [-0.001,+0.018]
+   MU-2 - pg@60          first-try +0.047 [-0.027,+0.127]  success +0.103 [+0.080,+0.137]  breaks -0.097 [-0.133,-0.070]  score +0.103 [+0.077,+0.139]
+   MU-2 - pg             first-try -0.127 [-0.180,-0.067]  success +0.003 [+0.000,+0.010]  breaks -0.003 [-0.010,+0.000]  score -0.004 [-0.010,+0.004]
+   MU-2 - rl2@300        first-try +0.153 [+0.113,+0.193]  success +0.047 [+0.020,+0.073]  breaks -0.043 [-0.070,-0.020]  score +0.060 [+0.035,+0.086]
+   MU-2 - rl2@60         first-try +0.107 [+0.047,+0.167]  success +0.133 [+0.093,+0.177]  breaks -0.123 [-0.160,-0.090]  score +0.141 [+0.101,+0.184]
+   MU-2 - rl2            first-try +0.050 [-0.050,+0.147]  success +0.000 [+0.000,+0.000]  breaks +0.000 [+0.000,+0.000]  score +0.001 [-0.004,+0.006]
+   MU-2 - visual         first-try +0.010 [-0.033,+0.050]  success +0.000 [+0.000,+0.000]  breaks +0.000 [+0.000,+0.000]  score -0.001 [-0.003,+0.002]
+
+=== lookalike_jars ===   (seeds: 10)
+agent                   success        FIRST-TRY  breaks  attempts  hefts            SCORE
+fixed10        0.00 [0.00,0.00] 0.00 [0.00,0.00]    0.45      2.65   0.00 -0.133 [-0.14,-0.13]
+ladder         1.00 [1.00,1.00] 0.45 [0.41,0.49]    0.00      2.12   0.00 0.894 [0.89,0.90]
+mu2_fear75     0.85 [0.81,0.88] 0.30 [0.24,0.36]    0.15      1.72   0.04 0.759 [0.73,0.80]
+mu2_noessence  0.93 [0.91,0.95] 0.38 [0.33,0.43]    0.07      1.60   0.01 0.850 [0.83,0.87]
+mu2_nofear     0.83 [0.80,0.86] 0.34 [0.31,0.38]    0.17      1.67   0.09 0.744 [0.71,0.78]
+mu2_noprobe    0.80 [0.72,0.87] 0.27 [0.21,0.33]    0.20      1.78   0.00 0.711 [0.63,0.78]
+mu2            0.86 [0.81,0.90] 0.32 [0.24,0.39]    0.14      1.79   0.03 0.767 [0.72,0.82]
+mu2_v0         0.86 [0.80,0.91] 0.80 [0.72,0.86]    0.11      1.18   0.79 0.777 [0.71,0.83]
+oracle         1.00 [1.00,1.00] 1.00 [1.00,1.00]    0.00      1.00   0.00 0.950 [0.95,0.95]
+pg@60          0.64 [0.59,0.70] 0.39 [0.33,0.44]    0.27      1.71   0.00 0.558 [0.50,0.61]
+pg             0.66 [0.61,0.71] 0.46 [0.40,0.52]    0.14      1.96   0.00 0.558 [0.50,0.62]
+rl2@300        0.85 [0.79,0.91] 0.39 [0.35,0.43]    0.12      1.77   0.09 0.759 [0.70,0.82]
+rl2@60         0.69 [0.63,0.76] 0.41 [0.36,0.47]    0.28      1.56   0.20 0.606 [0.55,0.67]
+rl2            0.99 [0.97,1.00] 0.44 [0.39,0.48]    0.01      1.56   0.01 0.909 [0.89,0.92]
+visual         0.74 [0.69,0.78] 0.21 [0.18,0.24]    0.26      2.03   0.00 0.635 [0.60,0.67]
+   MU-2 - fixed10        first-try +0.323 [+0.243,+0.393]  success +0.857 [+0.807,+0.903]  breaks -0.307 [-0.373,-0.223]  score +0.899 [+0.852,+0.946]
+   MU-2 - ladder         first-try -0.127 [-0.173,-0.080]  success -0.143 [-0.193,-0.097]  breaks +0.143 [+0.097,+0.193]  score -0.127 [-0.175,-0.080]
+   MU-2 - mu2_fear75     first-try +0.020 [-0.027,+0.073]  success +0.010 [-0.033,+0.053]  breaks -0.010 [-0.053,+0.033]  score +0.007 [-0.037,+0.053]
+   MU-2 - mu2_noessence  first-try -0.060 [-0.097,-0.023]  success -0.073 [-0.110,-0.040]  breaks +0.073 [+0.040,+0.110]  score -0.083 [-0.120,-0.049]
+   MU-2 - mu2_nofear     first-try -0.017 [-0.087,+0.050]  success +0.027 [-0.010,+0.067]  breaks -0.027 [-0.067,+0.010]  score +0.023 [-0.016,+0.065]
+   MU-2 - mu2_noprobe    first-try +0.057 [-0.027,+0.133]  success +0.057 [-0.027,+0.133]  breaks -0.057 [-0.133,+0.027]  score +0.056 [-0.029,+0.133]
+   MU-2 - mu2_v0         first-try -0.473 [-0.553,-0.380]  success -0.003 [-0.057,+0.073]  breaks +0.033 [+0.000,+0.070]  score -0.011 [-0.067,+0.070]
+   MU-2 - pg@60          first-try -0.063 [-0.127,-0.007]  success +0.213 [+0.137,+0.290]  breaks -0.127 [-0.203,-0.050]  score +0.209 [+0.131,+0.285]
+   MU-2 - pg             first-try -0.140 [-0.197,-0.087]  success +0.200 [+0.130,+0.270]  breaks +0.000 [-0.097,+0.077]  score +0.208 [+0.134,+0.278]
+   MU-2 - rl2@300        first-try -0.070 [-0.137,+0.000]  success +0.007 [-0.080,+0.083]  breaks +0.020 [-0.060,+0.103]  score +0.007 [-0.079,+0.086]
+   MU-2 - rl2@60         first-try -0.087 [-0.203,+0.010]  success +0.167 [+0.067,+0.243]  breaks -0.133 [-0.217,-0.037]  score +0.160 [+0.063,+0.235]
+   MU-2 - rl2            first-try -0.113 [-0.157,-0.073]  success -0.130 [-0.180,-0.083]  breaks +0.130 [+0.083,+0.180]  score -0.142 [-0.191,-0.096]
+   MU-2 - visual         first-try +0.113 [+0.033,+0.190]  success +0.120 [+0.060,+0.177]  breaks -0.120 [-0.177,-0.060]  score +0.131 [+0.069,+0.190]
+
+=== novel ===   (seeds: 10)
+agent                   success        FIRST-TRY  breaks  attempts  hefts            SCORE
+fixed10        0.28 [0.23,0.34] 0.28 [0.23,0.34]    0.51      1.64   0.00 0.198 [0.15,0.26]
+ladder         1.00 [1.00,1.00] 0.52 [0.46,0.57]    0.00      1.97   0.00 0.902 [0.90,0.91]
+mu2_fear75     1.00 [0.99,1.00] 0.87 [0.84,0.90]    0.00      1.13   0.29 0.931 [0.93,0.94]
+mu2_noessence  1.00 [1.00,1.00] 0.78 [0.75,0.81]    0.00      1.30   0.32 0.925 [0.92,0.93]
+mu2_nofear     0.99 [0.98,1.00] 0.86 [0.83,0.89]    0.01      1.15   0.28 0.927 [0.92,0.93]
+mu2_noprobe    1.00 [1.00,1.00] 0.72 [0.69,0.75]    0.00      1.32   0.00 0.934 [0.93,0.94]
+mu2            0.99 [0.98,1.00] 0.80 [0.77,0.83]    0.01      1.21   0.26 0.925 [0.92,0.93]
+mu2_v0         0.94 [0.93,0.96] 0.88 [0.85,0.90]    0.05      1.11   0.17 0.883 [0.87,0.90]
+oracle         1.00 [1.00,1.00] 1.00 [1.00,1.00]    0.00      1.00   0.00 0.950 [0.95,0.95]
+pg@60          0.74 [0.67,0.79] 0.57 [0.52,0.61]    0.24      1.36   0.00 0.672 [0.61,0.72]
+pg             0.86 [0.80,0.92] 0.85 [0.79,0.91]    0.14      1.01   0.00 0.810 [0.75,0.87]
+rl2@300        0.83 [0.76,0.88] 0.54 [0.48,0.60]    0.17      1.40   0.11 0.754 [0.69,0.81]
+rl2@60         0.68 [0.63,0.73] 0.50 [0.46,0.55]    0.29      1.36   0.19 0.607 [0.55,0.65]
+rl2            1.00 [0.99,1.00] 0.74 [0.61,0.88]    0.00      1.26   0.01 0.934 [0.92,0.94]
+visual         0.98 [0.97,0.99] 0.75 [0.72,0.78]    0.00      1.36   0.00 0.915 [0.91,0.92]
+   MU-2 - fixed10        first-try +0.520 [+0.457,+0.580]  success +0.713 [+0.657,+0.760]  breaks -0.500 [-0.557,-0.447]  score +0.727 [+0.669,+0.777]
+   MU-2 - ladder         first-try +0.283 [+0.233,+0.340]  success -0.007 [-0.017,+0.000]  breaks +0.007 [+0.000,+0.017]  score +0.023 [+0.013,+0.033]
+   MU-2 - mu2_fear75     first-try -0.073 [-0.120,-0.030]  success -0.003 [-0.010,+0.000]  breaks +0.003 [+0.000,+0.010]  score -0.006 [-0.013,-0.002]
+   MU-2 - mu2_noessence  first-try +0.023 [-0.030,+0.063]  success -0.007 [-0.017,+0.000]  breaks +0.007 [+0.000,+0.017]  score -0.000 [-0.009,+0.007]
+   MU-2 - mu2_nofear     first-try -0.057 [-0.090,-0.027]  success +0.000 [+0.000,+0.000]  breaks +0.000 [+0.000,+0.000]  score -0.002 [-0.005,-0.000]
+   MU-2 - mu2_noprobe    first-try +0.083 [+0.030,+0.127]  success -0.007 [-0.017,+0.000]  breaks +0.007 [+0.000,+0.017]  score -0.009 [-0.018,-0.001]
+   MU-2 - mu2_v0         first-try -0.077 [-0.110,-0.043]  success +0.050 [+0.037,+0.063]  breaks -0.043 [-0.057,-0.027]  score +0.043 [+0.028,+0.056]
+   MU-2 - pg@60          first-try +0.233 [+0.163,+0.307]  success +0.253 [+0.200,+0.320]  breaks -0.230 [-0.303,-0.173]  score +0.253 [+0.199,+0.318]
+   MU-2 - pg             first-try -0.053 [-0.133,+0.033]  success +0.133 [+0.070,+0.197]  breaks -0.133 [-0.197,-0.070]  score +0.115 [+0.053,+0.181]
+   MU-2 - rl2@300        first-try +0.257 [+0.187,+0.333]  success +0.167 [+0.107,+0.240]  breaks -0.163 [-0.237,-0.103]  score +0.172 [+0.113,+0.242]
+   MU-2 - rl2@60         first-try +0.300 [+0.233,+0.347]  success +0.313 [+0.263,+0.367]  breaks -0.283 [-0.330,-0.230]  score +0.319 [+0.269,+0.370]
+   MU-2 - rl2            first-try +0.057 [-0.103,+0.213]  success -0.003 [-0.013,+0.007]  breaks +0.003 [-0.007,+0.013]  score -0.009 [-0.025,+0.008]
+   MU-2 - visual         first-try +0.050 [+0.003,+0.087]  success +0.010 [-0.003,+0.023]  breaks +0.007 [+0.000,+0.017]  score +0.010 [-0.001,+0.022]
+wandb: Find logs at: ./wandb/run-20261002_060647-s81sj57x/logs
+uploaded 366 files as artifact results_v1
+pull with: bash scripts/watch_and_pull.sh <ip> <port> v1   (it pulls the moment DONE appears)

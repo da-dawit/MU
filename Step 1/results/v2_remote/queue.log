@@ -1,0 +1,260 @@
+224 cores, 96 jobs at a time
+
+=================== STAGE 1  gate (tiny): every agent on MU-Bench ===================
+Fri Oct  2 08:04:39 UTC 2026
+STAGE 1 PASSED
+
+=================== STAGE 2  150 MU-Bench (agent, seed) jobs ===================
+Fri Oct  2 08:05:18 UTC 2026
+done mubench mu2v2_noprobe - 26
+done mubench mu2v2_nofear - 27
+done mubench mu2v2 - 27
+done mubench mu2v2_noprobe - 22
+done mubench mu2v2_noessence - 23
+done mubench mu2v2_noprobe - 20
+done mubench mu2v2_nofear - 23
+done mubench mu2v2_noessence - 28
+done mubench mu2v2_nofear - 22
+done mubench visual2 - 24
+done mubench visual2 - 25
+done mubench visual2 - 21
+done mubench mu2v2_noprobe - 24
+done mubench mu2v2 - 28
+done mubench mu2v2_nofear - 29
+done mubench mu2v2_noessence - 24
+done mubench mu2v2_nofear - 24
+done mubench mu2v2_nofear - 28
+done mubench mu2v2 - 23
+done mubench mu2v2_nofear - 25
+done mubench mu2v2_noessence - 22
+done mubench mu2v2_noessence - 20
+done mubench mu2v2 - 24
+done mubench mu2v2_nofear - 26
+done mubench mu2v2_nofear - 21
+done mubench pg@60 - 22
+done mubench mu2v2 - 29
+done mubench mu2v2 - 22
+done mubench mu2v2_noessence - 27
+done mubench pg@60 - 29
+done mubench mu2v2_noessence - 29
+done mubench mu2v2_noessence - 26
+done mubench mu2v2 - 20
+done mubench pg@60 - 20
+done mubench visual2 - 22
+done mubench pg@60 - 28
+done mubench mu2v2_noprobe - 21
+done mubench mu2v2 - 25
+done mubench mu2v2_noessence - 21
+done mubench mu2v2_noprobe - 28
+done mubench mu2v2_noprobe - 29
+done mubench mu2v2_noprobe - 23
+done mubench mu2v2 - 21
+done mubench mu2v2_nofear - 20
+done mubench mu2v2 - 26
+done mubench mu2v2_noessence - 25
+done mubench rl2@60 - 22
+done mubench rl2@60 - 20
+done mubench rl2@60 - 23
+done mubench visual2 - 27
+done mubench pg@60 - 26
+done mubench pg@60 - 25
+done mubench pg@60 - 24
+done mubench oracle - 20
+done mubench visual2 - 26
+done mubench pg@60 - 27
+done mubench oracle - 22
+done mubench oracle - 21
+done mubench rl2@60 - 27
+done mubench pg@60 - 23
+done mubench rl2@60 - 26
+done mubench mu2 - 28
+done mubench oracle - 24
+done mubench oracle - 26
+done mubench mu2 - 25
+done mubench mu2_v0 - 25
+done mubench visual2 - 28
+done mubench oracle - 29
+done mubench oracle - 27
+done mubench ladder - 20
+done mubench mu2 - 23
+done mubench mu2_v0 - 29
+done mubench oracle - 25
+done mubench mu2v2_noprobe - 25
+done mubench ladder - 21
+done mubench mu2 - 29
+done mubench mu2_v0 - 28
+done mubench mu2_v0 - 22
+done mubench mu2_v0 - 26
+done mubench visual2 - 23
+done mubench mu2_v0 - 27
+done mubench ladder - 23
+done mubench rl2@300 - 21
+done mubench ladder - 28
+done mubench oracle - 28
+done mubench ladder - 22
+done mubench mu2 - 21
+done mubench fixed10 - 28
+done mubench fixed10 - 29
+done mubench fixed10 - 27
+done mubench ladder - 25
+done mubench fixed10 - 23
+done mubench ladder - 24
+done mubench ladder - 29
+done mubench rl2@300 - 25
+done mubench fixed10 - 26
+done mubench ladder - 27
+done mubench fixed10 - 22
+done mubench rl2@300 - 28
+done mubench ladder - 26
+done mubench oracle - 23
+done mubench rl2@300 - 20
+done mubench fixed10 - 24
+done mubench rl2@300 - 24
+done mubench rl2@300 - 26
+done mubench fixed10 - 21
+done mubench fixed10 - 25
+done mubench rl2@300 - 29
+done mubench fixed10 - 20
+done mubench rl2@300 - 22
+done mubench rl2@300 - 27
+done mubench visual2 - 20
+done mubench rl2@300 - 23
+done mubench mu2v2_noprobe - 27
+done mubench pg@60 - 21
+done mubench rl2@60 - 28
+done mubench rl2@60 - 21
+done mubench mu2 - 27
+done mubench mu2_v0 - 24
+done mubench rl2@60 - 25
+done mubench mu2_v0 - 20
+done mubench visual2 - 29
+done mubench mu2 - 22
+done mubench rl2@60 - 24
+done mubench mu2 - 26
+done mubench rl2@60 - 29
+done mubench mu2 - 24
+done mubench mu2_v0 - 21
+done mubench mu2 - 20
+done mubench mu2_v0 - 23
+done mubench pg - 26
+done mubench pg - 20
+done mubench pg - 24
+done mubench pg - 29
+done mubench pg - 22
+done mubench pg - 27
+done mubench pg - 25
+done mubench pg - 28
+done mubench pg - 23
+done mubench pg - 21
+done mubench rl2 - 28
+done mubench rl2 - 23
+done mubench rl2 - 21
+done mubench rl2 - 20
+done mubench rl2 - 29
+done mubench rl2 - 25
+done mubench rl2 - 22
+done mubench rl2 - 26
+done mubench rl2 - 24
+done mubench rl2 - 27
+
+=================== COMPLETENESS ===================
+Fri Oct  2 08:10:49 UTC 2026
+
+=================== DONE — verdicts ===================
+Fri Oct  2 08:10:49 UTC 2026
+
+=== familiar ===   (seeds: 10)
+agent                   success        FIRST-TRY  breaks  attempts  hefts            SCORE
+fixed10        0.72 [0.67,0.77] 0.72 [0.67,0.77]    0.16      1.37   0.00 0.652 [0.60,0.71]
+ladder         1.00 [1.00,1.00] 0.50 [0.45,0.54]    0.00      1.76   0.00 0.912 [0.91,0.92]
+mu2            1.00 [1.00,1.00] 0.82 [0.76,0.87]    0.00      1.19   0.02 0.940 [0.94,0.94]
+mu2_v0         1.00 [0.99,1.00] 0.98 [0.96,0.99]    0.00      1.02   0.00 0.946 [0.94,0.95]
+mu2v2_noessence 1.00 [1.00,1.00] 0.82 [0.76,0.87]    0.00      1.19   0.00 0.941 [0.94,0.94]
+mu2v2_nofear   1.00 [0.99,1.00] 0.89 [0.87,0.92]    0.00      1.11   0.00 0.941 [0.93,0.95]
+mu2v2_noprobe  1.00 [1.00,1.00] 0.82 [0.77,0.87]    0.00      1.18   0.00 0.941 [0.94,0.94]
+mu2v2          1.00 [1.00,1.00] 0.83 [0.78,0.88]    0.00      1.17   0.00 0.941 [0.94,0.94]
+oracle         1.00 [1.00,1.00] 1.00 [1.00,1.00]    0.00      1.00   0.00 0.950 [0.95,0.95]
+pg@60          0.89 [0.85,0.93] 0.73 [0.70,0.77]    0.08      1.30   0.00 0.828 [0.78,0.87]
+pg             0.99 [0.98,1.00] 0.97 [0.95,0.99]    0.01      1.02   0.00 0.939 [0.93,0.95]
+rl2@300        0.97 [0.95,0.99] 0.69 [0.64,0.73]    0.03      1.35   0.08 0.900 [0.88,0.92]
+rl2@60         0.88 [0.85,0.92] 0.73 [0.66,0.78]    0.10      1.27   0.19 0.814 [0.78,0.85]
+rl2            1.00 [1.00,1.00] 0.80 [0.71,0.88]    0.00      1.20   0.01 0.939 [0.94,0.94]
+visual2        1.00 [1.00,1.00] 0.81 [0.75,0.85]    0.00      1.20   0.00 0.940 [0.94,0.94]
+   MU-2 - fixed10        first-try +0.097 [+0.047,+0.147]  success +0.280 [+0.230,+0.330]  breaks -0.157 [-0.197,-0.123]  score +0.288 [+0.235,+0.343]
+   MU-2 - ladder         first-try +0.317 [+0.273,+0.367]  success +0.000 [+0.000,+0.000]  breaks +0.000 [+0.000,+0.000]  score +0.028 [+0.024,+0.032]
+   MU-2 - mu2_v0         first-try -0.160 [-0.210,-0.117]  success +0.003 [+0.000,+0.010]  breaks -0.003 [-0.010,+0.000]  score -0.006 [-0.010,-0.001]
+   MU-2 - mu2v2_noessence first-try -0.003 [-0.020,+0.017]  success +0.000 [+0.000,+0.000]  breaks +0.000 [+0.000,+0.000]  score -0.001 [-0.002,+0.001]
+   MU-2 - mu2v2_nofear   first-try -0.077 [-0.113,-0.043]  success +0.003 [+0.000,+0.010]  breaks -0.003 [-0.010,+0.000]  score -0.002 [-0.007,+0.007]
+   MU-2 - mu2v2_noprobe  first-try -0.007 [-0.037,+0.027]  success +0.000 [+0.000,+0.000]  breaks +0.000 [+0.000,+0.000]  score -0.001 [-0.003,+0.001]
+   MU-2 - mu2v2          first-try -0.017 [-0.033,+0.000]  success +0.000 [+0.000,+0.000]  breaks +0.000 [+0.000,+0.000]  score -0.002 [-0.003,-0.000]
+   MU-2 - pg@60          first-try +0.083 [+0.020,+0.147]  success +0.107 [+0.067,+0.150]  breaks -0.083 [-0.117,-0.057]  score +0.112 [+0.070,+0.159]
+   MU-2 - pg             first-try -0.150 [-0.220,-0.090]  success +0.010 [+0.000,+0.020]  breaks -0.010 [-0.020,+0.000]  score +0.001 [-0.009,+0.012]
+   MU-2 - rl2@300        first-try +0.130 [+0.067,+0.180]  success +0.030 [+0.013,+0.050]  breaks -0.027 [-0.043,-0.010]  score +0.040 [+0.021,+0.061]
+   MU-2 - rl2@60         first-try +0.090 [+0.010,+0.163]  success +0.117 [+0.083,+0.153]  breaks -0.097 [-0.133,-0.070]  score +0.126 [+0.088,+0.162]
+   MU-2 - rl2            first-try +0.020 [-0.100,+0.140]  success +0.000 [+0.000,+0.000]  breaks +0.000 [+0.000,+0.000]  score +0.000 [-0.006,+0.007]
+   MU-2 - visual2        first-try +0.010 [-0.013,+0.037]  success +0.000 [+0.000,+0.000]  breaks +0.000 [+0.000,+0.000]  score -0.000 [-0.002,+0.002]
+
+=== lookalike_jars ===   (seeds: 10)
+agent                   success        FIRST-TRY  breaks  attempts  hefts            SCORE
+fixed10        0.00 [0.00,0.00] 0.00 [0.00,0.00]    0.48      2.56   0.00 -0.128 [-0.13,-0.12]
+ladder         1.00 [1.00,1.00] 0.48 [0.43,0.53]    0.00      2.08   0.00 0.896 [0.89,0.90]
+mu2            0.84 [0.79,0.88] 0.36 [0.32,0.41]    0.16      1.74   0.02 0.752 [0.70,0.79]
+mu2_v0         0.76 [0.62,0.87] 0.67 [0.54,0.79]    0.17      1.34   0.70 0.669 [0.52,0.79]
+mu2v2_noessence 0.87 [0.74,0.97] 0.61 [0.48,0.73]    0.13      1.30   0.37 0.790 [0.67,0.89]
+mu2v2_nofear   0.80 [0.69,0.91] 0.45 [0.41,0.49]    0.20      1.43   0.04 0.731 [0.63,0.83]
+mu2v2_noprobe  0.91 [0.81,0.99] 0.48 [0.44,0.53]    0.09      1.54   0.00 0.836 [0.74,0.91]
+mu2v2          0.87 [0.74,0.97] 0.61 [0.48,0.73]    0.13      1.30   0.37 0.790 [0.67,0.89]
+oracle         1.00 [1.00,1.00] 1.00 [1.00,1.00]    0.00      1.00   0.00 0.950 [0.95,0.95]
+pg@60          0.58 [0.54,0.61] 0.37 [0.32,0.41]    0.33      1.60   0.00 0.496 [0.46,0.53]
+pg             0.68 [0.60,0.76] 0.50 [0.45,0.55]    0.06      2.09   0.00 0.579 [0.48,0.66]
+rl2@300        0.90 [0.86,0.93] 0.44 [0.41,0.48]    0.10      1.67   0.06 0.811 [0.78,0.84]
+rl2@60         0.66 [0.61,0.71] 0.40 [0.34,0.46]    0.30      1.53   0.19 0.574 [0.52,0.63]
+rl2            0.99 [0.97,1.00] 0.47 [0.43,0.51]    0.01      1.52   0.00 0.914 [0.90,0.92]
+visual2        0.74 [0.67,0.82] 0.28 [0.22,0.35]    0.25      1.91   0.00 0.641 [0.57,0.72]
+   MU-2 - fixed10        first-try +0.360 [+0.317,+0.407]  success +0.840 [+0.790,+0.880]  breaks -0.320 [-0.397,-0.237]  score +0.880 [+0.837,+0.916]
+   MU-2 - ladder         first-try -0.120 [-0.137,-0.103]  success -0.160 [-0.210,-0.120]  breaks +0.160 [+0.120,+0.210]  score -0.144 [-0.188,-0.107]
+   MU-2 - mu2_v0         first-try -0.310 [-0.407,-0.203]  success +0.083 [-0.023,+0.230]  breaks -0.007 [-0.057,+0.043]  score +0.084 [-0.026,+0.240]
+   MU-2 - mu2v2_noessence first-try -0.247 [-0.357,-0.117]  success -0.027 [-0.107,+0.083]  breaks +0.027 [-0.083,+0.107]  score -0.038 [-0.115,+0.070]
+   MU-2 - mu2v2_nofear   first-try -0.090 [-0.147,-0.030]  success +0.037 [-0.057,+0.143]  breaks -0.037 [-0.143,+0.057]  score +0.022 [-0.069,+0.127]
+   MU-2 - mu2v2_noprobe  first-try -0.123 [-0.157,-0.097]  success -0.073 [-0.113,-0.017]  breaks +0.073 [+0.017,+0.113]  score -0.084 [-0.122,-0.033]
+   MU-2 - mu2v2          first-try -0.247 [-0.357,-0.117]  success -0.027 [-0.107,+0.083]  breaks +0.027 [-0.083,+0.107]  score -0.038 [-0.115,+0.070]
+   MU-2 - pg@60          first-try -0.010 [-0.080,+0.080]  success +0.263 [+0.197,+0.320]  breaks -0.170 [-0.263,-0.063]  score +0.256 [+0.194,+0.309]
+   MU-2 - pg             first-try -0.143 [-0.190,-0.097]  success +0.157 [+0.043,+0.263]  breaks +0.103 [+0.053,+0.157]  score +0.173 [+0.055,+0.286]
+   MU-2 - rl2@300        first-try -0.083 [-0.130,-0.037]  success -0.057 [-0.123,+0.000]  breaks +0.063 [+0.010,+0.127]  score -0.059 [-0.123,-0.003]
+   MU-2 - rl2@60         first-try -0.040 [-0.130,+0.053]  success +0.183 [+0.117,+0.243]  breaks -0.143 [-0.213,-0.070]  score +0.178 [+0.109,+0.242]
+   MU-2 - rl2            first-try -0.110 [-0.123,-0.097]  success -0.150 [-0.203,-0.110]  breaks +0.150 [+0.110,+0.203]  score -0.162 [-0.210,-0.122]
+   MU-2 - visual2        first-try +0.080 [+0.017,+0.153]  success +0.103 [+0.033,+0.180]  breaks -0.090 [-0.163,-0.023]  score +0.111 [+0.033,+0.191]
+
+=== novel ===   (seeds: 10)
+agent                   success        FIRST-TRY  breaks  attempts  hefts            SCORE
+fixed10        0.28 [0.24,0.32] 0.28 [0.24,0.32]    0.45      1.80   0.00 0.190 [0.15,0.23]
+ladder         1.00 [1.00,1.00] 0.47 [0.42,0.52]    0.00      2.07   0.00 0.897 [0.89,0.90]
+mu2            1.00 [0.99,1.00] 0.82 [0.77,0.86]    0.00      1.19   0.24 0.930 [0.92,0.93]
+mu2_v0         0.94 [0.92,0.95] 0.86 [0.83,0.88]    0.06      1.09   0.18 0.877 [0.86,0.89]
+mu2v2_noessence 1.00 [1.00,1.00] 0.92 [0.87,0.96]    0.00      1.09   0.24 0.938 [0.94,0.94]
+mu2v2_nofear   1.00 [1.00,1.00] 0.92 [0.91,0.93]    0.00      1.11   0.00 0.945 [0.94,0.95]
+mu2v2_noprobe  1.00 [1.00,1.00] 0.88 [0.83,0.91]    0.00      1.18   0.00 0.941 [0.94,0.94]
+mu2v2          1.00 [1.00,1.00] 0.92 [0.87,0.96]    0.00      1.09   0.22 0.939 [0.94,0.94]
+oracle         1.00 [1.00,1.00] 1.00 [1.00,1.00]    0.00      1.00   0.00 0.950 [0.95,0.95]
+pg@60          0.75 [0.71,0.78] 0.54 [0.50,0.58]    0.23      1.35   0.00 0.679 [0.65,0.71]
+pg             0.91 [0.88,0.95] 0.91 [0.88,0.95]    0.09      1.00   0.00 0.863 [0.83,0.90]
+rl2@300        0.89 [0.86,0.93] 0.56 [0.50,0.62]    0.11      1.41   0.10 0.820 [0.78,0.86]
+rl2@60         0.68 [0.63,0.74] 0.41 [0.32,0.50]    0.28      1.52   0.19 0.598 [0.54,0.66]
+rl2            0.98 [0.97,1.00] 0.79 [0.65,0.92]    0.02      1.19   0.01 0.923 [0.91,0.94]
+visual2        1.00 [1.00,1.00] 0.87 [0.82,0.91]    0.00      1.18   0.00 0.941 [0.94,0.94]
+   MU-2 - fixed10        first-try +0.540 [+0.477,+0.603]  success +0.717 [+0.673,+0.757]  breaks -0.450 [-0.510,-0.400]  score +0.740 [+0.697,+0.780]
+   MU-2 - ladder         first-try +0.353 [+0.303,+0.400]  success -0.003 [-0.010,+0.000]  breaks +0.003 [+0.000,+0.010]  score +0.033 [+0.026,+0.039]
+   MU-2 - mu2_v0         first-try -0.037 [-0.067,-0.007]  success +0.060 [+0.043,+0.080]  breaks -0.060 [-0.080,-0.043]  score +0.053 [+0.038,+0.070]
+   MU-2 - mu2v2_noessence first-try -0.103 [-0.157,-0.053]  success -0.003 [-0.010,+0.000]  breaks +0.003 [+0.000,+0.010]  score -0.009 [-0.017,-0.003]
+   MU-2 - mu2v2_nofear   first-try -0.100 [-0.150,-0.053]  success -0.003 [-0.010,+0.000]  breaks +0.003 [+0.000,+0.010]  score -0.015 [-0.022,-0.010]
+   MU-2 - mu2v2_noprobe  first-try -0.057 [-0.117,-0.007]  success -0.003 [-0.010,+0.000]  breaks +0.003 [+0.000,+0.010]  score -0.011 [-0.018,-0.005]
+   MU-2 - mu2v2          first-try -0.100 [-0.150,-0.053]  success -0.003 [-0.010,+0.000]  breaks +0.003 [+0.000,+0.010]  score -0.009 [-0.017,-0.003]
+   MU-2 - pg@60          first-try +0.280 [+0.220,+0.333]  success +0.250 [+0.217,+0.287]  breaks -0.230 [-0.263,-0.200]  score +0.251 [+0.218,+0.286]
+   MU-2 - pg             first-try -0.090 [-0.150,-0.033]  success +0.083 [+0.047,+0.117]  breaks -0.083 [-0.117,-0.047]  score +0.067 [+0.030,+0.101]
+   MU-2 - rl2@300        first-try +0.260 [+0.207,+0.320]  success +0.103 [+0.067,+0.137]  breaks -0.103 [-0.137,-0.067]  score +0.110 [+0.075,+0.143]
+   MU-2 - rl2@60         first-try +0.407 [+0.320,+0.500]  success +0.317 [+0.257,+0.370]  breaks -0.280 [-0.337,-0.223]  score +0.331 [+0.269,+0.388]
+   MU-2 - rl2            first-try +0.030 [-0.110,+0.173]  success +0.013 [-0.003,+0.030]  breaks -0.013 [-0.030,+0.003]  score +0.006 [-0.008,+0.020]
+   MU-2 - visual2        first-try -0.050 [-0.113,+0.007]  success -0.003 [-0.010,+0.000]  breaks +0.003 [+0.000,+0.010]  score -0.011 [-0.019,-0.005]
+wandb: Find logs at: ./wandb/run-20261002_081057-h8z1mhy9/logs
+uploaded 302 files as artifact results_v2
+pull with: bash scripts/watch_and_pull.sh <ip> <port> v2   (it pulls the moment DONE appears)

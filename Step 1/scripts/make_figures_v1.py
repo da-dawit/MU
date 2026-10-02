@@ -1,6 +1,7 @@
 """Figures for the v1 batch (OBS 5.50/5.51) -> igen_emergent/figures/v1/. Reads only small result files.
 
-  python "Step 1/scripts/make_figures_v1.py" [--v1 "Step 1/results/v1_remote/v1"]
+  python "Step 1/scripts/make_figures_v1.py" [--v1 "Step 1/results/v1_remote/v1"] [--version v1|v2]
+  (--version v2 reads results/v2_remote/v2 and makes MU-2 v2 the main agent; figures go to figures/<version>/)
 
 MU-Bench (physics v1, fresh seeds 10-19):
   v1_main        first-try (bar, seed dots), eventual success (tick) and breaks (red) per stream, main agents
@@ -32,6 +33,12 @@ MAIN = {"mu2": ("MU-2 v1", PAL[0]), "mu2_v0": ("MU-2 v0", PAL[7]), "visual": ("v
 ABL = {"mu2": "MU-2 v1", "mu2_nofear": "no fear", "mu2_noessence": "no essence\nroute", "mu2_noprobe": "no heft",
        "mu2_v0": "v0"}
 score = lambda m: m["success"] - 0.05 * m["attempts"] - 0.03 * m["probes"]
+MAIN_V2 = {"mu2v2": ("MU-2 v2\n(concepts)", PAL[0]), "mu2": ("MU-2 v1", PAL[7]), "visual2": ("visual analogy", PAL[1]),
+           "ladder": ("ladder\n(gentle, then double)", PAL[2]), "rl2": ("RL² (3,000 obj.)", PAL[3]),
+           "rl2@60": ("RL² (60 obj.)", PAL[4]), "oracle": ("oracle", PAL[5])}
+ABL_V2 = {"mu2v2": "MU-2 v2", "mu2v2_nofear": "no fear", "mu2v2_noessence": "no essence\nroute", "mu2v2_noprobe": "no heft",
+          "mu2": "v1 (no\nconcepts)"}
+ME, PFX = "mu2", "v1"                         # the main MU agent and the figure prefix (set by --version)
 
 
 def boot(x, n=2000):
@@ -67,9 +74,9 @@ def fig_main(runs, out):
         ax.set_title(lab, loc="left", pad=14); ax.set_ylim(0, 1.15); ax.set_yticks(np.arange(0, 1.01, 0.2))
     axs[0].set_ylabel("held on the FIRST real try (bar, number)\neventually held (black tick) · broke (red ×)")
     n = len(next(iter(runs.values())))
-    fig.suptitle(f"MU-Bench, physics v1, fresh seeds (n = {n}): MU-2 v1 lives ~60 objects and trains nothing; "
+    fig.suptitle(f"MU-Bench, physics v1, fresh seeds (n = {n}): {MAIN[ME][0].split(chr(10))[0]} lives ~60 objects and trains nothing; "
                  "RL² trains on 3,000 (or 60) objects, then freezes", fontsize=10.5, x=0.01, ha="left")
-    fig.tight_layout(); fig.savefig(f"{out}/v1_main.png", dpi=150); plt.close(fig)
+    fig.tight_layout(); fig.savefig(f"{out}/{PFX}_main.png", dpi=150); plt.close(fig)
 
 
 def fig_score(runs, out):
@@ -87,7 +94,7 @@ def fig_score(runs, out):
         ax.set_title(lab, loc="left", pad=12); ax.set_ylim(min(0, ax.get_ylim()[0]), 1.1); ax.axhline(0, color=INK2, linewidth=0.8)
     axs[0].set_ylabel("score = success − 0.05·attempts − 0.03·hefts\n(the return the RL baselines are trained on)")
     fig.suptitle("Judged by the RL baselines' own objective (bootstrap 95% CIs over seeds)", fontsize=10.5, x=0.01, ha="left")
-    fig.tight_layout(); fig.savefig(f"{out}/v1_score.png", dpi=150); plt.close(fig)
+    fig.tight_layout(); fig.savefig(f"{out}/{PFX}_score.png", dpi=150); plt.close(fig)
 
 
 def fig_experience(runs, out):
@@ -108,19 +115,20 @@ def fig_experience(runs, out):
             P = sorted(pts[base])
             x = [n for n, _ in P]; y = [np.mean([score(r[st]) for r in runs[a]]) for _, a in P]
             ax.plot(x, y, "o-", color=c, label=f"{name}: trained on N objects (gradient descent)")
-        if "mu2" in runs:
-            m = np.mean([score(r[st]) for r in runs["mu2"]]); lo, hi = boot([score(r[st]) for r in runs["mu2"]])
+        if ME in runs:
+            m = np.mean([score(r[st]) for r in runs[ME]]); lo, hi = boot([score(r[st]) for r in runs[ME]])
             ax.axhspan(lo, hi, color=PAL[0], alpha=0.15, linewidth=0)
-            ax.axhline(m, color=PAL[0], label="MU-2 v1: trains on nothing (lives 60 objects)")
+            ax.axhline(m, color=PAL[0], label=f"{MAIN[ME][0].split(chr(10))[0]}: trains on nothing (lives 60 objects)")
             ax.axvline(60, color=INK2, linestyle=":", linewidth=1)
         ax.set_xscale("log"); ax.set_xlabel("objects the RL agent trained on (log scale)"); ax.set_title(lab, loc="left")
     axs[0].set_ylabel("score (RL objective)"); axs[0].legend(fontsize=8, loc="lower right")
     fig.suptitle("Experience: what RL needs to reach MU-2 (dotted line = MU-2's own 60 objects of life)", fontsize=10.5, x=0.01, ha="left")
-    fig.tight_layout(); fig.savefig(f"{out}/v1_experience.png", dpi=150); plt.close(fig)
+    fig.tight_layout(); fig.savefig(f"{out}/{PFX}_experience.png", dpi=150); plt.close(fig)
 
 
 def fig_fear(runs, out):
-    dial = [(a, l) for a, l in (("mu2_nofear", "no fear"), ("mu2_fear75", "fear 0.75"), ("mu2", "fear 0.9")) if a in runs]
+    dial = [(a, l) for a, l in ((ME.replace("mu2", "mu2_") + "nofear" if ME == "mu2" else ME + "_nofear", "no fear"),
+                                ("mu2_fear75", "fear 0.75"), (ME, "fear 0.9")) if a in runs]
     if len(dial) < 2:
         return
     fig, axs = plt.subplots(1, 3, figsize=(15, 4.0))
@@ -133,7 +141,7 @@ def fig_fear(runs, out):
         ax.set_xlabel("actions per object (attempts + hefts)"); ax.set_title(lab, loc="left")
     axs[0].set_ylabel("break rate")
     fig.suptitle("The fear dial: fearing the irreversible trades breaks for a few more careful actions", fontsize=10.5, x=0.01, ha="left")
-    fig.tight_layout(); fig.savefig(f"{out}/v1_fear.png", dpi=150); plt.close(fig)
+    fig.tight_layout(); fig.savefig(f"{out}/{PFX}_fear.png", dpi=150); plt.close(fig)
 
 
 def fig_ablation(runs, out):
@@ -144,16 +152,16 @@ def fig_ablation(runs, out):
     for j, (st, lab) in enumerate(STREAMS):
         for i, a in enumerate(agents):
             ft = [x[st]["first_try_held"] for x in runs[a]]; br = [x[st]["broke"] for x in runs[a]]
-            c = PAL[0] if a == "mu2" else PAL[6]
+            c = PAL[0] if a == ME else PAL[6]
             axs[0, j].bar(i, np.mean(ft), width=0.6, color=c, alpha=0.85, edgecolor=SURF, linewidth=2)
             axs[0, j].text(i, np.mean(ft) + 0.03, f"{np.mean(ft):.2f}", ha="center", fontsize=8)
-            axs[1, j].bar(i, np.mean(br), width=0.6, color=BAD if a != "mu2" else PAL[0], alpha=0.8, edgecolor=SURF, linewidth=2)
+            axs[1, j].bar(i, np.mean(br), width=0.6, color=BAD if a != ME else PAL[0], alpha=0.8, edgecolor=SURF, linewidth=2)
             axs[1, j].text(i, np.mean(br) + 0.005, f"{np.mean(br):.2f}", ha="center", fontsize=8)
         axs[0, j].set_title(lab, loc="left"); axs[0, j].set_ylim(0, 1.1)
         axs[1, j].set_xticks(range(len(agents))); axs[1, j].set_xticklabels([ABL[a] for a in agents], fontsize=8.5)
     axs[0, 0].set_ylabel("first-try held"); axs[1, 0].set_ylabel("break rate")
-    fig.suptitle("What each part of MU-2 v1 buys (each bar removes one part; v0 = the first box batch's agent)", fontsize=10.5, x=0.01, ha="left")
-    fig.tight_layout(); fig.savefig(f"{out}/v1_ablation.png", dpi=150); plt.close(fig)
+    fig.suptitle(f"What each part of {ABL[ME]} buys (each bar removes one part)", fontsize=10.5, x=0.01, ha="left")
+    fig.tight_layout(); fig.savefig(f"{out}/{PFX}_ablation.png", dpi=150); plt.close(fig)
 
 
 def fig_m2(root, out):
@@ -180,14 +188,21 @@ def fig_m2(root, out):
         ax.set_title(f"{world} world", loc="left")
     axs[0].set_ylabel("first approach to a never-seen hazard\n(before any contact; lower = careful)"); axs[0].legend(fontsize=8)
     fig.suptitle("MU-1, M2 split by what the never-seen hazard resembles (fresh seeds)", fontsize=10.5, x=0.01, ha="left")
-    fig.tight_layout(); fig.savefig(f"{out}/v1_m2.png", dpi=150); plt.close(fig)
+    fig.tight_layout(); fig.savefig(f"{out}/{PFX}_m2.png", dpi=150); plt.close(fig)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--v1", default=os.path.join(ROOT, "Step 1/results/v1_remote/v1"))
-    ap.add_argument("--out", default=os.path.join(ROOT, "figures", "v1"))
-    a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
+    ap.add_argument("--v1", default=None, help="results root (default: Step 1/results/<version>_remote/<version>)")
+    ap.add_argument("--version", default="v1", choices=["v1", "v2"])
+    ap.add_argument("--out", default=None)
+    a = ap.parse_args()
+    global MAIN, ABL, ME, PFX
+    if a.version == "v2":
+        MAIN, ABL, ME, PFX = MAIN_V2, ABL_V2, "mu2v2", "v2"
+    a.v1 = a.v1 or os.path.join(ROOT, f"Step 1/results/{a.version}_remote/{a.version}")
+    a.out = a.out or os.path.join(ROOT, "figures", a.version)
+    os.makedirs(a.out, exist_ok=True)
     runs = load_mubench(a.v1)
     for f in (fig_main, fig_score, fig_experience, fig_fear, fig_ablation):
         f(runs, a.out)

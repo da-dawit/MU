@@ -1,0 +1,47 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run b35xfiqh
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261002_053855-b35xfiqh
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run mubench_mu2_v0_s17
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/b35xfiqh
+wandb: uploading data; updating run metadata
+wandb: uploading data
+wandb: uploading data; uploading config.yaml
+wandb: uploading data
+wandb: uploading history steps 0-0, summary
+wandb: 
+wandb: Run history:
+wandb:            dev/attempts ▁
+wandb:               dev/broke ▁
+wandb:      dev/first_try_held ▁
+wandb:              dev/probes ▁
+wandb:             dev/success ▁
+wandb:       familiar/attempts ▁
+wandb:          familiar/broke ▁
+wandb: familiar/first_try_held ▁
+wandb:         familiar/probes ▁
+wandb:        familiar/success ▁
+wandb:                     +11 ...
+wandb: 
+wandb: Run summary:
+wandb:            dev/attempts 1.2
+wandb:               dev/broke 0.06667
+wandb:      dev/first_try_held 0.78333
+wandb:              dev/probes 0.38333
+wandb:             dev/success 0.93333
+wandb:       familiar/attempts 1
+wandb:          familiar/broke 0
+wandb: familiar/first_try_held 1
+wandb:         familiar/probes 0
+wandb:        familiar/success 1
+wandb:                     +11 ...
+wandb: 
+wandb: 🚀 View run mubench_mu2_v0_s17 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/b35xfiqh
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 4 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261002_053855-b35xfiqh/logs
+[mu2_v0 seed 17] dev: succ 0.93 brk 0.07 att 1.20 probe 0.38 | familiar: succ 1.00 brk 0.00 att 1.00 probe 0.00 | lookalike_jars: succ 0.87 brk 0.13 att 1.00 probe 1.00 | novel: succ 0.97 brk 0.03 att 1.03 probe 0.20 | 21s

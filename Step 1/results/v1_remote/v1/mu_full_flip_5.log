@@ -1,0 +1,45 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run jho6p3rs
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261002_053751-jho6p3rs
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run mu1_full_flip_s5
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/jho6p3rs
+wandb: updating run metadata
+wandb: uploading wandb-summary.json
+wandb: uploading history steps 40-40, summary
+wandb: 
+wandb: Run history:
+wandb:      burn/both_off_repeat ▁
+wandb:       burn/first_approach ▁
+wandb:          burn/live_repeat ▁
+wandb: burn/tables_frozen_repeat ▁
+wandb:       burn/zlesion_repeat ▁
+wandb:           deployed/deaths ▁
+wandb:            deployed/level ▁
+wandb:        deployed/mean_life ▁
+wandb:             global_update ▁▁▁▂▂▂▂▂▂▃▃▃▃▃▃▄▄▄▄▄▅▅▅▅▅▅▆▆▆▆▆▆▇▇▇▇▇▇██
+wandb:    m2/haz0_first_approach ▁
+wandb:                        +2 ...
+wandb: 
+wandb: Run summary:
+wandb:      burn/both_off_repeat 16.87109
+wandb:       burn/first_approach 0.24336
+wandb:          burn/live_repeat 4.82812
+wandb: burn/tables_frozen_repeat 15.28906
+wandb:       burn/zlesion_repeat 4.375
+wandb:           deployed/deaths 1203
+wandb:            deployed/level -0.26593
+wandb:        deployed/mean_life 162.79884
+wandb:             global_update 41
+wandb:    m2/haz0_first_approach 0.27653
+wandb:                        +2 ...
+wandb: 
+wandb: 🚀 View run mu1_full_flip_s5 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/jho6p3rs
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 4 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261002_053751-jho6p3rs/logs
+[done] mu_full_flip seed 5: life -0.276 -> -0.271, deployed -0.2659, 1711s
