@@ -1,0 +1,44 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run 547jkmp6
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261003_095839-547jkmp6
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run mubench_pg@60_s38
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/547jkmp6
+wandb: uploading data; updating run metadata
+wandb: uploading data
+wandb: 
+wandb: Run history:
+wandb:            dev/attempts ▁
+wandb:               dev/broke ▁
+wandb:      dev/first_try_held ▁
+wandb:              dev/probes ▁
+wandb:             dev/success ▁
+wandb:       familiar/attempts ▁
+wandb:          familiar/broke ▁
+wandb: familiar/first_try_held ▁
+wandb:         familiar/probes ▁
+wandb:        familiar/success ▁
+wandb:                     +17 ...
+wandb: 
+wandb: Run summary:
+wandb:            dev/attempts 1.48333
+wandb:               dev/broke 0.08333
+wandb:      dev/first_try_held 0.66667
+wandb:              dev/probes 0
+wandb:             dev/success 0.86667
+wandb:       familiar/attempts 1.26667
+wandb:          familiar/broke 0.2
+wandb: familiar/first_try_held 0.63333
+wandb:         familiar/probes 0
+wandb:        familiar/success 0.8
+wandb:                     +17 ...
+wandb: 
+wandb: 🚀 View run mubench_pg@60_s38 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/547jkmp6
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 4 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261003_095839-547jkmp6/logs
+[pg@60 seed 38] train_last500: succ 0.82 brk 0.15 att 1.40 probe 0.00 | dev: succ 0.87 brk 0.08 att 1.48 probe 0.00 | familiar: succ 0.80 brk 0.20 att 1.27 probe 0.00 | lookalike_jars: succ 0.60 brk 0.37 att 1.57 probe 0.00 | novel: succ 0.67 brk 0.27 att 1.77 probe 0.00 | 31s

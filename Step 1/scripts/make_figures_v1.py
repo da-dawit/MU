@@ -38,6 +38,12 @@ MAIN_V2 = {"mu2v2": ("MU-2 v2\n(concepts)", PAL[0]), "mu2": ("MU-2 v1", PAL[7]),
            "rl2@60": ("RL² (60 obj.)", PAL[4]), "oracle": ("oracle", PAL[5])}
 ABL_V2 = {"mu2v2": "MU-2 v2", "mu2v2_nofear": "no fear", "mu2v2_noessence": "no essence\nroute", "mu2v2_noprobe": "no heft",
           "mu2": "v1 (no\nconcepts)"}
+MAIN_V22 = {"mu2v22": ("MU-2 v2.2", PAL[0]), "mu2v2": ("MU-2 v2", PAL[7]), "visual22": ("visual analogy", PAL[1]),
+            "ladder": ("ladder\n(gentle, then double)", PAL[2]), "rl2": ("RL² (3,000 obj.)", PAL[3]),
+            "varibad": ("VariBAD (3,000 obj.)", PAL[5]), "ppo": ("PPO (3,000 obj.)", "#b0412f"), "td3": ("TD3 (3,000 obj.)", PAL[4]),
+            "rl2@60": ("RL² (60 obj.)", "#f3c76a"), "oracle": ("oracle", INK)}
+ABL_V22 = {"mu2v22": "MU-2 v2.2", "mu2v22_noprobe": "no heft", "visual22": "looks only", "mu2v2": "v2 (feel-first\nover kinds)",
+           "mu2": "v1 (no\nconcepts)"}
 ME, PFX = "mu2", "v1"                         # the main MU agent and the figure prefix (set by --version)
 
 
@@ -98,7 +104,7 @@ def fig_score(runs, out):
 
 
 def fig_experience(runs, out):
-    fams = [("rl2", "RL²", PAL[3]), ("pg", "PG-bandit", PAL[4])]
+    fams = [("rl2", "RL²", PAL[3]), ("varibad", "VariBAD", PAL[5]), ("pg", "PG-bandit", PAL[4])]
     pts = {}
     for base, _, _ in fams:
         for a in runs:
@@ -194,12 +200,14 @@ def fig_m2(root, out):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--v1", default=None, help="results root (default: Step 1/results/<version>_remote/<version>)")
-    ap.add_argument("--version", default="v1", choices=["v1", "v2"])
+    ap.add_argument("--version", default="v1", choices=["v1", "v2", "v22"])
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
     global MAIN, ABL, ME, PFX
     if a.version == "v2":
         MAIN, ABL, ME, PFX = MAIN_V2, ABL_V2, "mu2v2", "v2"
+    if a.version == "v22":
+        MAIN, ABL, ME, PFX = MAIN_V22, ABL_V22, "mu2v22", "v22"
     a.v1 = a.v1 or os.path.join(ROOT, f"Step 1/results/{a.version}_remote/{a.version}")
     a.out = a.out or os.path.join(ROOT, "figures", a.version)
     os.makedirs(a.out, exist_ok=True)

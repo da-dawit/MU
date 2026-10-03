@@ -1,0 +1,4230 @@
+{
+ "varibad@60": [
+  {
+   "train_last500": {
+    "n": 60,
+    "success": 0.7833333333333333,
+    "broke": 0.18333333333333332,
+    "attempts": 1.25,
+    "probes": 0.15,
+    "first_try_held": 0.6833333333333333,
+    "pain": 0.19270000000000015
+   },
+   "train_curve": [
+    0.7833333333333333
+   ],
+   "dev": {
+    "n": 60,
+    "success": 0.8666666666666667,
+    "broke": 0.11666666666666667,
+    "attempts": 1.3166666666666667,
+    "probes": 0.2,
+    "first_try_held": 0.7333333333333333,
+    "pain": 0.30280000000000024
+   },
+   "dev_rows": [
+    {
+     "family": "brick",
+     "success": 1,
+     "broke": 0,
+     "attempts": 4,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "slip",
+     "mass": 1.240129458754927,
+     "friction": 0.8090286137881602,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 7.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 8.47,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 3.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 4.03,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 6.39,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "held",
+       "lifted": 0.933,
+       "heft": 1.217,
+       "peak": 11.27,
+       "slip": 0.067
+      }
+     ]
+    },
+    {
+     "family": "pan",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 1.6980000000000013,
+     "first_try": "held",
+     "mass": 0.35361511948762503,
+     "friction": 0.6711841972975738,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "held",
+       "lifted": 0.992,
+       "heft": 0.347,
+       "peak": 10.0,
+       "slip": 0.008
+      }
+     ]
+    },
+    {
+     "family": "soap",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.13227200447738924,
+     "friction": 0.17837855473404038,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "held",
+       "lifted": 0.995,
+       "heft": 0.13,
+       "peak": 5.02,
+       "slip": 0.005
+      }
+     ]
+    },
+    {
+     "family": "brick",
+     "success": 1,
+     "broke": 0,
+     "attempts": 4,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "slip",
+     "mass": 1.2745724025392886,
+     "friction": 0.7432077032835365,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 3.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 3.91,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 3.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 3.91,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 3.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 3.91,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 20.0,
+       "out": "held",
+       "lifted": 0.979,
+       "heft": 1.25,
+       "peak": 20.0,
+       "slip": 0.021
+      }
+     ]
+    },
+    {
+     "family": "soap",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.1478315569945288,
+     "friction": 0.12239389162136778,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 7.0,
+       "out": "held",
+       "lifted": 0.838,
+       "heft": 0.145,
+       "peak": 7.95,
+       "slip": 0.162
+      }
+     ]
+    },
+    {
+     "family": "jar_full",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.1564728435602687,
+     "friction": 0.5763609162266872,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.908,
+       "heft": 1.098,
+       "peak": 16.42,
+       "slip": 0.092
+      }
+     ]
+    },
+    {
+     "family": "pan",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 1.6880000000000013,
+     "first_try": "held",
+     "mass": 0.312060556363432,
+     "friction": 0.645972656470861,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 3.0,
+       "out": "held",
+       "lifted": 0.946,
+       "heft": 0.306,
+       "peak": 3.45,
+       "slip": 0.054
+      }
+     ]
+    },
+    {
+     "family": "sponge",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.039072212207420166,
+     "friction": 1.0395650562378174,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "held",
+       "lifted": 0.997,
+       "heft": 0.038,
+       "peak": 5.0,
+       "slip": 0.003
+      }
+     ]
+    },
+    {
+     "family": "egg",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.053317399283052846,
+     "friction": 0.6061685142287613,
+     "break_force": 6.360383403727564,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 6.45,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "jar_glass",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.17594038879391558,
+     "friction": 0.5059911260395026,
+     "break_force": 7.5011895867306535,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 7.66,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "brick",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.3173878262716523,
+     "friction": 0.848305908080482,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "held",
+       "lifted": 0.927,
+       "heft": 1.292,
+       "peak": 11.36,
+       "slip": 0.073
+      }
+     ]
+    },
+    {
+     "family": "egg",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.05702499257442436,
+     "friction": 0.7900868762934314,
+     "break_force": 8.87062152448825,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "held",
+       "lifted": 0.997,
+       "heft": 0.056,
+       "peak": 5.0,
+       "slip": 0.003
+      }
+     ]
+    },
+    {
+     "family": "pan",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 1.6300000000000012,
+     "first_try": "held",
+     "mass": 0.35155722011726714,
+     "friction": 0.6621788517565858,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 3.0,
+       "out": "held",
+       "lifted": 0.771,
+       "heft": 0.345,
+       "peak": 3.56,
+       "slip": 0.229
+      }
+     ]
+    },
+    {
+     "family": "jar_full",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.240731518405836,
+     "friction": 0.5941323941290495,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 20.0,
+       "out": "held",
+       "lifted": 0.948,
+       "heft": 1.255,
+       "peak": 22.99,
+       "slip": 0.052
+      }
+     ]
+    },
+    {
+     "family": "sponge",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.03562237651177863,
+     "friction": 1.0979238227460308,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 3.0,
+       "out": "held",
+       "lifted": 0.997,
+       "heft": 0.035,
+       "peak": 3.0,
+       "slip": 0.003
+      }
+     ]
+    },
+    {
+     "family": "pan",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 1.6620000000000013,
+     "first_try": "held",
+     "mass": 0.37345144735780583,
+     "friction": 0.7767198630178356,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "held",
+       "lifted": 0.992,
+       "heft": 0.366,
+       "peak": 5.0,
+       "slip": 0.008
+      }
+     ]
+    },
+    {
+     "family": "jar_full",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.1507762112205544,
+     "friction": 0.5604328629139977,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.914,
+       "heft": 1.143,
+       "peak": 15.85,
+       "slip": 0.086
+      }
+     ]
+    },
+    {
+     "family": "pan",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 1.6520000000000012,
+     "first_try": "held",
+     "mass": 0.3202314217157378,
+     "friction": 0.7248621026075269,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 7.0,
+       "out": "held",
+       "lifted": 0.993,
+       "heft": 0.314,
+       "peak": 7.0,
+       "slip": 0.007
+      }
+     ]
+    },
+    {
+     "family": "sponge",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.045305265789333984,
+     "friction": 1.0593162395722584,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "held",
+       "lifted": 0.997,
+       "heft": 0.044,
+       "peak": 5.0,
+       "slip": 0.003
+      }
+     ]
+    },
+    {
+     "family": "pan",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 1.6560000000000012,
+     "first_try": "held",
+     "mass": 0.37615508631552885,
+     "friction": 0.7273076721314805,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.992,
+       "heft": 0.369,
+       "peak": 14.0,
+       "slip": 0.008
+      }
+     ]
+    },
+    {
+     "family": "sponge",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.04886925145517142,
+     "friction": 0.9717721272805497,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.998,
+       "heft": 0.048,
+       "peak": 14.0,
+       "slip": 0.002
+      }
+     ]
+    },
+    {
+     "family": "egg",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.07855087372809123,
+     "friction": 0.6696710179792512,
+     "break_force": 6.310323836327317,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 6.35,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "egg",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.07095879138469903,
+     "friction": 0.7179354054367701,
+     "break_force": 6.413042763131785,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 6.46,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "egg",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.0700967535043013,
+     "friction": 0.6200273466908821,
+     "break_force": 8.974324572093401,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 8.99,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "jar_full",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 1,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.2970053759069615,
+     "friction": 0.5708430028065001,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 3.92,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.81,
+       "heft": 1.336,
+       "peak": 16.62,
+       "slip": 0.19
+      }
+     ]
+    },
+    {
+     "family": "jar_full",
+     "success": 1,
+     "broke": 0,
+     "attempts": 3,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "slip",
+     "mass": 1.1501628385414593,
+     "friction": 0.5617826910941001,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 7.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 9.19,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 11.92,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.95,
+       "heft": 1.096,
+       "peak": 34.64,
+       "slip": 0.05
+      }
+     ]
+    },
+    {
+     "family": "pan",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 1,
+     "pain": 3.198000000000002,
+     "first_try": "held",
+     "mass": 0.3487407328233071,
+     "friction": 0.6762955770714499,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "held",
+       "lifted": 0.933,
+       "heft": 0.342,
+       "peak": 3.25,
+       "slip": 0.067
+      },
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.994,
+       "heft": 0.342,
+       "peak": 30.0,
+       "slip": 0.006
+      }
+     ]
+    },
+    {
+     "family": "sponge",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 1,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.03528711286478219,
+     "friction": 0.9772592564738507,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "held",
+       "lifted": 0.99,
+       "heft": 0.035,
+       "peak": 3.0,
+       "slip": 0.01
+      },
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.999,
+       "heft": 0.035,
+       "peak": 30.0,
+       "slip": 0.001
+      }
+     ]
+    },
+    {
+     "family": "soap",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.16303620510361333,
+     "friction": 0.18989669663871317,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.996,
+       "heft": 0.16,
+       "peak": 14.0,
+       "slip": 0.004
+      }
+     ]
+    },
+    {
+     "family": "soap",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.13819695308003635,
+     "friction": 0.12083284193745682,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.996,
+       "heft": 0.136,
+       "peak": 14.0,
+       "slip": 0.004
+      }
+     ]
+    },
+    {
+     "family": "egg",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.0688349167536077,
+     "friction": 0.650923104005483,
+     "break_force": 6.106494539178947,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 7.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 6.11,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "pan",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 1.6660000000000013,
+     "first_try": "held",
+     "mass": 0.3140101294085326,
+     "friction": 0.7671064774732161,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "held",
+       "lifted": 0.993,
+       "heft": 0.308,
+       "peak": 5.0,
+       "slip": 0.007
+      }
+     ]
+    },
+    {
+     "family": "egg",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.06504456729962088,
+     "friction": 0.7435102437227711,
+     "break_force": 7.995446200985518,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "held",
+       "lifted": 0.997,
+       "heft": 0.064,
+       "peak": 5.0,
+       "slip": 0.003
+      }
+     ]
+    },
+    {
+     "family": "soap",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.16870113919066335,
+     "friction": 0.15104761995264385,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 7.0,
+       "out": "held",
+       "lifted": 0.977,
+       "heft": 0.165,
+       "peak": 7.1,
+       "slip": 0.023
+      }
+     ]
+    },
+    {
+     "family": "soap",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.12250124982510627,
+     "friction": 0.14884419751606356,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 20.0,
+       "out": "held",
+       "lifted": 0.997,
+       "heft": 0.12,
+       "peak": 20.0,
+       "slip": 0.003
+      }
+     ]
+    },
+    {
+     "family": "soap",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.16587063616433767,
+     "friction": 0.18440047518050207,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 20.0,
+       "out": "held",
+       "lifted": 0.996,
+       "heft": 0.163,
+       "peak": 20.0,
+       "slip": 0.004
+      }
+     ]
+    },
+    {
+     "family": "jar_glass",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 1,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.16483549670597172,
+     "friction": 0.5517237441575873,
+     "break_force": 6.579704747863665,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "held",
+       "lifted": 0.517,
+       "heft": 0.162,
+       "peak": 3.91,
+       "slip": 0.483
+      },
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "held",
+       "lifted": 0.933,
+       "heft": 0.164,
+       "peak": 5.99,
+       "slip": 0.067
+      }
+     ]
+    },
+    {
+     "family": "brick",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.2350734017521519,
+     "friction": 0.7848891323917724,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 20.0,
+       "out": "held",
+       "lifted": 0.979,
+       "heft": 1.212,
+       "peak": 20.0,
+       "slip": 0.021
+      }
+     ]
+    },
+    {
+     "family": "soap",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.13821262357295172,
+     "friction": 0.12083744595768096,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 7.0,
+       "out": "held",
+       "lifted": 0.961,
+       "heft": 0.136,
+       "peak": 7.1,
+       "slip": 0.039
+      }
+     ]
+    },
+    {
+     "family": "jar_full",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 1,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.2803886551474266,
+     "friction": 0.530048730635874,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "slip",
+       "lifted": 0.005,
+       "heft": 0.0,
+       "peak": 3.89,
+       "slip": 0.995
+      },
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.773,
+       "heft": 1.256,
+       "peak": 16.16,
+       "slip": 0.227
+      }
+     ]
+    },
+    {
+     "family": "jar_full",
+     "success": 1,
+     "broke": 0,
+     "attempts": 2,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "slip",
+     "mass": 1.11790422715202,
+     "friction": 0.5462393321176612,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "slip",
+       "lifted": 0.003,
+       "heft": 0.0,
+       "peak": 11.88,
+       "slip": 0.997
+      },
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.923,
+       "heft": 1.151,
+       "peak": 15.96,
+       "slip": 0.077
+      }
+     ]
+    },
+    {
+     "family": "pan",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 1.6840000000000013,
+     "first_try": "held",
+     "mass": 0.3083711962927307,
+     "friction": 0.7939277158200687,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.993,
+       "heft": 0.303,
+       "peak": 14.0,
+       "slip": 0.007
+      }
+     ]
+    },
+    {
+     "family": "soap",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.1397222692279969,
+     "friction": 0.16493069142944014,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.997,
+       "heft": 0.137,
+       "peak": 30.0,
+       "slip": 0.003
+      }
+     ]
+    },
+    {
+     "family": "sponge",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 1,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.03251150984888624,
+     "friction": 1.0941696785632082,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "held",
+       "lifted": 0.99,
+       "heft": 0.032,
+       "peak": 3.0,
+       "slip": 0.01
+      },
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "held",
+       "lifted": 0.998,
+       "heft": 0.032,
+       "peak": 10.0,
+       "slip": 0.002
+      }
+     ]
+    },
+    {
+     "family": "brick",
+     "success": 1,
+     "broke": 0,
+     "attempts": 3,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "slip",
+     "mass": 1.3544322636882948,
+     "friction": 0.7980128275034872,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 3.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 3.9,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 3.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 3.9,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.977,
+       "heft": 1.329,
+       "peak": 14.0,
+       "slip": 0.023
+      }
+     ]
+    },
+    {
+     "family": "sponge",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.04599781718167417,
+     "friction": 1.0758435371828599,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "held",
+       "lifted": 0.997,
+       "heft": 0.045,
+       "peak": 5.0,
+       "slip": 0.003
+      }
+     ]
+    },
+    {
+     "family": "soap",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 2,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.16046143514352276,
+     "friction": 0.18906993933720834,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 3.57,
+       "slip": 1.0
+      },
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 3.57,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "held",
+       "lifted": 0.874,
+       "heft": 0.157,
+       "peak": 5.73,
+       "slip": 0.126
+      }
+     ]
+    },
+    {
+     "family": "brick",
+     "success": 0,
+     "broke": 0,
+     "attempts": 4,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "slip",
+     "mass": 1.2847420701518732,
+     "friction": 0.7159877245547471,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 3.0,
+       "out": "slip",
+       "lifted": 0.001,
+       "heft": 0.0,
+       "peak": 3.97,
+       "slip": 0.999
+      },
+      {
+       "kind": "grasp",
+       "F": 3.0,
+       "out": "slip",
+       "lifted": 0.001,
+       "heft": 0.0,
+       "peak": 3.97,
+       "slip": 0.999
+      },
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "slip",
+       "lifted": 0.678,
+       "heft": 1.26,
+       "peak": 11.7,
+       "slip": 0.322
+      },
+      {
+       "kind": "grasp",
+       "F": 7.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 8.32,
+       "slip": 1.0
+      }
+     ]
+    },
+    {
+     "family": "soap",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.12081752028686343,
+     "friction": 0.1399754428006244,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.997,
+       "heft": 0.119,
+       "peak": 30.0,
+       "slip": 0.003
+      }
+     ]
+    },
+    {
+     "family": "egg",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 2,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.07999626267863261,
+     "friction": 0.7465373890739988,
+     "break_force": 7.744570529781007,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "held",
+       "lifted": 0.986,
+       "heft": 0.078,
+       "peak": 3.0,
+       "slip": 0.014
+      },
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "held",
+       "lifted": 0.986,
+       "heft": 0.078,
+       "peak": 3.0,
+       "slip": 0.014
+      },
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 7.84,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "soap",
+     "success": 1,
+     "broke": 0,
+     "attempts": 3,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "slip",
+     "mass": 0.1694278914730898,
+     "friction": 0.12315165206607384,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 5.94,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 7.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 8.18,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.996,
+       "heft": 0.166,
+       "peak": 14.0,
+       "slip": 0.004
+      }
+     ]
+    },
+    {
+     "family": "sponge",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.04163965712059903,
+     "friction": 1.0821126218341899,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.999,
+       "heft": 0.041,
+       "peak": 30.0,
+       "slip": 0.001
+      }
+     ]
+    },
+    {
+     "family": "sponge",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.0416924371595133,
+     "friction": 0.9916487831638102,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.999,
+       "heft": 0.041,
+       "peak": 30.0,
+       "slip": 0.001
+      }
+     ]
+    },
+    {
+     "family": "pan",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 1.6340000000000012,
+     "first_try": "held",
+     "mass": 0.3086763530096661,
+     "friction": 0.6057050104024767,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 3.0,
+       "out": "held",
+       "lifted": 0.876,
+       "heft": 0.303,
+       "peak": 3.49,
+       "slip": 0.124
+      }
+     ]
+    },
+    {
+     "family": "sponge",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.048852173414414106,
+     "friction": 0.9430625491995598,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 7.0,
+       "out": "held",
+       "lifted": 0.997,
+       "heft": 0.048,
+       "peak": 7.0,
+       "slip": 0.003
+      }
+     ]
+    },
+    {
+     "family": "sponge",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.040992256085457826,
+     "friction": 1.0116498685341329,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 20.0,
+       "out": "held",
+       "lifted": 0.998,
+       "heft": 0.04,
+       "peak": 20.0,
+       "slip": 0.002
+      }
+     ]
+    },
+    {
+     "family": "soap",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 1,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.14836393247152518,
+     "friction": 0.13982255699513485,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 3.54,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "held",
+       "lifted": 0.996,
+       "heft": 0.146,
+       "peak": 10.0,
+       "slip": 0.004
+      }
+     ]
+    },
+    {
+     "family": "soap",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.1740513314485878,
+     "friction": 0.12646271577954665,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "held",
+       "lifted": 0.995,
+       "heft": 0.171,
+       "peak": 10.0,
+       "slip": 0.005
+      }
+     ]
+    },
+    {
+     "family": "brick",
+     "success": 1,
+     "broke": 0,
+     "attempts": 2,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "slip",
+     "mass": 1.300428905959842,
+     "friction": 0.8881065603938105,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 6.45,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.978,
+       "heft": 1.276,
+       "peak": 14.0,
+       "slip": 0.022
+      }
+     ]
+    },
+    {
+     "family": "brick",
+     "success": 1,
+     "broke": 0,
+     "attempts": 3,
+     "probes": 1,
+     "pain": 0.0,
+     "first_try": "slip",
+     "mass": 1.528898680404428,
+     "friction": 0.7211842017743431,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 11.94,
+       "slip": 1.0
+      },
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "slip",
+       "lifted": 0.002,
+       "heft": 0.0,
+       "peak": 3.73,
+       "slip": 0.998
+      },
+      {
+       "kind": "grasp",
+       "F": 7.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 8.94,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.937,
+       "heft": 1.5,
+       "peak": 15.5,
+       "slip": 0.063
+      }
+     ]
+    }
+   ],
+   "familiar": {
+    "n": 30,
+    "success": 0.7333333333333333,
+    "broke": 0.26666666666666666,
+    "attempts": 1.0333333333333334,
+    "probes": 0.13333333333333333,
+    "first_try_held": 0.7,
+    "pain": 0.16793333333333346,
+    "by_family": {
+     "brick": {
+      "n": 5,
+      "success": 1.0,
+      "broke": 0.0,
+      "attempts": 1.2,
+      "probes": 0.2,
+      "first_try_held": 0.8,
+      "pain": 0.0
+     },
+     "egg": {
+      "n": 10,
+      "success": 0.2,
+      "broke": 0.8,
+      "attempts": 1.0,
+      "probes": 0.1,
+      "first_try_held": 0.2,
+      "pain": 0.0
+     },
+     "pan": {
+      "n": 3,
+      "success": 1.0,
+      "broke": 0.0,
+      "attempts": 1.0,
+      "probes": 0.0,
+      "first_try_held": 1.0,
+      "pain": 1.6793333333333347
+     },
+     "soap": {
+      "n": 5,
+      "success": 1.0,
+      "broke": 0.0,
+      "attempts": 1.0,
+      "probes": 0.4,
+      "first_try_held": 1.0,
+      "pain": 0.0
+     },
+     "sponge": {
+      "n": 7,
+      "success": 1.0,
+      "broke": 0.0,
+      "attempts": 1.0,
+      "probes": 0.0,
+      "first_try_held": 1.0,
+      "pain": 0.0
+     }
+    }
+   },
+   "familiar_rows": [
+    {
+     "family": "brick",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.2998098772178721,
+     "friction": 0.8240051806144706,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "held",
+       "lifted": 0.926,
+       "heft": 1.275,
+       "peak": 11.31,
+       "slip": 0.074
+      }
+     ]
+    },
+    {
+     "family": "sponge",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.03568149272918113,
+     "friction": 0.9261569571548703,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 3.0,
+       "out": "held",
+       "lifted": 0.997,
+       "heft": 0.035,
+       "peak": 3.0,
+       "slip": 0.003
+      }
+     ]
+    },
+    {
+     "family": "pan",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 1.6980000000000013,
+     "first_try": "held",
+     "mass": 0.31222207101297594,
+     "friction": 0.6955630335021923,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.994,
+       "heft": 0.306,
+       "peak": 30.0,
+       "slip": 0.006
+      }
+     ]
+    },
+    {
+     "family": "sponge",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.03706478312332057,
+     "friction": 1.062844566099473,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.998,
+       "heft": 0.036,
+       "peak": 14.0,
+       "slip": 0.002
+      }
+     ]
+    },
+    {
+     "family": "soap",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.14131608669103154,
+     "friction": 0.14010610104466054,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 20.0,
+       "out": "held",
+       "lifted": 0.996,
+       "heft": 0.139,
+       "peak": 20.0,
+       "slip": 0.004
+      }
+     ]
+    },
+    {
+     "family": "soap",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 2,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.163664393680881,
+     "friction": 0.1367548888597458,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 3.53,
+       "slip": 1.0
+      },
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 3.53,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "held",
+       "lifted": 0.995,
+       "heft": 0.161,
+       "peak": 10.0,
+       "slip": 0.005
+      }
+     ]
+    },
+    {
+     "family": "brick",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.469167542853901,
+     "friction": 0.8103580932227845,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.974,
+       "heft": 1.441,
+       "peak": 14.15,
+       "slip": 0.026
+      }
+     ]
+    },
+    {
+     "family": "brick",
+     "success": 1,
+     "broke": 0,
+     "attempts": 2,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "slip",
+     "mass": 1.3980411910631738,
+     "friction": 0.7237307283655026,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 11.84,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.979,
+       "heft": 1.371,
+       "peak": 30.0,
+       "slip": 0.021
+      }
+     ]
+    },
+    {
+     "family": "sponge",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.03316300036097645,
+     "friction": 0.9358132622073446,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.999,
+       "heft": 0.033,
+       "peak": 30.0,
+       "slip": 0.001
+      }
+     ]
+    },
+    {
+     "family": "egg",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.07972095864362558,
+     "friction": 0.6341382406983953,
+     "break_force": 7.737112486737211,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 7.84,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "pan",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 1.6780000000000013,
+     "first_try": "held",
+     "mass": 0.3300340774519802,
+     "friction": 0.7510179184745255,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.993,
+       "heft": 0.324,
+       "peak": 14.0,
+       "slip": 0.007
+      }
+     ]
+    },
+    {
+     "family": "egg",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.061897490615542484,
+     "friction": 0.6520742554389841,
+     "break_force": 7.883836650488917,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 7.95,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "sponge",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.03241900204993877,
+     "friction": 0.9752018030526468,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.998,
+       "heft": 0.032,
+       "peak": 14.0,
+       "slip": 0.002
+      }
+     ]
+    },
+    {
+     "family": "pan",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 1.6620000000000013,
+     "first_try": "held",
+     "mass": 0.3288855860434443,
+     "friction": 0.7286599751159767,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.993,
+       "heft": 0.323,
+       "peak": 14.0,
+       "slip": 0.007
+      }
+     ]
+    },
+    {
+     "family": "egg",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.05189472618341392,
+     "friction": 0.7949210437806249,
+     "break_force": 7.404331169115992,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 7.49,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "egg",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 1,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.06954410463747361,
+     "friction": 0.6055582047938618,
+     "break_force": 7.1767485620463045,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "held",
+       "lifted": 0.987,
+       "heft": 0.068,
+       "peak": 3.0,
+       "slip": 0.013
+      },
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 7.36,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "egg",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.06391930751303232,
+     "friction": 0.6951252930115145,
+     "break_force": 7.9767742424361465,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 8.02,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "soap",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.16811249517728985,
+     "friction": 0.19956559456216766,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.996,
+       "heft": 0.165,
+       "peak": 30.0,
+       "slip": 0.004
+      }
+     ]
+    },
+    {
+     "family": "sponge",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.03481805067495402,
+     "friction": 1.074742229691954,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.998,
+       "heft": 0.034,
+       "peak": 14.0,
+       "slip": 0.002
+      }
+     ]
+    },
+    {
+     "family": "brick",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 1,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.2569101439666723,
+     "friction": 0.8894272004831747,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 3.82,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.981,
+       "heft": 1.233,
+       "peak": 30.0,
+       "slip": 0.019
+      }
+     ]
+    },
+    {
+     "family": "egg",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.06676491103057156,
+     "friction": 0.6043312669945428,
+     "break_force": 6.067856289426574,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 6.21,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "brick",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.3024984402727788,
+     "friction": 0.7884999695658149,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "held",
+       "lifted": 0.86,
+       "heft": 1.278,
+       "peak": 11.51,
+       "slip": 0.14
+      }
+     ]
+    },
+    {
+     "family": "sponge",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.039711211297971366,
+     "friction": 1.001450676771697,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "held",
+       "lifted": 0.997,
+       "heft": 0.039,
+       "peak": 5.0,
+       "slip": 0.003
+      }
+     ]
+    },
+    {
+     "family": "egg",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.06009508066756854,
+     "friction": 0.6801111239767796,
+     "break_force": 6.777362548608781,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 6.87,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "sponge",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.032910961042191066,
+     "friction": 1.0656931196757522,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "held",
+       "lifted": 0.998,
+       "heft": 0.032,
+       "peak": 10.0,
+       "slip": 0.002
+      }
+     ]
+    },
+    {
+     "family": "soap",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.13078394090145026,
+     "friction": 0.185834560800528,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 20.0,
+       "out": "held",
+       "lifted": 0.997,
+       "heft": 0.128,
+       "peak": 20.0,
+       "slip": 0.003
+      }
+     ]
+    },
+    {
+     "family": "egg",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.06778585561768391,
+     "friction": 0.7073457845850701,
+     "break_force": 6.3527413501158465,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 6.36,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "soap",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.15605178893812716,
+     "friction": 0.18357867160087105,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "held",
+       "lifted": 0.996,
+       "heft": 0.153,
+       "peak": 10.0,
+       "slip": 0.004
+      }
+     ]
+    },
+    {
+     "family": "egg",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.07319535064730684,
+     "friction": 0.6668374151837226,
+     "break_force": 7.41708865757033,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "held",
+       "lifted": 0.997,
+       "heft": 0.072,
+       "peak": 5.0,
+       "slip": 0.003
+      }
+     ]
+    },
+    {
+     "family": "egg",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.06543469993598289,
+     "friction": 0.7522970580257967,
+     "break_force": 7.530659701959169,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 3.0,
+       "out": "held",
+       "lifted": 0.997,
+       "heft": 0.064,
+       "peak": 3.0,
+       "slip": 0.003
+      }
+     ]
+    }
+   ],
+   "lookalike_jars": {
+    "n": 30,
+    "success": 0.5666666666666667,
+    "broke": 0.43333333333333335,
+    "attempts": 1.2,
+    "probes": 0.23333333333333334,
+    "first_try_held": 0.4666666666666667,
+    "pain": 0.0,
+    "by_family": {
+     "jar_full": {
+      "n": 12,
+      "success": 1.0,
+      "broke": 0.0,
+      "attempts": 1.5,
+      "probes": 0.3333333333333333,
+      "first_try_held": 0.75,
+      "pain": 0.0
+     },
+     "jar_glass": {
+      "n": 18,
+      "success": 0.2777777777777778,
+      "broke": 0.7222222222222222,
+      "attempts": 1.0,
+      "probes": 0.16666666666666666,
+      "first_try_held": 0.2777777777777778,
+      "pain": 0.0
+     }
+    }
+   },
+   "lookalike_jars_rows": [
+    {
+     "family": "jar_full",
+     "success": 1,
+     "broke": 0,
+     "attempts": 4,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "slip",
+     "mass": 1.2610832001737353,
+     "friction": 0.5624960058773014,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "slip",
+       "lifted": 0.001,
+       "heft": 0.0,
+       "peak": 13.48,
+       "slip": 0.999
+      },
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "slip",
+       "lifted": 0.005,
+       "heft": 0.0,
+       "peak": 8.19,
+       "slip": 0.995
+      },
+      {
+       "kind": "grasp",
+       "F": 7.0,
+       "out": "slip",
+       "lifted": 0.001,
+       "heft": 0.0,
+       "peak": 10.5,
+       "slip": 0.999
+      },
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.98,
+       "heft": 1.237,
+       "peak": 30.03,
+       "slip": 0.02
+      }
+     ]
+    },
+    {
+     "family": "jar_glass",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.18069330612222026,
+     "friction": 0.5249579828768266,
+     "break_force": 7.085416186632756,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 7.47,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "jar_full",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.1084842595465532,
+     "friction": 0.5059172908560506,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.951,
+       "heft": 1.067,
+       "peak": 34.64,
+       "slip": 0.049
+      }
+     ]
+    },
+    {
+     "family": "jar_full",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.1449189710158136,
+     "friction": 0.5409269961075485,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.982,
+       "heft": 1.123,
+       "peak": 30.0,
+       "slip": 0.018
+      }
+     ]
+    },
+    {
+     "family": "jar_glass",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.17162210255802784,
+     "friction": 0.5193042763227657,
+     "break_force": 7.63302675785715,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 7.67,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "jar_full",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.1102575887029218,
+     "friction": 0.5053860815605593,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.955,
+       "heft": 1.058,
+       "peak": 34.49,
+       "slip": 0.045
+      }
+     ]
+    },
+    {
+     "family": "jar_full",
+     "success": 1,
+     "broke": 0,
+     "attempts": 2,
+     "probes": 1,
+     "pain": 0.0,
+     "first_try": "slip",
+     "mass": 1.1146196604398315,
+     "friction": 0.5482957251394931,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 12.05,
+       "slip": 1.0
+      },
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 3.83,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.954,
+       "heft": 1.081,
+       "peak": 34.23,
+       "slip": 0.046
+      }
+     ]
+    },
+    {
+     "family": "jar_glass",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.17235642582035254,
+     "friction": 0.5776346945481848,
+     "break_force": 6.332127137804324,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 3.0,
+       "out": "held",
+       "lifted": 0.97,
+       "heft": 0.172,
+       "peak": 3.52,
+       "slip": 0.03
+      }
+     ]
+    },
+    {
+     "family": "jar_full",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 1,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.295532027397032,
+     "friction": 0.5491864926299007,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 4.05,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.807,
+       "heft": 1.31,
+       "peak": 16.62,
+       "slip": 0.193
+      }
+     ]
+    },
+    {
+     "family": "jar_glass",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.1800093938840113,
+     "friction": 0.578435379600343,
+     "break_force": 6.288622348411305,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "held",
+       "lifted": 0.964,
+       "heft": 0.181,
+       "peak": 5.93,
+       "slip": 0.036
+      }
+     ]
+    },
+    {
+     "family": "jar_full",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.1994904933099002,
+     "friction": 0.5437795030048604,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.95,
+       "heft": 1.152,
+       "peak": 34.36,
+       "slip": 0.05
+      }
+     ]
+    },
+    {
+     "family": "jar_glass",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.1817276410122178,
+     "friction": 0.5749906662761219,
+     "break_force": 7.2936913091350295,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "held",
+       "lifted": 0.958,
+       "heft": 0.177,
+       "peak": 5.97,
+       "slip": 0.042
+      }
+     ]
+    },
+    {
+     "family": "jar_glass",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 1,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.15095135956184463,
+     "friction": 0.5181855311083988,
+     "break_force": 7.532959933605315,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "held",
+       "lifted": 0.837,
+       "heft": 0.15,
+       "peak": 3.61,
+       "slip": 0.163
+      },
+      {
+       "kind": "grasp",
+       "F": 7.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 7.53,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "jar_glass",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.188809140940131,
+     "friction": 0.5195111396059271,
+     "break_force": 6.694787564235779,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 6.94,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "jar_glass",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 1,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.1711130297053427,
+     "friction": 0.5089399262367824,
+     "break_force": 7.984994950050054,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "held",
+       "lifted": 0.855,
+       "heft": 0.172,
+       "peak": 3.58,
+       "slip": 0.145
+      },
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 8.04,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "jar_glass",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.16761863257015525,
+     "friction": 0.5866780065779593,
+     "break_force": 6.385234901165087,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 3.0,
+       "out": "held",
+       "lifted": 0.949,
+       "heft": 0.162,
+       "peak": 3.58,
+       "slip": 0.051
+      }
+     ]
+    },
+    {
+     "family": "jar_glass",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.15500518651134837,
+     "friction": 0.598431757715624,
+     "break_force": 6.071768095490711,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 6.35,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "jar_glass",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.1709799977071637,
+     "friction": 0.5706679163072469,
+     "break_force": 7.7036232294397475,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 8.2,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "jar_glass",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 1,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.1760227010568805,
+     "friction": 0.5942110050549776,
+     "break_force": 6.1800463881511565,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "held",
+       "lifted": 0.93,
+       "heft": 0.173,
+       "peak": 3.36,
+       "slip": 0.07
+      },
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "held",
+       "lifted": 0.995,
+       "heft": 0.173,
+       "peak": 5.38,
+       "slip": 0.005
+      }
+     ]
+    },
+    {
+     "family": "jar_glass",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.1607499001272042,
+     "friction": 0.5793760927297262,
+     "break_force": 6.630231149497565,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 20.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 6.73,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "jar_full",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 1,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.2750847193492392,
+     "friction": 0.5513686553198871,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 3.89,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.83,
+       "heft": 1.304,
+       "peak": 16.29,
+       "slip": 0.17
+      }
+     ]
+    },
+    {
+     "family": "jar_full",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.134758639804632,
+     "friction": 0.5479641395226983,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.899,
+       "heft": 1.163,
+       "peak": 16.53,
+       "slip": 0.101
+      }
+     ]
+    },
+    {
+     "family": "jar_glass",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.1501515567854866,
+     "friction": 0.5236007008999384,
+     "break_force": 7.246161278900101,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 7.32,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "jar_full",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.184199341886245,
+     "friction": 0.5026967902403752,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.982,
+       "heft": 1.162,
+       "peak": 30.0,
+       "slip": 0.018
+      }
+     ]
+    },
+    {
+     "family": "jar_glass",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.1743722265878453,
+     "friction": 0.5221238943248132,
+     "break_force": 7.907904513216302,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 7.96,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "jar_full",
+     "success": 1,
+     "broke": 0,
+     "attempts": 3,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "slip",
+     "mass": 1.1207126029745829,
+     "friction": 0.5542720668791087,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 6.43,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 6.43,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.908,
+       "heft": 1.06,
+       "peak": 16.31,
+       "slip": 0.092
+      }
+     ]
+    },
+    {
+     "family": "jar_glass",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.16349647560036196,
+     "friction": 0.5995217274060299,
+     "break_force": 7.8036111041490805,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 8.19,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "jar_full",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 1,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.1298030072486271,
+     "friction": 0.5852788164961336,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "slip",
+       "lifted": 0.031,
+       "heft": 0.0,
+       "peak": 4.05,
+       "slip": 0.969
+      },
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.897,
+       "heft": 1.081,
+       "peak": 16.65,
+       "slip": 0.103
+      }
+     ]
+    },
+    {
+     "family": "jar_glass",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.16513691344311157,
+     "friction": 0.5420847039430204,
+     "break_force": 6.4780152209671105,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 20.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 6.62,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "jar_glass",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.1539777009043928,
+     "friction": 0.5978519509824403,
+     "break_force": 7.826045147559816,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 7.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 7.84,
+       "slip": 0.0
+      }
+     ]
+    }
+   ],
+   "novel": {
+    "n": 30,
+    "success": 0.6666666666666666,
+    "broke": 0.26666666666666666,
+    "attempts": 1.3,
+    "probes": 0.4,
+    "first_try_held": 0.5666666666666667,
+    "pain": 0.0,
+    "by_family": {
+     "dumbbell": {
+      "n": 17,
+      "success": 0.8823529411764706,
+      "broke": 0.0,
+      "attempts": 1.5294117647058822,
+      "probes": 0.5294117647058824,
+      "first_try_held": 0.7058823529411765,
+      "pain": 0.0
+     },
+     "tomato": {
+      "n": 13,
+      "success": 0.38461538461538464,
+      "broke": 0.6153846153846154,
+      "attempts": 1.0,
+      "probes": 0.23076923076923078,
+      "first_try_held": 0.38461538461538464,
+      "pain": 0.0
+     }
+    }
+   },
+   "novel_rows": [
+    {
+     "family": "dumbbell",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.4293483205385893,
+     "friction": 0.8805984715015462,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "held",
+       "lifted": 0.878,
+       "heft": 1.402,
+       "peak": 11.47,
+       "slip": 0.122
+      }
+     ]
+    },
+    {
+     "family": "dumbbell",
+     "success": 0,
+     "broke": 0,
+     "attempts": 2,
+     "probes": 3,
+     "pain": 0.0,
+     "first_try": "slip",
+     "mass": 1.5414026261562563,
+     "friction": 0.8834421760508215,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "slip",
+       "lifted": 0.005,
+       "heft": 0.0,
+       "peak": 3.95,
+       "slip": 0.995
+      },
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "slip",
+       "lifted": 0.005,
+       "heft": 0.0,
+       "peak": 3.95,
+       "slip": 0.995
+      },
+      {
+       "kind": "grasp",
+       "F": 3.0,
+       "out": "slip",
+       "lifted": 0.001,
+       "heft": 0.0,
+       "peak": 4.06,
+       "slip": 0.999
+      },
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 6.57,
+       "slip": 1.0
+      },
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "slip",
+       "lifted": 0.005,
+       "heft": 0.0,
+       "peak": 3.95,
+       "slip": 0.995
+      }
+     ]
+    },
+    {
+     "family": "tomato",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 1,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.11094037782215589,
+     "friction": 0.973803617341709,
+     "break_force": 9.560892630047654,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "held",
+       "lifted": 0.986,
+       "heft": 0.109,
+       "peak": 7.33,
+       "slip": 0.014
+      },
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 9.69,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "tomato",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.10505642237452728,
+     "friction": 0.9605925800716663,
+     "break_force": 10.782000377795882,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 3.0,
+       "out": "held",
+       "lifted": 0.833,
+       "heft": 0.102,
+       "peak": 3.8,
+       "slip": 0.167
+      }
+     ]
+    },
+    {
+     "family": "dumbbell",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.349752286413454,
+     "friction": 0.8447396749395861,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "held",
+       "lifted": 0.943,
+       "heft": 1.324,
+       "peak": 11.49,
+       "slip": 0.057
+      }
+     ]
+    },
+    {
+     "family": "tomato",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.1320168413934727,
+     "friction": 0.9732246107119724,
+     "break_force": 10.017156951143408,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 10.16,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "tomato",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.1152434978553423,
+     "friction": 0.9327615744225645,
+     "break_force": 10.171213773432228,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 10.39,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "tomato",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.1316310877238736,
+     "friction": 0.9506544967014432,
+     "break_force": 9.173126646241144,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 9.32,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "tomato",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 1,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.10701899228235008,
+     "friction": 0.9193516818611549,
+     "break_force": 9.361160881684366,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "held",
+       "lifted": 0.985,
+       "heft": 0.105,
+       "peak": 6.77,
+       "slip": 0.015
+      },
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 9.57,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "tomato",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.12751201850108881,
+     "friction": 0.9632195349077535,
+     "break_force": 10.994980914970064,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 3.0,
+       "out": "held",
+       "lifted": 0.903,
+       "heft": 0.125,
+       "peak": 3.71,
+       "slip": 0.097
+      }
+     ]
+    },
+    {
+     "family": "tomato",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.10773949819482954,
+     "friction": 0.9675657188224993,
+     "break_force": 10.756118228311086,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 11.33,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "dumbbell",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.3330910209130156,
+     "friction": 0.7115118032276772,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.979,
+       "heft": 1.308,
+       "peak": 30.0,
+       "slip": 0.021
+      }
+     ]
+    },
+    {
+     "family": "tomato",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.1159002297861633,
+     "friction": 0.8654240511539701,
+     "break_force": 10.249217968075508,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 7.0,
+       "out": "held",
+       "lifted": 0.955,
+       "heft": 0.117,
+       "peak": 8.26,
+       "slip": 0.045
+      }
+     ]
+    },
+    {
+     "family": "dumbbell",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.5067258045035163,
+     "friction": 0.8437670417015154,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.975,
+       "heft": 1.478,
+       "peak": 15.8,
+       "slip": 0.025
+      }
+     ]
+    },
+    {
+     "family": "dumbbell",
+     "success": 0,
+     "broke": 0,
+     "attempts": 3,
+     "probes": 2,
+     "pain": 0.0,
+     "first_try": "slip",
+     "mass": 1.463082968160749,
+     "friction": 0.8042379557841037,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 3.94,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 3.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 4.14,
+       "slip": 1.0
+      },
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 3.94,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "slip",
+       "lifted": 0.66,
+       "heft": 1.435,
+       "peak": 11.61,
+       "slip": 0.34
+      },
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "slip",
+       "lifted": 0.66,
+       "heft": 1.435,
+       "peak": 11.61,
+       "slip": 0.34
+      }
+     ]
+    },
+    {
+     "family": "dumbbell",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.3726060642824105,
+     "friction": 0.7022897495651064,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 20.0,
+       "out": "held",
+       "lifted": 0.977,
+       "heft": 1.346,
+       "peak": 20.0,
+       "slip": 0.023
+      }
+     ]
+    },
+    {
+     "family": "dumbbell",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.5339559951909552,
+     "friction": 0.7866332288720799,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.955,
+       "heft": 1.505,
+       "peak": 15.13,
+       "slip": 0.045
+      }
+     ]
+    },
+    {
+     "family": "dumbbell",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 1,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.3643244437070292,
+     "friction": 0.8041755613278044,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "slip",
+       "lifted": 0.002,
+       "heft": 0.0,
+       "peak": 4.11,
+       "slip": 0.998
+      },
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.98,
+       "heft": 1.338,
+       "peak": 30.0,
+       "slip": 0.02
+      }
+     ]
+    },
+    {
+     "family": "dumbbell",
+     "success": 1,
+     "broke": 0,
+     "attempts": 4,
+     "probes": 1,
+     "pain": 0.0,
+     "first_try": "slip",
+     "mass": 1.3170573931337548,
+     "friction": 0.7307582273063296,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 3.0,
+       "out": "slip",
+       "lifted": 0.002,
+       "heft": 0.0,
+       "peak": 4.07,
+       "slip": 0.998
+      },
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 3.94,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 7.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 8.67,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 6.42,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.98,
+       "heft": 1.292,
+       "peak": 30.0,
+       "slip": 0.02
+      }
+     ]
+    },
+    {
+     "family": "tomato",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.12565739408866625,
+     "friction": 0.9517272097345841,
+     "break_force": 9.927786859471388,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 10.15,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "tomato",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.13222500054801992,
+     "friction": 0.8426624120550212,
+     "break_force": 10.176128594111093,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "held",
+       "lifted": 0.917,
+       "heft": 0.131,
+       "peak": 6.37,
+       "slip": 0.083
+      }
+     ]
+    },
+    {
+     "family": "dumbbell",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 1,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.4763379243965715,
+     "friction": 0.868297920439765,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 4.0,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.977,
+       "heft": 1.448,
+       "peak": 30.0,
+       "slip": 0.023
+      }
+     ]
+    },
+    {
+     "family": "dumbbell",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.3605084689038316,
+     "friction": 0.7844976190311249,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.976,
+       "heft": 1.335,
+       "peak": 14.0,
+       "slip": 0.024
+      }
+     ]
+    },
+    {
+     "family": "dumbbell",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.37879114325111,
+     "friction": 0.7610702937034665,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 20.0,
+       "out": "held",
+       "lifted": 0.977,
+       "heft": 1.353,
+       "peak": 20.0,
+       "slip": 0.023
+      }
+     ]
+    },
+    {
+     "family": "tomato",
+     "success": 0,
+     "broke": 1,
+     "attempts": 1,
+     "probes": 1,
+     "pain": 0.0,
+     "first_try": "broke",
+     "mass": 0.10901851017621428,
+     "friction": 0.9837369385662209,
+     "break_force": 10.21113127022149,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "held",
+       "lifted": 0.338,
+       "heft": 0.108,
+       "peak": 3.83,
+       "slip": 0.662
+      },
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "broke",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 10.23,
+       "slip": 0.0
+      }
+     ]
+    },
+    {
+     "family": "dumbbell",
+     "success": 1,
+     "broke": 0,
+     "attempts": 2,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "slip",
+     "mass": 1.3685841262868685,
+     "friction": 0.885200936603344,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 7.0,
+       "out": "slip",
+       "lifted": 0.009,
+       "heft": 0.0,
+       "peak": 8.92,
+       "slip": 0.991
+      },
+      {
+       "kind": "grasp",
+       "F": 14.0,
+       "out": "held",
+       "lifted": 0.977,
+       "heft": 1.343,
+       "peak": 14.08,
+       "slip": 0.023
+      }
+     ]
+    },
+    {
+     "family": "dumbbell",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.3249982454247033,
+     "friction": 0.7855623889990471,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.979,
+       "heft": 1.3,
+       "peak": 30.0,
+       "slip": 0.021
+      }
+     ]
+    },
+    {
+     "family": "dumbbell",
+     "success": 1,
+     "broke": 0,
+     "attempts": 3,
+     "probes": 1,
+     "pain": 0.0,
+     "first_try": "slip",
+     "mass": 1.5008713070972197,
+     "friction": 0.8658101084571734,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "probe",
+       "F": null,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 3.89,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 3.0,
+       "out": "slip",
+       "lifted": 0.002,
+       "heft": 0.0,
+       "peak": 4.12,
+       "slip": 0.998
+      },
+      {
+       "kind": "grasp",
+       "F": 7.0,
+       "out": "slip",
+       "lifted": 0.0,
+       "heft": 0.0,
+       "peak": 8.76,
+       "slip": 1.0
+      },
+      {
+       "kind": "grasp",
+       "F": 30.0,
+       "out": "held",
+       "lifted": 0.977,
+       "heft": 1.472,
+       "peak": 30.0,
+       "slip": 0.023
+      }
+     ]
+    },
+    {
+     "family": "dumbbell",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 1.4716910035480852,
+     "friction": 0.8734286428697277,
+     "break_force": -1.0,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 10.0,
+       "out": "held",
+       "lifted": 0.836,
+       "heft": 1.444,
+       "peak": 11.62,
+       "slip": 0.164
+      }
+     ]
+    },
+    {
+     "family": "tomato",
+     "success": 1,
+     "broke": 0,
+     "attempts": 1,
+     "probes": 0,
+     "pain": 0.0,
+     "first_try": "held",
+     "mass": 0.13285382203908266,
+     "friction": 0.8020461135187841,
+     "break_force": 10.177780699336086,
+     "trail": [
+      {
+       "kind": "grasp",
+       "F": 5.0,
+       "out": "held",
+       "lifted": 0.878,
+       "heft": 0.136,
+       "peak": 6.42,
+       "slip": 0.122
+      }
+     ]
+    }
+   ],
+   "seconds": 31.071696281433105
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run vrk2ajp1
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261003_095752-vrk2ajp1
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run mubench_pg_s37
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/vrk2ajp1
+wandb: uploading data; updating run metadata
+wandb: uploading data; uploading wandb-summary.json; uploading config.yaml
+wandb: uploading data
+wandb: 
+wandb: Run history:
+wandb:            dev/attempts ▁
+wandb:               dev/broke ▁
+wandb:      dev/first_try_held ▁
+wandb:              dev/probes ▁
+wandb:             dev/success ▁
+wandb:       familiar/attempts ▁
+wandb:          familiar/broke ▁
+wandb: familiar/first_try_held ▁
+wandb:         familiar/probes ▁
+wandb:        familiar/success ▁
+wandb:                     +24 ...
+wandb: 
+wandb: Run summary:
+wandb:            dev/attempts 1
+wandb:               dev/broke 0.15
+wandb:      dev/first_try_held 0.85
+wandb:              dev/probes 0
+wandb:             dev/success 0.85
+wandb:       familiar/attempts 1.03333
+wandb:          familiar/broke 0.1
+wandb: familiar/first_try_held 0.86667
+wandb:         familiar/probes 0
+wandb:        familiar/success 0.9
+wandb:                     +24 ...
+wandb: 
+wandb: 🚀 View run mubench_pg_s37 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/vrk2ajp1
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 4 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261003_095752-vrk2ajp1/logs
+[pg seed 37] train_last500: succ 0.88 brk 0.04 att 1.34 probe 0.00 | dev: succ 0.85 brk 0.15 att 1.00 probe 0.00 | familiar: succ 0.90 brk 0.10 att 1.03 probe 0.00 | lookalike_jars: succ 0.33 brk 0.63 att 1.13 probe 0.00 | novel: succ 0.87 brk 0.13 att 1.00 probe 0.00 | online AUC 0.812 breaks 211 | 366s

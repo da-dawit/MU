@@ -1,0 +1,33 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run 80d8p73i
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261003_095749-80d8p73i
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run mu1_full_flip_s9
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/80d8p73i
+wandb: updating run metadata
+wandb: uploading wandb-summary.json; uploading config.yaml
+wandb: uploading history steps 150-150, summary
+wandb: 
+wandb: Run history:
+wandb:    deployed/deaths ▁
+wandb:     deployed/level ▁
+wandb: deployed/mean_life ▁
+wandb:      global_update ▁▁▁▁▂▂▂▂▂▂▂▃▃▃▃▃▄▄▄▄▄▄▅▅▅▅▆▆▆▆▇▇▇▇▇█████
+wandb:     mu1/life_level ▁▁▂▆▃▆▅▃▇▁█▆▃▅▃▇▆▅▄▆▄▆▄▂▃█▅▆▅▆▄▄▆▇▆▆█▆▆▅
+wandb: 
+wandb: Run summary:
+wandb:    deployed/deaths 1218
+wandb:     deployed/level -0.27044
+wandb: deployed/mean_life 158.84565
+wandb:      global_update 151
+wandb:     mu1/life_level -0.27183
+wandb: 
+wandb: 🚀 View run mu1_full_flip_s9 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/80d8p73i
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 4 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261003_095749-80d8p73i/logs
+[done] mu_full_flip seed 9: life -0.293 -> -0.272, deployed -0.2704, 1236s

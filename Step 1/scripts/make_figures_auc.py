@@ -22,7 +22,8 @@ plt.rcParams.update({"figure.facecolor": SURF, "axes.facecolor": SURF, "axes.edg
                      "axes.spines.right": False, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.8,
                      "font.size": 10, "axes.titlesize": 11, "legend.frameon": False, "lines.linewidth": 2})
 STEP = 256 * 128
-AG = {"mu2v22": ("MU-2 v2.2 (no training)", PAL[0], "-"), "ladder": ("ladder rule (fixed)", PAL[2], "--"),
+AG = {"mu2v22": ("MU-2 v2.2 (no training)", PAL[0], "-"), "mu2v2": ("MU-2 v2 (no training)", PAL[7], "-"),
+      "ladder": ("ladder rule (fixed)", PAL[2], "--"),
       "rl2": ("RL² (meta-RL)", PAL[3], "-"), "varibad": ("VariBAD (meta-RL, belief)", PAL[5], "-"),
       "ppo": ("PPO", PAL[1], "-"), "td3": ("TD3 (continuous force)", PAL[4], "-"), "pg": ("PG-bandit", PAL[6], "-"),
       "oracle": ("oracle (knows the physics)", INK, ":")}
@@ -31,9 +32,12 @@ AG = {"mu2v22": ("MU-2 v2.2 (no training)", PAL[0], "-"), "ladder": ("ladder rul
 def fig_grid(out):
     fig, axs = plt.subplots(1, 2, figsize=(13, 4.4), sharey=True)
     for ax, world in zip(axs, ("stable", "flip")):
-        M = [np.array(json.load(open(f))["curves"][0]["perf"])
-             for root in (os.path.join(ROOT, "Step 1/results/und_remote/und/mu"), os.path.join(ROOT, "Step 1/results/v1_remote/v1/mu"))
-             for f in sorted(glob.glob(f"{root}/mu_full_{world}/mu_seed*.json"))]
+        M = [np.array(json.load(open(f))["curves"][0]["perf"])        # the long lives (4.9 M steps) when they exist
+             for f in sorted(glob.glob(os.path.join(ROOT, f"Step 1/results/v22_remote/v22/mu_long/mu_full_{world}/mu_seed*.json")))]
+        if not M:
+            M = [np.array(json.load(open(f))["curves"][0]["perf"])
+                 for root in (os.path.join(ROOT, "Step 1/results/und_remote/und/mu"), os.path.join(ROOT, "Step 1/results/v1_remote/v1/mu"))
+                 for f in sorted(glob.glob(f"{root}/mu_full_{world}/mu_seed*.json"))]
         P = [json.load(open(f))["logs"][0] for f in sorted(glob.glob(os.path.join(ROOT, f"Step 1/results/pem_remote/pem/runs/pem_plain_{world}/vanilla_seed?.json")))]
         if not M or not P:
             continue
@@ -51,7 +55,7 @@ def fig_grid(out):
                 transform=ax.transAxes, fontsize=9)
         ax.set_xlabel("environment steps (millions)"); ax.set_title(f"{world} world", loc="left")
     axs[0].set_ylabel("level (higher is better; sampled actions)"); axs[0].legend(fontsize=8, loc="upper right")
-    fig.suptitle("Learning efficiency in the grid: MU-1 starts where PPO ends — PPO needs ~4.75 M steps to reach MU-1's FIRST rollout",
+    fig.suptitle("Learning efficiency in the grid: MU-1 (no training) vs vanilla PPO (training) on the same environment steps",
                  fontsize=10.5, x=0.01, ha="left")
     fig.tight_layout(); fig.savefig(f"{out}/grid_mu1_vs_ppo.png", dpi=150); plt.close(fig)
 

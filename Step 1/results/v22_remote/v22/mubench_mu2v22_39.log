@@ -1,0 +1,44 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run 0g6mg6co
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261003_095907-0g6mg6co
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run mubench_mu2v22_s39
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/0g6mg6co
+wandb: updating run metadata
+wandb: uploading wandb-summary.json; uploading config.yaml
+wandb: 
+wandb: Run history:
+wandb:            dev/attempts ▁
+wandb:               dev/broke ▁
+wandb:      dev/first_try_held ▁
+wandb:              dev/probes ▁
+wandb:             dev/success ▁
+wandb:       familiar/attempts ▁
+wandb:          familiar/broke ▁
+wandb: familiar/first_try_held ▁
+wandb:         familiar/probes ▁
+wandb:        familiar/success ▁
+wandb:                     +18 ...
+wandb: 
+wandb: Run summary:
+wandb:            dev/attempts 1.66667
+wandb:               dev/broke 0.01667
+wandb:      dev/first_try_held 0.53333
+wandb:              dev/probes 0.1
+wandb:             dev/success 0.96667
+wandb:       familiar/attempts 1.06667
+wandb:          familiar/broke 0
+wandb: familiar/first_try_held 0.93333
+wandb:         familiar/probes 0
+wandb:        familiar/success 1
+wandb:                     +18 ...
+wandb: 
+wandb: 🚀 View run mubench_mu2v22_s39 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/0g6mg6co
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 4 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261003_095907-0g6mg6co/logs
+[mu2v22 seed 39] dev: succ 0.97 brk 0.02 att 1.67 probe 0.10 | familiar: succ 1.00 brk 0.00 att 1.07 probe 0.00 | lookalike_jars: succ 1.00 brk 0.00 att 1.20 probe 0.63 | novel: succ 1.00 brk 0.00 att 1.17 probe 0.07 | online AUC 0.939 breaks 0 | 596s

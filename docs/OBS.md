@@ -2259,3 +2259,83 @@ AUC over the first 1.31 M steps (MU-1's whole life; 8 MU-1 seeds, 4 PPO seeds):
 - 8 long MU-1 lives.
 - CPU only. About 1 hour on 200 cores; the long MU-1 lives dominate.
 - Verdicts: `report_v22.py` (V22a–f), `report_auc.py` (A1–A4), `report_mubench.py`.
+
+### 5.55 The v2.2 + efficiency batch: MU-2 learns far faster and breaks almost nothing while learning; trained PPO/VariBAD end slightly higher (2026-10-03)
+
+**Run.** Box 77.104.167.149 (192 cores); `run_queue_v22.sh`; 09:56–10:19 UTC; 188 jobs, 0 failures; pulled 10:20.
+Results: `Step 1/results/v22_remote/v22/`. Figures: `figures/auc/`, `figures/v22/`.
+
+**Learning efficiency: A1–A4 all PASS.** Same 3,000-object stream for every agent, 10 seeds; score per object; the RL
+agents' curve is their training (exploring) performance.
+
+| agent | AUC@100 | AUC@300 | AUC@1000 | AUC@3000 | objects broken while learning | competence (median objects) |
+|---|---|---|---|---|---|---|
+| **MU-2 v2.2** | 0.890 | **0.921** | **0.934** | **0.938** | **3.6** | **100** |
+| VariBAD | 0.726 | 0.773 | 0.875 | 0.915 | 54.6 | 299 |
+| RL² | 0.734 | 0.771 | 0.870 | 0.909 | 57.4 | 298 |
+| PPO | 0.721 | 0.715 | 0.740 | 0.833 | 242.0 | 1196 |
+| PG-bandit | 0.733 | 0.750 | 0.788 | 0.809 | 225.3 | 434 |
+| TD3 | 0.703 | 0.640 | 0.687 | 0.753 | 551.6 | 2395 (some never) |
+| ladder rule (no learning) | 0.912 | 0.912 | 0.912 | 0.912 | 0 | 100 |
+| MU-2 v2 (no exemplar feel-first) | 0.857 | 0.858 | 0.860 | 0.860 | 250.3 | 106 |
+| oracle | 0.950 | 0.950 | 0.950 | 0.950 | 0.2 | 100 |
+
+Paired differences (MU-2 v2.2 minus each):
+- **A1, AUC@300:** PPO +0.206, TD3 +0.281, RL² +0.150, VariBAD +0.148, PG +0.170; all CIs well above 0.
+- **A2, AUC@3000:** PPO +0.105, TD3 +0.185.
+- **A3, breaks:** PPO −238, TD3 −548, RL² −54, VariBAD −51.
+- **A4, competence medians:** 100 vs 1,196 (PPO) and 2,395 (TD3).
+
+What the table shows:
+- **v2.2's fix matters over a long life.** v2 keeps breaking jars all its life (250 breaks; its merged jar concept never
+  splits); v2.2 breaks 3.6.
+- **The ladder rule** is ahead of MU-2 only over the first 100 objects (0.912 vs 0.890).
+
+**Grid, full PPO budget** (8 long MU-1 lives, 150 rollouts = 4.9 M steps, fresh seeds 8–11):
+
+| world | MU-1 AUC | PPO AUC | MU-1 final (last 10 rollouts) | PPO final |
+|---|---|---|---|---|
+| stable | −0.278 | −0.393 | −0.280 | −0.287 |
+| flip | −0.266 | −0.380 | −0.270 | −0.316 |
+
+- MU-1 is competent from its first rollout and improves only slightly over its life.
+- In the stable world PPO's final level about equals MU-1's; in the flip world MU-1 stays ahead.
+
+**Pre-registered v2.2 verdicts (`report_v22.py`, fresh seeds 30–39):**
+
+| id | result | verdict |
+|---|---|---|
+| V22a | jars: breaks 0.063, success 0.937 | FAIL (narrowly; v2: 0.133 / 0.867) |
+| V22b | score vs RL² (3,000): familiar +0.005, novel +0.012; jars −0.060 [−0.131, +0.001] | FAIL (jars) |
+| V22c | vs RL² (60): +0.164 / +0.389 / +0.308. vs RL² (300): +0.064 / +0.095 / +0.146 | PASS |
+| V22d | first-try vs ladder: familiar +0.347, novel +0.390; jars +0.010 | FAIL (jars) |
+| V22e | jars score, v2.2 − v2: +0.044 [−0.029, +0.131] | FAIL |
+| V22f | jar first-try, v2.2 − looks only: +0.207 [+0.090, +0.340] | PASS |
+
+**Final performance after the RL agents' 3,000 training objects (frozen):**
+
+| score | familiar | jars | novel |
+|---|---|---|---|
+| MU-2 v2.2 | 0.943 | 0.861 | 0.939 |
+| PPO (greedy) | 0.949 | 0.929 | 0.947 |
+| VariBAD | 0.948 | 0.921 | 0.946 |
+| RL² | 0.938 | 0.922 | 0.927 |
+| TD3 | 0.830 | 0.655 | 0.744 |
+| RL² (60 objects) | 0.779 | 0.473 | 0.631 |
+
+**Honest reading.**
+- **Efficiency is MU's clear win.** It is competent within its first ~100 objects and breaks almost nothing while
+  learning. Deep RL needs 300 (meta-RL) to over 1,000 (PPO, TD3) objects and breaks 55–550 on the way.
+- **At equal experience, MU-2 wins everywhere.**
+- **After 3,000 training objects, greedy PPO and VariBAD end slightly higher**: by 0.005–0.008 on familiar and never-seen
+  families and by 0.06–0.07 on jars, where MU-2 still breaks 6%.
+- **TD3 is far below MU-2 throughout.**
+
+**Rigor caveat.** The AUC curves above use each RL agent's training (exploring) performance. RL papers, the TD3 paper
+included, report evaluation curves: the greedy policy tested at checkpoints. PPO's greedy policy is far better than its
+exploring one (0.949 vs 0.833 at the end). The next batch must add evaluation curves:
+- **Checkpoints:** 25, 50, 100, 200, 300, 500, 1000, 2000 and 3000 objects.
+- **Evaluation set:** a fixed set of 60 objects.
+- **Frozen copies:** RL agents frozen; MU-2 evaluated from a frozen copy, with no memory written across evaluation objects.
+
+Only then can "much better AUC than PPO/TD3" be claimed against the standard measure.
