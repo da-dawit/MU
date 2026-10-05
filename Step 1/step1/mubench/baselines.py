@@ -39,7 +39,7 @@ class PGBandit:
     def choose(self):
         logits = self.net(self.app)
         p = torch.softmax(logits, -1)
-        a = int(torch.multinomial(p, 1, generator=self.gen))
+        a = int(torch.argmax(p)) if (getattr(self, "greedy", False) and not self.train_mode) else int(torch.multinomial(p, 1, generator=self.gen))
         if self.train_mode:
             self.logps.append(torch.log_softmax(logits, -1)[a])
         return "grasp", float(FORCES[a])
@@ -86,7 +86,8 @@ class RL2:
     def choose(self):
         self.h = self.gru(self._x(), self.h)
         logits = self.head(self.h)[0]
-        a = int(torch.multinomial(torch.softmax(logits, -1), 1, generator=self.gen))
+        a = int(torch.argmax(logits)) if (getattr(self, "greedy", False) and not self.train_mode) else \
+            int(torch.multinomial(torch.softmax(logits, -1), 1, generator=self.gen))
         if self.train_mode:
             self.logps.append(torch.log_softmax(logits, -1)[a])
         self._a = a
@@ -157,7 +158,8 @@ class VariBAD:
     def choose(self):
         mu, lv = self._belief()
         logits = self.pi(torch.cat([self.app, mu.detach(), lv.detach()]))
-        a = int(torch.multinomial(torch.softmax(logits, -1), 1, generator=self.gen))
+        a = int(torch.argmax(logits)) if (getattr(self, "greedy", False) and not self.train_mode) else \
+            int(torch.multinomial(torch.softmax(logits, -1), 1, generator=self.gen))
         if self.train_mode:
             self.logps.append(torch.log_softmax(logits, -1)[a])
         self._a = a

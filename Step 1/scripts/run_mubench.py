@@ -10,7 +10,7 @@ looks only: no feel, no heft), ladder (gentle first, double after a slip), oracl
 """
 from __future__ import annotations
 
-import argparse, json, sys, time
+import argparse, copy, json, sys, time
 from pathlib import Path
 import numpy as np
 
@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from step1.mubench.env import MUBenchEnv, FAMILIES, NOVEL, sample_object          # noqa: E402
 from step1.mubench.mu2 import MU2, Oracle, Fixed, Ladder, PROBE                   # noqa: E402
 from step1.mubench.mu2_v0 import MU2v0                                            # noqa: E402
-from step1.mubench.mu2_v2 import MU2v2, MU2v21, MU2v22                            # noqa: E402
+from step1.mubench.mu2_v2 import MU2v2, MU2v21, MU2v22, MU2v23                    # noqa: E402
 from step1.mubench.baselines import PGBandit, RL2, VariBAD, PPO, TD3             # noqa: E402
 from step1.training.wandb_logger import WandbLogger                               # noqa: E402
 
@@ -55,6 +55,12 @@ def make(name, env, seed):
         return MU2v22(probe=False, seed=seed)
     if base == "visual22":
         return MU2v22(felt=False, probe=False, seed=seed)
+    if base == "mu2v23":                                        # v2.3: the grip, too, from "which past object is this like?"
+        return MU2v23(seed=seed)
+    if base == "mu2v23_noprobe":
+        return MU2v23(probe=False, seed=seed)
+    if base == "visual23":
+        return MU2v23(felt=False, probe=False, seed=seed)
     if base == "mu2_nofear":
         return MU2(fear=None, seed=seed)
     if base == "mu2_fear75":
@@ -120,6 +126,44 @@ def run_stream(agent, env, objs, K):
     return rows
 
 
+EVAL_AT = (25, 50, 100, 200, 300, 500, 1000, 2000, 3000)
+
+
+def frozen_score(agent, objs, seed, K):
+    """Evaluate a FROZEN copy (the standard RL evaluation curve): RL agents act greedily and learn nothing; MU agents act on
+    their beliefs without exploration and write no memory across the evaluation objects (adaptation WITHIN an object stays,
+    as RL²'s hidden state does). The live agent is untouched."""
+    learner = hasattr(agent, "train_mode") or hasattr(agent, "kinds")
+    for attr in ("logps", "beliefs", "pairs", "ep"):                  # per-object scratch (reset at the next object anyway)
+        if isinstance(getattr(agent, attr, None), list):
+            setattr(agent, attr, [])
+    if hasattr(agent, "h") and hasattr(agent.h, "detach"):
+        agent.h = agent.h.detach()
+    ev = copy.deepcopy(agent) if learner else agent
+    if hasattr(ev, "train_mode"):
+        ev.train_mode = False; ev.greedy = True
+    if hasattr(ev, "thompson"):
+        ev.thompson = False
+    if hasattr(ev, "kinds"):
+        ev.end_object = lambda *a, **k: None
+    e = getattr(ev, "env", None) or MUBenchEnv(seed + 777)
+    rows = run_stream(ev, e, objs, K)
+    m = summary(rows)
+    m["score"] = float(np.mean([r["success"] - 0.05 * r["attempts"] - 0.03 * r["probes"] for r in rows]))
+    return m
+
+
+def stream_with_evals(agent, env, stream, K, evalset, seed):
+    """Run the stream in segments; after the first n objects (n in EVAL_AT) score a frozen copy on `evalset`."""
+    rows, curve, done = [], {}, 0
+    for n in [c for c in EVAL_AT if c <= len(stream)] + [len(stream)]:
+        if n > done:
+            rows += run_stream(agent, env, stream[done:n], K); done = n
+        if n in EVAL_AT and evalset is not None:
+            curve[n] = frozen_score(agent, evalset, seed, K)
+    return rows, curve
+
+
 def compact(rows):
     """Per-object online record for learning curves and AUC (no trails: 3,000 objects per agent and seed)."""
     sc = [r["success"] - 0.05 * r["attempts"] - 0.03 * r["probes"] for r in rows]
@@ -144,6 +188,8 @@ def main():
     ap.add_argument("--train", type=int, default=3000, help="development objects the RL baselines TRAIN on before freezing")
     ap.add_argument("--out", default=None)
     ap.add_argument("--tag", default=None, help="file name tag (one job per agent writes mubench_<tag>_seeds<s>.json)")
+    ap.add_argument("--eval-curve", action="store_true", help="standard evaluation curve (OBS 5.56): after the first n "
+                    "objects (n in EVAL_AT) a frozen copy is scored on a fixed 60-object evaluation set")
     ap.add_argument("--online", type=int, default=0, help="AUC protocol (OBS 5.54): every agent meets the SAME stream of N "
                     "objects and learns as it goes (RL agents: their training; MU and rules: a fresh instance living it); "
                     "per-object score, breaks, success, attempts and hefts are saved compactly")
@@ -154,6 +200,8 @@ def main():
     for seed in args.seeds:
         rng = np.random.default_rng(seed)
         dev = [sample_object(FAMILIES[i], rng) for i in rng.integers(0, len(FAMILIES), args.dev)]
+        erng = np.random.default_rng(20_000 + seed)                  # the fixed evaluation set (same for every agent)
+        evalset = [sample_object(FAMILIES[i], erng) for i in erng.integers(0, len(FAMILIES), 60)]
         tests = {"familiar": [sample_object(known[i], rng) for i in rng.integers(0, len(known), args.test)],
                  "lookalike_jars": [sample_object(jars[i], rng) for i in rng.integers(0, len(jars), args.test)],
                  "novel": [sample_object(NOVEL[i], rng) for i in rng.integers(0, len(NOVEL), args.test)]}
@@ -171,8 +219,12 @@ def main():
                 n_train = int(name.split("@")[1]) if "@" in name else args.train
                 train = [sample_object(FAMILIES[i], trng) for i in trng.integers(0, len(FAMILIES), n_train)]
                 agent.train_mode = True
-                tr = run_stream(agent, env, train, args.K)
+                ev_set = evalset if (args.eval_curve and "@" not in name) else None
+                tr, ecurve = stream_with_evals(agent, env, train, args.K, ev_set, seed)
+                if ecurve:
+                    out["eval_curve"] = ecurve
                 agent.train_mode = False
+                agent.greedy = True                                   # frozen: greedy, as RL evaluation is reported
                 out["train_last500"] = summary(tr[-500:])
                 out["train_curve"] = [float(np.mean([x["success"] for x in tr[i:i + 100]])) for i in range(0, len(tr), 100)]
                 if args.online and "@" not in name:
@@ -181,7 +233,10 @@ def main():
                 trng = np.random.default_rng(10_000 + seed)
                 stream = [sample_object(FAMILIES[i], trng) for i in trng.integers(0, len(FAMILIES), args.online)]
                 e2 = MUBenchEnv(seed); fresh = make(name, e2, seed)
-                out["online"] = compact(run_stream(fresh, e2, stream, args.K))
+                orows, ecurve = stream_with_evals(fresh, e2, stream, args.K, evalset if args.eval_curve else None, seed)
+                out["online"] = compact(orows)
+                if ecurve:
+                    out["eval_curve"] = ecurve
             dev_rows = run_stream(agent, env, dev, args.K)
             out["dev"] = summary(dev_rows); out["dev_rows"] = dev_rows
             for k, objs in tests.items():
@@ -198,6 +253,10 @@ def main():
                 sc = np.array(out["online"]["score"]); br = np.array(out["online"]["broke"])
                 summ.update({f"online/auc{n}": float(sc[:n].mean()) for n in (100, 300, 1000, 3000) if len(sc) >= n})
                 summ["online/breaks_total"] = int(br.sum())
+            if "eval_curve" in out:
+                for n, m in sorted(out["eval_curve"].items()):
+                    wb.log(n, {"eval/score": m["score"], "eval/first_try": m["first_try_held"], "eval/broke": m["broke"]})
+                summ["eval/auc"] = float(np.mean([m["score"] for m in out["eval_curve"].values()]))
                 for i in range(0, len(sc), 100):
                     wb.log(i + 100, {"online/score": float(sc[i:i + 100].mean()), "online/breaks": int(br[i:i + 100].sum())})
             wb.summary(summ); wb.log(10 ** 6, summ); wb.finish()

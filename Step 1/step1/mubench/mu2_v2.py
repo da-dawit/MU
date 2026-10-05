@@ -438,3 +438,161 @@ class MU2v22(MU2v2):
             if self._voi() > HEFT_COST:
                 return "probe", None
         return super().choose()
+
+
+class MU2v23(MU2v22):
+    """v2.3 (OBS 5.56): MU decides the GRIP, not only whether to feel first, from the individual past objects that look
+    (and, once felt, feel) like this one — "which past object is this like?" — and uses its concepts only to fill in what
+    a past object never showed.
+
+    Why: concepts can be wrong. In one life (seed 37) glass jars were folded into the soap concept (both weigh ~0.15 kg),
+    so for a fresh jar the concepts said "a full jar, 93%" and MU sometimes gripped glass at 14 N — while its own memory of
+    individual jars said plainly that some held at 3 N and others needed 14 N, so a gentle first grip was right.
+
+    What a past object never showed is filled in two ways — explore the reversible, fear the irreversible:
+    - holding where o is silent: 50% ("maybe"), so trying a gentler grip is worth something;
+    - breaking where o is silent: the upper credible bound of what ALL experience says about breaking at that force
+      (a hierarchical prior over everything ever touched; each record counts `pop_w`): nothing it ever touched broke at
+      3 N, many fragile things broke at 7 N and above, so gentle is safe and hard is risky.
+    The posterior over past objects uses looks, feel (the still weight; whether the gentle heft lifted it) and everything
+    this object has done so far. Objects that resemble nothing ever met are planned with the concepts (v2, with essence)."""
+
+    def __init__(self, *a, pop_w: float = 0.1, **kw):
+        super().__init__(*a, **kw)
+        self.pop_w = pop_w
+        self.pop_b = np.zeros(NF); self.pop_s = np.zeros(NF)      # all experience: broke at <= F / survived at >= F
+        self.ex_felt = []
+
+    def end_object(self, success, attempts, probes):
+        MU2v2.end_object(self, success, attempts, probes)
+        self.exemplars.append((self.app.copy(), list(self.rec)))
+        self._ex_app = np.vstack([self._ex_app, self.app[None, :]])
+        self.ex_felt.append(dict(self.felt))
+        for F, out, pr in self.rec:
+            if out == "broke":
+                self.pop_b += FORCES >= F
+            else:
+                self.pop_s += FORCES <= F
+
+    def _pop_break(self):
+        pb = beta_upper(0.5 + self.pop_w * self.pop_b, 0.5 + self.pop_w * self.pop_s, self.fear if self.fear else 0.5, self.rng)
+        return np.maximum.accumulate(pb)
+
+    def _ex_rows(self, idx):
+        """P(break), P(hold) per force for each past object in `idx`: certain where it showed, filled where it is silent."""
+        popb = self._pop_break()
+        PB, PH = [], []
+        for i in idx:
+            rec = self.exemplars[i][1]
+            pb, ph = popb.copy(), np.full(NF, 0.5)
+            held = [F for F, out, pr in rec if out == "held" and not pr]
+            broke = [F for F, out, pr in rec if out == "broke"]
+            slips = [F for F, out, pr in rec if out == "slip"]
+            surv = [F for F, out, pr in rec if out != "broke"]
+            if held:
+                ph[FORCES >= min(held)] = 1.0
+            if slips:
+                ph[FORCES <= max(slips)] = 0.0
+            if broke:
+                pb[FORCES >= min(broke)] = 1.0
+            if surv:
+                pb[FORCES <= max(surv)] = 0.0
+            PB.append(pb); PH.append(ph)
+        PB, PH = np.array(PB), np.array(PH)
+        PB[:, FORCES <= self.safe] = 0.0; PH[:, FORCES <= self.lo] = 0.0       # what THIS object already showed
+        return PB, PH
+
+    def _ex_felt_lik(self, fo):
+        f, L = self.felt, 1.0
+        if f["load"] is not None and fo["load"] is not None:
+            L *= float(np.exp(-(f["load"] - fo["load"]) ** 2 / (2 * self.sl ** 2)))
+        elif f["gentle"] is not None and fo["gentle"] is not None:
+            L *= 1.0 if f["gentle"] == fo["gentle"] else 0.05
+        return L
+
+    def _look_alikes(self):
+        if not self.exemplars:
+            return []
+        W = np.exp(-np.sum((self._ex_app - self.app[None, :]) ** 2, 1) / (2 * self.sa ** 2))
+        out = []
+        for i in np.argsort(-W, kind="stable")[: self.max_ex * 2]:
+            if W[i] > 0.05 and any(not p for _, _, p in self.exemplars[i][1]):
+                out.append((int(i), float(W[i])))
+            if len(out) >= self.max_ex:
+                break
+        return out
+
+    def _ex_posterior(self, la, PB, PH):
+        """P(this object is like past object o | looks, feel, what this object has done so far)."""
+        w = np.array([wi * self._ex_felt_lik(self.ex_felt[i]) for i, wi in la])
+        for F, out, probe in self.rec:
+            j = int(np.argmin(np.abs(FORCES - F)))
+            if probe:
+                continue                                       # the heft is scored by feel (gentle / still weight)
+            if out == "broke":
+                w = w * PB[:, j]
+            elif out == "held":
+                w = w * (1 - PB[:, j]) * PH[:, j]
+            else:
+                w = w * (1 - PB[:, j]) * (1 - PH[:, j])
+        return w / w.sum() if w.sum() > 0 else None
+
+    def _heft_lifts(self, i):
+        """Would the gentle heft lift past object i? Known if it was felt; else judged from its still weight against the
+        heaviest thing the heft ever lifted and the lightest thing that ever slipped out of it; else unknown (0.5)."""
+        f = self.ex_felt[i]
+        if f["gentle"] is not None:
+            return float(f["gentle"])
+        if f["load"] is not None:
+            up = [g["load"] for g in self.ex_felt if g["gentle"] == 1 and g["load"] is not None]
+            down = [g["load"] for g in self.ex_felt if g["gentle"] == 0 and g["load"] is not None]
+            if up and down:
+                return 1.0 if f["load"] <= 0.5 * (max(up) + min(down)) else 0.0
+        return 0.5
+
+    def _voi(self):
+        """The value of what the gentle heft would actually show (expected value of sample information): for each
+        look-alike past object, would the heft lift it or not; how would the plan change after each outcome. Zero when
+        the heft cannot tell the candidates apart (every brick slips out of it), large when it can (a glass jar lifts, a
+        full one slips). A heft can itself break what is fragile."""
+        la = self._look_alikes()
+        if not la:
+            return np.inf
+        saved = (self.lo, self.safe)
+        k_left = max(self.K - self.used, 1)
+        best = lambda Q: float(max(0.0, np.max(Q))) if np.isfinite(Q).any() else 0.0
+        try:
+            idx = [i for i, _ in la]
+            PB, PH = self._ex_rows(idx)
+            w = self._ex_posterior(la, PB, PH)
+            if w is None:
+                return 0.0
+            v_now = best(self._plan(w, PB, PH, self.lo, k_left))
+            p_break = float(w @ PB[:, self._pi]) if FORCES[self._pi] > self.safe else 0.0
+            a = np.array([self._heft_lifts(i) for i in idx])
+            hf = self.heft["force"]
+            exp_v = 0.0
+            for lifted, p_o in ((True, a), (False, 1 - a)):
+                po = float(w @ p_o)
+                if po < 1e-6:
+                    continue
+                self.safe = max(saved[1], hf); self.lo = saved[0] if lifted else max(saved[0], hf)
+                PB2, PH2 = self._ex_rows(idx)
+                exp_v += po * best(self._plan(w * p_o / po, PB2, PH2, self.lo, k_left))
+            return (1 - p_break) * exp_v - v_now
+        finally:
+            self.lo, self.safe = saved
+
+    def choose(self):
+        if self.can_probe and not self.probed and self.felt["gentle"] is None:
+            if self._voi() > HEFT_COST:
+                return "probe", None
+        la = self._look_alikes()
+        if la:
+            PB, PH = self._ex_rows([i for i, _ in la])
+            w = self._ex_posterior(la, PB, PH)
+            if w is not None:
+                Q = self._plan(w, PB, PH, self.lo, max(self.K - self.used, 1))
+                if np.isfinite(Q).any():
+                    return "grasp", float(FORCES[int(np.argmax(Q))])
+        return MU2v2.choose(self)                                # nothing like it ever met: plan with the concepts

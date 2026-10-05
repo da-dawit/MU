@@ -2339,3 +2339,67 @@ exploring one (0.949 vs 0.833 at the end). The next batch must add evaluation cu
 - **Frozen copies:** RL agents frozen; MU-2 evaluated from a frozen copy, with no memory written across evaluation objects.
 
 Only then can "much better AUC than PPO/TD3" be claimed against the standard measure.
+
+### 5.56 MU-2 v2.3 (the grip, too, from past cases) and standard evaluation curves (2026-10-05; development seeds only)
+
+**Where v2.2's residual jar breaks came from** (diagnosed on the spent seeds 30–39):
+- Three of ten lives broke jars, mostly in their first 10–20 test jars; the other seven broke none.
+- In one life (seed 37) glass jars had been folded into the SOAP concept: both weigh about 0.15 kg. For a fresh jar the
+  concepts therefore said "full jar, 93%".
+- The grip was chosen from the concepts, so MU sometimes gripped glass at 14 N. Meanwhile its memory of individual jars
+  said plainly that some held at 3 N and others needed 14 N.
+
+**v2.3** (`MU2v23`): the grip, not only feeling first, is decided from the individual past objects that look (and, once
+felt, feel) like this one. The posterior over them uses looks, felt weight, whether the gentle heft lifted them, and
+everything this object has done. Where a past object is silent:
+- **Holding** is filled with 50%, so trying a gentler grip is worth something.
+- **Breaking** is filled with the upper credible bound of what ALL experience says about breaking at that force (a
+  hierarchical prior, each record weighted 0.1). Nothing it ever touched broke at 3 N; many fragile things broke at 7 N
+  and above.
+- **Concepts are still used** for objects that resemble nothing ever met (with essence).
+
+**Feeling first is now valued by what the heft would actually show** (expected value of sample information), not by
+perfect information:
+- For each past object, would the gentle heft lift it?
+- The answer is zero when the heft cannot tell the candidates apart (every brick slips out of it) and large when it can
+  (a glass jar lifts, a full one slips).
+- With perfect information, v2.3 had hefted 30% of familiar objects (bricks, soap) for nothing.
+
+**Development check (seeds 125, 100, 101; three lives):**
+
+| stream | v2.3 score | v2.2 score | v2.3 first-try | v2.2 first-try |
+|---|---|---|---|---|
+| familiar | 0.939 | 0.939 | — | — |
+| jars | 0.921 | 0.891 | 0.60 | 0.61 |
+| novel | 0.941 | 0.936 | 0.88 | 0.80 |
+| development life | 0.888 | 0.872 | — | — |
+
+- No breaks on any test stream.
+- Hefts: jars 16%, familiar 0%.
+
+**Standard evaluation curves** (`run_mubench.py --eval-curve`), added because RL papers report evaluation, not training,
+curves (OBS 5.55):
+- **When:** after the first n objects of the shared stream, n = 25, 50, 100, 200, 300, 500, 1000, 2000, 3000.
+- **What:** a FROZEN copy is scored on a fixed 60-object evaluation set, the same for every agent.
+- **RL agents** act greedily and learn nothing.
+- **MU agents** act without exploration and write no memory across the evaluation objects. This is conservative for MU,
+  which learns while it lives. Adaptation within an object stays, as RL²'s hidden state does.
+- **Frozen RL agents now act greedily on the test streams too** (RL², VariBAD and PG sampled before), the standard way to
+  report RL.
+- **A one-seed, 120-object smoke check warns that the evaluation comparison may be much closer than the online one.**
+  Frozen greedy RL² scored 0.936 after 50 objects, against MU-2's 0.896; frozen MU-2 after only 25 objects scored 0.711.
+
+**Predictions V23a–V23g, written before the run (`report_v23.py`; fresh seeds 40–49):**
+
+| id | prediction |
+|---|---|
+| V23a | jars: breaks ≤ 0.05 and success ≥ 0.95 |
+| V23b | final score vs greedy RL² (3,000), every stream: CI lower bound > −0.02 |
+| V23c | final score vs greedy PPO (3,000), every stream: CI lower bound > −0.02 |
+| V23d | online AUC@300 vs PPO, TD3, RL², VariBAD: CI lower bounds > 0 |
+| V23e | evaluation-curve AUC vs PPO and vs TD3: CI lower bounds > 0 |
+| V23f | evaluation-curve AUC vs RL² and vs VariBAD: CI lower bounds > −0.02 (non-inferiority) |
+| V23g | jars final score, v2.3 − v2.2: CI lower bound > 0 |
+
+**Run:** `run_queue_v23.sh`, 17 agents × 10 seeds, the online stream and evaluation curves, CPU only. About 30 minutes on
+200 cores.
