@@ -1,0 +1,43 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261006_023757-g8xeu9nf
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run mubench_ppo_s47
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/g8xeu9nf
+wandb: updating run metadata
+wandb: uploading wandb-summary.json; uploading config.yaml
+wandb: 
+wandb: Run history:
+wandb:       dev/attempts ▁
+wandb:          dev/broke ▁
+wandb: dev/first_try_held ▁
+wandb:         dev/probes ▁
+wandb:        dev/success ▁
+wandb:           eval/auc ▁
+wandb:         eval/broke ▁▁▁▁▁▁▁▁▁
+wandb:     eval/first_try ▆▆▁▁▆▁▁▁█
+wandb:         eval/score ▃▃▁▁▃▁▄██
+wandb:  familiar/attempts ▁
+wandb:                +28 ...
+wandb: 
+wandb: Run summary:
+wandb:       dev/attempts 1.25
+wandb:          dev/broke 0
+wandb: dev/first_try_held 0.78333
+wandb:         dev/probes 0
+wandb:        dev/success 0.98333
+wandb:           eval/auc 0.62806
+wandb:         eval/broke 0
+wandb:     eval/first_try 0.76667
+wandb:         eval/score 0.92
+wandb:  familiar/attempts 1
+wandb:                +28 ...
+wandb: 
+wandb: 🚀 View run mubench_ppo_s47 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/g8xeu9nf
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 4 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261006_023757-g8xeu9nf/logs
+[ppo seed 47] train_last500: succ 0.99 brk 0.01 att 1.22 probe 0.03 | dev: succ 0.98 brk 0.00 att 1.25 probe 0.00 | familiar: succ 1.00 brk 0.00 att 1.00 probe 0.00 | lookalike_jars: succ 1.00 brk 0.00 att 1.47 probe 0.00 | novel: succ 0.93 brk 0.07 att 1.00 probe 0.00 | online AUC 0.840 breaks 221 | 4711s

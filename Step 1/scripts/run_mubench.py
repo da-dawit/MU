@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from step1.mubench.env import MUBenchEnv, FAMILIES, NOVEL, sample_object          # noqa: E402
 from step1.mubench.mu2 import MU2, Oracle, Fixed, Ladder, PROBE                   # noqa: E402
 from step1.mubench.mu2_v0 import MU2v0                                            # noqa: E402
-from step1.mubench.mu2_v2 import MU2v2, MU2v21, MU2v22, MU2v23                    # noqa: E402
+from step1.mubench.mu2_v2 import MU2v2, MU2v21, MU2v22, MU2v23, MU2v24            # noqa: E402
 from step1.mubench.baselines import PGBandit, RL2, VariBAD, PPO, TD3             # noqa: E402
 from step1.training.wandb_logger import WandbLogger                               # noqa: E402
 
@@ -61,6 +61,12 @@ def make(name, env, seed):
         return MU2v23(probe=False, seed=seed)
     if base == "visual23":
         return MU2v23(felt=False, probe=False, seed=seed)
+    if base == "mu2v24":                                        # v2.4: the population break prior has fixed strength
+        return MU2v24(seed=seed)
+    if base == "mu2v24_noprobe":
+        return MU2v24(probe=False, seed=seed)
+    if base == "visual24":
+        return MU2v24(felt=False, probe=False, seed=seed)
     if base == "mu2_nofear":
         return MU2(fear=None, seed=seed)
     if base == "mu2_fear75":

@@ -19,18 +19,18 @@ status() {
 first=$(status)
 if [ -z "$first" ]; then echo "CANNOT REACH THE BOX ($IP:$PORT) — fix this before trusting the watcher"; exit 2; fi
 echo "first poll OK ($(date -u +%H:%M:%S) UTC): $(echo "$first" | tr '\n' ' ')"
-t0=$(date +%s); misses=0; last=""
+t0=$(date +%s); misses=0; last=""; reason=""
 while true; do
   s=$(status)
   if [ -z "$s" ]; then
-    misses=$((misses + 1)); [ $misses -ge 10 ] && { echo "box unreachable 10 polls in a row — pulling what exists"; break; }
+    misses=$((misses + 1)); [ $misses -ge 10 ] && { echo "box unreachable 10 polls in a row — pulling what exists"; reason=unreachable; break; }
     sleep 60; continue
   fi
   misses=0
   if [ "$s" != "$last" ]; then echo "$(date -u +%H:%M) $(echo "$s" | tr '\n' ' ')"; last="$s"; fi
-  echo "$s" | grep -q "^DONE" && { echo "QUEUE DONE"; break; }
-  echo "$s" | grep -q "^ABORTED" && { echo "QUEUE ABORTED — pulling logs for diagnosis"; break; }
-  [ $(( $(date +%s) - t0 )) -gt $(( MAX_H * 3600 )) ] && { echo "time limit reached — pulling what exists"; break; }
+  echo "$s" | grep -q "^DONE" && { echo "QUEUE DONE"; reason=done; break; }
+  echo "$s" | grep -q "^ABORTED" && { echo "QUEUE ABORTED — pulling logs for diagnosis"; reason=aborted; break; }
+  [ $(( $(date +%s) - t0 )) -gt $(( MAX_H * 3600 )) ] && { echo "time limit reached — pulling what exists"; reason=timelimit; break; }
   sleep 60
 done
 for i in 1 2 3; do
@@ -40,4 +40,8 @@ done
 rsync -az -e "ssh ${SSHOPT[*]}" "root@$IP:~/igen_q/Step\ 1/results/queue.log" "$HERE/results/${TAG}_remote/" 2>/dev/null || true
 rsync -az --include '*/' --include '*.log' --exclude '*' -e "ssh ${SSHOPT[*]}" "root@$IP:/tmp/" "$HERE/results/${TAG}_remote/tmp_logs/" 2>/dev/null || true
 echo "PULLED to $DEST: $(find "$DEST" -name '*.json' | wc -l | tr -d ' ') json files; verdict: $([ -f "$DEST/verdict.txt" ] && echo yes || echo NO)"
-echo "SAFE TO RELEASE THE BOX ($(date -u +%H:%M) UTC). Traces (*.npz) were left on the box on purpose."
+if [ "$reason" = done ] || [ "$reason" = aborted ]; then
+  echo "SAFE TO RELEASE THE BOX ($(date -u +%H:%M) UTC). Traces (*.npz) were left on the box on purpose."
+else
+  echo "NOT FINISHED ($reason) — DO NOT RELEASE THE BOX: only a partial pull. Re-run this watcher (it resumes the pull)."
+fi

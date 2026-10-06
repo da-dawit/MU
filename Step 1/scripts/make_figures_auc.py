@@ -22,7 +22,8 @@ plt.rcParams.update({"figure.facecolor": SURF, "axes.facecolor": SURF, "axes.edg
                      "axes.spines.right": False, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.8,
                      "font.size": 10, "axes.titlesize": 11, "legend.frameon": False, "lines.linewidth": 2})
 STEP = 256 * 128
-AG = {"mu2v22": ("MU-2 v2.2 (no training)", PAL[0], "-"), "mu2v2": ("MU-2 v2 (no training)", PAL[7], "-"),
+AG = {"mu2v23": ("MU-2 v2.3 (no training)", PAL[0], "-"), "mu2v22": ("MU-2 v2.2 (no training)", PAL[7], "-"),
+      "mu2v2": ("MU-2 v2 (no training)", "#a9c7ee", "-"),
       "ladder": ("ladder rule (fixed)", PAL[2], "--"),
       "rl2": ("RL² (meta-RL)", PAL[3], "-"), "varibad": ("VariBAD (meta-RL, belief)", PAL[5], "-"),
       "ppo": ("PPO", PAL[1], "-"), "td3": ("TD3 (continuous force)", PAL[4], "-"), "pg": ("PG-bandit", PAL[6], "-"),
@@ -105,13 +106,40 @@ def fig_mubench(runs, out):
     fig.tight_layout(); fig.savefig(f"{out}/mubench_breaks.png", dpi=150); plt.close(fig)
 
 
+def fig_eval(root, out):
+    """The standard RL evaluation curve: a frozen copy scored on a fixed 60-object set after the first n objects."""
+    runs = {}
+    for f in sorted(glob.glob(f"{root}/mubench_*seeds*.json")):
+        for a, lst in json.load(open(f)).items():
+            if all("eval_curve" in x for x in lst):
+                runs.setdefault(a, []).extend(lst)
+    agents = [a for a in AG if a in runs]
+    if not agents:
+        return
+    fig, ax = plt.subplots(figsize=(10, 4.6))
+    for a in agents:
+        name, c, ls = AG[a]
+        ks = sorted(runs[a][0]["eval_curve"], key=int)
+        S = np.array([[x["eval_curve"][k]["score"] for k in ks] for x in runs[a]])
+        xs = np.array([int(k) for k in ks]); auc = S.mean(1)
+        ax.plot(xs, S.mean(0), color=c, linestyle=ls, marker="o", markersize=3.5,
+                label=f"{name} — AUC {auc.mean():.3f}")
+        ax.fill_between(xs, S.mean(0) - S.std(0), S.mean(0) + S.std(0), color=c, alpha=0.12, linewidth=0)
+    ax.set_xscale("log"); ax.set_xlabel("objects experienced before the frozen evaluation (log scale)")
+    ax.set_ylabel("frozen score on a fixed 60-object set"); ax.legend(fontsize=8, loc="lower right", ncol=2)
+    ax.set_title("Evaluation curves (standard RL reporting: frozen, greedy; MU frozen too — no memory writes, no exploration)",
+                 loc="left", fontsize=10)
+    fig.tight_layout(); fig.savefig(f"{out}/mubench_eval_curve.png", dpi=150); plt.close(fig)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mubench", default=os.path.join(ROOT, "Step 1/results/v22_remote/v22/mubench"))
+    ap.add_argument("--mubench", default=os.path.join(ROOT, "Step 1/results/v23_remote/v23/mubench"))
     ap.add_argument("--out", default=os.path.join(ROOT, "figures", "auc"))
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     fig_grid(a.out)
     fig_mubench(load(a.mubench), a.out)
+    fig_eval(a.mubench, a.out)
     print("figures ->", a.out, sorted(os.listdir(a.out)))
 
 

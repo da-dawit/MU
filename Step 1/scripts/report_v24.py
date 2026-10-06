@@ -1,0 +1,75 @@
+"""Verdicts on the v2.4 predictions V24a-V24f (OBS 5.57), from the v2.4 batch (fresh seeds 50-59).
+
+  python "Step 1/scripts/report_v24.py" ["Step 1/results/v24_remote/v24"]
+
+The tests were fixed BEFORE any v2.4 result existed (written before the batch was launched, 2026-10-06):
+  V24a  MU-2 v2.4 on look-alike jars: mean break rate <= 0.05 AND mean success >= 0.95.
+  V24b  the late-life fix: objects broken over the 3,000-object online stream, MU-2 v2.4: mean <= 5 per life, AND
+        v2.4 - v2.3 paired 95% CI upper bound < 0.
+  V24c  final score, EACH stream, MU-2 v2.4 - each of RL², PPO, VariBAD (3,000 objects, greedy): CI lower bound > -0.02.
+  V24d  online AUC@300: MU-2 v2.4 - each of PPO, TD3, RL², VariBAD: CI lower bound > 0.
+  V24e  evaluation-curve AUC: MU-2 v2.4 - each of PPO, TD3, RL², VariBAD: CI lower bound > 0.
+  V24f  no late-life dip: the frozen score after 3,000 objects, MU-2 v2.4 - PPO and - VariBAD: CI lower bounds > -0.02.
+Pairing is by seed. Bootstrap: 4000 resamples of the seeds, percentile interval.
+"""
+import glob, json, sys
+import numpy as np
+
+STREAMS = ("familiar", "lookalike_jars", "novel")
+score = lambda m: m["success"] - 0.05 * m["attempts"] - 0.03 * m["probes"]
+
+
+def ci(d, n=4000):
+    rng = np.random.default_rng(0); d = np.asarray(d, float)
+    s = [rng.choice(d, len(d)).mean() for _ in range(n)]
+    return float(d.mean()), float(np.percentile(s, 2.5)), float(np.percentile(s, 97.5))
+
+
+def main():
+    root = sys.argv[1] if len(sys.argv) > 1 else "Step 1/results/v24_remote/v24"
+    runs = {}
+    for f in sorted(glob.glob(f"{root}/mubench/mubench_*seeds*.json")):
+        for a, lst in json.load(open(f)).items():
+            runs.setdefault(a, []).extend(lst)
+    M = "mu2v24"; have = lambda *a: all(x in runs for x in a)
+    V = lambda ok: "PASS" if ok else "FAIL"
+    d = lambda a, b, f: [f(x) - f(y) for x, y in zip(runs[a], runs[b])]
+    print(f"agents: {sorted(runs)}; seeds: { {a: len(v) for a, v in runs.items()} }\n")
+    if have(M):
+        b = float(np.mean([x["lookalike_jars"]["broke"] for x in runs[M]])); s_ = float(np.mean([x["lookalike_jars"]["success"] for x in runs[M]]))
+        print(f"V24a jars: breaks {b:.3f} (<= 0.05), success {s_:.3f} (>= 0.95)  -> {V(b <= 0.05 and s_ >= 0.95)}")
+    if have(M, "mu2v23") and all("online" in x for x in runs[M] + runs["mu2v23"]):
+        br = lambda x: float(np.sum(x["online"]["broke"]))
+        mean_b = float(np.mean([br(x) for x in runs[M]])); m, lo, hi = ci(d(M, "mu2v23", br))
+        print(f"V24b online breaks: v2.4 {mean_b:.1f} per life (<= 5); v2.4 - v2.3 {m:+.1f} [{lo:+.1f}, {hi:+.1f}] (UB < 0)  -> {V(mean_b <= 5 and hi < 0)}")
+    oks, parts = [], []
+    for b in ("rl2", "ppo", "varibad"):
+        if have(M, b):
+            for st in STREAMS:
+                m, lo, hi = ci(d(M, b, lambda x: score(x[st]))); oks.append(lo > -0.02); parts.append(f"{b}/{st[:4]} {m:+.3f} [{lo:+.3f}]")
+    print("V24c final score (LB > -0.02): " + "; ".join(parts) + f"  -> {V(oks and all(oks))}")
+    if have(M) and all("online" in x for x in runs[M]):
+        oks, parts = [], []
+        for b in ("ppo", "td3", "rl2", "varibad"):
+            if have(b) and all("online" in x for x in runs[b]):
+                m, lo, hi = ci(d(M, b, lambda x: float(np.mean(x["online"]["score"][:300])))); oks.append(lo > 0); parts.append(f"{b} {m:+.3f} [{lo:+.3f}, {hi:+.3f}]")
+        print("V24d online AUC@300 (LB > 0): " + "; ".join(parts) + f"  -> {V(oks and all(oks))}")
+    eauc = lambda x: float(np.mean([v["score"] for v in x["eval_curve"].values()]))
+    last = lambda x: float(x["eval_curve"][max(x["eval_curve"], key=int)]["score"])
+    if have(M) and all("eval_curve" in x for x in runs[M]):
+        for tag, others, f, thr in (("V24e", ("ppo", "td3", "rl2", "varibad"), eauc, 0.0), ("V24f", ("ppo", "varibad"), last, -0.02)):
+            oks, parts = [], []
+            for b in others:
+                if have(b) and all("eval_curve" in x for x in runs[b]):
+                    m, lo, hi = ci(d(M, b, f)); oks.append(lo > thr); parts.append(f"{b} {m:+.3f} [{lo:+.3f}, {hi:+.3f}]")
+            print(f"{tag} {'evaluation-curve AUC' if tag == 'V24e' else 'frozen score at 3,000 objects'} (LB > {thr}): " + "; ".join(parts) + f"  -> {V(oks and all(oks))}")
+        print("     evaluation curves (mean frozen score at each checkpoint):")
+        for a in ("mu2v24", "mu2v23", "ladder", "rl2", "varibad", "ppo", "td3", "oracle"):
+            if have(a) and all("eval_curve" in x for x in runs[a]):
+                ks = sorted(runs[a][0]["eval_curve"], key=int)
+                print(f"       {a:8s} " + " ".join(f"{k}:{np.mean([x['eval_curve'][k]['score'] for x in runs[a]]):.3f}" for k in ks)
+                      + f" | AUC {np.mean([eauc(x) for x in runs[a]]):.3f}")
+
+
+if __name__ == "__main__":
+    main()

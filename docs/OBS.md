@@ -2403,3 +2403,85 @@ curves (OBS 5.55):
 
 **Run:** `run_queue_v23.sh`, 17 agents × 10 seeds, the online stream and evaluation curves, CPU only. About 30 minutes on
 200 cores.
+
+### 5.57 MU-2 v2.3: all seven predictions pass — no jar breaks, final score level with trained PPO/RL²/VariBAD, AUC far ahead; one late-life flaw, fixed in v2.4 (2026-10-06)
+
+**Run.** Vast.ai box 104.188.118.187, an Intel Xeon Phi 7250 (68 slow 1.4 GHz cores × 4 threads, 62 GB RAM, so 64
+parallel jobs). Jobs ran about 3× slower than on EPYC/Xeon boxes: 02:27–05:53 UTC, 170 jobs, 0 failures. All 170 results
+were pulled by 06:09.
+
+**Watcher bug, fixed.** The watcher hit its 3-hour limit at 05:28 while 24 jobs were still running and printed "SAFE TO
+RELEASE THE BOX". `watch_and_pull.sh` now says "NOT FINISHED — DO NOT RELEASE" unless the queue is DONE or ABORTED.
+
+**Pre-registered verdicts (`report_v23.py`; fresh seeds 40–49): all seven PASS.**
+
+| id | result | verdict |
+|---|---|---|
+| V23a | jars: breaks 0.000, success 1.000 | PASS |
+| V23b | final score vs greedy RL² (3,000): familiar +0.003, jars −0.005 [−0.007, −0.002], novel +0.012 | PASS |
+| V23c | vs greedy PPO (3,000): −0.005, +0.002, +0.001 | PASS |
+| V23d | online AUC@300 vs PPO +0.215, TD3 +0.283, RL² +0.177, VariBAD +0.155 | PASS |
+| V23e | evaluation-curve AUC vs PPO +0.242, TD3 +0.343 | PASS |
+| V23f | evaluation-curve AUC vs RL² +0.111, VariBAD +0.123 | PASS |
+| V23g | jar score, v2.3 − v2.2: +0.050 [+0.012, +0.099] | PASS |
+
+**Final performance** (the RL agents trained on 3,000 objects, frozen and greedy; MU-2 lived 60). Cells are score /
+first-try / breaks:
+
+| stream | MU-2 v2.3 | PPO | VariBAD | RL² | TD3 |
+|---|---|---|---|---|---|
+| familiar | 0.944 / 0.88 / 0 | 0.949 / 0.98 / 0 | 0.948 / 0.95 / 0 | 0.940 / 0.81 / 0 | 0.701 / 0.75 / 0.21 |
+| look-alike jars | 0.920 / **0.75** / 0 | 0.918 / 0.50 / 0 | 0.918 / 0.50 / 0 | 0.925 / 0.50 / 0 | 0.512 / 0.52 / 0.39 |
+| never-seen | 0.944 / 0.94 / 0 | 0.943 / 0.99 / 0.01 | 0.943 / 0.99 / 0.01 | 0.933 / 0.66 / 0 | 0.438 / 0.50 / 0.46 |
+
+On the look-alike jars MU-2 gets the first grip right 75% of the time; every trained RL agent gets 50%, gripping gently
+and escalating.
+
+**Evaluation curves** (frozen score on a fixed 60-object set after n objects):
+
+| agent | 25 | 100 | 300 | 1000 | 3000 | AUC |
+|---|---|---|---|---|---|---|
+| MU-2 v2.3 | **0.922** | **0.934** | **0.936** | 0.932 | 0.927 | **0.931** |
+| RL² | 0.591 | 0.640 | 0.896 | 0.926 | 0.929 | 0.820 |
+| VariBAD | 0.545 | 0.663 | 0.916 | 0.926 | 0.935 | 0.808 |
+| PPO | 0.480 | 0.537 | 0.696 | 0.782 | 0.937 | 0.689 |
+| TD3 | 0.379 | 0.385 | 0.688 | 0.711 | 0.692 | 0.588 |
+| ladder rule | 0.908 | 0.908 | 0.908 | 0.908 | 0.908 | 0.908 |
+
+The one-seed smoke warning (OBS 5.56) did not hold over ten seeds. Figures: `figures/auc_v23/`, `figures/v23/`.
+
+**The flaw: late-life glass breaks.**
+- Over the 3,000-object online life, v2.3 broke 16.5 objects per life (v2.2: 3.4).
+- All 165 breaks were glass jars, and 158 came after object 1,000. The frozen curve dips slightly late as well (0.937 at
+  500 → 0.927 at 3,000).
+- **Cause: selection bias in v2.3's all-experience break prior.** MU mostly grips ROBUST things hard, so with thousands of
+  records "hard grips rarely break anything" became near-certain and filled the unknown fragility of glass jars.
+- **A fixed-strength hyperprior does not help.** In a unit test it made 14 N look even safer (0.001), because the
+  population MEAN itself is biased.
+
+**v2.4 (`MU2v24`): a safety floor learned from experience.**
+- All experience is trusted only BELOW the gentlest force at which anything has ever broken.
+- At and above that floor, what a past object never showed about breaking is feared (0.976) unless that object showed
+  otherwise.
+
+Unit test (feared P(break) at 3 / 5 / 7 / 14 N):
+
+| | young (60 objects) | old (3,000 objects) |
+|---|---|---|
+| v2.3 | 0.27 / 0.27 / 0.28 / 0.30 | 0.006 / 0.006 / 0.010 / 0.019 |
+| v2.4 | 0.27 / 0.27 / 0.976 / 0.976 | 0.006 / 0.006 / 0.976 / 0.976 |
+
+A MU that never broke anything is unchanged.
+
+**Predictions V24a–V24f, written before the run (`report_v24.py`; fresh seeds 50–59):**
+
+| id | prediction |
+|---|---|
+| V24a | jars: breaks ≤ 0.05, success ≥ 0.95 |
+| V24b | online breaks ≤ 5 per life, and v2.4 − v2.3 CI upper bound < 0 |
+| V24c | final score vs RL², PPO and VariBAD, every stream: CI lower bound > −0.02 |
+| V24d | online AUC@300 vs PPO, TD3, RL², VariBAD: CI lower bounds > 0 |
+| V24e | evaluation-curve AUC vs the same four: CI lower bounds > 0 |
+| V24f | frozen score at 3,000 objects vs PPO and VariBAD: CI lower bounds > −0.02 (no late dip) |
+
+**Run:** `run_queue_v24.sh`, 17 agents × seeds 50–59. About 40 minutes on a modern 64+ core box (avoid Xeon Phi).

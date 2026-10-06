@@ -596,3 +596,22 @@ class MU2v23(MU2v22):
                 if np.isfinite(Q).any():
                     return "grasp", float(FORCES[int(np.argmax(Q))])
         return MU2v2.choose(self)                                # nothing like it ever met: plan with the concepts
+
+
+class MU2v24(MU2v23):
+    """v2.4 (OBS 5.57): a safety floor learned from experience. v2.3 filled what a past object never showed about breaking
+    from all experience (each record x0.1) at every force. That evidence is selection-biased: MU mostly grips ROBUST
+    things hard, so after ~1,000 objects "hard grips rarely break anything" became near-certain and filled the unknown
+    fragility of glass jars — 158 of v2.3's 165 online breaks (all glass) came after object 1,000. A fixed-strength
+    hyperprior does not help: the population MEAN itself is biased (unit test, OBS 5.57).
+    v2.4 trusts all experience only BELOW the gentlest force at which anything has ever broken. At and above that floor,
+    what a past object never showed is feared (the prior's upper credible bound), unless that object showed otherwise.
+    A young MU that has broken an egg at 7 N treats 3-5 N as safe to explore and 7 N and above as unknown; robust objects
+    piling up can never move the floor. Before anything has broken, all experience is used (v2.3)."""
+
+    def _pop_break(self):
+        pb = super()._pop_break()
+        if self.pop_b.any():
+            floor = FORCES[int(np.argmax(self.pop_b > 0))]          # the gentlest force at which something broke
+            pb = np.where(FORCES >= floor, float(beta_upper(0.5, 0.5, self.fear if self.fear else 0.5)), pb)
+        return np.maximum.accumulate(pb)
