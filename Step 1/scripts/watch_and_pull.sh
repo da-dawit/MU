@@ -8,10 +8,11 @@
 #   "SAFE TO RELEASE THE BOX".
 set -uo pipefail
 IP="$1"; PORT="$2"; TAG="$3"; ROUT="${4:-results/$TAG}"; KEY="${KEY:-$HOME/.ssh/vast_ed25519}"; MAX_H="${MAX_H:-4}"
+RDIR="${RDIR:-igen_q}"                                    # the remote deploy dir (remote_queue.sh's 6th argument)
 HERE="$(cd "$(dirname "$0")/.." && pwd)"; DEST="$HERE/results/${TAG}_remote/$TAG"; mkdir -p "$DEST"
 SSHOPT=(-i "$KEY" -o IdentitiesOnly=yes -o ConnectTimeout=20 -o ServerAliveInterval=15 -p "$PORT")
 status() {
-  ssh "${SSHOPT[@]}" "root@$IP" "cd ~/igen_q/'Step 1' 2>/dev/null || exit 1
+  ssh "${SSHOPT[@]}" "root@$IP" "cd ~/$RDIR/'Step 1' 2>/dev/null || exit 1
     [ -f $ROUT/DONE ] && echo DONE; [ -f $ROUT/ABORTED ] && echo ABORTED
     echo \"jobs done=\$(grep -c '^done ' results/queue.log 2>/dev/null) fail=\$(grep -c '^FAIL ' results/queue.log 2>/dev/null)\"
     tail -1 results/queue.log 2>/dev/null" 2>/dev/null | grep -v "^Welcome\|^Have fun\|^AI agents"
@@ -34,13 +35,16 @@ while true; do
   sleep 60
 done
 for i in 1 2 3; do
-  rsync -az --partial --exclude '*.npz' -e "ssh ${SSHOPT[*]}" "root@$IP:~/igen_q/Step\ 1/$ROUT/" "$DEST/" && break
+  rsync -az --partial --exclude '*.npz' -e "ssh ${SSHOPT[*]}" "root@$IP:~/$RDIR/Step\ 1/$ROUT/" "$DEST/" && break
   echo "rsync attempt $i failed, retrying"; sleep 5
 done
-rsync -az -e "ssh ${SSHOPT[*]}" "root@$IP:~/igen_q/Step\ 1/results/queue.log" "$HERE/results/${TAG}_remote/" 2>/dev/null || true
+rsync -az -e "ssh ${SSHOPT[*]}" "root@$IP:~/$RDIR/Step\ 1/results/queue.log" "$HERE/results/${TAG}_remote/" 2>/dev/null || true
 rsync -az --include '*/' --include '*.log' --exclude '*' -e "ssh ${SSHOPT[*]}" "root@$IP:/tmp/" "$HERE/results/${TAG}_remote/tmp_logs/" 2>/dev/null || true
 echo "PULLED to $DEST: $(find "$DEST" -name '*.json' | wc -l | tr -d ' ') json files; verdict: $([ -f "$DEST/verdict.txt" ] && echo yes || echo NO)"
-if [ "$reason" = done ] || [ "$reason" = aborted ]; then
+busy=$(ssh "${SSHOPT[@]}" "root@$IP" "pgrep -fc 'run_[m]ubench|run_m[u].py|run_[q]ueue' || true" 2>/dev/null | grep -v "^Welcome\|^Have fun\|^AI agents" | tail -1)
+if { [ "$reason" = done ] || [ "$reason" = aborted ]; } && [ "${busy:-0}" -gt 0 ] 2>/dev/null; then
+  echo "THIS QUEUE ($TAG) IS DONE AND PULLED, BUT $busy OTHER JOB PROCESSES ARE STILL RUNNING ON THE BOX — DO NOT RELEASE YET."
+elif [ "$reason" = done ] || [ "$reason" = aborted ]; then
   echo "SAFE TO RELEASE THE BOX ($(date -u +%H:%M) UTC). Traces (*.npz) were left on the box on purpose."
 else
   echo "NOT FINISHED ($reason) — DO NOT RELEASE THE BOX: only a partial pull. Re-run this watcher (it resumes the pull)."

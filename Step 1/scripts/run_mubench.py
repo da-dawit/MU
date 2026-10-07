@@ -20,6 +20,7 @@ from step1.mubench.env import FAMILIES_V2, NOVEL_V2, LOOKALIKE_V2               
 from step1.mubench.mu2 import MU2, Oracle, Fixed, Ladder, PROBE                   # noqa: E402
 from step1.mubench.mu2_v0 import MU2v0                                            # noqa: E402
 from step1.mubench.mu2_v2 import MU2v2, MU2v21, MU2v22, MU2v23, MU2v24, MU2v25, MU2E, MU2EB, MU2EP   # noqa: E402
+from step1.mubench.mu2_v2 import MU2EG, GrownParent, OracleParent                                   # noqa: E402
 from step1.mubench.baselines import PGBandit, RL2, VariBAD, PPO, TD3             # noqa: E402
 from step1.training.wandb_logger import WandbLogger                               # noqa: E402
 
@@ -80,6 +81,12 @@ def make(name, env, seed):
         return MU2EP(seed=seed)
     if base == "mu2ep_wean":                                    # the parent is there in childhood (development), then leaves
         return MU2EP(seed=seed)
+    if base in ("mu2eg", "mu2eg_calls", "mu2eg_oracle", "mu2eg_alone", "mu2eg_nowords", "mu2eg_notrust"):
+        # pillar 1 across generations (OBS 5.63): raised by the last generation's grown MU (calls + it watches and steps in),
+        # calls only, an oracle parent, alone; nowords = a warning only redirects the act (it does not tell the child that
+        # things break there); notrust = the innate trust never changes
+        return MU2EG(seed=seed, parent=base != "mu2eg_alone", words=base != "mu2eg_nowords",
+                     trust=(3e6, 1e6) if base == "mu2eg_notrust" else (3.0, 1.0))
     if base == "mu2eb":                                         # + the body's pain, + self-prediction (OBS 5.61)
         return MU2EB(seed=seed)
     if base == "mu2eb_nopain":                                  # the same agent, pain not in its value
@@ -131,17 +138,40 @@ def make(name, env, seed):
     raise ValueError(name)
 
 
-def run_stream(agent, env, objs, K):
+def run_stream(agent, env, objs, K, parent=None, warn=False, leave=None):
+    """One life on `objs`. `parent` (OBS 5.63: GrownParent or OracleParent) answers the child's calls and, with `warn`,
+    watches and steps in before a grip it foresees will break the object, while the child is younger than `leave` objects.
+    Without `parent`, a call is answered by the oracle (OBS 5.61)."""
     rows = []
     for o in objs:
         app = env.reset(o)
         agent.start_object(app)
+        present = parent is not None and (leave is None or getattr(agent, "t_lived", 0) < leave)
+        if parent is not None:
+            agent.parent = present                                # the child can call only while the parent is there
+            if present:
+                parent.start_object(app)
         r = dict(family=o.family, success=0, broke=0, attempts=0, probes=0, pain=0.0, first_try=None,
                  mass=o.mass, friction=o.friction, break_force=o.break_force if np.isfinite(o.break_force) else -1.0,
                  trail=[])
         for _ in range(K + 2):                                    # a heft and a call do not count as attempts
             kind, F = agent.choose()
             env.reset(o)
+            if present and warn and kind == "grasp":              # the parent watching: does it foresee a break?
+                cost = agent.call_cost()
+                adv = parent.warn(F, cost)
+                if adv is not None:
+                    r["warns"] = r.get("warns", 0) + 1; r["help_cost"] = r.get("help_cost", 0.0) + cost
+                    agent.observe("call", None, dict(advice=adv[:2], warned=True, p_break=adv[2], F_child=F))
+                    r["trail"].append(dict(kind="warn", F=F, out=adv[0], pred=round(adv[2], 3), lifted=0.0, heft=0.0, peak=0.0,
+                                           slip=0.0, advice=adv[1]))
+                    kind, F = agent.choose()
+            if kind == "call" and present:                        # the grown parent answers from its own memory
+                adv = parent.advise(); cost = agent.call_cost()
+                r["calls"] = r.get("calls", 0) + 1; r["help_cost"] = r.get("help_cost", 0.0) + cost
+                agent.observe("call", None, dict(advice=adv))
+                r["trail"].append(dict(kind="call", F=adv[1], out=adv[0], pred=None, lifted=0.0, heft=0.0, peak=0.0, slip=0.0))
+                continue
             if kind == "call":                                    # the parent answers: a sure, safe grip for this object
                 parent = Oracle(env); parent.start_object(None)
                 r["calls"] = r.get("calls", 0) + 1
@@ -150,6 +180,8 @@ def run_stream(agent, env, objs, K):
                 continue
             felt = env.attempt(**getattr(agent, "heft", PROBE)) if kind == "probe" else env.attempt(F, 0.3)
             out = agent.observe(kind, F, felt)
+            if present:
+                parent.see(kind, F, felt)                         # the parent saw it too
             r["pain"] += felt["pain"]
             pred = getattr(agent, "last_pred", None)
             r["trail"].append(dict(kind=kind, F=F, out=out, pred=pred, lifted=round(felt["lifted"], 3), heft=round(felt["heft"], 3),
@@ -217,7 +249,35 @@ def compact(rows):
     sc = [r["success"] - 0.05 * r["attempts"] - 0.03 * r["probes"] for r in rows]
     return dict(score=[round(x, 3) for x in sc], broke=[r["broke"] for r in rows], success=[r["success"] for r in rows],
                 attempts=[r["attempts"] for r in rows], probes=[r["probes"] for r in rows], family=[r["family"] for r in rows],
-                calls=[r.get("calls", 0) for r in rows])
+                calls=[r.get("calls", 0) for r in rows], warns=[r.get("warns", 0) for r in rows],
+                help=[round(r.get("help_cost", 0.0), 4) for r in rows])
+
+
+def run_dynasty(name, seed, FAM, G, L, leave, K):
+    """IDEA.md pillar 1 across generations (OBS 5.63). Generation 0 lives alone. Each later generation's child is BORN
+    FRESH (a new agent: nothing of the parent is copied) and is raised by the previous generation's grown child for its
+    first `leave` objects, then lives alone. Arms (by name): mu2eg = the parent answers calls AND watches and steps in;
+    mu2eg_calls = answers calls only; mu2eg_oracle = a parent that knows the physics (calls + watching); mu2eg_alone = no
+    parent; mu2eg_notrust = mu2eg with the innate trust fixed. Every arm meets the SAME objects in each generation with
+    the same child seeds (paired). Per generation: the compact online record (score, breaks, ..., calls, warns, help)."""
+    arm = name.split("_", 1)[1] if "_" in name else "watch"
+    gens, adult = [], None
+    for g in range(G):
+        grng = np.random.default_rng(50_000 + 97 * seed + g)
+        stream = [sample_object(FAM[i], grng) for i in grng.integers(0, len(FAM), L)]
+        env = MUBenchEnv(1000 * seed + g)
+        child = make(name, env, 1000 * seed + g)                     # born fresh
+        if g == 0 or arm == "alone":
+            parent = None; child.parent = False
+        elif arm == "oracle":
+            parent = OracleParent(env)
+        else:
+            parent = GrownParent(adult, seed=7 * seed + g)
+        rows = run_stream(child, env, stream, K, parent=parent, warn=arm in ("watch", "oracle", "nowords", "notrust"), leave=leave)
+        c = compact(rows); c["trust_end"] = child.trust() if hasattr(child, "trust") else None
+        gens.append(c)
+        adult = child                                               # the child grows up and will raise the next one
+    return gens
 
 
 def summary(rows):
@@ -247,6 +307,11 @@ def main():
     ap.add_argument("--online", type=int, default=0, help="AUC protocol (OBS 5.54): every agent meets the SAME stream of N "
                     "objects and learns as it goes (RL agents: their training; MU and rules: a fresh instance living it); "
                     "per-object score, breaks, success, attempts and hefts are saved compactly")
+    ap.add_argument("--dynasty", type=int, default=0, help="IDEA.md pillar 1 across generations (OBS 5.63): G generations; "
+                    "each child born fresh, raised by the previous generation's grown child for --leave objects, then alone; "
+                    "--life objects per generation. Only the dynasty is run (no development or test streams).")
+    ap.add_argument("--life", type=int, default=1000)
+    ap.add_argument("--leave", type=int, default=300)
     args = ap.parse_args()
     FAM, NOV = (FAMILIES_V2, NOVEL_V2) if args.bench == "v2" else (FAMILIES, NOVEL)
     LOOK = LOOKALIKE_V2 if args.bench == "v2" else ("jar_full", "jar_glass")
@@ -279,6 +344,22 @@ def main():
                      config=dict(agent=name, seed=seed, dev=args.dev, test=args.test, K=args.K, train=args.train),
                      tags=["mubench", name.split("@")[0]])
             out = {}
+            if args.dynasty:
+                out["dynasty"] = run_dynasty(name, seed, FAM, args.dynasty, args.life, args.leave, args.K)
+                out["seconds"] = time.time() - t0
+                res.setdefault(name, []).append(out)
+                summ = {}
+                for g, c in enumerate(out["dynasty"]):
+                    sc = np.array(c["score"]) - np.array(c["help"]); br = np.array(c["broke"])
+                    summ.update({f"gen{g}/score_child": float(sc[:args.leave].mean()), f"gen{g}/breaks_child": int(br[:args.leave].sum()),
+                                 f"gen{g}/score_after": float(sc[args.leave:].mean()) if len(sc) > args.leave else float("nan"),
+                                 f"gen{g}/calls": int(sum(c["calls"])), f"gen{g}/warns": int(sum(c["warns"])),
+                                 f"gen{g}/breaks": int(br.sum())})
+                wb.summary(summ); wb.log(10 ** 6, summ); wb.finish()
+                print(f"[{name} seed {seed}] " + " | ".join(f"gen{g}: child score {summ[f'gen{g}/score_child']:.3f} breaks {summ[f'gen{g}/breaks_child']}"
+                      f"/{summ[f'gen{g}/breaks']} calls {summ[f'gen{g}/calls']} warns {summ[f'gen{g}/warns']}" for g in range(args.dynasty))
+                      + f" | {out['seconds']:.0f}s", flush=True)
+                continue
             if hasattr(agent, "train_mode"):                       # RL: train on many objects, then freeze
                 trng = np.random.default_rng(10_000 + seed)
                 n_train = int(name.split("@")[1]) if "@" in name else args.train

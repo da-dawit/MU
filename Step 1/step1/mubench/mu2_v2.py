@@ -853,6 +853,27 @@ class MU2EB(MU2E):
             return float(post @ ((1 - pb[:, j]) * ph[:, j]))
         return 0.25
 
+    def _belief_break(self, F):
+        """MU's belief that a grip at F BREAKS this object, with plain means (what a watching parent foresees)."""
+        if F <= self.safe:
+            return 0.0
+        j = int(np.argmin(np.abs(FORCES - F)))
+        la = self._look_alikes()
+        if la:
+            q = self.fear; self.fear = 0.5
+            try:
+                PB, PH = self._ex_rows([i for i, _ in la]); w = self._ex_posterior(la, PB, PH)
+            finally:
+                self.fear = q
+            if w is not None:
+                return float(w @ PB[:, j])
+        if self.kinds:
+            post = self._posterior(self.felt, self.rec, use_felt=self.felt_on)
+            pb = np.array([self._means(k)[0] for k in self.kinds] + [np.full(NF, 0.5)])
+            pb[:, FORCES <= self.safe] = 0.0
+            return float(post @ pb[:, j])
+        return 0.5
+
     def choose(self):
         kind, F = super().choose()
         self.last_pred = round(self._belief_hold(F), 3) if kind == "grasp" else None
@@ -897,6 +918,10 @@ class MU2EP(MU2EB):
                 return best(self._plan(w, PB, PH, self.lo, k_left))
         return self._value_now(self.felt, self.rec, self.lo, self.safe) if self.kinds else 0.0
 
+    def _v_told(self, v_now):
+        """What acting on the parent's answer is worth: a sure, safe grip (this parent knows the world)."""
+        return 1.0 - ATTEMPT_COST - EFFORT * 10.0 - self.w_pain * self._expected_pain()
+
     def choose(self):
         if self.advice is not None:                              # the parent said which grip is sure and safe
             self.last_pred = 1.0
@@ -912,7 +937,7 @@ class MU2EP(MU2EB):
                 return "call", None
         if self.parent and not self.called and not self.rec:
             v_now = self._value_now_plan()
-            v_told = 1.0 - ATTEMPT_COST - EFFORT * 10.0 - self.w_pain * self._expected_pain()
+            v_told = self._v_told(v_now)
             heft = self._voi() if (self.can_probe and self.felt["gentle"] is None) else -np.inf
             gain = v_told - v_now
             if gain > self.call_cost() and gain - self.call_cost() > (heft - HEFT_COST if np.isfinite(heft) else gain):
@@ -925,3 +950,152 @@ class MU2EP(MU2EB):
             self.advice = felt.get("advice")
             return "told"
         return super().observe(kind, F, felt)
+
+
+class MU2EG(MU2EP):
+    """MU-2 raised by the PREVIOUS GENERATION'S GROWN MU (IDEA.md pillar 1: "parent and child, across generations. Each child
+    is born fresh; nothing is copied. A caregiver tends the child ... at a cost that grows as the child grows"; OBS 5.63).
+
+    The parent is not an oracle: it is the last generation's child, grown up, advising from its own felt memory, and it
+    can be wrong. So the child LEARNS HOW FAR TO TRUST IT (Harris & Corriveau 2011: children trust informants by their
+    track record): an innate trust (Beta 3:1, an infant trusts its caregiver) that each followed grip advice confirms
+    (held) or erodes (slipped or broke). Acting on an answer is worth trust x (a sure grip) + (1 - trust) x (its own plan).
+
+    The parent's answer is its own next act for this object, given everything it saw the child do: "feel it first" or
+    "grip at F". The parent also WATCHES (the runner, `GrownParent.warn`): before a grip it foresees will break the object
+    (its own belief, against the rising cost of its attention), it steps in — a confidently wrong child does not ask, and
+    this is where it most needs a parent. Either way the child does the act itself and remembers what happened as its own
+    experience: nothing of the parent is copied into it.
+
+    A warning is also a WORD (IDEA.md: "MU can be told 'hot!' and believe it before touching"): "careful — that would
+    break" tells the child that fragile things exist at that force. The child believes it as far as it trusts the parent:
+    the parent's foreseen P(break) x trust is added to its experience of what breaks at which force (its population
+    evidence, whose gentlest breaking force is v2.4's safety floor). It does not mark this object as broken (the parent
+    may be wrong about it). So a child protected from ever breaking anything still learns that breaking exists. Lesion:
+    words=False (the warning only redirects the act)."""
+
+    def __init__(self, *a, trust=(3.0, 1.0), words: bool = True, **kw):
+        super().__init__(*a, **kw)
+        self.trust_ab = np.array(trust, float); self.words = words
+        self.followed = None
+
+    def start_object(self, app):
+        super().start_object(app)
+        self.followed = None
+
+    def trust(self):
+        return float(self.trust_ab[0] / self.trust_ab.sum())
+
+    def _v_told(self, v_now):
+        sure = 1.0 - ATTEMPT_COST - EFFORT * 10.0 - self.w_pain * self._expected_pain()
+        return self.trust() * sure + (1.0 - self.trust()) * v_now
+
+    def choose(self):
+        if self.advice is not None:                              # told (asked, or the parent stepped in): act on it once
+            kind, F = self.advice if isinstance(self.advice, tuple) else ("grasp", self.advice)
+            self.advice = None
+            if kind == "probe" and not self.probed and self.felt["gentle"] is None:
+                self.last_pred = None
+                return "probe", None
+            if kind == "grasp" and F is not None and F > self.lo:
+                self.followed = float(F); self.last_pred = None
+                return "grasp", float(F)
+        return super().choose()
+
+    def observe(self, kind, F, felt):
+        if kind == "call" and felt.get("warned") and self.words:     # "careful, that would break": believed as far as trusted
+            self.pop_b = self.pop_b + self.trust() * float(felt.get("p_break", 0.0)) * (FORCES >= felt["F_child"])
+        out = super().observe(kind, F, felt)
+        if kind == "grasp" and self.followed is not None and F == self.followed:
+            self.trust_ab += (1.0, 0.0) if out == "held" else (0.0, 1.0)     # the parent was right or wrong
+            self.followed = None
+        return out
+
+
+class GrownParent:
+    """The previous generation's grown MU as a parent (OBS 5.63). A frozen copy: while parenting it watches and advises
+    from its own felt memory and learns nothing; it does not explore (it acts on its beliefs) and has no parent to call.
+    It sees what the child sees of the object in hand (the heft, every grip and how it went)."""
+
+    def __init__(self, adult, seed=0):
+        import copy
+        self.mu = copy.deepcopy(adult)
+        self.mu.end_object = lambda *a, **k: None
+        self.mu.thompson = False
+        self.mu.parent = False
+        self.mu.rng = np.random.default_rng(seed)
+
+    def start_object(self, app):
+        self.mu.start_object(app)
+
+    def see(self, kind, F, felt):
+        if kind in ("probe", "grasp"):
+            self.mu.observe(kind, F, felt)
+
+    def advise(self):
+        """What it would do next with this object."""
+        kind, F = self.mu.choose()
+        return (kind, None) if kind == "probe" else ("grasp", float(F))
+
+    def _Q(self):
+        """Its value for each grip on this object now (its own plan, its own fear), or None."""
+        m = self.mu; k_left = max(m.K - m.used, 1)
+        la = m._look_alikes()
+        if la:
+            PB, PH = m._ex_rows([i for i, _ in la]); w = m._ex_posterior(la, PB, PH)
+            if w is not None:
+                Q = m._plan(w, PB, PH, m.lo, k_left)
+                if np.isfinite(Q).any():
+                    return Q
+        if m.kinds:
+            post = m._posterior(m.felt, m.rec, use_felt=m.felt_on)
+            PB, PH = m._decision_probs(m.felt, sample=False)
+            Q = m._plan(post, PB, PH, m.lo, k_left)
+            return Q if np.isfinite(Q).any() else None
+        return None
+
+    def warn(self, F_child, cost):
+        """Step in to PROTECT: when, by its own beliefs, feeling the object first or a gentler grip is worth more than the
+        child's grip by more than its attention costs (the same rising cost as a call). It does not coach a too-gentle
+        child; slips are the child's to learn from. Returns what it would do instead, or None."""
+        Q = self._Q()
+        if Q is None:
+            return None
+        p = self.mu._belief_break(F_child)
+        jc = int(np.argmin(np.abs(FORCES - F_child)))
+        if not np.isfinite(Q[jc]):
+            return None
+        jb = int(np.argmax(Q)); v_grip = float(Q[jb])
+        m = self.mu
+        v_heft = -np.inf
+        if m.can_probe and not m.probed and m.felt["gentle"] is None:
+            voi = m._voi()
+            if np.isfinite(voi):
+                v_heft = max(0.0, v_grip) + voi - HEFT_COST
+        if v_heft > v_grip and v_heft - Q[jc] > cost:
+            return ("probe", None, p)
+        if FORCES[jb] < F_child and v_grip - Q[jc] > cost:
+            return ("grasp", float(FORCES[jb]), p)
+        return None
+
+
+class OracleParent:
+    """A parent that knows the hidden physics (the reference ceiling for help; OBS 5.61)."""
+
+    def __init__(self, env):
+        from .mu2 import Oracle
+        self.env = env; self.o = Oracle(env)
+
+    def start_object(self, app):
+        self.o.start_object(None)
+
+    def see(self, kind, F, felt):
+        pass
+
+    def advise(self):
+        return ("grasp", self.o.F)
+
+    def warn(self, F_child, cost):
+        if F_child * 1.2 >= self.env.obj.break_force and self.o.F < F_child:        # with the oracle's own margin
+            return ("grasp", self.o.F, 1.0)
+        return None
