@@ -65,6 +65,8 @@ def main():
     runs = load(root)
     if not runs:
         print("no dynasty results"); return
+    if any(a.startswith("mu2eg2") for a in runs):                   # the suite's arms (emotion v2, OBS 5.65): same tests
+        runs = {a.replace("mu2eg2", "mu2eg"): v for a, v in runs.items()}
     G = min(len(d) for lst in runs.values() for d in lst)
     print(f"=== parent and child across {G} generations; seeds per arm { {a: len(v) for a, v in runs.items()} } ===")
     S = {a: [[gen_stats(d[g]) for g in range(G)] for d in lst] for a, lst in runs.items()}

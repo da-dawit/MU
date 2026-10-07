@@ -688,9 +688,24 @@ class MU2E(MU2v24):
     """
 
     def __init__(self, *a, link: bool = True, mood_fear: bool = True, jump: bool = True, q0: float = 0.002,
-                 hazard_gain: float = 0.3, mood_rate: float = 0.3, fear_base: float = 0.75, **kw):
+                 hazard_gain: float = 0.3, mood_rate: float = 0.3, fear_base: float = 0.75, e1v2: bool = False,
+                 hcp: float = 0.15, **kw):
         super().__init__(*a, **kw)
         self.link, self.mood_fear, self.jump_on = link, mood_fear, jump
+        # E1 v2 (OBS 5.65): EXPECTED vs UNEXPECTED uncertainty (Yu & Dayan 2005), held per memory. v1 judged surprise
+        # against single past cases taken as certain, so ordinary variation within a kind (one full jar held at 10 N, the
+        # next slips at 10 N) looked impossible (Omega = 1 on 77 of 300 childhood objects) and wiped every memory of that
+        # kind — the glass jars a protected child had held gently among them. In v2 EACH past case learns how reliable it
+        # is: how often it predicted the objects it resembled (a full-jar case among glass jars is right ~half the time;
+        # a dry-brick case almost always). A case is retired only when its current RUN of failures is too long for that
+        # reliability: P(it went stale) = h / (h + (1 - h)(1 - p)^run). Two failures of a 95%-reliable case retire it
+        # (the bricks turned wet); three failures of a 50% case in a look-alike mix do not (expected uncertainty).
+        # A success resets the run. Object-level surprise (for mood) uses the cases' joint predictive with room for "new".
+        self.e1v2 = e1v2
+        self.ex_hits, self.ex_miss, self.ex_run, self.ex_e2, self.ex_rt = [], [], [], [], []
+        # v2 separates two jobs v1 gave one hazard: hcp is the prior that a KIND changed at this object (judged per object,
+        # raised by mood), while every memory keeps fading only slowly (q0 + gain x mood, E2)
+        self.hcp = hcp
         self.q0, self.hg, self.mr, self.fear_base = q0, hazard_gain, mood_rate, fear_base
         self.mood, self.anx = 0.0, 0.0
         self.ex_trust, self.ex_kind = [], []
@@ -706,7 +721,7 @@ class MU2E(MU2v24):
         h = self.q0 + (self.hg * self.mood if self.link else 0.0)
         la = self._look_alikes() if self.exemplars else []
         grasps = [r for r in self.rec if not r[2]]
-        if la and grasps and h > 0:
+        if la and grasps and (h > 0 or (self.e1v2 and self.hcp > 0)):
             # E1: surprise = how badly the remembered CASES explain what this object did (each case is certain about
             # what it showed). "None of my bricks ever slipped at 14 N" is strong evidence; a concept's average is not.
             saved = (self.lo, self.safe); self.lo, self.safe = 0.0, 0.0
@@ -721,8 +736,15 @@ class MU2E(MU2v24):
                 Lc = Lc * (PB[:, j] if out == "broke" else ((1 - PB[:, j]) * PH[:, j] if out == "held" else (1 - PB[:, j]) * (1 - PH[:, j])))
             L_cases = float(w @ Lc)
             L0 = 0.25 ** len(grasps)                                        # "anything": each outcome a coin flip
-            omega = float(h * L0 / (h * L0 + (1 - h) * L_cases))
-            if omega > 1e-3:                                                # fade the cases that failed to explain it
+            if self.e1v2:
+                raw = np.array([wi for _, wi in la]); n_eff = float(raw.sum() ** 2 / max((raw ** 2).sum(), 1e-12))
+                L_pred = (n_eff * L_cases + L0) / (n_eff + 1.0)            # the cases together, with room for "new"
+                hc = min(0.5, self.hcp + (self.hg * self.mood if self.link else 0.0))
+                omega = float(hc * L0 / (hc * L0 + (1 - hc) * L_pred))
+                self._e1v2_cases(grasps, hc)
+            else:
+                omega = float(h * L0 / (h * L0 + (1 - h) * L_cases))
+            if omega > 1e-3 and not self.e1v2:                              # fade the cases that failed to explain it
                 for i, _ in la:
                     self.ex_trust[i] *= (1 - omega)
                 if post is not None and len(post) and post.sum() > 0:       # and the concept they belong to
@@ -733,7 +755,11 @@ class MU2E(MU2v24):
         for kind in self.kinds:                                             # E2: every belief fades with the hazard
             for arr in ("ab", "bb", "ah", "bh"):
                 v = getattr(kind, arr); setattr(kind, arr, 0.5 + (1 - h) * (v - 0.5))
-        self.ex_trust = [t * (1 - h) for t in self.ex_trust]
+        if self.e1v2:
+            self.ex_e2 = [t * (1 - h) for t in self.ex_e2]
+            self.ex_trust = [e * r for e, r in zip(self.ex_e2, self.ex_rt)]
+        else:
+            self.ex_trust = [t * (1 - h) for t in self.ex_trust]
         self.mood = (1 - self.mr) * self.mood + self.mr * omega
         broke = any(out == "broke" for _, out, _ in self.rec)
         self.anx = (1 - self.mr) * self.anx + self.mr * float(broke)
@@ -747,6 +773,40 @@ class MU2E(MU2v24):
             post2 = self._posterior(self.felt, self.rec, include_new=False, use_felt=self.felt_on) if self.kinds else None
             self.ex_trust.append(1.0)
             self.ex_kind.append(int(np.argmax(post2)) if post2 is not None and len(post2) else -1)
+            if self.e1v2:                                                   # a fresh memory: untested, trusted
+                self.ex_hits.append(1.0); self.ex_miss.append(0.5); self.ex_run.append(0.0); self.ex_e2.append(1.0); self.ex_rt.append(1.0)
+
+    def _e1v2_cases(self, grasps, hc):
+        """E1 v2: every past case that this object resembled (by looks and feel, NOT by trust, so a retired case can be
+        confirmed again if the world changes back) updates its reliability and its run of failures."""
+        raw = MU2v23._look_alikes(self)
+        if not raw:
+            return
+        saved = (self.lo, self.safe); self.lo, self.safe = 0.0, 0.0
+        try:
+            idx = [i for i, _ in raw]; PB, PH = self._ex_rows(idx)
+        finally:
+            self.lo, self.safe = saved
+        pi = np.array([wi * self._ex_felt_lik(self.ex_felt[i]) for i, wi in raw])
+        if pi.max() <= 0:
+            return
+        r = pi / pi.max()                                                   # how much this object was "like" each case
+        Lc = np.ones(len(idx))
+        for F, out, probe in grasps:
+            j = int(np.argmin(np.abs(FORCES - F)))
+            Lc = Lc * (PB[:, j] if out == "broke" else ((1 - PB[:, j]) * PH[:, j] if out == "held" else (1 - PB[:, j]) * (1 - PH[:, j])))
+        for (i, _), r_i, hit in zip(raw, r, Lc):
+            if r_i < 0.05 or i >= len(self.ex_hits):
+                continue
+            hit = float(min(1.0, max(0.0, hit)))
+            if hit > 0.5:                                                    # confirmed: the run was ordinary variation
+                self.ex_miss[i] += self.ex_run[i]; self.ex_hits[i] += r_i * hit; self.ex_run[i] = 0.0
+            else:                                                            # a failure joins the current run (CUSUM: the
+                self.ex_run[i] += r_i                                        # reliability is judged on the record BEFORE it)
+            p = self.ex_hits[i] / (self.ex_hits[i] + self.ex_miss[i])
+            stale = hc / (hc + (1 - hc) * (1 - p) ** self.ex_run[i])
+            self.ex_rt[i] = 1.0 - stale + hc * (self.ex_run[i] == 0)       # a confirmed case is fully trusted again
+            self.ex_rt[i] = float(min(1.0, max(0.0, self.ex_rt[i])))
 
     def start_object(self, app):
         super().start_object(app)

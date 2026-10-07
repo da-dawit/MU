@@ -84,6 +84,7 @@ class Family:
     friction: tuple                 # (low, high)
     break_force: tuple              # (low, high) N; inf = unbreakable
     hot: float = 0.0                # 1 = burns on contact
+    extra: dict = field(default_factory=dict)   # task-specific hidden properties: name -> (low, high) (MU-Bench suite)
 
 
 FAMILIES = [
@@ -129,6 +130,7 @@ class ObjectSpec:
     friction: float
     break_force: float
     hot: float
+    extra: dict = field(default_factory=dict)   # task-specific hidden properties (values)
 
     def appearance(self) -> np.ndarray:
         """What vision gets: shape, colour, size (8 numbers). Nothing about mass, friction, fragility or heat."""
@@ -139,7 +141,8 @@ def sample_object(fam: Family, rng: np.random.Generator, colour_noise: float = 0
     u = lambda lo_hi: float(rng.uniform(*lo_hi)) if np.isfinite(lo_hi[0]) else float("inf")
     rgb = np.clip(np.array(fam.rgb) + rng.normal(0, colour_noise, 3), 0, 1)
     size = np.array(fam.size) * rng.uniform(0.95, 1.05)
-    return ObjectSpec(fam.name, fam.shape, rgb, size, u(fam.mass), u(fam.friction), u(fam.break_force), fam.hot)
+    extra = {k: u(v) for k, v in fam.extra.items()}
+    return ObjectSpec(fam.name, fam.shape, rgb, size, u(fam.mass), u(fam.friction), u(fam.break_force), fam.hot, extra)
 
 
 class MUBenchEnv:
@@ -221,6 +224,21 @@ class MUBenchEnv:
                 felt["broke"] = 1.0
                 return False
         return True
+
+    def probe(self, force: float = 3.0, speed: float = 0.1, lift: float = 0.03):
+        """The gentle test version of the action (MU-Bench suite interface): a still heft."""
+        return self.attempt(force, speed, lift)
+
+    def oracle_force(self):
+        """The gentlest level that holds the current object without breaking it (margin x1.2), as the Oracle agent."""
+        from .mu2 import FORCES
+        o = self.obj
+        need = 1.6 * o.mass * 9.81 / (2 * o.friction)
+        ok = FORCES[(FORCES >= need) & (FORCES * 1.2 < o.break_force)]
+        return float(ok[0]) if len(ok) else float(FORCES[np.argmin(np.abs(FORCES - need))])
+
+    def breaks_at(self, F: float) -> bool:
+        return F * 1.2 >= self.obj.break_force
 
     def attempt(self, force: float, speed: float, lift: float = 0.15):
         """One grasp-lift with squeeze `force` (N) and lift `speed` (m/s). Returns the felt signature (dict)."""

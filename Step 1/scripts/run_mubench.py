@@ -17,6 +17,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from step1.mubench.env import MUBenchEnv, FAMILIES, NOVEL, sample_object          # noqa: E402
 from step1.mubench.env import FAMILIES_V2, NOVEL_V2, LOOKALIKE_V2                 # noqa: E402
+from step1.mubench.tasks import get_task, TASK_NAMES                              # noqa: E402
 from step1.mubench.mu2 import MU2, Oracle, Fixed, Ladder, PROBE                   # noqa: E402
 from step1.mubench.mu2_v0 import MU2v0                                            # noqa: E402
 from step1.mubench.mu2_v2 import MU2v2, MU2v21, MU2v22, MU2v23, MU2v24, MU2v25, MU2E, MU2EB, MU2EP   # noqa: E402
@@ -24,6 +25,8 @@ from step1.mubench.mu2_v2 import MU2EG, GrownParent, OracleParent               
 from step1.mubench.baselines import PGBandit, RL2, VariBAD, PPO, TD3             # noqa: E402
 from step1.training.wandb_logger import WandbLogger                               # noqa: E402
 
+
+ENV_CLS = MUBenchEnv            # the task's environment (set by --task; the MU-Bench suite, OBS 5.65)
 
 # v1-family agents re-pool every record for every decision (quadratic in experience): no 3,000-object online stream
 ONLINE_SKIP = {"mu2", "mu2_v0", "mu2_fear75", "mu2_nofear", "mu2_noessence", "mu2_noprobe", "visual"}
@@ -81,6 +84,12 @@ def make(name, env, seed):
         return MU2EP(seed=seed)
     if base == "mu2ep_wean":                                    # the parent is there in childhood (development), then leaves
         return MU2EP(seed=seed)
+    if base == "mu2e2":                                         # emotion with E1 v2 (expected vs unexpected uncertainty, OBS 5.65)
+        return MU2EB(seed=seed, e1v2=True)
+    if base == "mu2e2_visual":                                  # the same mind with looks only: no feel, no probe (S7)
+        return MU2EB(seed=seed, e1v2=True, felt=False, probe=False)
+    if base in ("mu2eg2", "mu2eg2_alone", "mu2eg2_oracle", "mu2eg2_calls"):   # the dynasty with E1 v2
+        return MU2EG(seed=seed, parent=base != "mu2eg2_alone", e1v2=True)
     if base in ("mu2eg", "mu2eg_calls", "mu2eg_oracle", "mu2eg_alone", "mu2eg_nowords", "mu2eg_notrust", "mu2eg_cw", "mu2eg_cw_alone"):
         # pillar 1 across generations (OBS 5.63): raised by the last generation's grown MU (calls + it watches and steps in),
         # calls only, an oracle parent, alone; nowords = a warning only redirects the act (it does not tell the child that
@@ -179,7 +188,8 @@ def run_stream(agent, env, objs, K, parent=None, warn=False, leave=None):
                 agent.observe("call", None, dict(advice=oracle.F))
                 r["trail"].append(dict(kind="call", F=oracle.F, out="told", pred=None, lifted=0.0, heft=0.0, peak=0.0, slip=0.0))
                 continue
-            felt = env.attempt(**getattr(agent, "heft", PROBE)) if kind == "probe" else env.attempt(F, 0.3)
+            felt = (env.probe(**getattr(agent, "heft", PROBE)) if hasattr(env, "probe") else env.attempt(**getattr(agent, "heft", PROBE))) \
+                if kind == "probe" else env.attempt(F, 0.3)
             out = agent.observe(kind, F, felt)
             if present:
                 parent.see(kind, F, felt)                         # the parent saw it too
@@ -227,7 +237,7 @@ def frozen_score(agent, objs, seed, K):
         ev.thompson = False
     if hasattr(ev, "kinds"):
         ev.end_object = lambda *a, **k: None
-    e = getattr(ev, "env", None) or MUBenchEnv(seed + 777)
+    e = getattr(ev, "env", None) or ENV_CLS(seed + 777)
     rows = run_stream(ev, e, objs, K)
     m = summary(rows)
     m["score"] = float(np.mean([r["success"] - 0.05 * r["attempts"] - 0.03 * r["probes"] for r in rows]))
@@ -254,19 +264,19 @@ def compact(rows):
                 help=[round(r.get("help_cost", 0.0), 4) for r in rows])
 
 
-def run_dynasty(name, seed, FAM, G, L, leave, K):
+def run_dynasty(name, seed, FAM, G, L, leave, K, env_cls=None):
     """IDEA.md pillar 1 across generations (OBS 5.63). Generation 0 lives alone. Each later generation's child is BORN
     FRESH (a new agent: nothing of the parent is copied) and is raised by the previous generation's grown child for its
     first `leave` objects, then lives alone. Arms (by name): mu2eg = the parent answers calls AND watches and steps in;
     mu2eg_calls = answers calls only; mu2eg_oracle = a parent that knows the physics (calls + watching); mu2eg_alone = no
     parent; mu2eg_notrust = mu2eg with the innate trust fixed. Every arm meets the SAME objects in each generation with
     the same child seeds (paired). Per generation: the compact online record (score, breaks, ..., calls, warns, help)."""
-    arm = {"mu2eg_cw": "watch", "mu2eg_cw_alone": "alone"}.get(name, name.split("_", 1)[1] if "_" in name else "watch")
+    arm = {"mu2eg_cw": "watch", "mu2eg_cw_alone": "alone", "mu2eg2": "watch"}.get(name, name.split("_", 1)[1] if "_" in name else "watch")
     gens, adult = [], None
     for g in range(G):
         grng = np.random.default_rng(50_000 + 97 * seed + g)
         stream = [sample_object(FAM[i], grng) for i in grng.integers(0, len(FAM), L)]
-        env = MUBenchEnv(1000 * seed + g)
+        env = (env_cls or ENV_CLS)(1000 * seed + g)
         child = make(name, env, 1000 * seed + g)                     # born fresh
         if g == 0 or arm == "alone":
             parent = None; child.parent = False
@@ -313,9 +323,13 @@ def main():
                     "--life objects per generation. Only the dynasty is run (no development or test streams).")
     ap.add_argument("--life", type=int, default=1000)
     ap.add_argument("--leave", type=int, default=300)
+    ap.add_argument("--task", default="grasp", choices=TASK_NAMES, help="the MU-Bench suite (OBS 5.65): grasp (MU-Bench, "
+                    "--bench v1|v2), push, twist, press, drawer — one interface, every agent unchanged")
     args = ap.parse_args()
-    FAM, NOV = (FAMILIES_V2, NOVEL_V2) if args.bench == "v2" else (FAMILIES, NOVEL)
-    LOOK = LOOKALIKE_V2 if args.bench == "v2" else ("jar_full", "jar_glass")
+    global ENV_CLS
+    task = get_task(args.task, args.bench)
+    ENV_CLS = task.env
+    FAM, NOV, LOOK = task.families, task.novel, tuple(task.lookalike)
     known = [f for f in FAM if f.name not in LOOK]
     jars = [f for f in FAM if f.name in LOOK]
     res = {}
@@ -330,20 +344,20 @@ def main():
         if args.change:
             crng = np.random.default_rng(30_000 + seed)
             changed = []
-            for i in crng.integers(0, len(known), args.change):
-                o = sample_object(known[i], crng)
-                if o.family in ("brick", "jar_full"):
-                    o.friction *= 0.55; o.family = o.family + "_wet"           # same look, needs about twice the grip
-                changed.append(o)
+            for i in crng.integers(0, len(known), args.change):                 # the non-look-alike families (as in every
+                o = sample_object(known[i], crng)                                # batch so far: in grasp only bricks change)
+                changed.append(task.change(o))                                   # same look, different physics
             tests["changed"] = changed
         for name in args.agents:
-            env = MUBenchEnv(seed)
+            env = ENV_CLS(seed)
             agent = make(name, env, seed)
             t0 = time.time()
             wb = WandbLogger(project="igen-emergent-step1")
-            wb.start(name=f"mubench_{name}_s{seed}", group=f"mubench_{name}", job_type="mubench",
-                     config=dict(agent=name, seed=seed, dev=args.dev, test=args.test, K=args.K, train=args.train),
-                     tags=["mubench", name.split("@")[0]])
+            tn = "" if args.task == "grasp" else f"{args.task}_"
+            wb.start(name=f"mubench_{tn}{name}_s{seed}", group=f"mubench_{tn}{name}", job_type="mubench",
+                     config=dict(agent=name, seed=seed, dev=args.dev, test=args.test, K=args.K, train=args.train,
+                                 task=args.task, bench=args.bench),
+                     tags=["mubench", name.split("@")[0], args.task])
             out = {}
             if args.dynasty:
                 out["dynasty"] = run_dynasty(name, seed, FAM, args.dynasty, args.life, args.leave, args.K)
@@ -379,7 +393,7 @@ def main():
             elif args.online and name.split("@")[0] not in ONLINE_SKIP:   # the same stream, lived by a fresh instance
                 trng = np.random.default_rng(10_000 + seed)
                 stream = [sample_object(FAM[i], trng) for i in trng.integers(0, len(FAM), args.online)]
-                e2 = MUBenchEnv(seed); fresh = make(name, e2, seed)
+                e2 = ENV_CLS(seed); fresh = make(name, e2, seed)
                 orows, ecurve = stream_with_evals(fresh, e2, stream, args.K, evalset if args.eval_curve else None, seed)
                 out["online"] = compact(orows)
                 if ecurve:

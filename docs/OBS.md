@@ -2845,3 +2845,78 @@ Descriptive, not pre-registered: a child that can call the oracle parent (`mu2ep
 - **Open question:** why the gently-held glass cases carried no weight; E1/E2 fading of case trust is the suspect. A
   44-second local probe on shortened lives did not reproduce the confident hard grip. No more local probes: trace the
   full-length life on the next box (`diag_gen.py`, extended to print the posterior composition at each post-leave jar).
+
+### 5.65 The fix: emotion's memory release judged against EXPECTED uncertainty, per memory (E1 v2); a fast twin; the suite
+
+**A physics-free twin** (`step1/mubench/twin.py`) lets agent logic be debugged on the Mac in seconds (2 ms per object;
+no experiments). It uses the same objects, the same felt signature and the MuJoCo calibration:
+- need = 1.15 m g / 2μ (measured: MuJoCo holds at 1.1–1.2×);
+- peak = F × 1.0–1.15, plus a squeeze transient up to 1.6× on very light objects (empty cans crush at 3 N).
+
+Its validity:
+- it agrees with MuJoCo on **107/108** outcomes across all v2 families and forces;
+- it reproduces the protected-child failure of OBS 5.64 to the object: seed 90 breaks glass at objects 315, 327, 350,
+  365 with 20/14/14/10 N, as in MuJoCo (where 350 was gripped at 20 N);
+- after-leaving glass breaks (6 seeds): grown parent 1.00 vs oracle parent 0.00 vs alone 0.17 (MuJoCo: 1.18 / 0.03 / 0.03).
+
+**Root cause (found on the twin).** E1 v1 measured surprise against each past case taken as CERTAIN:
+- "One full jar held at 10 N" made a slip at 10 N on another full jar impossible (likelihood 0), so the change posterior
+  hit **Ω = 1 on 77 of 300 childhood objects**.
+- Each such event erased every memory of that kind.
+- At object 315 the protected child had 29 glass-jar memories, all at trust 0.000, so its look-alike posterior was
+  100% full jars and it gripped glass at 20 N "sure" (belief 1.0).
+- The same mistake explains EM5/EM6 (emotion's early glass breaks and the look-alike score loss): ordinary variation
+  within a kind (**expected** uncertainty) was read as change (**unexpected** uncertainty; Yu & Dayan 2005).
+
+**E1 v2** (`MU2E(e1v2=True)`; agents `mu2e2`, `mu2eg2*`):
+1. **Each past case learns its own reliability:** how often it predicted the objects it resembled. Resemblance is by
+   looks and feel, not by trust, so a retired case can be confirmed again.
+2. **Retirement by run.** A case is retired only when its current run of failures is too long for that reliability:
+   P(stale) = h / (h + (1 − h)(1 − p)^run), with h = 0.15 and the run judged against the record **before** it (CUSUM).
+   - Two failures of a 95%-reliable case retire it (bricks turned wet).
+   - Three failures of a 50% case in a look-alike mix do not.
+   - A success resets the run.
+3. **Object-level surprise, for mood only:** the cases' joint predictive with room for "new", in proportion to how few
+   cases there are, (n_eff·L + L0)/(n_eff + 1).
+4. **Two jobs separated:** v1 used one hazard both for "a kind changed" and for "every memory fades". v2 keeps the slow
+   global fading (q0 + gain × mood).
+
+Development on the twin (seeds 1–2; tiny runs, not claims):
+
+| | stable world (1,000 objects, v2 look-alikes): breaks | AUC@100 | Ω > 0.5 on | changed world: wet first-try |
+|---|---|---|---|---|
+| emotion v1 (`mu2eb`) | 23, 14 | 0.85, 0.83 | 48, 32 objects | 0.41, 0.48 |
+| **emotion v2 (`mu2e2`)** | **4, 4** | **0.91, 0.90** | 7 | **0.59** |
+| no emotion | 7, 5 | 0.90, 0.90 | 0 | 0.00, 0.04 |
+
+Two dead ends on the way:
+- A global hazard high enough to retire stale cases fast also forgot everything: 36–48 breaks at h = 0.05–0.5.
+- Reliability estimates that counted the run's own failures let the stale evidence cancel itself out.
+
+**Protected children with E1 v2** (twin, seeds 90–92):
+- After the parent leaves: **0** glass breaks on seed 90 (v1: 5).
+- Childhood breaks raised vs alone: 1 vs 1, 0 vs 5, 0 vs 4.
+- Childhood score with the parent's time counted: 0.924/0.921/0.927 vs 0.929/0.914/0.918.
+- The parent steps in 8–30 times per childhood instead of 89. The child is safer alone, so the parent is needed less,
+  and its help now pays for itself.
+- **Honest consequence:** much of OBS 5.63's "80% fewer childhood breaks" was the parent shielding children from the E1
+  v1 bug. The suite re-tests GN1–GN6 with E1 v2 on every task.
+
+**A note on earlier batches.** The grasp task's changed stream samples the non-look-alike families. Full jars are a
+look-alike family, so **only bricks** ever turned wet in OBS 5.60–5.62 (the text said "bricks and jars"). EM1/EM2 are
+claims about wet bricks.
+
+**The MU-Bench suite** (`step1/mubench/tasks/`): one interface, every agent unchanged, as TD3/DDPG tested every method on
+many tasks.
+
+| task | hidden properties | irreversible mistake |
+|---|---|---|
+| grasp | mass, friction, fragility, heat | crush |
+| push | friction | push it off the table |
+| twist | lid tightness, glass fragility | crack |
+| press | stiffness, fragility | break the button |
+| drawer | stuck-ness, handle strength | snap |
+
+- Each task has look-alikes with opposite needs, never-seen families, a changed world, and a gentle probe at level 3.
+- The oracle asks each environment (`oracle_force`).
+- Queue: `run_queue_suite.sh`; predictions S1–S7: `report_suite.py`, fixed before any suite result.

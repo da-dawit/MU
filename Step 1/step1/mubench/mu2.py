@@ -252,6 +252,8 @@ class Oracle:
         self.env = env
 
     def start_object(self, app):
+        if hasattr(self.env, "oracle_force"):                          # every MU-Bench task knows its own physics (OBS 5.65)
+            self.F = float(self.env.oracle_force()); return
         o = self.env.obj
         need = 1.6 * o.mass * 9.81 / (2 * o.friction)                 # holding force, with the dynamic margin measured
         ok = FORCES[(FORCES >= need) & (FORCES * 1.2 < o.break_force)]
