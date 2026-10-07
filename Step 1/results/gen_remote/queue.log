@@ -1,0 +1,165 @@
+112 cores, 56 jobs at a time
+
+=================== STAGE 1  gate (tiny): every agent on MU-Bench ===================
+Wed Oct  7 03:32:37 UTC 2026
+STAGE 1 PASSED
+
+=================== STAGE 2  100 dynasty (arm, seed) jobs ===================
+Wed Oct  7 03:32:51 UTC 2026
+done mubench mu2eg - 102
+done mubench mu2eg_calls - 97
+done mubench mu2eg_nowords - 102
+done mubench mu2eg_calls - 91
+done mubench mu2eg_nowords - 97
+done mubench mu2eg_nowords - 101
+done mubench mu2eg - 97
+done mubench mu2eg - 91
+done mubench mu2eg - 101
+done mubench mu2eg - 95
+done mubench mu2eg_nowords - 105
+done mubench mu2eg - 92
+done mubench mu2eg_calls - 100
+done mubench mu2eg - 104
+done mubench mu2eg - 107
+done mubench mu2eg_calls - 102
+done mubench mu2eg_nowords - 99
+done mubench mu2eg_nowords - 92
+done mubench mu2eg_nowords - 104
+done mubench mu2eg_calls - 93
+done mubench mu2eg - 100
+done mubench mu2eg_nowords - 93
+done mubench mu2eg_calls - 98
+done mubench mu2eg - 99
+done mubench mu2eg_nowords - 107
+done mubench mu2eg_nowords - 95
+done mubench mu2eg_nowords - 98
+done mubench mu2eg_calls - 94
+done mubench mu2eg - 96
+done mubench mu2eg_calls - 104
+done mubench mu2eg - 106
+done mubench mu2eg_nowords - 94
+done mubench mu2eg_nowords - 90
+done mubench mu2eg_calls - 99
+done mubench mu2eg - 105
+done mubench mu2eg - 94
+done mubench mu2eg_calls - 101
+done mubench mu2eg_calls - 92
+done mubench mu2eg_nowords - 100
+done mubench mu2eg_nowords - 96
+done mubench mu2eg - 93
+done mubench mu2eg_calls - 95
+done mubench mu2eg - 108
+done mubench mu2eg - 98
+done mubench mu2eg_calls - 103
+done mubench mu2eg_calls - 90
+done mubench mu2eg_nowords - 91
+done mubench mu2eg_calls - 96
+done mubench mu2eg_calls - 105
+done mubench mu2eg_nowords - 103
+done mubench mu2eg_nowords - 106
+done mubench mu2eg - 103
+done mubench mu2eg - 109
+done mubench mu2eg - 90
+done mubench mu2eg_nowords - 109
+done mubench mu2eg_nowords - 108
+done mubench mu2eg_oracle - 92
+done mubench mu2eg_oracle - 95
+done mubench mu2eg_oracle - 91
+done mubench mu2eg_oracle - 97
+done mubench mu2eg_oracle - 100
+done mubench mu2eg_oracle - 93
+done mubench mu2eg_oracle - 104
+done mubench mu2eg_alone - 92
+done mubench mu2eg_calls - 106
+done mubench mu2eg_alone - 91
+done mubench mu2eg_oracle - 101
+done mubench mu2eg_calls - 107
+done mubench mu2eg_alone - 102
+done mubench mu2eg_alone - 101
+done mubench mu2eg_oracle - 99
+done mubench mu2eg_alone - 93
+done mubench mu2eg_alone - 96
+done mubench mu2eg_oracle - 96
+done mubench mu2eg_oracle - 103
+done mubench mu2eg_alone - 90
+done mubench mu2eg_alone - 100
+done mubench mu2eg_alone - 97
+done mubench mu2eg_alone - 95
+done mubench mu2eg_calls - 109
+done mubench mu2eg_alone - 98
+done mubench mu2eg_oracle - 109
+done mubench mu2eg_oracle - 94
+done mubench mu2eg_oracle - 90
+done mubench mu2eg_oracle - 98
+done mubench mu2eg_alone - 99
+done mubench mu2eg_alone - 105
+done mubench mu2eg_oracle - 102
+done mubench mu2eg_alone - 103
+done mubench mu2eg_oracle - 108
+done mubench mu2eg_oracle - 105
+done mubench mu2eg_alone - 108
+done mubench mu2eg_calls - 108
+done mubench mu2eg_oracle - 106
+done mubench mu2eg_alone - 107
+done mubench mu2eg_oracle - 107
+done mubench mu2eg_alone - 94
+done mubench mu2eg_alone - 104
+done mubench mu2eg_alone - 109
+done mubench mu2eg_alone - 106
+
+=================== COMPLETENESS ===================
+Wed Oct  7 03:45:10 UTC 2026
+
+=================== DONE — verdicts ===================
+Wed Oct  7 03:45:10 UTC 2026
+=== parent and child across 3 generations; seeds per arm {'mu2eg_alone': 20, 'mu2eg_calls': 20, 'mu2eg_nowords': 20, 'mu2eg_oracle': 20, 'mu2eg': 20} ===
+arm            gen  child_breaks   child_score  after_breaks   after_score         calls         warns        breaks  trust
+mu2eg            0         4.800         0.914         2.750         0.933         0.000         0.000         7.550   0.75
+mu2eg            1         1.000         0.909         5.700         0.928        11.900        44.000         6.700   0.68
+mu2eg            2         1.550         0.903         5.600         0.928        15.750        44.800         7.150   0.70
+mu2eg_nowords    0         4.800         0.914         2.750         0.933         0.000         0.000         7.550   0.75
+mu2eg_nowords    1         1.000         0.904         6.300         0.927        13.050        53.950         7.300   0.68
+mu2eg_nowords    2         1.650         0.899         5.600         0.928        15.100        57.050         7.250   0.69
+mu2eg_calls      0         4.800         0.914         2.750         0.933         0.000         0.000         7.550   0.75
+mu2eg_calls      1         4.700         0.910         3.550         0.931        21.000         0.000         8.250   0.65
+mu2eg_calls      2         4.950         0.909         3.750         0.930        19.150         0.000         8.700   0.68
+mu2eg_oracle     0         4.800         0.914         2.750         0.933         0.000         0.000         7.550   0.75
+mu2eg_oracle     1         1.050         0.926         3.550         0.931        10.700         4.550         4.600   0.94
+mu2eg_oracle     2         1.550         0.923         3.700         0.931        13.600         3.050         5.250   0.93
+mu2eg_alone      0         4.800         0.914         2.750         0.933         0.000         0.000         7.550   0.75
+mu2eg_alone      1         5.850         0.910         3.550         0.931         0.000         0.000         9.400   0.75
+mu2eg_alone      2         6.150         0.909         3.550         0.930         0.000         0.000         9.700   0.75
+
+GN1 childhood breaks, raised - alone: -4.72 [-5.90, -3.73]  -> PASS
+GN2 childhood dyad score, raised - alone: -0.0031 [-0.0090, +0.0025]  -> FAIL
+GN3 childhood breaks, watching - calls only: -3.55 [-4.30, -2.85]  -> PASS
+GN4 dyad score after the parent left (301-1000), raised - alone: -0.0025 [-0.0045, -0.0007]  -> PASS
+GN5 weaning, help per object 201-300 minus 1-100: -0.1407 [-0.1730, -0.1085]  -> PASS
+GN6 the grandchild (generation 2) childhood breaks, raised - alone: -4.60 [-5.90, -3.50]  -> PASS
+GN7 words: breaks 301-1000, told - not told: -0.30 [-0.82, +0.23]  -> FAIL
+
+reference (no prediction):
+  mu2eg - mu2eg_oracle  child_breaks  -0.0250 [-0.1000, +0.0500]
+  mu2eg - mu2eg_oracle  child_score   -0.0183 [-0.0234, -0.0133]
+  mu2eg - mu2eg_oracle  after_score   -0.0032 [-0.0055, -0.0014]
+  mu2eg - mu2eg_calls   child_breaks  -3.5500 [-4.3000, -2.8500]
+  mu2eg - mu2eg_calls   child_score   -0.0034 [-0.0078, +0.0007]
+  mu2eg - mu2eg_calls   after_score   -0.0026 [-0.0046, -0.0009]
+  mu2eg - mu2eg_nowords child_breaks  -0.0500 [-0.1500, +0.0000]
+  mu2eg - mu2eg_nowords child_score   +0.0047 [+0.0023, +0.0071]
+  mu2eg - mu2eg_nowords after_score   +0.0007 [-0.0003, +0.0017]
+  mu2eg_oracle  - alone  child_breaks -4.70 [-5.85, -3.70]
+  mu2eg_calls   - alone  child_breaks -1.18 [-2.58, +0.03]
+  mu2eg_nowords - alone  child_breaks -4.67 [-5.85, -3.65]
+wandb: Find logs at: ./wandb/run-20261007_034512-e1xfb7yj/logs
+uploaded 202 files as artifact results_gen
+pull with: bash scripts/watch_and_pull.sh <ip> <port> gen   (it pulls the moment DONE appears)
+112 cores, 56 jobs at a time
+
+=================== STAGE 1  gate (tiny): every agent on MU-Bench ===================
+Wed Oct  7 03:45:18 UTC 2026
+SMOKE-FAIL mubench mu2ep
+SMOKE-FAIL mubench mu2ep_wean
+STAGE 1 FAILED: 7/9 MU-Bench agents, 7 with an online stream, 99 with an evaluation curve
+/tmp/mind_smoke_mb_mu2ep.log
+/tmp/mind_smoke_mb_mu2ep_wean.log

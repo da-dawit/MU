@@ -101,6 +101,11 @@ hidden-property inference, help-seeking robots or affect-modulated learning.
 - *Asking for help:* KnowNo (Ren et al., CoRL 2023, arXiv:2307.01928; never needs less help); COIL (Vats et al., RSS 2025, arXiv:2505.00490); ThriftyDAgger (arXiv:2109.08273); Hiolle et al. 2014 (doi:10.3389/fnbot.2014.00017).
 - *Small, data-efficient learners:* HIL-SERL (Luo et al., *Science Robotics* 2025, arXiv:2410.21845); episodic RL with structural similarity (Foster & Jones, arXiv:1712.10070). "Human-like efficiency" is claimed only in Atari (BBF arXiv:2305.19452; EfficientZero arXiv:2111.00210) and physics puzzles (Allen et al., PNAS 2020) — **MU must not claim it for manipulation without a human baseline.**
 
+### MU-2 emotion and the parent (checked 2026-10-07)
+- Yu A.J., Dayan P. (2005). Uncertainty, neuromodulation, and attention. *Neuron* 46(4), 681–692. doi:10.1016/j.neuron.2005.04.026. — Expected uncertainty (known variability; ACh) vs unexpected uncertainty (change; NE). OBS 5.62: E1 treats a look-alike mixture (expected) as change (unexpected).
+- Gopnik A. (2020). Childhood as a solution to explore–exploit tensions. *Phil. Trans. R. Soc. B* 375, 20190502. doi:10.1098/rstb.2019.0502. — A long, protected childhood allows broad exploration before exploitation; the parent in OBS 5.63 protects exactly the bold early phase.
+- Harris P.L., Corriveau K.H. (2011). Young children's selective trust in informants. *Phil. Trans. R. Soc. B* 366(1567), 1179–1187. doi:10.1098/rstb.2010.0321. — Children trust informants by their track record; `MU2EG` learns how far to trust its parent from whether its advice held.
+
 ### MU-2 v1: fear of the irreversible, and gentle feeling first (checked 2026-10-02)
 - †Delage E., Mannor S. (2010). Percentile optimization for Markov decision processes with parameter uncertainty. *Operations Research* 58(1), 203–213. — Acting on a percentile of the uncertain value instead of its mean; MU-2 v1 acts on an upper credible bound of P(break) ("fear the irreversible").
 - †Moldovan T.M., Abbeel P. (2012). Safe exploration in Markov decision processes. *ICML*. — Safety as ergodicity: exploration must avoid states it cannot come back from. MU-2 v1 explores what can be undone (a slip) and fears what cannot (a break).

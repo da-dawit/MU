@@ -1,0 +1,564 @@
+112 cores, 56 jobs at a time
+
+=================== STAGE 1  gate (tiny): every agent on MU-Bench ===================
+Wed Oct  7 02:44:16 UTC 2026
+STAGE 1 PASSED
+
+=================== STAGE 2  120 MU-Bench (agent, seed) jobs ===================
+Wed Oct  7 02:45:16 UTC 2026
+done mubench td3 - 70
+done mubench td3 - 73
+done mubench td3 - 74
+done mubench td3 - 76
+done mubench td3 - 72
+done mubench td3 - 77
+done mubench td3 - 78
+done mubench td3 - 71
+done mubench varibad - 77
+done mubench varibad - 78
+done mubench td3 - 79
+done mubench varibad - 73
+done mubench varibad - 79
+done mubench rl2 - 71
+done mubench varibad - 70
+done mubench varibad - 72
+done mubench ppo - 77
+done mubench mu2e - 77
+done mubench varibad - 71
+done mubench varibad - 74
+done mubench ppo - 76
+done mubench ppo - 75
+done mubench rl2 - 75
+done mubench mu2e - 75
+done mubench ppo - 71
+done mubench td3 - 75
+done mubench varibad - 75
+done mubench ppo - 70
+done mubench mu2e - 71
+done mubench mu2e - 73
+done mubench ppo - 74
+done mubench ppo - 73
+done mubench mu2e - 74
+done mubench mu2e_nolink - 71
+done mubench ppo - 78
+done mubench rl2 - 77
+done mubench rl2 - 72
+done mubench mu2e - 72
+done mubench ppo - 72
+done mubench mu2e_nolink - 74
+done mubench rl2 - 78
+done mubench rl2 - 76
+done mubench mu2e_nolink - 72
+done mubench rl2 - 79
+done mubench mu2e_nolink - 75
+done mubench varibad - 76
+done mubench rl2 - 70
+done mubench mu2e - 70
+done mubench mu2e - 79
+done mubench rl2 - 73
+done mubench mu2e_nolink - 70
+done mubench mu2e - 76
+done mubench mu2e - 78
+done mubench mu2e_nolink - 73
+done mubench rl2 - 74
+done mubench ppo - 79
+done mubench mu2e_nolink - 77
+done mubench mu2e_nolink - 76
+done mubench mu2e_nolink - 78
+done mubench mu2e_nomood - 72
+done mubench mu2e_nomood - 71
+done mubench mu2e_nolink - 79
+done mubench mu2e_nomood - 70
+done mubench oracle - 70
+done mubench mu2e_nomood - 73
+done mubench oracle - 71
+done mubench mu2e_nomood - 74
+done mubench mu2e_nomood - 77
+done mubench mu2e_nomood - 75
+done mubench mu2e_nomood - 78
+done mubench mu2e_nojump - 72
+done mubench mu2e_nojump - 74
+done mubench mu2e_nojump - 78
+done mubench mu2e_nojump - 73
+done mubench mu2e_nomood - 76
+done mubench mu2e_nomood - 79
+done mubench mu2e_nojump - 79
+done mubench mu2e_nojump - 71
+done mubench mu2e_noemotion - 72
+done mubench mu2e_nojump - 70
+done mubench mu2v24 - 72
+done mubench mu2e_nojump - 77
+done mubench mu2e_noemotion - 74
+done mubench mu2v24 - 74
+done mubench mu2e_nojump - 76
+done mubench mu2v24 - 70
+done mubench mu2v24 - 71
+done mubench mu2e_noemotion - 71
+done mubench mu2v24 - 79
+done mubench mu2e_noemotion - 77
+done mubench mu2e_nojump - 75
+done mubench mu2e_noemotion - 75
+done mubench mu2v24 - 75
+done mubench mu2e_noemotion - 79
+done mubench mu2v24 - 73
+done mubench mu2e_noemotion - 73
+done mubench mu2e_noemotion - 76
+done mubench mu2v24 - 76
+done mubench mu2e_noemotion - 70
+done mubench mu2v24 - 77
+done mubench mu2v24 - 78
+done mubench mu2e_noemotion - 78
+done mubench ladder - 70
+done mubench ladder - 79
+done mubench ladder - 77
+done mubench ladder - 76
+done mubench ladder - 74
+done mubench ladder - 71
+done mubench ladder - 78
+done mubench ladder - 73
+done mubench ladder - 72
+done mubench ladder - 75
+done mubench oracle - 72
+done mubench oracle - 73
+done mubench oracle - 74
+done mubench oracle - 76
+done mubench oracle - 75
+done mubench oracle - 78
+done mubench oracle - 77
+done mubench oracle - 79
+
+=================== COMPLETENESS ===================
+Wed Oct  7 03:04:00 UTC 2026
+
+=================== DONE — verdicts ===================
+Wed Oct  7 03:04:00 UTC 2026
+EM1 wet first-try, with - without emotion: +0.690 [+0.605, +0.777]  -> PASS
+EM2 attempts per wet object, with - without: -1.343 [-1.633, -1.049]  -> PASS
+EM3 wet first-try, with - without the link: -0.027 [-0.067, +0.000]  -> PASS (no effect expected)
+EM5 online breaks, with - without mood: -1.1 [-3.3, +0.0]  -> FAIL
+EM6 final score, mu2e - mu2v24 (LB > -0.02): familiar +0.007 [+0.005]; lookalike_jars -0.043 [-0.093]; novel +0.003 [+0.000]  -> FAIL
+
+MU-2 with emotion against the RL baselines (paired over seeds):
+   vs rl2      fami +0.012  look -0.069  nove +0.016  chan +0.029  onlineAUC300 +0.164  evalAUC +0.110
+   vs varibad  fami +0.000  look -0.069  nove -0.001  chan +0.024  onlineAUC300 +0.138  evalAUC +0.121
+   vs ppo      fami +0.002  look -0.076  nove -0.004  chan +0.022  onlineAUC300 +0.206  evalAUC +0.187
+   vs td3      fami +0.157  look +0.252  nove +0.399  chan +0.163  onlineAUC300 +0.276  evalAUC +0.360
+
+=== learning efficiency: the same 3000-object stream for every agent; seeds per agent {'ladder': 10, 'mu2e_noemotion': 10, 'mu2e_nojump': 10, 'mu2e_nolink': 10, 'mu2e_nomood': 10, 'mu2e': 10, 'mu2v24': 10, 'oracle': 10, 'ppo': 10, 'rl2': 10, 'td3': 10, 'varibad': 10} ===
+agent                 AUC@100            AUC@300           AUC@1000           AUC@3000           breaks  competence (median)
+oracle      0.950 [0.95,0.95]  0.950 [0.95,0.95]  0.950 [0.95,0.95]  0.950 [0.95,0.95]    0.1 [   0,   0]            100
+mu2e        0.888 [0.87,0.90]  0.921 [0.91,0.93]  0.930 [0.93,0.93]  0.936 [0.93,0.94]    5.3 [   4,   7]            100
+mu2e_nomood  0.887 [0.87,0.90]  0.917 [0.91,0.92]  0.929 [0.93,0.93]  0.935 [0.93,0.94]    6.4 [   4,   9]            100
+mu2e_nolink  0.879 [0.86,0.90]  0.916 [0.91,0.92]  0.928 [0.93,0.93]  0.935 [0.93,0.94]    5.9 [   4,   8]            100
+mu2v24      0.913 [0.91,0.92]  0.926 [0.92,0.93]  0.930 [0.93,0.93]  0.931 [0.93,0.93]    1.8 [   1,   2]            100
+mu2e_nojump  0.862 [0.83,0.89]  0.906 [0.89,0.92]  0.923 [0.92,0.93]  0.931 [0.93,0.93]    3.3 [   3,   4]            100
+mu2e_noemotion  0.915 [0.91,0.92]  0.928 [0.93,0.93]  0.929 [0.93,0.93]  0.930 [0.93,0.93]    2.3 [   2,   3]            100
+varibad     0.723 [0.71,0.74]  0.783 [0.77,0.79]  0.876 [0.87,0.88]  0.915 [0.91,0.92]   54.0 [  49,  60]            298
+ladder      0.911 [0.91,0.91]  0.912 [0.91,0.91]  0.911 [0.91,0.91]  0.912 [0.91,0.91]    0.0 [   0,   0]            100
+rl2         0.713 [0.68,0.75]  0.757 [0.74,0.77]  0.863 [0.85,0.87]  0.906 [0.90,0.91]   64.8 [  57,  74]            356
+ppo         0.692 [0.67,0.72]  0.715 [0.70,0.73]  0.748 [0.74,0.76]  0.838 [0.84,0.84]  226.6 [ 219, 234]           1266
+td3         0.695 [0.67,0.72]  0.644 [0.62,0.67]  0.664 [0.65,0.67]  0.679 [0.67,0.70]  755.8 [ 658, 828]           3001 (some never)
+
+
+=== familiar ===   (seeds: 10)
+agent                   success        FIRST-TRY  breaks  attempts  hefts            SCORE
+ladder         1.00 [1.00,1.00] 0.54 [0.49,0.58]    0.00      1.70   0.00 0.915 [0.91,0.92]
+mu2e_noemotion 1.00 [1.00,1.00] 0.87 [0.82,0.92]    0.00      1.13   0.00 0.943 [0.94,0.95]
+mu2e_nojump    1.00 [1.00,1.00] 0.99 [0.99,1.00]    0.00      1.01   0.00 0.950 [0.95,0.95]
+mu2e_nolink    1.00 [1.00,1.00] 0.99 [0.99,1.00]    0.00      1.01   0.00 0.950 [0.95,0.95]
+mu2e_nomood    1.00 [1.00,1.00] 0.99 [0.99,1.00]    0.00      1.01   0.00 0.950 [0.95,0.95]
+mu2e           1.00 [1.00,1.00] 0.99 [0.99,1.00]    0.00      1.01   0.00 0.950 [0.95,0.95]
+mu2v24         1.00 [1.00,1.00] 0.85 [0.81,0.89]    0.00      1.16   0.00 0.942 [0.94,0.94]
+oracle         1.00 [1.00,1.00] 1.00 [1.00,1.00]    0.00      1.00   0.00 0.950 [0.95,0.95]
+ppo            1.00 [1.00,1.00] 0.95 [0.90,0.99]    0.00      1.05   0.00 0.947 [0.95,0.95]
+rl2            1.00 [1.00,1.00] 0.74 [0.65,0.85]    0.00      1.26   0.00 0.937 [0.93,0.94]
+td3            0.85 [0.80,0.90] 0.85 [0.80,0.90]    0.15      1.00   0.13 0.793 [0.75,0.85]
+varibad        1.00 [1.00,1.00] 0.99 [0.97,1.00]    0.00      1.01   0.00 0.949 [0.95,0.95]
+
+=== lookalike_jars ===   (seeds: 10)
+agent                   success        FIRST-TRY  breaks  attempts  hefts            SCORE
+ladder         1.00 [1.00,1.00] 0.44 [0.41,0.48]    0.00      2.13   0.00 0.893 [0.89,0.90]
+mu2e_noemotion 1.00 [1.00,1.00] 0.59 [0.52,0.67]    0.00      1.61   0.33 0.909 [0.90,0.92]
+mu2e_nojump    0.91 [0.83,0.98] 0.60 [0.51,0.70]    0.00      1.85   0.35 0.810 [0.73,0.88]
+mu2e_nolink    0.95 [0.88,1.00] 0.52 [0.46,0.59]    0.05      2.07   0.14 0.842 [0.78,0.89]
+mu2e_nomood    0.95 [0.88,1.00] 0.57 [0.50,0.66]    0.05      1.90   0.27 0.847 [0.78,0.90]
+mu2e           0.95 [0.88,1.00] 0.55 [0.49,0.62]    0.05      1.93   0.25 0.846 [0.78,0.89]
+mu2v24         0.98 [0.95,1.00] 0.58 [0.52,0.67]    0.00      1.68   0.32 0.890 [0.85,0.91]
+oracle         1.00 [1.00,1.00] 1.00 [1.00,1.00]    0.00      1.00   0.00 0.950 [0.95,0.95]
+ppo            1.00 [1.00,1.00] 0.44 [0.41,0.48]    0.00      1.56   0.00 0.922 [0.92,0.92]
+rl2            0.99 [0.98,1.00] 0.44 [0.40,0.47]    0.01      1.56   0.00 0.915 [0.90,0.92]
+td3            0.65 [0.55,0.77] 0.60 [0.52,0.71]    0.35      1.05   0.10 0.594 [0.50,0.71]
+varibad        0.99 [0.98,1.00] 0.44 [0.40,0.47]    0.01      1.56   0.00 0.915 [0.90,0.92]
+
+=== novel ===   (seeds: 10)
+agent                   success        FIRST-TRY  breaks  attempts  hefts            SCORE
+ladder         1.00 [1.00,1.00] 0.51 [0.44,0.58]    0.00      1.99   0.00 0.901 [0.89,0.91]
+mu2e_noemotion 1.00 [1.00,1.00] 0.95 [0.93,0.97]    0.00      1.06   0.07 0.945 [0.94,0.95]
+mu2e_nojump    1.00 [1.00,1.00] 0.97 [0.97,0.97]    0.00      1.05   0.07 0.946 [0.94,0.95]
+mu2e_nolink    1.00 [1.00,1.00] 0.97 [0.97,0.98]    0.00      1.05   0.07 0.946 [0.94,0.95]
+mu2e_nomood    1.00 [1.00,1.00] 0.97 [0.96,0.98]    0.00      1.05   0.07 0.945 [0.94,0.95]
+mu2e           1.00 [1.00,1.00] 0.97 [0.97,0.98]    0.00      1.05   0.07 0.946 [0.94,0.95]
+mu2v24         1.00 [1.00,1.00] 0.90 [0.84,0.95]    0.00      1.11   0.07 0.943 [0.94,0.94]
+oracle         1.00 [1.00,1.00] 1.00 [1.00,1.00]    0.00      1.00   0.00 0.950 [0.95,0.95]
+ppo            1.00 [1.00,1.00] 1.00 [1.00,1.00]    0.00      1.00   0.00 0.950 [0.95,0.95]
+rl2            1.00 [0.99,1.00] 0.67 [0.53,0.81]    0.00      1.33   0.00 0.930 [0.92,0.94]
+td3            0.60 [0.47,0.74] 0.60 [0.47,0.74]    0.40      1.00   0.10 0.547 [0.42,0.68]
+varibad        1.00 [0.99,1.00] 1.00 [0.99,1.00]    0.00      1.00   0.00 0.947 [0.94,0.95]
+wandb: Find logs at: ./wandb/run-20261007_030410-hnpltd43/logs
+uploaded 242 files as artifact results_emo
+pull with: bash scripts/watch_and_pull.sh <ip> <port> emo   (it pulls the moment DONE appears)
+112 cores, 56 jobs at a time
+
+=================== STAGE 1  gate (tiny): every agent on MU-Bench ===================
+Wed Oct  7 03:04:16 UTC 2026
+STAGE 1 PASSED
+
+=================== STAGE 2  220 MU-Bench (agent, seed) jobs ===================
+Wed Oct  7 03:05:00 UTC 2026
+done mubench rl2@300 - 61
+done mubench rl2@300 - 63
+done mubench rl2@300 - 64
+done mubench rl2@300 - 60
+done mubench rl2@300 - 62
+done mubench rl2@300 - 65
+done mubench rl2@60 - 61
+done mubench rl2@60 - 60
+done mubench rl2@300 - 67
+done mubench rl2@300 - 66
+done mubench rl2@60 - 62
+done mubench rl2@300 - 69
+done mubench rl2@300 - 68
+done mubench rl2@60 - 63
+done mubench rl2@60 - 64
+done mubench rl2@60 - 65
+done mubench rl2@60 - 67
+done mubench rl2@60 - 66
+done mubench rl2@60 - 68
+done mubench rl2@60 - 69
+done mubench varibad@300 - 60
+done mubench varibad@300 - 63
+done mubench varibad@300 - 61
+done mubench varibad@300 - 64
+done mubench varibad@300 - 62
+done mubench varibad@300 - 65
+done mubench varibad@60 - 60
+done mubench varibad@300 - 66
+done mubench varibad@300 - 67
+done mubench varibad@60 - 61
+done mubench varibad@300 - 68
+done mubench varibad@300 - 69
+done mubench varibad@60 - 62
+done mubench td3 - 63
+done mubench varibad@60 - 64
+done mubench td3 - 62
+done mubench varibad@60 - 66
+done mubench varibad@60 - 67
+done mubench td3 - 69
+done mubench varibad@60 - 68
+done mubench varibad@60 - 63
+done mubench varibad@60 - 65
+done mubench td3 - 65
+done mubench pg@60 - 60
+done mubench pg@60 - 64
+done mubench pg@60 - 61
+done mubench pg@60 - 67
+done mubench varibad@60 - 69
+done mubench pg@60 - 62
+done mubench pg@60 - 68
+done mubench pg@60 - 63
+done mubench pg@60 - 66
+done mubench pg@60 - 69
+done mubench pg@60 - 65
+done mubench td3 - 67
+done mubench pg - 63
+done mubench td3 - 68
+done mubench pg - 62
+done mubench pg - 69
+done mubench td3 - 60
+done mubench td3 - 64
+done mubench pg - 66
+done mubench pg - 61
+done mubench pg - 67
+done mubench pg - 60
+done mubench pg - 64
+done mubench pg - 65
+done mubench pg - 68
+done mubench varibad - 67
+done mubench ppo - 63
+done mubench varibad - 64
+done mubench varibad - 66
+done mubench varibad - 68
+done mubench rl2 - 61
+done mubench ppo - 67
+done mubench td3 - 61
+done mubench ppo - 65
+done mubench varibad - 61
+done mubench varibad - 65
+done mubench ppo - 68
+done mubench td3 - 66
+done mubench varibad - 69
+done mubench varibad - 63
+done mubench ppo - 69
+done mubench rl2 - 68
+done mubench ppo - 60
+done mubench varibad - 62
+done mubench rl2 - 64
+done mubench varibad - 60
+done mubench rl2 - 66
+done mubench rl2 - 65
+done mubench rl2 - 67
+done mubench rl2 - 62
+done mubench ppo - 66
+done mubench rl2 - 69
+done mubench rl2 - 63
+done mubench rl2 - 60
+done mubench ppo - 62
+done mubench ppo - 64
+done mubench ppo - 61
+done mubench mu2e - 60
+done mubench mu2e - 63
+done mubench mu2e - 64
+done mubench mu2e - 65
+done mubench mu2e - 68
+done mubench mu2e - 61
+done mubench mu2e - 69
+done mubench mu2e - 62
+done mubench mu2e_nojump - 60
+done mubench mu2e - 66
+done mubench mu2e - 67
+done mubench mu2e_nojump - 63
+done mubench mu2e_nojump - 64
+done mubench mu2e_nojump - 61
+done mubench mu2e_nojump - 62
+done mubench mu2e_nojump - 65
+done mubench mu2e_nojump - 69
+done mubench mu2e_nojump - 67
+done mubench mu2v24_noprobe - 61
+done mubench mu2e_nojump - 68
+done mubench mu2v24_noprobe - 60
+done mubench mu2e_nojump - 66
+done mubench mu2v24_noprobe - 65
+done mubench mu2v24_noprobe - 63
+done mubench mu2v24_noprobe - 69
+done mubench mu2v24 - 63
+done mubench mu2v24 - 61
+done mubench mu2v24_noprobe - 66
+done mubench mu2v24_noprobe - 62
+done mubench mu2v24_noprobe - 67
+done mubench mu2v24_noprobe - 64
+done mubench mu2v24_noprobe - 68
+done mubench mu2v24 - 60
+done mubench mu2v24 - 65
+done mubench mu2v24_nofear - 64
+done mubench mu2v24 - 68
+done mubench mu2v24 - 62
+done mubench mu2v24 - 64
+done mubench mu2v24 - 69
+done mubench mu2v24_nofear - 62
+done mubench mu2v24_nofear - 68
+done mubench mu2v24_nofear - 60
+done mubench mu2v24 - 66
+done mubench mu2v24 - 67
+done mubench mu2v24_nofear - 67
+done mubench mu2v24_nofear - 66
+done mubench mu2v24_nofear - 65
+done mubench mu2v24_nofear - 61
+done mubench mu2v24_nofear - 63
+done mubench mu2v24_nofear - 69
+done mubench mu2v24_noessence - 61
+done mubench mu2v24_noessence - 62
+done mubench mu2v24_noessence - 63
+done mubench mu2v24_noessence - 60
+done mubench mu2v24_noessence - 65
+done mubench mu2v24_noessence - 64
+done mubench visual24 - 60
+done mubench visual24 - 61
+done mubench oracle - 60
+done mubench visual24 - 63
+done mubench oracle - 62
+done mubench visual24 - 65
+done mubench oracle - 63
+done mubench oracle - 64
+done mubench oracle - 66
+done mubench oracle - 67
+done mubench oracle - 65
+done mubench oracle - 61
+done mubench mu2v24_noessence - 67
+done mubench visual24 - 66
+done mubench mu2v24_noessence - 68
+done mubench visual24 - 67
+done mubench visual24 - 64
+done mubench visual24 - 69
+done mubench oracle - 68
+done mubench visual24 - 68
+done mubench visual24 - 62
+done mubench mu2v24_noessence - 69
+done mubench mu2v24_noessence - 66
+done mubench mu2v23 - 62
+done mubench oracle - 69
+done mubench mu2v23 - 61
+done mubench mu2v23 - 66
+done mubench mu2v23 - 60
+done mubench mu2v2 - 62
+done mubench mu2v23 - 64
+done mubench mu2v23 - 65
+done mubench mu2v23 - 68
+done mubench mu2v23 - 67
+done mubench mu2v23 - 63
+done mubench mu2v23 - 69
+done mubench mu2v2 - 64
+done mubench mu2v2 - 61
+done mubench mu2v2 - 63
+done mubench mu2v2 - 60
+done mubench mu2v2 - 66
+done mubench mu2v2 - 65
+done mubench mu2v2 - 69
+done mubench fixed10 - 61
+done mubench mu2v2 - 67
+done mubench mu2v2 - 68
+done mubench fixed10 - 60
+done mubench ladder - 61
+done mubench ladder - 62
+done mubench ladder - 66
+done mubench ladder - 60
+done mubench ladder - 64
+done mubench ladder - 69
+done mubench ladder - 63
+done mubench ladder - 65
+done mubench ladder - 67
+done mubench ladder - 68
+done mubench fixed10 - 62
+done mubench fixed10 - 65
+done mubench fixed10 - 66
+done mubench fixed10 - 64
+done mubench fixed10 - 69
+done mubench fixed10 - 63
+done mubench fixed10 - 68
+done mubench fixed10 - 67
+
+=================== COMPLETENESS ===================
+Wed Oct  7 03:31:54 UTC 2026
+
+=================== DONE — verdicts ===================
+Wed Oct  7 03:31:54 UTC 2026
+agents: ['fixed10', 'ladder', 'mu2e', 'mu2e_nojump', 'mu2v2', 'mu2v23', 'mu2v24', 'mu2v24_noessence', 'mu2v24_nofear', 'mu2v24_noprobe', 'oracle', 'pg', 'pg@60', 'ppo', 'rl2', 'rl2@300', 'rl2@60', 'td3', 'varibad', 'varibad@300', 'varibad@60', 'visual24']; seeds: {'fixed10': 10, 'ladder': 10, 'mu2e_nojump': 10, 'mu2e': 10, 'mu2v23': 10, 'mu2v24_noessence': 10, 'mu2v24_nofear': 10, 'mu2v24_noprobe': 10, 'mu2v24': 10, 'mu2v2': 10, 'oracle': 10, 'pg@60': 10, 'pg': 10, 'ppo': 10, 'rl2@300': 10, 'rl2@60': 10, 'rl2': 10, 'td3': 10, 'varibad@300': 10, 'varibad@60': 10, 'varibad': 10, 'visual24': 10}
+
+B2a jars: breaks 0.010 (<= 0.05), success 0.990 (>= 0.95)  -> PASS
+B2b online breaks: v2.4 12.7 per life (<= 5); v2.4 - v2.3 -28.6 [-31.2, -26.3] (UB < 0)  -> FAIL
+B2c final score (LB > -0.02): rl2/fami +0.015 [+0.011]; rl2/look -0.020 [-0.025]; rl2/nove +0.135 [+0.040]; ppo/fami -0.000 [-0.004]; ppo/look -0.017 [-0.021]; ppo/nove +0.164 [+0.088]; varibad/fami -0.004 [-0.007]; varibad/look -0.020 [-0.025]; varibad/nove +0.113 [+0.032]  -> FAIL
+B2d online AUC@300 (LB > 0): ppo +0.245 [+0.234, +0.258]; td3 +0.326 [+0.316, +0.338]; rl2 +0.205 [+0.182, +0.228]; varibad +0.175 [+0.159, +0.193]  -> PASS
+B2e evaluation-curve AUC (LB > 0.0): ppo +0.255 [+0.177, +0.339]; td3 +0.332 [+0.300, +0.367]; rl2 +0.119 [+0.095, +0.147]; varibad +0.148 [+0.124, +0.173]  -> PASS
+B2f frozen score at 3,000 objects (LB > -0.02): ppo -0.006 [-0.007, -0.004]; varibad -0.008 [-0.009, -0.007]  -> PASS
+B2g online breaks: MU-2 v2.4 - mu2v24_nofear -1.000 [-1.800, -0.200]  -> PASS
+B2h jars first-try: MU-2 v2.4 - visual24 +0.080 [+0.033, +0.127]  -> PASS
+B2i jars score: MU-2 v2.4 - mu2v2 +0.039 [+0.008, +0.075]  -> PASS
+B2j never-seen first-try: MU-2 v2.4 - mu2v24_noessence +0.000 [+0.000, +0.000]  -> FAIL
+     evaluation curves (mean frozen score at each checkpoint):
+       mu2v24   25:0.913 50:0.919 100:0.918 200:0.924 300:0.924 500:0.923 1000:0.923 2000:0.923 3000:0.923 | AUC 0.921
+       mu2v23   25:0.896 50:0.917 100:0.920 200:0.925 300:0.915 500:0.921 1000:0.919 2000:0.917 3000:0.916 | AUC 0.916
+       ladder   25:0.909 50:0.909 100:0.909 200:0.909 300:0.909 500:0.909 1000:0.909 2000:0.909 3000:0.909 | AUC 0.909
+       rl2      25:0.551 50:0.621 100:0.651 200:0.829 300:0.882 500:0.918 1000:0.920 2000:0.920 3000:0.921 | AUC 0.802
+       varibad  25:0.513 50:0.504 100:0.517 200:0.811 300:0.902 500:0.918 1000:0.927 2000:0.931 3000:0.931 | AUC 0.773
+       ppo      25:0.400 50:0.400 100:0.542 200:0.688 300:0.746 500:0.680 1000:0.690 2000:0.920 3000:0.929 | AUC 0.666
+       td3      25:0.423 50:0.423 100:0.420 200:0.597 300:0.620 500:0.620 1000:0.619 2000:0.773 3000:0.803 | AUC 0.589
+       oracle   25:0.943 50:0.943 100:0.943 200:0.943 300:0.943 500:0.943 1000:0.943 2000:0.943 3000:0.943 | AUC 0.943
+
+=== learning efficiency: the same 3000-object stream for every agent; seeds per agent {'fixed10': 10, 'ladder': 10, 'mu2e_nojump': 10, 'mu2e': 10, 'mu2v23': 10, 'mu2v24_noessence': 10, 'mu2v24_nofear': 10, 'mu2v24_noprobe': 10, 'mu2v24': 10, 'mu2v2': 10, 'oracle': 10, 'pg': 10, 'ppo': 10, 'rl2': 10, 'td3': 10, 'varibad': 10, 'visual24': 10} ===
+agent                 AUC@100            AUC@300           AUC@1000           AUC@3000           breaks  competence (median)
+oracle      0.946 [0.94,0.95]  0.946 [0.94,0.95]  0.946 [0.94,0.95]  0.946 [0.95,0.95]   11.7 [  10,  14]            100
+mu2e        0.880 [0.87,0.89]  0.909 [0.90,0.91]  0.924 [0.92,0.93]  0.929 [0.93,0.93]   17.4 [  14,  22]            100
+mu2e_nojump  0.878 [0.86,0.89]  0.910 [0.91,0.91]  0.924 [0.92,0.93]  0.929 [0.93,0.93]   16.6 [  14,  19]            100
+mu2v24_nofear  0.893 [0.88,0.90]  0.914 [0.91,0.92]  0.922 [0.92,0.92]  0.925 [0.92,0.93]   13.7 [  12,  16]            100
+mu2v24_noessence  0.901 [0.89,0.91]  0.915 [0.91,0.92]  0.922 [0.92,0.92]  0.924 [0.92,0.93]   12.7 [  11,  15]            100
+mu2v24      0.901 [0.89,0.91]  0.915 [0.91,0.92]  0.922 [0.92,0.92]  0.924 [0.92,0.93]   12.7 [  11,  15]            100
+mu2v24_noprobe  0.882 [0.85,0.90]  0.909 [0.89,0.92]  0.920 [0.92,0.92]  0.924 [0.92,0.93]   12.4 [  11,  14]            100
+visual24    0.882 [0.85,0.90]  0.909 [0.89,0.92]  0.920 [0.92,0.92]  0.924 [0.92,0.93]   12.4 [  11,  14]            100
+mu2v23      0.895 [0.88,0.91]  0.915 [0.91,0.92]  0.919 [0.92,0.92]  0.919 [0.92,0.92]   41.3 [  39,  44]            100
+ladder      0.908 [0.90,0.91]  0.910 [0.91,0.91]  0.910 [0.91,0.91]  0.911 [0.91,0.91]   11.6 [  10,  14]            100
+mu2v2       0.865 [0.84,0.89]  0.896 [0.88,0.91]  0.906 [0.89,0.92]  0.908 [0.89,0.92]   74.4 [  45, 129]            100
+varibad     0.701 [0.66,0.74]  0.740 [0.72,0.76]  0.853 [0.84,0.86]  0.903 [0.90,0.91]   75.5 [  65,  88]            325
+rl2         0.672 [0.65,0.69]  0.710 [0.69,0.73]  0.843 [0.83,0.85]  0.896 [0.89,0.90]   86.2 [  74,  98]            407
+ppo         0.677 [0.65,0.70]  0.670 [0.66,0.68]  0.702 [0.70,0.71]  0.814 [0.81,0.82]  291.1 [ 280, 302]           1366
+pg          0.697 [0.68,0.72]  0.712 [0.70,0.73]  0.737 [0.73,0.75]  0.753 [0.75,0.76]  380.4 [ 362, 398]           1399 (some never)
+td3         0.639 [0.61,0.66]  0.589 [0.58,0.60]  0.612 [0.61,0.62]  0.700 [0.65,0.76]  667.9 [ 494, 841]           2398 (some never)
+fixed10     0.448 [0.43,0.47]  0.431 [0.42,0.44]  0.434 [0.43,0.44]  0.434 [0.43,0.44]  992.0 [ 977,1008]           3001 (some never)
+
+
+=== familiar ===   (seeds: 10)
+agent                   success        FIRST-TRY  breaks  attempts  hefts            SCORE
+fixed10        0.68 [0.63,0.71] 0.68 [0.63,0.71]    0.21      1.34   0.00 0.613 [0.57,0.65]
+ladder         1.00 [1.00,1.00] 0.56 [0.50,0.61]    0.00      1.68   0.00 0.916 [0.91,0.92]
+mu2e_nojump    1.00 [1.00,1.00] 0.98 [0.97,0.99]    0.00      1.02   0.00 0.949 [0.95,0.95]
+mu2e           1.00 [1.00,1.00] 0.98 [0.97,0.99]    0.00      1.02   0.00 0.949 [0.95,0.95]
+mu2v23         1.00 [1.00,1.00] 0.88 [0.82,0.93]    0.00      1.13   0.00 0.944 [0.94,0.95]
+mu2v24_noessence 1.00 [1.00,1.00] 0.88 [0.82,0.93]    0.00      1.13   0.00 0.944 [0.94,0.95]
+mu2v24_nofear  1.00 [1.00,1.00] 0.89 [0.84,0.94]    0.00      1.11   0.00 0.944 [0.94,0.95]
+mu2v24_noprobe 1.00 [1.00,1.00] 0.81 [0.78,0.85]    0.00      1.19   0.00 0.940 [0.94,0.94]
+mu2v24         1.00 [1.00,1.00] 0.88 [0.82,0.93]    0.00      1.13   0.00 0.944 [0.94,0.95]
+mu2v2          1.00 [1.00,1.00] 0.85 [0.81,0.90]    0.00      1.16   0.00 0.942 [0.94,0.94]
+oracle         1.00 [1.00,1.00] 1.00 [1.00,1.00]    0.00      1.00   0.00 0.950 [0.95,0.95]
+pg@60          0.70 [0.63,0.79] 0.70 [0.63,0.79]    0.10      1.59   0.00 0.624 [0.54,0.72]
+pg             0.98 [0.97,1.00] 0.98 [0.97,1.00]    0.00      1.05   0.00 0.931 [0.91,0.95]
+ppo            1.00 [1.00,1.00] 0.88 [0.82,0.93]    0.00      1.12   0.00 0.944 [0.94,0.95]
+rl2@300        1.00 [1.00,1.00] 0.58 [0.52,0.64]    0.00      1.48   0.00 0.926 [0.92,0.93]
+rl2@60         0.81 [0.75,0.88] 0.69 [0.62,0.75]    0.15      1.30   0.00 0.748 [0.67,0.82]
+rl2            1.00 [1.00,1.00] 0.58 [0.51,0.64]    0.00      1.42   0.00 0.929 [0.93,0.93]
+td3            0.92 [0.86,0.98] 0.86 [0.77,0.94]    0.08      1.06   0.05 0.865 [0.80,0.92]
+varibad@300    1.00 [1.00,1.00] 0.70 [0.61,0.79]    0.00      1.31   0.00 0.935 [0.93,0.94]
+varibad@60     0.70 [0.63,0.77] 0.70 [0.63,0.77]    0.12      1.55   0.00 0.619 [0.54,0.71]
+varibad        1.00 [1.00,1.00] 0.96 [0.93,0.98]    0.00      1.04   0.00 0.948 [0.95,0.95]
+visual24       1.00 [1.00,1.00] 0.81 [0.78,0.85]    0.00      1.19   0.00 0.940 [0.94,0.94]
+
+=== lookalike_jars ===   (seeds: 10)
+agent                   success        FIRST-TRY  breaks  attempts  hefts            SCORE
+fixed10        0.26 [0.22,0.31] 0.26 [0.22,0.31]    0.48      1.80   0.00 0.167 [0.12,0.22]
+ladder         0.99 [0.98,1.00] 0.47 [0.41,0.52]    0.01      1.80   0.00 0.900 [0.89,0.91]
+mu2e_nojump    0.98 [0.95,0.99] 0.52 [0.45,0.58]    0.02      1.76   0.24 0.882 [0.86,0.90]
+mu2e           0.96 [0.93,0.98] 0.57 [0.52,0.63]    0.03      1.61   0.40 0.867 [0.84,0.89]
+mu2v23         0.99 [0.97,1.00] 0.58 [0.49,0.65]    0.01      1.71   0.34 0.891 [0.87,0.90]
+mu2v24_noessence 0.99 [0.98,1.00] 0.54 [0.47,0.61]    0.01      1.73   0.32 0.894 [0.88,0.90]
+mu2v24_nofear  0.97 [0.96,0.99] 0.50 [0.43,0.56]    0.03      1.84   0.22 0.875 [0.86,0.89]
+mu2v24_noprobe 0.91 [0.81,0.99] 0.46 [0.41,0.52]    0.01      1.96   0.00 0.815 [0.71,0.90]
+mu2v24         0.99 [0.98,1.00] 0.54 [0.47,0.61]    0.01      1.73   0.32 0.894 [0.88,0.90]
+mu2v2          0.94 [0.91,0.98] 0.46 [0.38,0.55]    0.06      1.74   0.07 0.854 [0.82,0.89]
+oracle         0.99 [0.98,1.00] 0.99 [0.98,1.00]    0.01      1.00   0.00 0.940 [0.93,0.95]
+pg@60          0.42 [0.37,0.47] 0.42 [0.37,0.47]    0.26      1.95   0.00 0.326 [0.26,0.39]
+pg             0.43 [0.38,0.47] 0.43 [0.38,0.47]    0.21      2.09   0.00 0.322 [0.27,0.38]
+ppo            0.99 [0.98,1.00] 0.47 [0.41,0.52]    0.01      1.53   0.00 0.910 [0.90,0.92]
+rl2@300        0.94 [0.87,0.99] 0.44 [0.38,0.50]    0.05      1.72   0.00 0.857 [0.79,0.91]
+rl2@60         0.58 [0.47,0.69] 0.46 [0.40,0.52]    0.39      1.41   0.00 0.506 [0.40,0.61]
+rl2            0.99 [0.98,1.00] 0.47 [0.41,0.52]    0.01      1.52   0.00 0.914 [0.90,0.92]
+td3            0.84 [0.72,0.95] 0.60 [0.52,0.71]    0.16      1.23   0.10 0.772 [0.66,0.88]
+varibad@300    0.97 [0.93,0.99] 0.47 [0.41,0.52]    0.02      1.91   0.00 0.874 [0.83,0.90]
+varibad@60     0.47 [0.39,0.57] 0.43 [0.37,0.49]    0.26      1.83   0.00 0.382 [0.28,0.49]
+varibad        0.99 [0.98,1.00] 0.47 [0.41,0.52]    0.01      1.52   0.00 0.914 [0.90,0.92]
+visual24       0.91 [0.81,0.99] 0.46 [0.41,0.52]    0.01      1.96   0.00 0.815 [0.71,0.90]
+
+=== novel ===   (seeds: 10)
+agent                   success        FIRST-TRY  breaks  attempts  hefts            SCORE
+fixed10        0.10 [0.08,0.13] 0.10 [0.08,0.13]    0.52      2.14   0.00 -0.004 [-0.03,0.03]
+ladder         1.00 [1.00,1.00] 0.52 [0.48,0.55]    0.00      2.21   0.00 0.889 [0.88,0.89]
+mu2e_nojump    0.99 [0.98,1.00] 0.82 [0.80,0.83]    0.00      1.27   0.07 0.921 [0.91,0.93]
+mu2e           1.00 [1.00,1.00] 0.80 [0.76,0.83]    0.00      1.29   0.10 0.933 [0.93,0.94]
+mu2v23         0.97 [0.95,0.99] 0.73 [0.69,0.77]    0.00      1.40   0.10 0.901 [0.88,0.92]
+mu2v24_noessence 0.94 [0.89,0.99] 0.67 [0.61,0.74]    0.00      1.54   0.08 0.864 [0.80,0.92]
+mu2v24_nofear  0.99 [0.98,1.00] 0.77 [0.73,0.81]    0.00      1.29   0.07 0.920 [0.91,0.93]
+mu2v24_noprobe 0.94 [0.89,0.99] 0.66 [0.59,0.72]    0.00      1.59   0.00 0.864 [0.80,0.92]
+mu2v24         0.94 [0.89,0.99] 0.67 [0.61,0.74]    0.00      1.55   0.08 0.863 [0.80,0.92]
+mu2v2          0.92 [0.88,0.96] 0.74 [0.68,0.77]    0.03      1.46   0.16 0.846 [0.80,0.88]
+oracle         1.00 [1.00,1.00] 1.00 [1.00,1.00]    0.00      1.00   0.00 0.950 [0.95,0.95]
+pg@60          0.49 [0.37,0.63] 0.49 [0.37,0.63]    0.21      1.89   0.00 0.396 [0.27,0.55]
+pg             0.65 [0.48,0.81] 0.65 [0.48,0.81]    0.15      1.61   0.00 0.570 [0.40,0.73]
+ppo            0.78 [0.73,0.85] 0.77 [0.73,0.84]    0.00      1.67   0.00 0.700 [0.64,0.77]
+rl2@300        0.76 [0.67,0.86] 0.48 [0.42,0.54]    0.04      1.89   0.00 0.665 [0.57,0.77]
+rl2@60         0.38 [0.27,0.50] 0.28 [0.19,0.36]    0.39      1.87   0.00 0.286 [0.18,0.40]
+rl2            0.82 [0.75,0.90] 0.55 [0.49,0.62]    0.00      1.83   0.00 0.728 [0.65,0.81]
+td3            0.80 [0.64,0.96] 0.72 [0.54,0.90]    0.20      1.08   0.09 0.740 [0.58,0.90]
+varibad@300    0.86 [0.77,0.95] 0.65 [0.51,0.78]    0.01      1.62   0.00 0.779 [0.68,0.88]
+varibad@60     0.37 [0.29,0.46] 0.37 [0.28,0.46]    0.28      2.05   0.00 0.267 [0.19,0.35]
+varibad        0.83 [0.75,0.91] 0.83 [0.75,0.91]    0.00      1.52   0.00 0.751 [0.67,0.84]
+visual24       0.94 [0.89,0.99] 0.68 [0.62,0.74]    0.00      1.54   0.00 0.866 [0.80,0.92]
+wandb: Find logs at: ./wandb/run-20261007_033207-d17mdjkr/logs
+uploaded 442 files as artifact results_b2
+pull with: bash scripts/watch_and_pull.sh <ip> <port> b2   (it pulls the moment DONE appears)
+ALL BATCHES DONE

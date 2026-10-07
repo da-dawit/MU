@@ -1,0 +1,44 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run uuvz48ur
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261007_032009-uuvz48ur
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run mubench_mu2v2_s68
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/uuvz48ur
+wandb: updating run metadata
+wandb: uploading wandb-summary.json; uploading config.yaml
+wandb: 
+wandb: Run history:
+wandb:       dev/attempts ▁
+wandb:          dev/broke ▁
+wandb: dev/first_try_held ▁
+wandb:         dev/probes ▁
+wandb:        dev/success ▁
+wandb:           eval/auc ▁
+wandb:         eval/broke ███▁▁▁▁▂▁
+wandb:     eval/first_try ▁▃▃▃▅▅▅▅█
+wandb:         eval/score ▁▂▂████▆█
+wandb:  familiar/attempts ▁
+wandb:                +22 ...
+wandb: 
+wandb: Run summary:
+wandb:       dev/attempts 1.56667
+wandb:          dev/broke 0.06667
+wandb: dev/first_try_held 0.6
+wandb:         dev/probes 0.15
+wandb:        dev/success 0.91667
+wandb:           eval/auc 0.88226
+wandb:         eval/broke 0.01667
+wandb:     eval/first_try 0.71667
+wandb:         eval/score 0.91433
+wandb:  familiar/attempts 1.06667
+wandb:                +22 ...
+wandb: 
+wandb: 🚀 View run mubench_mu2v2_s68 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/uuvz48ur
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 4 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261007_032009-uuvz48ur/logs
+[mu2v2 seed 68] dev: succ 0.92 brk 0.07 att 1.57 probe 0.15 | familiar: succ 1.00 brk 0.00 att 1.07 probe 0.00 | lookalike_jars: succ 1.00 brk 0.00 att 1.73 probe 0.13 | novel: succ 0.93 brk 0.00 att 1.47 probe 0.13 | online AUC 0.913 breaks 49 | 484s

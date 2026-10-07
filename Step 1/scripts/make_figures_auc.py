@@ -22,7 +22,8 @@ plt.rcParams.update({"figure.facecolor": SURF, "axes.facecolor": SURF, "axes.edg
                      "axes.spines.right": False, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.8,
                      "font.size": 10, "axes.titlesize": 11, "legend.frameon": False, "lines.linewidth": 2})
 STEP = 256 * 128
-AG = {"mu2v23": ("MU-2 v2.3 (no training)", PAL[0], "-"), "mu2v22": ("MU-2 v2.2 (no training)", PAL[7], "-"),
+AG = {"mu2e": ("MU-2 with emotion (no training)", PAL[0], "-"), "mu2v24": ("MU-2 v2.4 (no training)", PAL[7], "--"),
+      "mu2v23": ("MU-2 v2.3 (no training)", PAL[0], "-"), "mu2v22": ("MU-2 v2.2 (no training)", PAL[7], "-"),
       "mu2v2": ("MU-2 v2 (no training)", "#a9c7ee", "-"),
       "ladder": ("ladder rule (fixed)", PAL[2], "--"),
       "rl2": ("RL² (meta-RL)", PAL[3], "-"), "varibad": ("VariBAD (meta-RL, belief)", PAL[5], "-"),
@@ -136,8 +137,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mubench", default=os.path.join(ROOT, "Step 1/results/v23_remote/v23/mubench"))
     ap.add_argument("--out", default=os.path.join(ROOT, "figures", "auc"))
+    ap.add_argument("--agents", nargs="+", default=None, help="only these agents (default: every known agent present)")
+    ap.add_argument("--no-grid", action="store_true", help="skip the MU-1 grid figure")
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
-    fig_grid(a.out)
+    if a.agents:
+        for k in [k for k in AG if k not in a.agents]:
+            AG.pop(k)
+    if not a.no_grid:
+        fig_grid(a.out)
     fig_mubench(load(a.mubench), a.out)
     fig_eval(a.mubench, a.out)
     print("figures ->", a.out, sorted(os.listdir(a.out)))

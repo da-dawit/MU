@@ -80,11 +80,11 @@ network, which would bring back slow learning and lose the separable systems tha
 "Better than a smart human" is not a one-paper claim. The aim is understanding that is human-*like* in kind and shown
 step by step, and better where machines can be: a memory that is calibrated and does not forget.
 
-## MU-2 against this file (2026-10-07) — what is built, what is missing
+## MU-2 against this file (2026-10-07, after the emo, b2 and gen batches) — what is built, what is missing
 
 MU-2 is the manipulation mind on MU-Bench (a MuJoCo gripper; objects whose mass, friction and fragility vision cannot
-see). Evidence: OBS 5.49–5.60; figures in `figures/robot/` (its real decisions, filmed), `figures/mind/` (the concepts it
-formed), `figures/auc_v23/` (learning curves).
+see). Evidence: OBS 5.49–5.63; figures in `figures/robot/` (its real decisions, filmed), `figures/mind/` (the concepts it
+formed), `figures/auc_b2/` (learning curves, v2), `figures/emo/` (the changed world), `figures/gen/` (the parent).
 
 | this file asks for | MU-2 now |
 |---|---|
@@ -92,13 +92,13 @@ formed), `figures/auc_v23/` (learning curves).
 | concepts by essence, formed by surprise | built: 7 kinds formed by itself, purity 0.87; glass jars + eggs = "light, delicate" |
 | analogy by feel, not looks | built: first-try +0.21 to +0.35 over looks-only on look-alikes |
 | knowing what it does not know | built in part: it feels first only when its memories disagree; untried forces stay unknown |
-| **emotion: how far to trust memory** | **built (E1)**: surprise against remembered cases lets memory let go; recovery after one surprise (pre-registered test pending) |
-| **emotion: when I am stuck → the MU jump** | **built (E4)**: chosen from felt memory of past jumps; rescues the first never-seen kettlebell |
-| emotion: caution that emerges | built (E3): fear rises after irreversible losses, around an innate base |
+| **emotion: how far to trust memory** | **built (E1), shown**: after one surprise MU lets old memory go — wet first-try +0.69 (EM1, PASS). Cost: it also lets go of look-alike jars (a known mixture, not a change; EM6 FAIL) — next: expected vs unexpected uncertainty |
+| **emotion: when I am stuck → the MU jump** | **built (E4), shown**: chosen from felt memory of past jumps; never-seen kettlebell success +0.05 (EM4, PASS) |
+| emotion: caution that emerges | built (E3): fear rises after irreversible losses; no measurable reduction in breaks (EM5 FAIL) |
 | emotion → memory across kinds (shared doubt) | built (E2); no effect in the current test |
-| body: pain, effort, the arm's pull | missing: the hot pan's burn and the felt load of a slipping object are not used yet |
-| parent: help when called, weaning, words | missing in MU-2 (built in MU-1) |
-| knowing itself: calibrated self-prediction | missing (to measure) |
+| body: pain, effort, the arm's pull | pain in value (OBS 5.61): no effect yet, the hot pans were already taken at once; the arm's pull missing |
+| **parent across generations** | **built and shown (OBS 5.63)**: born fresh, raised by the last generation's grown MU who watches and steps in to protect — 80% fewer childhood breaks (GN1), grandchildren too (GN6), weaning emerges (GN5), watching not asking (GN3). Not yet: efficient attention (GN2 FAIL), the word teaching danger (GN7 FAIL), internalisation by imitation |
+| knowing itself: calibrated self-prediction | built (OBS 5.61): calibration error 0.039 on development seeds; pre-registered test (KI1) running |
 | reasoning by structure (Gentner, Copycat) | missing (MU-3) |
 | neural senses and memory (ADR-E49) | missing: senses are given features, memory is Bayesian over cases and kinds |
 

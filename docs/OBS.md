@@ -2678,3 +2678,126 @@ fresh seeds 80–89):**
 - **MU-1 (proven):** honest distress only where a caregiver answers; weaning emerged (OBS 5.30).
 - **MU-2:** honest calls (development seeds); weaning and internalisation pre-registered.
 - **Missing:** words grounded in feeling (MU-3), and generations in MU-2.
+
+### 5.62 The emotion batch and the v2 benchmark batch (box 173.183.191.220, 112 threads, 2026-10-07 02:44–04:46 UTC)
+
+Two pre-registered batches on one box, 0 failed jobs:
+- **emo:** MU-Bench v1 plus the changed world; fresh seeds 70–79; 120 jobs.
+- **b2:** MU-Bench v2; fresh seeds 60–69; 220 jobs.
+
+Verdicts: `results/emo_remote/emo/verdict.txt` and `results/b2_remote/b2/verdict.txt`. Figures: `figures/emo/` and
+`figures/auc_b2/`.
+
+**Emotion (report_emo.py; EM4 computed on the b2 data as pre-registered):**
+
+| id | result | verdict |
+|---|---|---|
+| EM1 wet first-try, with − without emotion | **+0.690** [+0.605, +0.777] | PASS |
+| EM2 attempts per wet object | **−1.34** [−1.63, −1.05] | PASS |
+| EM3 the link (shared doubt) | −0.027 [−0.067, 0.000] (no effect, as predicted) | PASS |
+| EM4 the jump: never-seen kettlebell success, with − without | **+0.051** [+0.011, +0.092] (vs v2.4 +0.148) | PASS |
+| EM5 mood lowers online breaks | −1.1 [−3.3, +0.0] | FAIL |
+| EM6 final score ≥ v2.4 − 0.02 | look-alike jars −0.043 [LB −0.093] | FAIL |
+
+1. **Recovery after one surprise.** First-try success on the k-th wet object:
+   - with emotion: 0.00 → 0.80 → 1.00 → 0.90 → 0.60 → 0.80 → 0.88;
+   - without emotion: 0.00 at every encounter, 2.7 attempts each;
+   - lesioning E2, E3 or E4 leaves the recovery intact, so **E1** does it. When remembered cases fail to explain an
+     object, they are released (Nassar change-point).
+2. **Honest comparison with deep RL.** The frozen RL agents are barely affected by the change: first-try on wet objects
+   PPO 0.91, TD3 0.96, VariBAD 0.77, RL² 0.39.
+   - The reason is that they grip **2–4× harder than needed** (familiar objects: TD3 27.3 N, PPO 16.0 N, RL² 13.9 N,
+     VariBAD 13.4 N).
+   - MU-2 grips like the oracle: 7.3 N vs the oracle's 7.6 N; the human-like small safety margin of Johansson & Westling
+     1984.
+   - **The claim is therefore:** emotion lets an economical, human-like gripper survive a changed world. It is NOT that
+     MU beats RL on the changed stream.
+3. **The cost of emotion: early glass breaks.**
+   - Online breaks per 3,000-object life: with emotion 5.3, without 2.3 (v1). In the first 100 objects: 3.5 vs 0.7, and
+     1.3 without the jump.
+   - AUC@100: 0.888 vs 0.915. AUC@3000: 0.936 vs 0.930.
+   - Look-alike jars: success 0.95 vs 1.00.
+   - Diagnosis: E1 releases jar memories when a glass jar surprises a child used to full jars. But a look-alike pair is
+     *expected* uncertainty (a known mixture), not *unexpected* uncertainty (change); Yu & Dayan 2005 separate the two
+     (ACh vs NE).
+   - **Next for E1:** measure surprise against the known mixture and release memory only for change.
+
+**MU-Bench v2 (report_b2.py): 7 of 10 pass.**
+
+| | result |
+|---|---|
+| B2a jars | breaks 0.010, success 0.990 |
+| B2d online AUC@300, MU-2 v2.4 − | PPO **+0.245**, TD3 **+0.326**, RL² **+0.205**, VariBAD **+0.175** (all CI > 0) |
+| B2e evaluation-curve AUC | MU-2 v2.4 0.921 vs RL² 0.802, VariBAD 0.773, PPO 0.666, TD3 0.589 (oracle 0.943) |
+| B2f frozen score at 3,000 objects | within 0.008 of PPO and VariBAD |
+| B2g fear | breaks −1.0 [−1.8, −0.2] vs no fear |
+| B2h feel | jar first-try +0.080 vs looks only |
+| B2i concepts | jar score +0.039 vs v2 |
+
+The three failures:
+- **B2b:** online breaks ≤ 5 per life was unrealistic. In v2 even the oracle breaks **11.7** per life (empty cans
+  crushed at 3 N by the squeeze transient).
+  - MU-2 v2.4: 12.7 per life, at the physics floor. v2.3: 41.3.
+  - Deep RL breaks far more: PPO 291, TD3 668, RL² 86, VariBAD 76.
+- **B2c:** on look-alikes, the trained RL agents are 0.017–0.020 better at the end (LB −0.025 vs the −0.02 margin).
+- **B2j:** analogy by feel adds nothing on never-seen objects in v2. The wine glass is gripped gently by looks alone.
+
+Competence (median objects to 90% of the oracle): MU-2 100; VariBAD 325, RL² 407, PPO 1,366, TD3 2,398.
+
+### 5.63 Parent and child across generations in MU-2 (IDEA.md pillar 1): the parent protects; generations carry it
+
+**Why.** Dawit asked whether the work shows the parent–child relation with intelligence. Honestly, not yet:
+- the grid showed honest distress and weaning, but no capability gain (OBS 5.20, 5.30, 5.38);
+- the MU-2 oracle parent of 5.61 answers only when called, and a confidently wrong child does not call.
+
+**What was built** (`MU2EG`, `GrownParent`, `run_mubench.py --dynasty`; IDEA.md: "each child is born fresh; nothing is
+copied"):
+- **The parent** is the previous generation's grown MU, frozen while parenting. It advises from its own felt memory and
+  can be wrong.
+- **It answers calls** with its own next act: "feel it first" or "grip at F".
+- **It watches**, seeing what the child sees of the object in hand. It steps in only to protect: when, by its own plan,
+  feeling first or a gentler grip is worth more than the child's grip by more than its attention cost
+  c(t) = 0.04 + 0.08·min(1, t/200). It never coaches a too-gentle child, because slips are the child's to learn from.
+- **The child learns how far to trust it:** innate Beta(3:1), updated by whether followed advice held (Harris &
+  Corriveau 2011).
+- **A warning is also a word** ("that would break"): the parent's P(break) × trust is added to the child's evidence of
+  what breaks where.
+- **The child does every act itself and remembers it as its own.**
+
+**Development** (tiny Mac lives; seeds 1–5):
+- The first rule (step in whenever P(break) > c) was overprotective. It advised ever-gentler grips on heavy full jars
+  until the child ran out of tries.
+- The child's trust in that parent fell to 0.32: it learned to distrust bad advice.
+- Fixed by the value-gap rule above.
+
+**Batch** (`run_queue_gen.sh`: MU-Bench v2; 5 arms; **20 fresh seeds 90–109**; 3 generations × 1,000 objects;
+childhood = the first 300 objects; same objects and child seeds in every arm). Verdict:
+`results/gen_remote/gen/verdict.txt`; figures `figures/gen/`.
+
+| id (pre-registered) | result | verdict |
+|---|---|---|
+| GN1 childhood breaks, raised − alone | **−4.72** [−5.90, −3.73] (1.0–1.6 vs 5.8–6.2 per childhood) | PASS |
+| GN2 childhood dyad score (parent's time counted) | −0.0031 [−0.0090, +0.0025] | FAIL |
+| GN3 watching − calls only | **−3.55** [−4.30, −2.85]; calls only vs alone −1.18 [−2.58, +0.03] | PASS |
+| GN4 score after the parent left ≥ alone − 0.01 | −0.0025 [−0.0045, −0.0007] | PASS (narrowly) |
+| GN5 weaning: help per object, 201–300 minus 1–100 | **−0.141** [−0.173, −0.109] | PASS |
+| GN6 the grandchild (generation 2) | **−4.60** [−5.90, −3.50] | PASS |
+| GN7 words: breaks 301–1000, told − not told | −0.30 [−0.82, +0.23] | FAIL |
+
+1. **The parent buys safety while learning, and it crosses generations without copying.**
+   - Children of a grown MU break 80% fewer things in childhood, **as few as with a parent who knows the physics**
+     (1.00 vs 1.05).
+   - Grandchildren too.
+   - It is the parent's **watching** that protects. Answering calls alone barely helps, because a confidently wrong
+     child does not ask.
+2. **The grown parent's attention is inefficient.**
+   - To prevent the same breaks it steps in 44 times per childhood, against the oracle parent's 4.5; it is unsure itself.
+   - With its time counted, the childhood is no better (GN2). The oracle parent's childhood is better: 0.926 vs 0.910.
+3. **Protection postpones some learning.**
+   - After the parent leaves (objects 301–1,000), its children break 5.6–5.7 things vs 3.55 alone.
+   - Over the whole life they still break fewer: 6.9 vs 9.6. With the oracle parent: 4.9.
+   - The word (GN7) does not fix this: the child follows the act but does not take in why.
+4. **Next: internalisation by imitation.** The child should remember "my parent felt this first" with its case, and do it
+   alone next time ("what a child can do in cooperation today it can do alone tomorrow"; Vygotsky — to verify before
+   citing).
+   - Expected: fewer warnings (GN2) and no catch-up of breaks after the parent leaves (GN4).
