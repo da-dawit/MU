@@ -2485,3 +2485,43 @@ A MU that never broke anything is unchanged.
 | V24f | frozen score at 3,000 objects vs PPO and VariBAD: CI lower bounds > −0.02 (no late dip) |
 
 **Run:** `run_queue_v24.sh`, 17 agents × seeds 50–59. About 40 minutes on a modern 64+ core box (avoid Xeon Phi).
+
+### 5.58 Seeing it: robot films, the concepts MU-2 forms, and pre-registered ablations of the mind (2026-10-07)
+
+**Robot films** (`make_robot_gifs.py` → `figures/robot/`). MU-2 v2.3's REAL decisions in one life (seed 101), replayed with
+a camera (physics v1; only lights and sky added):
+- **Glass jar:** felt first (it comes up: light) → gripped at 3 N → held.
+- **Full jar that looks the same:** felt first (it slips out: heavy) → gripped at 14 N → held.
+- **Familiar egg (3 N) and brick (10 N):** right the first time.
+- **Side by side** (`side_by_side_glass_jar.gif`): on the same glass jar, a fixed-force robot (always 10 N) crushes it.
+
+**The concepts MU-2 forms** (`make_figures_mind.py` → `figures/mind/mu2_concepts.png`; seed 101, a 150-object life):
+- **7 concepts**, purity 0.87 against the true families, which MU never sees.
+- **Matched one family each:** full jars, soap (light but slippery: holds only at ≥ 7 N), sponges, hot pans, and
+  tomatoes (a never-seen family, learned as its own concept).
+- **Two merges that are physically right:**
+  - glass jars + eggs ("light, delicate: hold at 3 N");
+  - never-seen dumbbells + bricks ("heavy blocks: need 10–14 N").
+  These are concepts by FEEL across looks: analogy by essence.
+- **Forces never tried on a concept are unknown**, and the figure shows them as "?". This is why MU grips light, delicate
+  things gently.
+
+**Ablations of the mind** (added to the v2.4 batch so the paper can show what each part buys; written before any result,
+judged by `report_v24.py`):
+
+| id | part removed | prediction |
+|---|---|---|
+| V24g | emotion (fear of the irreversible) | v2.4 − no-fear, objects broken over the online stream: CI upper bound < 0 |
+| V24h | feel | v2.4 − looks only, jar first-try: CI lower bound > 0 |
+| V24i | reasoning from past cases | v2.4 − MU-2 v2 (concepts only), jar score: CI lower bound > 0 |
+| V24j | analogy by essence | v2.4 − no-essence, never-seen first-try: CI lower bound > 0 |
+
+**Queues:**
+- `run_queue_v24.sh`: 20 agents.
+- `run_queue_v24_lean.sh`: the 11 agents V24a–j need. About 20 minutes on a fast 64+ core box.
+
+**Not there yet**, for the paper's limitations and the next steps:
+- a self-model (e.g. its own grip overshoot);
+- emotions beyond fear in MU-2 (MU-1's affect system is not yet in the manipulation agent);
+- language and cross-task structure mapping;
+- a richer task (one action, 9 families).

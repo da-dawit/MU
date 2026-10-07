@@ -67,6 +67,12 @@ def make(name, env, seed):
         return MU2v24(probe=False, seed=seed)
     if base == "visual24":
         return MU2v24(felt=False, probe=False, seed=seed)
+    # ablations of the "mind" (OBS 5.58): each removes one part, so the paper can show what each part buys
+    if base == "mu2v24_nofear":                                 # no fear of the irreversible (posterior draws for breaking too)
+        return MU2v24(fear=None, seed=seed)
+    if base == "mu2v24_noessence":                              # no analogy by feel across looks
+        return MU2v24(essence=0.0, seed=seed)
+    # "concepts only, no past cases" is MU-2 v2 itself ("mu2v2"): v2.2-v2.4 added exactly the case-based parts
     if base == "mu2_nofear":
         return MU2(fear=None, seed=seed)
     if base == "mu2_fear75":

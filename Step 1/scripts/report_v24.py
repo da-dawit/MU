@@ -10,6 +10,12 @@ The tests were fixed BEFORE any v2.4 result existed (written before the batch wa
   V24d  online AUC@300: MU-2 v2.4 - each of PPO, TD3, RL², VariBAD: CI lower bound > 0.
   V24e  evaluation-curve AUC: MU-2 v2.4 - each of PPO, TD3, RL², VariBAD: CI lower bound > 0.
   V24f  no late-life dip: the frozen score after 3,000 objects, MU-2 v2.4 - PPO and - VariBAD: CI lower bounds > -0.02.
+  What each part of the mind buys (ablations, OBS 5.58):
+  V24g  emotion (fear of the irreversible): objects broken over the online stream, MU-2 v2.4 - v2.4 without fear: CI upper
+        bound < 0.
+  V24h  feel (M7): look-alike jars first-try, MU-2 v2.4 - v2.4 with looks only (no feel, no heft): CI lower bound > 0.
+  V24i  reasoning from past cases: look-alike jars final score, MU-2 v2.4 - MU-2 v2 (concepts only): CI lower bound > 0.
+  V24j  analogy by essence: never-seen families first-try, MU-2 v2.4 - v2.4 without essence: CI lower bound > 0.
 Pairing is by seed. Bootstrap: 4000 resamples of the seeds, percentile interval.
 """
 import glob, json, sys
@@ -63,6 +69,15 @@ def main():
                 if have(b) and all("eval_curve" in x for x in runs[b]):
                     m, lo, hi = ci(d(M, b, f)); oks.append(lo > thr); parts.append(f"{b} {m:+.3f} [{lo:+.3f}, {hi:+.3f}]")
             print(f"{tag} {'evaluation-curve AUC' if tag == 'V24e' else 'frozen score at 3,000 objects'} (LB > {thr}): " + "; ".join(parts) + f"  -> {V(oks and all(oks))}")
+    abl = (("V24g", "mu2v24_nofear", "online breaks", lambda x: float(np.sum(x["online"]["broke"])), "ub<0"),
+           ("V24h", "visual24", "jars first-try", lambda x: x["lookalike_jars"]["first_try_held"], "lb>0"),
+           ("V24i", "mu2v2", "jars score", lambda x: score(x["lookalike_jars"]), "lb>0"),
+           ("V24j", "mu2v24_noessence", "never-seen first-try", lambda x: x["novel"]["first_try_held"], "lb>0"))
+    for tag, other, what, f, rule in abl:
+        if have(M, other) and (what != "online breaks" or all("online" in x for x in runs[M] + runs[other])):
+            m, lo, hi = ci(d(M, other, f)); ok = hi < 0 if rule == "ub<0" else lo > 0
+            print(f"{tag} {what}: MU-2 v2.4 - {other} {m:+.3f} [{lo:+.3f}, {hi:+.3f}]  -> {V(ok)}")
+    if have(M) and all("eval_curve" in x for x in runs[M]):
         print("     evaluation curves (mean frozen score at each checkpoint):")
         for a in ("mu2v24", "mu2v23", "ladder", "rl2", "varibad", "ppo", "td3", "oracle"):
             if have(a) and all("eval_curve" in x for x in runs[a]):
