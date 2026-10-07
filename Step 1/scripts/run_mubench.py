@@ -81,12 +81,13 @@ def make(name, env, seed):
         return MU2EP(seed=seed)
     if base == "mu2ep_wean":                                    # the parent is there in childhood (development), then leaves
         return MU2EP(seed=seed)
-    if base in ("mu2eg", "mu2eg_calls", "mu2eg_oracle", "mu2eg_alone", "mu2eg_nowords", "mu2eg_notrust"):
+    if base in ("mu2eg", "mu2eg_calls", "mu2eg_oracle", "mu2eg_alone", "mu2eg_nowords", "mu2eg_notrust", "mu2eg_cw", "mu2eg_cw_alone"):
         # pillar 1 across generations (OBS 5.63): raised by the last generation's grown MU (calls + it watches and steps in),
         # calls only, an oracle parent, alone; nowords = a warning only redirects the act (it does not tell the child that
         # things break there); notrust = the innate trust never changes
-        return MU2EG(seed=seed, parent=base != "mu2eg_alone", words=base != "mu2eg_nowords",
-                     trust=(3e6, 1e6) if base == "mu2eg_notrust" else (3.0, 1.0))
+        # cw = the warning's word is also kept with the warned object's memory (OBS 5.64); cw_alone = the same child, no parent
+        return MU2EG(seed=seed, parent=base not in ("mu2eg_alone", "mu2eg_cw_alone"), words=base != "mu2eg_nowords",
+                     case_words=base in ("mu2eg_cw", "mu2eg_cw_alone"), trust=(3e6, 1e6) if base == "mu2eg_notrust" else (3.0, 1.0))
     if base == "mu2eb":                                         # + the body's pain, + self-prediction (OBS 5.61)
         return MU2EB(seed=seed)
     if base == "mu2eb_nopain":                                  # the same agent, pain not in its value
@@ -260,7 +261,7 @@ def run_dynasty(name, seed, FAM, G, L, leave, K):
     mu2eg_calls = answers calls only; mu2eg_oracle = a parent that knows the physics (calls + watching); mu2eg_alone = no
     parent; mu2eg_notrust = mu2eg with the innate trust fixed. Every arm meets the SAME objects in each generation with
     the same child seeds (paired). Per generation: the compact online record (score, breaks, ..., calls, warns, help)."""
-    arm = name.split("_", 1)[1] if "_" in name else "watch"
+    arm = {"mu2eg_cw": "watch", "mu2eg_cw_alone": "alone"}.get(name, name.split("_", 1)[1] if "_" in name else "watch")
     gens, adult = [], None
     for g in range(G):
         grng = np.random.default_rng(50_000 + 97 * seed + g)

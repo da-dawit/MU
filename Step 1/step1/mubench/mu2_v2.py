@@ -972,16 +972,45 @@ class MU2EG(MU2EP):
     the parent's foreseen P(break) x trust is added to its experience of what breaks at which force (its population
     evidence, whose gentlest breaking force is v2.4's safety floor). It does not mark this object as broken (the parent
     may be wrong about it). So a child protected from ever breaking anything still learns that breaking exists. Lesion:
-    words=False (the warning only redirects the act)."""
+    words=False (the warning only redirects the act).
 
-    def __init__(self, *a, trust=(3.0, 1.0), words: bool = True, **kw):
+    case_words (OBS 5.64): the word is ALSO kept with THIS object's memory — "this one would have broken at F", believed as
+    far as the child trusts the parent (P(break) x trust from F up), unless the object itself later showed otherwise (it
+    survived F). Children protected by a grown parent broke glass jars after it left (OBS 5.63: 1.18 vs 0.03 alone) because
+    every glass jar in their memory had simply held at a gentle grip; with the word kept, those memories say "fragile"."""
+
+    def __init__(self, *a, trust=(3.0, 1.0), words: bool = True, case_words: bool = False, **kw):
         super().__init__(*a, **kw)
-        self.trust_ab = np.array(trust, float); self.words = words
+        self.trust_ab = np.array(trust, float); self.words = words; self.case_words = case_words
         self.followed = None
+        self.ex_told = []; self.told_now = []                       # per past object: [(F, belief)] the parent's warnings
 
     def start_object(self, app):
         super().start_object(app)
-        self.followed = None
+        self.followed = None; self.told_now = []
+
+    def end_object(self, success, attempts, probes):
+        n = len(self.exemplars)
+        super().end_object(success, attempts, probes)
+        while len(self.ex_told) < len(self.exemplars) - 1:
+            self.ex_told.append([])
+        if len(self.exemplars) > n:
+            self.ex_told.append(list(self.told_now) if self.case_words else [])
+
+    def _ex_rows(self, idx):
+        PB, PH = super()._ex_rows(idx)
+        if self.case_words and self.ex_told:
+            for r, i in enumerate(idx):
+                told = self.ex_told[i] if i < len(self.ex_told) else []
+                if not told:
+                    continue
+                surv = [Fv for Fv, out, pr in self.exemplars[i][1] if out != "broke"]
+                for F, w in told:
+                    if not surv or F > max(surv):                       # unless it showed otherwise itself
+                        m = FORCES >= F
+                        PB[r, m] = np.maximum(PB[r, m], w)
+            PB[:, FORCES <= self.safe] = 0.0                            # what THIS object already showed
+        return PB, PH
 
     def trust(self):
         return float(self.trust_ab[0] / self.trust_ab.sum())
@@ -1005,6 +1034,8 @@ class MU2EG(MU2EP):
     def observe(self, kind, F, felt):
         if kind == "call" and felt.get("warned") and self.words:     # "careful, that would break": believed as far as trusted
             self.pop_b = self.pop_b + self.trust() * float(felt.get("p_break", 0.0)) * (FORCES >= felt["F_child"])
+        if kind == "call" and felt.get("warned") and self.case_words:
+            self.told_now.append((float(felt["F_child"]), self.trust() * float(felt.get("p_break", 0.0))))
         out = super().observe(kind, F, felt)
         if kind == "grasp" and self.followed is not None and F == self.followed:
             self.trust_ab += (1.0, 0.0) if out == "held" else (0.0, 1.0)     # the parent was right or wrong

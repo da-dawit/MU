@@ -2798,6 +2798,6 @@ childhood = the first 300 objects; same objects and child seeds in every arm). V
    - Over the whole life they still break fewer: 6.9 vs 9.6. With the oracle parent: 4.9.
    - The word (GN7) does not fix this: the child follows the act but does not take in why.
 4. **Next: internalisation by imitation.** The child should remember "my parent felt this first" with its case, and do it
-   alone next time ("what a child can do in cooperation today it can do alone tomorrow"; Vygotsky — to verify before
-   citing).
+   alone next time (the zone of proximal development: what the child does with help now, it later does alone; Vygotsky
+   1978).
    - Expected: fewer warnings (GN2) and no catch-up of breaks after the parent leaves (GN4).

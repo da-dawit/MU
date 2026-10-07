@@ -104,6 +104,7 @@ hidden-property inference, help-seeking robots or affect-modulated learning.
 ### MU-2 emotion and the parent (checked 2026-10-07)
 - Yu A.J., Dayan P. (2005). Uncertainty, neuromodulation, and attention. *Neuron* 46(4), 681–692. doi:10.1016/j.neuron.2005.04.026. — Expected uncertainty (known variability; ACh) vs unexpected uncertainty (change; NE). OBS 5.62: E1 treats a look-alike mixture (expected) as change (unexpected).
 - Gopnik A. (2020). Childhood as a solution to explore–exploit tensions. *Phil. Trans. R. Soc. B* 375, 20190502. doi:10.1098/rstb.2019.0502. — A long, protected childhood allows broad exploration before exploitation; the parent in OBS 5.63 protects exactly the bold early phase.
+- Vygotsky L.S. (1978). *Mind in Society: The Development of Higher Psychological Processes* (M. Cole, V. John-Steiner, S. Scribner, E. Souberman, eds.). Harvard University Press. — The zone of proximal development: what a child does with a skilled helper it later does alone; the target of internalisation by imitation (OBS 5.63).
 - Harris P.L., Corriveau K.H. (2011). Young children's selective trust in informants. *Phil. Trans. R. Soc. B* 366(1567), 1179–1187. doi:10.1098/rstb.2010.0321. — Children trust informants by their track record; `MU2EG` learns how far to trust its parent from whether its advice held.
 
 ### MU-2 v1: fear of the irreversible, and gentle feeling first (checked 2026-10-02)
