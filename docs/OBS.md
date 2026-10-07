@@ -2801,3 +2801,47 @@ childhood = the first 300 objects; same objects and child seeds in every arm). V
    alone next time (the zone of proximal development: what the child does with help now, it later does alone; Vygotsky
    1978).
    - Expected: fewer warnings (GN2) and no catch-up of breaks after the parent leaves (GN4).
+
+### 5.64 The mind batch (knowing itself, the oracle parent, pain), and why protected children break glass later
+
+**The mind batch** (`run_queue_mind.sh`; MU-Bench v2 + the changed world; fresh seeds 80–89; 90 jobs; same box):
+- The first launch aborted at its smoke gate. The cause was my bug: the old oracle-call path reused the name `parent`, so
+  from the next object on the oracle was treated as a watching parent.
+- Fixed (commit after 5531f3c) and relaunched 04:51 UTC; done 05:05. Verdict: `results/mind_remote/mind/verdict.txt`.
+
+| id (pre-registered, OBS 5.61) | result | verdict |
+|---|---|---|
+| KI1 self-prediction calibration error ≤ 0.05 | **0.054** (per seed 0.026–0.082; development 0.039) | FAIL (narrowly) |
+| PA1 honest calls | familiar **0.010**, look-alike + never-seen **0.140** per object | PASS |
+| PA2 weaning (calls late − early) | **−0.054** [−0.069, −0.038] | PASS |
+| PA3 the parent left after childhood vs never had one | no loss on any stream | PASS |
+| BO1 pain per hot pan, with − without pain in value | +0.000 | "PASS", but a null |
+
+On BO1: `mu2eb` and `mu2eb_nopain` are identical in every number. Hot pans are already taken at the first try, so pain in
+value is inert in this benchmark.
+
+Descriptive, not pre-registered: a child that can call the oracle parent (`mu2ep`) vs one with no parent (`mu2e`):
+- online AUC@100 0.900 vs 0.882;
+- breaks 19.0 vs 20.9 per life;
+- look-alike jar score 0.895 vs 0.877.
+
+**Why protected children break glass after the parent leaves** (OBS 5.63 item 3; traced replay of seed 90 on the box,
+`scripts/diag_gen.py`, log `results/gen_remote/diag/diag_gen_90.log`):
+- **What happened.** Raised by the grown MU, the child broke nothing in childhood. Then it broke **4 glass jars at
+  objects 315–365**, right after the parent left. Each was gripped at 14–20 N with no feel first, and the child
+  **predicted the grip would hold with 1.0**.
+- **Its childhood.** The parent had corrected the child's hard grips on jars 27 times (11 glass, 16 full jars), each time
+  by "grip at 3 N" or "feel it first". The child's own plan for jars never changed. **It followed the act and never
+  learned the why.**
+- **The other children.** Raised by the oracle parent or alone, they broke no glass after 300: the oracle intervened only
+  3 times; the lone child had broken glass itself. All arms broke the same empty cans, and some are crushed by the 3 N
+  heft itself.
+- **Words did not help.** The protected child's population evidence of breaking was inflated by the warnings' words
+  (30 N: 26.5 vs 7.6–9.0), yet it was still sure.
+- **The case-level word (`case_words`) would not help either.** A glass jar held gently at 3 N already carries
+  P(break ≥ 5 N) = 0.89 through the v2.4 safety floor (unit check).
+- **What is wrong is the posterior weight.** A sure 1.0 means the gently-held glass cases carried no weight in its
+  look-alike posterior at that moment.
+- **Open question:** why the gently-held glass cases carried no weight; E1/E2 fading of case trust is the suspect. A
+  44-second local probe on shortened lives did not reproduce the confident hard grip. No more local probes: trace the
+  full-length life on the next box (`diag_gen.py`, extended to print the posterior composition at each post-leave jar).

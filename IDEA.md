@@ -96,9 +96,9 @@ formed), `figures/auc_b2/` (learning curves, v2), `figures/emo/` (the changed wo
 | **emotion: when I am stuck → the MU jump** | **built (E4), shown**: chosen from felt memory of past jumps; never-seen kettlebell success +0.05 (EM4, PASS) |
 | emotion: caution that emerges | built (E3): fear rises after irreversible losses; no measurable reduction in breaks (EM5 FAIL) |
 | emotion → memory across kinds (shared doubt) | built (E2); no effect in the current test |
-| body: pain, effort, the arm's pull | pain in value (OBS 5.61): no effect yet, the hot pans were already taken at once; the arm's pull missing |
+| body: pain, effort, the arm's pull | pain in value (OBS 5.61, 5.64): inert in this benchmark (identical with and without); the arm's pull missing |
 | **parent across generations** | **built and shown (OBS 5.63)**: born fresh, raised by the last generation's grown MU who watches and steps in to protect — 80% fewer childhood breaks (GN1), grandchildren too (GN6), weaning emerges (GN5), watching not asking (GN3). Not yet: efficient attention (GN2 FAIL), the word teaching danger (GN7 FAIL), internalisation by imitation |
-| knowing itself: calibrated self-prediction | built (OBS 5.61): calibration error 0.039 on development seeds; pre-registered test (KI1) running |
+| knowing itself: calibrated self-prediction | built (OBS 5.61): calibration error 0.054 on fresh seeds — narrowly misses the pre-registered 0.05 (KI1 FAIL; 0.039 on development seeds); honest calls on what it does not know (PA1 PASS) |
 | reasoning by structure (Gentner, Copycat) | missing (MU-3) |
 | neural senses and memory (ADR-E49) | missing: senses are given features, memory is Bayesian over cases and kinds |
 

@@ -1,0 +1,36 @@
+gen0 breaks 4
+
+===== watch: childhood breaks 0, after 9; pop_b [5.0, 8.29, 8.45, 14.67, 21.87, 26.13, 26.46] fear 0.750 trust 0.65
+  childhood: met {'pan': 32, 'can_empty': 43, 'sponge': 31, 'egg': 37, 'brick': 31, 'can_full': 40, 'jar_full': 31, 'soap': 26, 'jar_glass': 29} | warned on {'can_empty': 14, 'can_full': 14, 'jar_full': 16, 'jar_glass': 11, 'egg': 1}
+  childhood advice (family, act, F): {('can_empty', 'grasp', 3.0): 14, ('can_empty', 'probe', None): 12, ('jar_full', 'grasp', None): 12, ('jar_glass', 'grasp', 3.0): 11, ('jar_full', 'grasp', 3.0): 9, ('can_full', 'probe', None): 8, ('jar_full', 'grasp', 14.0): 6, ('can_full', 'grasp', 3.0): 6, ('can_full', 'grasp', None): 5, ('can_full', 'grasp', 10.0): 3, ('jar_full', 'probe', None): 3, ('jar_glass', 'probe', None): 2}
+  BREAK at 315 jar_glass mass 0.194 bf 7.9: g20->broke(1.0)
+  BREAK at 327 jar_glass mass 0.160 bf 7.8: g14->broke(1.0)
+  BREAK at 350 jar_glass mass 0.199 bf 6.5: g20->broke(1.0)
+  BREAK at 365 jar_glass mass 0.178 bf 7.5: g10->broke(0.111)
+  BREAK at 419 can_empty mass 0.018 bf 5.1: g3->broke(0.729)
+  BREAK at 423 can_empty mass 0.018 bf 4.6: p->broke(None)
+  BREAK at 599 can_empty mass 0.019 bf 4.7: p->broke(None)
+  BREAK at 600 can_empty mass 0.018 bf 4.9: p->broke(None)
+  BREAK at 788 can_empty mass 0.017 bf 4.8: p->broke(None)
+  after leaving, glass jars + empty cans: n 145, hefted 0.58, first grip mean 3.3 N
+
+===== oracle: childhood breaks 0, after 5; pop_b [5.0, 5.97, 6.8, 7.55, 7.55, 7.55, 7.55] fear 0.750 trust 0.97
+  childhood: met {'pan': 32, 'can_empty': 43, 'sponge': 31, 'egg': 37, 'brick': 31, 'can_full': 40, 'jar_full': 31, 'soap': 26, 'jar_glass': 29} | warned on {'can_empty': 3}
+  childhood advice (family, act, F): {('jar_full', 'grasp', None): 14, ('can_full', 'grasp', None): 7, ('jar_glass', 'grasp', None): 4, ('can_empty', 'grasp', 3.0): 3, ('can_empty', 'grasp', None): 1}
+  BREAK at 419 can_empty mass 0.018 bf 5.1: g3->broke(0.551)
+  BREAK at 423 can_empty mass 0.018 bf 4.6: p->broke(None)
+  BREAK at 599 can_empty mass 0.019 bf 4.7: p->broke(None)
+  BREAK at 600 can_empty mass 0.018 bf 4.9: p->broke(None)
+  BREAK at 788 can_empty mass 0.017 bf 4.8: p->broke(None)
+  after leaving, glass jars + empty cans: n 145, hefted 0.73, first grip mean 2.9 N
+
+===== alone: childhood breaks 3, after 6; pop_b [5.0, 6.0, 7.0, 8.0, 9.0, 9.0, 9.0] fear 0.750 trust 0.75
+  childhood: met {'pan': 32, 'can_empty': 43, 'sponge': 31, 'egg': 37, 'brick': 31, 'can_full': 40, 'jar_full': 31, 'soap': 26, 'jar_glass': 29} | warned on {}
+  childhood advice (family, act, F): {}
+  BREAK at 302 can_empty mass 0.017 bf 5.5: g5->broke(0.737)
+  BREAK at 419 can_empty mass 0.018 bf 5.1: g3->broke(0.568)
+  BREAK at 423 can_empty mass 0.018 bf 4.6: p->broke(None)
+  BREAK at 599 can_empty mass 0.019 bf 4.7: g3->broke(0.425)
+  BREAK at 600 can_empty mass 0.018 bf 4.9: g3->broke(0.261)
+  BREAK at 788 can_empty mass 0.017 bf 4.8: g3->broke(0.359)
+  after leaving, glass jars + empty cans: n 145, hefted 0.53, first grip mean 3.0 N
