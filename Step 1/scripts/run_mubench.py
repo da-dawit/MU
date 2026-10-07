@@ -19,7 +19,7 @@ from step1.mubench.env import MUBenchEnv, FAMILIES, NOVEL, sample_object        
 from step1.mubench.env import FAMILIES_V2, NOVEL_V2, LOOKALIKE_V2                 # noqa: E402
 from step1.mubench.mu2 import MU2, Oracle, Fixed, Ladder, PROBE                   # noqa: E402
 from step1.mubench.mu2_v0 import MU2v0                                            # noqa: E402
-from step1.mubench.mu2_v2 import MU2v2, MU2v21, MU2v22, MU2v23, MU2v24, MU2v25    # noqa: E402
+from step1.mubench.mu2_v2 import MU2v2, MU2v21, MU2v22, MU2v23, MU2v24, MU2v25, MU2E   # noqa: E402
 from step1.mubench.baselines import PGBandit, RL2, VariBAD, PPO, TD3             # noqa: E402
 from step1.training.wandb_logger import WandbLogger                               # noqa: E402
 
@@ -74,6 +74,16 @@ def make(name, env, seed):
     if base == "mu2v24_noessence":                              # no analogy by feel across looks
         return MU2v24(essence=0.0, seed=seed)
     # "concepts only, no past cases" is MU-2 v2 itself ("mu2v2"): v2.2-v2.4 added exactly the case-based parts
+    if base == "mu2e":                                          # MU-2 with emotion (E1-E4, OBS 5.60)
+        return MU2E(seed=seed)
+    if base == "mu2e_nolink":                                   # lesion: emotion does not tell memory (no shared doubt)
+        return MU2E(link=False, seed=seed)
+    if base == "mu2e_nomood":                                   # lesion: the same innate fear, never modulated by recent losses
+        return MU2E(mood_fear=False, fear=0.75, seed=seed)
+    if base == "mu2e_nojump":                                   # lesion: no change of level when stuck
+        return MU2E(jump=False, seed=seed)
+    if base == "mu2e_noemotion":                                # lesion: no E1-E4 at all (= v2.4 with an innate fear 0.75)
+        return MU2E(link=False, mood_fear=False, jump=False, q0=0.0, seed=seed, fear=0.75)
     if base == "mu2v25":                                        # v2.5: fragility goes with feel (a law learned across kinds)
         return MU2v25(seed=seed)
     if base == "mu2v25_noprobe":
@@ -213,6 +223,9 @@ def main():
     ap.add_argument("--tag", default=None, help="file name tag (one job per agent writes mubench_<tag>_seeds<s>.json)")
     ap.add_argument("--bench", default="v1", choices=["v1", "v2"], help="v2 (ADR-E50): + full/empty can look-alikes, "
                     "+ wine glass and kettlebell never seen; the look-alike stream is jars AND cans")
+    ap.add_argument("--change", type=int, default=0, help="IDEA.md M3 (OBS 5.60): after the other streams, a 'changed' "
+                    "stream of N familiar objects in which bricks and full jars have become WET (friction x 0.55): they look "
+                    "the same and need about twice the grip. Changes come together (two families at once).")
     ap.add_argument("--eval-curve", action="store_true", help="standard evaluation curve (OBS 5.56): after the first n "
                     "objects (n in EVAL_AT) a frozen copy is scored on a fixed 60-object evaluation set")
     ap.add_argument("--online", type=int, default=0, help="AUC protocol (OBS 5.54): every agent meets the SAME stream of N "
@@ -232,6 +245,15 @@ def main():
         tests = {"familiar": [sample_object(known[i], rng) for i in rng.integers(0, len(known), args.test)],
                  "lookalike_jars": [sample_object(jars[i], rng) for i in rng.integers(0, len(jars), args.test)],
                  "novel": [sample_object(NOV[i], rng) for i in rng.integers(0, len(NOV), args.test)]}
+        if args.change:
+            crng = np.random.default_rng(30_000 + seed)
+            changed = []
+            for i in crng.integers(0, len(known), args.change):
+                o = sample_object(known[i], crng)
+                if o.family in ("brick", "jar_full"):
+                    o.friction *= 0.55; o.family = o.family + "_wet"           # same look, needs about twice the grip
+                changed.append(o)
+            tests["changed"] = changed
         for name in args.agents:
             env = MUBenchEnv(seed)
             agent = make(name, env, seed)

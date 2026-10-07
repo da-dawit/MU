@@ -26,7 +26,7 @@ raw = yaml.safe_load(open("configs/step1.yaml"))
 raw["child"]["ppo"]["chunk"] = 16; raw["child"]["ppo"]["burn_in"] = 8      # as the first MU batch (results/und)
 open(sys.argv[1], "w").write(yaml.safe_dump(raw))
 PYEOF
-AGENTS="rl2 varibad pg ppo td3 rl2@300 rl2@60 varibad@300 varibad@60 pg@60 mu2v24 mu2v24_noprobe mu2v24_nofear mu2v24_noessence visual24 mu2v23 mu2v2 ladder oracle fixed10"
+AGENTS="rl2 varibad pg ppo td3 rl2@300 rl2@60 varibad@300 varibad@60 pg@60 mu2e mu2e_nojump mu2v24 mu2v24_noprobe mu2v24_nofear mu2v24_noessence visual24 mu2v23 mu2v2 ladder oracle fixed10"
 MB_SEEDS="60 61 62 63 64 65 66 67 68 69"
 
 banner "STAGE 1  gate (tiny): every agent on MU-Bench"
@@ -39,8 +39,8 @@ wait
 j=$(ls /tmp/b2_smoke/mubench/*.json 2>/dev/null | wc -l); k=1
 o=$(grep -l '"online"' /tmp/b2_smoke/mubench/*.json 2>/dev/null | wc -l)
 e=$(grep -l '"eval_curve"' /tmp/b2_smoke/mubench/*.json 2>/dev/null | wc -l)
-if [ "$j" -lt 20 ] || [ "$o" -lt 14 ] || [ "$e" -lt 14 ]; then
-  echo "STAGE 1 FAILED: $j/20 MU-Bench agents, $o with an online stream, $e with an evaluation curve"; grep -l Traceback /tmp/b2_smoke_*.log
+if [ "$j" -lt 22 ] || [ "$o" -lt 16 ] || [ "$e" -lt 16 ]; then
+  echo "STAGE 1 FAILED: $j/22 MU-Bench agents, $o with an online stream, $e with an evaluation curve"; grep -l Traceback /tmp/b2_smoke_*.log
   touch "$OUT/ABORTED"; exit 1
 fi
 $PY scripts/report_mubench.py /tmp/b2_smoke/mubench > /tmp/b2_smoke_report.txt 2>&1 || { echo "STAGE 1 FAILED: report_mubench"; touch "$OUT/ABORTED"; exit 1; }

@@ -80,6 +80,28 @@ network, which would bring back slow learning and lose the separable systems tha
 "Better than a smart human" is not a one-paper claim. The aim is understanding that is human-*like* in kind and shown
 step by step, and better where machines can be: a memory that is calibrated and does not forget.
 
+## MU-2 against this file (2026-10-07) — what is built, what is missing
+
+MU-2 is the manipulation mind on MU-Bench (a MuJoCo gripper; objects whose mass, friction and fragility vision cannot
+see). Evidence: OBS 5.49–5.60; figures in `figures/robot/` (its real decisions, filmed), `figures/mind/` (the concepts it
+formed), `figures/auc_v23/` (learning curves).
+
+| this file asks for | MU-2 now |
+|---|---|
+| felt memory, one-shot | built: competent after about 25 objects (PPO needs about 2,000) |
+| concepts by essence, formed by surprise | built: 7 kinds formed by itself, purity 0.87; glass jars + eggs = "light, delicate" |
+| analogy by feel, not looks | built: first-try +0.21 to +0.35 over looks-only on look-alikes |
+| knowing what it does not know | built in part: it feels first only when its memories disagree; untried forces stay unknown |
+| **emotion: how far to trust memory** | **built (E1)**: surprise against remembered cases lets memory let go; recovery after one surprise (pre-registered test pending) |
+| **emotion: when I am stuck → the MU jump** | **built (E4)**: chosen from felt memory of past jumps; rescues the first never-seen kettlebell |
+| emotion: caution that emerges | built (E3): fear rises after irreversible losses, around an innate base |
+| emotion → memory across kinds (shared doubt) | built (E2); no effect in the current test |
+| body: pain, effort, the arm's pull | missing: the hot pan's burn and the felt load of a slipping object are not used yet |
+| parent: help when called, weaning, words | missing in MU-2 (built in MU-1) |
+| knowing itself: calibrated self-prediction | missing (to measure) |
+| reasoning by structure (Gentner, Copycat) | missing (MU-3) |
+| neural senses and memory (ADR-E49) | missing: senses are given features, memory is Bayesian over cases and kinds |
+
 ## MU's foundation, built and tested (2026-10-01): emotion and memory in parallel
 
 **Thesis (Dawit).** *Emotions that emerge, that let an AI understand the world like humans, used for manipulation and

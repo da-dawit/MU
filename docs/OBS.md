@@ -2568,3 +2568,68 @@ judged by `report_v24.py`):
 - Same 20 agents and the same tests as V24a–j (OBS 5.57–5.58), relabelled B2a–j and judged on MU-Bench v2.
 - The v1 queue for v2.4 (`run_queue_v24*.sh`) stays ready too.
 - **One box can run both batches: about 40 + 40 minutes on a modern 64+ core box.**
+
+### 5.60 MU-2 WITH EMOTION: surprise lets memory let go, and the jump rescues the stuck (2026-10-07; development seeds)
+
+**Why.** Dawit: "make sure we follow the idea.md and make it really intelligent." Re-reading IDEA.md against MU-2:
+- **What MU-2 had:** felt memory, concepts by essence, analogy by feel, and knowing what it does not know.
+- **What it lacked:** the THESIS. Emotion as "what matters now, how far to trust memory, and when I am stuck". Its
+  "fear" was a fixed rule. It also had no MU jump, no pain or arm-load from the body, and no parent.
+- MU-1 had the emotion system (OBS 5.43: one-burn learning, emotion → memory, double dissociation). MU-2 now gets it.
+
+**MU-2 with emotion (`MU2E`, `step1/mubench/mu2_v2.py`):**
+- **E1, surprise lets memory let go.** After each object, a change-point posterior Ω asks how badly the REMEMBERED CASES
+  explain what it did. Each case is certain about what it showed, so "none of my bricks ever slipped at 14 N" is strong
+  evidence. The cases and concept that failed fade by (1 − Ω).
+  - *First version, a bug:* surprise was measured against the concept's average. A slip where 4 bricks had held is only
+    about 2 nats, so Ω stayed 0.0 and nothing was forgotten.
+- **E2, emotion → memory (shared doubt).** A mood of recent surprise raises the hazard of change for every belief.
+- **E3, caution from mood.** Recent breaks raise anxiety, and fear = 0.75 + 0.22·tanh(3·anxiety). Fear now emerges from
+  what happened, around an innate base.
+- **E4, stuck → the MU jump.** After two slips on one object, MU either continues or doubles the force. It chooses from
+  felt memory of what each did when stuck before (Beta beliefs, posterior sampling).
+
+**The changed world** (`--change N`, IDEA.md M3): after the usual streams, bricks and full jars become WET (friction
+×0.55). They look the same and need about twice the grip. Two families change together.
+
+**Development results.**
+- **Changed world**, attempts per wet object in order (1 = right first try):
+
+  | seed | with emotion | without emotion |
+  |---|---|---|
+  | 100 | `2 1 1 1 1 1 1 2 1 1 2 1` | `3 3 3 3 3 3 3 4 3 3 3 4` |
+  | 101 | `3 1 1 1 2 2 1 1` | `4 3 3 3 3 2 2 2` |
+
+  Without emotion MU is stuck in its old habit. With emotion, one surprise is enough. Changed-world score: 0.945–0.946
+  with emotion, 0.917–0.929 without.
+- **The link (E2) changed nothing here.** Surprise against past cases is already decisive for each family. The prediction
+  below says so.
+- **Kettlebell, the first one ever met** (v2, seeds 101–103):
+  - with the jump: 5 → 7 N slip, stuck, then 14 → 30 N, held;
+  - without: 5 → 7 → 10 → 14 N, all slip, failed.
+  - Kettlebell success: 1.00 with the jump, 0.92 without.
+- **Emotion costs nothing on the usual streams:** familiar 0.948–0.950 with emotion vs 0.933–0.943 without; jars and
+  never-seen about the same.
+
+**Predictions EM1–EM6, written before the run (`report_emo.py`):**
+
+| id | prediction |
+|---|---|
+| EM1 | wet first-try, with − without emotion: CI lower bound > 0 |
+| EM2 | attempts per wet object, with − without: CI upper bound < 0 |
+| EM3 | the link: \|wet first-try difference\| < 0.05 (no effect expected) |
+| EM4 | kettlebell success, with − without the jump (v2 batch): CI lower bound > 0 |
+| EM5 | online breaks, with − without mood (same innate fear): CI upper bound < 0 |
+| EM6 | final score vs v2.4 on each usual stream: CI lower bound > −0.02 |
+
+The report also prints MU-2 with emotion against RL², VariBAD, PPO and TD3.
+
+**Queues:**
+- `run_queue_emo.sh`: v1 plus the changed world, fresh seeds 70–79, 12 agents.
+- `run_queue_b2.sh`: now also runs `mu2e` and `mu2e_nojump`.
+
+**Still missing from IDEA.md:**
+- pain and arm-load from the body;
+- the parent (help when called, weaning, then words);
+- knowing itself (calibration of self-prediction);
+- reasoning by structure.

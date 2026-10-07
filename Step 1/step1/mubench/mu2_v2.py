@@ -664,3 +664,109 @@ class MU2v25(MU2v24):
             pbn[FORCES <= self.safe] = 0.0
             PB[-1] = np.maximum.accumulate(np.minimum(PB[-1], pbn))
         return PB, PH
+
+
+class MU2E(MU2v24):
+    """MU-2 WITH EMOTION (IDEA.md §MU: emotion = "what matters now, how far to trust memory, and when I am stuck";
+    OBS 5.60). Built on v2.4, adding the functional emotion of MU-1 (math/14, math/16) to manipulation. Nothing here is a
+    reward or a loss; every signal is derived from what MU's own body met.
+
+    E1  memory trusts itself less after a surprise. When an object finishes, MU asks how likely its concept has CHANGED,
+        given what the object did (a Bayesian change-point posterior, Nassar et al. 2010, as in MU-1):
+            Omega = h L0 / (h L0 + (1 - h) L_k),
+        with L_k the likelihood of the object's outcomes under the concept's beliefs, L0 under "anything" (broad), and h
+        the hazard of change. The concept's evidence and its past cases are faded by (1 - Omega), so a changed thing is
+        re-learned from new experience instead of being outvoted by stale memory.
+    E2  emotion -> memory (shared changes). A mood of recent surprise, m <- (1 - r) m + r Omega, raises the hazard of
+        change for EVERY belief: h = q0 + g m, and every concept and past case fades by (1 - h) per object. After one
+        family betrays it, MU believes the next betrayal sooner (anxiety generalises, P4b in MU-1). Lesion: link=False.
+    E3  mood -> caution. Recent irreversible losses (breaks) raise anxiety a <- (1 - r) a + r [broke]; fear of the
+        irreversible is fear_base + (0.97 - fear_base) tanh(3 a): it EMERGES from what happened, around an innate base.
+    E4  stuck -> the MU jump. After two slips on one object MU is stuck; it either continues its plan or changes level
+        (doubles the force), choosing between them from FELT MEMORY of what each did when stuck before (Beta beliefs,
+        posterior sampling), as MU-1 chose its jump.
+    """
+
+    def __init__(self, *a, link: bool = True, mood_fear: bool = True, jump: bool = True, q0: float = 0.002,
+                 hazard_gain: float = 0.3, mood_rate: float = 0.3, fear_base: float = 0.75, **kw):
+        super().__init__(*a, **kw)
+        self.link, self.mood_fear, self.jump_on = link, mood_fear, jump
+        self.q0, self.hg, self.mr, self.fear_base = q0, hazard_gain, mood_rate, fear_base
+        self.mood, self.anx = 0.0, 0.0
+        self.ex_trust, self.ex_kind = [], []
+        self.jump_ab = {"continue": np.array([1.0, 1.0]), "double": np.array([1.0, 1.0])}   # success / failure when stuck
+        self.jumped = None; self.omega_hist = []
+        if self.mood_fear and self.fear is not None:
+            self.fear = self.fear_base
+
+    # ---------------------------------------------------------------- E1 + E2: surprise, doubt and mood, once per object
+    def end_object(self, success, attempts, probes):
+        post = self._posterior(self.felt, self.rec, include_new=False, use_felt=self.felt_on) if self.kinds else None
+        omega = 0.0
+        h = self.q0 + (self.hg * self.mood if self.link else 0.0)
+        la = self._look_alikes() if self.exemplars else []
+        grasps = [r for r in self.rec if not r[2]]
+        if la and grasps and h > 0:
+            # E1: surprise = how badly the remembered CASES explain what this object did (each case is certain about
+            # what it showed). "None of my bricks ever slipped at 14 N" is strong evidence; a concept's average is not.
+            saved = (self.lo, self.safe); self.lo, self.safe = 0.0, 0.0
+            try:
+                idx = [i for i, _ in la]; PB, PH = self._ex_rows(idx)
+            finally:
+                self.lo, self.safe = saved
+            w = np.array([wi * self._ex_felt_lik(self.ex_felt[i]) for i, wi in la]); w = w / w.sum() if w.sum() > 0 else w
+            Lc = np.ones(len(idx))
+            for F, out, probe in grasps:
+                j = int(np.argmin(np.abs(FORCES - F)))
+                Lc = Lc * (PB[:, j] if out == "broke" else ((1 - PB[:, j]) * PH[:, j] if out == "held" else (1 - PB[:, j]) * (1 - PH[:, j])))
+            L_cases = float(w @ Lc)
+            L0 = 0.25 ** len(grasps)                                        # "anything": each outcome a coin flip
+            omega = float(h * L0 / (h * L0 + (1 - h) * L_cases))
+            if omega > 1e-3:                                                # fade the cases that failed to explain it
+                for i, _ in la:
+                    self.ex_trust[i] *= (1 - omega)
+                if post is not None and len(post) and post.sum() > 0:       # and the concept they belong to
+                    kind = self.kinds[int(np.argmax(post))]
+                    for arr in ("ab", "bb", "ah", "bh"):
+                        v = getattr(kind, arr); setattr(kind, arr, 0.5 + (1 - omega) * (v - 0.5))
+        self.omega_hist.append(omega)
+        for kind in self.kinds:                                             # E2: every belief fades with the hazard
+            for arr in ("ab", "bb", "ah", "bh"):
+                v = getattr(kind, arr); setattr(kind, arr, 0.5 + (1 - h) * (v - 0.5))
+        self.ex_trust = [t * (1 - h) for t in self.ex_trust]
+        self.mood = (1 - self.mr) * self.mood + self.mr * omega
+        broke = any(out == "broke" for _, out, _ in self.rec)
+        self.anx = (1 - self.mr) * self.anx + self.mr * float(broke)
+        if self.mood_fear and self.fear is not None:                        # E3: caution from recent losses
+            self.fear = float(self.fear_base + (0.97 - self.fear_base) * np.tanh(3 * self.anx))
+        if self.jumped is not None:                                         # E4: remember what the jump did
+            self.jump_ab[self.jumped] += (1.0, 0.0) if success else (0.0, 1.0)
+        n_before = len(self.exemplars)
+        super().end_object(success, attempts, probes)
+        if len(self.exemplars) > n_before:
+            post2 = self._posterior(self.felt, self.rec, include_new=False, use_felt=self.felt_on) if self.kinds else None
+            self.ex_trust.append(1.0)
+            self.ex_kind.append(int(np.argmax(post2)) if post2 is not None and len(post2) else -1)
+
+    def start_object(self, app):
+        super().start_object(app)
+        self.jumped = None
+
+    # past cases count by how much they are still trusted
+    def _look_alikes(self):
+        la = super()._look_alikes()
+        return [(i, w * (self.ex_trust[i] if i < len(self.ex_trust) else 1.0)) for i, w in la
+                if (self.ex_trust[i] if i < len(self.ex_trust) else 1.0) > 1e-3]
+
+    # ---------------------------------------------------------------- E4: stuck -> the jump
+    def choose(self):
+        slips = sum(1 for _, out, pr in self.rec if out == "slip" and not pr)
+        if self.jump_on and slips >= 2 and self.lo > 0:
+            if self.jumped is None:                                         # decide once per object, from felt memory
+                draws = {k: self.rng.beta(*v) for k, v in self.jump_ab.items()}
+                self.jumped = max(draws, key=draws.get)
+            if self.jumped == "double":
+                F = FORCES[min(int(np.searchsorted(FORCES, 2 * self.lo)), NF - 1)]
+                ok = FORCES > self.lo
+                return "grasp", float(F if F > self.lo else FORCES[ok][0] if ok.any() else FORCES[-1])
+        return super().choose()
