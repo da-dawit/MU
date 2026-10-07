@@ -2525,3 +2525,46 @@ judged by `report_v24.py`):
 - emotions beyond fear in MU-2 (MU-1's affect system is not yet in the manipulation agent);
 - language and cross-task structure mapping;
 - a richer task (one action, 9 families).
+
+### 5.59 MU-Bench v2: what the simulator can and cannot do, the world we kept, and a law that did not help yet (2026-10-07)
+
+**Lift speed and careful handling: dropped (ADR-E50 amended).** Single-grasp calibration (seconds each) showed:
+- **Slow lifts need about 15% less grip and squeeze about 15% less** (brick: 8.5 N slow vs 10 N fast; peak/command ≈
+  1.00 vs 1.15).
+- **But heavy objects behave unphysically.** They creep out of the grip during long holds (about 2.4 cm/s at 30 N on a
+  2.4 kg kettlebell; the finger force chatters 22 ↔ 39 N with gaps), so a slow lift held them *worse* than a fast one.
+  The squeeze spikes to 2–3× the command while they slip, so a 1 kg glass bottle that breaks at 11.9 N broke at an
+  8.5 N command.
+- **Nothing tried fixed it.** The noslip solver did not help. Heavier fingers, joint armature and a 1 ms timestep made it
+  worse: more slips and spikes up to 25×.
+- **Conclusion:** careful handling of heavy, fragile things needs a redesigned gripper (coupled, position-controlled
+  fingers with soft pads). That is future engineering, not a claim.
+
+**MU-Bench v2 as kept (`--bench v2`):**
+- Everything in v1, plus one more look-alike pair: **full vs empty can** (same look). The empty can lifts in the gentle
+  heft and crushes at ≥ 5 N; the full one slips at 3 N and needs 5–7 N.
+- Two more never-seen families: **wine glass** (light, holds only at 3–4 N, breaks at 5 N) and **kettlebell** (2.4 kg,
+  needs 25–30 N).
+- Actions are unchanged.
+- **The empty can's crush range was raised to 4.5–6 N** after a smoke check: some cans broke even at 3 N (the grip peaks
+  near 4.2 N), so no safe grip existed. Even the oracle broke one.
+
+**Development check (seeds 101, 102; MU-2 v2.4):**
+- Look-alikes (jars + cans): 100% success, 0 breaks.
+- Tomatoes and wine glasses: always 3 N, first try, never broken.
+- Dumbbells: 10–14 N on the first or second try.
+- **Limitation:** the FIRST kettlebell MU ever meets fails, creeping 5 → 7 → 10 → 14 N. After that one experience it
+  jumps: "slipped at 10–14 N → 30 N".
+
+**v2.5 ("fragility goes with feel", `MU2v25`): explored, no gain, not used.**
+- *Idea:* learn break expectations per feel class, since things the gentle heft cannot lift have never broken.
+- *Result:* it did not help the first kettlebell and slightly slowed later ones (on development seeds).
+- *Reason:* the class prior says what will not BREAK. What MU lacks is how HEAVY the kettlebell is: it slipped out of the
+  heft, so MU only knows "heavier than the heft can lift".
+- **The next body upgrade:** a person feels the pull on the arm even as a heavy thing slips. The simulator measures that
+  load during every lift, and MU-2 does not yet use it.
+
+**The v2 batch is ready (`run_queue_b2.sh`; fresh seeds 60–69; checker `report_b2.py`).**
+- Same 20 agents and the same tests as V24a–j (OBS 5.57–5.58), relabelled B2a–j and judged on MU-Bench v2.
+- The v1 queue for v2.4 (`run_queue_v24*.sh`) stays ready too.
+- **One box can run both batches: about 40 + 40 minutes on a modern 64+ core box.**

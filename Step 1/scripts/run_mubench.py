@@ -16,9 +16,10 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from step1.mubench.env import MUBenchEnv, FAMILIES, NOVEL, sample_object          # noqa: E402
+from step1.mubench.env import FAMILIES_V2, NOVEL_V2, LOOKALIKE_V2                 # noqa: E402
 from step1.mubench.mu2 import MU2, Oracle, Fixed, Ladder, PROBE                   # noqa: E402
 from step1.mubench.mu2_v0 import MU2v0                                            # noqa: E402
-from step1.mubench.mu2_v2 import MU2v2, MU2v21, MU2v22, MU2v23, MU2v24            # noqa: E402
+from step1.mubench.mu2_v2 import MU2v2, MU2v21, MU2v22, MU2v23, MU2v24, MU2v25    # noqa: E402
 from step1.mubench.baselines import PGBandit, RL2, VariBAD, PPO, TD3             # noqa: E402
 from step1.training.wandb_logger import WandbLogger                               # noqa: E402
 
@@ -73,6 +74,16 @@ def make(name, env, seed):
     if base == "mu2v24_noessence":                              # no analogy by feel across looks
         return MU2v24(essence=0.0, seed=seed)
     # "concepts only, no past cases" is MU-2 v2 itself ("mu2v2"): v2.2-v2.4 added exactly the case-based parts
+    if base == "mu2v25":                                        # v2.5: fragility goes with feel (a law learned across kinds)
+        return MU2v25(seed=seed)
+    if base == "mu2v25_noprobe":
+        return MU2v25(probe=False, seed=seed)
+    if base == "mu2v25_nofear":
+        return MU2v25(fear=None, seed=seed)
+    if base == "mu2v25_noessence":
+        return MU2v25(essence=0.0, seed=seed)
+    if base == "visual25":
+        return MU2v25(felt=False, probe=False, seed=seed)
     if base == "mu2_nofear":
         return MU2(fear=None, seed=seed)
     if base == "mu2_fear75":
@@ -200,23 +211,27 @@ def main():
     ap.add_argument("--train", type=int, default=3000, help="development objects the RL baselines TRAIN on before freezing")
     ap.add_argument("--out", default=None)
     ap.add_argument("--tag", default=None, help="file name tag (one job per agent writes mubench_<tag>_seeds<s>.json)")
+    ap.add_argument("--bench", default="v1", choices=["v1", "v2"], help="v2 (ADR-E50): + full/empty can look-alikes, "
+                    "+ wine glass and kettlebell never seen; the look-alike stream is jars AND cans")
     ap.add_argument("--eval-curve", action="store_true", help="standard evaluation curve (OBS 5.56): after the first n "
                     "objects (n in EVAL_AT) a frozen copy is scored on a fixed 60-object evaluation set")
     ap.add_argument("--online", type=int, default=0, help="AUC protocol (OBS 5.54): every agent meets the SAME stream of N "
                     "objects and learns as it goes (RL agents: their training; MU and rules: a fresh instance living it); "
                     "per-object score, breaks, success, attempts and hefts are saved compactly")
     args = ap.parse_args()
-    known = [f for f in FAMILIES if not f.name.startswith("jar")]
-    jars = [f for f in FAMILIES if f.name.startswith("jar")]
+    FAM, NOV = (FAMILIES_V2, NOVEL_V2) if args.bench == "v2" else (FAMILIES, NOVEL)
+    LOOK = LOOKALIKE_V2 if args.bench == "v2" else ("jar_full", "jar_glass")
+    known = [f for f in FAM if f.name not in LOOK]
+    jars = [f for f in FAM if f.name in LOOK]
     res = {}
     for seed in args.seeds:
         rng = np.random.default_rng(seed)
-        dev = [sample_object(FAMILIES[i], rng) for i in rng.integers(0, len(FAMILIES), args.dev)]
+        dev = [sample_object(FAM[i], rng) for i in rng.integers(0, len(FAM), args.dev)]
         erng = np.random.default_rng(20_000 + seed)                  # the fixed evaluation set (same for every agent)
-        evalset = [sample_object(FAMILIES[i], erng) for i in erng.integers(0, len(FAMILIES), 60)]
+        evalset = [sample_object(FAM[i], erng) for i in erng.integers(0, len(FAM), 60)]
         tests = {"familiar": [sample_object(known[i], rng) for i in rng.integers(0, len(known), args.test)],
                  "lookalike_jars": [sample_object(jars[i], rng) for i in rng.integers(0, len(jars), args.test)],
-                 "novel": [sample_object(NOVEL[i], rng) for i in rng.integers(0, len(NOVEL), args.test)]}
+                 "novel": [sample_object(NOV[i], rng) for i in rng.integers(0, len(NOV), args.test)]}
         for name in args.agents:
             env = MUBenchEnv(seed)
             agent = make(name, env, seed)
@@ -229,7 +244,7 @@ def main():
             if hasattr(agent, "train_mode"):                       # RL: train on many objects, then freeze
                 trng = np.random.default_rng(10_000 + seed)
                 n_train = int(name.split("@")[1]) if "@" in name else args.train
-                train = [sample_object(FAMILIES[i], trng) for i in trng.integers(0, len(FAMILIES), n_train)]
+                train = [sample_object(FAM[i], trng) for i in trng.integers(0, len(FAM), n_train)]
                 agent.train_mode = True
                 ev_set = evalset if (args.eval_curve and "@" not in name) else None
                 tr, ecurve = stream_with_evals(agent, env, train, args.K, ev_set, seed)
@@ -243,7 +258,7 @@ def main():
                     out["online"] = compact(tr[:args.online])
             elif args.online and name.split("@")[0] not in ONLINE_SKIP:   # the same stream, lived by a fresh instance
                 trng = np.random.default_rng(10_000 + seed)
-                stream = [sample_object(FAMILIES[i], trng) for i in trng.integers(0, len(FAMILIES), args.online)]
+                stream = [sample_object(FAM[i], trng) for i in trng.integers(0, len(FAM), args.online)]
                 e2 = MUBenchEnv(seed); fresh = make(name, e2, seed)
                 orows, ecurve = stream_with_evals(fresh, e2, stream, args.K, evalset if args.eval_curve else None, seed)
                 out["online"] = compact(orows)

@@ -103,6 +103,22 @@ NOVEL = [
 ]
 
 
+# ---- MU-Bench v2 (ADR-E50, OBS 5.59): one more look-alike pair and two more never-seen families -----------------------
+# full vs EMPTY can: same look; the empty one lifts in the gentle heft and crushes at >= 4 N; the full one slips at 3 N
+#   and needs 5-7 N (opposite needs, much closer than the jars). Never-seen: a wine glass (light, holds only at 3-4 N,
+#   breaks at 5 N: "like the glass jar and the egg") and a kettlebell (2.4 kg, needs 25-30 N: "like a brick, firmer").
+# Dropped after calibration (OBS 5.59): a heavy-fragile glass bottle and a slow/fast lift action. With this gripper heavy
+#   objects creep out during long holds and the squeeze spikes while they slip (peak 2-3x the command), so careful
+#   handling of heavy fragile things is not physically credible here; it needs a redesigned gripper.
+CAN_FULL = Family("can_full", 1, (0.82, 0.84, 0.88), (0.03, 0.03, 0.05), (0.36, 0.42), (0.40, 0.48), (np.inf, np.inf))
+CAN_EMPTY = Family("can_empty", 1, (0.82, 0.84, 0.88), (0.03, 0.03, 0.05), (0.015, 0.02), (0.40, 0.48), (4.5, 6.0))
+FAMILIES_V2 = FAMILIES + [CAN_FULL, CAN_EMPTY]
+LOOKALIKE_V2 = ("jar_full", "jar_glass", "can_full", "can_empty")
+NOVEL_V2 = NOVEL + [
+    Family("wine_glass", 1, (0.86, 0.90, 0.95), (0.026, 0.026, 0.05), (0.14, 0.18), (0.40, 0.48), (4.5, 6.0)),
+    Family("kettlebell", 0, (0.14, 0.14, 0.15), (0.035, 0.035, 0.045), (2.2, 2.6), (0.65, 0.75), (np.inf, np.inf)),
+]
+
 @dataclass
 class ObjectSpec:
     family: str

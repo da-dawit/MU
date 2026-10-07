@@ -1271,3 +1271,47 @@ perception for free from the grid's symbolic view. It lacks a self-model, concep
 3. *Staging:* MU-1 grid (now); MU-2 on MU-Bench with self and concepts (the ICML paper); MU-3 with structure and words.
 
 **Consequences.** The paper's claims stay at what is tested. "Better than a smart human" is a direction, not a claim.
+
+---
+
+## ADR-E50 — MU-Bench v2: a richer world for the paper (2026-10-07)
+
+**Status.** Accepted (Dawit: "keep improving as you said"). Design; implementation in progress. Physics v1 and MU-Bench v1
+stay unchanged for reproducibility.
+
+**Context.** On MU-Bench v1, MU-2 v2.3 passed every pre-registered prediction (OBS 5.57). The weakest point a reviewer will
+raise is the size of the world: one action (grip force, 7 levels) and 9 families with one look-alike pair. The paper's
+claim, that a mind built from memory, concepts, analogy by feel and fear of the irreversible understands objects with
+little experience, needs a world where:
+- the right action is a COMBINATION of choices;
+- several look-alike pairs test feel against looks;
+- some objects need careful handling.
+
+**Measured, physics v1** (single grasps, OBS 5.59):
+
+| | slow lift (0.08 m/s) | fast lift (0.3 m/s) |
+|---|---|---|
+| minimal holding grip, brick | 8.5 N | 10 N |
+| minimal holding grip, dumbbell | 8.5 N | 10 N |
+| peak squeeze / command | ≈ 1.00 | ≈ 1.15 |
+
+So a slow lift has about a 30% safety margin on heavy, fragile things, at the price of time.
+
+**Decision. MU-Bench v2:**
+1. **Actions: grip force × lift speed.**
+   - Forces: 3, 4, 5, 7, 8.5, 10, 12, 14, 17, 20, 25, 30 N.
+   - Speeds: slow 0.08 m/s and fast 0.3 m/s; 24 grasp actions plus the gentle heft.
+   - Time cost: fast attempt 0.05, slow attempt 0.08, heft 0.03.
+2. **Look-alike pairs with opposite needs (M7 replicated three times):**
+   - full vs glass jar (v1);
+   - full vs EMPTY can: the empty can crushes at about 4–6 N, the full one needs about 7 N;
+   - plastic vs GLASS bottle, both about 1 kg: the glass one breaks around 11 N, so only a slow, moderate grip works.
+3. **Careful handling:** the glass bottle (heavy and fragile) is the family where force and speed must be chosen together.
+4. **Never-seen families (analogy by essence):** a wine glass (light, very fragile) and a kettlebell (very heavy, robust).
+
+**Agents.**
+- **MU-2** extends its innate physics sense to speed: "a slower lift needs no more grip than a faster one" and "squeezes no
+  harder". It keeps everything else: concepts, past cases, feel first, fear of the irreversible.
+- **RL baselines** get the same 25 discrete actions. TD3 gets continuous force and speed plus the heft gate.
+- **Protocol, metrics and pre-registration** are as in v1: fresh seeds, online AUC, evaluation curves, final scores,
+  ablations.

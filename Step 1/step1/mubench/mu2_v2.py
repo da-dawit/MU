@@ -615,3 +615,52 @@ class MU2v24(MU2v23):
             floor = FORCES[int(np.argmax(self.pop_b > 0))]          # the gentlest force at which something broke
             pb = np.where(FORCES >= floor, float(beta_upper(0.5, 0.5, self.fear if self.fear else 0.5)), pb)
         return np.maximum.accumulate(pb)
+
+
+class MU2v25(MU2v24):
+    """v2.5 (OBS 5.59): a LAW of the world, learned across kinds — fragility goes with feel. Things too heavy for the
+    gentle heft (bricks, full jars, full cans, dumbbells...) have, in MU's experience, never broken; light things often
+    have (eggs, glass jars, empty cans). v2.4 kept one break prior for all experience, so a never-seen heavy object (a
+    2.5 kg kettlebell needing 30 N) was feared like a fragile one: MU crept 5 -> 7 -> 10 -> 14 N and ran out of attempts.
+    v2.5 keeps experience about breaking separately for each FEEL class — lifted by the gentle heft or not — with v2.4's
+    safety floor inside each class (the gentlest force at which something OF THAT CLASS broke). An object whose feel class
+    is known gets its class's expectations, for what its look-alikes never showed and for a never-seen kind; an unfelt
+    object gets all experience (v2.4)."""
+
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        self.cls_b = np.zeros((2, NF)); self.cls_s = np.zeros((2, NF)); self.cls_n = np.zeros(2)
+
+    def end_object(self, success, attempts, probes):
+        super().end_object(success, attempts, probes)
+        g = self.felt["gentle"]
+        if g is not None:
+            self.cls_n[g] += 1
+            for F, out, pr in self.rec:
+                if out == "broke":
+                    self.cls_b[g] += FORCES >= F
+                else:
+                    self.cls_s[g] += FORCES <= F
+
+    def _class_break(self, g):
+        q = self.fear if self.fear else 0.5
+        pb = beta_upper(0.5 + self.pop_w * self.cls_b[g], 0.5 + self.pop_w * self.cls_s[g], q, self.rng)
+        if self.cls_b[g].any():                                     # the safety floor, within the class
+            floor = FORCES[int(np.argmax(self.cls_b[g] > 0))]
+            pb = np.where(FORCES >= floor, float(beta_upper(0.5, 0.5, q)), pb)
+        return np.maximum.accumulate(pb)
+
+    def _pop_break(self):
+        g = self.felt["gentle"] if hasattr(self, "felt") else None
+        if g is not None and self.cls_n[g] >= 5:
+            return self._class_break(g)
+        return super()._pop_break()
+
+    def _decision_probs(self, felt, sample):
+        PB, PH = super()._decision_probs(felt, sample)
+        g = felt["gentle"] if self.felt_on else None
+        if g is not None and self.cls_n[g] >= 5:                    # a never-seen kind of a known feel class
+            pbn = (1 - self.essence) * self._class_break(g) + self.essence * PB[-1]
+            pbn[FORCES <= self.safe] = 0.0
+            PB[-1] = np.maximum.accumulate(np.minimum(PB[-1], pbn))
+        return PB, PH
