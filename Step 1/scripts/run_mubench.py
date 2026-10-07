@@ -173,10 +173,10 @@ def run_stream(agent, env, objs, K, parent=None, warn=False, leave=None):
                 r["trail"].append(dict(kind="call", F=adv[1], out=adv[0], pred=None, lifted=0.0, heft=0.0, peak=0.0, slip=0.0))
                 continue
             if kind == "call":                                    # the parent answers: a sure, safe grip for this object
-                parent = Oracle(env); parent.start_object(None)
+                oracle = Oracle(env); oracle.start_object(None)        # (not `parent`: that is the watching parent)
                 r["calls"] = r.get("calls", 0) + 1
-                agent.observe("call", None, dict(advice=parent.F))
-                r["trail"].append(dict(kind="call", F=parent.F, out="told", pred=None, lifted=0.0, heft=0.0, peak=0.0, slip=0.0))
+                agent.observe("call", None, dict(advice=oracle.F))
+                r["trail"].append(dict(kind="call", F=oracle.F, out="told", pred=None, lifted=0.0, heft=0.0, peak=0.0, slip=0.0))
                 continue
             felt = env.attempt(**getattr(agent, "heft", PROBE)) if kind == "probe" else env.attempt(F, 0.3)
             out = agent.observe(kind, F, felt)
