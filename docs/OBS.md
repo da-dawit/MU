@@ -2920,3 +2920,30 @@ many tasks.
 - Each task has look-alikes with opposite needs, never-seen families, a changed world, and a gentle probe at level 3.
 - The oracle asks each environment (`oracle_force`).
 - Queue: `run_queue_suite.sh`; predictions S1–S7: `report_suite.py`, fixed before any suite result.
+
+**Suite build (2026-10-07, Mac, tests only — seconds each).** Each task has its own test script, `scripts/test_task_<task>.py`. All pass:
+- contract keys;
+- the oracle succeeds in SIMULATION: push 99/100, twist 100/100, press 100/100, drawer 100/100;
+- outcomes are monotone in level for every object (short ... success ... broken);
+- objects break exactly at their break level;
+- the probe separates each look-alike pair;
+- the changed world moves the need as designed.
+
+Time per attempt: push 0.8 ms, twist 0.2 ms, press 0.4 ms, drawer 0.2 ms (grasp ~50 ms).
+
+| task | known families (look-alike pair) | never-seen | changed world |
+|---|---|---|---|
+| push | ice puck 3–5, soap 5–7, plastic lid 7–10, steel 10, wood 14; **dry rubber 20 vs wet rubber 3** (falls off at ~5) | glass coaster, cork mat, brass weight | wet table under steel/wood: friction ×0.4, the old push overshoots and falls |
+| twist | jam jar, plastic tub, spice jar, medicine bottle, cookie tin; **factory-sealed jar ~16 (thick glass) vs opened jar 3 (thin glass cracks at ~7)** | perfume bottle, paint can, honey jar | sticky threads: tightness ×2.2 |
+| press | keyboard key, doorbell, industrial button, glass key, toy button; **real e-stop ~16 vs display dummy 3 (breaks at ~7)** | phone key, stapler, elevator button | cold: stiffness ×2 |
+| drawer | kitchen, filing cabinet, jewelry box, old dresser, vanity; **stuck antique ~14 vs smooth antique 3 (porcelain knob snaps at ~7)** | doll-house drawer, safe deposit, freezer | swollen wood: stuck-ness ×2.3 |
+
+Two physics fixes found by the tests:
+- **Twist:** with a bare lid, MuJoCo's soft dry friction let a light lid creep open below its tightness, and sticky
+  threads changed nothing. The hinge now carries the gripping wrist's inertia (armature) and stiffer friction, so the
+  hidden tightness decides.
+- **Push:** the oracle is simulated (the analytic model missed 2/50 at the zone's near edge). The monotone window is
+  tested in OUTCOMES: at very high friction a harder push can slide slightly less far while still short.
+
+Push and press were drafted by helper agents that stalled; drawer was built by one; twist and the finishing work were done
+here.

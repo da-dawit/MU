@@ -41,9 +41,10 @@ def ci(d, n=4000):
 def load(root, task):
     runs = {}
     for f in sorted(glob.glob(f"{root}/{task}/mubench/mubench_*seeds*.json")):
+        seeds = f.split("seeds")[-1].split(".")[0].split("-")
         for a, lst in json.load(open(f)).items():
-            for x in lst:
-                runs.setdefault(a, {})[f.split("seeds")[-1].split(".")[0]] = x
+            for k, x in enumerate(lst):                                   # one entry per seed, in the file's seed order
+                runs.setdefault(a, {})[seeds[k] if k < len(seeds) else f"{seeds[0]}#{k}"] = x
     return runs
 
 
