@@ -770,3 +770,158 @@ class MU2E(MU2v24):
                 ok = FORCES > self.lo
                 return "grasp", float(F if F > self.lo else FORCES[ok][0] if ok.any() else FORCES[-1])
         return super().choose()
+
+
+class MU2EB(MU2E):
+    """MU-2 with emotion AND the body's pain (IDEA.md: "value is what an outcome does to the body's needs"; OBS 5.61), and
+    a self-prediction for KNOWING ITSELF.
+
+    Pain. Every attempt and every heft costs what MU expects it to do to its body: w_pain x the burn that this kind of
+    thing gave per touch before (learned from felt pain, per past case and per concept). A hot pan therefore makes a
+    fumbled grip or an extra feel expensive, and MU learns to take hot things decisively — as a burned hand does.
+    Nothing tells MU which things are hot; it learns it by touching them.
+
+    Self-prediction. Before every grip MU states its BELIEF that the grip will hold (the mixture over its past cases or
+    concepts, with plain means — fear shapes what MU does, not what it believes); the runner stores it with the outcome,
+    so the calibration of MU's knowledge of itself can be measured (IDEA.md, ADR-E49: knowing itself)."""
+
+    def __init__(self, *a, w_pain: float = 0.05, **kw):
+        super().__init__(*a, **kw)
+        self.w_pain = w_pain
+        self.ex_pain = []; self.rec_pain = []
+        self.last_pred = None
+
+    def start_object(self, app):
+        super().start_object(app)
+        self.rec_pain = []
+
+    def observe(self, kind, F, felt):
+        out = super().observe(kind, F, felt)
+        self.rec_pain.append(float(felt.get("pain", 0.0)))
+        return out
+
+    def end_object(self, success, attempts, probes):
+        n = len(self.exemplars)
+        super().end_object(success, attempts, probes)
+        if len(self.exemplars) > n:
+            self.ex_pain.append(float(np.mean(self.rec_pain)) if self.rec_pain else 0.0)
+
+    def _expected_pain(self):
+        """The burn MU expects per touch of this object: what it felt on it already, else what its look-alikes did."""
+        if self.rec_pain:
+            return float(np.mean(self.rec_pain))
+        la = self._look_alikes()
+        if not la:
+            return 0.0
+        w = np.array([wi for _, wi in la]); p = np.array([self.ex_pain[i] if i < len(self.ex_pain) else 0.0 for i, _ in la])
+        return float(w @ p / w.sum()) if w.sum() > 0 else 0.0
+
+    def _plan(self, post, PB, PH, lo, k_left):
+        pain = self.w_pain * self._expected_pain()
+        if pain <= 0:
+            return super()._plan(post, PB, PH, lo, k_left)
+        global ATTEMPT_COST
+        saved = ATTEMPT_COST
+        try:                                                     # an attempt also costs the burn it is expected to give
+            globals()["ATTEMPT_COST"] = saved + pain
+            return super()._plan(post, PB, PH, lo, k_left)
+        finally:
+            globals()["ATTEMPT_COST"] = saved
+
+    def _voi(self):
+        v = super()._voi()
+        return v - self.w_pain * self._expected_pain() if np.isfinite(v) else v
+
+    def _belief_hold(self, F):
+        """MU's belief that a grip at F holds this object, with plain means (no fear)."""
+        j = int(np.argmin(np.abs(FORCES - F)))
+        la = self._look_alikes()
+        if la:
+            q = self.fear; self.fear = 0.5                       # the median instead of the feared bound for unknowns
+            try:
+                PB, PH = self._ex_rows([i for i, _ in la]); w = self._ex_posterior(la, PB, PH)
+            finally:
+                self.fear = q
+            if w is not None:
+                return float(w @ ((1 - PB[:, j]) * PH[:, j]))
+        if self.kinds:
+            post = self._posterior(self.felt, self.rec, use_felt=self.felt_on)
+            pb = [self._means(k)[0] for k in self.kinds] + [np.full(NF, 0.5)]
+            ph = [self._means(k)[1] for k in self.kinds] + [np.full(NF, 0.5)]
+            pb, ph = np.array(pb), np.array(ph)
+            pb[:, FORCES <= self.safe] = 0.0; ph[:, FORCES <= self.lo] = 0.0
+            return float(post @ ((1 - pb[:, j]) * ph[:, j]))
+        return 0.25
+
+    def choose(self):
+        kind, F = super().choose()
+        self.last_pred = round(self._belief_hold(F), 3) if kind == "grasp" else None
+        return kind, F
+
+
+class MU2EP(MU2EB):
+    """MU-2 with emotion, body and a PARENT (IDEA.md pillar 1: "a caregiver tends the child's body when it calls, at a cost
+    that grows as the child grows"; OBS 5.61).
+
+    The child may CALL before acting on an object. The parent answers honestly with a sure, safe grip for this object (as
+    a caregiver who knows the world would). A call costs the parent's attention, c(t) = c0 + c1 min(1, t / T), rising
+    as the child lives t objects (co-regulation, weaning pressure). The child calls only when what the answer is worth to
+    it — the value of acting with a certain, safe grip, against its best plan now — exceeds that cost, and when it is
+    worth more than feeling the object itself. Nothing tells it when to call: honest calls (on new or ambiguous things,
+    not on eggs) and weaning (fewer calls as it learns) must emerge. What the parent said is remembered like any other
+    experience, so the child can do it alone next time (internalisation)."""
+
+    def __init__(self, *a, parent: bool = True, c0: float = 0.04, c1: float = 0.08, T: float = 200.0, **kw):
+        super().__init__(*a, **kw)
+        self.parent, self.c0, self.c1, self.T = parent, c0, c1, T
+        self.t_lived = 0; self.advice = None; self.called = False
+
+    def start_object(self, app):
+        super().start_object(app)
+        self.advice = None; self.called = False
+
+    def end_object(self, success, attempts, probes):
+        super().end_object(success, attempts, probes)
+        self.t_lived += 1
+
+    def call_cost(self):
+        return self.c0 + self.c1 * min(1.0, self.t_lived / self.T)
+
+    def _value_now_plan(self):
+        la = self._look_alikes()
+        k_left = max(self.K - self.used, 1)
+        best = lambda Q: float(max(0.0, np.max(Q))) if np.isfinite(Q).any() else 0.0
+        if la:
+            PB, PH = self._ex_rows([i for i, _ in la]); w = self._ex_posterior(la, PB, PH)
+            if w is not None:
+                return best(self._plan(w, PB, PH, self.lo, k_left))
+        return self._value_now(self.felt, self.rec, self.lo, self.safe) if self.kinds else 0.0
+
+    def choose(self):
+        if self.advice is not None:                              # the parent said which grip is sure and safe
+            self.last_pred = 1.0
+            return "grasp", float(self.advice)
+        slips = sum(1 for _, out, pr in self.rec if out == "slip" and not pr)
+        if self.parent and self.jump_on and slips >= 2 and not self.called and self.jumped is None:
+            # stuck: the MU jump may also CALL THE PARENT (IDEA.md), chosen from felt memory of what each did when stuck
+            self.jump_ab.setdefault("call", np.array([1.0, 1.0]))
+            draws = {k: self.rng.beta(*v) for k, v in self.jump_ab.items()}
+            self.jumped = max(draws, key=draws.get)
+            if self.jumped == "call":
+                self.called = True
+                return "call", None
+        if self.parent and not self.called and not self.rec:
+            v_now = self._value_now_plan()
+            v_told = 1.0 - ATTEMPT_COST - EFFORT * 10.0 - self.w_pain * self._expected_pain()
+            heft = self._voi() if (self.can_probe and self.felt["gentle"] is None) else -np.inf
+            gain = v_told - v_now
+            if gain > self.call_cost() and gain - self.call_cost() > (heft - HEFT_COST if np.isfinite(heft) else gain):
+                self.called = True
+                return "call", None
+        return super().choose()
+
+    def observe(self, kind, F, felt):
+        if kind == "call":
+            self.advice = felt.get("advice")
+            return "told"
+        return super().observe(kind, F, felt)

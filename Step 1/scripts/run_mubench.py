@@ -19,7 +19,7 @@ from step1.mubench.env import MUBenchEnv, FAMILIES, NOVEL, sample_object        
 from step1.mubench.env import FAMILIES_V2, NOVEL_V2, LOOKALIKE_V2                 # noqa: E402
 from step1.mubench.mu2 import MU2, Oracle, Fixed, Ladder, PROBE                   # noqa: E402
 from step1.mubench.mu2_v0 import MU2v0                                            # noqa: E402
-from step1.mubench.mu2_v2 import MU2v2, MU2v21, MU2v22, MU2v23, MU2v24, MU2v25, MU2E   # noqa: E402
+from step1.mubench.mu2_v2 import MU2v2, MU2v21, MU2v22, MU2v23, MU2v24, MU2v25, MU2E, MU2EB, MU2EP   # noqa: E402
 from step1.mubench.baselines import PGBandit, RL2, VariBAD, PPO, TD3             # noqa: E402
 from step1.training.wandb_logger import WandbLogger                               # noqa: E402
 
@@ -76,6 +76,14 @@ def make(name, env, seed):
     # "concepts only, no past cases" is MU-2 v2 itself ("mu2v2"): v2.2-v2.4 added exactly the case-based parts
     if base == "mu2e":                                          # MU-2 with emotion (E1-E4, OBS 5.60)
         return MU2E(seed=seed)
+    if base == "mu2ep":                                         # + a parent who answers honest calls (IDEA.md pillar 1)
+        return MU2EP(seed=seed)
+    if base == "mu2ep_wean":                                    # the parent is there in childhood (development), then leaves
+        return MU2EP(seed=seed)
+    if base == "mu2eb":                                         # + the body's pain, + self-prediction (OBS 5.61)
+        return MU2EB(seed=seed)
+    if base == "mu2eb_nopain":                                  # the same agent, pain not in its value
+        return MU2EB(w_pain=0.0, seed=seed)
     if base == "mu2e_nolink":                                   # lesion: emotion does not tell memory (no shared doubt)
         return MU2E(link=False, seed=seed)
     if base == "mu2e_nomood":                                   # lesion: the same innate fear, never modulated by recent losses
@@ -131,13 +139,20 @@ def run_stream(agent, env, objs, K):
         r = dict(family=o.family, success=0, broke=0, attempts=0, probes=0, pain=0.0, first_try=None,
                  mass=o.mass, friction=o.friction, break_force=o.break_force if np.isfinite(o.break_force) else -1.0,
                  trail=[])
-        for _ in range(K + 1):                                    # a heft does not count as an attempt
+        for _ in range(K + 2):                                    # a heft and a call do not count as attempts
             kind, F = agent.choose()
             env.reset(o)
+            if kind == "call":                                    # the parent answers: a sure, safe grip for this object
+                parent = Oracle(env); parent.start_object(None)
+                r["calls"] = r.get("calls", 0) + 1
+                agent.observe("call", None, dict(advice=parent.F))
+                r["trail"].append(dict(kind="call", F=parent.F, out="told", pred=None, lifted=0.0, heft=0.0, peak=0.0, slip=0.0))
+                continue
             felt = env.attempt(**getattr(agent, "heft", PROBE)) if kind == "probe" else env.attempt(F, 0.3)
             out = agent.observe(kind, F, felt)
             r["pain"] += felt["pain"]
-            r["trail"].append(dict(kind=kind, F=F, out=out, lifted=round(felt["lifted"], 3), heft=round(felt["heft"], 3),
+            pred = getattr(agent, "last_pred", None)
+            r["trail"].append(dict(kind=kind, F=F, out=out, pred=pred, lifted=round(felt["lifted"], 3), heft=round(felt["heft"], 3),
                                    peak=round(felt["peak"] * 100, 2), slip=round(felt["slip"], 3)))
             if kind == "probe":
                 r["probes"] += 1
@@ -201,12 +216,13 @@ def compact(rows):
     """Per-object online record for learning curves and AUC (no trails: 3,000 objects per agent and seed)."""
     sc = [r["success"] - 0.05 * r["attempts"] - 0.03 * r["probes"] for r in rows]
     return dict(score=[round(x, 3) for x in sc], broke=[r["broke"] for r in rows], success=[r["success"] for r in rows],
-                attempts=[r["attempts"] for r in rows], probes=[r["probes"] for r in rows], family=[r["family"] for r in rows])
+                attempts=[r["attempts"] for r in rows], probes=[r["probes"] for r in rows], family=[r["family"] for r in rows],
+                calls=[r.get("calls", 0) for r in rows])
 
 
 def summary(rows):
-    a = lambda k: float(np.mean([r[k] for r in rows])) if rows else float("nan")
-    return dict(n=len(rows), success=a("success"), broke=a("broke"), attempts=a("attempts"), probes=a("probes"),
+    a = lambda k: float(np.mean([r.get(k, 0) for r in rows])) if rows else float("nan")
+    return dict(n=len(rows), success=a("success"), broke=a("broke"), attempts=a("attempts"), probes=a("probes"), calls=a("calls"),
                 first_try_held=float(np.mean([r["first_try"] == "held" for r in rows])) if rows else float("nan"),
                 pain=a("pain"))
 
@@ -287,6 +303,8 @@ def main():
                 if ecurve:
                     out["eval_curve"] = ecurve
             dev_rows = run_stream(agent, env, dev, args.K)
+            if name.split("@")[0] == "mu2ep_wean":                    # the parent leaves after childhood (internalisation)
+                agent.parent = False
             out["dev"] = summary(dev_rows); out["dev_rows"] = dev_rows
             for k, objs in tests.items():
                 rows = run_stream(agent, env, objs, args.K)

@@ -2633,3 +2633,48 @@ The report also prints MU-2 with emotion against RL², VariBAD, PPO and TD3.
 - the parent (help when called, weaning, then words);
 - knowing itself (calibration of self-prediction);
 - reasoning by structure.
+
+### 5.61 Knowing itself (calibrated self-prediction), the body's pain, and the parent in MU-2 (2026-10-07; development seeds)
+
+**Knowing itself.** `MU2EB` states, before every grip, its BELIEF that the grip will hold. The belief uses plain means:
+fear shapes what MU does, not what it believes. The runner stores it with the outcome.
+- Seeds 100–102, 616 grips: believed 0.98 → held 0.96; 0.66 → 0.61; 0.52 → 0.55; 0.27 → 0.34; 0.13 → 0.04.
+- **Calibration error 0.039.** MU-2 knows what it knows and what it does not. This is the ADR-E49 test of self-knowledge.
+
+**The body's pain.** Each attempt and each heft now costs w_pain (0.05) × the burn that kind of thing gave per touch
+before, learned from felt pain.
+- **No effect on these seeds.** MU-2 with emotion already took every hot pan at the first try, so there was no fumbling to
+  remove.
+- Pain is in the value and is harmless. Whether it ever matters needs harder hot objects; not claimed.
+
+**The parent (IDEA.md pillar 1), `MU2EP`.** Before acting the child may CALL. The parent answers honestly with a sure, safe
+grip.
+- **Cost:** a call costs the parent's attention, c(t) = 0.04 + 0.08·min(1, t/200), rising as the child lives
+  (co-regulation).
+- **When it calls:** only when the answer is worth more than that cost, and more than feeling the object itself.
+- **It is also a jump option:** when stuck (two slips), MU chooses among continuing, doubling and calling, from felt memory
+  of what each did when stuck before. IDEA.md: "when stuck, MU ... re-maps, slips a concept, switches movement, or calls
+  the parent".
+- **Development check** (v2, seeds 101–102):
+  - **Honest calls emerged.** 0.00 calls per object on familiar things; 0.07–0.10 on look-alikes; up to 0.30 on
+    never-seen families.
+  - **Weaning is not visible in a 60-object life.**
+  - **No clear benefit.** The child's early breaks happen when it is confidently wrong, and a child that feels sure does
+    not call. A human-like limitation, recorded as such.
+- **Internalisation variant** (`mu2ep_wean`): the parent is there through childhood (development), then leaves.
+
+**Predictions, written before the run (`report_mind.py`; batch `run_queue_mind.sh`; MU-Bench v2 + the changed world;
+fresh seeds 80–89):**
+
+| id | prediction |
+|---|---|
+| KI1 | self-prediction calibration error ≤ 0.05 (mu2ep) |
+| PA1 | calls on familiar objects ≤ 0.02; on look-alike + never-seen ≥ 0.05 |
+| PA2 | weaning: calls in online objects 2001–3000 minus 1–300, CI upper bound < 0 |
+| PA3 | internalisation: parent left after childhood vs never had one, every test stream CI lower bound > −0.02 |
+| BO1 | pain per hot pan with − without pain in value ≤ 0 |
+
+**Where the parent–child pillar stands:**
+- **MU-1 (proven):** honest distress only where a caregiver answers; weaning emerged (OBS 5.30).
+- **MU-2:** honest calls (development seeds); weaning and internalisation pre-registered.
+- **Missing:** words grounded in feeling (MU-3), and generations in MU-2.
