@@ -3267,3 +3267,57 @@ parallel, 14 minutes, 0 missing.
 - **Meta-World v3 (Continual World)** installs but needs `packaging`, undeclared by gymnasium's MuJoCo extras.
 - Both fixes are now in the check scripts. Next (ADR-E51): MU-2's motor schemas for CausalWorld (best fit), then
   COLOSSEUM, then Continual World.
+
+### 5.71 Touch and vigilance (`mu2e6`) — built, development only
+
+**Two additions, both inside MU2EB (`touch=True`):**
+1. **Touch.** The gentle probe's felt RESISTANCE is remembered with every case: how stiff the button, how tight the lid,
+   how stuck the drawer, or the arm's pull in grasp. Cases that felt alike count as alike (a Gaussian on the reading,
+   width a quarter of its size). Feeling first is also valued by what the touch would tell: look-alike cases grouped in
+   ×1.4 bins of how they felt, and the expected best plan within the group, against the plan now.
+2. **Vigilance.** After a genuine surprise (trusted memory mostly wrong and a large change-point shock), MU feels the next
+   look-alikes first. The urge fades ×0.7 with each look.
+   Why it was needed: without it, touch alone could not start. Buttons were never probed, so no touches were recorded,
+   so touch never looked informative.
+
+**Development** (press, real MuJoCo, seeds 1–2):
+- After one vigilant probe on the first cold industrial button, MU pressed every later cold one at 30 N, first try.
+- Stable worlds: no cost. Twin 3,000-object life: breaks per 500 objects 2, 1, 0, 2, 1, 0. Press 1,000 objects: AUC 0.938
+  = mu2e5.
+- Confirmation: next box, changing world on brand-new seeds (`run_queue_mind2.sh`).
+
+### 5.72 Words grounded in feeling (IDEA.md MU-3) — built, development only; predictions registered
+
+**IDEA.md:** "the parent names felt kinds; words get their meaning from the body (Harnad 1990), so MU can be told 'hot!'
+and believe it before touching | test: the first contact with a named but never-touched thing is already careful."
+
+**Built:**
+- **The parent names** the object in hand from its OWN felt knowledge:
+  - "fragile" if its cautious belief says a 10 N grip would break it;
+  - "heavy" if things like it weighed > 0.5 kg when it lifted them;
+  - "hot" if things like it burned.
+  The first version used plain beliefs and never said "fragile": an egg held gently has belief exactly 0.5 at 14 N.
+- **The child stores** heard words with the object's case.
+- **What a word means** to the child is the set of its own cases named with it.
+- **Hearing a word** calls those cases up as look-alikes: each shared word counts like a perfect look-alike.
+
+**The test object:** a DECEPTIVE never-seen glass brick (`env.GLASS_BRICK`). It has the brick's looks; it holds at 3–5 N
+and breaks at 6–8 N, while bricks are gripped at 10–14 N (MuJoCo: 4/4 held at 3 and 5 N, 4/4 broke at 10 and 14 N).
+
+**Development** (the twin, seeds 1–3):
+- The first glass brick, told "fragile" after a childhood of naming: held 2 of 3.
+- Not told: broke 3 of 3.
+- Told but never taught the word (ungrounded): broke 3 of 3.
+- The one told failure: that glass brick needed slightly more than 3 N, slipped, and the slip made MU think "heavy, so a
+  real brick".
+
+**Predictions** (`report_words.py`; MuJoCo; fresh seeds 180–199), fixed before any batch result:
+
+| id | prediction |
+|---|---|
+| W1 | first glass brick broken, told − untold: CI UB < 0 |
+| W2 | told − ungrounded: CI UB < 0 (only a grounded word helps) |
+| W3 | ungrounded − untold: \|mean\| < 0.15 (a word without felt meaning does nothing) |
+
+**Changing world with `mu2e6`** (fresh seeds 200–209, every agent re-run): N1–N4 unchanged, with MU-2 = `mu2e6`.
+**Stable check:** `mu2e6` on seeds 150–159, paired with OBS 5.68's baselines.

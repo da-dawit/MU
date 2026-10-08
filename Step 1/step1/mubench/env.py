@@ -120,6 +120,14 @@ NOVEL_V2 = NOVEL + [
     Family("kettlebell", 0, (0.14, 0.14, 0.15), (0.035, 0.035, 0.045), (2.2, 2.6), (0.65, 0.75), (np.inf, np.inf)),
 ]
 
+# ---- DECEPTIVE never-seen objects (OBS 5.72; the words test, IDEA.md MU-3): they LOOK like a robust known kind but are
+# fragile, so neither looks nor analogy can make the first touch careful — only being told can. Kept out of every
+# existing benchmark list. glass_brick: the brick's shape, colour and size; light (0.30-0.40 kg; the gentle heft would
+# lift it); crushes at 6-8 N, so the brick's usual 10-14 N grip breaks it while 3-5 N holds it.
+GLASS_BRICK = Family("glass_brick", 0, (0.70, 0.30, 0.20), (0.03, 0.025, 0.04), (0.30, 0.40), (0.7, 0.9), (6.0, 8.0))
+DECEPTIVE = [GLASS_BRICK]
+
+
 @dataclass
 class ObjectSpec:
     family: str

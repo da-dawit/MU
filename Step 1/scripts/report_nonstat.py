@@ -20,7 +20,7 @@ import glob, json, sys
 import numpy as np
 
 TASKS = ("grasp", "push", "twist", "press", "drawer")
-MU, NOEMO = "mu2e5", "mu2e_noemotion"
+MU, NOEMO = __import__("os").environ.get("NS_MU", "mu2e5"), "mu2e_noemotion"
 RL = ("ppo", "td3", "rl2", "varibad", "sb3ppo", "sb3td3")
 PERIOD = int(__import__("os").environ.get("NS_PERIOD", 500))
 SUFFIX = ("_wet", "_sticky", "_cold", "_swollen")

@@ -84,6 +84,8 @@ def make(name, env, seed):
         return MU2EP(seed=seed)
     if base == "mu2ep_wean":                                    # the parent is there in childhood (development), then leaves
         return MU2EP(seed=seed)
+    if base in ("mu2w_told", "mu2w_untold", "mu2w_ungrounded"):  # the words test (OBS 5.72): the latest mind + a parent
+        return MU2EG(seed=seed, parent=True, e1v2=True, blame_looks=True, feel_law=True, touch=True)
     if base in ("sb3ppo", "sb3td3"):                            # Stable-Baselines3 PPO / TD3 (OBS 5.69): run by sb3_agents
         return None
     if base == "mu2e2":                                         # emotion with E1 v2 (expected vs unexpected uncertainty, OBS 5.65)
@@ -162,7 +164,7 @@ def make(name, env, seed):
     raise ValueError(name)
 
 
-def run_stream(agent, env, objs, K, parent=None, warn=False, leave=None):
+def run_stream(agent, env, objs, K, parent=None, warn=False, leave=None, naming=False):
     """One life on `objs`. `parent` (OBS 5.63: GrownParent or OracleParent) answers the child's calls and, with `warn`,
     watches and steps in before a grip it foresees will break the object, while the child is younger than `leave` objects.
     Without `parent`, a call is answered by the oracle (OBS 5.61)."""
@@ -175,6 +177,10 @@ def run_stream(agent, env, objs, K, parent=None, warn=False, leave=None):
             agent.parent = present                                # the child can call only while the parent is there
             if present:
                 parent.start_object(app)
+                if naming and hasattr(parent, "name") and hasattr(agent, "hear"):
+                    agent.hear(parent.name())                     # the parent names it (OBS 5.72)
+        if getattr(o, "words", None) and hasattr(agent, "hear"):
+            agent.hear(o.words)                                   # words written on the object (a label)
         r = dict(family=o.family, success=0, broke=0, attempts=0, probes=0, pain=0.0, first_try=None,
                  mass=o.mass, friction=o.friction, break_force=o.break_force if np.isfinite(o.break_force) else -1.0,
                  trail=[])
@@ -305,6 +311,38 @@ def run_dynasty(name, seed, FAM, G, L, leave, K, env_cls=None):
     return gens
 
 
+def run_words(name, seed, FAM, K, L0=1000, child=300, alone=300, n_test=10, env_cls=None):
+    """WORDS GROUNDED IN FEELING (OBS 5.72; IDEA.md MU-3). Generation 0 lives L0 objects alone and becomes the parent. A
+    fresh child is raised by it for `child` objects (the parent answers calls and watches in every arm; in arms 'told' and
+    'untold' it also NAMES what it hands the child, from its own felt knowledge: fragile / heavy / hot), then lives `alone`
+    objects. Then it meets `n_test` never-seen glass bricks (they look like bricks and break at 6-8 N): labelled
+    "fragile" in arms 'told' and 'ungrounded' (raised without naming: the word has no felt meaning for it), unlabelled in
+    'untold'. Same objects and seeds in every arm."""
+    from step1.mubench.env import DECEPTIVE
+    arm = name.split("_", 1)[1]
+    E = env_cls or ENV_CLS
+    g0 = np.random.default_rng(60_000 + 97 * seed); g1 = np.random.default_rng(61_000 + 97 * seed)
+    e0 = E(1000 * seed); adult = make(name, e0, 1000 * seed); adult.parent = False
+    run_stream(adult, e0, [sample_object(FAM[i], g0) for i in g0.integers(0, len(FAM), L0)], K)
+    env = E(1000 * seed + 1); c = make(name, env, 1000 * seed + 1)
+    life = [sample_object(FAM[i], g1) for i in g1.integers(0, len(FAM), child + alone)]
+    parent = GrownParent(adult, seed=7 * seed + 1)
+    rows_child = run_stream(c, env, life[:child], K, parent=parent, warn=True, leave=child, naming=arm in ("told", "untold"))
+    c.parent = False
+    rows_alone = run_stream(c, env, life[child:], K)
+    tg = np.random.default_rng(62_000 + 97 * seed)
+    test = [sample_object(DECEPTIVE[0], tg) for _ in range(n_test)]
+    if arm in ("told", "ungrounded"):
+        for o in test:
+            o.words = {"fragile"}
+    rows_test = run_stream(c, env, test, K)
+    heard = [sorted(w) for w in getattr(c, "ex_words", [])[:child]]
+    return dict(test_rows=rows_test, first_broke=int(rows_test[0]["broke"]), test_breaks=int(sum(r["broke"] for r in rows_test)),
+                first_try=[r["first_try"] for r in rows_test], child=compact(rows_child), alone=compact(rows_alone),
+                words_heard=dict(fragile=sum("fragile" in w for w in heard), heavy=sum("heavy" in w for w in heard),
+                                 hot=sum("hot" in w for w in heard)))
+
+
 def summary(rows):
     a = lambda k: float(np.mean([r.get(k, 0) for r in rows])) if rows else float("nan")
     return dict(n=len(rows), success=a("success"), broke=a("broke"), attempts=a("attempts"), probes=a("probes"), calls=a("calls"),
@@ -399,6 +437,15 @@ def main():
                 print(f"[{name} seed {seed}] online AUC {sc.mean():.3f} breaks {int(br.sum())} | " +
                       " | ".join(f"{k}: succ {v['success']:.2f} brk {v['broke']:.2f}" for k, v in out.items() if isinstance(v, dict) and "first_try_held" in v)
                       + f" | {out['seconds']:.0f}s", flush=True)
+                continue
+            if name.startswith("mu2w_"):                                # the words test (OBS 5.72)
+                out["words"] = run_words(name, seed, FAM, args.K)
+                out["seconds"] = time.time() - t0
+                res.setdefault(name, []).append(out)
+                w = out["words"]
+                wb.summary(dict(first_broke=w["first_broke"], test_breaks=w["test_breaks"])); wb.finish()
+                print(f"[{name} seed {seed}] first glass brick broke {w['first_broke']} | breaks {w['test_breaks']}/10 | "
+                      f"first tries {w['first_try'][:4]} | words heard in childhood {w['words_heard']} | {out['seconds']:.0f}s", flush=True)
                 continue
             if args.dynasty:
                 out["dynasty"] = run_dynasty(name, seed, FAM, args.dynasty, args.life, args.leave, args.K)

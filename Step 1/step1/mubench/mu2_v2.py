@@ -910,6 +910,11 @@ class MU2E(MU2v24):
             # untrusted ones; after thousands of objects most similar-looking cases are old and faded, so the trusted set
             # shrank to one or two recent cases — and when those were full jars, glass was gripped hard (late-life drift).
             W = np.exp(-np.sum((self._ex_app - self.app[None, :]) ** 2, 1) / (2 * self.sa ** 2))
+            told = getattr(self, "words_now", None)
+            if told and getattr(self, "ex_words", None):                    # words heard call up the cases named alike
+                Wd = np.array([len(told & self.ex_words[i]) / len(told) if i < len(self.ex_words) else 0.0
+                               for i in range(len(W))])
+                W = np.maximum(W, Wd)
             T = np.ones(len(W)); n = min(len(W), len(self.ex_trust)); T[:n] = np.asarray(self.ex_trust[:n])
             S = W * T
             out = []
@@ -960,12 +965,23 @@ class MU2EB(MU2E):
         # needed different things), not only by whether the gentlest level already worked. Vigilance after a change
         # follows by itself: the look-alikes then split into an old and a new kind that feel different.
         self.touch_on = touch
+        # WORDS GROUNDED IN FEELING (OBS 5.72; IDEA.md MU-3: "MU can be told 'hot!' and believe it before touching"). A
+        # word the child hears is stored with the object's case; what the word MEANS to the child is the set of its own
+        # cases that were named with it — what those objects did to its body (Harnad 1990). Hearing it again calls those
+        # cases up as look-alikes (each shared word counts like a perfect look-alike), so a glass brick told "fragile" is
+        # handled like the eggs and glass jars the child learned the word with, not like the bricks it looks like.
+        self.ex_words = []; self.words_now = set()
         self.last_pred = None
 
     def start_object(self, app):
         super().start_object(app)
         self.rec_pain = []
         self.felt["touch"] = None
+        self.words_now = set()
+
+    def hear(self, words):
+        """Words said about the object in hand (by the parent, or written on it)."""
+        self.words_now |= set(words)
 
     def observe(self, kind, F, felt):
         out = super().observe(kind, F, felt)
@@ -1017,6 +1033,9 @@ class MU2EB(MU2E):
         super().end_object(success, attempts, probes)
         if len(self.exemplars) > n:
             self.ex_pain.append(float(np.mean(self.rec_pain)) if self.rec_pain else 0.0)
+            while len(self.ex_words) < len(self.exemplars) - 1:
+                self.ex_words.append(set())
+            self.ex_words.append(set(self.words_now))
 
     def _expected_pain(self):
         """The burn MU expects per touch of this object: what it felt on it already, else what its look-alikes did."""
@@ -1067,14 +1086,15 @@ class MU2EB(MU2E):
             return float(post @ ((1 - pb[:, j]) * ph[:, j]))
         return 0.25
 
-    def _belief_break(self, F):
-        """MU's belief that a grip at F BREAKS this object, with plain means (what a watching parent foresees)."""
+    def _belief_break(self, F, plain: bool = True):
+        """MU's belief that a grip at F BREAKS this object, with plain means (what a watching parent foresees); with
+        plain=False, its cautious (fear-shaped) belief — what a parent WARNS about when it names a thing (OBS 5.72)."""
         if F <= self.safe:
             return 0.0
         j = int(np.argmin(np.abs(FORCES - F)))
         la = self._look_alikes()
         if la:
-            q = self.fear; self.fear = 0.5
+            q = self.fear; self.fear = 0.5 if plain else self.fear
             try:
                 PB, PH = self._ex_rows([i for i, _ in la]); w = self._ex_posterior(la, PB, PH)
             finally:
@@ -1307,6 +1327,28 @@ class GrownParent:
             Q = m._plan(post, PB, PH, m.lo, k_left)
             return Q if np.isfinite(Q).any() else None
         return None
+
+    def name(self):
+        """The words the parent says about the object in hand, from its OWN felt knowledge (OBS 5.72): "fragile" if things
+        like it break under a moderate grip (its belief of breaking at 14 N > 0.5), "heavy" if things like it do not
+        lift in the gentle test, "hot" if things like it burned. It may be wrong; it says what it believes."""
+        m = self.mu; words = set()
+        try:
+            if m._belief_break(10.0, plain=False) > 0.5:                 # it fears a firm grip would break it
+                words.add("fragile")
+            la = m._look_alikes()
+            if la:
+                w = np.array([wi for _, wi in la]); w = w / w.sum()
+                loads = np.array([m.ex_felt[i]["load"] if m.ex_felt[i]["load"] is not None else np.nan for i, _ in la], float)
+                ok = np.isfinite(loads)
+                if ok.any() and float(w[ok] @ loads[ok] / w[ok].sum()) > 0.5:   # the weight it felt lifting them
+                    words.add("heavy")
+                pain = np.array([m.ex_pain[i] if i < len(getattr(m, "ex_pain", [])) else 0.0 for i, _ in la], float)
+                if float(w @ (pain > 0)) > 0.5:
+                    words.add("hot")
+        except Exception:
+            pass
+        return words
 
     def warn(self, F_child, cost):
         """Step in to PROTECT: when, by its own beliefs, feeling the object first or a gentler grip is worth more than the
