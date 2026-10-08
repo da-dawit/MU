@@ -19,6 +19,8 @@ TASKS="grasp push twist press drawer"
 AGENTS="rl2 varibad ppo td3 sb3ppo sb3td3 mu2e5 mu2e mu2e_noemotion ladder oracle"
 SEEDS="170 171 172 173 174 175 176 177 178 179"; STAT_SEEDS="150 151 152 153 154 155 156 157 158 159"
 
+banner "STAGE 0  CausalWorld feasibility (does not block the queue; OBS 5.69)"
+bash scripts/check_causalworld.sh > "$OUT/causalworld_check.txt" 2>&1 &
 banner "STAGE 1  gate (tiny): every agent on every task, in the changing world; SB3 on the ordinary suite"
 rm -rf /tmp/ns_smoke; mkdir -p /tmp/ns_smoke
 for t in $TASKS; do
