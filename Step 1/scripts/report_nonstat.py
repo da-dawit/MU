@@ -16,14 +16,18 @@ changed stream, where emotion gave +0.04 to +0.06 score per changed object on fo
   N4  no cost going back: mean score on those families' first 10 objects after each change BACK to the ordinary world,
       MU-2 - MU-2 without emotion: CI lower bound > -0.05 on every task.
 """
-import glob, json, sys
+import glob, json, os, sys
 import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from step1.mubench.tasks import get_task                       # noqa: E402
 
 TASKS = ("grasp", "push", "twist", "press", "drawer")
 MU, NOEMO = __import__("os").environ.get("NS_MU", "mu2e5"), "mu2e_noemotion"
 RL = ("ppo", "td3", "rl2", "varibad", "sb3ppo", "sb3td3")
 PERIOD = int(__import__("os").environ.get("NS_PERIOD", 500))
 SUFFIX = ("_wet", "_sticky", "_cold", "_swollen")
+NATIVE_EXTRA = {}                                               # (no task needs exclusions beyond the native-name rule)
 
 
 def ci(d, n=4000):
@@ -45,31 +49,39 @@ def load(root, task):
     return runs
 
 
-def changed_family_set(online):
-    return {f.rsplit("_", 1)[0] for f in online["family"] if f.endswith(SUFFIX)}
+def base(f):
+    return f.split("_wet")[0].split("_sticky")[0].split("_cold")[0].split("_swollen")[0]
 
 
-def first_after(online, starts, n=10):
+def changed_family_set(online, task):
+    """The families the task's change() altered: family names in the stream that are not native to the task. (Until
+    2026-10-08 this took every name ending in a change suffix, which on push also counted the native, never-changed
+    look-alike family rubber_wet — OBS 5.74.)"""
+    native = {f.name for f in get_task(task, "v2").families}
+    return {base(f) for f in set(online["family"]) if f not in native and f.endswith(SUFFIX)}
+
+
+def first_after(online, starts, n=10, task=None):
     """Mean score on the changed families' first n objects after each switch at `starts`."""
-    fams = changed_family_set(online); sc = online["score"]; out = []
+    fams = changed_family_set(online, task); sc = online["score"]; out = []
     for s0 in starts:
-        idx = [i for i in range(s0, min(s0 + PERIOD, len(sc))) if online["family"][i].split("_wet")[0].split("_sticky")[0]
-               .split("_cold")[0].split("_swollen")[0] in fams][:n]
+        idx = [i for i in range(s0, min(s0 + PERIOD, len(sc))) if base(online["family"][i]) in fams
+               and (online["family"][i] not in NATIVE_EXTRA.get(task, ()))][:n]
         if idx:
             out.append(float(np.mean([sc[i] for i in idx])))
     return float(np.mean(out)) if out else float("nan")
 
 
-def metrics(online):
+def metrics(online, task):
     sc = np.array(online["score"]); N = len(sc)
     into = [s for s in range(PERIOD, N, 2 * PERIOD)]; back = [s for s in range(2 * PERIOD, N, 2 * PERIOD)]
-    return dict(auc=float(sc.mean()), breaks=float(np.sum(online["broke"])), into=first_after(online, into),
-                back=first_after(online, back), regimes=[float(sc[i:i + PERIOD].mean()) for i in range(0, N, PERIOD)])
+    return dict(auc=float(sc.mean()), breaks=float(np.sum(online["broke"])), into=first_after(online, into, task=task),
+                back=first_after(online, back, task=task), regimes=[float(sc[i:i + PERIOD].mean()) for i in range(0, N, PERIOD)])
 
 
-def paired(r, a, b, key):
+def paired(r, a, b, key, task):
     seeds = sorted(set(r.get(a, {})) & set(r.get(b, {})))
-    d = [metrics(r[a][s])[key] - metrics(r[b][s])[key] for s in seeds]
+    d = [metrics(r[a][s], task)[key] - metrics(r[b][s], task)[key] for s in seeds]
     return ci([v for v in d if np.isfinite(v)])
 
 
@@ -80,8 +92,8 @@ def main():
         print("no changing-world results"); return
     for t, r in R.items():
         print(f"\n=== {t}: per 500 objects (ordinary / CHANGED alternating), AUC, breaks, first-10 after a change in / back ===")
-        for a in sorted(r, key=lambda a: -np.mean([metrics(x)["auc"] for x in r[a].values()])):
-            M = [metrics(x) for x in r[a].values()]
+        for a in sorted(r, key=lambda a: -np.mean([metrics(x, t)["auc"] for x in r[a].values()])):
+            M = [metrics(x, t) for x in r[a].values()]
             reg = np.mean([m["regimes"] for m in M], 0)
             print(f"  {a:15s} regimes {' '.join(f'{v:.3f}' for v in reg)} | AUC {np.mean([m['auc'] for m in M]):.4f} "
                   f"breaks {np.mean([m['breaks'] for m in M]):7.1f} | in {np.nanmean([m['into'] for m in M]):.3f} "
@@ -91,26 +103,26 @@ def main():
     n_ok = 0
     for t, r in R.items():
         if MU in r and NOEMO in r:
-            m, lo, hi = paired(r, MU, NOEMO, "auc"); n_ok += lo > 0
+            m, lo, hi = paired(r, MU, NOEMO, "auc", t); n_ok += lo > 0
             print(f"N1 {t:7s} AUC, emotion - no emotion {m:+.4f} [{lo:+.4f}, {hi:+.4f}]")
     print(f"N1 -> {V(n_ok >= 4)} ({n_ok}/{len(R)} tasks)")
     n_ok = 0
     for t, r in R.items():
         if MU in r and NOEMO in r:
-            m, lo, hi = paired(r, MU, NOEMO, "into"); n_ok += lo > 0
+            m, lo, hi = paired(r, MU, NOEMO, "into", t); n_ok += lo > 0
             print(f"N2 {t:7s} first 10 after a change, emotion - no emotion {m:+.4f} [{lo:+.4f}, {hi:+.4f}]")
     print(f"N2 -> {V(n_ok >= 4)} ({n_ok}/{len(R)} tasks)")
     oks = []
     for t, r in R.items():
         for b in RL:
             if b in r and MU in r:
-                m, lo, hi = paired(r, MU, b, "auc"); oks.append(lo > 0)
+                m, lo, hi = paired(r, MU, b, "auc", t); oks.append(lo > 0)
                 print(f"N3 {t:7s} AUC, MU-2 - {b:8s} {m:+.3f} [{lo:+.3f}, {hi:+.3f}]")
     print(f"N3 -> {V(bool(oks) and all(oks))}")
     oks = []
     for t, r in R.items():
         if MU in r and NOEMO in r:
-            m, lo, hi = paired(r, MU, NOEMO, "back"); oks.append(lo > -0.05)
+            m, lo, hi = paired(r, MU, NOEMO, "back", t); oks.append(lo > -0.05)
             print(f"N4 {t:7s} first 10 after changing back, emotion - no emotion {m:+.4f} [{lo:+.4f}, {hi:+.4f}]")
     print(f"N4 -> {V(bool(oks) and all(oks))}")
 

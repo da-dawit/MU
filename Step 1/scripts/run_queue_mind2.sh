@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # NEXT BOX (OBS 5.71-5.72): (1) WORDS GROUNDED IN FEELING — the words test, 3 arms x fresh seeds 180-199 (report_words.py
 # W1-W3); (2) the CHANGING WORLD again with the touch + vigilance mind (mu2e6), every agent re-run on brand-new seeds 200-209
-# (report_nonstat.py N1-N4 with MU = mu2e6); (3) a stable-world check of mu2e6 on the suite's seeds 150-159 (paired with
-# OBS 5.68's baselines).   bash scripts/run_queue_mind2.sh [PAR_CPU=auto|N] [OUT=results/mind2]
+# (report_nonstat.py N1-N4 with MU = mu2e6; mu2e9 rides along); (3) a stable-world check of mu2e6 and mu2e9 (+ the law across
+# kinds + no futile attempts, OBS 5.74) on the suite's seeds 150-159, plus grasp 160-169 (report_law.py L1-L3).
+#   bash scripts/run_queue_mind2.sh [PAR_CPU=auto|N] [OUT=results/mind2]
 set -uo pipefail
 PAR_CPU="${1:-auto}"; OUT="${2:-results/mind2}"
 cd "$(dirname "$0")/.."
@@ -15,7 +16,7 @@ banner() { echo; echo "=================== $* ==================="; date -u; }
 echo "$CORES cores, $PAR_CPU jobs at a time"
 $PY -m pip install -q "stable-baselines3>=2.3" 2>&1 | tail -1
 TASKS="grasp push twist press drawer"
-NS_AGENTS="rl2 varibad ppo td3 sb3ppo sb3td3 mu2e6 mu2e5 mu2e_noemotion ladder oracle"
+NS_AGENTS="rl2 varibad ppo td3 sb3ppo sb3td3 mu2e6 mu2e9 mu2e5 mu2e_noemotion ladder oracle"
 W_ARMS="mu2w_told mu2w_untold mu2w_ungrounded"
 W_SEEDS="$(seq -s ' ' 180 199)"; NS_SEEDS="$(seq -s ' ' 200 209)"; ST_SEEDS="$(seq -s ' ' 150 159)"
 
@@ -47,7 +48,10 @@ banner "STAGE 2  words + changing world + stable check"
 Q=/tmp/qm2.txt; : > $Q
 for a in $W_ARMS; do for s in $W_SEEDS; do echo "words grasp $a $s" >> $Q; done; done
 for a in $NS_AGENTS; do for t in $TASKS; do for s in $NS_SEEDS; do echo "ns $t $a $s" >> $Q; done; done; done
-for t in $TASKS; do for s in $ST_SEEDS; do echo "stable $t mu2e6 $s" >> $Q; done; done
+for a in mu2e6 mu2e9; do
+  for t in $TASKS; do for s in $ST_SEEDS; do echo "stable $t $a $s" >> $Q; done; done
+  for s in $(seq 160 169); do echo "stable grasp $a $s" >> $Q; done
+done
 cat > /tmp/qm2_run.sh <<RUN
 #!/usr/bin/env bash
 k=\$1; t=\$2; a=\$3; s=\$4
@@ -71,7 +75,8 @@ if [ -s /tmp/qm2_missing.txt ]; then banner "re-feeding $(wc -l < /tmp/qm2_missi
 banner "COMPLETENESS"
 missing | sed 's/^/MISSING /'
 banner "DONE — verdicts"
-{ $PY scripts/report_words.py "$OUT/words"; echo; NS_MU=mu2e6 $PY scripts/report_nonstat.py "$OUT/nonstat"; } 2>&1 | tee "$OUT/verdict.txt"
+{ $PY scripts/report_words.py "$OUT/words"; echo; NS_MU=mu2e6 $PY scripts/report_nonstat.py "$OUT/nonstat"; echo
+  $PY scripts/report_law.py "$OUT/stable"; } 2>&1 | tee "$OUT/verdict.txt"
 $PY scripts/upload_results.py "$OUT" mind2 2>&1 | tail -2
 touch $OUT/DONE
 echo "pull with: bash scripts/watch_and_pull.sh <ip> <port> mind2"

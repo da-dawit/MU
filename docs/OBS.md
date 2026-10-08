@@ -3321,3 +3321,109 @@ and breaks at 6–8 N, while bricks are gripped at 10–14 N (MuJoCo: 4/4 held a
 
 **Changing world with `mu2e6`** (fresh seeds 200–209, every agent re-run): N1–N4 unchanged, with MU-2 = `mu2e6`.
 **Stable check:** `mu2e6` on seeds 150–159, paired with OBS 5.68's baselines.
+
+### 5.73 Metacognition: MU corrects its own confidence from its record (`mu2e6`) — built, development only
+
+**IDEA.md:** knowing itself. KI1 missed narrowly on fresh seeds (calibration error 0.054 vs the pre-registered 0.05;
+OBS 5.64).
+
+**Built** (inside MU2EB, with the touch mind):
+- Before every grip MU states its raw belief that the grip will hold (as since OBS 5.61).
+- It keeps a record of its own raw beliefs and what then happened: 10 bins of belief, holds and grips per bin.
+- It reports its belief corrected by that record: (holds in the bin + 5 × raw belief) / (grips in the bin + 5). This is
+  a learned correction of its own over- or under-confidence, shrunk toward the raw belief while the record is short.
+- It changes no decision: the plan still uses the raw beliefs. Only how well MU knows itself changes.
+
+**Development** (real MuJoCo; expected calibration error of the reported belief):
+
+| task | raw | corrected |
+|---|---|---|
+| press | 0.028 | 0.015 |
+| twist | 0.043 | 0.021 |
+
+**Confirmation:** the next box's stable runs of `mu2e6` (seeds 150–159) report it; KI1 is judged again there.
+
+### 5.74 A law across kinds; no futile attempts; why recovery after a change fails on push and twist (2026-10-08; development)
+
+**Where MU-2 still stumbles** (suite5, never-seen families, `mu2e5`): kettlebell first-try 0.25, stapler 0.68, safe
+deposit 0.70, cork mat 0.72. On real MuJoCo after a 3,000-object life the FIRST kettlebell fails on 2/10 seeds. Both
+failures were felt first and then crept 5 → 7 → 10 → 14 N (mean first-kettlebell score +0.62; oracle 0.95; no emotion
++0.41). Cases can only interpolate: nothing MU ever held was that heavy.
+
+**1. A law across kinds** (`law=True`; IDEA.md "reasoning by structure", a first step):
+- **What MU learns.** Across all its trusted cases: how the level a thing needs grows with how it felt,
+  log need = a + b log(feel). Feel = the probe's touch, else the weight or resistance felt while acting.
+- **Fitted as censored regression.** A case only bounds its need (above its highest slip, at or below its lowest hold), so
+  the fit is EM with the truncated normal. "Gripped hard and held" is not mistaken for "needed hard".
+- **Prediction interval.** It widens with the distance from experience.
+- **Where it speaks.** Only beyond experience. Its weight in the plan is 0.8 × (1 − the best match between this object's
+  feel and the feel of any trusted past case). There it also lends a never-seen kind its feel class's fragility (v2.5's
+  law, which MU2E's concept path lacked).
+- **Two designs that failed in development:**
+  - Matching only the look-alikes let the law speak whenever the look-alikes happened to feel different. A brass weight
+    among wood-looking pucks was then pushed off the edge (push never-seen 0.942 → 0.908), although steel pucks had felt
+    just like it.
+  - Filling every past case's silence with the law (`law_fill`) mostly cost a little (twist −0.009, grasp seed 2 −0.010).
+    It helped only press (+0.022). Dropped.
+
+**2. No futile attempts** (`forced=True`):
+- **The flaw.** The protocol has no "give up": an object is attempted until it holds, breaks or K attempts are used. The
+  plan valued every continuation as if MU could stop for free (a floor at 0, so a slip is never worth less than a break).
+  A grip that CANNOT hold therefore looked cheap ("try 3 N, then stop").
+- **The case that exposed it.** A kettlebell whose look-alike had slipped at everything up to 20 N was tried at 3 → 5 →
+  10 → 20 N. The law alone made this worse on one seed (later kettlebells 0.92 → 0.36), because its first kettlebell left
+  a case that slipped at everything up to 20 N.
+- **The fix.** A grip believed unable to hold (P < 0.02 under everything weighed) is never chosen while some grip might
+  hold. The stuck jump (E4) skips such grips too.
+- **A version that failed.** Charging the forced attempts in the plan (no floor) made a break look like an escape: 81
+  breaks in a 300-object life.
+
+**Development** (`mu2e9` = `mu2e6` + law + no futile attempts; seconds-long runs, one seed at a time):
+- **Stable worlds, no cost.** Every 300-object life and every familiar and never-seen stream was identical to `mu2e6` on
+  twist, press and drawer (seed 1) and grasp (seed 2). Push differed by +0.0003. `mu2e8` (no futile attempts alone) was
+  identical everywhere checked: it acts only when MU is stuck.
+- **Never-seen grasp:** +0.024 (twin, seed 1).
+- **The first kettlebell after a life** (twin):
+  - seed 1: lifted at the third grip (score −0.23 → +0.82);
+  - seed 2: still fails, but the later kettlebells score 0.95 vs 0.92.
+
+**Predictions** (`report_law.py`; real MuJoCo; seeds 150–159 on every task, 150–169 on grasp), fixed before any batch
+result:
+
+| id | prediction |
+|---|---|
+| L1 | no cost: online AUC over 3,000 objects, `mu2e9` − `mu2e6`: CI LB > −0.005 on EVERY task |
+| L2 | beyond experience: the first kettlebell's score, `mu2e9` − `mu2e6` (20 seeds): mean > 0 and CI LB > −0.05 |
+| L3 | no cost after it: the later kettlebells' mean score: CI LB > −0.03 |
+
+**3. A measurement bug in N2/N4, fixed.** `report_nonstat.py` found the "changed families" by suffix. On push that also
+counted the native, never-changed look-alike family `rubber_wet`. Changed families are now the names not native to the
+task. Recomputed on OBS 5.70's data:
+- push N2: +0.0017 → +0.0000 [−0.029, +0.029];
+- push N4: −0.0052 [−0.010, −0.001];
+- every verdict unchanged (N2 FAIL 3/5, N4 PASS).
+
+**4. Why emotion does not help right after a change on push and twist** (OBS 5.70's data, first 10 changed objects
+after each change into the changed world):
+
+| task | change at 500: MU-2 / no emotion | at 1,500 | at 2,500 |
+|---|---|---|---|
+| grasp | 0.845 / 0.836 | 0.897 / 0.840 | 0.887 / 0.844 |
+| push | 0.817 / 0.725 | 0.898 / 0.939 | 0.888 / 0.938 |
+| twist | 0.888 / 0.882 | 0.869 / 0.910 | 0.929 / 0.919 |
+| press | 0.879 / 0.863 | 0.920 / 0.883 | 0.938 / 0.882 |
+| drawer | 0.889 / 0.858 | 0.948 / 0.891 | 0.948 / 0.888 |
+
+(push: steel and wood pucks only; the other rows by the corrected metric.)
+- **The first change:** emotion wins on every task.
+- **When an old changed world comes back on push:**
+  - MU-2 pushes 5–6% of the first returning wet pucks off the edge, vs 1% without emotion;
+  - it has demoted the wet-world cases, and it never feels first on push (0 probes);
+  - without emotion both worlds' cases stay trusted, so pushes are cautious enough for either.
+- **On twist** MU-2 fails 6% of the first returning sticky lids outright (without emotion: 0%). This is too rare to
+  trace on the Mac; the batch keeps per-object trails.
+- **The trade-off.** MU-2 commits to the present world: +0.007 per object over every ordinary period. It pays about
+  half a lost object when the old world returns. Net, it still wins (N1 5/5).
+- **The principled next step is learned volatility, not tuning N2.** MU would learn how often its world flips (Behrens et
+  al. 2007; Browning et al. 2015): calm in a stable world, watchful where betrayals recur. It would then keep a returning
+  world's cases as live alternatives and feel first. Not built.

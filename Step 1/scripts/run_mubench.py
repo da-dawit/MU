@@ -98,6 +98,12 @@ def make(name, env, seed):
         return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True)
     if base == "mu2e6":                                         # + touch: the probe's felt resistance (OBS 5.71)
         return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True, touch=True)
+    if base == "mu2e7":                                         # + a law across kinds (reasoning by structure, OBS 5.74)
+        return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True, touch=True, law=True)
+    if base == "mu2e8":                                         # + a plan that knows it cannot stop early (OBS 5.74)
+        return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True, touch=True, forced=True)
+    if base == "mu2e9":                                         # + both: the law and the plan without a free stop
+        return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True, touch=True, law=True, forced=True)
     if base == "mu2e5_visual":                                  # the same mind with looks only (S7)
         return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True, felt=False, probe=False)
     if base in ("mu2eg5", "mu2eg5_alone", "mu2eg5_oracle", "mu2eg5_calls"):   # the dynasty with the final emotion

@@ -938,7 +938,14 @@ class MU2E(MU2v24):
             if self.jumped == "double":
                 F = FORCES[min(int(np.searchsorted(FORCES, 2 * self.lo)), NF - 1)]
                 ok = FORCES > self.lo
-                return "grasp", float(F if F > self.lo else FORCES[ok][0] if ok.any() else FORCES[-1])
+                F = float(F if F > self.lo else FORCES[ok][0] if ok.any() else FORCES[-1])
+                if getattr(self, "forced", False):                          # never a grip believed unable to hold
+                    ph = self._hold_now()
+                    if ph is not None:
+                        live = (FORCES >= F) & (ph >= 0.02)
+                        if live.any():
+                            F = float(FORCES[live][0])
+                return "grasp", F
         return super().choose()
 
 
@@ -955,7 +962,8 @@ class MU2EB(MU2E):
     concepts, with plain means — fear shapes what MU does, not what it believes); the runner stores it with the outcome,
     so the calibration of MU's knowledge of itself can be measured (IDEA.md, ADR-E49: knowing itself)."""
 
-    def __init__(self, *a, w_pain: float = 0.05, touch: bool = False, **kw):
+    def __init__(self, *a, w_pain: float = 0.05, touch: bool = False, law: bool = False, law_fill: bool = False,
+                 forced: bool = False, **kw):
         super().__init__(*a, **kw)
         self.w_pain = w_pain
         self.ex_pain = []; self.rec_pain = []
@@ -975,6 +983,22 @@ class MU2EB(MU2E):
         # happened (10 bins of belief; with the touch mind) and reports its confidence corrected by that record: a
         # learned correction of its own over-confidence. It changes no decision, only how well MU knows itself.
         self.meta_n = np.zeros(10); self.meta_k = np.zeros(10); self._raw_pred = None
+        # A LAW ACROSS KINDS (OBS 5.74; IDEA.md "reasoning by structure", a first step): from all its past cases MU learns
+        # how the needed level grows with how a thing FELT (log need = a + b log feel). Cases can only interpolate; the law
+        # extrapolates: a kettlebell that feels heavier than anything ever lifted is expected to need more than anything
+        # ever used. It enters the plan as one more "case", weighted by how unlike anything ever felt this object feels,
+        # so within experience it is silent. (law_fill, which also let the law fill what past cases never showed, was
+        # tried and dropped: OBS 5.74.)
+        self.law_on = law or law_fill; self.law_fill = law_fill
+        # NO FUTILE ATTEMPTS (OBS 5.74): the protocol has no "give up" — an object is attempted until it holds, breaks or K
+        # attempts are used. The plan values a continuation as if MU could stop for free once nothing looks good (so a
+        # slip is never worth less than a break), and then a grip that CANNOT hold (every case MU is weighing slipped
+        # there) looked cheap: "try 3 N, then stop". A stuck MU crept up from the bottom (3 -> 5 -> 10 -> 20 N on a
+        # kettlebell whose look-alike had already slipped at 20 N). With `forced`, a grip MU believes cannot hold is never
+        # chosen while some grip might; the stuck jump skips such grips too. (Charging the forced attempts in the plan
+        # instead made a break look like an escape: 81 breaks in a 300-object life.)
+        self.forced = forced
+        self._law_cache = (-1, None); self.law_used = 0; self.law_outside = 0; self._feel_arr = np.zeros(0)
         self.last_pred = None
 
     def start_object(self, app):
@@ -1005,6 +1029,167 @@ class MU2EB(MU2E):
                 s = 0.25 * max(abs(t), abs(to), 0.02)
                 L *= float(np.exp(-(t - to) ** 2 / (2 * s * s)))
         return L
+
+    @staticmethod
+    def _feel(f):
+        """How a thing felt: the gentle probe's resistance (touch), else the weight or resistance felt while acting on it."""
+        t = f.get("touch") or f.get("load")
+        return float(t) if t and t > 0 else None
+
+    def _law(self):
+        """MU's law across kinds, fitted on its trusted past cases: how the level a thing needs grows with how it felt,
+            log need = a + b log(feel) + N(0, s^2).
+        A past case only BOUNDS its need: it slipped at its highest slip and held at its lowest hold, so the need lies in
+        between (and below the hold when nothing slipped). The fit is censored regression (EM with the truncated normal:
+        each case counts by where its need is expected to lie, given the law and its bounds), so "gripped hard and
+        held" is not mistaken for "needed hard". Kept with what an honest prediction interval needs (wider the further
+        from experience). None until 8 cases span a range of feel, or if need does not grow with feel."""
+        n = len(self.exemplars)
+        if self._law_cache[0] == n:
+            return self._law_cache[1]
+        from statistics import NormalDist
+        N = NormalDist()
+        T = np.ones(n); k = min(n, len(self.ex_trust)); T[:k] = np.asarray(self.ex_trust[:k], float)
+        X, L, U, Wn = [], [], [], []
+        for i in range(min(n, len(self.ex_felt))):
+            t = self._feel(self.ex_felt[i]); rec = self.exemplars[i][1]
+            held = [F for F, o, pr in rec if o == "held" and not pr]
+            if t and held and T[i] > 0.05:
+                slips = [F for F, o, pr in rec if o == "slip" and F]
+                X.append(np.log(t)); U.append(np.log(min(held))); Wn.append(T[i])
+                L.append(np.log(max(slips)) if slips else np.log(FORCES[0]) - 1.0)
+        fit = None
+        if len(X) >= 8 and np.std(X) > 0.2:
+            X, L, U, Wn = map(np.asarray, (X, L, U, Wn)); Y = (L + U) / 2; s2 = 0.25
+            xm = np.average(X, weights=Wn); Sxx = float(np.sum(Wn * (X - xm) ** 2))
+            for _ in range(6):                                   # EM for interval-censored regression
+                ym = np.average(Y, weights=Wn)
+                b = float(np.sum(Wn * (X - xm) * (Y - ym)) / Sxx); a = float(ym - b * xm)
+                mu = a + b * X; sd = np.sqrt(s2)
+                al, be = (L - mu) / sd, (U - mu) / sd
+                Z = np.maximum(np.array([N.cdf(v) for v in be]) - np.array([N.cdf(v) for v in al]), 1e-9)
+                pa, pb_ = np.array([N.pdf(v) for v in al]), np.array([N.pdf(v) for v in be])
+                Y = mu + sd * (pa - pb_) / Z
+                s2 = max(float(np.sum(Wn * s2 * (1 + (al * pa - be * pb_) / Z)) / Wn.sum()), 0.15 ** 2)
+                s2 = min(s2, 1.0)
+            if b > 0.1:
+                fit = dict(a=a, b=b, s2=s2, xm=float(xm), Sxx=Sxx, nw=float(Wn.sum()))
+        self._law_cache = (n, fit)
+        return fit
+
+    def _law_cdf(self, fit, t):
+        """P(need <= F) per level for a thing felt at t (the law's prediction interval)."""
+        from statistics import NormalDist
+        N = NormalDist(); x = np.log(t)
+        mu = fit["a"] + fit["b"] * x
+        sp = np.sqrt(fit["s2"] * (1 + 1 / fit["nw"] + (x - fit["xm"]) ** 2 / fit["Sxx"]))
+        return np.array([N.cdf(v) for v in (np.log(FORCES) - mu) / sp])
+
+    def _ex_rows(self, idx):
+        """With the law filling (law_fill): where a past case is silent about holding (between the level it slipped at
+        and the one it held at), the law answers for it from how it felt — a past dumbbell held at 30 would not have held
+        at 3 — instead of v2.3's uninformed "maybe" (50%)."""
+        PB, PH = super()._ex_rows(idx)
+        fit = self._law() if (self.law_on and self.law_fill) else None
+        if fit is None:
+            return PB, PH
+        for r, i in enumerate(idx):
+            t = self._feel(self.ex_felt[i]) if i < len(self.ex_felt) else None
+            if not t:
+                continue
+            rec = self.exemplars[i][1]
+            held = [F for F, o, pr in rec if o == "held" and not pr]; slips = [F for F, o, pr in rec if o == "slip"]
+            lo_i = max(slips) if slips else 0.0; hi_i = min(held) if held else np.inf
+            cdf = self._law_cdf(fit, t)
+            c_lo = float(np.interp(np.log(lo_i), np.log(FORCES), cdf, left=0.0)) if lo_i > 0 else 0.0
+            c_hi = float(np.interp(np.log(hi_i), np.log(FORCES), cdf, right=1.0)) if np.isfinite(hi_i) else 1.0
+            silent = (FORCES > lo_i) & (FORCES < hi_i) & (FORCES > self.lo)
+            if silent.any() and c_hi - c_lo > 1e-6:
+                PH[r, silent] = np.clip((cdf[silent] - c_lo) / (c_hi - c_lo), 0.0, 1.0)
+        return PB, PH
+
+    def _feel_break(self):
+        """P(break) per level for a thing of this object's felt class (v2.5's law, OBS 5.59: fragility goes with feel —
+        with v2.4's safety floor inside the class); all experience while the class is unknown."""
+        g = self.felt.get("gentle")
+        if g is None or self.cls_n[int(g)] < 5:
+            return self._pop_break()
+        g = int(g); q = self.fear if self.fear else 0.5
+        cb = beta_upper(0.5 + self.pop_w * self.cls_b[g], 0.5 + self.pop_w * self.cls_s[g], q, self.rng)
+        if self.cls_b[g].any():
+            floor = FORCES[int(np.argmax(self.cls_b[g] > 0))]
+            cb = np.where(FORCES >= floor, float(beta_upper(0.5, 0.5, q)), cb)
+        return np.maximum.accumulate(cb)
+
+    def _law_row(self, fit, t, lo, safe):
+        """What the law says about THIS object, felt at t: P(hold), P(break) per level, given what it already did."""
+        cdf = self._law_cdf(fit, t)
+        c_lo = float(np.interp(np.log(lo), np.log(FORCES), cdf, left=0.0)) if lo > 0 else 0.0
+        ph = np.where(FORCES > lo, np.clip((cdf - c_lo) / max(1 - c_lo, 1e-9), 0, 1), 0.0)     # it already slipped at lo
+        pb = self._feel_break().copy(); pb[FORCES <= safe] = 0.0
+        return ph, pb
+
+    def _beyond(self):
+        """How far this object lies BEYOND experience: 0.8 x (1 - the best match of how it felt with how any trusted past
+        case felt); 0 while it has not been felt. Cases and concepts interpolate; the law speaks only beyond experience.
+        (Matching only the look-alikes let the law speak whenever the look-alikes happened to feel different — a never-
+        seen brass weight among wooden-looking pucks — although other things had felt just like it.)"""
+        t = self._feel(self.felt) if self.law_on else None
+        if not t:
+            return 0.0, None
+        n = len(self.ex_felt)
+        if len(self._feel_arr) < n:                              # every past case's feel, kept as an array
+            self._feel_arr = np.r_[self._feel_arr, [self._feel(f) or np.nan for f in self.ex_felt[len(self._feel_arr):]]]
+        T = np.ones(n); k = min(n, len(self.ex_trust)); T[:k] = np.asarray(self.ex_trust[:k], float)
+        ok = np.isfinite(self._feel_arr[:n]) & (T > 0.05); tt = self._feel_arr[:n][ok]
+        match = float(np.max(np.exp(-(tt - t) ** 2 / (2 * (0.25 * np.maximum(tt, t)) ** 2)))) if len(tt) else 0.0
+        return 0.8 * (1.0 - match), t
+
+    def _law_plan(self, post, PB, PH, lo, k_left):
+        """The plan with the law as one more case, weighted by how far beyond experience this object lies."""
+        lam, t = self._beyond()
+        fit = self._law() if lam >= 0.05 else None
+        if fit is not None:
+            ph, pb = self._law_row(fit, t, lo, self.safe)
+            self.law_used += 1; self.law_outside += lam > 0.4
+            post = np.concatenate([np.asarray(post, float) * (1 - lam), [lam]])
+            PB, PH = np.vstack([PB, pb]), np.vstack([PH, ph])
+        Q = super()._plan(post, PB, PH, lo, k_left)
+        return self._no_futile(Q, post, PH) if self.forced else Q
+
+    @staticmethod
+    def _no_futile(Q, post, PH, eps=0.02):
+        """Never a grip believed unable to hold (P(hold) < eps under everything weighed) while some grip might hold."""
+        ph = np.asarray(post, float) @ np.asarray(PH, float)
+        live = np.isfinite(Q) & (ph >= eps)
+        if live.any() and not live[np.isfinite(Q)].all():
+            Q = np.where(live, Q, -np.inf)
+        return Q
+
+    def _hold_now(self):
+        """P(hold) per level as MU believes now (its look-alike cases, or its concepts if nothing looks alike)."""
+        la = self._look_alikes()
+        if la:
+            PB, PH = self._ex_rows([i for i, _ in la]); w = self._ex_posterior(la, PB, PH)
+            if w is not None:
+                return np.asarray(w, float) @ PH
+        post = self._posterior(self.felt, self.rec, use_felt=self.felt_on)          # the kinds + a new kind, as the rows
+        PB, PH = self._decision_probs(self.felt, sample=False)
+        return np.asarray(post, float) @ PH
+
+    def _decision_probs(self, felt, sample):
+        """Beyond experience, a never-seen KIND of a known feel class is as fragile as that class has been (v2.5's law;
+        MU2E's concept path otherwise fears a never-seen kind like the most fragile thing ever met). Within experience
+        nothing changes."""
+        PB, PH = super()._decision_probs(felt, sample)
+        g = felt.get("gentle")
+        if self.law_on and self.feel_law and g is not None and self.cls_n[int(g)] >= 5:
+            lam, _ = self._beyond()
+            if lam >= 0.4:
+                pbn = (1 - self.essence) * self._feel_break() + self.essence * PB[-1]
+                pbn[FORCES <= self.safe] = 0.0
+                PB[-1] = np.maximum.accumulate(np.minimum(PB[-1], pbn))
+        return PB, PH
 
     def _touch_voi(self):
         """What feeling first is worth through the TOUCH: group the look-alike cases by how they felt (x1.4 bins); after the
@@ -1057,12 +1242,12 @@ class MU2EB(MU2E):
     def _plan(self, post, PB, PH, lo, k_left):
         pain = self.w_pain * self._expected_pain()
         if pain <= 0:
-            return super()._plan(post, PB, PH, lo, k_left)
+            return self._law_plan(post, PB, PH, lo, k_left)
         global ATTEMPT_COST
         saved = ATTEMPT_COST
         try:                                                     # an attempt also costs the burn it is expected to give
             globals()["ATTEMPT_COST"] = saved + pain
-            return super()._plan(post, PB, PH, lo, k_left)
+            return self._law_plan(post, PB, PH, lo, k_left)
         finally:
             globals()["ATTEMPT_COST"] = saved
 
