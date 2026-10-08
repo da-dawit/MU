@@ -1,0 +1,10 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run vyk1iukf
+[wandb] init failed for mubench_press_ppo_s115 (Timed out while retrying: HTTP 429: {"error":"rate limit exceeded: per_project limit on run update requests"}
+Consider increasing the init_timeout setting:
+  wandb.init(settings=wandb.Settings(init_timeout=...))); logging disabled for this run
+[ppo seed 115] train_last500: succ 0.92 brk 0.07 att 1.67 probe 0.05 | dev: succ 1.00 brk 0.00 att 1.38 probe 0.00 | familiar: succ 1.00 brk 0.00 att 1.50 probe 0.00 | lookalike_jars: succ 1.00 brk 0.00 att 1.57 probe 0.00 | novel: succ 0.97 brk 0.03 att 1.87 probe 0.00 | changed: succ 0.97 brk 0.03 att 1.60 probe 0.00 | online AUC 0.709 breaks 559 | 67s
+[1;34mwandb[0m: 
+[1;34mwandb[0m: Find logs at: [1;35mwandb/run-20261008_022612-vyk1iukf/logs[0m

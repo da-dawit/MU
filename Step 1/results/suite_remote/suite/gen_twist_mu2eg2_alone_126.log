@@ -1,0 +1,43 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261008_023207-815mqryw
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run mubench_twist_mu2eg2_alone_s126
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/815mqryw
+wandb: uploading data; updating run metadata
+wandb: uploading data
+wandb: 
+wandb: Run history:
+wandb:       gen0/breaks ▁
+wandb: gen0/breaks_child ▁
+wandb:        gen0/calls ▁
+wandb:  gen0/score_after ▁
+wandb:  gen0/score_child ▁
+wandb:        gen0/warns ▁
+wandb:       gen1/breaks ▁
+wandb: gen1/breaks_child ▁
+wandb:        gen1/calls ▁
+wandb:  gen1/score_after ▁
+wandb:                +9 ...
+wandb: 
+wandb: Run summary:
+wandb:       gen0/breaks 3
+wandb: gen0/breaks_child 1
+wandb:        gen0/calls 0
+wandb:  gen0/score_after 0.9268
+wandb:  gen0/score_child 0.93053
+wandb:        gen0/warns 0
+wandb:       gen1/breaks 1
+wandb: gen1/breaks_child 0
+wandb:        gen1/calls 0
+wandb:  gen1/score_after 0.93203
+wandb:                +9 ...
+wandb: 
+wandb: 🚀 View run mubench_twist_mu2eg2_alone_s126 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/815mqryw
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 4 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261008_023207-815mqryw/logs
+[mu2eg2_alone seed 126] gen0: child score 0.931 breaks 1/3 calls 0 warns 0 | gen1: child score 0.932 breaks 0/1 calls 0 warns 0 | gen2: child score 0.926 breaks 2/2 calls 0 warns 0 | 16s

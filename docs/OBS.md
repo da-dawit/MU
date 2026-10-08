@@ -2947,3 +2947,68 @@ Two physics fixes found by the tests:
 
 Push and press were drafted by helper agents that stalled; drawer was built by one; twist and the finishing work were done
 here.
+
+### 5.66 The MU-Bench suite run (box 184.96.144.200, 512 threads; 2026-10-08 02:25–02:42 UTC), and the long-life drift
+
+**The run.** `run_queue_suite.sh`: 5 tasks × 10 agents × 10 fresh seeds, plus parent-across-generations on every task;
+700 jobs at 200 in parallel in 16 minutes.
+- One job failed once (grasp PPO, seed 118) and succeeded on its automatic re-run; nothing is missing.
+- Verdict: `results/suite_remote/suite/verdict.txt`. Figures: `figures/suite/`.
+
+**Pre-registered predictions (OBS 5.65), MU-2 = `mu2e2` as run:**
+
+| id | result | verdict |
+|---|---|---|
+| S1 learning efficiency (AUC@300) vs PPO, TD3, RL², VariBAD | +0.18 to +0.59, every task and baseline | PASS |
+| S2 fewer breaks while learning than every deep-RL baseline | 4 of 5 tasks; on grasp MU-2 105 vs RL² 86 / VariBAD 78 | FAIL |
+| S3 evaluation-curve AUC vs every deep-RL baseline | +0.09 to +0.51, every task | PASS |
+| S4 changed world: first-try vs no emotion | +0.36 to +0.61 on grasp, twist, press, drawer; push −0.04 (n.s.) | PASS (4/5) |
+| S5 emotion costs nothing early (AUC@300 vs no emotion) | +0.005 to +0.016, every task | PASS |
+| S6 final frozen score ≥ the best deep RL − 0.02 | −0.01 to −0.07 (VariBAD best everywhere) | FAIL (0/5) |
+| S7 feel beats looks on look-alikes (first-try) | +0.14 to +0.22, every task | PASS (5/5) |
+
+On S4 push: wet pucks need LESS force there, and no-emotion MU's gentle-first habit already lands them (0.89).
+
+**Why S2 and S6 failed: a long-life drift of the emotion v2 as run.**
+- Its breaks rise after ~1,000 objects. Grasp, per 500 objects: 3.8, 3.0, 8.5, 24.0, 31.3, 34.7. Score falls from 0.93 to
+  0.86.
+- Every late break is the FRAGILE member of a look-alike pair: empty can / glass jar, wet rubber puck, opened jar.
+- The old emotion `mu2e` and no emotion stay near zero late: grasp 2.3 / 1.8, other tasks ~0.
+- The twin reproduces the drift: 3, 5, 5, 22, 31, 29.
+
+The cause was not the per-case verdict (fixing that alone changed nothing) but the memory lookup:
+- MU took the 40 best-LOOKING past objects and only then dropped the untrusted ones.
+- v2's mood ran slightly higher, because its object-level surprise used the change prior. Global fading was therefore
+  faster, so after thousands of objects the trusted look-alike set shrank to 1–2 recent cases.
+- When those were full jars, glass was gripped hard.
+
+**Fixes** (`mu2_v2.py`; all v2-only, so earlier agents stay reproducible):
+1. **Look-alikes are chosen by looks × trust.**
+2. **The mood follows genuine surprise:** v1's small hazard on the joint predictive.
+3. **A case is judged only on what it actually knows** (its certain physics), never on fear-filled unknowns.
+4. **Evidence about staleness is weighted by how much of TRUSTED memory was wrong:**
+   - a failure counts fully only when most trusted memory failed too (a real surprise);
+   - a success restores only in proportion to how much of memory got the object wrong. A wet brick gripped at 20 N
+     holds, as every dry brick would, and must not resurrect them.
+5. **A surprising object's targeted shock is applied as a change-point posterior:** the contradicted cases keep, as a
+   group, (1 − P(change))/P(change) of the new experience's weight.
+6. **Change prior 0.5** (safe now that look-alike mixes give no staleness evidence).
+
+**Twin after the fixes** (development, not claims):
+- 3,000-object lives: breaks per 500 objects 4, 0, 2, 2, 0, 0 and 3, 0, 1, 1, 1, 1, steady score 0.93 (no emotion: 2, 0,
+  4, 1, 5, 2).
+- Stable 1,000-object world: 3–6 breaks.
+- Changed world (wet bricks): first-try 0.13–0.38 (v2 as run: 0.59; v1: 0.41–0.48).
+
+**Honest remaining trade-off.** Wet bricks vary widely (need 14–23 N), so dry memories stay partly right at 14 N. Fear
+of the never-tried 20 N on robust objects also slows the switch. "Heavy things rarely break" (learned fragility by feel,
+v2.5) is the natural next piece.
+
+**Other suite facts:**
+- The old-emotion MU-2 (`mu2e`) is strong across all tasks:
+  - 2.4–18 breaks while learning (deep RL 65–1,087);
+  - best changed-world first-try (0.65–0.84);
+  - final score within 0.02 of VariBAD on 4 of 5 tasks.
+- The ladder rule ties MU on stable grasp but breaks 465 pucks on push (gentle-first is not safe when "too much" is the
+  danger).
+- TD3 is the least sample-efficient and breaks the most everywhere (533–1,087 per 3,000).

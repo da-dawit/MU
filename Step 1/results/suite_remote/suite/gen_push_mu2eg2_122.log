@@ -1,0 +1,44 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run ojhvpsj2
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261008_023106-ojhvpsj2
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run mubench_push_mu2eg2_s122
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/ojhvpsj2
+wandb: uploading data; updating run metadata
+wandb: uploading data
+wandb: 
+wandb: Run history:
+wandb:       gen0/breaks ▁
+wandb: gen0/breaks_child ▁
+wandb:        gen0/calls ▁
+wandb:  gen0/score_after ▁
+wandb:  gen0/score_child ▁
+wandb:        gen0/warns ▁
+wandb:       gen1/breaks ▁
+wandb: gen1/breaks_child ▁
+wandb:        gen1/calls ▁
+wandb:  gen1/score_after ▁
+wandb:                +9 ...
+wandb: 
+wandb: Run summary:
+wandb:       gen0/breaks 1
+wandb: gen0/breaks_child 0
+wandb:        gen0/calls 0
+wandb:  gen0/score_after 0.93917
+wandb:  gen0/score_child 0.9334
+wandb:        gen0/warns 0
+wandb:       gen1/breaks 0
+wandb: gen1/breaks_child 0
+wandb:        gen1/calls 10
+wandb:  gen1/score_after 0.94057
+wandb:                +9 ...
+wandb: 
+wandb: 🚀 View run mubench_push_mu2eg2_s122 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/ojhvpsj2
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 4 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261008_023106-ojhvpsj2/logs
+[mu2eg2 seed 122] gen0: child score 0.933 breaks 0/1 calls 0 warns 0 | gen1: child score 0.922 breaks 0/0 calls 10 warns 3 | gen2: child score 0.930 breaks 0/1 calls 6 warns 2 | 25s
