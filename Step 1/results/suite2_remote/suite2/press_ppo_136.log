@@ -1,0 +1,46 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run wsa4yfqw
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261008_032444-wsa4yfqw
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run mubench_press_ppo_s136
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/wsa4yfqw
+/venv/main/lib/python3.12/site-packages/torch/autograd/graph.py:869: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 304: OS call failed or operation not supported on this OS (Triggered internally at /pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+wandb: updating run metadata; uploading data
+wandb: uploading data
+wandb: 
+wandb: Run history:
+wandb:       changed/attempts ▁
+wandb:          changed/broke ▁
+wandb: changed/first_try_held ▁
+wandb:         changed/probes ▁
+wandb:        changed/success ▁
+wandb:           dev/attempts ▁
+wandb:              dev/broke ▁
+wandb:     dev/first_try_held ▁
+wandb:             dev/probes ▁
+wandb:            dev/success ▁
+wandb:                    +33 ...
+wandb: 
+wandb: Run summary:
+wandb:       changed/attempts 1.625
+wandb:          changed/broke 0.1
+wandb: changed/first_try_held 0.375
+wandb:         changed/probes 0
+wandb:        changed/success 0.9
+wandb:           dev/attempts 1.61667
+wandb:              dev/broke 0.05
+wandb:     dev/first_try_held 0.38333
+wandb:             dev/probes 0
+wandb:            dev/success 0.95
+wandb:                    +33 ...
+wandb: 
+wandb: 🚀 View run mubench_press_ppo_s136 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/wsa4yfqw
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261008_032444-wsa4yfqw/logs
+[ppo seed 136] train_last500: succ 0.91 brk 0.07 att 1.70 probe 0.05 | dev: succ 0.95 brk 0.05 att 1.62 probe 0.00 | familiar: succ 0.93 brk 0.07 att 1.60 probe 0.00 | lookalike_jars: succ 1.00 brk 0.00 att 1.57 probe 0.00 | novel: succ 1.00 brk 0.00 att 2.27 probe 0.00 | changed: succ 0.90 brk 0.10 att 1.62 probe 0.00 | online AUC 0.729 breaks 485 | 10s

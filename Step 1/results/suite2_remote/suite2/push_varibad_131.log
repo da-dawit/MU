@@ -1,0 +1,17 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run s25rv2n8
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261008_032444-s25rv2n8
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run mubench_push_varibad_s131
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/s25rv2n8
+[wandb] init failed for mubench_push_varibad_s131 (can't start new thread); logging disabled for this run
+/venv/main/lib/python3.12/site-packages/torch/autograd/graph.py:869: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 304: OS call failed or operation not supported on this OS (Triggered internally at /pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+[varibad seed 131] train_last500: succ 0.85 brk 0.15 att 1.38 probe 0.00 | dev: succ 0.88 brk 0.12 att 1.48 probe 0.00 | familiar: succ 0.77 brk 0.23 att 1.30 probe 0.00 | lookalike_jars: succ 1.00 brk 0.00 att 1.57 probe 0.00 | novel: succ 0.40 brk 0.60 att 1.67 probe 0.00 | changed: succ 0.72 brk 0.28 att 1.00 probe 0.00 | online AUC 0.710 breaks 646 | 17s
+[1;34mwandb[0m: 
+[1;34mwandb[0m: 🚀 View run [33mmubench_push_varibad_s131[0m at: [34mhttps://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/s25rv2n8[0m
+[1;34mwandb[0m: Find logs at: [1;35mwandb/run-20261008_032444-s25rv2n8/logs[0m

@@ -1,0 +1,15 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run 62pkocgl
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261008_032444-62pkocgl
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run mubench_ppo_s139
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/62pkocgl
+[wandb] init failed for mubench_ppo_s139 (can't start new thread); logging disabled for this run
+[ppo seed 139] train_last500: succ 0.98 brk 0.02 att 1.29 probe 0.05 | dev: succ 1.00 brk 0.00 att 1.18 probe 0.00 | familiar: succ 1.00 brk 0.00 att 1.10 probe 0.00 | lookalike_jars: succ 0.97 brk 0.03 att 1.47 probe 0.00 | novel: succ 0.70 brk 0.00 att 1.90 probe 0.00 | changed: succ 0.97 brk 0.00 att 1.07 probe 0.00 | online AUC 0.808 breaks 309 | 194s
+[1;34mwandb[0m: 
+[1;34mwandb[0m: 🚀 View run [33mmubench_ppo_s139[0m at: [34mhttps://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/62pkocgl[0m
+[1;34mwandb[0m: Find logs at: [1;35mwandb/run-20261008_032444-62pkocgl/logs[0m

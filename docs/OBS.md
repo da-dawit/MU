@@ -3016,3 +3016,64 @@ v2.5) is the natural next piece.
 **Confirmation run, registered before it ran (2026-10-08):** the suite again (`run_queue_suite2.sh`), with the fixed
 emotion v2 above, on FRESH seeds 130–139 (dynasties 140–149). Every agent is re-run. The predictions S1–S7
 (`report_suite.py`) and GN1–GN6 (`report_gen.py`) are re-tested UNCHANGED.
+
+### 5.67 Confirmation: the fixed emotion on fresh seeds (box 184.96.144.200; 2026-10-08 03:24–03:54 UTC)
+
+**The run.** `run_queue_suite2.sh`: the whole suite again, every agent re-run, FRESH seeds 130–139 (dynasties 140–149).
+- 700 jobs. 6 failed on the box's thread limit ("Resource temporarily unavailable") with 200 deep-RL jobs at once; all
+  were re-run automatically and completed.
+- Verdict: `results/suite2_remote/suite2/verdict.txt`.
+
+**Pre-registered S1–S7, unchanged, MU-2 = the fixed `mu2e2`: 6 of 7 pass.**
+
+| id | result | verdict |
+|---|---|---|
+| S1 AUC@300 vs PPO/TD3/RL²/VariBAD | MU-2 0.923–0.929 vs deep RL 0.34–0.74, every task | PASS |
+| S2 fewer breaks while learning, every task | grasp −60 vs RL², −63 vs VariBAD | **PASS** (failed in 5.66) |
+| S3 evaluation-curve AUC, every task | | PASS |
+| S4 changed world, ≥ 4/5 tasks | grasp +0.33, twist +0.41, drawer +0.43; press +0.04 [0.00, 0.09]; push −0.09 | FAIL (3/5) |
+| S5 no early cost of emotion | | PASS |
+| S6 final ≥ best deep RL − 0.02 | grasp ±0.000, push +0.051, twist +0.004, drawer −0.011; press −0.010 [LB −0.029] | **PASS (4/5)** (failed in 5.66) |
+| S7 feel beats looks on look-alikes | | PASS (5/5) |
+
+**Breaks while learning (3,000 objects):**
+
+| | grasp | push | twist | press | drawer |
+|---|---|---|---|---|---|
+| **MU-2 (fixed emotion)** | **13.7** | **1.9** | **1.5** | **1.6** | **1.8** |
+| old emotion | 16.7 | 2.4 | 4.7 | 4.4 | 5.0 |
+| no emotion | 13.5 | 1.7 | 1.6 | 1.9 | 1.8 |
+| oracle | 12.4 | 0 | 0 | 0 | 0 |
+| VariBAD | 77 | 316 | 178 | 178 | 63 |
+| RL² | 74 | 262 | 169 | 181 | 71 |
+| PPO | 302 | 873 | 622 | 515 | 291 |
+| TD3 | 662 | 553 | 823 | 681 | 723 |
+
+The long-life drift is gone: grasp is at the physics floor (the oracle itself crushes empty cans).
+
+**Final frozen score:**
+
+| | grasp | push | twist | press | drawer |
+|---|---|---|---|---|---|
+| MU-2 | 0.933 | 0.942 | 0.935 | 0.924 | 0.932 |
+| best deep RL | 0.933 | 0.891 | 0.931 | 0.935 | 0.943 |
+
+**Parent across generations, fixed emotion, every task:**
+- GN1 (childhood breaks, raised − alone): −0.85 to −1.40 — **PASS on all 5 tasks**.
+- GN3 (watching vs calls only), GN4 (no loss after the parent leaves), GN5 (weaning), GN6 (grandchildren): **PASS on
+  all 5 tasks**.
+- GN2 (better childhood counting the parent's time): PASS on push only. The child alone now breaks little, so the
+  parent's attention (c(t) per intervention) costs more than the breaks it saves.
+
+**Honest note on S4.** The fixed emotion adapts to a changed world less well than the old one:
+
+| changed-world first-try | grasp | push | twist | press | drawer |
+|---|---|---|---|---|---|
+| fixed emotion | 0.33 | 0.77 | 0.48 | 0.05 | 0.45 |
+| old emotion | 0.65 | 0.78 | 0.73 | 0.69 | 0.82 |
+
+- The old emotion's fast recovery came from wiping whole kinds (Ω = 1), the same mechanism that caused its stable-world
+  cost.
+- TD3's high first-try (0.59–0.95) comes from over-gripping (OBS 5.62).
+- Press is the hardest case: cold buttons need double the force but look and feel the same before pressing.
+- **Next:** combine the fixed emotion's stability with the old one's decisive response to a consistent contradiction.
