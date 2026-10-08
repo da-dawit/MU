@@ -1,0 +1,158 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261008_173050-s7k7ds4d
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run mubench_twist_ppo_s151
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/s7k7ds4d
+wandb: uploading data; updating run metadata
+wandb: uploading data; uploading wandb-summary.json; uploading config.yaml
+wandb: uploading data; uploading config.yaml
+wandb: uploading data
+wandb: uploading history steps 0-69, summary
+wandb: 
+wandb: Run history:
+wandb:       changed/attempts ▁
+wandb:          changed/broke ▁
+wandb: changed/first_try_held ▁
+wandb:         changed/probes ▁
+wandb:        changed/success ▁
+wandb:           dev/attempts ▁
+wandb:              dev/broke ▁
+wandb:     dev/first_try_held ▁
+wandb:             dev/probes ▁
+wandb:            dev/success ▁
+wandb:                    +33 ...
+wandb: 
+wandb: Run summary:
+wandb:       changed/attempts 1.7
+wandb:          changed/broke 0
+wandb: changed/first_try_held 0.7
+wandb:         changed/probes 0
+wandb:        changed/success 0.8
+wandb:           dev/attempts 1.41667
+wandb:              dev/broke 0
+wandb:     dev/first_try_held 0.61667
+wandb:             dev/probes 0
+wandb:            dev/success 1
+wandb:                    +33 ...
+wandb: 
+wandb: 🚀 View run mubench_twist_ppo_s151 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/s7k7ds4d
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 4 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261008_173050-s7k7ds4d/logs
+[ppo seed 151] train_last500: succ 0.89 brk 0.09 att 1.68 probe 0.13 | dev: succ 1.00 brk 0.00 att 1.42 probe 0.00 | familiar: succ 1.00 brk 0.00 att 1.43 probe 0.00 | lookalike_jars: succ 1.00 brk 0.00 att 1.93 probe 0.00 | novel: succ 0.97 brk 0.03 att 1.73 probe 0.00 | changed: succ 0.80 brk 0.00 att 1.70 probe 0.00 | online AUC 0.672 breaks 648 | 29s
+Exception ignored in: <function Renderer.__del__ at 0x745278504220>
+Traceback (most recent call last):
+  File "/venv/main/lib/python3.12/site-packages/mujoco/rendering/classic/renderer.py", line 349, in __del__
+    self.close()
+  File "/venv/main/lib/python3.12/site-packages/mujoco/rendering/classic/renderer.py", line 335, in close
+    self._gl_context.free()
+  File "/venv/main/lib/python3.12/site-packages/mujoco/egl/__init__.py", line 132, in free
+    EGL.eglMakeCurrent(EGL_DISPLAY, EGL.EGL_NO_SURFACE,
+  File "/venv/main/lib/python3.12/site-packages/OpenGL/error.py", line 230, in glCheckError
+    raise self._errorClass(
+OpenGL.raw.EGL._errors.EGLError: EGLError(
+	err = EGL_NOT_INITIALIZED,
+	baseOperation = eglMakeCurrent,
+	cArguments = (
+		<OpenGL._opaque.EGLDisplay_pointer object at 0x745142d485d0>,
+		<OpenGL._opaque.EGLSurface_pointer object at 0x74527844b150>,
+		<OpenGL._opaque.EGLSurface_pointer object at 0x74527844b150>,
+		<OpenGL._opaque.EGLContext_pointer object at 0x74527844aed0>,
+	),
+	result = 0
+)
+Exception ignored in: <function GLContext.__del__ at 0x74527849fb00>
+Traceback (most recent call last):
+  File "/venv/main/lib/python3.12/site-packages/mujoco/egl/__init__.py", line 139, in __del__
+    self.free()
+  File "/venv/main/lib/python3.12/site-packages/mujoco/egl/__init__.py", line 132, in free
+    EGL.eglMakeCurrent(EGL_DISPLAY, EGL.EGL_NO_SURFACE,
+  File "/venv/main/lib/python3.12/site-packages/OpenGL/error.py", line 230, in glCheckError
+    raise self._errorClass(
+OpenGL.raw.EGL._errors.EGLError: EGLError(
+	err = EGL_NOT_INITIALIZED,
+	baseOperation = eglMakeCurrent,
+	cArguments = (
+		<OpenGL._opaque.EGLDisplay_pointer object at 0x745142d485d0>,
+		<OpenGL._opaque.EGLSurface_pointer object at 0x74527844b150>,
+		<OpenGL._opaque.EGLSurface_pointer object at 0x74527844b150>,
+		<OpenGL._opaque.EGLContext_pointer object at 0x74527844aed0>,
+	),
+	result = 0
+)
+Exception ignored in: <function Renderer.__del__ at 0x745278504220>
+Traceback (most recent call last):
+  File "/venv/main/lib/python3.12/site-packages/mujoco/rendering/classic/renderer.py", line 349, in __del__
+    self.close()
+  File "/venv/main/lib/python3.12/site-packages/mujoco/rendering/classic/renderer.py", line 335, in close
+    self._gl_context.free()
+  File "/venv/main/lib/python3.12/site-packages/mujoco/egl/__init__.py", line 134, in free
+    EGL.eglDestroyContext(EGL_DISPLAY, self._context)
+  File "/venv/main/lib/python3.12/site-packages/OpenGL/error.py", line 230, in glCheckError
+    raise self._errorClass(
+OpenGL.raw.EGL._errors.EGLError: EGLError(
+	err = EGL_NOT_INITIALIZED,
+	baseOperation = eglDestroyContext,
+	cArguments = (
+		<OpenGL._opaque.EGLDisplay_pointer object at 0x745142d485d0>,
+		<OpenGL._opaque.EGLContext_pointer object at 0x7451304d2150>,
+	),
+	result = 0
+)
+Exception ignored in: <function GLContext.__del__ at 0x74527849fb00>
+Traceback (most recent call last):
+  File "/venv/main/lib/python3.12/site-packages/mujoco/egl/__init__.py", line 139, in __del__
+    self.free()
+  File "/venv/main/lib/python3.12/site-packages/mujoco/egl/__init__.py", line 134, in free
+    EGL.eglDestroyContext(EGL_DISPLAY, self._context)
+  File "/venv/main/lib/python3.12/site-packages/OpenGL/error.py", line 230, in glCheckError
+    raise self._errorClass(
+OpenGL.raw.EGL._errors.EGLError: EGLError(
+	err = EGL_NOT_INITIALIZED,
+	baseOperation = eglDestroyContext,
+	cArguments = (
+		<OpenGL._opaque.EGLDisplay_pointer object at 0x745142d485d0>,
+		<OpenGL._opaque.EGLContext_pointer object at 0x7451304d2150>,
+	),
+	result = 0
+)
+Exception ignored in: <function Renderer.__del__ at 0x745278504220>
+Traceback (most recent call last):
+  File "/venv/main/lib/python3.12/site-packages/mujoco/rendering/classic/renderer.py", line 349, in __del__
+    self.close()
+  File "/venv/main/lib/python3.12/site-packages/mujoco/rendering/classic/renderer.py", line 335, in close
+    self._gl_context.free()
+  File "/venv/main/lib/python3.12/site-packages/mujoco/egl/__init__.py", line 134, in free
+    EGL.eglDestroyContext(EGL_DISPLAY, self._context)
+  File "/venv/main/lib/python3.12/site-packages/OpenGL/error.py", line 230, in glCheckError
+    raise self._errorClass(
+OpenGL.raw.EGL._errors.EGLError: EGLError(
+	err = EGL_NOT_INITIALIZED,
+	baseOperation = eglDestroyContext,
+	cArguments = (
+		<OpenGL._opaque.EGLDisplay_pointer object at 0x745142d485d0>,
+		<OpenGL._opaque.EGLContext_pointer object at 0x7451304d0150>,
+	),
+	result = 0
+)
+Exception ignored in: <function GLContext.__del__ at 0x74527849fb00>
+Traceback (most recent call last):
+  File "/venv/main/lib/python3.12/site-packages/mujoco/egl/__init__.py", line 139, in __del__
+    self.free()
+  File "/venv/main/lib/python3.12/site-packages/mujoco/egl/__init__.py", line 134, in free
+    EGL.eglDestroyContext(EGL_DISPLAY, self._context)
+  File "/venv/main/lib/python3.12/site-packages/OpenGL/error.py", line 230, in glCheckError
+    raise self._errorClass(
+OpenGL.raw.EGL._errors.EGLError: EGLError(
+	err = EGL_NOT_INITIALIZED,
+	baseOperation = eglDestroyContext,
+	cArguments = (
+		<OpenGL._opaque.EGLDisplay_pointer object at 0x745142d485d0>,
+		<OpenGL._opaque.EGLContext_pointer object at 0x7451304d0150>,
+	),
+	result = 0
+)

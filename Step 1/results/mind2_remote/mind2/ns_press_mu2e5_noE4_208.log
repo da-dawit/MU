@@ -1,0 +1,47 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run zx4d9p9v
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261008_171650-zx4d9p9v
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run mubench_press_mu2e5_noE4_s208
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/zx4d9p9v
+wandb: uploading data; updating run metadata
+wandb: uploading data; uploading wandb-summary.json; uploading config.yaml
+wandb: uploading data; uploading config.yaml
+wandb: uploading data
+wandb: uploading history steps 0-0, summary
+wandb: 
+wandb: Run history:
+wandb:           changed/attempts ▁
+wandb:              changed/broke ▁
+wandb:     changed/first_try_held ▁
+wandb:             changed/probes ▁
+wandb:            changed/success ▁
+wandb:       changed_all/attempts ▁
+wandb:          changed_all/broke ▁
+wandb: changed_all/first_try_held ▁
+wandb:         changed_all/probes ▁
+wandb:        changed_all/success ▁
+wandb:                        +26 ...
+wandb: 
+wandb: Run summary:
+wandb:           changed/attempts 1.15
+wandb:              changed/broke 0
+wandb:     changed/first_try_held 0.9
+wandb:             changed/probes 0
+wandb:            changed/success 1
+wandb:       changed_all/attempts 1.1
+wandb:          changed_all/broke 0
+wandb: changed_all/first_try_held 0.925
+wandb:         changed_all/probes 0
+wandb:        changed_all/success 1
+wandb:                        +26 ...
+wandb: 
+wandb: 🚀 View run mubench_press_mu2e5_noE4_s208 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/zx4d9p9v
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 4 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261008_171650-zx4d9p9v/logs
+[mu2e5_noE4 seed 208] dev: succ 0.98 brk 0.00 att 1.37 probe 0.32 | familiar: succ 1.00 brk 0.00 att 1.00 probe 0.00 | lookalike_jars: succ 1.00 brk 0.00 att 1.60 probe 0.47 | novel: succ 0.97 brk 0.00 att 1.17 probe 0.10 | changed: succ 1.00 brk 0.00 att 1.15 probe 0.00 | changed_all: succ 1.00 brk 0.00 att 1.10 probe 0.00 | online AUC 0.938 breaks 1 | 37s

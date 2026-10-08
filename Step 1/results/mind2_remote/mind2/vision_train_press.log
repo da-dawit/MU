@@ -1,0 +1,6 @@
+[vision press] epoch 0 reconstruction MSE 0.02017
+[vision press] epoch 10 reconstruction MSE 0.00112
+[vision press] epoch 20 reconstruction MSE 0.00048
+[vision press] epoch 30 reconstruction MSE 0.00037
+[vision press] epoch 39 reconstruction MSE 0.00032
+[vision press] saved results/mind2/vision_models/press.pt (scale 0.313)

@@ -1,0 +1,6 @@
+[vision twist] epoch 0 reconstruction MSE 0.07637
+[vision twist] epoch 10 reconstruction MSE 0.00194
+[vision twist] epoch 20 reconstruction MSE 0.00101
+[vision twist] epoch 30 reconstruction MSE 0.00083
+[vision twist] epoch 39 reconstruction MSE 0.00063
+[vision twist] saved results/mind2/vision_models/twist.pt (scale 0.233)

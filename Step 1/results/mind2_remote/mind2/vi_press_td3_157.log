@@ -1,0 +1,85 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run aavp0sdj
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261008_173155-aavp0sdj
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run mubench_press_td3_s157
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/aavp0sdj
+wandb: updating run metadata
+wandb: uploading wandb-summary.json; uploading config.yaml
+wandb: uploading history steps 0-69, summary
+wandb: 
+wandb: Run history:
+wandb:           changed/attempts ▁
+wandb:              changed/broke ▁
+wandb:     changed/first_try_held ▁
+wandb:             changed/probes ▁
+wandb:            changed/success ▁
+wandb:       changed_all/attempts ▁
+wandb:          changed_all/broke ▁
+wandb: changed_all/first_try_held ▁
+wandb:         changed_all/probes ▁
+wandb:        changed_all/success ▁
+wandb:                        +38 ...
+wandb: 
+wandb: Run summary:
+wandb:           changed/attempts 1.55
+wandb:              changed/broke 0
+wandb:     changed/first_try_held 0.725
+wandb:             changed/probes 0.275
+wandb:            changed/success 1
+wandb:       changed_all/attempts 1.05
+wandb:          changed_all/broke 0
+wandb: changed_all/first_try_held 0.95
+wandb:         changed_all/probes 0.05
+wandb:        changed_all/success 1
+wandb:                        +38 ...
+wandb: 
+wandb: 🚀 View run mubench_press_td3_s157 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/aavp0sdj
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 4 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261008_173155-aavp0sdj/logs
+[td3 seed 157] train_last500: succ 0.86 brk 0.14 att 1.00 probe 0.29 | dev: succ 0.82 brk 0.18 att 1.00 probe 0.28 | familiar: succ 1.00 brk 0.00 att 1.00 probe 0.00 | lookalike_jars: succ 0.43 brk 0.57 att 1.00 probe 1.00 | novel: succ 0.60 brk 0.40 att 1.70 probe 0.37 | changed: succ 1.00 brk 0.00 att 1.55 probe 0.28 | changed_all: succ 1.00 brk 0.00 att 1.05 probe 0.05 | online AUC 0.703 breaks 702 | 59s
+Exception ignored in: <function Renderer.__del__ at 0x784f6ba48220>
+Traceback (most recent call last):
+  File "/venv/main/lib/python3.12/site-packages/mujoco/rendering/classic/renderer.py", line 349, in __del__
+    self.close()
+  File "/venv/main/lib/python3.12/site-packages/mujoco/rendering/classic/renderer.py", line 335, in close
+    self._gl_context.free()
+  File "/venv/main/lib/python3.12/site-packages/mujoco/egl/__init__.py", line 132, in free
+    EGL.eglMakeCurrent(EGL_DISPLAY, EGL.EGL_NO_SURFACE,
+  File "/venv/main/lib/python3.12/site-packages/OpenGL/error.py", line 230, in glCheckError
+    raise self._errorClass(
+OpenGL.raw.EGL._errors.EGLError: EGLError(
+	err = EGL_NOT_INITIALIZED,
+	baseOperation = eglMakeCurrent,
+	cArguments = (
+		<OpenGL._opaque.EGLDisplay_pointer object at 0x784e368fa7d0>,
+		<OpenGL._opaque.EGLSurface_pointer object at 0x784f6b98f150>,
+		<OpenGL._opaque.EGLSurface_pointer object at 0x784f6b98f150>,
+		<OpenGL._opaque.EGLContext_pointer object at 0x784f6b98eed0>,
+	),
+	result = 0
+)
+Exception ignored in: <function GLContext.__del__ at 0x784f6b9e3b00>
+Traceback (most recent call last):
+  File "/venv/main/lib/python3.12/site-packages/mujoco/egl/__init__.py", line 139, in __del__
+    self.free()
+  File "/venv/main/lib/python3.12/site-packages/mujoco/egl/__init__.py", line 132, in free
+    EGL.eglMakeCurrent(EGL_DISPLAY, EGL.EGL_NO_SURFACE,
+  File "/venv/main/lib/python3.12/site-packages/OpenGL/error.py", line 230, in glCheckError
+    raise self._errorClass(
+OpenGL.raw.EGL._errors.EGLError: EGLError(
+	err = EGL_NOT_INITIALIZED,
+	baseOperation = eglMakeCurrent,
+	cArguments = (
+		<OpenGL._opaque.EGLDisplay_pointer object at 0x784e368fa7d0>,
+		<OpenGL._opaque.EGLSurface_pointer object at 0x784f6b98f150>,
+		<OpenGL._opaque.EGLSurface_pointer object at 0x784f6b98f150>,
+		<OpenGL._opaque.EGLContext_pointer object at 0x784f6b98eed0>,
+	),
+	result = 0
+)

@@ -1,0 +1,6 @@
+[vision grasp] epoch 0 reconstruction MSE 0.07275
+[vision grasp] epoch 10 reconstruction MSE 0.00305
+[vision grasp] epoch 20 reconstruction MSE 0.00196
+[vision grasp] epoch 30 reconstruction MSE 0.00153
+[vision grasp] epoch 39 reconstruction MSE 0.00139
+[vision grasp] saved results/mind2/vision_models/grasp.pt (scale 0.296)

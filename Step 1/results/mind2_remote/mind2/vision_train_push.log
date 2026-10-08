@@ -1,0 +1,6 @@
+[vision push] epoch 0 reconstruction MSE 0.07444
+[vision push] epoch 10 reconstruction MSE 0.00253
+[vision push] epoch 20 reconstruction MSE 0.00094
+[vision push] epoch 30 reconstruction MSE 0.00066
+[vision push] epoch 39 reconstruction MSE 0.00056
+[vision push] saved results/mind2/vision_models/push.pt (scale 0.248)

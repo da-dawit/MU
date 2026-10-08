@@ -1,0 +1,34 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run p39mciod
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261008_170538-p39mciod
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run mubench_press_sb3ppo_s205
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/p39mciod
+wandb: updating run metadata
+wandb: uploading history steps 0-0, summary
+wandb: 
+wandb: Run history:
+wandb:       global_update ▁
+wandb:       online/auc100 ▁
+wandb:      online/auc1000 ▁
+wandb:       online/auc300 ▁
+wandb:      online/auc3000 ▁
+wandb: online/breaks_total ▁
+wandb: 
+wandb: Run summary:
+wandb:       global_update 1000000
+wandb:       online/auc100 0.5339
+wandb:      online/auc1000 0.6403
+wandb:       online/auc300 0.60053
+wandb:      online/auc3000 0.79555
+wandb: online/breaks_total 318
+wandb: 
+wandb: 🚀 View run mubench_press_sb3ppo_s205 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/p39mciod
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 4 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261008_170538-p39mciod/logs
+[sb3ppo seed 205] online AUC 0.796 breaks 318 | dev: succ 1.00 brk 0.00 | familiar: succ 1.00 brk 0.00 | lookalike_jars: succ 1.00 brk 0.00 | novel: succ 0.90 brk 0.10 | changed: succ 1.00 brk 0.00 | changed_all: succ 1.00 brk 0.00 | 10s

@@ -3666,3 +3666,48 @@ result:
 | F1 | changed first-try, `mu2e11` − `mu2e9`: mean > 0 on ≥ 3 of 5 tasks, and CI LB > 0 on press |
 | F2 | stable AUC over 3,000 objects, `mu2e11` − `mu2e9`: CI LB > −0.005 on EVERY task |
 | F3 | press cold room, first-try on its changed objects, `mu2e11` − `mu2e9`: mean > 0 |
+
+### 5.79 The mind2 batch: results (2026-10-08 17:00–18:15 UTC; box 81.166.173.12, 184 CPUs + RTX PRO 6000)
+
+**Run.** 1,790 jobs at PAR 160, complete.
+- Nine from-pixels jobs failed: eight with "Offscreen framebuffer is not complete" and one hung. At 160 concurrent jobs the
+  GPU ran out of EGL contexts, because each from-pixels job opens several renderers.
+- Re-run with almost nothing else running, all nine succeeded.
+- **Next time:** share one renderer per process, or run vision jobs at lower concurrency.
+
+| block | verdict |
+|---|---|
+| Words W1–W3 | **all PASS, maximal**: the first never-seen glass brick broken: told 0.00, untold 1.00, ungrounded 1.00 (20 seeds each); breaks over 10 glass bricks 0.15 vs 1.10 |
+| Law L1 / L2 / L3 | PASS / **FAIL** (first kettlebell −0.002) / PASS |
+| New baselines B1–B3 | all PASS: AUC@300 MU-2 0.93 vs MFEC 0.63–0.83, SB3 SAC/DQN/A2C/RPPO 0.34–0.73; breaks 0.7–13.8 vs 72–763; final level with MFEC |
+| From pixels V1–V3 | all PASS: MU-2 AUC@300 from pixels 0.914–0.931 vs 0.927–0.933 given; deep RL from pixels 0.34–0.75 |
+| Clean emotion lesions | EL2, EL3, EL4 PASS; **EL1 FAIL** (3/5); **EL5 FAIL** (1/5) |
+| Using what MU feels F1–F3 | **F1 FAIL** (gain ≥ 0 on 4/5, press +0.007 only); F2, F3 PASS |
+| Changing world, `mu2e6` N1–N4 | N1, N3, N4 PASS; **N2 FAIL** (2/5) |
+| Knowing itself KI1 (calibration ≤ 0.05) | **PASS with metacognition**: `mu2e6` 0.043 vs `mu2e5` 0.052 (better on 4/5 tasks) |
+
+**What it means for emotion** (the corrected story):
+- **E1 is the active ingredient, and it is large.** Surprise decides how far to trust each memory.
+  - Changed-world first-try, emotion − clean lesion: +0.60 grasp, +0.59 twist, +0.71 press, +0.75 drawer; push −0.07,
+    not significant.
+  - E1 alone beats the clean lesion in the changing world on all five tasks (EL3).
+- **Over a whole changing world the effect is small.** Against the clean lesion: +0.001 to +0.005 AUC, significant on 3
+  of 5 tasks. The old arm (`mu2e_noemotion`, also lacking the feel law) gave +0.007 to +0.017. **N1/S4/S5 as published
+  overstated emotion; the paper must use the clean lesion.**
+- **E2 (mood) and E3 (fear after losses) are inert on 10 seeds** (EL4).
+- **E4 (the jump) costs a little.** E1 alone beats the full emotion on every task (about 0.001–0.002), and it adds
+  nothing in a stable life (EL5).
+
+**Why L2 failed: a twin artifact.**
+- **In MuJoCo, a gentle grip that cannot lift an object cannot weigh it.** Measured: `load` (the peak pull on the arm
+  during the lift) ≈ (about 12 N of the hand's own lift transient + min(m g, 2 F μ)) / 10. A 1.5 kg brick reads 1.67 and
+  a 2.3 kg kettlebell 1.59: the reading saturates at what the gentle grip's friction can hold.
+- **The weight felt while holding** (`heft`) is exactly m g / 10, but only once the object is lifted.
+- **The twin reported bare m g / 10 for every probe**, so on the twin the kettlebell felt far heavier than anything known
+  and the law spoke. In MuJoCo it never feels beyond experience, and the law correctly stays silent.
+- The same artifact flatters every twin result involving touch in grasp.
+- **To fix next:** make the twin mirror MuJoCo's reading. In MU, do not compare a failed-heft `load` (transient-laden)
+  with past cases' held `heft` (true weight); they are different quantities.
+
+**Why F1 failed.** The development gain (press 0.21 → 0.50) came from a 300-object life. After a 3,000-object life,
+ordinary memory covers most of it (+0.007).

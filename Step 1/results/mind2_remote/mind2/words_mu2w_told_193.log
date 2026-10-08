@@ -1,0 +1,22 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run p2wrsd9a
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261008_170216-p2wrsd9a
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run mubench_mu2w_told_s193
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/p2wrsd9a
+wandb: updating run metadata
+wandb: uploading summary
+wandb: 
+wandb: Run summary:
+wandb: first_broke 0
+wandb: test_breaks 0
+wandb: 
+wandb: 🚀 View run mubench_mu2w_told_s193 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/p2wrsd9a
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 4 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261008_170216-p2wrsd9a/logs
+[mu2w_told seed 193] first glass brick broke 0 | breaks 0/10 | first tries ['held', 'held', 'held', 'held'] | words heard in childhood {'fragile': 238, 'heavy': 33, 'hot': 38} | 141s

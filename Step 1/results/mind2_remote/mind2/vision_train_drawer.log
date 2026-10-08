@@ -1,0 +1,6 @@
+[vision drawer] epoch 0 reconstruction MSE 0.08147
+[vision drawer] epoch 10 reconstruction MSE 0.00154
+[vision drawer] epoch 20 reconstruction MSE 0.00095
+[vision drawer] epoch 30 reconstruction MSE 0.00078
+[vision drawer] epoch 39 reconstruction MSE 0.00065
+[vision drawer] saved results/mind2/vision_models/drawer.pt (scale 0.384)
