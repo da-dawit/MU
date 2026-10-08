@@ -3430,8 +3430,11 @@ after each change into the changed world):
   - Even a perfect volatility learner would not probe them.
 - **The principled next step is learned volatility, not tuning N2.** MU would learn how often its world flips (Behrens et
   al. 2007; Browning et al. 2015): calm in a stable world, watchful where betrayals recur. It would then keep a returning
-  world's cases as live alternatives and feel first. It should pay only in faster-changing worlds; a test with a 50-object
-  period would show it. Not built.
+  world's cases as live alternatives and feel first. It should pay only in faster-changing worlds. Not built.
+- **A 50-object period** (development, seed 1, 600 objects): `mu2e6` ≥ no emotion overall.
+  - press: better in all 12 periods;
+  - push: mean over periods 0.922 vs 0.909, breaks 4 vs 5.
+  So there is no deficit here yet for learned volatility to fix; it stays in the backlog.
 
 **5. A calm parent (tried, no effect; reverted).** Hypothesis for GN2's shortfall: the grown parent decides whether to
 step in by its own FEAR, so firm-but-fine grips look dangerous. Variant: decide on plain beliefs, keep fear for the advice.
