@@ -84,6 +84,8 @@ def make(name, env, seed):
         return MU2EP(seed=seed)
     if base == "mu2ep_wean":                                    # the parent is there in childhood (development), then leaves
         return MU2EP(seed=seed)
+    if base in ("sb3ppo", "sb3td3"):                            # Stable-Baselines3 PPO / TD3 (OBS 5.69): run by sb3_agents
+        return None
     if base == "mu2e2":                                         # emotion with E1 v2 (expected vs unexpected uncertainty, OBS 5.65)
         return MU2EB(seed=seed, e1v2=True)
     if base == "mu2e3":                                         # + the feel law per past case (OBS 5.67)
@@ -333,6 +335,9 @@ def main():
                     "--life objects per generation. Only the dynasty is run (no development or test streams).")
     ap.add_argument("--life", type=int, default=1000)
     ap.add_argument("--leave", type=int, default=300)
+    ap.add_argument("--nonstat", type=int, default=0, help="the CHANGING WORLD (OBS 5.69): the online stream (the RL agents' "
+                    "training stream) alternates every N objects between the ordinary world and the task's changed world "
+                    "(wet / sticky / cold / swollen; the task's own change()), starting ordinary: changes at N, 2N, ...")
     ap.add_argument("--task", default="grasp", choices=TASK_NAMES, help="the MU-Bench suite (OBS 5.65): grasp (MU-Bench, "
                     "--bench v1|v2), push, twist, press, drawer — one interface, every agent unchanged")
     args = ap.parse_args()
@@ -369,6 +374,30 @@ def main():
                                  task=args.task, bench=args.bench),
                      tags=["mubench", name.split("@")[0], args.task])
             out = {}
+            if name.split("@")[0] in ("sb3ppo", "sb3td3"):              # standard-library baselines (OBS 5.69)
+                from sb3_agents import run_sb3
+                trng = np.random.default_rng(10_000 + seed)
+                stream = [sample_object(FAM[i], trng) for i in trng.integers(0, len(FAM), args.online or args.train)]
+                if args.nonstat:
+                    stream = [task.change(o) if (k // args.nonstat) % 2 == 1 else o for k, o in enumerate(stream)]
+                orows, curve, trows = run_sb3(name.split("@")[0], ENV_CLS, seed, stream, evalset if args.eval_curve else None,
+                                              dict(dev=dev, **tests), args.K)
+                out["online"] = compact(orows)
+                if curve:
+                    out["eval_curve"] = curve
+                for k, rows in trows.items():
+                    out[k] = summary(rows); out[k + "_rows"] = rows
+                    out[k]["by_family"] = {f: summary([r for r in rows if r["family"] == f]) for f in sorted({r["family"] for r in rows})}
+                out["seconds"] = time.time() - t0
+                res.setdefault(name, []).append(out)
+                sc = np.array(out["online"]["score"]); br = np.array(out["online"]["broke"])
+                summ = {f"online/auc{n}": float(sc[:n].mean()) for n in (100, 300, 1000, 3000) if len(sc) >= n}
+                summ["online/breaks_total"] = int(br.sum())
+                wb.summary(summ); wb.log(10 ** 6, summ); wb.finish()
+                print(f"[{name} seed {seed}] online AUC {sc.mean():.3f} breaks {int(br.sum())} | " +
+                      " | ".join(f"{k}: succ {v['success']:.2f} brk {v['broke']:.2f}" for k, v in out.items() if isinstance(v, dict) and "first_try_held" in v)
+                      + f" | {out['seconds']:.0f}s", flush=True)
+                continue
             if args.dynasty:
                 out["dynasty"] = run_dynasty(name, seed, FAM, args.dynasty, args.life, args.leave, args.K)
                 out["seconds"] = time.time() - t0
@@ -389,6 +418,8 @@ def main():
                 trng = np.random.default_rng(10_000 + seed)
                 n_train = int(name.split("@")[1]) if "@" in name else args.train
                 train = [sample_object(FAM[i], trng) for i in trng.integers(0, len(FAM), n_train)]
+                if args.nonstat:                                       # the changing world (OBS 5.69)
+                    train = [task.change(o) if (k // args.nonstat) % 2 == 1 else o for k, o in enumerate(train)]
                 agent.train_mode = True
                 ev_set = evalset if (args.eval_curve and "@" not in name) else None
                 tr, ecurve = stream_with_evals(agent, env, train, args.K, ev_set, seed)
@@ -403,6 +434,8 @@ def main():
             elif args.online and name.split("@")[0] not in ONLINE_SKIP:   # the same stream, lived by a fresh instance
                 trng = np.random.default_rng(10_000 + seed)
                 stream = [sample_object(FAM[i], trng) for i in trng.integers(0, len(FAM), args.online)]
+                if args.nonstat:                                       # the changing world (OBS 5.69)
+                    stream = [task.change(o) if (k // args.nonstat) % 2 == 1 else o for k, o in enumerate(stream)]
                 e2 = ENV_CLS(seed); fresh = make(name, e2, seed)
                 orows, ecurve = stream_with_evals(fresh, e2, stream, args.K, evalset if args.eval_curve else None, seed)
                 out["online"] = compact(orows)

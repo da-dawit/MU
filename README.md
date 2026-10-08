@@ -1,5 +1,9 @@
 # IGEN emergent-affect line
 
+> **Whose idea this is.** MU — robots that understand the world as people do, through their own body, felt memory,
+> emotion, a parent across generations, and the stuck feeling that triggers a jump — is **Dawit Chun's idea**. Claude
+> (Anthropic) implemented and tested it under his direction: the code, the benchmark, the experiments and these notes.
+
 The next line of IGEN work. Not a patch on the curriculum scheduler in `igen_ppo/`;
 a new child, a new world, the same parent-child dynasty.
 

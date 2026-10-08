@@ -1,6 +1,8 @@
 # IDEA.md — IGEN emergent-affect line, to the technical detail
 
 Dawit Chun with Claude · first draft 2026-09-21 · current design 2026-10-01 (the next section).
+**The idea is Dawit Chun's** (MU: understanding through the body, felt memory, emotion, the parent across generations,
+the MU jump); Claude implements and tests it under his direction.
 Companions: `docs/ADR.md` (why), `docs/FDR.md` (requirements), `docs/OBS.md` (log),
 `docs/BENCHMARK.md` (how we score), `docs/REFERENCES.md` (verified literature), `Step 1/math/` (what is proved
 before code). **If a number here disagrees with `Step 1/configs/step1.yaml`, the yaml wins and this file gets corrected.**

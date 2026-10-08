@@ -3172,3 +3172,49 @@ in 3,000.
   - restoration by non-discriminating outcomes.
 - Each was fixed on the twin or fast local physics, then confirmed in MuJoCo on fresh seeds (5.67), and finally on unseen
   seeds (5.68).
+
+### 5.69 Building the suggestions: Dawit's attribution, standard baselines, the changing world (registered before any run)
+
+**Attribution.** README and IDEA.md now state that MU is Dawit Chun's idea: understanding through the body, felt memory,
+emotion, the parent across generations, and the MU jump. Claude implements and tests it under his direction.
+
+**Is the simulation standard?**
+- **Yes, the physics engine.** MuJoCo is the widely used, validated simulator (TD3, DDPG, DeepMind Control Suite,
+  robosuite/LIBERO).
+- **No, the tasks.** MU-Bench's scenes, objects, hidden properties, look-alikes, changed worlds and scoring are ours.
+  Breaking is a force threshold, not simulated fracture. The baselines were our own implementations.
+- **Hence:**
+  1. **Standard baselines.** Stable-Baselines3 2.9 PPO and TD3 run on MU-Bench through a Gymnasium wrapper
+     (`step1/mubench/gym_env.py`; `scripts/sb3_agents.py`; agents `sb3ppo`, `sb3td3`). The wrapper passes Gymnasium's
+     `check_env`. Settings are SB3 defaults except PPO n_steps 256 (objects are 1–6 steps) and TD3 action noise 0.1.
+  2. **External benchmarks** (checked 2026-10-08):
+
+     | benchmark | what it tests | fit |
+     |---|---|---|
+     | **LIBERO** (NeurIPS 2023 D&B; robosuite) | lifelong *task sequences* learned from demonstrations | not hidden physics |
+     | **CausalWorld** (ICLR 2021; PyBullet, TriFinger) | interventions on block mass, floor friction, size and pose; curricula | **closest to MU's thesis** |
+     | **THE COLOSSEUM** (RSS 2024; RLBench) | 14 perturbation axes incl. friction and mass | zero-shot robustness of imitation policies |
+     | **Continual World** (NeurIPS 2021; Meta-World) | continual RL over task sequences | changing tasks, not changing physics |
+
+     **Plan:** CausalWorld next (feasibility first); LIBERO once MU-3 has perception and planning.
+  3. **Release MU-Bench** (README, task cards, tests) so others can run and check it.
+
+**The changing world** (`run_mubench.py --nonstat 500`):
+- **The stream:** the 3,000-object online stream switches every 500 objects between the ordinary and the task's changed
+  world (each task's own `change()`, fixed in OBS 5.65), starting ordinary. Changes INTO the changed world at 500, 1500,
+  2500 and BACK at 1000, 2000.
+- **The deep-RL agents** train on this same stream.
+- **The batch** (`run_queue_nonstat.sh`, fresh seeds 170–179): `mu2e5`, `mu2e_noemotion`, `mu2e`, PPO, TD3, RL²,
+  VariBAD, SB3 PPO, SB3 TD3, ladder, oracle. SB3 PPO/TD3 also run on the ordinary suite on seeds 150–159, paired with
+  OBS 5.68.
+- **Predictions, fixed before any changing-world result** (`report_nonstat.py`):
+
+| id | prediction |
+|---|---|
+| N1 | online AUC over the changing stream, emotion − no emotion: CI LB > 0 on ≥ 4/5 tasks |
+| N2 | the changed families' first 10 objects after each change in, emotion − no emotion: LB > 0 on ≥ 4/5 tasks |
+| N3 | MU-2 − every deep-RL baseline incl. SB3 PPO/TD3, online AUC over the changing stream: LB > 0 on every task |
+| N4 | first 10 after each change BACK, emotion − no emotion: LB > −0.05 on every task |
+
+Development evidence: OBS 5.68's 40-object changed stream (emotion +0.04 to +0.06 per changed object on 4 tasks, −0.03
+on push), and one tiny 60-object toy run on press.
