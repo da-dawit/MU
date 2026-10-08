@@ -971,6 +971,10 @@ class MU2EB(MU2E):
         # cases up as look-alikes (each shared word counts like a perfect look-alike), so a glass brick told "fragile" is
         # handled like the eggs and glass jars the child learned the word with, not like the bricks it looks like.
         self.ex_words = []; self.words_now = set()
+        # METACOGNITION (OBS 5.73; IDEA.md "knowing itself"): MU keeps a record of its own raw beliefs and what then
+        # happened (10 bins of belief; with the touch mind) and reports its confidence corrected by that record: a
+        # learned correction of its own over-confidence. It changes no decision, only how well MU knows itself.
+        self.meta_n = np.zeros(10); self.meta_k = np.zeros(10); self._raw_pred = None
         self.last_pred = None
 
     def start_object(self, app):
@@ -986,6 +990,9 @@ class MU2EB(MU2E):
     def observe(self, kind, F, felt):
         out = super().observe(kind, F, felt)
         self.rec_pain.append(float(felt.get("pain", 0.0)))
+        if self.touch_on and kind == "grasp" and self._raw_pred is not None:   # metacognition: remember how it went
+            b = min(int(self._raw_pred * 10), 9); self.meta_n[b] += 1; self.meta_k[b] += float(out == "held")
+            self._raw_pred = None
         if self.touch_on and kind == "probe":                  # how it resisted the gentle test (or pulled on the arm)
             self.felt["touch"] = float(felt.get("heft") or 0.0) or float(felt.get("load") or 0.0)
         return out
@@ -1120,6 +1127,11 @@ class MU2EB(MU2E):
                 return "probe", None
         kind, F = super().choose()
         self.last_pred = round(self._belief_hold(F), 3) if kind == "grasp" else None
+        self._raw_pred = self.last_pred
+        if self.touch_on and self.last_pred is not None:                    # metacognition: correct by its own record
+            b = min(int(self.last_pred * 10), 9); n = self.meta_n[b]
+            if n > 0:
+                self.last_pred = round(float((n * (self.meta_k[b] / n) + 5 * self.last_pred) / (n + 5)), 3)
         return kind, F
 
 
