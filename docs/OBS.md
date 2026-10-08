@@ -3012,3 +3012,7 @@ v2.5) is the natural next piece.
 - The ladder rule ties MU on stable grasp but breaks 465 pucks on push (gentle-first is not safe when "too much" is the
   danger).
 - TD3 is the least sample-efficient and breaks the most everywhere (533–1,087 per 3,000).
+
+**Confirmation run, registered before it ran (2026-10-08):** the suite again (`run_queue_suite2.sh`), with the fixed
+emotion v2 above, on FRESH seeds 130–139 (dynasties 140–149). Every agent is re-run. The predictions S1–S7
+(`report_suite.py`) and GN1–GN6 (`report_gen.py`) are re-tested UNCHANGED.

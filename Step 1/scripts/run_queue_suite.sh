@@ -19,8 +19,8 @@ echo "$CORES cores, $PAR_CPU jobs at a time"
 TASKS="grasp push twist press drawer"
 AGENTS="rl2 varibad ppo td3 mu2e2 mu2e mu2e_noemotion mu2e2_visual ladder oracle"
 GEN_ARMS="mu2eg2 mu2eg2_alone mu2eg2_oracle mu2eg2_calls"
-SEEDS="110 111 112 113 114 115 116 117 118 119"
-GEN_SEEDS="120 121 122 123 124 125 126 127 128 129"
+SEEDS="${SEEDS:-110 111 112 113 114 115 116 117 118 119}"
+GEN_SEEDS="${GEN_SEEDS:-120 121 122 123 124 125 126 127 128 129}"
 
 banner "STAGE 1  gate (tiny): every agent and every dynasty arm on every task"
 rm -rf /tmp/suite_smoke; mkdir -p /tmp/suite_smoke
