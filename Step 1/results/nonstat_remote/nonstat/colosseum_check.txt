@@ -1,0 +1,10 @@
+COL xvfb ok
+COL CoppeliaSim 4.1 ok
+COL PyRep step done
+COL RLBench step done
+COL colosseum step done
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-root'
+COL RLBench ReachTarget reset ok 5.3s
+COL colosseum import ok /tmp/colosseum/robot-colosseum/colosseum/__init__.py
+[CoppeliaSim:loadinfo]   done.
+COL check done

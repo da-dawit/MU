@@ -1,0 +1,19 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+pybullet build time: Aug  3 2020 20:48:56
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+  File "/tmp/cw38/lib/python3.8/site-packages/causal_world/envs/__init__.py", line 1, in <module>
+    from causal_world.envs.causalworld import CausalWorld
+  File "/tmp/cw38/lib/python3.8/site-packages/causal_world/envs/causalworld.py", line 7, in <module>
+    from causal_world.envs.scene.stage import Stage
+  File "/tmp/cw38/lib/python3.8/site-packages/causal_world/envs/scene/stage.py", line 2, in <module>
+    from causal_world.envs.scene.objects import Cuboid, StaticCuboid, MeshObject
+  File "/tmp/cw38/lib/python3.8/site-packages/causal_world/envs/scene/objects.py", line 3, in <module>
+    from causal_world.utils.rotation_utils import rotate_points, \
+  File "/tmp/cw38/lib/python3.8/site-packages/causal_world/utils/rotation_utils.py", line 1, in <module>
+    from scipy.spatial.transform import Rotation as R
+ModuleNotFoundError: No module named 'scipy'
+CW check done

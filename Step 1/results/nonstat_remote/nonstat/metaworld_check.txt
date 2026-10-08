@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+  File "/tmp/mw312/lib/python3.12/site-packages/metaworld/__init__.py", line 18, in <module>
+    import metaworld.env_dict as _env_dict
+  File "/tmp/mw312/lib/python3.12/site-packages/metaworld/env_dict.py", line 15, in <module>
+    from metaworld import envs
+  File "/tmp/mw312/lib/python3.12/site-packages/metaworld/envs/__init__.py", line 1, in <module>
+    from metaworld.envs.sawyer_assembly_peg_v3 import SawyerNutAssemblyEnvV3
+  File "/tmp/mw312/lib/python3.12/site-packages/metaworld/envs/sawyer_assembly_peg_v3.py", line 11, in <module>
+    from metaworld.sawyer_xyz_env import RenderMode, SawyerXYZEnv
+  File "/tmp/mw312/lib/python3.12/site-packages/metaworld/sawyer_xyz_env.py", line 13, in <module>
+    from gymnasium.envs.mujoco import MujocoEnv as mjenv_gym
+  File "/tmp/mw312/lib/python3.12/site-packages/gymnasium/envs/mujoco/__init__.py", line 2, in <module>
+    from gymnasium.envs.mujoco.mujoco_rendering import MujocoRenderer
+  File "/tmp/mw312/lib/python3.12/site-packages/gymnasium/envs/mujoco/mujoco_rendering.py", line 8, in <module>
+    from packaging.version import Version
+ModuleNotFoundError: No module named 'packaging'
+MW check done

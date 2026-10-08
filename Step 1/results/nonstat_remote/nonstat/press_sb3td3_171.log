@@ -1,0 +1,34 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261008_095425-1mjz9cma
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run mubench_press_sb3td3_s171
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/1mjz9cma
+wandb: updating run metadata
+wandb: uploading wandb-summary.json; uploading config.yaml
+wandb: uploading history steps 0-0, summary
+wandb: 
+wandb: Run history:
+wandb:       global_update ▁
+wandb:       online/auc100 ▁
+wandb:      online/auc1000 ▁
+wandb:       online/auc300 ▁
+wandb:      online/auc3000 ▁
+wandb: online/breaks_total ▁
+wandb: 
+wandb: Run summary:
+wandb:       global_update 1000000
+wandb:       online/auc100 0.5523
+wandb:      online/auc1000 0.52988
+wandb:       online/auc300 0.5241
+wandb:      online/auc3000 0.52183
+wandb: online/breaks_total 1275
+wandb: 
+wandb: 🚀 View run mubench_press_sb3td3_s171 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/1mjz9cma
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 4 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261008_095425-1mjz9cma/logs
+[sb3td3 seed 171] online AUC 0.522 breaks 1275 | dev: succ 0.50 brk 0.50 | familiar: succ 0.63 brk 0.37 | lookalike_jars: succ 0.43 brk 0.57 | novel: succ 0.67 brk 0.33 | changed: succ 0.60 brk 0.40 | 46s

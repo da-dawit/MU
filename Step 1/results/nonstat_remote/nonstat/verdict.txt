@@ -1,0 +1,115 @@
+
+=== grasp: per 500 objects (ordinary / CHANGED alternating), AUC, breaks, first-10 after a change in / back ===
+  oracle          regimes 0.946 0.946 0.945 0.945 0.946 0.946 | AUC 0.9457 breaks    13.0 | in 0.950 back 0.950
+  mu2e5           regimes 0.927 0.920 0.931 0.927 0.931 0.929 | AUC 0.9274 breaks    14.5 | in 0.876 back 0.915
+  mu2e            regimes 0.908 0.919 0.930 0.925 0.931 0.924 | AUC 0.9229 breaks    24.2 | in 0.871 back 0.923
+  mu2e_noemotion  regimes 0.920 0.910 0.927 0.911 0.928 0.912 | AUC 0.9181 breaks    14.7 | in 0.840 back 0.917
+  ladder          regimes 0.911 0.901 0.911 0.900 0.912 0.901 | AUC 0.9059 breaks    13.0 | in 0.801 back 0.849
+  varibad         regimes 0.804 0.911 0.924 0.927 0.929 0.931 | AUC 0.9044 breaks    72.5 | in 0.825 back 0.918
+  rl2             regimes 0.778 0.897 0.921 0.915 0.923 0.924 | AUC 0.8931 breaks    84.8 | in 0.775 back 0.904
+  sb3ppo          regimes 0.691 0.692 0.825 0.886 0.918 0.923 | AUC 0.8225 breaks   277.0 | in 0.740 back 0.897
+  ppo             regimes 0.673 0.643 0.775 0.828 0.894 0.910 | AUC 0.7872 breaks   333.1 | in 0.666 back 0.864
+  sb3td3          regimes 0.634 0.653 0.667 0.691 0.696 0.687 | AUC 0.6712 breaks   823.3 | in 0.934 back 0.944
+  td3             regimes 0.606 0.613 0.605 0.627 0.656 0.670 | AUC 0.6294 breaks   926.9 | in 0.945 back 0.946
+
+=== push: per 500 objects (ordinary / CHANGED alternating), AUC, breaks, first-10 after a change in / back ===
+  mu2e5           regimes 0.936 0.934 0.939 0.934 0.939 0.933 | AUC 0.9360 breaks     9.8 | in 0.888 back 0.927
+  mu2e            regimes 0.928 0.927 0.932 0.937 0.934 0.938 | AUC 0.9327 breaks     8.3 | in 0.888 back 0.926
+  oracle          regimes 0.934 0.929 0.931 0.929 0.932 0.929 | AUC 0.9308 breaks     0.0 | in 0.950 back 0.950
+  mu2e_noemotion  regimes 0.929 0.913 0.930 0.931 0.931 0.931 | AUC 0.9275 breaks    16.0 | in 0.887 back 0.930
+  rl2             regimes 0.548 0.840 0.869 0.870 0.883 0.877 | AUC 0.8145 breaks   269.3 | in 0.794 back 0.853
+  varibad         regimes 0.555 0.779 0.815 0.836 0.855 0.860 | AUC 0.7836 breaks   322.7 | in 0.752 back 0.722
+  sb3td3          regimes 0.571 0.725 0.832 0.826 0.869 0.863 | AUC 0.7810 breaks   456.5 | in 0.634 back 0.754
+  td3             regimes 0.473 0.727 0.805 0.825 0.877 0.874 | AUC 0.7635 breaks   500.6 | in 0.655 back 0.724
+  ladder          regimes 0.721 0.728 0.723 0.726 0.717 0.728 | AUC 0.7240 breaks   470.2 | in 0.896 back 0.879
+  sb3ppo          regimes 0.384 0.529 0.654 0.778 0.831 0.854 | AUC 0.6716 breaks   660.3 | in 0.638 back 0.655
+  ppo             regimes 0.368 0.431 0.519 0.625 0.653 0.753 | AUC 0.5580 breaks   914.4 | in 0.551 back 0.459
+
+=== twist: per 500 objects (ordinary / CHANGED alternating), AUC, breaks, first-10 after a change in / back ===
+  oracle          regimes 0.950 0.950 0.950 0.950 0.950 0.950 | AUC 0.9500 breaks     0.0 | in 0.950 back 0.950
+  mu2e5           regimes 0.935 0.930 0.938 0.930 0.938 0.934 | AUC 0.9341 breaks     0.5 | in 0.895 back 0.941
+  mu2e_noemotion  regimes 0.928 0.915 0.929 0.920 0.930 0.920 | AUC 0.9237 breaks     1.7 | in 0.903 back 0.950
+  mu2e            regimes 0.919 0.913 0.927 0.917 0.929 0.919 | AUC 0.9206 breaks     6.9 | in 0.909 back 0.945
+  ladder          regimes 0.872 0.858 0.873 0.859 0.874 0.858 | AUC 0.8658 breaks     0.0 | in 0.850 back 0.897
+  varibad         regimes 0.670 0.782 0.880 0.901 0.915 0.919 | AUC 0.8444 breaks   192.9 | in 0.855 back 0.921
+  rl2             regimes 0.650 0.758 0.883 0.873 0.898 0.879 | AUC 0.8236 breaks   205.4 | in 0.769 back 0.924
+  sb3ppo          regimes 0.597 0.644 0.751 0.806 0.877 0.895 | AUC 0.7616 breaks   397.7 | in 0.811 back 0.911
+  ppo             regimes 0.580 0.572 0.642 0.656 0.723 0.765 | AUC 0.6562 breaks   656.9 | in 0.748 back 0.903
+  sb3td3          regimes 0.553 0.634 0.669 0.672 0.659 0.664 | AUC 0.6419 breaks   910.4 | in 0.945 back 0.947
+  td3             regimes 0.519 0.541 0.568 0.685 0.746 0.777 | AUC 0.6394 breaks   855.0 | in 0.919 back 0.936
+
+=== press: per 500 objects (ordinary / CHANGED alternating), AUC, breaks, first-10 after a change in / back ===
+  oracle          regimes 0.950 0.950 0.950 0.950 0.950 0.950 | AUC 0.9500 breaks     0.0 | in 0.950 back 0.950
+  mu2e5           regimes 0.936 0.931 0.939 0.934 0.939 0.936 | AUC 0.9358 breaks     0.7 | in 0.913 back 0.942
+  mu2e            regimes 0.926 0.916 0.927 0.915 0.929 0.921 | AUC 0.9225 breaks     2.8 | in 0.902 back 0.946
+  mu2e_noemotion  regimes 0.923 0.914 0.932 0.913 0.931 0.914 | AUC 0.9212 breaks     1.5 | in 0.876 back 0.947
+  varibad         regimes 0.692 0.807 0.902 0.917 0.928 0.925 | AUC 0.8620 breaks   162.2 | in 0.843 back 0.926
+  ladder          regimes 0.860 0.848 0.864 0.857 0.867 0.849 | AUC 0.8573 breaks    95.3 | in 0.827 back 0.875
+  rl2             regimes 0.667 0.830 0.889 0.895 0.900 0.899 | AUC 0.8468 breaks   167.1 | in 0.782 back 0.892
+  sb3ppo          regimes 0.614 0.655 0.787 0.848 0.883 0.905 | AUC 0.7819 breaks   353.3 | in 0.812 back 0.902
+  td3             regimes 0.551 0.735 0.792 0.828 0.851 0.859 | AUC 0.7692 breaks   487.8 | in 0.930 back 0.947
+  ppo             regimes 0.593 0.597 0.698 0.738 0.789 0.822 | AUC 0.7062 breaks   545.1 | in 0.788 back 0.909
+  sb3td3          regimes 0.651 0.695 0.696 0.694 0.720 0.720 | AUC 0.6961 breaks   732.8 | in 0.941 back 0.944
+
+=== drawer: per 500 objects (ordinary / CHANGED alternating), AUC, breaks, first-10 after a change in / back ===
+  oracle          regimes 0.950 0.950 0.950 0.950 0.950 0.950 | AUC 0.9500 breaks     0.0 | in 0.950 back 0.950
+  mu2e5           regimes 0.934 0.935 0.937 0.936 0.938 0.938 | AUC 0.9364 breaks     0.7 | in 0.928 back 0.950
+  mu2e            regimes 0.912 0.924 0.928 0.924 0.929 0.927 | AUC 0.9240 breaks     8.3 | in 0.925 back 0.950
+  mu2e_noemotion  regimes 0.925 0.910 0.928 0.912 0.926 0.910 | AUC 0.9185 breaks     1.5 | in 0.879 back 0.946
+  varibad         regimes 0.793 0.921 0.933 0.933 0.939 0.938 | AUC 0.9096 breaks    65.0 | in 0.921 back 0.947
+  rl2             regimes 0.781 0.907 0.923 0.921 0.928 0.911 | AUC 0.8951 breaks    70.1 | in 0.898 back 0.926
+  ladder          regimes 0.881 0.867 0.882 0.866 0.882 0.867 | AUC 0.8741 breaks     0.0 | in 0.851 back 0.900
+  sb3ppo          regimes 0.669 0.788 0.892 0.920 0.930 0.932 | AUC 0.8551 breaks   191.9 | in 0.931 back 0.941
+  ppo             regimes 0.675 0.725 0.788 0.849 0.900 0.919 | AUC 0.8092 breaks   296.1 | in 0.876 back 0.938
+  sb3td3          regimes 0.665 0.694 0.690 0.695 0.686 0.674 | AUC 0.6840 breaks   775.6 | in 0.950 back 0.950
+  td3             regimes 0.628 0.669 0.687 0.704 0.667 0.698 | AUC 0.6755 breaks   744.6 | in 0.909 back 0.949
+
+N1 grasp   AUC, emotion - no emotion +0.0093 [+0.0072, +0.0112]
+N1 push    AUC, emotion - no emotion +0.0085 [+0.0066, +0.0107]
+N1 twist   AUC, emotion - no emotion +0.0105 [+0.0070, +0.0145]
+N1 press   AUC, emotion - no emotion +0.0146 [+0.0124, +0.0169]
+N1 drawer  AUC, emotion - no emotion +0.0179 [+0.0159, +0.0201]
+N1 -> PASS (5/5 tasks)
+N2 grasp   first 10 after a change, emotion - no emotion +0.0362 [+0.0184, +0.0526]
+N2 push    first 10 after a change, emotion - no emotion +0.0017 [-0.0191, +0.0232]
+N2 twist   first 10 after a change, emotion - no emotion -0.0080 [-0.0326, +0.0133]
+N2 press   first 10 after a change, emotion - no emotion +0.0365 [+0.0248, +0.0492]
+N2 drawer  first 10 after a change, emotion - no emotion +0.0493 [+0.0342, +0.0645]
+N2 -> FAIL (3/5 tasks)
+N3 grasp   AUC, MU-2 - ppo      +0.140 [+0.133, +0.148]
+N3 grasp   AUC, MU-2 - td3      +0.298 [+0.267, +0.321]
+N3 grasp   AUC, MU-2 - rl2      +0.034 [+0.030, +0.040]
+N3 grasp   AUC, MU-2 - varibad  +0.023 [+0.020, +0.026]
+N3 grasp   AUC, MU-2 - sb3ppo   +0.105 [+0.098, +0.111]
+N3 grasp   AUC, MU-2 - sb3td3   +0.256 [+0.192, +0.304]
+N3 push    AUC, MU-2 - ppo      +0.378 [+0.367, +0.389]
+N3 push    AUC, MU-2 - td3      +0.173 [+0.152, +0.195]
+N3 push    AUC, MU-2 - rl2      +0.121 [+0.116, +0.130]
+N3 push    AUC, MU-2 - varibad  +0.152 [+0.143, +0.162]
+N3 push    AUC, MU-2 - sb3ppo   +0.264 [+0.260, +0.269]
+N3 push    AUC, MU-2 - sb3td3   +0.155 [+0.111, +0.203]
+N3 twist   AUC, MU-2 - ppo      +0.278 [+0.267, +0.289]
+N3 twist   AUC, MU-2 - td3      +0.295 [+0.241, +0.349]
+N3 twist   AUC, MU-2 - rl2      +0.111 [+0.085, +0.147]
+N3 twist   AUC, MU-2 - varibad  +0.090 [+0.083, +0.096]
+N3 twist   AUC, MU-2 - sb3ppo   +0.173 [+0.165, +0.181]
+N3 twist   AUC, MU-2 - sb3td3   +0.292 [+0.214, +0.368]
+N3 press   AUC, MU-2 - ppo      +0.230 [+0.223, +0.237]
+N3 press   AUC, MU-2 - td3      +0.167 [+0.130, +0.206]
+N3 press   AUC, MU-2 - rl2      +0.089 [+0.079, +0.102]
+N3 press   AUC, MU-2 - varibad  +0.074 [+0.069, +0.079]
+N3 press   AUC, MU-2 - sb3ppo   +0.154 [+0.149, +0.158]
+N3 press   AUC, MU-2 - sb3td3   +0.240 [+0.139, +0.334]
+N3 drawer  AUC, MU-2 - ppo      +0.127 [+0.119, +0.135]
+N3 drawer  AUC, MU-2 - td3      +0.261 [+0.219, +0.292]
+N3 drawer  AUC, MU-2 - rl2      +0.041 [+0.038, +0.045]
+N3 drawer  AUC, MU-2 - varibad  +0.027 [+0.025, +0.029]
+N3 drawer  AUC, MU-2 - sb3ppo   +0.081 [+0.078, +0.086]
+N3 drawer  AUC, MU-2 - sb3td3   +0.252 [+0.204, +0.281]
+N3 -> PASS
+N4 grasp   first 10 after changing back, emotion - no emotion -0.0017 [-0.0089, +0.0038]
+N4 push    first 10 after changing back, emotion - no emotion -0.0031 [-0.0083, +0.0015]
+N4 twist   first 10 after changing back, emotion - no emotion -0.0085 [-0.0110, -0.0060]
+N4 press   first 10 after changing back, emotion - no emotion -0.0052 [-0.0085, -0.0015]
+N4 drawer  first 10 after changing back, emotion - no emotion +0.0040 [+0.0010, +0.0072]
+N4 -> PASS

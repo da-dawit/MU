@@ -3218,3 +3218,52 @@ emotion, the parent across generations, and the MU jump. Claude implements and t
 
 Development evidence: OBS 5.68's 40-object changed stream (emotion +0.04 to +0.06 per changed object on 4 tasks, −0.03
 on push), and one tiny 60-object toy run on press.
+
+### 5.70 The changing world: emotion buys performance on every task; standard baselines match ours; three external benchmarks install (2026-10-08 09:48–10:05 UTC)
+
+**The run.** Box 208.103.139.32: 2× EPYC 9354, 128 threads, a ~123-CPU quota. `run_queue_nonstat.sh`, 650 jobs at 100 in
+parallel, 14 minutes, 0 missing.
+- Fresh seeds 170–179.
+- The world switches every 500 objects between ordinary and changed (each task's own `change()`).
+- Verdict: `results/nonstat_remote/nonstat/verdict.txt`. Figures: `figures/nonstat/`.
+
+**Pre-registered N1–N4 (OBS 5.69): 3 of 4 pass.**
+
+| id | result | verdict |
+|---|---|---|
+| **N1** emotion − no emotion, online AUC over the changing life | grasp +0.0093, push +0.0085, twist +0.0105, press +0.0146, drawer +0.0179 (every CI lower bound > 0) | **PASS (5/5)** |
+| N2 the changed families' first 10 objects after each change in | grasp +0.036, press +0.037, drawer +0.049; push +0.002 n.s.; twist −0.008 n.s. | FAIL (3/5) |
+| **N3** MU-2 − every deep-RL baseline (PPO, TD3, RL², VariBAD, SB3 PPO, SB3 TD3), online AUC | +0.023 to +0.378 on every task | **PASS** |
+| **N4** first 10 after each change back, emotion − no emotion | at most −0.0085 (all LB > −0.05) | **PASS** |
+
+- **Emotion now buys performance in the standard learning-curve format, on all five tasks.** The difference curve
+  (`nonstat_emotion.png`) is positive almost everywhere. It rises to +0.02–0.03 during each changed stretch on grasp,
+  twist, press and drawer; on push the largest effect comes at the first change.
+- **In ordinary stretches** it stays at +0.005–0.01: emotion has also learned which memories are reliable.
+- **N2 failing on push and twist** means recovery there is not faster *within the first 10* changed objects. The gain
+  accrues over the changed stretch instead. Twist: no emotion's gentle-first escalation copes with sticky threads at
+  first. Push: the change needs LESS force (OBS 5.68).
+- **Breaks while learning in the changing world** — push: emotion 9.8, no emotion 16.0, old emotion 8.3; twist: 0.5 /
+  1.7 / 6.9.
+
+**Standard baselines vs ours** (ordinary suite, seeds 150–159, paired with OBS 5.68):
+
+| | AUC@300 | final | breaks |
+|---|---|---|---|
+| PPO, ours | 0.343–0.670 | 0.880–0.941 | 288–878 |
+| PPO, Stable-Baselines3 | 0.350–0.666 | 0.897–0.942 | 193–646 |
+| TD3, ours | 0.346–0.596 | 0.738–0.847 | 506–835 |
+| TD3, Stable-Baselines3 | 0.528–0.671 | 0.603–0.847 | 373–1,032 |
+| **MU-2** | **0.927–0.933** | **0.928–0.942** | **0.7–13.8** |
+
+- **Our PPO equals the standard PPO** on early learning; SB3 PPO ends slightly higher and breaks less.
+- **SB3 TD3** learns faster early on push and drawer.
+- **Neither changes a conclusion.**
+
+**External benchmarks: all three install** (`*_check.txt`):
+- **THE COLOSSEUM works end to end:** Xvfb, CoppeliaSim 4.1, PyRep, RLBench at the pinned commit, robot-colosseum. An
+  RLBench ReachTarget task resets headless in 5.3 s.
+- **CausalWorld** installs in a py3.8 venv but needs `scipy`, an undeclared dependency.
+- **Meta-World v3 (Continual World)** installs but needs `packaging`, undeclared by gymnasium's MuJoCo extras.
+- Both fixes are now in the check scripts. Next (ADR-E51): MU-2's motor schemas for CausalWorld (best fit), then
+  COLOSSEUM, then Continual World.

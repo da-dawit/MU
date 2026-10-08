@@ -5,7 +5,7 @@
 set -u
 command -v uv >/dev/null || pip install -q uv
 uv venv -q -p 3.12 /tmp/mw312 2>&1 | tail -1
-uv pip install -q --python /tmp/mw312/bin/python metaworld 2>&1 | tail -2
+uv pip install -q --python /tmp/mw312/bin/python metaworld packaging 2>&1 | tail -2   # packaging: undeclared by the gymnasium mujoco extras (OBS 5.70)
 /tmp/mw312/bin/python - <<'PY' 2>&1 | tail -20
 import time, numpy as np, gymnasium as gym
 import metaworld
