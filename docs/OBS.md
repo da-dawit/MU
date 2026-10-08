@@ -3424,6 +3424,26 @@ after each change into the changed world):
   trace on the Mac; the batch keeps per-object trails.
 - **The trade-off.** MU-2 commits to the present world: +0.007 per object over every ordinary period. It pays about
   half a lost object when the old world returns. Net, it still wins (N1 5/5).
+- **At this world's volatility, committing is rational.**
+  - The world flips every 500 objects, so the chance it flipped since the last steel puck is about 0.007.
+  - Feeling every steel puck first would cost 0.03 per puck to save about 0.003.
+  - Even a perfect volatility learner would not probe them.
 - **The principled next step is learned volatility, not tuning N2.** MU would learn how often its world flips (Behrens et
   al. 2007; Browning et al. 2015): calm in a stable world, watchful where betrayals recur. It would then keep a returning
-  world's cases as live alternatives and feel first. Not built.
+  world's cases as live alternatives and feel first. It should pay only in faster-changing worlds; a test with a 50-object
+  period would show it. Not built.
+
+**5. A calm parent (tried, no effect; reverted).** Hypothesis for GN2's shortfall: the grown parent decides whether to
+step in by its own FEAR, so firm-but-fine grips look dangerous. Variant: decide on plain beliefs, keep fear for the advice.
+Twin dynasty (gen 0 alone 600 objects; gen 1 raised 200), seeds 1–2:
+
+| seed | alone: breaks / dyad | fearful parent: breaks / warnings / calls / dyad | calm parent | oracle parent |
+|---|---|---|---|---|
+| 1 | 0 / 0.931 | 1 / 4 / 5 / 0.924 | 1 / 4 / 6 / 0.924 | 1 / 0 / 7 / 0.926 |
+| 2 | 2 / 0.922 | 2 / 3 / 7 / 0.920 | identical | — |
+
+- Warnings are already rare (3–4 per childhood).
+- The parent's cost is mostly the child's honest calls.
+- The child alone breaks almost nothing, so there is little to protect: even the oracle parent's childhood scores below
+  the child alone.
+- GN2 is a ceiling effect of a safe child, not over-protection.
