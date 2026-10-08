@@ -26,7 +26,7 @@ import glob, json, os, sys
 import numpy as np
 
 TASKS = ("grasp", "push", "twist", "press", "drawer")
-MU, NOEMO, VIS = "mu2e2", "mu2e_noemotion", "mu2e2_visual"
+MU, NOEMO, VIS = os.environ.get("SUITE_MU", "mu2e2"), "mu2e_noemotion", "mu2e2_visual"
 RL = ("ppo", "td3", "rl2", "varibad")
 
 

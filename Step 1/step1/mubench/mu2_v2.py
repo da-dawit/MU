@@ -689,7 +689,7 @@ class MU2E(MU2v24):
 
     def __init__(self, *a, link: bool = True, mood_fear: bool = True, jump: bool = True, q0: float = 0.002,
                  hazard_gain: float = 0.3, mood_rate: float = 0.3, fear_base: float = 0.75, e1v2: bool = False,
-                 hcp: float = 0.5, **kw):
+                 hcp: float = 0.5, feel_law: bool = False, **kw):
         super().__init__(*a, **kw)
         self.link, self.mood_fear, self.jump_on = link, mood_fear, jump
         # E1 v2 (OBS 5.65): EXPECTED vs UNEXPECTED uncertainty (Yu & Dayan 2005), held per memory. v1 judged surprise
@@ -704,6 +704,12 @@ class MU2E(MU2v24):
         self.e1v2 = e1v2
         self.ex_hits, self.ex_miss, self.ex_run, self.ex_e2, self.ex_rt = [], [], [], [], []
         self.ex_shock = []                  # v2: a surprising object's immediate, targeted shock to the cases it contradicted
+        # the FEEL LAW (OBS 5.67; v2.5's law, applied per past case): what a past object never showed about breaking is
+        # filled from the experience of ITS felt class — things too heavy for the gentle heft have, in MU's experience,
+        # never broken — instead of from all experience. A past brick held at 10 N then answers "would 20 N crush it?" with
+        # "heavy things don't break", not with fear's generic guess; light past objects keep the cautious fill.
+        self.feel_law = feel_law
+        self.cls_b = np.zeros((2, NF)); self.cls_s = np.zeros((2, NF)); self.cls_n = np.zeros(2)
         # v2 separates two jobs v1 gave one hazard: hcp is the prior that a KIND changed at this object (judged per object,
         # raised by mood), while every memory keeps fading only slowly (q0 + gain x mood, E2)
         self.hcp = hcp
@@ -770,6 +776,13 @@ class MU2E(MU2v24):
             self.fear = float(self.fear_base + (0.97 - self.fear_base) * np.tanh(3 * self.anx))
         if self.jumped is not None:                                         # E4: remember what the jump did
             self.jump_ab[self.jumped] += (1.0, 0.0) if success else (0.0, 1.0)
+        if self.feel_law and self.felt["gentle"] is not None:              # the feel law's experience, per felt class
+            g = int(self.felt["gentle"]); self.cls_n[g] += 1
+            for F, out, pr in self.rec:
+                if out == "broke":
+                    self.cls_b[g] += FORCES >= F
+                else:
+                    self.cls_s[g] += FORCES <= F
         n_before = len(self.exemplars)
         super().end_object(success, attempts, probes)
         if len(self.exemplars) > n_before:
@@ -854,6 +867,34 @@ class MU2E(MU2v24):
     def start_object(self, app):
         super().start_object(app)
         self.jumped = None
+
+    def _ex_rows(self, idx):
+        PB, PH = super()._ex_rows(idx)
+        if not self.feel_law:
+            return PB, PH
+        q = self.fear if self.fear else 0.5
+        fills = {}
+        for r, i in enumerate(idx):
+            g = self.ex_felt[i]["gentle"] if i < len(self.ex_felt) else None
+            if g is None or self.cls_n[int(g)] < 5:
+                continue
+            g = int(g)
+            if g not in fills:                                              # the class's break prior, with v2.4's floor
+                cb = beta_upper(0.5 + self.pop_w * self.cls_b[g], 0.5 + self.pop_w * self.cls_s[g], q, self.rng)
+                if self.cls_b[g].any():
+                    floor = FORCES[int(np.argmax(self.cls_b[g] > 0))]
+                    cb = np.where(FORCES >= floor, float(beta_upper(0.5, 0.5, q)), cb)
+                fills[g] = np.maximum.accumulate(cb)
+            rec = self.exemplars[i][1]
+            broke = [F for F, o, pr in rec if o == "broke"]; surv = [F for F, o, pr in rec if o != "broke"]
+            unknown = np.ones(NF, bool)
+            if broke:
+                unknown &= ~(FORCES >= min(broke))
+            if surv:
+                unknown &= ~(FORCES <= max(surv))
+            PB[r, unknown] = fills[g][unknown]
+        PB[:, FORCES <= self.safe] = 0.0
+        return PB, PH
 
     # past cases count by how much they are still trusted
     def _look_alikes(self):

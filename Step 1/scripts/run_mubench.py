@@ -86,6 +86,8 @@ def make(name, env, seed):
         return MU2EP(seed=seed)
     if base == "mu2e2":                                         # emotion with E1 v2 (expected vs unexpected uncertainty, OBS 5.65)
         return MU2EB(seed=seed, e1v2=True)
+    if base == "mu2e3":                                         # + the feel law per past case (OBS 5.67)
+        return MU2EB(seed=seed, e1v2=True, feel_law=True)
     if base == "mu2e2_visual":                                  # the same mind with looks only: no feel, no probe (S7)
         return MU2EB(seed=seed, e1v2=True, felt=False, probe=False)
     if base in ("mu2eg2", "mu2eg2_alone", "mu2eg2_oracle", "mu2eg2_calls"):   # the dynasty with E1 v2
