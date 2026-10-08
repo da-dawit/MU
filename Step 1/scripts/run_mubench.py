@@ -94,6 +94,8 @@ def make(name, env, seed):
         return MU2EB(seed=seed, e1v2=True, blame_looks=True)
     if base == "mu2e5":                                         # + blame by looks + the feel law (OBS 5.67)
         return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True)
+    if base == "mu2e6":                                         # + touch: the probe's felt resistance (OBS 5.71)
+        return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True, touch=True)
     if base == "mu2e5_visual":                                  # the same mind with looks only (S7)
         return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True, felt=False, probe=False)
     if base in ("mu2eg5", "mu2eg5_alone", "mu2eg5_oracle", "mu2eg5_calls"):   # the dynasty with the final emotion

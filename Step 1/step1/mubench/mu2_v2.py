@@ -704,6 +704,7 @@ class MU2E(MU2v24):
         self.e1v2 = e1v2
         self.ex_hits, self.ex_miss, self.ex_run, self.ex_e2, self.ex_rt = [], [], [], [], []
         self.ex_shock = []                  # v2: a surprising object's immediate, targeted shock to the cases it contradicted
+        self.vigil = []                     # OBS 5.71: [appearance, strength] of recent surprises (vigilance, with touch)
         # the FEEL LAW (OBS 5.67; v2.5's law, applied per past case): what a past object never showed about breaking is
         # filled from the experience of ITS felt class — things too heavy for the gentle heft have, in MU's experience,
         # never broken — instead of from all experience. A past brick held at 10 N then answers "would 20 N crush it?" with
@@ -853,6 +854,8 @@ class MU2E(MU2v24):
         # surprise is small and the group already weighs less than that, so nothing is shocked.
         target = (1.0 - shock) / max(shock, 1e-6)
         factor = min(1.0, target / Ww) if Ww > 0 else 1.0
+        if wrong_share > 0.5 and shock > 0.5:                              # a genuine surprise: be vigilant with look-alikes
+            self.vigil = [v for v in self.vigil if v[1] > 0.1] + [[self.app.copy(), 1.0]]
         for i, r_i, hit in dec:
             if hit > 0.5:                                                    # right, in proportion to how many were wrong:
                 keep = 1.0 - wrong_share                                     # agreeing with everyone restores nothing (a wet
@@ -947,20 +950,67 @@ class MU2EB(MU2E):
     concepts, with plain means — fear shapes what MU does, not what it believes); the runner stores it with the outcome,
     so the calibration of MU's knowledge of itself can be measured (IDEA.md, ADR-E49: knowing itself)."""
 
-    def __init__(self, *a, w_pain: float = 0.05, **kw):
+    def __init__(self, *a, w_pain: float = 0.05, touch: bool = False, **kw):
         super().__init__(*a, **kw)
         self.w_pain = w_pain
         self.ex_pain = []; self.rec_pain = []
+        # TOUCH (OBS 5.71): the gentle probe's felt RESISTANCE (how stiff the button, how tight the lid, how stuck the
+        # drawer, how heavily the arm was pulled) is remembered with every case and makes cases that felt alike count as
+        # alike; and feeling first is valued by what the touch would tell (cases that look alike but felt different and
+        # needed different things), not only by whether the gentlest level already worked. Vigilance after a change
+        # follows by itself: the look-alikes then split into an old and a new kind that feel different.
+        self.touch_on = touch
         self.last_pred = None
 
     def start_object(self, app):
         super().start_object(app)
         self.rec_pain = []
+        self.felt["touch"] = None
 
     def observe(self, kind, F, felt):
         out = super().observe(kind, F, felt)
         self.rec_pain.append(float(felt.get("pain", 0.0)))
+        if self.touch_on and kind == "probe":                  # how it resisted the gentle test (or pulled on the arm)
+            self.felt["touch"] = float(felt.get("heft") or 0.0) or float(felt.get("load") or 0.0)
         return out
+
+    def _ex_felt_lik(self, fo):
+        L = super()._ex_felt_lik(fo)
+        if self.touch_on:
+            t, to = self.felt.get("touch"), fo.get("touch")
+            if t is not None and to is not None:                # felt alike = alike (a quarter of the reading's size)
+                s = 0.25 * max(abs(t), abs(to), 0.02)
+                L *= float(np.exp(-(t - to) ** 2 / (2 * s * s)))
+        return L
+
+    def _touch_voi(self):
+        """What feeling first is worth through the TOUCH: group the look-alike cases by how they felt (x1.4 bins); after the
+        probe MU would know the group, so the value is the expected best plan within the group it turns out to be in,
+        minus the best plan now (cases never touched stay in every group)."""
+        la = self._look_alikes()
+        if not la:
+            return 0.0
+        idx = [i for i, _ in la]
+        tt = np.array([self.ex_felt[i].get("touch") if self.ex_felt[i].get("touch") is not None else np.nan for i in idx], float)
+        known = np.isfinite(tt) & (tt > 0)
+        if known.sum() < 2:
+            return 0.0
+        PB, PH = self._ex_rows(idx); w = self._ex_posterior(la, PB, PH)
+        if w is None or w[known].sum() <= 0:
+            return 0.0
+        k_left = max(self.K - self.used, 1)
+        best = lambda Q: float(max(0.0, np.max(Q))) if np.isfinite(Q).any() else 0.0
+        v_now = best(self._plan(w, PB, PH, self.lo, k_left))
+        bins = np.full(len(idx), np.nan); bins[known] = np.floor(np.log(tt[known]) / 0.35)
+        exp_v = 0.0; wk = w[known].sum()
+        for b in np.unique(bins[known]):
+            m = (bins == b) | ~known
+            wb = w * m
+            if wb.sum() <= 0:
+                continue
+            exp_v += (w[known & (bins == b)].sum() / wk) * best(self._plan(wb / wb.sum(), PB, PH, self.lo, k_left))
+        p_break = float(w @ PB[:, self._pi]) if FORCES[self._pi] > self.safe else 0.0
+        return (1 - p_break) * exp_v - v_now
 
     def end_object(self, success, attempts, probes):
         n = len(self.exemplars)
@@ -992,6 +1042,8 @@ class MU2EB(MU2E):
 
     def _voi(self):
         v = super()._voi()
+        if self.touch_on and np.isfinite(v):
+            v = max(v, self._touch_voi())
         return v - self.w_pain * self._expected_pain() if np.isfinite(v) else v
 
     def _belief_hold(self, F):
@@ -1037,6 +1089,15 @@ class MU2EB(MU2E):
         return 0.5
 
     def choose(self):
+        if (self.touch_on and self.vigil and self.can_probe and not self.probed and self.felt["gentle"] is None
+                and not self.rec):
+            # VIGILANCE (OBS 5.71): after a surprise, feel the next look-alikes first; it fades with every look
+            sims = [st * float(np.exp(-np.sum((self.app - a) ** 2) / (2 * self.sa ** 2))) for a, st in self.vigil]
+            j = int(np.argmax(sims))
+            if sims[j] > 0.3:
+                self.vigil[j][1] *= 0.7
+                self.last_pred = None
+                return "probe", None
         kind, F = super().choose()
         self.last_pred = round(self._belief_hold(F), 3) if kind == "grasp" else None
         return kind, F
