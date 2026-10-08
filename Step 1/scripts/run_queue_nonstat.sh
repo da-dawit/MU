@@ -21,6 +21,8 @@ SEEDS="170 171 172 173 174 175 176 177 178 179"; STAT_SEEDS="150 151 152 153 154
 
 banner "STAGE 0  CausalWorld feasibility (does not block the queue; OBS 5.69)"
 bash scripts/check_causalworld.sh > "$OUT/causalworld_check.txt" 2>&1 &
+bash scripts/check_metaworld.sh > "$OUT/metaworld_check.txt" 2>&1 &
+bash scripts/check_colosseum.sh > "$OUT/colosseum_check.txt" 2>&1 &
 banner "STAGE 1  gate (tiny): every agent on every task, in the changing world; SB3 on the ordinary suite"
 rm -rf /tmp/ns_smoke; mkdir -p /tmp/ns_smoke
 for t in $TASKS; do
@@ -59,6 +61,7 @@ missing > /tmp/qns_missing.txt
 if [ -s /tmp/qns_missing.txt ]; then banner "re-feeding $(wc -l < /tmp/qns_missing.txt) missing jobs"; xargs -P 40 -L 1 /tmp/qns_run.sh < /tmp/qns_missing.txt; fi
 banner "COMPLETENESS"
 missing | sed 's/^/MISSING /'
+wait                                                    # the external-benchmark checks (time-boxed) finish their logs
 banner "DONE — verdicts"
 $PY scripts/report_nonstat.py "$OUT" 2>&1 | tee "$OUT/verdict.txt"
 $PY scripts/upload_results.py "$OUT" nonstat 2>&1 | tail -2

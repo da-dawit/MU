@@ -1315,3 +1315,60 @@ So a slow lift has about a 30% safety margin on heavy, fragile things, at the pr
 - **RL baselines** get the same 25 discrete actions. TD3 gets continuous force and speed plus the heft gate.
 - **Protocol, metrics and pre-registration** are as in v1: fresh seeds, online AUC, evaluation curves, final scores,
   ablations.
+
+## ADR-E51 — External benchmarks: CausalWorld, THE COLOSSEUM, Continual World (2026-10-08)
+
+**Context.** MU-Bench (the suite) is this project's own. MuJoCo is standard, but the tasks are not. Dawit asked for
+established, difficult manipulation benchmarks, including changing-world ones, and chose to do **CausalWorld, THE
+COLOSSEUM and Continual World** (later; LIBERO after MU-3 has perception and planning). MU is Dawit's idea; this records
+how it will be put to others' tests.
+
+**What MU-2 needs everywhere.**
+- MU-2 is a decision layer: it chooses the PARAMETERS of motor schemas and learns from what an attempt felt like.
+- On a foreign benchmark it therefore needs:
+  1. **motor schemas** for that robot: scripted controllers with one or two parameters (grip force, push speed or
+     distance, lift height), as parameterized-primitive RL does on standard suites;
+  2. **looks**: an appearance vector from the benchmark's state (object size, colour, shape where given);
+  3. **felt signals** from its sensors: did it move, slip, lift, how hard did it resist;
+  4. **the benchmark's own success criterion and reward**, scored as the benchmark's papers score them, with their
+     published baselines where possible.
+- No benchmark is changed to suit MU. Where MU-2 cannot act (long-horizon language goals), that is reported, not hidden.
+
+**CausalWorld** (Ahmed et al., ICLR 2021; PyBullet, TriFinger; https://github.com/rr-learning/CausalWorld).
+- **Fit:** interventions on block mass, size and pose and on floor friction, during training and testing, with curricula.
+  That is MU's thesis.
+- **Plan:**
+  1. Tasks `pushing` and `picking`.
+  2. Schemas: three-finger push at a chosen speed; pinch-lift at a chosen force.
+  3. Protocols: (i) the paper's train/test generalization splits by intervention space; (ii) a changing world: interventions
+     on mass and friction every N episodes. Baselines: the paper's PPO/SAC/TD3 numbers and SB3 runs.
+- **Feasibility check:** `scripts/check_causalworld.sh` (separate py3.8 venv; the package dates from 2020–21).
+
+**THE COLOSSEUM** (Pumacay et al., RSS 2024; RLBench/CoppeliaSim 4.1; https://robot-colosseum.readthedocs.io).
+- **Fit:** 20 RLBench tasks under 14 perturbation axes, including **object friction and mass**. Current imitation models
+  lose 30–50%.
+- **Plan:**
+  1. The tasks whose difficulty lies in physical properties (friction/mass perturbations), with RLBench's motion planner
+     as the schema executor and MU-2 choosing the schema parameters.
+  2. Report success under each perturbation against the paper's models.
+  3. Honest limit: COLOSSEUM measures zero-shot generalization of policies trained on unperturbed demonstrations; MU-2
+     learns by living. The comparison must say so.
+- **Feasibility check:** `scripts/check_colosseum.sh` (CoppeliaSim 4.1 + PyRep + RLBench at the commit COLOSSEUM requires,
+  headless under Xvfb).
+
+**Continual World** (Wołczyk et al., NeurIPS 2021; Meta-World; https://github.com/awarelab/continual_world).
+- **Fit:** CW10/CW20 are sequences of Meta-World tasks (hammer, push-wall, faucet-close, push-back, stick-pull,
+  handle-press-side, push, shelf-place, window-close, peg-unplug-side), 1M steps each. The change is of TASK, not physics.
+- **Plan:**
+  1. Meta-World v3 (Farama; Gymnasium API) single-task environments in the CW10 order.
+  2. MU-2's schemas per task family: reach-push, reach-press, reach-pull, pick-place.
+  3. Measure forward transfer and forgetting as the paper defines them, against its SAC-based continual-learning
+     baselines.
+  4. Honest limit: MU's memory is about objects' physics; Continual World tests motor-skill transfer. A weak result there
+     is informative, not a failure of the benchmark.
+- **Feasibility check:** `scripts/check_metaworld.sh` (separate venv; the CW10 tasks in v3).
+
+**Order.**
+1. The three feasibility checks run on the next box beside the changing-world batch (OBS 5.69).
+2. Then CausalWorld (best fit), COLOSSEUM, Continual World.
+3. Each gets pre-registered predictions before its first run.
