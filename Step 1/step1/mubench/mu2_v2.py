@@ -689,7 +689,7 @@ class MU2E(MU2v24):
 
     def __init__(self, *a, link: bool = True, mood_fear: bool = True, jump: bool = True, q0: float = 0.002,
                  hazard_gain: float = 0.3, mood_rate: float = 0.3, fear_base: float = 0.75, e1v2: bool = False,
-                 hcp: float = 0.5, feel_law: bool = False, **kw):
+                 hcp: float = 0.5, feel_law: bool = False, blame_looks: bool = False, **kw):
         super().__init__(*a, **kw)
         self.link, self.mood_fear, self.jump_on = link, mood_fear, jump
         # E1 v2 (OBS 5.65): EXPECTED vs UNEXPECTED uncertainty (Yu & Dayan 2005), held per memory. v1 judged surprise
@@ -709,6 +709,7 @@ class MU2E(MU2v24):
         # never broken — instead of from all experience. A past brick held at 10 N then answers "would 20 N crush it?" with
         # "heavy things don't break", not with fear's generic guess; light past objects keep the cautious fill.
         self.feel_law = feel_law
+        self.blame_looks = blame_looks      # v2 (OBS 5.67): who is to blame is judged by the looks (what MU knew before acting)
         self.cls_b = np.zeros((2, NF)); self.cls_s = np.zeros((2, NF)); self.cls_n = np.zeros(2)
         # v2 separates two jobs v1 gave one hazard: hcp is the prior that a KIND changed at this object (judged per object,
         # raised by mood), while every memory keeps fading only slowly (q0 + gain x mood, E2)
@@ -828,7 +829,10 @@ class MU2E(MU2v24):
         raw = MU2v23._look_alikes(self)
         if not raw:
             return
-        pi = np.array([wi * self._ex_felt_lik(self.ex_felt[i]) for i, wi in raw])
+        # responsibility by what MU could tell BEFORE acting — the looks (OBS 5.67). After success the object's felt load
+        # is known (a cold button feels stiffer), and judged by it the old cases looked "unlike this object", were never
+        # blamed and never retired — while before the next press MU still could not feel the difference
+        pi = np.array([wi if self.blame_looks else wi * self._ex_felt_lik(self.ex_felt[i]) for i, wi in raw])
         if pi.max() <= 0:
             return
         r = pi / pi.max()                                                   # how much this object was "like" each case
