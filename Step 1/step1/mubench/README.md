@@ -80,8 +80,9 @@ logic in seconds. It is never used for claims.
   - the gentle squeeze can crush the lightest empty cans, which is a physics floor even for the oracle.
 - **push, twist, press, drawer** use simple joints (dry friction, springs) and motors; contacts are off except in push.
   The hand is drawn, not simulated.
-- **Perception is given:** the 8 appearance numbers stand in for a vision system; the felt signals stand in for touch and
-  force sensing.
+- **Perception is given** by default: the 8 appearance numbers stand in for a vision system; the felt signals stand in
+  for touch and force sensing. `--vision` replaces the given looks for every agent with what a frozen neural sense makes
+  of the object's rendered image (`step1/mubench/vision.py`, OBS 5.76).
 - The deep-RL baselines in `step1/mubench/baselines.py` (PPO, TD3, RL², VariBAD, MFEC) are this project's
   implementations. Stable-Baselines3 PPO, TD3, SAC, DQN, A2C and recurrent PPO are included as standard references.
 
