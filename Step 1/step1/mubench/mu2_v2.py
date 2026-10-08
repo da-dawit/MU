@@ -705,6 +705,15 @@ class MU2E(MU2v24):
         self.ex_hits, self.ex_miss, self.ex_run, self.ex_e2, self.ex_rt = [], [], [], [], []
         self.ex_shock = []                  # v2: a surprising object's immediate, targeted shock to the cases it contradicted
         self.vigil = []                     # OBS 5.71: [appearance, strength] of recent surprises (vigilance, with touch)
+        # E2 v3 — ANXIETY -> CHECKING (OBS 5.77; set by MU2EB(anxiety=True)). v1's mood (a running mean of the change-point
+        # posterior) was damped in OBS 5.66 to stop it driving forgetting, and has been inert since (mood <= 0.005; the
+        # link clipped at hcp = 0.5): lesioning it changes nothing. Here anxiety does what anxious people do — CHECK —
+        # and never forgets anything. A genuine surprise (trusted memory mostly wrong) sets anxiety to 1; it fades x0.8
+        # per object. While anxious MU feels ANY object first (not only look-alikes of the surprise, as vigilance does)
+        # when anxiety x P(changes come together) x what a surprise costs > the cost of feeling. P(changes come together)
+        # is learned: after each genuine surprise, does another kind betray MU within 30 objects (shared) or not (solo)?
+        self.anxiety_on = False; self.anx2 = 0.0; self.share_ab = [1.0, 1.0]; self.surp_open = []
+        self.loss_hat = 0.15; self.t_obj = 0; self._surprised_now = False
         # the FEEL LAW (OBS 5.67; v2.5's law, applied per past case): what a past object never showed about breaking is
         # filled from the experience of ITS felt class — things too heavy for the gentle heft have, in MU's experience,
         # never broken — instead of from all experience. A past brick held at 10 N then answers "would 20 N crush it?" with
@@ -776,6 +785,8 @@ class MU2E(MU2v24):
         self.anx = (1 - self.mr) * self.anx + self.mr * float(broke)
         if self.mood_fear and self.fear is not None:                        # E3: caution from recent losses
             self.fear = float(self.fear_base + (0.97 - self.fear_base) * np.tanh(3 * self.anx))
+        if self.anxiety_on:                                                 # E2 v3: anxiety fades; episodes settle
+            self._anxiety_tick(success, attempts, probes)
         if self.jumped is not None:                                         # E4: remember what the jump did
             self.jump_ab[self.jumped] += (1.0, 0.0) if success else (0.0, 1.0)
         if self.feel_law and self.felt["gentle"] is not None:              # the feel law's experience, per felt class
@@ -794,6 +805,39 @@ class MU2E(MU2v24):
             if self.e1v2:                                                   # a fresh memory: untested, trusted
                 self.ex_hits.append(1.0); self.ex_miss.append(0.5); self.ex_run.append(0.0); self.ex_e2.append(1.0); self.ex_rt.append(1.0)
                 self.ex_shock.append(1.0)
+
+    def _genuine_surprise(self):
+        """E2 v3: a genuine surprise sets anxiety to 1 and settles whether changes come together: an open episode of an
+        earlier surprise on a DIFFERENT kind (not a look-alike) within 30 objects counts as shared."""
+        self._surprised_now = True; self.anx2 = 1.0
+        still = []
+        for t0, a0 in self.surp_open:
+            if float(np.exp(-np.sum((self.app - a0) ** 2) / (2 * self.sa ** 2))) < 0.3:   # another kind betrayed too
+                self.share_ab[0] += 1.0
+            else:
+                still.append((t0, a0))
+        self.surp_open = still + [(self.t_obj, self.app.copy())]
+
+    def _anxiety_tick(self, success, attempts, probes):
+        """Once per object: anxiety fades; episodes 30 objects old with no other kind betraying count as solo; what a
+        surprise costs is learned from the surprising objects themselves (0.95 - their score)."""
+        if self._surprised_now:
+            sc = success - 0.05 * attempts - 0.03 * probes
+            self.loss_hat = 0.8 * self.loss_hat + 0.2 * max(0.0, 0.95 - sc)
+        self._surprised_now = False
+        self.anx2 *= 0.8; self.t_obj += 1
+        keep = []
+        for t0, a0 in self.surp_open:
+            if self.t_obj - t0 > 30:
+                self.share_ab[1] += 1.0
+            else:
+                keep.append((t0, a0))
+        self.surp_open = keep
+
+    def _anxious_check(self):
+        """Feel this object first because MU is anxious? Expected loss avoided vs the cost of feeling."""
+        p_share = self.share_ab[0] / sum(self.share_ab)
+        return self.anx2 * p_share * self.loss_hat > HEFT_COST
 
     @staticmethod
     def _case_verdict(rec, grasps):
@@ -856,6 +900,8 @@ class MU2E(MU2v24):
         factor = min(1.0, target / Ww) if Ww > 0 else 1.0
         if wrong_share > 0.5 and shock > 0.5:                              # a genuine surprise: be vigilant with look-alikes
             self.vigil = [v for v in self.vigil if v[1] > 0.1] + [[self.app.copy(), 1.0]]
+            if self.anxiety_on:
+                self._genuine_surprise()
         for i, r_i, hit in dec:
             if hit > 0.5:                                                    # right, in proportion to how many were wrong:
                 keep = 1.0 - wrong_share                                     # agreeing with everyone restores nothing (a wet
@@ -963,8 +1009,9 @@ class MU2EB(MU2E):
     so the calibration of MU's knowledge of itself can be measured (IDEA.md, ADR-E49: knowing itself)."""
 
     def __init__(self, *a, w_pain: float = 0.05, touch: bool = False, law: bool = False, law_fill: bool = False,
-                 forced: bool = False, **kw):
+                 forced: bool = False, anxiety: bool = False, **kw):
         super().__init__(*a, **kw)
+        self.anxiety_on = anxiety                                   # E2 v3: anxiety -> checking (OBS 5.77; needs touch)
         self.w_pain = w_pain
         self.ex_pain = []; self.rec_pain = []
         # TOUCH (OBS 5.71): the gentle probe's felt RESISTANCE (how stiff the button, how tight the lid, how stuck the
@@ -1310,6 +1357,10 @@ class MU2EB(MU2E):
                 self.vigil[j][1] *= 0.7
                 self.last_pred = None
                 return "probe", None
+        if (self.touch_on and self.anxiety_on and self.can_probe and not self.probed and self.felt["gentle"] is None
+                and not self.rec and self._anxious_check()):           # E2 v3: anxious, so check anything first
+            self.last_pred = None
+            return "probe", None
         kind, F = super().choose()
         self.last_pred = round(self._belief_hold(F), 3) if kind == "grasp" else None
         self._raw_pred = self.last_pred

@@ -3530,3 +3530,76 @@ embeddings. A robotics reader will ask whether MU still works from pixels.
 - It then runs one smoke test.
 - Vision never blocks the rest of the batch: on any failure it is skipped, and the batch says so.
 - V1 is judged locally, against OBS 5.68's runs with given looks.
+
+### 5.77 An audit of emotion, part by part: a confound fixed, two parts inert, clean lesions registered (2026-10-08)
+
+**Dawit asked** whether anything more needs fixing in the emotions.
+
+**1. A confound in "MU-2 without emotion".**
+- The no-emotion arm in OBS 5.68–5.70 (`mu2e_noemotion`) is the v1 code path. Beyond switching emotion off, it also lacks
+  the feel law (fragility goes with feel). That law is memory, not emotion.
+- So S4, S5 and N1–N4 measured "emotion + the feel law vs neither".
+- **Clean lesions** now remove only emotion from the final mind (`mu2e5`): `mu2e5_noemo` (E1–E4 off; feel law, pain and
+  self-prediction kept), `mu2e5_onlyE1`, `mu2e5_noE2`, `mu2e5_noE3`, `mu2e5_noE4`.
+- **Development** (real MuJoCo, seed 1; a 300-object life, then 40 objects of the changed world):
+
+| | full emotion | clean lesion | old lesion |
+|---|---|---|---|
+| press, life score | 0.925 | 0.878 | 0.867 |
+| press, changed first-try | 0.21 | 0.00 | 0.00 |
+| twist, life score | 0.923 | 0.910 | 0.901 |
+| twist, changed first-try | 0.50 | 0.00 | 0.00 |
+
+  The feel law accounts for about 0.01 of the stable-world gap. Emotion keeps most of it and all of the changed-world
+  rescue.
+
+**2. Which part does what** (same runs):
+- **E1** (surprise decides how far to trust each memory) is the active ingredient.
+- **E2** (mood → shared doubt) is **inert**: every outcome is identical with and without it. Two causes:
+  - OBS 5.66 damped the mood to stop a long-life drift, so it never exceeds 0.005 in a life;
+  - its link into memory is clipped: hc = min(0.5, hcp + 0.3 · mood) with hcp = 0.5.
+- **E3** (fear rising after losses) is **inert**: fear rose to 0.91 on 18 of 300 objects after breaks, but it changed no
+  decision. MU-2's memory already carries what broke.
+- **E4** (the jump when stuck) is **double-edged**:
+  - stable life +0.007 (press) and +0.012 (twist);
+  - on press's changed world it overshoots: a cold doorbell slipped at 10 N, the jump went to 20 N, and MU never learned
+    that 14 N works, so the next cold doorbells were gripped too gently (changed first-try 0.21 with the jump, 0.50
+    without).
+
+**3. E2 redesigned, tried, no gain (kept behind a flag, off).** `anxiety=True` (agent `mu2e10`):
+- **The design.** A genuine surprise (trusted memory mostly wrong) sets anxiety to 1; it fades ×0.8 per object.
+  - While anxious, MU feels ANY object first, not only look-alikes of the surprise, when anxiety × P(changes come
+    together) × what a surprise costs exceeds the probe's cost.
+  - P(changes come together) is learned: after each surprise, does another kind betray MU within 30 objects?
+  - It never makes MU forget, so the OBS 5.66 drift cannot return.
+- **Development** (press, seed 1):
+  - it works mechanically: anxiety rose to 0.8 after the first cold doorbell, and MU felt the next objects first;
+  - it bought nothing: identical outcomes, two more probes.
+  - In MU-Bench's changed worlds only one or two kinds change, mixed among unchanged ones. Look-alike vigilance
+    (OBS 5.71) already covers the changed kinds, and checking everything costs more than it saves.
+  - Where shared doubt should pay is a world where many kinds change at once (wet hands, a cold room). That test is not
+    built.
+
+**4. What the anxious checks exposed: what MU feels first is under-used.**
+- The probe's touch is compared only with past cases that were also probed, and most never were. So feeling first did not
+  stop MU from pressing a cold doorbell at the old 7 N.
+- Every successful press also left a reading of the button's stiffness (`load`), which in press is the same quantity as
+  touch. Comparing touch with "touch, else load" raised press's changed first-try from 0.21 to 0.36, with the life
+  unchanged.
+- **Not adopted yet.** In twist and drawer, a probe that does not open the lid reads only "at least this tight" (a bound,
+  not a value); in push the gentle probe's reading is noisy. Each needs its own treatment of the reading before it is
+  general.
+
+**Predictions** (`report_emolesion.py`; changing world seeds 200–209; stable runs seeds 150–159), fixed before any batch
+result:
+
+| id | prediction |
+|---|---|
+| EL1 | changing-world AUC, `mu2e5` − `mu2e5_noemo`: CI LB > 0 on ≥ 4 of 5 tasks |
+| EL2 | changed-world first-try, `mu2e5` − `mu2e5_noemo`: CI LB > 0 on ≥ 4 of 5 tasks |
+| EL3 | E1 is the active ingredient: changing-world AUC, `mu2e5_onlyE1` − `mu2e5_noemo`: CI LB > 0 on ≥ 4 of 5 tasks |
+| EL4 | E2 and E3 are inert: \|mean(`mu2e5` − `mu2e5_noE2`)\| < 0.002 and the same for E3, on EVERY task |
+| EL5 | the jump pays in a stable life: AUC over 3,000 objects, `mu2e5` − `mu2e5_noE4`: CI LB > 0 on ≥ 3 of 5 tasks |
+
+**For the paper:** emotion's effects are reported against the clean lesion, part by part. "E2/E3 have no measurable effect
+in MU-Bench" is a result, not something to hide.

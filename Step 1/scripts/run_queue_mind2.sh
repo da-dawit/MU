@@ -7,7 +7,9 @@
 # recurrent PPO (report_baselines2.py B1-B3, run locally after the pull: it pairs with results/suite5_remote); (5) FROM
 # PIXELS (OBS 5.76): a neural sense per task trained here first, then MU-2 (mu2e5) and the deep-RL baselines with --vision on
 # seeds 150-159 (report_vision.py V1-V3; V1 locally). Vision never blocks the rest: if rendering or training fails, it is
-# skipped and said so.
+# skipped and said so. (6) CLEAN EMOTION LESIONS (OBS 5.77): the final mind with only emotion removed (all of it, E1 only,
+# without E2 / E3 / E4) in the changing world (200-209) and, for no emotion and no jump, the stable suite (150-159)
+# (report_emolesion.py EL1-EL5; EL2 and EL5 pair with results/suite5_remote locally).
 #   bash scripts/run_queue_mind2.sh [PAR_CPU=auto|N] [OUT=results/mind2]
 set -uo pipefail
 PAR_CPU="${1:-auto}"; OUT="${2:-results/mind2}"
@@ -21,7 +23,7 @@ banner() { echo; echo "=================== $* ==================="; date -u; }
 echo "$CORES cores, $PAR_CPU jobs at a time"
 $PY -m pip install -q "stable-baselines3>=2.3" "sb3-contrib>=2.3" PyOpenGL 2>&1 | tail -1
 TASKS="grasp push twist press drawer"
-NS_AGENTS="rl2 varibad ppo td3 sb3ppo sb3td3 mu2e6 mu2e9 mu2e5 mu2e_noemotion ladder oracle"
+NS_AGENTS="rl2 varibad ppo td3 sb3ppo sb3td3 mu2e6 mu2e9 mu2e5 mu2e_noemotion ladder oracle mu2e5_noemo mu2e5_onlyE1 mu2e5_noE2 mu2e5_noE3 mu2e5_noE4"
 W_ARMS="mu2w_told mu2w_untold mu2w_ungrounded"
 B2_AGENTS="mfec sb3sac sb3dqn sb3a2c sb3rppo"
 V_AGENTS="mu2e5 ppo td3 rl2 varibad sb3ppo"
@@ -91,7 +93,7 @@ for a in mu2e6 mu2e9; do
   for t in $TASKS; do for s in $ST_SEEDS; do echo "stable $t $a $s" >> $Q; done; done
   for s in $(seq 160 169); do echo "stable grasp $a $s" >> $Q; done
 done
-for a in $B2_OK; do for t in $TASKS; do for s in $ST_SEEDS; do echo "stable $t $a $s" >> $Q; done; done; done
+for a in $B2_OK mu2e5_noemo mu2e5_noE4; do for t in $TASKS; do for s in $ST_SEEDS; do echo "stable $t $a $s" >> $Q; done; done; done
 if [ $VISION_OK = 1 ]; then for a in $V_AGENTS; do for t in $TASKS; do for s in $ST_SEEDS; do echo "vision $t $a $s" >> $Q; done; done; done; fi
 cat > /tmp/qm2_run.sh <<RUN
 #!/usr/bin/env bash
@@ -119,7 +121,7 @@ banner "COMPLETENESS"
 missing | sed 's/^/MISSING /'
 banner "DONE — verdicts"
 { $PY scripts/report_words.py "$OUT/words"; echo; NS_MU=mu2e6 $PY scripts/report_nonstat.py "$OUT/nonstat"; echo
-  $PY scripts/report_law.py "$OUT/stable"; echo; [ $VISION_OK = 1 ] && $PY scripts/report_vision.py "$OUT/vision"; } 2>&1 | tee "$OUT/verdict.txt"
+  $PY scripts/report_law.py "$OUT/stable"; echo; $PY scripts/report_emolesion.py "$OUT"; echo; [ $VISION_OK = 1 ] && $PY scripts/report_vision.py "$OUT/vision"; } 2>&1 | tee "$OUT/verdict.txt"
 $PY scripts/upload_results.py "$OUT" mind2 2>&1 | tail -2
 touch $OUT/DONE
 echo "pull with: bash scripts/watch_and_pull.sh <ip> <port> mind2"

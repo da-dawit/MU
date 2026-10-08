@@ -96,6 +96,15 @@ def make(name, env, seed):
         return MU2EB(seed=seed, e1v2=True, blame_looks=True)
     if base == "mu2e5":                                         # + blame by looks + the feel law (OBS 5.67)
         return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True)
+    if base in ("mu2e5_noemo", "mu2e5_noE2", "mu2e5_noE3", "mu2e5_noE4", "mu2e5_onlyE1"):
+        # CLEAN LESIONS of the final mind (OBS 5.77): only emotion is removed; the feel law, pain, self-prediction and
+        # everything else stay. (mu2e_noemotion is v1-based and also lacks the feel law, which is memory, not emotion.)
+        kw = dict(seed=seed, e1v2=True, blame_looks=True, feel_law=True)
+        kw.update({"mu2e5_noemo": dict(e1v2=False, link=False, mood_fear=False, jump=False, q0=0.0, fear=0.75),
+                   "mu2e5_noE2": dict(link=False), "mu2e5_noE3": dict(mood_fear=False, fear=0.75),
+                   "mu2e5_noE4": dict(jump=False),
+                   "mu2e5_onlyE1": dict(link=False, mood_fear=False, fear=0.75, jump=False)}[base])
+        return MU2EB(**kw)
     if base == "mu2e6":                                         # + touch: the probe's felt resistance (OBS 5.71)
         return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True, touch=True)
     if base == "mu2e7":                                         # + a law across kinds (reasoning by structure, OBS 5.74)
@@ -104,6 +113,8 @@ def make(name, env, seed):
         return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True, touch=True, forced=True)
     if base == "mu2e9":                                         # + both: the law and the plan without a free stop
         return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True, touch=True, law=True, forced=True)
+    if base == "mu2e10":                                        # + E2 v3: anxiety -> checking (OBS 5.77)
+        return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True, touch=True, law=True, forced=True, anxiety=True)
     if base == "mu2e5_visual":                                  # the same mind with looks only (S7)
         return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True, felt=False, probe=False)
     if base in ("mu2eg5", "mu2eg5_alone", "mu2eg5_oracle", "mu2eg5_calls"):   # the dynasty with the final emotion
