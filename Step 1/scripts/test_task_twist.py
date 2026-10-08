@@ -8,7 +8,7 @@ from step1.mubench.env import sample_object
 from step1.mubench.mu2 import outcome, FORCES
 
 t0 = time.time(); T = get_task("twist"); E = T.env(0); rng = np.random.default_rng(1)
-KEYS = {"lifted", "broke", "slip", "peak", "pain", "effort", "heft", "load", "airborne"}
+KEYS = {"lifted", "broke", "slip", "peak", "pain", "effort", "heft", "load", "airborne", "heft_bound"}   # bound: OBS 5.78
 o = sample_object(T.families[0], rng); app = E.reset(o); f = E.attempt(7.0)
 assert set(f) == KEYS and all(isinstance(v, float) for v in f.values()), f
 assert np.allclose(app, o.appearance())

@@ -16,7 +16,7 @@ from step1.mubench.tasks.drawer import TASK, DrawerEnv, SWOLLEN, MARGIN, OPEN   
 from step1.mubench.env import sample_object                                      # noqa: E402
 from step1.mubench.mu2 import FORCES, outcome                                    # noqa: E402
 
-FELT_KEYS = {"lifted", "broke", "slip", "peak", "pain", "effort", "heft", "load", "airborne"}
+FELT_KEYS = {"lifted", "broke", "slip", "peak", "pain", "effort", "heft", "load", "airborne", "heft_bound"}   # OBS 5.78
 N_ORACLE, N_CAL = 100, 20
 
 

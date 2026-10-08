@@ -3603,3 +3603,66 @@ result:
 
 **For the paper:** emotion's effects are reported against the clean lesion, part by part. "E2/E3 have no measurable effect
 in MU-Bench" is a result, not something to hide.
+
+### 5.78 Making emotion direct reasoning (IDEA.md §0): what MU feels, when to doubt the looks, a cold room (2026-10-09)
+
+**IDEA.md asks** emotion to run intelligence:
+- "a gut feeling before an action, a mood that carries across actions, a stuck feeling that triggers the jump";
+- reasoning as "operations over memory that emotion directs — which belief to check, when to doubt, what to try".
+
+OBS 5.77 found the gut feeling (MU's felt prediction) and the stuck jump working, but no working mood. Its anxious checks
+exposed a deeper gap: **what MU feels when it checks is under-used.**
+
+**A world where many kinds change at once: the cold room** (press; `change_all`; test stream `changed_all`):
+- The cold stiffens every metal-spring mechanism ×1.4. That is six of the seven known kinds.
+- The plastic toy button is spared: stiffened, it would crack before it clicks (×1.3 already leaves 8 of 40 unsolvable).
+- The oracle solves 280/280 changed objects.
+
+**Built** (`mu2e11` = `mu2e9` + the four parts below):
+1. **Compare with what every past case felt.** A probe's touch was compared only with past cases that were also probed,
+   and most never were. Now it is compared with each case's touch, else the reading taken while acting on it (`load`).
+   In press both are the button's stiffness.
+2. **Bounds** (a benchmark contract addition, `heft_bound`; twist and drawer).
+   - When a lid or drawer holds fast, its reading is only "at least this tight"; the robot knows its pull moved nothing.
+   - A bound disagrees only with a reading clearly below it, and two bounds always agree.
+   - The law learns only from exact readings. Treating bounds as values had cost drawer 0.06 changed first-try.
+3. **"Felt alike" from MU's own law.** Two feels are alike when MU's law across kinds (log need = a + b log feel) says
+   their needs differ by less than half a level step: width 0.17 / b, in [0.17, 0.5].
+   - Press, where stiffness decides the need: b ≈ 0.85, so feels are told apart finely.
+   - Grasp, where unfelt friction also decides it: b ≈ 0.45, so coarsely.
+   - A fixed fine width (0.17) split grasp's wet-brick memory by weight: changed first-try 0.78 → 0.44. It was dropped.
+4. **Doubt the looks.** When the feel is unlike what the look-alikes ever felt but like what other things felt, MU recalls
+   the cases that felt alike, across kinds. The decision is a small Bayesian comparison with prior 0.9 for the looks.
+
+**Development** (seed 1; a 300-object life, then 40 changed objects, or 60 in the cold room):
+
+| task | stable life, `mu2e9` → `mu2e11` | changed first-try | changed score |
+|---|---|---|---|
+| grasp (twin) | 0.9327 → 0.9325 | 0.78 → 0.78 | 0.912 → 0.912 |
+| press | 0.9249 → 0.9249 | 0.21 → 0.50 | 0.884 → 0.902 |
+| press, cold room | — | 0.77 → 0.79 | 0.927 → 0.929 |
+| twist | 0.926 → 0.931 | 0.56 → 0.56 | 0.905 → 0.894 |
+| drawer | identical | identical | identical |
+| push | 0.931 → 0.930 | 0.88 → 0.94 | 0.881 → 0.884 |
+
+**What does the work** (the same runs with doubt off):
+- On press the gain is the feel-matching alone (identical with doubt off).
+- On push it is the doubt (off: 0.88), at −0.0015 in the stable life.
+- Anxiety (`mu2e12`) still adds nothing, also in the cold room. A ×1.4 stiffening moves most buttons one level, so a
+  failed first try costs only 0.05, and checking everything costs about as much.
+
+**Honest state of emotion against IDEA.md:**
+- **Gut feeling:** works (felt prediction; doubt when the feel contradicts the looks, which pays on push).
+- **Stuck feeling → jump:** works, but overshoots in a changed world (OBS 5.77).
+- **Mood:** still has no job that pays in MU-Bench. Where it should pay is a many-kinds change with high stakes. A
+  brittle cold, where things crack at their usual grip, would be an example: one unexpected crack should make MU careful
+  with everything, which memory alone cannot do for kinds it has not yet tried. Not built.
+
+**Predictions** (`report_feel.py`; stable runs seeds 150–159, changing world 200–209 exploratory), fixed before any batch
+result:
+
+| id | prediction |
+|---|---|
+| F1 | changed first-try, `mu2e11` − `mu2e9`: mean > 0 on ≥ 3 of 5 tasks, and CI LB > 0 on press |
+| F2 | stable AUC over 3,000 objects, `mu2e11` − `mu2e9`: CI LB > −0.005 on EVERY task |
+| F3 | press cold room, first-try on its changed objects, `mu2e11` − `mu2e9`: mean > 0 |

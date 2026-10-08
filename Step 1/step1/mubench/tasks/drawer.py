@@ -121,7 +121,7 @@ def change(o: ObjectSpec) -> ObjectSpec:
 class DrawerEnv:
     """One cabinet on a table. reset(obj) fits a drawer; attempt(level) pulls its handle and returns the felt signature."""
 
-    FELT = ("lifted", "broke", "slip", "peak", "pain", "effort", "heft", "load", "airborne")
+    FELT = ("lifted", "broke", "slip", "peak", "pain", "effort", "heft", "load", "airborne", "heft_bound")
 
     def __init__(self, seed: int = 0):
         self.model = mujoco.MjModel.from_xml_string(XML)
@@ -215,7 +215,8 @@ class DrawerEnv:
             self.model.geom_rgba[self.gid["knob"], 3] *= 0.25
         lifted = 0.0 if snapped else self._lifted(x)
         heft = res / 10.0
-        return dict(lifted=lifted, broke=float(snapped), slip=0.0 if snapped else 1.0 - lifted, peak=level / 100.0,
+        bound = float(not snapped and res >= 0.999 * level)                    # it held fast: the reading is "at least this"
+        return dict(heft_bound=bound, lifted=lifted, broke=float(snapped), slip=0.0 if snapped else 1.0 - lifted, peak=level / 100.0,
                     pain=0.0, effort=level * t / 100.0, heft=heft, load=heft,
                     airborne=float(lifted >= SUCCESS_LIFT and not snapped))
 

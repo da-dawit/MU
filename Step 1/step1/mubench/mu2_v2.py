@@ -1009,8 +1009,25 @@ class MU2EB(MU2E):
     so the calibration of MU's knowledge of itself can be measured (IDEA.md, ADR-E49: knowing itself)."""
 
     def __init__(self, *a, w_pain: float = 0.05, touch: bool = False, law: bool = False, law_fill: bool = False,
-                 forced: bool = False, anxiety: bool = False, **kw):
+                 forced: bool = False, anxiety: bool = False, remap: bool = False, feel_load: bool = False,
+                 feel_sigma: float | None = None, feel_bounds: bool = False, **kw):
         super().__init__(*a, **kw)
+        # DOUBT THE LOOKS (OBS 5.78; IDEA.md: "alike means acts alike on my body"; concepts may slip, as in Copycat). When
+        # what MU feels (the gentle probe's touch) is unlike what this object's look-alikes ever felt, but like what other
+        # things felt, MU doubts the looks and recalls the cases that FELT alike, across all kinds: a cold doorbell that
+        # feels as stiff as an industrial button is handled like one. The doubt is a small Bayesian comparison of "it is
+        # what it looks like" (the look-alikes' felt readings) and "it is like something that felt this way" (all trusted
+        # experience), with prior 0.9 for the looks. feel_load: a past case's felt reading is its touch, else the reading
+        # taken while acting on it (in press both are the button's stiffness); without it only probed cases can disagree.
+        self.remap, self.feel_load = remap, feel_load; self.last_doubt = 0.0
+        # FELT ALIKE (OBS 5.78): two felt readings count as alike within HALF A LEVEL STEP (levels are spaced about x1.4
+        # apart, so feel_sigma = 0.17 in log units): things that differ by more will need different levels. OBS 5.71's
+        # width (a quarter of the reading) could not tell a x1.4 colder button from an ordinary one. None = that width.
+        self.feel_sigma = feel_sigma
+        # BOUNDS (OBS 5.78): when a lid or drawer held fast, its felt reading is only "at least this tight" (heft_bound).
+        # With feel_bounds a bound disagrees only with a reading clearly BELOW it, two bounds say nothing about each
+        # other, and the law learns only from exact readings.
+        self.feel_bounds = feel_bounds; self._feelv_arr = np.zeros(0); self._feelb_arr = np.zeros(0, bool)
         self.anxiety_on = anxiety                                   # E2 v3: anxiety -> checking (OBS 5.77; needs touch)
         self.w_pain = w_pain
         self.ex_pain = []; self.rec_pain = []
@@ -1051,7 +1068,7 @@ class MU2EB(MU2E):
     def start_object(self, app):
         super().start_object(app)
         self.rec_pain = []
-        self.felt["touch"] = None
+        self.felt["touch"] = None; self.felt["touch_bound"] = False
         self.words_now = set()
 
     def hear(self, words):
@@ -1066,20 +1083,101 @@ class MU2EB(MU2E):
             self._raw_pred = None
         if self.touch_on and kind == "probe":                  # how it resisted the gentle test (or pulled on the arm)
             self.felt["touch"] = float(felt.get("heft") or 0.0) or float(felt.get("load") or 0.0)
+            self.felt["touch_bound"] = bool(felt.get("heft_bound", 0.0))
         return out
 
     def _ex_felt_lik(self, fo):
         L = super()._ex_felt_lik(fo)
         if self.touch_on:
-            t, to = self.felt.get("touch"), fo.get("touch")
-            if t is not None and to is not None:                # felt alike = alike (a quarter of the reading's size)
-                s = 0.25 * max(abs(t), abs(to), 0.02)
-                L *= float(np.exp(-(t - to) ** 2 / (2 * s * s)))
+            t, tb = self.felt.get("touch"), bool(self.felt.get("touch_bound")) and self.feel_bounds
+            if self.feel_load:
+                to, fb = self._feel_b(fo)
+            else:
+                to, fb = fo.get("touch"), bool(fo.get("touch_bound")) and self.feel_bounds
+            if t is not None and to is not None:                # felt alike = alike
+                L *= float(self._feel_sim(t, to, tb, fb))
         return L
 
-    @staticmethod
-    def _feel(f):
-        """How a thing felt: the gentle probe's resistance (touch), else the weight or resistance felt while acting on it."""
+    def _sigma(self):
+        """The felt-alike width (log units). feel_sigma = "law": two feels are alike when MU's own law across kinds
+        (log need = a + b log feel) says their needs differ by less than half a level step: 0.17 / b, in [0.17, 0.5].
+        Where feel decides the need (press, b ~ 0.85) MU tells feels apart finely; where something unfelt also decides
+        it (grasp: friction, b ~ 0.45) coarsely, so a wet brick of another weight still counts as a wet brick. Before
+        the law exists: 0.25. A number: that width."""
+        if self.feel_sigma == "law":
+            fit = self._law() if self.law_on else None
+            return float(np.clip(0.17 / fit["b"], 0.17, 0.5)) if fit else 0.25
+        return self.feel_sigma
+
+    def _feel_b(self, f):
+        """(reading, is it only a lower bound) for a past or present case: its exact probe touch, else the reading taken
+        while acting on it successfully (exact), else a bound touch (with feel_bounds); OBS 5.71 semantics without."""
+        t, tb = f.get("touch"), bool(f.get("touch_bound")) and self.feel_bounds
+        if t and t > 0 and not tb:
+            return float(t), False
+        ld = f.get("load")
+        if ld and ld > 0:
+            return float(ld), False
+        if t and t > 0:
+            return float(t), True
+        return None, False
+
+    def _feel_sim(self, t, f, tb=False, fb=None):
+        """How alike two felt readings are (1 = the same): within half a level step in log units (feel_sigma), else
+        OBS 5.71's Gaussian of a quarter of the reading's size. tb / fb: this reading / the past ones are only lower bounds
+        (feel_bounds): a bound disagrees only with a reading clearly below it; two bounds always agree."""
+        f = np.asarray(f, float)
+        sig = self._sigma()
+        if sig and t > 0:
+            d = np.log(t) - np.log(np.maximum(f, 1e-6))             # > 0: this reading is above the past one
+            if self.feel_bounds:
+                fb = np.zeros(f.shape, bool) if fb is None else np.asarray(fb, bool)
+                d = np.where(fb, 0.0, np.maximum(d, 0.0)) if tb else np.where(fb, np.minimum(d, 0.0), d)
+            return np.exp(-d ** 2 / (2 * sig ** 2))
+        s = 0.25 * np.maximum(np.maximum(np.abs(f), abs(t)), 0.02)
+        return np.exp(-(t - f) ** 2 / (2 * s * s))
+
+    def _look_alikes(self):
+        la = super()._look_alikes()
+        t = self.felt.get("touch") if (self.remap and self.touch_on) else None
+        self.last_doubt = 0.0
+        if not t or not la:
+            return la
+        n = len(self.ex_felt)
+        while len(self._feelv_arr) < n:                          # every past case's reading and whether it was a bound
+            v, b = self._feel_b(self.ex_felt[len(self._feelv_arr)])
+            self._feelv_arr = np.r_[self._feelv_arr, v if v else np.nan]; self._feelb_arr = np.r_[self._feelb_arr, b]
+        F, FB = self._feelv_arr[:n], self._feelb_arr[:n]
+        T = np.ones(n); k = min(n, len(self.ex_trust)); T[:k] = np.asarray(self.ex_trust[:k], float)
+        tb = bool(self.felt.get("touch_bound")) and self.feel_bounds
+        lik = lambda idx: self._feel_sim(t, F[idx], tb, FB[idx])
+        il = np.array([i for i, _ in la]); wl = np.array([w for _, w in la], float); fl = F[il]
+        ok = np.isfinite(fl)
+        allok = np.isfinite(F) & (T > 0.05)
+        if ok.sum() < 2 or allok.sum() < 5:
+            return la
+        pL = float((wl[ok] * lik(il[ok])).sum() / wl[ok].sum())           # this feel, if it is what it looks like
+        pF = float(lik(np.flatnonzero(allok)).mean())                     # this feel, if it is like anything ever felt
+        d = 0.1 * pF / (0.1 * pF + 0.9 * pL + 1e-12)
+        self.last_doubt = d
+        if d < 0.2:
+            return la
+        ia = np.flatnonzero(allok); S = lik(ia) * T[ia]
+        top = [(int(i), float(sv)) for i, sv in zip(ia[np.argsort(-S)[: self.max_ex]], np.sort(S)[::-1][: self.max_ex]) if sv > 0.05]
+        if not top:
+            return la
+        tot = sum(sv for _, sv in top); W = float(wl.sum())
+        merged = {int(i): float(w) * (1 - d) for i, w in la}
+        for i, sv in top:
+            merged[i] = merged.get(i, 0.0) + d * W * sv / tot
+        return sorted(merged.items(), key=lambda x: -x[1])
+
+    def _feel(self, f):
+        """How a thing felt: the gentle probe's resistance (touch), else the weight or resistance felt while acting on it.
+        With feel_bounds, only exact readings (a bound says nothing about how much a thing needs)."""
+        if self.feel_bounds:
+            v, b = self._feel_b(f)
+            return None if b else v
         t = f.get("touch") or f.get("load")
         return float(t) if t and t > 0 else None
 
@@ -1189,7 +1287,7 @@ class MU2EB(MU2E):
             self._feel_arr = np.r_[self._feel_arr, [self._feel(f) or np.nan for f in self.ex_felt[len(self._feel_arr):]]]
         T = np.ones(n); k = min(n, len(self.ex_trust)); T[:k] = np.asarray(self.ex_trust[:k], float)
         ok = np.isfinite(self._feel_arr[:n]) & (T > 0.05); tt = self._feel_arr[:n][ok]
-        match = float(np.max(np.exp(-(tt - t) ** 2 / (2 * (0.25 * np.maximum(tt, t)) ** 2)))) if len(tt) else 0.0
+        match = float(np.max(self._feel_sim(t, tt))) if len(tt) else 0.0
         return 0.8 * (1.0 - match), t
 
     def _law_plan(self, post, PB, PH, lo, k_left):

@@ -152,6 +152,21 @@ def change(o: ObjectSpec) -> ObjectSpec:
     return o
 
 
+# A COLD ROOM (OBS 5.78): the cold stiffens every metal-spring mechanism at once (x1.4). The plastic toy button is left as
+# it is: stiffened, its needed press would crack it (calibrated: x1.3 already leaves 8 of 40 unsolvable), and cold barely
+# stiffens a plastic dome. Six of the seven known families change; every changed object stays solvable (40/40 per family).
+ROOM_SPARED = ("toy_button",)
+ROOM_STIFFEN = 1.4
+
+
+def cold_room(o: ObjectSpec) -> ObjectSpec:
+    if o.family not in ROOM_SPARED and not o.family.endswith("_cold"):
+        o.extra = dict(o.extra)
+        o.extra["stiffness"] = float(o.extra["stiffness"]) * ROOM_STIFFEN
+        o.family = o.family + "_cold"
+    return o
+
+
 class PressEnv:
     """One button in a panel. reset(obj) fits a button; attempt(level) presses it and returns the felt signature."""
 
@@ -302,4 +317,5 @@ class PressEnv:
 
 
 TASK = Task("press", FAMILIES, LOOKALIKE, NOVEL, PressEnv, change,
-            "press a spring button until it clicks without breaking it: hidden stiffness and fragility; crack = irreversible")
+            "press a spring button until it clicks without breaking it: hidden stiffness and fragility; crack = irreversible",
+            change_all=cold_room)

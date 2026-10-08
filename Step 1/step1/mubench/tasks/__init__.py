@@ -17,6 +17,8 @@ THE ENVIRONMENT CONTRACT (every task's Env(seed) implements it; `step1/mubench/e
 felt (dict of floats): lifted (success fraction; >= 0.7 is success), broke (1 = irreversible: the object is lost),
   slip (1 - lifted when not broken), peak, pain, effort, heft (continuous felt reading of the hidden property),
   load, airborne (probe only: 1 if the gentlest level already suffices; MU records `heft` as the felt property then).
+  heft_bound (optional, OBS 5.78; twist and drawer): 1 if the object held fast, so `heft` is only a lower bound ("at least
+  this tight"); the robot knows its pull moved nothing. Tasks whose reading is always a value omit it.
 MU-2, the oracle and the ladder assume MONOTONE WINDOW physics: success needs level >= need(obj); level >= break(obj)
   destroys it. need and break differ by family; some families look alike and need opposite things.
 """
@@ -37,6 +39,7 @@ class Task:
     env: Callable                   # Env class: env(seed)
     change: Callable                # change(obj) -> obj: the changed world (same looks); returns the object (modified or not)
     about: str = ""
+    change_all: Callable = None     # (OBS 5.78) a world that changes MANY kinds at once (a cold room); None if not built
 
 
 def _grasp_change(o):
