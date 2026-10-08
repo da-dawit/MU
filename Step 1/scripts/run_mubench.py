@@ -22,7 +22,7 @@ from step1.mubench.mu2 import MU2, Oracle, Fixed, Ladder, PROBE                 
 from step1.mubench.mu2_v0 import MU2v0                                            # noqa: E402
 from step1.mubench.mu2_v2 import MU2v2, MU2v21, MU2v22, MU2v23, MU2v24, MU2v25, MU2E, MU2EB, MU2EP   # noqa: E402
 from step1.mubench.mu2_v2 import MU2EG, GrownParent, OracleParent                                   # noqa: E402
-from step1.mubench.baselines import PGBandit, RL2, VariBAD, PPO, TD3             # noqa: E402
+from step1.mubench.baselines import PGBandit, RL2, VariBAD, PPO, TD3, MFEC       # noqa: E402
 from step1.training.wandb_logger import WandbLogger                               # noqa: E402
 
 
@@ -86,7 +86,7 @@ def make(name, env, seed):
         return MU2EP(seed=seed)
     if base in ("mu2w_told", "mu2w_untold", "mu2w_ungrounded"):  # the words test (OBS 5.72): the latest mind + a parent
         return MU2EG(seed=seed, parent=True, e1v2=True, blame_looks=True, feel_law=True, touch=True)
-    if base in ("sb3ppo", "sb3td3"):                            # Stable-Baselines3 PPO / TD3 (OBS 5.69): run by sb3_agents
+    if base in ("sb3ppo", "sb3td3", "sb3sac", "sb3dqn", "sb3a2c", "sb3rppo"):   # Stable-Baselines3 (OBS 5.69, 5.75): run by sb3_agents
         return None
     if base == "mu2e2":                                         # emotion with E1 v2 (expected vs unexpected uncertainty, OBS 5.65)
         return MU2EB(seed=seed, e1v2=True)
@@ -165,6 +165,8 @@ def make(name, env, seed):
         return PPO(seed=seed)
     if base == "td3":
         return TD3(seed=seed)
+    if base == "mfec":                                          # episodic control (Blundell et al. 2016; OBS 5.75)
+        return MFEC(seed=seed)
     if name.startswith("fixed"):
         return Fixed(float(name[5:]))
     raise ValueError(name)
@@ -420,7 +422,7 @@ def main():
                                  task=args.task, bench=args.bench),
                      tags=["mubench", name.split("@")[0], args.task])
             out = {}
-            if name.split("@")[0] in ("sb3ppo", "sb3td3"):              # standard-library baselines (OBS 5.69)
+            if name.split("@")[0] in ("sb3ppo", "sb3td3", "sb3sac", "sb3dqn", "sb3a2c", "sb3rppo"):   # standard library (OBS 5.69, 5.75)
                 from sb3_agents import run_sb3
                 trng = np.random.default_rng(10_000 + seed)
                 stream = [sample_object(FAM[i], trng) for i in trng.integers(0, len(FAM), args.online or args.train)]

@@ -6,30 +6,41 @@ per-object outcomes are the online learning curve); frozen copies are scored on 
 n objects (the standard evaluation curve); after the stream it acts frozen (deterministic) on the test streams.
 Hyperparameters: Stable-Baselines3 defaults, except PPO n_steps 2048 -> 256 (episodes are 1-6 steps, so at the default
 PPO would update only ~4 times over a 3,000-object life) and TD3 Gaussian action noise 0.1 with learning_starts 100.
+
+More standard learners (OBS 5.75), same protocol, defaults unless stated:
+  sb3sac   SAC (Haarnoja et al. 2018), continuous like TD3; learning_starts 100.
+  sb3dqn   DQN (Mnih et al. 2015), discrete; learning_starts 100, train_freq 1, target update every 500 steps, and epsilon
+           1.0 -> 0.05 over the first 1,000 steps (about 500 objects). The default schedule spans 10% of the step budget,
+           which here (a budget set by objects) would leave DQN exploring at epsilon ~0.7 at the end of the life.
+  sb3a2c   A2C (Mnih et al. 2016), discrete.
+  sb3rppo  recurrent PPO (sb3-contrib; LSTM policy, n_steps 256 as our PPO): the standard library's recurrent agent; its
+           memory spans one object, like RL²'s.
 """
 from __future__ import annotations
 
 import numpy as np
-from stable_baselines3 import PPO, TD3
+from stable_baselines3 import A2C, DQN, PPO, SAC, TD3
 from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.noise import NormalActionNoise
 
 from step1.mubench.gym_env import MUBenchGym
 
 EVAL_AT = (25, 50, 100, 200, 300, 500, 1000, 2000, 3000)
+SB3_KINDS = ("sb3ppo", "sb3td3", "sb3sac", "sb3dqn", "sb3a2c", "sb3rppo")
 
 
 def rollout(model, env_cls, seed, objects, K, continuous):
     """Frozen, deterministic: the rows of every object (with trails), as run_stream returns them."""
     g = MUBenchGym(env_cls(seed + 777), objects, K=K, continuous=continuous)
-    o, _ = g.reset()
+    o, _ = g.reset(); state, start = None, np.ones((1,), dtype=bool)
     while True:
-        a, _ = model.predict(o, deterministic=True)
+        a, state = model.predict(o, state=state, episode_start=start, deterministic=True)   # (a recurrent policy keeps
+        start = np.zeros((1,), dtype=bool)                                                 #  its state within an object)
         o, r, done, trunc, _ = g.step(a)
         if done:
             if len(g.rows) >= len(objects):
                 break
-            o, _ = g.reset()
+            o, _ = g.reset(); start = np.ones((1,), dtype=bool)
     return g.rows
 
 
@@ -56,16 +67,28 @@ class _Stream(BaseCallback):
 
 
 def run_sb3(kind, env_cls, seed, stream, evalset, tests, K=4):
-    """kind: 'sb3ppo' or 'sb3td3'. Returns (online rows, eval curve, {test stream: rows})."""
-    cont = kind == "sb3td3"
+    """kind: one of SB3_KINDS. Returns (online rows, eval curve, {test stream: rows})."""
+    cont = kind in ("sb3td3", "sb3sac")
     g = MUBenchGym(env_cls(seed), stream, K=K, continuous=cont)
-    if cont:
+    budget = 10 * len(stream) * (K + 2)
+    if kind == "sb3td3":
         model = TD3("MlpPolicy", g, learning_starts=100, seed=seed, device="cpu", verbose=0,
                     action_noise=NormalActionNoise(np.zeros(2), 0.1 * np.ones(2)))
+    elif kind == "sb3sac":
+        model = SAC("MlpPolicy", g, learning_starts=100, seed=seed, device="cpu", verbose=0)
+    elif kind == "sb3dqn":
+        model = DQN("MlpPolicy", g, learning_starts=100, train_freq=1, target_update_interval=500,
+                    exploration_initial_eps=1.0, exploration_final_eps=0.05, exploration_fraction=min(1.0, 1000 / budget),
+                    seed=seed, device="cpu", verbose=0)
+    elif kind == "sb3a2c":
+        model = A2C("MlpPolicy", g, seed=seed, device="cpu", verbose=0)
+    elif kind == "sb3rppo":
+        from sb3_contrib import RecurrentPPO
+        model = RecurrentPPO("MlpLstmPolicy", g, n_steps=256, seed=seed, device="cpu", verbose=0)
     else:
         model = PPO("MlpPolicy", g, n_steps=256, seed=seed, device="cpu", verbose=0)
     cb = _Stream(g, evalset, env_cls, seed, K, cont)
-    model.learn(total_timesteps=10 * len(stream) * (K + 2), callback=cb)
+    model.learn(total_timesteps=budget, callback=cb)
     rows = g.rows[:len(stream)]
     out_tests = {k: rollout(model, env_cls, seed, objs, K, cont) for k, objs in tests.items()}
     return rows, cb.curve, out_tests

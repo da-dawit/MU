@@ -400,3 +400,82 @@ class TD3:
                 for t, src in ((self.actor_t, self.actor), (self.q1_t, self.q1), (self.q2_t, self.q2)):
                     for pt, ps in zip(t.parameters(), src.parameters()):
                         pt.mul_(1 - self.tau).add_(self.tau * ps)
+
+
+class MFEC:
+    """Model-Free Episodic Control (Blundell et al. 2016, "Model-Free Episodic Control", arXiv:1606.04460) on MU-Bench: the
+    standard EPISODIC-MEMORY baseline, the closest prior method to MU's case memory. One table per action of (observation,
+    best return seen after taking that action there). Q(o, a) = the stored value if o was met exactly, else the mean of the
+    k = 11 nearest stored observations' values (Euclidean on the raw observation, which is low-dimensional here, so no
+    random projection is needed). After each object, every (o, a) of the episode is written with its return, keeping the
+    max where o was met before (the paper's update). epsilon-greedy while training (epsilon 0.1); untried actions first;
+    frozen, it acts greedily and writes nothing. Observation and reward exactly as our PPO's (the current step only)."""
+    N_ACT = 1 + len(FORCES)
+    OBS = APP_DIM + 2 + N_ACT + 3 + 1
+
+    def __init__(self, k: int = 11, eps: float = 0.1, K: int = 4, seed: int = 0):
+        self.k, self.eps, self.K = k, eps, K
+        self.rng = np.random.default_rng(seed); self.train_mode = False; self.greedy = False
+        self.keys = [np.zeros((0, self.OBS)) for _ in range(self.N_ACT)]
+        self.vals = [np.zeros(0) for _ in range(self.N_ACT)]
+
+    def start_object(self, app):
+        self.app = np.asarray(app, float); self.used = 0; self.hefted = 0; self.prev = None; self.ep = []
+
+    def _obs(self):
+        x = np.zeros(self.OBS)
+        x[:APP_DIM] = self.app; x[APP_DIM] = self.used / self.K; x[APP_DIM + 1] = float(self.hefted)
+        if self.prev is not None:
+            a, out, heft = self.prev
+            x[APP_DIM + 2 + a] = 1.0
+            x[APP_DIM + 2 + self.N_ACT + {"held": 0, "slip": 1, "broke": 2}[out]] = 1.0
+            x[-1] = heft
+        return x
+
+    def _q(self, o):
+        q = np.full(self.N_ACT, np.inf)                           # an untried action is tried first
+        for a in range(self.N_ACT):
+            K_, V_ = self.keys[a], self.vals[a]
+            if len(V_) == 0:
+                continue
+            d = ((K_ - o) ** 2).sum(1); j = int(np.argmin(d))
+            if d[j] < 1e-12:
+                q[a] = V_[j]
+            else:
+                nn_ = np.argpartition(d, self.k - 1)[: self.k] if len(d) > self.k else np.arange(len(d))
+                q[a] = float(V_[nn_].mean())
+        return q
+
+    def choose(self):
+        o = self._obs()
+        if self.train_mode and self.rng.random() < self.eps:
+            a = int(self.rng.integers(self.N_ACT))
+        else:
+            q = self._q(o); a = int(self.rng.choice(np.flatnonzero(q == q.max())))
+        self.ep.append([o, a, 0.0]); self._a = a
+        return ("probe", None) if a == 0 else ("grasp", float(FORCES[a - 1]))
+
+    def observe(self, kind, F, felt):
+        out = outcome(felt) if kind == "grasp" else ("broke" if felt["broke"] else
+                                                     ("held" if felt.get("airborne", felt["lifted"] >= 0.5) else "slip"))
+        self.ep[-1][2] = _step_reward(kind, out)
+        self.prev = (self._a, out, float(felt["heft"]))
+        if kind == "probe":
+            self.hefted = 1
+        else:
+            self.used += 1
+        return out
+
+    def end_object(self, success: int, attempts: int, hefts: int):
+        if not self.train_mode or not self.ep:
+            return
+        R = 0.0
+        for o, a, r in reversed(self.ep):                         # the return after each step (gamma 1)
+            R += r
+            K_, V_ = self.keys[a], self.vals[a]
+            if len(V_):
+                d = ((K_ - o) ** 2).sum(1); j = int(np.argmin(d))
+                if d[j] < 1e-12:
+                    V_[j] = max(V_[j], R)
+                    continue
+            self.keys[a] = np.vstack([K_, o[None]]); self.vals[a] = np.append(V_, R)

@@ -3450,3 +3450,37 @@ Twin dynasty (gen 0 alone 600 objects; gen 1 raised 200), seeds 1–2:
 - The child alone breaks almost nothing, so there is little to protect: even the oracle parent's childhood scores below
   the child alone.
 - GN2 is a ceiling effect of a safe child, not over-protection.
+
+### 5.75 More standard baselines: episodic control and four more Stable-Baselines3 learners (registered before any run)
+
+**Why.** Dawit asked for as many verifying tests as the TD3/DDPG papers ran. A reviewer's first question about MU's case
+memory is how it compares with EPISODIC CONTROL, the standard memory-based RL method. We had none.
+
+**Added** (same protocol as the suite, OBS 5.65: a 3,000-object online life, frozen evaluation curves, test streams;
+seeds 150–159, paired with MU-2's suite5 runs):
+
+| agent | what | settings |
+|---|---|---|
+| `mfec` | Model-Free Episodic Control (Blundell et al. 2016): per action, a table of observations and the best return after them; k-NN (k = 11) value estimates | ε-greedy 0.1 while learning; raw observation (low-dimensional); our implementation in `baselines.py` |
+| `sb3sac` | SAC (Stable-Baselines3) | continuous like TD3; learning_starts 100 |
+| `sb3dqn` | DQN (Stable-Baselines3) | ε 1.0 → 0.05 over the first 1,000 steps (≈ 500 objects); target update every 500 steps; train_freq 1 |
+| `sb3a2c` | A2C (Stable-Baselines3) | defaults |
+| `sb3rppo` | recurrent PPO (sb3-contrib), LSTM | n_steps 256 as our PPO; memory spans one object, like RL² |
+
+- **Why DQN needs a schedule change.** Its default exploration spans 10% of a step budget. Here the budget is set by
+  objects, so DQN would end the life still exploring at ε ≈ 0.7.
+- **Development:** smoke runs only (press, 60 objects).
+  - online AUC: SAC 0.51, DQN 0.62, A2C 0.62, recurrent PPO 0.56;
+  - MFEC over 300 objects: AUC 0.79 with 38 breaks. Optimistic max-return memory grips firmly where look-alikes differ;
+  - MU-2 at this stage: about 0.93.
+
+**Predictions** (`report_baselines2.py`; MU-2 = `mu2e5`), fixed before any batch result:
+
+| id | prediction |
+|---|---|
+| B1 | online AUC@300, MU-2 − each new baseline: CI LB > 0 on EVERY task |
+| B2 | breaks over the 3,000-object life, MU-2 − each new baseline: CI UB < 0 on EVERY task |
+| B3 | final frozen score, MU-2 − the best new baseline per task: CI LB > −0.02 on at least 4 of 5 tasks |
+
+**Run:** part of `run_queue_mind2.sh`. A baseline whose smoke test fails on the box is dropped, not fatal. The verdict is
+run locally after the pull, because the suite5 results are not synced to the box.
