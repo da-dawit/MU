@@ -17,8 +17,8 @@ export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 banner() { echo; echo "=================== $* ==================="; date -u; }
 echo "$CORES cores, $PAR_CPU jobs at a time"
 TASKS="grasp push twist press drawer"
-AGENTS="rl2 varibad ppo td3 mu2e2 mu2e mu2e_noemotion mu2e2_visual ladder oracle"
-GEN_ARMS="mu2eg2 mu2eg2_alone mu2eg2_oracle mu2eg2_calls"
+AGENTS="${AGENTS:-rl2 varibad ppo td3 mu2e2 mu2e mu2e_noemotion mu2e2_visual ladder oracle}"
+GEN_ARMS="${GEN_ARMS:-mu2eg2 mu2eg2_alone mu2eg2_oracle mu2eg2_calls}"
 SEEDS="${SEEDS:-110 111 112 113 114 115 116 117 118 119}"
 GEN_SEEDS="${GEN_SEEDS:-120 121 122 123 124 125 126 127 128 129}"
 

@@ -92,6 +92,10 @@ def make(name, env, seed):
         return MU2EB(seed=seed, e1v2=True, blame_looks=True)
     if base == "mu2e5":                                         # + blame by looks + the feel law (OBS 5.67)
         return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True)
+    if base == "mu2e5_visual":                                  # the same mind with looks only (S7)
+        return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True, felt=False, probe=False)
+    if base in ("mu2eg5", "mu2eg5_alone", "mu2eg5_oracle", "mu2eg5_calls"):   # the dynasty with the final emotion
+        return MU2EG(seed=seed, parent=base != "mu2eg5_alone", e1v2=True, blame_looks=True, feel_law=True)
     if base == "mu2e2_visual":                                  # the same mind with looks only: no feel, no probe (S7)
         return MU2EB(seed=seed, e1v2=True, felt=False, probe=False)
     if base in ("mu2eg2", "mu2eg2_alone", "mu2eg2_oracle", "mu2eg2_calls"):   # the dynasty with E1 v2
@@ -277,7 +281,7 @@ def run_dynasty(name, seed, FAM, G, L, leave, K, env_cls=None):
     mu2eg_calls = answers calls only; mu2eg_oracle = a parent that knows the physics (calls + watching); mu2eg_alone = no
     parent; mu2eg_notrust = mu2eg with the innate trust fixed. Every arm meets the SAME objects in each generation with
     the same child seeds (paired). Per generation: the compact online record (score, breaks, ..., calls, warns, help)."""
-    arm = {"mu2eg_cw": "watch", "mu2eg_cw_alone": "alone", "mu2eg2": "watch"}.get(name, name.split("_", 1)[1] if "_" in name else "watch")
+    arm = {"mu2eg_cw": "watch", "mu2eg_cw_alone": "alone", "mu2eg2": "watch", "mu2eg5": "watch"}.get(name, name.split("_", 1)[1] if "_" in name else "watch")
     gens, adult = [], None
     for g in range(G):
         grng = np.random.default_rng(50_000 + 97 * seed + g)

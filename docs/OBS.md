@@ -3077,3 +3077,29 @@ The long-life drift is gone: grasp is at the physics floor (the oracle itself cr
 - TD3's high first-try (0.59–0.95) comes from over-gripping (OBS 5.62).
 - Press is the hardest case: cold buttons need double the force but look and feel the same before pressing.
 - **Next:** combine the fixed emotion's stability with the old one's decisive response to a consistent contradiction.
+
+**Two more fixes, from the press diagnosis (2026-10-08; dev seeds 1, 2, 110, the twin, and real press physics locally):**
+- **The fixed emotion never retired old button memories after the cold change.** Cold industrial buttons were always
+  pressed 14 → 20 → 30. After success the object's felt load is known: a cold button feels stiffer. Judged by that feel,
+  the old cases looked unlike the object, so they were never blamed — while before the next press MU still could not
+  feel the difference.
+  **Blame by looks** (`blame_looks`): responsibility for a surprise is judged by what MU knew BEFORE acting, its looks.
+  Press cold first-try 0.00 → 0.53/0.77 (dev).
+- **The feel law per past case** (`feel_law`): what a past object never showed about breaking is filled from its felt
+  class (heavy things have never broken).
+
+Add-on runs on seeds 130–139 (the confirmation seeds; baselines from 5.67):
+
+| agent | predictions | S4 changed world | S6 final vs best deep RL |
+|---|---|---|---|
+| `mu2e3` (feel law) | 6/7 | 3/5 | 5/5 |
+| `mu2e4` (blame by looks) | **7/7** | grasp +0.60, twist +0.58, press +0.62, drawer +0.78 | |
+| **`mu2e5` (both)** | **7/7** | grasp +0.66, twist +0.57, press +0.70, drawer +0.79 | **grasp +0.001, push +0.051, twist +0.009, press +0.007, drawer −0.002** |
+
+`mu2e5`'s final score is level with or above the best trained deep RL on every task. **Caveat:** seeds 130–139 had
+already been looked at once (with `mu2e2`). The fixes came from dev seeds, but a strict test needs unseen seeds.
+
+**FINAL CONFIRMATION, registered before it ran:** `run_queue_suite5.sh`.
+- MU-2 = `mu2e5`; looks-only = `mu2e5_visual`; dynasties raised by `mu2eg5`.
+- BRAND-NEW seeds 150–159 (dynasties 160–169); every agent re-run.
+- S1–S7 and GN1–GN6 UNCHANGED.
