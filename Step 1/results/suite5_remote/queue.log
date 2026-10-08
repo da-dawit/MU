@@ -1,0 +1,1049 @@
+512 cores, 160 jobs at a time
+
+=================== STAGE 1  gate (tiny): every agent and every dynasty arm on every task ===================
+Thu Oct  8 04:08:20 UTC 2026
+STAGE 1 PASSED
+
+=================== STAGE 2  suite + dynasty jobs ===================
+Thu Oct  8 04:09:00 UTC 2026
+700 jobs
+done suite drawer rl2 154
+done suite drawer rl2 151
+done suite drawer ppo 158
+done suite press varibad 158
+done suite twist ppo 152
+done suite twist ppo 156
+done suite drawer ppo 151
+done suite drawer ppo 153
+done suite drawer rl2 150
+done suite twist ppo 158
+done suite twist rl2 158
+done suite drawer rl2 153
+done suite drawer ppo 159
+done suite drawer varibad 154
+done suite drawer rl2 156
+done suite twist varibad 155
+done suite press varibad 154
+done suite twist rl2 154
+done suite drawer ppo 157
+done suite twist varibad 154
+done suite drawer varibad 155
+done suite twist ppo 154
+done suite twist ppo 155
+done suite press ppo 151
+done suite push ppo 157
+done suite press ppo 157
+done suite press ppo 150
+done suite push ppo 150
+done suite twist rl2 153
+done suite press rl2 150
+done suite drawer varibad 156
+done suite press varibad 152
+done suite drawer varibad 151
+done suite twist varibad 157
+done suite press ppo 155
+done suite press varibad 157
+done suite push ppo 153
+done suite press varibad 150
+done suite twist varibad 151
+done suite push ppo 154
+done suite push rl2 154
+done suite push rl2 157
+done suite twist ppo 151
+done suite push rl2 153
+done suite push varibad 153
+done suite twist ppo 159
+done suite push rl2 159
+done suite push rl2 156
+done suite twist varibad 159
+done suite push rl2 158
+done suite push varibad 152
+done suite press varibad 159
+done suite push ppo 156
+done suite push rl2 152
+done suite press rl2 153
+done suite push varibad 154
+done suite press rl2 151
+done suite press rl2 159
+done suite drawer td3 154
+done suite drawer td3 158
+done suite twist td3 158
+done suite push varibad 159
+done suite drawer td3 153
+done suite drawer td3 159
+done suite drawer varibad 150
+done suite drawer rl2 157
+done suite drawer td3 152
+done suite drawer ppo 155
+done suite drawer td3 150
+done suite push varibad 151
+done suite press varibad 155
+done suite twist ppo 153
+done suite twist td3 150
+done suite press td3 150
+done suite twist td3 155
+done suite drawer td3 157
+done suite press td3 158
+done suite twist td3 157
+done suite twist td3 153
+done suite twist rl2 155
+done suite drawer td3 156
+done suite push td3 158
+done suite press td3 157
+done suite twist td3 159
+done suite twist td3 151
+done suite drawer td3 155
+done suite twist varibad 158
+done suite twist rl2 159
+done suite press rl2 154
+done suite press td3 153
+done suite drawer ppo 154
+done suite push td3 150
+done suite twist varibad 153
+done suite push td3 156
+done suite push td3 151
+done suite drawer td3 151
+done suite push td3 153
+done suite press td3 155
+done suite press td3 151
+done suite press td3 154
+done suite press td3 159
+done suite push td3 154
+done suite press varibad 156
+done suite push varibad 150
+done suite drawer varibad 157
+done suite press varibad 151
+done suite press ppo 154
+done suite drawer rl2 158
+done suite drawer rl2 159
+done suite press rl2 157
+done suite push mu2e5 152
+done suite push mu2e5 153
+done suite press ppo 158
+done suite twist rl2 157
+done suite drawer varibad 152
+done suite twist mu2e5 155
+done suite twist mu2e5 157
+done suite twist varibad 150
+done suite press rl2 156
+done suite push mu2e5 155
+done suite push mu2e5 157
+done suite push mu2e5 158
+done suite push mu2e5 159
+done suite twist mu2e5 154
+done suite push mu2e5 156
+done suite drawer mu2e5 159
+done suite push mu2e 150
+done suite press td3 156
+done suite push mu2e 153
+done suite twist td3 154
+done suite push td3 155
+done suite twist td3 152
+done suite push mu2e 152
+done suite push mu2e 155
+done suite push mu2e 154
+done suite press mu2e5 150
+done suite press td3 152
+done suite push mu2e 158
+done suite twist mu2e 150
+done suite twist mu2e 157
+done suite twist mu2e 156
+done suite drawer mu2e5 150
+done suite twist mu2e 151
+done suite push mu2e5 154
+done suite press mu2e5 159
+done suite drawer mu2e5 155
+done suite twist mu2e 155
+done suite press mu2e5 152
+done suite twist mu2e 154
+done suite press mu2e5 151
+done suite press mu2e5 155
+done suite twist mu2e5 150
+done suite twist mu2e5 153
+done suite press mu2e5 157
+done suite push td3 157
+done suite twist mu2e 158
+done suite push rl2 151
+done suite twist ppo 157
+done suite twist mu2e5 158
+done suite drawer mu2e5 157
+done suite drawer mu2e 151
+done suite drawer mu2e 153
+done suite push mu2e 151
+done suite press ppo 153
+done suite press rl2 158
+done suite push rl2 150
+done suite press mu2e 159
+done suite press rl2 155
+done suite press mu2e 158
+done suite push varibad 156
+done suite grasp td3 152
+done suite press mu2e 152
+done suite grasp td3 156
+done suite drawer mu2e5 158
+done suite press ppo 152
+done suite push mu2e5 150
+done suite press mu2e 155
+done suite push mu2e 156
+done suite push mu2e 157
+done suite drawer mu2e 152
+done suite push mu2e 159
+done suite drawer mu2e 154
+done suite press mu2e 154
+done suite twist rl2 156
+done suite twist mu2e 152
+done suite press mu2e_noemotion 150
+done suite twist mu2e 159
+done suite push mu2e_noemotion 158
+done suite push mu2e_noemotion 156
+done suite push mu2e_noemotion 157
+done suite push mu2e_noemotion 159
+done suite twist mu2e 153
+done suite press mu2e 156
+done suite push mu2e5 151
+done suite press mu2e_noemotion 156
+done suite press mu2e_noemotion 158
+done suite press mu2e_noemotion 154
+done suite twist mu2e_noemotion 150
+done suite press mu2e_noemotion 157
+done suite press mu2e_noemotion 155
+done suite drawer mu2e_noemotion 151
+done suite drawer mu2e 150
+done suite press mu2e_noemotion 152
+done suite drawer mu2e_noemotion 150
+done suite press mu2e_noemotion 153
+done suite drawer mu2e_noemotion 152
+done suite press mu2e_noemotion 159
+done suite grasp td3 151
+done suite drawer mu2e5 156
+done suite drawer mu2e5 153
+done suite drawer mu2e_noemotion 153
+done suite twist mu2e5 159
+done suite drawer mu2e5 154
+done suite press mu2e5 158
+done suite press mu2e5 156
+done suite grasp varibad 153
+done suite grasp ppo 152
+done suite press mu2e 150
+done suite drawer mu2e 157
+done suite drawer mu2e_noemotion 154
+done suite push mu2e_noemotion 152
+done suite drawer mu2e 158
+done suite push mu2e_noemotion 151
+done suite push mu2e_noemotion 150
+done suite push mu2e_noemotion 154
+done suite twist mu2e5_visual 151
+done suite push mu2e5_visual 159
+done suite twist mu2e5_visual 153
+done suite grasp ppo 158
+done suite grasp varibad 154
+done suite twist mu2e_noemotion 155
+done suite grasp rl2 151
+done suite grasp rl2 159
+done suite twist mu2e_noemotion 159
+done suite grasp ppo 159
+done suite grasp ppo 150
+done suite grasp rl2 157
+done suite grasp rl2 155
+done suite grasp ppo 153
+done suite twist mu2e5_visual 157
+done suite twist mu2e5_visual 155
+done suite twist mu2e_noemotion 158
+done suite press mu2e5_visual 155
+done suite grasp varibad 156
+done suite press mu2e5_visual 156
+done suite press mu2e5_visual 158
+done suite press mu2e5_visual 159
+done suite press mu2e5_visual 157
+done suite drawer mu2e5_visual 154
+done suite twist mu2e_noemotion 157
+done suite drawer mu2e5_visual 155
+done suite twist mu2e5_visual 159
+done suite drawer mu2e5_visual 152
+done suite drawer mu2e5_visual 150
+done suite twist mu2e5_visual 158
+done suite drawer mu2e5_visual 158
+done suite drawer mu2e5_visual 157
+done suite press mu2e5_visual 151
+done suite drawer mu2e5_visual 159
+done suite drawer mu2e5_visual 156
+done suite drawer mu2e5_visual 151
+done suite drawer mu2e5_visual 153
+done suite grasp mu2e5 150
+done suite grasp mu2e5 156
+done suite twist mu2e5_visual 156
+done suite twist ladder 150
+done suite twist ladder 151
+done suite drawer mu2e5 151
+done suite drawer mu2e 155
+done suite push ladder 150
+done suite grasp mu2e5 158
+done suite push ladder 152
+done suite push ladder 151
+done suite push td3 159
+done suite push ladder 156
+done suite push ladder 157
+done suite push ladder 154
+done suite push ladder 153
+done suite push ladder 155
+done suite push ladder 158
+done suite push ladder 159
+done suite drawer ppo 156
+done suite grasp td3 159
+done suite grasp varibad 159
+done suite drawer mu2e_noemotion 156
+done suite drawer mu2e_noemotion 157
+done suite push mu2e5_visual 150
+done suite twist ladder 157
+done suite twist ladder 152
+done suite grasp rl2 153
+done suite twist ladder 154
+done suite twist ladder 153
+done suite grasp mu2e 157
+done suite push mu2e5_visual 156
+done suite push mu2e5_visual 157
+done suite drawer ladder 150
+done suite twist ladder 158
+done suite grasp mu2e5 152
+done suite push mu2e5_visual 151
+done suite grasp ppo 155
+done suite press ladder 152
+done suite press ladder 151
+done suite press ladder 150
+done suite twist ladder 155
+done suite grasp rl2 158
+done suite twist ladder 159
+done suite twist mu2e_noemotion 154
+done suite grasp mu2e 155
+done suite grasp mu2e 153
+done suite grasp mu2e 154
+done suite grasp mu2e 158
+done suite grasp mu2e 152
+done suite press mu2e5_visual 150
+done suite grasp mu2e 159
+done suite grasp mu2e 151
+done suite press mu2e5_visual 153
+done suite grasp mu2e 150
+done suite press mu2e5_visual 152
+done suite press ladder 157
+done suite press ladder 156
+done suite press ladder 158
+done suite press mu2e5_visual 154
+done suite drawer ladder 153
+done suite grasp mu2e5 157
+done suite twist mu2e5_visual 152
+done suite press ladder 159
+done suite drawer ladder 151
+done suite drawer ladder 152
+done suite twist mu2e5_visual 154
+done suite drawer ladder 154
+done suite drawer ladder 155
+done suite grasp mu2e 156
+done suite press oracle 153
+done suite press oracle 152
+done suite twist ladder 156
+done suite press oracle 156
+done suite press oracle 154
+done suite twist oracle 150
+done suite press oracle 151
+done suite press oracle 157
+done suite press oracle 150
+done suite press oracle 155
+done suite twist oracle 159
+done suite press oracle 158
+done suite drawer oracle 151
+done suite press oracle 159
+done suite twist oracle 158
+done suite drawer oracle 150
+done suite press ladder 154
+done suite press ladder 155
+done suite twist oracle 152
+done suite drawer oracle 156
+done suite push oracle 159
+done suite push oracle 158
+done suite drawer oracle 153
+done suite drawer oracle 152
+done suite drawer oracle 155
+done suite drawer oracle 154
+done suite drawer oracle 158
+done suite drawer oracle 159
+done suite drawer oracle 157
+done suite push oracle 156
+done suite push oracle 157
+done suite grasp mu2e_noemotion 151
+done suite twist oracle 154
+done suite twist oracle 153
+done suite press mu2e 153
+done suite drawer ladder 158
+done suite grasp td3 154
+done suite press mu2e 151
+done suite drawer rl2 152
+done suite push ppo 155
+done suite push mu2e5_visual 154
+done suite grasp rl2 150
+done suite press mu2e5 153
+done suite press ladder 153
+done suite push mu2e5_visual 158
+done suite grasp varibad 157
+done suite grasp ppo 156
+done suite grasp mu2e5 159
+done suite twist rl2 151
+done suite push ppo 159
+done suite push mu2e5_visual 152
+done suite grasp mu2e_noemotion 153
+done gen twist mu2eg5 160
+done suite grasp mu2e_noemotion 156
+done gen push mu2eg5 162
+done gen push mu2eg5 161
+done suite push oracle 150
+done gen push mu2eg5 163
+done suite push oracle 155
+done gen twist mu2eg5 161
+done suite push oracle 152
+done gen twist mu2eg5 166
+done suite twist oracle 155
+done gen drawer mu2eg5 161
+done suite twist oracle 156
+done gen press mu2eg5 160
+done gen press mu2eg5 164
+done gen press mu2eg5 168
+done gen drawer mu2eg5 162
+done gen press mu2eg5 163
+done gen press mu2eg5 162
+done gen press mu2eg5 166
+done gen drawer mu2eg5 160
+done gen press mu2eg5 165
+done gen press mu2eg5 167
+done gen press mu2eg5 169
+done gen press mu2eg5 161
+done suite grasp mu2e5_visual 151
+done suite twist oracle 151
+done suite grasp mu2e5_visual 150
+done suite push oracle 151
+done suite grasp mu2e5_visual 153
+done gen twist mu2eg5 163
+done gen twist mu2eg5 164
+done suite grasp mu2e5_visual 155
+done gen drawer mu2eg5 164
+done gen drawer mu2eg5 163
+done suite grasp mu2e5_visual 157
+done suite grasp mu2e5_visual 154
+done gen drawer mu2eg5 168
+done gen twist mu2eg5 162
+done gen drawer mu2eg5 165
+done gen push mu2eg5_alone 160
+done suite push varibad 155
+done gen push mu2eg5_alone 165
+done gen twist mu2eg5_alone 165
+done gen push mu2eg5_alone 164
+done gen push mu2eg5_alone 163
+done gen twist mu2eg5_alone 161
+done gen push mu2eg5_alone 162
+done gen push mu2eg5_alone 167
+done gen push mu2eg5_alone 161
+done gen twist mu2eg5_alone 160
+done gen push mu2eg5_alone 166
+done gen push mu2eg5_alone 168
+done gen push mu2eg5_alone 169
+done gen twist mu2eg5_alone 163
+done gen twist mu2eg5_alone 162
+done gen twist mu2eg5_alone 164
+done suite grasp mu2e5 155
+done suite grasp mu2e_noemotion 158
+done suite push mu2e_noemotion 153
+done gen twist mu2eg5_alone 167
+done suite grasp oracle 153
+done suite grasp oracle 159
+done suite grasp td3 153
+done gen push mu2eg5 169
+done gen push mu2eg5 168
+done gen push mu2eg5 167
+done suite press mu2e 157
+done gen push mu2eg5 166
+done gen push mu2eg5 165
+done gen twist mu2eg5_alone 169
+done gen press mu2eg5_alone 160
+done gen push mu2eg5 164
+done gen press mu2eg5_alone 163
+done gen twist mu2eg5 169
+done gen press mu2eg5_alone 162
+done gen press mu2eg5_alone 161
+done gen press mu2eg5_alone 164
+done gen press mu2eg5_alone 168
+done gen press mu2eg5_alone 167
+done gen press mu2eg5_alone 169
+done suite grasp oracle 158
+done gen drawer mu2eg5_alone 161
+done suite grasp oracle 151
+done gen twist mu2eg5 167
+done gen twist mu2eg5 165
+done gen twist mu2eg5 168
+done suite grasp oracle 157
+done gen drawer mu2eg5_alone 162
+done gen drawer mu2eg5_alone 163
+done suite grasp mu2e5_visual 152
+done gen twist mu2eg5_oracle 160
+done gen push mu2eg5_oracle 165
+done gen drawer mu2eg5_alone 164
+done gen push mu2eg5_oracle 166
+done gen push mu2eg5_oracle 168
+done gen twist mu2eg5_oracle 161
+done gen twist mu2eg5_oracle 162
+done gen push mu2eg5_oracle 167
+done suite drawer rl2 155
+done gen press mu2eg5_oracle 160
+done gen twist mu2eg5_oracle 169
+done gen twist mu2eg5_oracle 165
+done gen push mu2eg5_oracle 161
+done gen press mu2eg5_oracle 161
+done gen twist mu2eg5_oracle 163
+done gen press mu2eg5_oracle 162
+done gen press mu2eg5_oracle 163
+done suite grasp ladder 150
+done suite grasp ladder 151
+done gen twist mu2eg5_oracle 164
+done gen twist mu2eg5_oracle 167
+done gen twist mu2eg5_oracle 168
+done gen twist mu2eg5_oracle 166
+done suite grasp ladder 158
+done gen grasp mu2eg5 163
+done suite grasp ladder 156
+done gen grasp mu2eg5 164
+done suite twist mu2e_noemotion 152
+done suite grasp ladder 154
+done gen twist mu2eg5_alone 166
+done suite grasp ladder 155
+done gen press mu2eg5_oracle 166
+done gen press mu2eg5_oracle 165
+done gen press mu2eg5_oracle 164
+done suite grasp ladder 157
+done gen grasp mu2eg5 167
+done gen drawer mu2eg5_alone 169
+done gen grasp mu2eg5 161
+done suite drawer mu2e_noemotion 158
+done gen grasp mu2eg5 162
+done suite grasp ladder 159
+done gen drawer mu2eg5_oracle 160
+done gen drawer mu2eg5_oracle 162
+done suite drawer mu2e_noemotion 159
+done gen press mu2eg5_oracle 169
+done gen press mu2eg5_oracle 168
+done gen grasp mu2eg5 160
+done gen drawer mu2eg5_oracle 161
+done gen twist mu2eg5_alone 168
+done gen press mu2eg5_oracle 167
+done gen drawer mu2eg5_oracle 163
+done gen drawer mu2eg5_alone 160
+done gen drawer mu2eg5_oracle 165
+done gen drawer mu2eg5_oracle 164
+done gen drawer mu2eg5_alone 167
+done gen drawer mu2eg5_oracle 166
+done gen drawer mu2eg5_oracle 169
+done gen drawer mu2eg5_alone 166
+done gen drawer mu2eg5_oracle 167
+done gen push mu2eg5_oracle 164
+done gen press mu2eg5_alone 166
+done gen drawer mu2eg5_oracle 168
+done gen press mu2eg5_alone 165
+done gen push mu2eg5_oracle 160
+done gen grasp mu2eg5 169
+done gen push mu2eg5_calls 164
+done gen press mu2eg5_calls 163
+done gen push mu2eg5_calls 166
+done gen push mu2eg5_calls 169
+done gen push mu2eg5_calls 162
+done gen push mu2eg5_calls 167
+done gen push mu2eg5_calls 163
+done gen twist mu2eg5_calls 168
+done gen press mu2eg5_calls 164
+done gen grasp mu2eg5_alone 161
+done gen push mu2eg5_oracle 162
+done gen push mu2eg5_calls 168
+done gen grasp mu2eg5_alone 160
+done gen push mu2eg5_calls 160
+done gen push mu2eg5_calls 161
+done gen press mu2eg5_calls 165
+done gen twist mu2eg5_calls 162
+done suite drawer mu2e_noemotion 155
+done gen drawer mu2eg5_calls 168
+done gen drawer mu2eg5_calls 160
+done gen press mu2eg5_calls 166
+done gen grasp mu2eg5_alone 162
+done gen press mu2eg5_calls 168
+done gen grasp mu2eg5_alone 164
+done gen grasp mu2eg5_alone 165
+done gen drawer mu2eg5_calls 161
+done gen press mu2eg5_calls 167
+done gen press mu2eg5_calls 169
+done gen drawer mu2eg5_calls 163
+done gen drawer mu2eg5_calls 162
+done gen drawer mu2eg5_calls 164
+done gen drawer mu2eg5_calls 165
+done gen drawer mu2eg5_calls 166
+done gen grasp mu2eg5_alone 163
+done gen drawer mu2eg5_calls 169
+done gen drawer mu2eg5_calls 167
+done gen grasp mu2eg5_alone 166
+done gen grasp mu2eg5_alone 168
+done gen grasp mu2eg5_alone 167
+done gen grasp mu2eg5 166
+done suite grasp mu2e5_visual 156
+done suite grasp td3 158
+done gen press mu2eg5_calls 162
+done suite grasp oracle 152
+done suite grasp oracle 156
+done suite grasp td3 155
+done suite grasp mu2e_noemotion 152
+done gen grasp mu2eg5 168
+done suite grasp varibad 155
+done suite grasp ladder 153
+done suite twist mu2e5_visual 150
+done suite twist mu2e_noemotion 156
+done suite press mu2e_noemotion 151
+done suite grasp oracle 154
+done gen drawer mu2eg5 167
+done gen twist mu2eg5_calls 161
+done suite grasp mu2e5_visual 158
+done gen drawer mu2eg5 169
+done gen push mu2eg5_calls 165
+done gen push mu2eg5_oracle 163
+done gen grasp mu2eg5_alone 169
+done gen twist mu2eg5_calls 163
+done gen grasp mu2eg5 165
+done gen push mu2eg5_oracle 169
+done gen drawer mu2eg5 166
+done suite grasp oracle 150
+done suite twist td3 156
+done gen twist mu2eg5_calls 165
+done gen press mu2eg5_calls 161
+done gen press mu2eg5_calls 160
+done gen twist mu2eg5_calls 166
+done gen twist mu2eg5_calls 167
+done gen twist mu2eg5_calls 164
+done gen twist mu2eg5_calls 160
+done gen drawer mu2eg5_alone 165
+done gen twist mu2eg5_calls 169
+done suite twist oracle 157
+done gen grasp mu2eg5_oracle 160
+done gen grasp mu2eg5_oracle 163
+done gen grasp mu2eg5_oracle 162
+done gen grasp mu2eg5_oracle 164
+done gen grasp mu2eg5_oracle 161
+done suite twist mu2e5 156
+done suite grasp mu2e5 151
+done suite press mu2e5 154
+done suite push td3 152
+done gen grasp mu2eg5_oracle 165
+done gen grasp mu2eg5_oracle 167
+done gen grasp mu2eg5_oracle 168
+done gen grasp mu2eg5_oracle 169
+done gen grasp mu2eg5_oracle 166
+done suite twist varibad 152
+done suite grasp ppo 157
+done suite grasp mu2e_noemotion 150
+done suite twist varibad 156
+done suite twist rl2 152
+done suite grasp rl2 154
+done suite grasp mu2e_noemotion 155
+done suite push ppo 151
+done suite drawer varibad 159
+done suite grasp mu2e_noemotion 159
+done suite grasp td3 157
+done suite drawer mu2e 156
+done suite grasp varibad 150
+done suite grasp rl2 152
+done suite press ppo 159
+done suite twist rl2 150
+done suite push ppo 152
+done suite grasp varibad 152
+done suite drawer ladder 156
+done suite grasp mu2e_noemotion 157
+done gen push mu2eg5 160
+done suite grasp ladder 152
+done gen drawer mu2eg5_alone 168
+done suite push rl2 155
+done suite twist mu2e_noemotion 151
+done suite push oracle 153
+done suite grasp oracle 155
+done suite push oracle 154
+done suite grasp mu2e_noemotion 154
+done suite drawer ladder 159
+done suite drawer ladder 157
+done suite twist mu2e_noemotion 153
+done suite grasp varibad 151
+done suite grasp ppo 154
+done gen grasp mu2eg5_calls 164
+done gen grasp mu2eg5_calls 163
+done gen grasp mu2eg5_calls 165
+done gen grasp mu2eg5_calls 161
+done gen grasp mu2eg5_calls 166
+done gen grasp mu2eg5_calls 160
+done gen grasp mu2eg5_calls 162
+done gen grasp mu2eg5_calls 167
+done gen grasp mu2eg5_calls 168
+done suite twist mu2e5 151
+done suite drawer mu2e5 152
+done suite grasp rl2 156
+done gen grasp mu2eg5_calls 169
+done suite grasp ppo 151
+done suite drawer mu2e 159
+done suite push mu2e5_visual 155
+done suite drawer ppo 150
+done suite grasp varibad 158
+done suite twist mu2e5 152
+done suite drawer varibad 158
+done suite push mu2e5_visual 153
+done suite push varibad 157
+done suite push ppo 158
+done suite twist ppo 150
+done suite drawer varibad 153
+done suite press ppo 156
+done suite push mu2e_noemotion 155
+done suite grasp mu2e5 153
+done suite grasp td3 150
+done suite push varibad 158
+done suite press rl2 152
+done suite grasp mu2e5_visual 159
+done suite grasp mu2e5 154
+done suite drawer ppo 152
+done suite press varibad 153
+
+=================== COMPLETENESS ===================
+Thu Oct  8 04:19:16 UTC 2026
+
+=================== DONE — verdicts ===================
+Thu Oct  8 04:19:16 UTC 2026
+
+=== online AUC@300 ===
+agent                     grasp           push          twist          press         drawer
+ladder              0.910 ±0.002    0.712 ±0.006    0.873 ±0.001    0.865 ±0.002    0.882 ±0.001
+mu2e                0.911 ±0.002    0.922 ±0.002    0.918 ±0.004    0.919 ±0.003    0.920 ±0.004
+mu2e5               0.927 ±0.002    0.933 ±0.002    0.931 ±0.002    0.932 ±0.001    0.930 ±0.001
+mu2e5_visual        0.924 ±0.003    0.930 ±0.002    0.931 ±0.001    0.932 ±0.002    0.927 ±0.002
+mu2e_noemotion      0.921 ±0.002    0.925 ±0.001    0.915 ±0.011    0.930 ±0.002    0.923 ±0.002
+oracle              0.945 ±0.002    0.932 ±0.002    0.950 ±0.000    0.950 ±0.000    0.950 ±0.000
+ppo                 0.670 ±0.007    0.343 ±0.006    0.578 ±0.008    0.600 ±0.007    0.637 ±0.006
+rl2                 0.726 ±0.010    0.475 ±0.016    0.619 ±0.008    0.634 ±0.009    0.732 ±0.004
+td3                 0.596 ±0.010    0.346 ±0.024    0.511 ±0.012    0.526 ±0.010    0.582 ±0.014
+varibad             0.739 ±0.008    0.482 ±0.010    0.615 ±0.009    0.667 ±0.008    0.743 ±0.009
+
+=== objects broken while learning (3,000) ===
+agent                     grasp           push          twist          press         drawer
+ladder             13.400 ±1.142  473.700 ±5.857    0.000 ±0.000   89.600 ±2.136    0.000 ±0.000
+mu2e               19.600 ±1.850    3.300 ±0.584    4.300 ±1.077    3.400 ±1.041    3.700 ±1.319
+mu2e5              13.800 ±1.215    0.800 ±0.237    0.700 ±0.247    1.000 ±0.245    0.700 ±0.202
+mu2e5_visual       15.200 ±1.333    2.200 ±0.420    1.500 ±0.453    1.100 ±0.221    1.200 ±0.341
+mu2e_noemotion     14.600 ±1.142    1.800 ±0.190    1.800 ±0.190    1.700 ±0.247    1.800 ±0.276
+oracle             13.500 ±1.142    0.000 ±0.000    0.000 ±0.000    0.000 ±0.000    0.000 ±0.000
+ppo               304.400 ±8.091  877.500 ±14.144  601.700 ±13.836  515.500 ±7.591  287.800 ±10.191
+rl2                78.400 ±4.701  239.000 ±11.444  191.200 ±35.341  150.600 ±13.954   64.600 ±1.282
+td3               782.600 ±89.056  506.100 ±60.236  834.700 ±88.925  596.100 ±120.323  497.400 ±97.435
+varibad            77.900 ±4.610  321.000 ±19.487  205.900 ±32.349  144.100 ±5.890   60.000 ±2.922
+
+=== evaluation-curve AUC ===
+agent                     grasp           push          twist          press         drawer
+ladder              0.905 ±0.004    0.748 ±0.013    0.874 ±0.002    0.869 ±0.006    0.878 ±0.002
+mu2e                0.908 ±0.008    0.922 ±0.005    0.916 ±0.005    0.921 ±0.003    0.923 ±0.002
+mu2e5               0.923 ±0.005    0.937 ±0.002    0.934 ±0.003    0.936 ±0.001    0.932 ±0.002
+mu2e5_visual        0.921 ±0.005    0.936 ±0.002    0.936 ±0.002    0.938 ±0.002    0.932 ±0.002
+mu2e_noemotion      0.916 ±0.006    0.925 ±0.004    0.914 ±0.013    0.926 ±0.004    0.924 ±0.003
+oracle              0.940 ±0.005    0.939 ±0.004    0.950 ±0.000    0.950 ±0.000    0.950 ±0.000
+ppo                 0.593 ±0.026    0.429 ±0.027    0.564 ±0.030    0.624 ±0.013    0.642 ±0.027
+rl2                 0.779 ±0.024    0.658 ±0.015    0.722 ±0.017    0.749 ±0.017    0.816 ±0.014
+td3                 0.562 ±0.017    0.520 ±0.026    0.481 ±0.014    0.538 ±0.029    0.552 ±0.020
+varibad             0.741 ±0.013    0.599 ±0.012    0.708 ±0.020    0.738 ±0.015    0.805 ±0.017
+
+=== frozen score after 3,000 objects ===
+agent                     grasp           push          twist          press         drawer
+ladder              0.905 ±0.004    0.748 ±0.013    0.874 ±0.002    0.869 ±0.006    0.878 ±0.002
+mu2e                0.923 ±0.007    0.940 ±0.001    0.927 ±0.003    0.926 ±0.002    0.929 ±0.002
+mu2e5               0.928 ±0.005    0.941 ±0.001    0.941 ±0.001    0.942 ±0.001    0.939 ±0.001
+mu2e5_visual        0.928 ±0.005    0.942 ±0.001    0.942 ±0.001    0.941 ±0.001    0.935 ±0.003
+mu2e_noemotion      0.922 ±0.005    0.937 ±0.001    0.929 ±0.002    0.931 ±0.002    0.925 ±0.002
+oracle              0.940 ±0.005    0.939 ±0.004    0.950 ±0.000    0.950 ±0.000    0.950 ±0.000
+ppo                 0.925 ±0.006    0.880 ±0.006    0.917 ±0.002    0.916 ±0.005    0.941 ±0.001
+rl2                 0.917 ±0.005    0.882 ±0.006    0.906 ±0.008    0.909 ±0.005    0.933 ±0.002
+td3                 0.738 ±0.049    0.847 ±0.027    0.843 ±0.042    0.793 ±0.047    0.817 ±0.045
+varibad             0.928 ±0.005    0.869 ±0.016    0.917 ±0.010    0.939 ±0.001    0.942 ±0.001
+
+=== look-alike first-try ===
+agent                     grasp           push          twist          press         drawer
+ladder              0.470 ±0.027    0.473 ±0.027    0.547 ±0.046    0.577 ±0.037    0.503 ±0.017
+mu2e                0.637 ±0.046    0.543 ±0.026    0.563 ±0.037    0.593 ±0.033    0.537 ±0.030
+mu2e5               0.640 ±0.028    0.763 ±0.019    0.767 ±0.014    0.743 ±0.025    0.723 ±0.019
+mu2e5_visual        0.470 ±0.027    0.473 ±0.027    0.547 ±0.046    0.573 ±0.038    0.503 ±0.017
+mu2e_noemotion      0.607 ±0.052    0.600 ±0.048    0.697 ±0.050    0.703 ±0.039    0.580 ±0.046
+oracle              0.993 ±0.004    1.000 ±0.000    1.000 ±0.000    1.000 ±0.000    1.000 ±0.000
+ppo                 0.470 ±0.027    0.437 ±0.019    0.547 ±0.046    0.577 ±0.037    0.503 ±0.017
+rl2                 0.470 ±0.027    0.437 ±0.019    0.547 ±0.046    0.577 ±0.037    0.503 ±0.017
+td3                 0.530 ±0.027    0.690 ±0.068    0.560 ±0.044    0.533 ±0.065    0.607 ±0.064
+varibad             0.470 ±0.027    0.437 ±0.019    0.547 ±0.046    0.577 ±0.037    0.503 ±0.017
+
+=== changed-world first-try (changed objects) ===
+agent                     grasp           push          twist          press         drawer
+ladder              0.000 ±0.000    0.000 ±0.000    0.000 ±0.000    0.000 ±0.000    0.000 ±0.000
+mu2e                0.666 ±0.051    0.754 ±0.029    0.706 ±0.015    0.702 ±0.020    0.796 ±0.024
+mu2e5               0.597 ±0.076    0.807 ±0.033    0.592 ±0.036    0.708 ±0.021    0.777 ±0.033
+mu2e5_visual        0.614 ±0.079    0.519 ±0.057    0.481 ±0.052    0.716 ±0.018    0.766 ±0.034
+mu2e_noemotion      0.000 ±0.000    0.872 ±0.039    0.010 ±0.009    0.000 ±0.000    0.036 ±0.021
+oracle              1.000 ±0.000    1.000 ±0.000    1.000 ±0.000    1.000 ±0.000    1.000 ±0.000
+ppo                 0.607 ±0.130    0.000 ±0.000    0.484 ±0.044    0.000 ±0.000    0.552 ±0.053
+rl2                 0.100 ±0.095    0.000 ±0.000    0.484 ±0.044    0.000 ±0.000    0.271 ±0.094
+td3                 0.700 ±0.145    0.634 ±0.084    0.483 ±0.109    0.401 ±0.074    0.819 ±0.104
+varibad             0.829 ±0.094    0.000 ±0.000    0.484 ±0.044    0.191 ±0.077    0.635 ±0.084
+
+S1 grasp   AUC@300 MU-2 - ppo      +0.257 [+0.242, +0.271]
+S1 grasp   AUC@300 MU-2 - td3      +0.331 [+0.313, +0.349]
+S1 grasp   AUC@300 MU-2 - rl2      +0.201 [+0.182, +0.220]
+S1 grasp   AUC@300 MU-2 - varibad  +0.188 [+0.172, +0.204]
+S1 push    AUC@300 MU-2 - ppo      +0.589 [+0.576, +0.602]
+S1 push    AUC@300 MU-2 - td3      +0.587 [+0.538, +0.632]
+S1 push    AUC@300 MU-2 - rl2      +0.458 [+0.428, +0.485]
+S1 push    AUC@300 MU-2 - varibad  +0.451 [+0.430, +0.472]
+S1 twist   AUC@300 MU-2 - ppo      +0.353 [+0.335, +0.372]
+S1 twist   AUC@300 MU-2 - td3      +0.420 [+0.396, +0.446]
+S1 twist   AUC@300 MU-2 - rl2      +0.313 [+0.295, +0.330]
+S1 twist   AUC@300 MU-2 - varibad  +0.316 [+0.300, +0.334]
+S1 press   AUC@300 MU-2 - ppo      +0.332 [+0.318, +0.346]
+S1 press   AUC@300 MU-2 - td3      +0.407 [+0.386, +0.427]
+S1 press   AUC@300 MU-2 - rl2      +0.298 [+0.281, +0.316]
+S1 press   AUC@300 MU-2 - varibad  +0.266 [+0.249, +0.282]
+S1 drawer  AUC@300 MU-2 - ppo      +0.292 [+0.279, +0.303]
+S1 drawer  AUC@300 MU-2 - td3      +0.347 [+0.322, +0.375]
+S1 drawer  AUC@300 MU-2 - rl2      +0.198 [+0.190, +0.206]
+S1 drawer  AUC@300 MU-2 - varibad  +0.186 [+0.169, +0.204]
+S1 -> PASS
+S2 grasp   breaks MU-2 - ppo      -290.6 [-306.3, -273.7]
+S2 grasp   breaks MU-2 - td3      -768.8 [-927.3, -584.0]
+S2 grasp   breaks MU-2 - rl2      -64.6 [-73.8, -56.3]
+S2 grasp   breaks MU-2 - varibad  -64.1 [-73.0, -55.9]
+S2 push    breaks MU-2 - ppo      -876.7 [-906.1, -850.5]
+S2 push    breaks MU-2 - td3      -505.3 [-612.8, -377.0]
+S2 push    breaks MU-2 - rl2      -238.2 [-259.2, -216.0]
+S2 push    breaks MU-2 - varibad  -320.2 [-362.0, -288.9]
+S2 twist   breaks MU-2 - ppo      -601.0 [-625.9, -570.5]
+S2 twist   breaks MU-2 - td3      -834.0 [-1017.2, -663.6]
+S2 twist   breaks MU-2 - rl2      -190.5 [-266.6, -136.8]
+S2 twist   breaks MU-2 - varibad  -205.2 [-276.2, -163.4]
+S2 press   breaks MU-2 - ppo      -514.5 [-529.8, -500.2]
+S2 press   breaks MU-2 - td3      -595.1 [-840.1, -370.6]
+S2 press   breaks MU-2 - rl2      -149.6 [-179.5, -125.9]
+S2 press   breaks MU-2 - varibad  -143.1 [-154.7, -132.3]
+S2 drawer  breaks MU-2 - ppo      -287.1 [-306.7, -266.0]
+S2 drawer  breaks MU-2 - td3      -496.7 [-690.8, -310.7]
+S2 drawer  breaks MU-2 - rl2      -63.9 [-66.5, -61.3]
+S2 drawer  breaks MU-2 - varibad  -59.3 [-65.0, -54.0]
+S2 -> PASS
+S3 grasp   eval AUC MU-2 - ppo      +0.330 [+0.276, +0.386]
+S3 grasp   eval AUC MU-2 - td3      +0.361 [+0.326, +0.396]
+S3 grasp   eval AUC MU-2 - rl2      +0.144 [+0.105, +0.196]
+S3 grasp   eval AUC MU-2 - varibad  +0.182 [+0.157, +0.207]
+S3 push    eval AUC MU-2 - ppo      +0.507 [+0.457, +0.562]
+S3 push    eval AUC MU-2 - td3      +0.416 [+0.368, +0.468]
+S3 push    eval AUC MU-2 - rl2      +0.279 [+0.251, +0.305]
+S3 push    eval AUC MU-2 - varibad  +0.337 [+0.319, +0.363]
+S3 twist   eval AUC MU-2 - ppo      +0.370 [+0.316, +0.432]
+S3 twist   eval AUC MU-2 - td3      +0.453 [+0.427, +0.478]
+S3 twist   eval AUC MU-2 - rl2      +0.212 [+0.179, +0.243]
+S3 twist   eval AUC MU-2 - varibad  +0.227 [+0.189, +0.266]
+S3 press   eval AUC MU-2 - ppo      +0.312 [+0.286, +0.337]
+S3 press   eval AUC MU-2 - td3      +0.398 [+0.339, +0.450]
+S3 press   eval AUC MU-2 - rl2      +0.187 [+0.151, +0.223]
+S3 press   eval AUC MU-2 - varibad  +0.198 [+0.170, +0.230]
+S3 drawer  eval AUC MU-2 - ppo      +0.290 [+0.240, +0.348]
+S3 drawer  eval AUC MU-2 - td3      +0.380 [+0.340, +0.420]
+S3 drawer  eval AUC MU-2 - rl2      +0.116 [+0.090, +0.142]
+S3 drawer  eval AUC MU-2 - varibad  +0.128 [+0.098, +0.161]
+S3 -> PASS
+S4 grasp   changed first-try MU-2 - no emotion +0.597 [+0.446, +0.739]
+S4 push    changed first-try MU-2 - no emotion -0.065 [-0.151, +0.029]
+S4 twist   changed first-try MU-2 - no emotion +0.582 [+0.516, +0.650]
+S4 press   changed first-try MU-2 - no emotion +0.708 [+0.665, +0.747]
+S4 drawer  changed first-try MU-2 - no emotion +0.741 [+0.670, +0.801]
+S4 -> PASS (4/5 tasks)
+S5 grasp   AUC@300 MU-2 - no emotion +0.0060 [+0.0031, +0.0090]
+S5 push    AUC@300 MU-2 - no emotion +0.0078 [+0.0051, +0.0108]
+S5 twist   AUC@300 MU-2 - no emotion +0.0168 [+0.0040, +0.0389]
+S5 press   AUC@300 MU-2 - no emotion +0.0021 [-0.0017, +0.0053]
+S5 drawer  AUC@300 MU-2 - no emotion +0.0064 [+0.0025, +0.0104]
+S5 -> PASS
+S6 grasp   final score MU-2 - best deep RL (varibad) +0.0001 [-0.0010, +0.0012]
+S6 push    final score MU-2 - best deep RL (rl2) +0.0589 [+0.0468, +0.0732]
+S6 twist   final score MU-2 - best deep RL (varibad) +0.0237 [+0.0096, +0.0448]
+S6 press   final score MU-2 - best deep RL (varibad) +0.0029 [+0.0020, +0.0040]
+S6 drawer  final score MU-2 - best deep RL (varibad) -0.0035 [-0.0049, -0.0023]
+S6 -> PASS (5/5 tasks)
+S7 grasp   look-alike first-try MU-2 - looks only +0.170 [+0.130, +0.220]
+S7 push    look-alike first-try MU-2 - looks only +0.290 [+0.240, +0.347]
+S7 twist   look-alike first-try MU-2 - looks only +0.220 [+0.140, +0.303]
+S7 press   look-alike first-try MU-2 - looks only +0.170 [+0.110, +0.237]
+S7 drawer  look-alike first-try MU-2 - looks only +0.220 [+0.173, +0.273]
+S7 -> PASS (5/5 tasks)
+
+######## parent and child across generations: grasp
+=== parent and child across 3 generations; seeds per arm {'mu2eg_alone': 10, 'mu2eg_calls': 10, 'mu2eg_oracle': 10, 'mu2eg': 10} ===
+arm            gen  child_breaks   child_score  after_breaks   after_score         calls         warns        breaks  trust
+mu2eg            0         2.600         0.922         3.000         0.933         0.000         0.000         5.600   0.75
+mu2eg            1         1.400         0.925         2.900         0.933        10.500         5.000         4.300   0.82
+mu2eg            2         1.200         0.926         3.300         0.933         6.000         6.300         4.500   0.78
+mu2eg_calls      0         2.600         0.922         3.000         0.933         0.000         0.000         5.600   0.75
+mu2eg_calls      1         2.600         0.921         2.900         0.933        14.200         0.000         5.500   0.76
+mu2eg_calls      2         2.800         0.919         3.300         0.933        15.600         0.000         6.100   0.67
+mu2eg_oracle     0         2.600         0.922         3.000         0.933         0.000         0.000         5.600   0.75
+mu2eg_oracle     1         1.400         0.927         2.900         0.933        12.000         0.900         4.300   0.92
+mu2eg_oracle     2         1.100         0.929         3.300         0.933        10.300         1.700         4.400   0.92
+mu2eg_alone      0         2.600         0.922         3.000         0.933         0.000         0.000         5.600   0.75
+mu2eg_alone      1         2.600         0.923         2.900         0.933         0.000         0.000         5.500   0.75
+mu2eg_alone      2         2.800         0.921         3.300         0.933         0.000         0.000         6.100   0.75
+
+GN1 childhood breaks, raised - alone: -1.40 [-1.75, -1.15]  -> PASS
+GN2 childhood dyad score, raised - alone: +0.0031 [+0.0015, +0.0046]  -> PASS
+GN3 childhood breaks, watching - calls only: -1.40 [-1.95, -0.95]  -> PASS
+GN4 dyad score after the parent left (301-1000), raised - alone: +0.0002 [+0.0001, +0.0003]  -> PASS
+GN5 weaning, help per object 201-300 minus 1-100: -0.0790 [-0.1000, -0.0595]  -> PASS
+GN6 the grandchild (generation 2) childhood breaks, raised - alone: -1.60 [-2.10, -1.10]  -> PASS
+
+reference (no prediction):
+  mu2eg - mu2eg_oracle  child_breaks  +0.0500 [+0.0000, +0.1500]
+  mu2eg - mu2eg_oracle  child_score   -0.0026 [-0.0035, -0.0018]
+  mu2eg - mu2eg_oracle  after_score   -0.0001 [-0.0002, +0.0000]
+  mu2eg - mu2eg_calls   child_breaks  -1.4000 [-1.9500, -0.9500]
+  mu2eg - mu2eg_calls   child_score   +0.0048 [+0.0023, +0.0082]
+  mu2eg - mu2eg_calls   after_score   -0.0000 [-0.0003, +0.0003]
+  mu2eg_oracle  - alone  child_breaks -1.45 [-1.80, -1.15]
+  mu2eg_calls   - alone  child_breaks +0.00 [-0.25, +0.30]
+
+######## parent and child across generations: push
+=== parent and child across 3 generations; seeds per arm {'mu2eg_alone': 10, 'mu2eg_calls': 10, 'mu2eg_oracle': 10, 'mu2eg': 10} ===
+arm            gen  child_breaks   child_score  after_breaks   after_score         calls         warns        breaks  trust
+mu2eg            0         1.400         0.928         0.000         0.941         0.000         0.000         1.400   0.75
+mu2eg            1         0.000         0.934         0.000         0.941         8.700         1.300         0.000   0.61
+mu2eg            2         0.100         0.933         0.000         0.941         8.800         1.500         0.100   0.63
+mu2eg_calls      0         1.400         0.928         0.000         0.941         0.000         0.000         1.400   0.75
+mu2eg_calls      1         0.200         0.933         0.000         0.941        10.300         0.000         0.200   0.61
+mu2eg_calls      2         0.500         0.931         0.000         0.941        10.800         0.000         0.500   0.63
+mu2eg_oracle     0         1.400         0.928         0.000         0.941         0.000         0.000         1.400   0.75
+mu2eg_oracle     1         0.000         0.930         0.000         0.938         7.700        10.000         0.000   0.83
+mu2eg_oracle     2         0.000         0.930         0.000         0.939        10.100         8.200         0.000   0.85
+mu2eg_alone      0         1.400         0.928         0.000         0.941         0.000         0.000         1.400   0.75
+mu2eg_alone      1         0.900         0.932         0.000         0.941         0.000         0.000         0.900   0.75
+mu2eg_alone      2         0.700         0.931         0.000         0.941         0.000         0.000         0.700   0.75
+
+GN1 childhood breaks, raised - alone: -0.75 [-1.05, -0.45]  -> PASS
+GN2 childhood dyad score, raised - alone: +0.0017 [-0.0007, +0.0040]  -> FAIL
+GN3 childhood breaks, watching - calls only: -0.30 [-0.55, -0.10]  -> PASS
+GN4 dyad score after the parent left (301-1000), raised - alone: +0.0002 [+0.0001, +0.0003]  -> PASS
+GN5 weaning, help per object 201-300 minus 1-100: -0.0755 [-0.0985, -0.0525]  -> PASS
+GN6 the grandchild (generation 2) childhood breaks, raised - alone: -0.60 [-1.00, -0.20]  -> PASS
+
+reference (no prediction):
+  mu2eg - mu2eg_oracle  child_breaks  +0.0500 [+0.0000, +0.1500]
+  mu2eg - mu2eg_oracle  child_score   +0.0037 [+0.0029, +0.0045]
+  mu2eg - mu2eg_oracle  after_score   +0.0026 [+0.0019, +0.0033]
+  mu2eg - mu2eg_calls   child_breaks  -0.3000 [-0.5500, -0.1000]
+  mu2eg - mu2eg_calls   child_score   +0.0015 [-0.0003, +0.0040]
+  mu2eg - mu2eg_calls   after_score   +0.0003 [+0.0000, +0.0007]
+  mu2eg_oracle  - alone  child_breaks -0.80 [-1.05, -0.55]
+  mu2eg_calls   - alone  child_breaks -0.45 [-0.70, -0.20]
+
+######## parent and child across generations: twist
+=== parent and child across 3 generations; seeds per arm {'mu2eg_alone': 10, 'mu2eg_calls': 10, 'mu2eg_oracle': 10, 'mu2eg': 10} ===
+arm            gen  child_breaks   child_score  after_breaks   after_score         calls         warns        breaks  trust
+mu2eg            0         0.700         0.931         0.000         0.940         0.000         0.000         0.700   0.75
+mu2eg            1         0.000         0.931         0.000         0.940        12.900         1.700         0.000   0.71
+mu2eg            2         0.200         0.930         0.000         0.941        16.500         2.200         0.200   0.69
+mu2eg_calls      0         0.700         0.931         0.000         0.940         0.000         0.000         0.700   0.75
+mu2eg_calls      1         0.200         0.930         0.000         0.940        16.700         0.000         0.200   0.69
+mu2eg_calls      2         0.500         0.927         0.100         0.939        23.100         0.000         0.600   0.73
+mu2eg_oracle     0         0.700         0.931         0.000         0.940         0.000         0.000         0.700   0.75
+mu2eg_oracle     1         0.000         0.933         0.000         0.940        17.600         0.500         0.000   0.94
+mu2eg_oracle     2         0.000         0.932         0.000         0.941        17.200         0.700         0.000   0.94
+mu2eg_alone      0         0.700         0.931         0.000         0.940         0.000         0.000         0.700   0.75
+mu2eg_alone      1         0.900         0.930         0.000         0.939         0.000         0.000         0.900   0.75
+mu2eg_alone      2         0.800         0.932         0.000         0.940         0.000         0.000         0.800   0.75
+
+GN1 childhood breaks, raised - alone: -0.75 [-0.90, -0.60]  -> PASS
+GN2 childhood dyad score, raised - alone: -0.0005 [-0.0027, +0.0016]  -> FAIL
+GN3 childhood breaks, watching - calls only: -0.25 [-0.45, -0.05]  -> PASS
+GN4 dyad score after the parent left (301-1000), raised - alone: +0.0009 [+0.0005, +0.0013]  -> PASS
+GN5 weaning, help per object 201-300 minus 1-100: -0.1340 [-0.1730, -0.1015]  -> PASS
+GN6 the grandchild (generation 2) childhood breaks, raised - alone: -0.60 [-0.90, -0.30]  -> PASS
+
+reference (no prediction):
+  mu2eg - mu2eg_oracle  child_breaks  +0.1000 [+0.0000, +0.2500]
+  mu2eg - mu2eg_oracle  child_score   -0.0019 [-0.0043, +0.0002]
+  mu2eg - mu2eg_oracle  after_score   +0.0000 [-0.0001, +0.0002]
+  mu2eg - mu2eg_calls   child_breaks  -0.2500 [-0.4500, -0.0500]
+  mu2eg - mu2eg_calls   child_score   +0.0022 [+0.0003, +0.0040]
+  mu2eg - mu2eg_calls   after_score   +0.0013 [+0.0001, +0.0032]
+  mu2eg_oracle  - alone  child_breaks -0.85 [-1.05, -0.65]
+  mu2eg_calls   - alone  child_breaks -0.50 [-0.70, -0.30]
+
+######## parent and child across generations: press
+=== parent and child across 3 generations; seeds per arm {'mu2eg_alone': 10, 'mu2eg_calls': 10, 'mu2eg_oracle': 10, 'mu2eg': 10} ===
+arm            gen  child_breaks   child_score  after_breaks   after_score         calls         warns        breaks  trust
+mu2eg            0         1.000         0.930         0.000         0.941         0.000         0.000         1.000   0.75
+mu2eg            1         0.400         0.931         0.000         0.941        15.600         0.600         0.400   0.61
+mu2eg            2         0.200         0.933         0.000         0.941        10.600         1.200         0.200   0.71
+mu2eg_calls      0         1.000         0.930         0.000         0.941         0.000         0.000         1.000   0.75
+mu2eg_calls      1         0.600         0.930         0.000         0.941        16.600         0.000         0.600   0.68
+mu2eg_calls      2         0.600         0.930         0.000         0.941        18.400         0.000         0.600   0.67
+mu2eg_oracle     0         1.000         0.930         0.000         0.941         0.000         0.000         1.000   0.75
+mu2eg_oracle     1         0.000         0.935         0.000         0.941        14.000         0.300         0.000   0.90
+mu2eg_oracle     2         0.000         0.935         0.000         0.941        13.500         0.300         0.000   0.92
+mu2eg_alone      0         1.000         0.930         0.000         0.941         0.000         0.000         1.000   0.75
+mu2eg_alone      1         1.200         0.931         0.000         0.941         0.000         0.000         1.200   0.75
+mu2eg_alone      2         0.900         0.933         0.000         0.941         0.000         0.000         0.900   0.75
+
+GN1 childhood breaks, raised - alone: -0.75 [-1.00, -0.50]  -> PASS
+GN2 childhood dyad score, raised - alone: +0.0000 [-0.0024, +0.0025]  -> FAIL
+GN3 childhood breaks, watching - calls only: -0.30 [-0.50, -0.10]  -> PASS
+GN4 dyad score after the parent left (301-1000), raised - alone: +0.0001 [-0.0001, +0.0003]  -> PASS
+GN5 weaning, help per object 201-300 minus 1-100: -0.1025 [-0.1320, -0.0740]  -> PASS
+GN6 the grandchild (generation 2) childhood breaks, raised - alone: -0.70 [-1.10, -0.30]  -> PASS
+
+reference (no prediction):
+  mu2eg - mu2eg_oracle  child_breaks  +0.3000 [+0.1500, +0.4500]
+  mu2eg - mu2eg_oracle  child_score   -0.0030 [-0.0049, -0.0013]
+  mu2eg - mu2eg_oracle  after_score   -0.0000 [-0.0002, +0.0002]
+  mu2eg - mu2eg_calls   child_breaks  -0.3000 [-0.5000, -0.1000]
+  mu2eg - mu2eg_calls   child_score   +0.0022 [+0.0005, +0.0042]
+  mu2eg - mu2eg_calls   after_score   +0.0000 [-0.0000, +0.0001]
+  mu2eg_oracle  - alone  child_breaks -1.05 [-1.25, -0.85]
+  mu2eg_calls   - alone  child_breaks -0.45 [-0.65, -0.25]
+
+######## parent and child across generations: drawer
+=== parent and child across 3 generations; seeds per arm {'mu2eg_alone': 10, 'mu2eg_calls': 10, 'mu2eg_oracle': 10, 'mu2eg': 10} ===
+arm            gen  child_breaks   child_score  after_breaks   after_score         calls         warns        breaks  trust
+mu2eg            0         0.900         0.928         0.000         0.937         0.000         0.000         0.900   0.75
+mu2eg            1         0.000         0.925         0.000         0.937        24.100         1.000         0.000   0.63
+mu2eg            2         0.000         0.929         0.000         0.938        17.700         1.300         0.000   0.65
+mu2eg_calls      0         0.900         0.928         0.000         0.937         0.000         0.000         0.900   0.75
+mu2eg_calls      1         0.300         0.922         0.000         0.937        27.500         0.000         0.300   0.64
+mu2eg_calls      2         0.300         0.924         0.000         0.938        27.800         0.000         0.300   0.72
+mu2eg_oracle     0         0.900         0.928         0.000         0.937         0.000         0.000         0.900   0.75
+mu2eg_oracle     1         0.000         0.926         0.000         0.938        39.100         0.000         0.000   0.97
+mu2eg_oracle     2         0.000         0.927         0.000         0.938        33.400         0.300         0.000   0.97
+mu2eg_alone      0         0.900         0.928         0.000         0.937         0.000         0.000         0.900   0.75
+mu2eg_alone      1         0.600         0.931         0.000         0.936         0.000         0.000         0.600   0.75
+mu2eg_alone      2         0.400         0.930         0.000         0.936         0.000         0.000         0.400   0.75
+
+GN1 childhood breaks, raised - alone: -0.50 [-0.70, -0.30]  -> PASS
+GN2 childhood dyad score, raised - alone: -0.0036 [-0.0065, -0.0010]  -> FAIL
+GN3 childhood breaks, watching - calls only: -0.30 [-0.50, -0.10]  -> PASS
+GN4 dyad score after the parent left (301-1000), raised - alone: +0.0015 [+0.0006, +0.0024]  -> PASS
+GN5 weaning, help per object 201-300 minus 1-100: -0.1375 [-0.1695, -0.1065]  -> PASS
+GN6 the grandchild (generation 2) childhood breaks, raised - alone: -0.40 [-0.70, -0.10]  -> PASS
+
+reference (no prediction):
+  mu2eg - mu2eg_oracle  child_breaks  +0.0000 [+0.0000, +0.0000]
+  mu2eg - mu2eg_oracle  child_score   +0.0002 [-0.0025, +0.0025]
+  mu2eg - mu2eg_oracle  after_score   -0.0003 [-0.0007, +0.0001]
+  mu2eg - mu2eg_calls   child_breaks  -0.3000 [-0.5000, -0.1000]
+  mu2eg - mu2eg_calls   child_score   +0.0037 [+0.0014, +0.0059]
+  mu2eg - mu2eg_calls   after_score   +0.0002 [-0.0003, +0.0007]
+  mu2eg_oracle  - alone  child_breaks -0.50 [-0.70, -0.30]
+  mu2eg_calls   - alone  child_breaks -0.20 [-0.35, -0.05]
+wandb: Find logs at: ./wandb/run-20261008_041923-ulsms4r2/logs
+uploaded 1401 files as artifact results_suite
+pull with: bash scripts/watch_and_pull.sh <ip> <port> suite

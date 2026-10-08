@@ -1,0 +1,46 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run s4b5plrb
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261008_040904-s4b5plrb
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run mubench_push_varibad_s150
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/s4b5plrb
+wandb: updating run metadata; uploading data
+wandb: uploading data; updating run metadata
+wandb: uploading data
+wandb: uploading history steps 0-69, summary
+wandb: 
+wandb: Run history:
+wandb:       changed/attempts ▁
+wandb:          changed/broke ▁
+wandb: changed/first_try_held ▁
+wandb:         changed/probes ▁
+wandb:        changed/success ▁
+wandb:           dev/attempts ▁
+wandb:              dev/broke ▁
+wandb:     dev/first_try_held ▁
+wandb:             dev/probes ▁
+wandb:            dev/success ▁
+wandb:                    +33 ...
+wandb: 
+wandb: Run summary:
+wandb:       changed/attempts 1.8
+wandb:          changed/broke 0.05
+wandb: changed/first_try_held 0.375
+wandb:         changed/probes 0
+wandb:        changed/success 0.95
+wandb:           dev/attempts 2.51667
+wandb:              dev/broke 0.01667
+wandb:     dev/first_try_held 0.25
+wandb:             dev/probes 0
+wandb:            dev/success 0.96667
+wandb:                    +33 ...
+wandb: 
+wandb: 🚀 View run mubench_push_varibad_s150 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/s4b5plrb
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 4 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261008_040904-s4b5plrb/logs
+[varibad seed 150] train_last500: succ 0.95 brk 0.04 att 1.88 probe 0.01 | dev: succ 0.97 brk 0.02 att 2.52 probe 0.00 | familiar: succ 0.93 brk 0.07 att 1.80 probe 0.00 | lookalike_jars: succ 0.87 brk 0.00 att 2.90 probe 0.00 | novel: succ 0.60 brk 0.07 att 2.80 probe 0.00 | changed: succ 0.95 brk 0.05 att 1.80 probe 0.00 | online AUC 0.783 breaks 331 | 20s

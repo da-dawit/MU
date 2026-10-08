@@ -21,7 +21,7 @@ plt.rcParams.update({"figure.facecolor": SURF, "axes.facecolor": SURF, "axes.edg
                      "axes.spines.right": False, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.8,
                      "font.size": 9, "axes.titlesize": 10, "legend.frameon": False, "lines.linewidth": 1.8})
 TASKS = ("grasp", "push", "twist", "press", "drawer")
-AG = {"mu2e2": ("MU-2 (no training)", "#2a78d6", "-"),
+AG = {"mu2e5": ("MU-2 (no training)", "#2a78d6", "-"), "mu2e2": ("MU-2 (no training)", "#2a78d6", "-"),
       "mu2e_noemotion": ("MU-2 without emotion", "#8fb9e8", "--"),
       "ladder": ("ladder rule", "#1baf7a", "--"),
       "rl2": ("RL²", "#eda100", "-"), "varibad": ("VariBAD", "#7d6bd6", "-"),
@@ -103,8 +103,9 @@ def fig_auc_breaks(root, out):
 
 
 def fig_parent(root, out):
-    arms = {"mu2eg2_alone": ("alone", "#52514e"), "mu2eg2_calls": ("parent answers calls only", "#eda100"),
-            "mu2eg2": ("raised by the last generation's grown MU", "#2a78d6"), "mu2eg2_oracle": ("raised by an oracle parent", INK)}
+    P = "mu2eg5" if glob.glob(f"{root}/gen_grasp/mubench/mubench_mu2eg5*") else "mu2eg2"
+    arms = {f"{P}_alone": ("alone", "#52514e"), f"{P}_calls": ("parent answers calls only", "#eda100"),
+            P: ("raised by the last generation's grown MU", "#2a78d6"), f"{P}_oracle": ("raised by an oracle parent", INK)}
     fig, ax = plt.subplots(figsize=(12, 4)); bw = 0.8 / len(arms)
     for i, (a, (lab, c)) in enumerate(arms.items()):
         vals, errs = [], []

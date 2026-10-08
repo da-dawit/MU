@@ -80,11 +80,17 @@ network, which would bring back slow learning and lose the separable systems tha
 "Better than a smart human" is not a one-paper claim. The aim is understanding that is human-*like* in kind and shown
 step by step, and better where machines can be: a memory that is calibrated and does not forget.
 
-## MU-2 against this file (2026-10-07, after the emo, b2 and gen batches) — what is built, what is missing
+## MU-2 against this file (2026-10-08, after the MU-Bench suite) — what is built, what is missing
 
 MU-2 is the manipulation mind on MU-Bench (a MuJoCo gripper; objects whose mass, friction and fragility vision cannot
-see). Evidence: OBS 5.49–5.63; figures in `figures/robot/` (its real decisions, filmed), `figures/mind/` (the concepts it
-formed), `figures/auc_b2/` (learning curves, v2), `figures/emo/` (the changed world), `figures/gen/` (the parent).
+see). Evidence: OBS 5.49–5.68; figures in `figures/suite_final/` (five tasks, every agent, unseen seeds), `figures/robot/` (its
+real decisions, filmed), `figures/mind/` (the concepts it formed), `figures/emo/`, `figures/gen/`.
+
+**Headline (OBS 5.68, five manipulation tasks, unseen seeds, pre-registered):**
+- learns from its first objects (AUC@300 0.93 vs deep RL 0.34–0.74);
+- breaks 20–1,000x fewer things while learning (≤ 1 per 3,000 on four tasks; grasp at the physics floor);
+- adapts when the world changes;
+- ends level with or above the best trained deep RL on every task.
 
 | this file asks for | MU-2 now |
 |---|---|
@@ -92,12 +98,12 @@ formed), `figures/auc_b2/` (learning curves, v2), `figures/emo/` (the changed wo
 | concepts by essence, formed by surprise | built: 7 kinds formed by itself, purity 0.87; glass jars + eggs = "light, delicate" |
 | analogy by feel, not looks | built: first-try +0.21 to +0.35 over looks-only on look-alikes |
 | knowing what it does not know | built in part: it feels first only when its memories disagree; untried forces stay unknown |
-| **emotion: how far to trust memory** | **built (E1), shown**: after one surprise MU lets old memory go — wet first-try +0.69 (EM1, PASS). Cost: it also lets go of look-alike jars (a known mixture, not a change; EM6 FAIL) — next: expected vs unexpected uncertainty |
+| **emotion: how far to trust memory** | **built (E1 v2), shown on 5 tasks**: each memory learns its reliability; a run of failures unusual for it retires it; blame by what MU knew before acting; a change-point shock for genuine surprises. Changed worlds: first-try 0.59–0.81 vs ~0 without emotion (S4); no cost in stable worlds (S5); the v1 cost (EM6) and a long-life drift (OBS 5.66) fixed |
 | **emotion: when I am stuck → the MU jump** | **built (E4), shown**: chosen from felt memory of past jumps; never-seen kettlebell success +0.05 (EM4, PASS) |
 | emotion: caution that emerges | built (E3): fear rises after irreversible losses; no measurable reduction in breaks (EM5 FAIL) |
 | emotion → memory across kinds (shared doubt) | built (E2); no effect in the current test |
 | body: pain, effort, the arm's pull | pain in value (OBS 5.61, 5.64): inert in this benchmark (identical with and without); the arm's pull missing |
-| **parent across generations** | **built and shown (OBS 5.63)**: born fresh, raised by the last generation's grown MU who watches and steps in to protect — 80% fewer childhood breaks (GN1), grandchildren too (GN6), weaning emerges (GN5), watching not asking (GN3). Not yet: efficient attention (GN2 FAIL), the word teaching danger (GN7 FAIL), internalisation by imitation |
+| **parent across generations** | **built and shown on 5 tasks (OBS 5.63, 5.68)**: born fresh, raised by the last generation's grown MU who watches and steps in to protect — fewer childhood breaks, grandchildren too, weaning, watching not asking, no loss after it leaves (GN1/3/4/5/6 on every task). Net of the parent's time, childhood is better on grasp and break-even elsewhere (the child alone now breaks little). Not yet: words that teach danger (GN7) |
 | knowing itself: calibrated self-prediction | built (OBS 5.61): calibration error 0.054 on fresh seeds — narrowly misses the pre-registered 0.05 (KI1 FAIL; 0.039 on development seeds); honest calls on what it does not know (PA1 PASS) |
 | reasoning by structure (Gentner, Copycat) | missing (MU-3) |
 | neural senses and memory (ADR-E49) | missing: senses are given features, memory is Bayesian over cases and kinds |

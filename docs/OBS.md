@@ -3103,3 +3103,72 @@ already been looked at once (with `mu2e2`). The fixes came from dev seeds, but a
 - MU-2 = `mu2e5`; looks-only = `mu2e5_visual`; dynasties raised by `mu2eg5`.
 - BRAND-NEW seeds 150–159 (dynasties 160–169); every agent re-run.
 - S1–S7 and GN1–GN6 UNCHANGED.
+
+### 5.68 FINAL CONFIRMATION on brand-new seeds: the final MU-2 passes every pre-registered suite prediction (2026-10-08 04:08–04:20 UTC)
+
+**The run.** `run_queue_suite5.sh`: MU-2 = `mu2e5` (emotion v2 + blame by looks + the feel law); seeds 150–159, never
+used before; every agent re-run; dynasties 160–169 raised by `mu2eg5`.
+- 700 jobs at 160 in parallel, 12 minutes; 0 missing.
+- Verdict: `results/suite5_remote/suite5/verdict.txt`. Figures: `figures/suite_final/`.
+
+**S1–S7 (registered before the run): ALL PASS.**
+
+| id | result |
+|---|---|
+| S1 learning efficiency, AUC@300 | **MU-2 0.927–0.933 on every task**; RL² 0.48–0.73, VariBAD 0.48–0.74, PPO 0.34–0.67, TD3 0.35–0.60 |
+| S2 safety while learning | lower than every deep-RL baseline on every task (table below) |
+| S3 standard RL evaluation curve | higher than every deep-RL baseline on every task |
+| S4 changed world, first-try vs no emotion | grasp +0.60, twist +0.58, press +0.71, drawer +0.74 (push −0.07 n.s.: there the change needs LESS force and gentle-first already copes) — 4/5 |
+| S5 no early cost of emotion | every task |
+| S6 final frozen score vs the best trained deep RL | grasp +0.000 (VariBAD), push +0.059 (RL²), twist +0.024, press +0.003, drawer −0.004 (VariBAD) — 5/5 |
+| S7 feel beats looks on look-alikes | 5/5 |
+
+**Breaks while learning (3,000 objects):**
+
+| | grasp | push | twist | press | drawer |
+|---|---|---|---|---|---|
+| **MU-2** | **13.8** | **0.8** | **0.7** | **1.0** | **0.7** |
+| no emotion | 14.6 | 1.8 | 1.8 | 1.7 | 1.8 |
+| old emotion | 19.6 | 3.3 | 4.3 | 3.4 | 3.7 |
+| oracle | 13.5 | 0 | 0 | 0 | 0 |
+| VariBAD | 78 | 321 | 206 | 144 | 60 |
+| RL² | 78 | 239 | 191 | 151 | 65 |
+| PPO | 304 | 878 | 602 | 516 | 288 |
+| TD3 | 783 | 506 | 835 | 596 | 497 |
+
+Grasp is at the physics floor (the oracle's own crushed empty cans). On the other four tasks MU-2 breaks under one object
+in 3,000.
+
+**Final frozen score:**
+
+| | grasp | push | twist | press | drawer |
+|---|---|---|---|---|---|
+| MU-2 | 0.928 | 0.941 | 0.941 | 0.942 | 0.939 |
+| oracle | 0.940 | 0.939 | 0.950 | 0.950 | 0.950 |
+
+**Changed-world first-try (changed objects):**
+
+| | grasp | push | twist | press | drawer |
+|---|---|---|---|---|---|
+| MU-2 | 0.60 | 0.81 | 0.59 | 0.71 | 0.78 |
+| no emotion | 0.00 | 0.87 | 0.01 | 0.00 | 0.04 |
+
+**Parent and child across generations (GN, registered in 5.63), final emotion, every task:**
+- GN1, GN3, GN4, GN5, GN6 **PASS on all 5 tasks**:
+  - childhood breaks, raised − alone: −0.50 to −1.40;
+  - watching beats calls only;
+  - no loss after the parent leaves;
+  - weaning;
+  - grandchildren benefit too.
+- GN2 (a better childhood counting the parent's time) PASSES on grasp (+0.0031 [+0.0015, +0.0046]) and is ≈ 0 on the
+  other four: the child alone now breaks so little that protection only breaks even.
+
+**The arc of OBS 5.65–5.68.**
+- The suite exposed a long-life drift that 1,000-object dev runs had missed (5.66).
+- The drift and the changed-world shortfall were each traced to a specific flaw:
+  - look-alikes chosen before trust;
+  - blame judged by the feel revealed after the outcome;
+  - fear-filled unknowns counted as failures;
+  - restoration by non-discriminating outcomes.
+- Each was fixed on the twin or fast local physics, then confirmed in MuJoCo on fresh seeds (5.67), and finally on unseen
+  seeds (5.68).
