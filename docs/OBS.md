@@ -3484,3 +3484,49 @@ seeds 150–159, paired with MU-2's suite5 runs):
 
 **Run:** part of `run_queue_mind2.sh`. A baseline whose smoke test fails on the box is dropped, not fatal. The verdict is
 run locally after the pull, because the suite5 results are not synced to the box.
+
+### 5.76 MU-Bench from pixels: a neural sense in place of the given looks (ADR-E49; registered before any run)
+
+**Why.** "Perception is given" is MU-Bench's most visible simplification: every agent gets an object's looks as 8 numbers
+(shape, colour, size). ADR-E49 asks for neural senses that learn slowly, with MU's one-shot memory writing over their
+embeddings. A robotics reader will ask whether MU still works from pixels.
+
+**Built** (`step1/mubench/vision.py`; `run_mubench.py --vision`):
+- **The camera.** Each task's own MuJoCo scene is rendered from a fixed camera (64 × 64) right after the object is placed,
+  before it is touched.
+  - Round grasp objects and pucks are drawn as the cylinders they look like. Their physics shape stays a box.
+  - A headlight is added. Both changes are visual only: the felt signals of an attempt are bit-identical with and without
+    a render (grasp, push, press).
+  - The designed look-alike pairs are pixel-identical by construction.
+- **The sense.** A convolutional autoencoder per task: 8 numbers, reconstructing the render.
+  - Trained once, before any agent lives, on 2,000 renders of ORDINARY-family objects only (40 epochs; deterministic);
+    never on outcomes, never on the never-seen families.
+  - Frozen for every agent and seed.
+  - Its codes are standardized and scaled so that their mean pairwise distance on the training objects equals the given
+    looks' (no outcome used).
+- **Every agent** (MU-2 and the deep-RL baselines alike) receives the sense's 8 numbers in place of the given looks.
+  Physics, felt signals and scoring are unchanged.
+
+**Development** (real MuJoCo, seed 1, 300-object life; a development encoder of 600 renders × 10 epochs):
+
+| | press: given looks | press: pixels | twist: given looks | twist: pixels |
+|---|---|---|---|---|
+| life score | 0.925 | 0.907 | 0.923 | 0.907 |
+| familiar | 0.943 | 0.936 | 0.931 | 0.907 |
+| never-seen | 0.912 | 0.926 | 0.948 | 0.903 |
+| breaks | 2 | 2 | 2 | 4 |
+
+**Predictions** (`report_vision.py`; MU-2 = `mu2e5`; seeds 150–159), fixed before any batch result:
+
+| id | prediction |
+|---|---|
+| V1 | learning to see costs little: online AUC@300, MU-2 from pixels − MU-2 with given looks: CI LB > −0.05 on EVERY task |
+| V2 | online AUC@300, MU-2 − each of PPO, TD3, RL², VariBAD, SB3 PPO (all from the same pixels): CI LB > 0 on EVERY task |
+| V3 | breaks over the 3,000-object life, MU-2 − each of them (pixels): CI UB < 0 on EVERY task |
+
+**Run:** part of `run_queue_mind2.sh`.
+- The box finds a headless OpenGL backend (EGL, else OSMesa) and trains the five senses (the models are pulled back with
+  the results).
+- It then runs one smoke test.
+- Vision never blocks the rest of the batch: on any failure it is skipped, and the batch says so.
+- V1 is judged locally, against OBS 5.68's runs with given looks.

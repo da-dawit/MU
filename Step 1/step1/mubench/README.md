@@ -41,7 +41,8 @@ Standard RL libraries use the Gymnasium wrapper `gym_env.MUBenchGym` (passes `gy
 - one episode = one object;
 - discrete actions (probe + 7 levels), or continuous (level + probe gate).
 
-Stable-Baselines3 PPO/TD3: `scripts/sb3_agents.py`.
+Stable-Baselines3 PPO, TD3, SAC, DQN, A2C and recurrent PPO (sb3-contrib): `scripts/sb3_agents.py`. Episodic control
+(MFEC, Blundell et al. 2016): `step1/mubench/baselines.py`.
 
 ## Protocols (`scripts/run_mubench.py`)
 
@@ -81,8 +82,8 @@ logic in seconds. It is never used for claims.
   The hand is drawn, not simulated.
 - **Perception is given:** the 8 appearance numbers stand in for a vision system; the felt signals stand in for touch and
   force sensing.
-- The deep-RL baselines in `step1/mubench/baselines.py` are this project's implementations. Stable-Baselines3 PPO/TD3
-  are included as standard references.
+- The deep-RL baselines in `step1/mubench/baselines.py` (PPO, TD3, RL², VariBAD, MFEC) are this project's
+  implementations. Stable-Baselines3 PPO, TD3, SAC, DQN, A2C and recurrent PPO are included as standard references.
 
 ## Results so far
 

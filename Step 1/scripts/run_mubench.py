@@ -388,10 +388,16 @@ def main():
                     "(wet / sticky / cold / swollen; the task's own change()), starting ordinary: changes at N, 2N, ...")
     ap.add_argument("--task", default="grasp", choices=TASK_NAMES, help="the MU-Bench suite (OBS 5.65): grasp (MU-Bench, "
                     "--bench v1|v2), push, twist, press, drawer — one interface, every agent unchanged")
+    ap.add_argument("--vision", nargs="?", const="default", default=None, help="FROM PIXELS (OBS 5.76): every agent's "
+                    "looks are what a frozen neural sense makes of the object's rendered image (step1/mubench/vision.py); "
+                    "optional path to the encoder (default vision_models/<task>.pt)")
     args = ap.parse_args()
     global ENV_CLS
     task = get_task(args.task, args.bench)
     ENV_CLS = task.env
+    if args.vision:
+        from step1.mubench.vision import vision_env
+        ENV_CLS = vision_env(args.task, task.env, None if args.vision == "default" else args.vision)
     FAM, NOV, LOOK = task.families, task.novel, tuple(task.lookalike)
     known = [f for f in FAM if f.name not in LOOK]
     jars = [f for f in FAM if f.name in LOOK]
