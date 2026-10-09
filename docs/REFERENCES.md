@@ -187,3 +187,13 @@ hidden-property inference, help-seeking robots or affect-modulated learning.
     reposing.
   - Gürtler et al. (ICLR 2023): PPO experts push 0.99 at 0.83B steps, lift 0.87 at 1.72B; offline CRR on real data
     push 0.87, lift 0.57.
+- **Model-based / world-model / planning work on CausalWorld (search to Oct 2026).** No paper reports the official
+  P0–P11 protocols for pushing, picking, pick_and_place or stacking2.
+  - **CausalDyna** (ICLR 2022 submission; MBPO-style). Custom mass and friction splits; picking unseen-mass
+    fractional success 0.37 → 0.47.
+  - **Object-centric model-based work** (STICA arXiv 2511.14262, ROCA 2310.17178, ObjectZero 2601.06604, COMET
+    2606.14418). A custom one-finger "Object Reaching" task (Yoon et al. 2302.04419), with DreamerV3 / TD-MPC2 baselines.
+  - **COMPAS and Do-JEPA.** Prediction only.
+  - **CausalCF** (arXiv 2211.05551; model-free SAC). Uses all 12 protocols, plot only.
+  - **OILCA** (arXiv 2310.04706). Returns, space A → B.
+  - So MU appears to be the first model-based / planning agent scored on CausalWorld's own protocols.

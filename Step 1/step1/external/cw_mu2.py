@@ -463,11 +463,13 @@ class Mind:
     frustration -> the jump."""
 
     def __init__(self, m, dev, E, feel=True, emotion=True, H=12, N=500, iters=4, elite=50, caution=1.0,
-                 jump_after=40, jump_len=10, seed=0, compile=None):
+                 jump_after=40, jump_len=10, seed=0, compile=None, stuck="promised"):
         self.m, self.dev, self.E, self.feel_on, self.emo_on = m, dev, E, feel and m.dz > 0, emotion
         self.imag = Imagine(m, dev, H=H, N=N, iters=iters, elite=elite, compile=compile)
         self.feel = Feel(m, E, dev)
         self.caution, self.jump_after, self.jump_len = caution, jump_after, jump_len
+        self.stuck = stuck          # "promised": frustrated only when imagination promised progress the world did not
+                                    # give; "any": also when no imagined plan leads anywhere (stuck either way)
         self.g = torch.Generator(device="cpu").manual_seed(seed)
         self.reset()
 
@@ -520,6 +522,8 @@ class Mind:
         improved = g < self.best - 0.002
         self.best = torch.where(improved, g, self.best)
         promised = self.expect < g - 0.005                      # imagination expects progress the world does not give
+        if self.stuck == "any":
+            promised = torch.ones_like(promised)
         stalled = (~improved) & promised & (g > 0.015) & (self.jump_t == 0)
         self.frustration = torch.where(stalled, self.frustration + 1.0 / self.jump_after,
                                        (self.frustration - 2.0 / self.jump_after).clamp_min(0))
