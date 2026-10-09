@@ -127,6 +127,7 @@ def main():
     ap.add_argument("--babble", default="points", help="exploration: points (fingertips to random points) | hand (synergies)")
     ap.add_argument("--mind", default="{}", help="JSON keyword arguments for every Mind (e.g. synergy, H, aim)")
     ap.add_argument("--reflex", type=float, default=0.0, help="hand babbling: chance per step of the grasp reflex")
+    ap.add_argument("--arms", default="", help="comma-separated arm names to test (default: all)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--wandb", type=int, default=1)
     ap.add_argument("--compile", default="default", help="torch.compile mode for imagination ('' = eager)")
@@ -224,6 +225,8 @@ def main():
                  ("MU without emotion", dict(feel=True, emotion=False), a.ablate)]
         if MK.get("aim") == "imagined" or MK.get("approach_first"):
             arms += [("MU without imagined approach", dict(aim="ring", approach_first=False), a.ablate)]
+    if a.arms:                                                               # run only these arms (parallel jobs)
+        arms = [x for x in arms if x[0] in a.arms.split(",")]
     res = {}
     for arm, kw, n_ep in arms:
         tp = CWPool(n_ep, TASK, P.WORLD); res[arm] = {}

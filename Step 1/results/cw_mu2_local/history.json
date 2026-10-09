@@ -1,0 +1,74 @@
+[
+ {
+  "stage": "explore",
+  "data": 128000,
+  "track_last": 0.297,
+  "track_solved": 0.03,
+  "random_body": 0.35,
+  "own_body": 0.244,
+  "p0_last": 0.175
+ },
+ {
+  "stage": "play 1",
+  "data": 192000,
+  "track_last": 0.401,
+  "track_solved": 0.06,
+  "random_body": 0.454,
+  "own_body": 0.347,
+  "p0_last": 0.613
+ },
+ {
+  "stage": "play 2",
+  "data": 256000,
+  "track_last": 0.461,
+  "track_solved": 0.14,
+  "random_body": 0.452,
+  "own_body": 0.469,
+  "p0_last": 0.732
+ },
+ {
+  "stage": "play 3",
+  "data": 320000,
+  "track_last": 0.541,
+  "track_solved": 0.11,
+  "random_body": 0.517,
+  "own_body": 0.565,
+  "p0_last": 0.543
+ },
+ {
+  "stage": "practice 1",
+  "data": 384000,
+  "track_last": 0.523,
+  "track_solved": 0.08,
+  "random_body": 0.477,
+  "own_body": 0.569,
+  "p0_last": 0.342
+ },
+ {
+  "stage": "practice 2",
+  "data": 448000,
+  "track_last": 0.619,
+  "track_solved": 0.22,
+  "random_body": 0.637,
+  "own_body": 0.601,
+  "p0_last": 0.624
+ },
+ {
+  "stage": "practice 3",
+  "data": 512000,
+  "track_last": 0.51,
+  "track_solved": 0.14,
+  "random_body": 0.483,
+  "own_body": 0.538,
+  "p0_last": 0.761
+ },
+ {
+  "stage": "practice 4",
+  "data": 576000,
+  "track_last": 0.565,
+  "track_solved": 0.16,
+  "random_body": 0.546,
+  "own_body": 0.585,
+  "p0_last": 0.646
+ }
+]

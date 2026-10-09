@@ -4197,3 +4197,29 @@ never used for testing. The v2.1 learned model is unchanged; only how MU acts va
 
 **Picking v2** (hand babbling with the grasp reflex; OBS 5.90) **failed.** Tracking stayed 0.004 through all rounds;
 the test gave P0 0.00, P5 0.11, P7 0.16, P10 0.10, P11 0.01 (mean 0.04). K1–K3 FAIL. Diagnosis pending.
+
+### 5.94 The box was lost before the v2.2 test (2026-10-09 ~13:20 UTC)
+
+**What happened.**
+- Box 163.182.57.234:30198 refused every connection from about 13:20 UTC, while the four v2.2 test jobs (MU + three
+  lesions; OBS 5.93) were being launched. The test did not run.
+- Lost with the box: the v2.1 model and experience, `probe.json`, the tuning JSON files, and picking's results
+  directories.
+- Kept: every number in OBS 5.87–5.93; the learning curve, transcribed from the log
+  (`Step 1/results/cw_mu2_local/history.json`); the development-world table (`tune_dev.json`); the failure films
+  (`results/cw_mu2_watch`).
+- Also, about one hour (12:22 → 13:18 UTC) of idle box time came from waits I let slip into the background unnoticed.
+
+**Learning efficiency** (`figures/causalworld/pushing_learning.png`):
+- MU v2.1 reaches 0.30–0.46 in its first 1.4–3 h of robot experience, when SAC (paper Fig. 4) is still near 0.05–0.1.
+- SAC passes MU at about 4–5 h and reaches 0.95 by 7–10 h; MU v2.1 levels off at about 0.55 (0.75 with v2.2's acting on
+  development worlds).
+- SAC's curves are on its own training distribution (the default world, or random goals only); MU's are on fully
+  random space-A worlds. The protocol test will put both on the same worlds.
+
+**Next box, in order:**
+1. Retrain v2.1 exactly as in OBS 5.87 (about 20 min). Pull model.pt, history, and probe/tune files right after each
+   stage.
+2. Run the v2.2 test as registered (OBS 5.93: four parallel jobs, about 2 h).
+3. Picking: diagnose why lifting experience did not become lifting plans. Check the model's lift predictions on
+   reflex data, then whether imagination finds a lift.
