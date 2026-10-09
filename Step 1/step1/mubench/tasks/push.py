@@ -287,5 +287,22 @@ def change(obj):
     return obj
 
 
+# A POLISHED TABLE (OBS 5.80): the whole table was polished, so EVERY puck slides further (friction x0.4) and pushing it
+# as usual sends it off the edge — irreversible — while a gentle test push feels the slickness (the puck decelerates
+# less). The wet rubber puck is spared: it already rides on a film of water, and polished it would be unsolvable (0/30).
+# Six of the seven kinds change; every changed puck stays solvable (30/30 per kind); at the usual level 15-30 of 30 fall.
+POLISH = 0.4
+POLISH_SPARED = ("rubber_wet",)
+
+
+def polished_table(obj):
+    if obj.family not in POLISH_SPARED and not obj.family.endswith("_polished"):
+        obj.friction *= POLISH
+        obj.family = obj.family + "_polished"
+        obj.break_force = break_level(obj.friction)
+    return obj
+
+
 TASK = Task("push", FAMILIES, LOOKALIKE, NOVEL, PushEnv, change,
-            "push a puck into the far zone without pushing it off the table: hidden friction; falling off = irreversible")
+            "push a puck into the far zone without pushing it off the table: hidden friction; falling off = irreversible",
+            change_all=polished_table)

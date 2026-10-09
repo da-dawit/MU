@@ -63,7 +63,7 @@ def metrics(x):
         m["eval_auc"] = float(np.mean([x["eval_curve"][k]["score"] for k in ks]))
         m["final"] = float(x["eval_curve"][ks[-1]]["score"])
     if "changed_rows" in x:
-        ch = [r for r in x["changed_rows"] if r["family"].endswith(("_wet", "_sticky", "_cold", "_swollen", "_changed"))]
+        ch = [r for r in x["changed_rows"] if r["family"].endswith(("_wet", "_sticky", "_cold", "_swollen", "_changed", "_polished"))]
         m["changed_ft"] = first_try(ch) if ch else float("nan")
     if "lookalike_jars_rows" in x:
         m["look_ft"] = first_try(x["lookalike_jars_rows"])

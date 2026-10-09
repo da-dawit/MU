@@ -3711,3 +3711,64 @@ result:
 
 **Why F1 failed.** The development gain (press 0.21 → 0.50) came from a 300-object life. After a 3,000-object life,
 ordinary memory covers most of it (+0.007).
+
+### 5.80 Fixing the twin, MU learns its own arm, and the first mood that pays: anxiety on a polished table (2026-10-09)
+
+**1. The twin's felt arm pull now mirrors MuJoCo** (OBS 5.79 found the artifact).
+- Model: load = (lift transient + min(m g, 2 F μ)) / 10. Transient: 12.1 N for the gentle heft; 36.1 N + m g / 10 for a
+  real lift (measured).
+- Agreement with MuJoCo over 31 probes and grips: median 0.010, 90th percentile 0.044.
+- Twin outcomes are unchanged.
+
+**2. MU learns its own arm** (`body_schema`; IDEA.md "knowing itself: MU learns its own body").
+- When its gentle heft lifts something, pull − felt weight = its own arm. MU learned 1.210 from 47 heftings; MuJoCo's
+  value is about 1.21.
+- When the heft cannot lift something, the object is "at least (pull − own arm)" heavy: a bound, not a weight. A
+  kettlebell now reads "≥ 0.44" instead of a brick-like 1.6.
+- It is a correctness fix, neutral in score (twin, two seeds: life ±0.001, changed world identical).
+- The first kettlebell still creeps (5 → 7 → 10 → 14). In this world a gentle grip cannot tell MU how heavy it is.
+
+**3. The MU jump v2 (re-map when stuck): tried, no gain** (`jump_remap`; off).
+- **Design:** when stuck, recall past things of any kind that behaved as this object just did, weighted by trust and feel,
+  and plan from them.
+- **Replacing "double the force":** press life −0.010. The real e-stop, feared like its fragile look-alike, gets MU stuck
+  at 3–5 N, and doubling escaped 12 times in 14, while re-mapping picked cheap levels.
+- **As a third way out:** still −0.010 (press), and the changed world worse. Exploring a bad escape while learning which
+  escape works costs too much in a short life.
+
+**4. A brittle cold cannot test fear in MU-Bench.**
+- Calibrated on press, a button that cracks at its usual level is exactly a button left with no safe level: crack-at-usual
+  equals unsolvable, object for object.
+- MU, like the oracle, already acts at the least force that works, so general caution has no room to help.
+
+**5. Where a mood should pay: a change that is shared, detectable and irreversible.**
+- **The world** (push, `change_all` = `polished_table`; test stream `changed_all`): the whole table polished, friction
+  ×0.4 under every puck.
+  - The wet rubber puck is spared: it already rides on water, and polished it would be unsolvable (0/30).
+  - Six of seven kinds change. Every changed puck stays solvable (30/30 per kind), and at the usual push 15–30 of 30 fall
+    off the edge.
+  - A gentle test push feels the slickness (lower deceleration).
+- **The mind:** `mu2e15` = `mu2e13` + anxiety → checking (OBS 5.77). After a genuine betrayal, MU feels any object first,
+  as far as experience says changes come together.
+- **Development** (real MuJoCo; a 300-object life, then 60 objects on the polished table):
+
+| seed | `mu2e13`: score / falls / first-try | `mu2e15` (anxiety) | stable life `mu2e13` → `mu2e15` |
+|---|---|---|---|
+| 1 | 0.871 / 4 / 0.83 | 0.885 / 3 / 0.87 | 0.9297 → 0.9290 |
+| 2 | 0.874 / 4 / 0.90 | 0.906 / 2 / 0.95 | 0.9379 → 0.9374 |
+| 3 | 0.854 / 5 / 0.83 | 0.887 / 3 / 0.93 | 0.9315 → 0.9250 |
+
+- **Elsewhere** (stable life, two-kind change; seed 1, grasp seeds 1–2): press −0.0003, twist −0.0003, drawer −0.0002,
+  grasp −0.0003 / −0.0011. Changed worlds are unchanged or slightly better.
+- **The first mood in MU-Bench that buys performance.** It is the classic adaptive role of anxiety: when one thing betrays
+  you and changes come together, check everything before acting (Browning et al. 2015).
+
+**Predictions** (`report_anxiety.py`; stable runs, the polished-table stream; push seeds 150–179, every task 150–159),
+fixed before any batch result:
+
+| id | prediction |
+|---|---|
+| A1 | score on the polished-table stream's changed pucks, `mu2e15` − `mu2e13`: paired CI LB > 0 |
+| A2 | pucks pushed off the edge on that stream, `mu2e15` − `mu2e13`: CI UB < 0 |
+| A3 | no cost: online AUC over 3,000 objects, `mu2e15` − `mu2e13`: CI LB > −0.003 on EVERY task |
+| A4 | on the polished stream, MU-2 with anxiety pushes fewer pucks off than every deep-RL baseline (PPO, TD3, RL², VariBAD, SB3 PPO, MFEC): CI UB < 0 |

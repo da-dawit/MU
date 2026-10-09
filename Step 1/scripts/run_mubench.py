@@ -116,6 +116,15 @@ def make(name, env, seed):
     if base in ("mu2e11", "mu2e12"):                            # + doubt the looks when the feel disagrees (OBS 5.78)
         return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True, touch=True, law=True, forced=True,
                      remap=True, feel_load=True, feel_sigma="law", feel_bounds=True, anxiety=base == "mu2e12")
+    if base == "mu2e13":                                        # + MU learns its own arm's pull (OBS 5.80)
+        return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True, touch=True, law=True, forced=True,
+                     remap=True, feel_load=True, feel_sigma="law", feel_bounds=True, body_schema=True)
+    if base == "mu2e14":                                        # + the MU jump v2: re-map when stuck (OBS 5.80)
+        return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True, touch=True, law=True, forced=True,
+                     remap=True, feel_load=True, feel_sigma="law", feel_bounds=True, body_schema=True, jump_remap=True)
+    if base == "mu2e15":                                        # mu2e13 + E2 v3 anxiety -> checking (OBS 5.80)
+        return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True, touch=True, law=True, forced=True,
+                     remap=True, feel_load=True, feel_sigma="law", feel_bounds=True, body_schema=True, anxiety=True)
     if base == "mu2e10":                                        # + E2 v3: anxiety -> checking (OBS 5.77)
         return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True, touch=True, law=True, forced=True, anxiety=True)
     if base == "mu2e5_visual":                                  # the same mind with looks only (S7)

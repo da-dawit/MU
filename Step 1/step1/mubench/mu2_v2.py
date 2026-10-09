@@ -806,6 +806,10 @@ class MU2E(MU2v24):
                 self.ex_hits.append(1.0); self.ex_miss.append(0.5); self.ex_run.append(0.0); self.ex_e2.append(1.0); self.ex_rt.append(1.0)
                 self.ex_shock.append(1.0)
 
+    def _remap_choice(self):
+        """The jump that re-maps (MU2EB overrides); None = no re-mapping possible here."""
+        return None
+
     def _genuine_surprise(self):
         """E2 v3: a genuine surprise sets anxiety to 1 and settles whether changes come together: an open episode of an
         earlier surprise on a DIFFERENT kind (not a look-alike) within 30 objects counts as shared."""
@@ -981,6 +985,10 @@ class MU2E(MU2v24):
             if self.jumped is None:                                         # decide once per object, from felt memory
                 draws = {k: self.rng.beta(*v) for k, v in self.jump_ab.items()}
                 self.jumped = max(draws, key=draws.get)
+            if self.jumped == "remap":                                      # the MU jump v2 (OBS 5.80): slip a concept
+                F = self._remap_choice()
+                if F is not None:
+                    return "grasp", F
             if self.jumped == "double":
                 F = FORCES[min(int(np.searchsorted(FORCES, 2 * self.lo)), NF - 1)]
                 ok = FORCES > self.lo
@@ -1010,7 +1018,8 @@ class MU2EB(MU2E):
 
     def __init__(self, *a, w_pain: float = 0.05, touch: bool = False, law: bool = False, law_fill: bool = False,
                  forced: bool = False, anxiety: bool = False, remap: bool = False, feel_load: bool = False,
-                 feel_sigma: float | None = None, feel_bounds: bool = False, **kw):
+                 feel_sigma: float | None = None, feel_bounds: bool = False, body_schema: bool = False,
+                 jump_remap: bool = False, **kw):
         super().__init__(*a, **kw)
         # DOUBT THE LOOKS (OBS 5.78; IDEA.md: "alike means acts alike on my body"; concepts may slip, as in Copycat). When
         # what MU feels (the gentle probe's touch) is unlike what this object's look-alikes ever felt, but like what other
@@ -1028,6 +1037,24 @@ class MU2EB(MU2E):
         # With feel_bounds a bound disagrees only with a reading clearly BELOW it, two bounds say nothing about each
         # other, and the law learns only from exact readings.
         self.feel_bounds = feel_bounds; self._feelv_arr = np.zeros(0); self._feelb_arr = np.zeros(0, bool)
+        # MU LEARNS ITS OWN ARM (OBS 5.80; IDEA.md "knowing itself": MU learns its own body, not innate). In the grasp
+        # task the pull felt on the arm during the gentle heft is its own lift transient + what the fingers carry. When the
+        # heft lifts the object, MU also feels its weight, so pull - weight = its own arm: it learns that (a running mean).
+        # When the heft cannot lift it, the fingers carry only what their friction holds, so the object is AT LEAST
+        # (pull - own arm) heavy: a bound, not a weight. Without this, the raw pull of a slipping kettlebell (1.6) was
+        # taken as a weight like a held brick's (1.45-1.6), so it "felt like a brick".
+        self.body_schema = body_schema; self.own_n = 0; self.own_pull = 0.0
+        # THE MU JUMP v2 (OBS 5.80; IDEA.md: when stuck, MU "re-maps, slips a concept"). E4's "double the force" overshot
+        # (a cold doorbell slipped at 10 N, the jump went to 20 N, so MU never learned that 14 N works) and cost a little
+        # in the changing world (OBS 5.79). With jump_remap a third way out of being stuck joins "continue the plan" and
+        # "double": "re-map": drop the looks and recall the past things, of ANY kind, that behaved as this object just did (no
+        # contradiction with its slips, holds and breaks), weighted by trust and by how alike they felt; plan from them.
+        # Which way to take is still chosen from felt memory of what each did when stuck before. The re-map is a THIRD way
+        # out, beside continuing and doubling: replacing the doubling cost 0.010 of a press life, where doubling escapes
+        # the real e-stop (feared like its fragile look-alike) 12 times in 14.
+        self.jump_remap = jump_remap; self.remapped = 0
+        if jump_remap:
+            self.jump_ab = {"continue": np.array([1.0, 1.0]), "double": np.array([1.0, 1.0]), "remap": np.array([1.0, 1.0])}
         self.anxiety_on = anxiety                                   # E2 v3: anxiety -> checking (OBS 5.77; needs touch)
         self.w_pain = w_pain
         self.ex_pain = []; self.rec_pain = []
@@ -1082,8 +1109,16 @@ class MU2EB(MU2E):
             b = min(int(self._raw_pred * 10), 9); self.meta_n[b] += 1; self.meta_k[b] += float(out == "held")
             self._raw_pred = None
         if self.touch_on and kind == "probe":                  # how it resisted the gentle test (or pulled on the arm)
-            self.felt["touch"] = float(felt.get("heft") or 0.0) or float(felt.get("load") or 0.0)
+            hf, ld = float(felt.get("heft") or 0.0), float(felt.get("load") or 0.0)
+            self.felt["touch"] = hf or ld
             self.felt["touch_bound"] = bool(felt.get("heft_bound", 0.0))
+            if self.body_schema and ld > 0:
+                if hf > 0:                                      # it lifted: the rest of the pull is MU's own arm
+                    self.own_n += 1; self.own_pull += (ld - hf - self.own_pull) / self.own_n
+                elif self.own_n >= 3:                           # it did not lift: at least (pull - own arm) heavy
+                    self.felt["touch"] = max(ld - self.own_pull, 0.01); self.felt["touch_bound"] = True
+                else:                                           # MU does not yet know its own arm: no reading
+                    self.felt["touch"] = None
         return out
 
     def _ex_felt_lik(self, fo):
@@ -1108,6 +1143,33 @@ class MU2EB(MU2E):
             fit = self._law() if self.law_on else None
             return float(np.clip(0.17 / fit["b"], 0.17, 0.5)) if fit else 0.25
         return self.feel_sigma
+
+    def _remap_choice(self):
+        """The re-mapping jump: plan from the past cases of any kind that this object's behaviour so far does not
+        contradict (and the law's case, beyond experience), weighted by trust x how alike they felt; no looks."""
+        grasps = [r for r in self.rec if not r[2]]
+        n = len(self.exemplars)
+        if not grasps or n == 0:
+            return None
+        T = np.ones(n); k = min(n, len(self.ex_trust)); T[:k] = np.asarray(self.ex_trust[:k], float)
+        cand = []
+        for i in range(n):
+            if T[i] <= 0.05:
+                continue
+            v = self._case_verdict(self.exemplars[i][1], grasps)
+            if v == 0.0:
+                continue                                       # this past thing would have behaved otherwise
+            cand.append((i, T[i] * (1.0 if v == 1.0 else 0.5) * self._ex_felt_lik(self.ex_felt[i])))
+        cand = sorted([c for c in cand if c[1] > 1e-6], key=lambda c: -c[1])[: self.max_ex]
+        if not cand:
+            return None
+        idx = [i for i, _ in cand]; PB, PH = self._ex_rows(idx)
+        w = np.array([wi for _, wi in cand], float); w = w / w.sum()
+        Q = self._plan(w, PB, PH, self.lo, max(self.K - self.used, 1))
+        if not np.isfinite(Q).any():
+            return None
+        self.remapped += 1
+        return float(FORCES[int(np.argmax(Q))])
 
     def _feel_b(self, f):
         """(reading, is it only a lower bound) for a past or present case: its exact probe touch, else the reading taken

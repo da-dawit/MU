@@ -28,7 +28,7 @@ A, B = "mu2e11", "mu2e9"
 
 
 def ft(rows):
-    ch = [r for r in rows if r["family"].endswith(("_wet", "_sticky", "_cold", "_swollen"))]
+    ch = [r for r in rows if r["family"].endswith(("_wet", "_sticky", "_cold", "_swollen", "_polished"))]
     return float(np.mean([r["first_try"] == "held" for r in ch])) if ch else np.nan
 
 

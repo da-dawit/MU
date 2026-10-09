@@ -9,6 +9,11 @@ Rules (from the MuJoCo physics v1 calibration, OBS 5.50; the same thresholds the
   the gentle heft at 3 N: airborne if 3 >= need; felt weight heft = m g / 10 when it lifts; a heft can crush (peak 3 x
   1.05..1.6 for the lightest cans, as seen in MuJoCo, where the squeeze transient crushed empty cans)
   pain = heat x contact time (~1.5 s per attempt)
+  load (the peak pull on the arm during the lift, as MuJoCo measures it; OBS 5.80) = (the hand's own lift transient
+       + min(m g, 2 F mu)) / 10: a grip that cannot lift the object transmits only what its friction can hold, so a heavy
+       thing cannot be weighed by a gentle heft. Transient: 12.1 N for the gentle heft, 36.1 N + m g / 10 for a real
+       lift (measured in MuJoCo, 2026-10-09). Until OBS 5.80 the twin reported m g / 10 for every load, which let a 2.3 kg
+       kettlebell feel heavier than a brick in the gentle heft, as it never does in MuJoCo.
 """
 from __future__ import annotations
 
@@ -37,11 +42,14 @@ class TwinEnv:
         if peak > o.break_force:
             felt["broke"] = 1.0
             return felt
-        if force >= self._need():
+        lifts = force >= self._need()
+        if lifts:
             felt["lifted"] = 1.0; felt["airborne"] = 1.0; felt["heft"] = o.mass * 9.81 / 10
         else:
             felt["slip"] = 1.0
-        felt["load"] = o.mass * 9.81 / 10
+        w = o.mass * 9.81
+        transient = 12.1 if heft else 36.1 + (w / 10 if lifts else 0.0)
+        felt["load"] = (transient + (w if lifts else min(w, 2 * force * o.friction))) / 10
         return felt
 
     def probe(self, force: float = 3.0, speed: float = 0.1, lift: float = 0.03):
