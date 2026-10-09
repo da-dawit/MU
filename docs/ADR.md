@@ -1406,3 +1406,16 @@ bridge where needed. Tasks in order: pushing, then picking, pick-and-place and s
 
 **Consequences.** Simulators run as Python 3.8 worker processes (`step1/external/cw_server.py`) driven from the Python
 3.12 GPU learner (`cw_client.py`); the architecture is `step1/external/cw_mu*.py`.
+
+**Direction (Dawit, 2026-10-09, for every session from here on):** *"make sure our idea is the best, most efficient, and
+intelligent from our IDEA.md and understand the world the best!!"*. Every version of this architecture is judged on
+three axes:
+1. **Best:** CausalWorld's protocols against the published PPO/SAC/TD3 agents, then the dexterity tasks (picking,
+   pick-and-place, stacking2).
+2. **Most efficient:** in samples and in compute (imagination must use the GPU well).
+3. **Most intelligent by IDEA.md:**
+   - each of IDEA.md's parts present and shown by a lesion: body as meaning, one-shot felt memory and analogy, emotion
+     as neuromodulation, imagination, knowing itself, concepts, reasoning by structure, words grounded in feeling, and
+     the parent raising the child across generations;
+   - understanding of the world measured directly: prediction in never-seen worlds, the felt context decoding the true
+     hidden physics, the effects of interventions.
