@@ -4515,3 +4515,16 @@ episodes per protocol, lesions 100 paired. Mean last fractional success:
   +0.248 [+0.205, +0.291]: emotion and counterfactual imagination carry MU where the world is new.
 - These compare lesions with each other. The registered tests of the repaired mind are v2.4's H1–H6 (OBS 5.102),
   running.
+- **Out-of-memory, 23:35 box time.**
+  - When track A's test ended, the staged jobs all started at once (v2.4 seed 3, the parent run, v3, living in
+    space B, the probe), on top of the running ones: about 2,200 simulators (100 MB each) plus about ten learners,
+    more than the 251 GB of RAM.
+  - The kernel killed v2.3's test (after P3) and v2.4 seed 2's learning (practice 1). My stage scripts had marked
+    both "done" anyway.
+  - **Recovery.**
+    - Living in B and v3 are paused (v3 had also crashed on its own: its plan memory was built for 12-step plans
+      while v2.4 imagines 24; fixed).
+    - Seed 2 relearns from scratch, with its marker written only on success.
+    - v2.3's test resumes from P4 (`--resume`), keeping P0–P3.
+  - **Lesson.** Budget simulator memory before releasing staged jobs (one learning run = 336 simulators ≈ 34 GB, one
+    test arm = 100–200 ≈ 10–20 GB); mark stages done only on success.

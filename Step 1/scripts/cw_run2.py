@@ -181,6 +181,7 @@ def main():
     ap.add_argument("--careful", type=int, default=0, help="the careful grasp reflex (always a squeeze, slow rise)")
     ap.add_argument("--arms", default="", help="comma-separated arm names to test (default: all)")
     ap.add_argument("--learn_only", type=int, default=0, help="stop after learning (model.pt, history, experience)")
+    ap.add_argument("--resume", type=int, default=0, help="test: skip the protocols already in protocols.json")
     ap.add_argument("--parent", default="", help="a grown MU's model.pt: it sets up the child's practice worlds (OBS 5.98)")
     ap.add_argument("--parent_mind", default="{}", help="JSON: how the parent acts")
     ap.add_argument("--parent_k", type=int, default=8, help="draws per practice world the parent chooses among")
@@ -322,9 +323,17 @@ def main():
     if a.arms:                                                               # run only these arms (parallel jobs)
         arms = [x for x in arms if x[0] in a.arms.split(",")]
     res = {}
+    pj = os.path.join(a.out, "protocols.json")
+    if a.resume and os.path.exists(pj):                                      # keep what a killed run already finished
+        res = json.load(open(pj)); log("resuming:", {k: list(v) for k, v in res.items()})
     for arm, kw, n_ep in arms:
-        tp = CWPool(n_ep, TASK, P.WORLD); res[arm] = {}
+        todo = [pr for pr in PROTOCOLS if pr not in res.get(arm, {})]
+        if not todo:
+            continue
+        tp = CWPool(n_ep, TASK, P.WORLD); res.setdefault(arm, {})
         for i, pr in enumerate(PROTOCOLS):
+            if pr not in todo:
+                continue
             t0 = time.time(); mind = mind_for(n_ep, **kw)
             F, _ = episode(tp, [pr] * n_ep, [10_000 * i + j for j in range(n_ep)], lambda O: mind.act(O), mind.observe, bench=a.task)
             r = metrics(F)

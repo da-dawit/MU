@@ -45,7 +45,7 @@ def main():
 
     ck = torch.load(a.model, map_location=dev)
     m = M2.BodyWorld(dz=ck.get("dz", M2.DZ), split=bool(ck.get("split", False))).to(dev); m.load_state_dict(ck["model"])
-    mem = M3.PlanMemory(dev, M3.DK_BASE + m.dz)
+    mem = M3.PlanMemory(dev, M3.DK_BASE + m.dz, H=MK.get("H", 12))
     pool = CWPool(a.workers, P.TASK, P.WORLD)
     for r in range(a.fill):
         seeds = list(range(2_000_000 + r * a.workers, 2_000_000 + (r + 1) * a.workers))
