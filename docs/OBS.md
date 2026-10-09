@@ -4408,3 +4408,48 @@ scored above MU on P0 and P1):
 | feel at rate 0.02, stronger prior | 0.734 | 39% |
 
 Calm feeling keeps everything no-feel gains and solves the most worlds, so feel stays (IDEA.md), felt calmly.
+
+### 5.102 The best way to act so far, in familiar and new worlds; v2.4 registered (2026-10-10)
+
+**Space-B development worlds** (64 worlds of P11, never seen; track A's model), against familiar space-A development
+worlds (OBS 5.100–5.101):
+
+| variant (all on v2.2's acting) | space B | space A |
+|---|---|---|
+| v2.2: all of emotion, fast feeling | 0.483 (23% solved) | 0.618 (20%) |
+| no caution | 0.477 (17%) | 0.712 (42%) |
+| no frustration jumps | 0.464 (16%) | 0.685 (36%) |
+| emotion off | 0.442 (17%) | 0.686 (36%) |
+| **no caution, calm feeling (rate 0.01, no arousal speed-up)** | **0.562 (27%)** | **0.752 (44%)** |
+
+- Caution as first designed costs in familiar worlds and does not help in new ones.
+- Calm feeling is best everywhere.
+- Frustration's jumps, aimed by counterfactual imagination, help where the world is new.
+
+**Protocol test so far** (v2.2 as registered; paired differences, P0–P5 = space A, 600 pairs):
+- MU − without feel: −0.062 [−0.094, −0.030] (fast feeling hurts);
+- MU − without emotion: +0.003 [−0.032, +0.039];
+- MU − without imagined approach: +0.034 [−0.000, +0.069].
+- The space-B half is still running for MU. Among the lesion arms on space B, without emotion and without the
+  imagined approach fall far below without feel (P6 0.452 / 0.377 vs 0.680; P8 0.505 / 0.408 vs 0.711).
+
+**MU v2.4.**
+- Learning: v2.3's recipe (explore 2, play 3, practice 8), practising with v2.4's acting.
+- Acting: synergies, 24-step imagination (400 plans × 4 rounds), the imagined approach before the first move, the
+  fading pull, frustration jumps aimed by counterfactual imagination, no caution, calm feeling.
+- **Three learning seeds** (1, 2, 3). Each is tested on P0–P11 with 200 paired episodes.
+- **Lesions on seed 1** (100 paired episodes each):
+  - without emotion (no frustration jumps);
+  - without feel;
+  - without imagined approach.
+
+**Predictions** (mean over seeds; paired bootstrap for the lesions):
+- **H1.** Mean last fractional success over P0–P11 ≥ 0.75.
+- **H2.** MU ≥ the best published agent on each of P6, P8, P9 and P11 (0.45 / 0.50 / 0.46 / 0.55).
+- **H3.** Space-B mean (P6, P8, P9, P11) ≥ 0.60.
+- **H4 (emotion).** MU − without emotion > 0 pooled over P6, P8, P9, P11 (CI above 0).
+- **H5 (feel).** MU − without feel not below 0 pooled over P0–P11 (CI not below 0; calm feeling no longer costs).
+- **H6 (imagination).** MU − without imagined approach > 0 pooled over P0–P11 (CI above 0).
+
+**The parent experiment (OBS 5.98) moves to v2.4's acting.** The child and the parent (track A's grown MU) act the
+v2.4 way. The lone-child control is v2.4's seed 1, with the same schedule and acting. G1 and G2 are unchanged.
