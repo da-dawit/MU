@@ -4307,3 +4307,7 @@ parent-child relationship across generations; the parent induces, it does not co
 - **G1.** The raised child's mean tracking score over its 8 practice rounds > the lone child's.
 - **G2.** The raised child's mean last fractional success over P0–P11 (200 paired episodes) ≥ the lone child's (CI of
   the difference not below 0).
+- **v3 under v2.2's acting (amends OBS 5.88 before its run).** The memory + emotion-budget test (track H, after the
+  v2.2 test) uses v2.2's acting: synergies, 24-step imagination, imagined approach, fading pull. A remembered plan enters
+  imagination as per-finger corrections with no shared motion. M1 and M3 are unchanged. M2's comparison becomes "memory
+  + full imagination ≥ v2.2's MU arm (first 100 paired episodes)".
