@@ -60,8 +60,28 @@ def run(pool, mind, proto, seeds):
         S.append(M1.dyn_state(O)); A.append(act); S2.append(M1.dyn_state(O2)); O = O2
     fs = np.array([i["fractional_success"] for i in I])
     goal_err = np.linalg.norm(O[:, M1.CPOS] - O[:, M1.GPOS], axis=1)
+    q = torch.as_tensor(O[:, M1.CQ]); g = torch.as_tensor(O[:, M1.GQ]); sym = torch.as_tensor(M.SYM)
+    rot_err = np.degrees(M.sym_angle(q, g, sym).numpy())
+    x, y, z_, w = O[:, M1.CQ].T                                   # how far from resting on a face: the angle between
+    R2 = np.stack([2 * (x * z_ - w * y), 2 * (y * z_ + w * x), 1 - 2 * (x * x + y * y)], 1)   # up and the most vertical cube axis
+    tilt = np.degrees(np.arccos(np.clip(np.abs(R2).max(1), 0, 1)))
+    radius = np.linalg.norm(O[:, M1.CPOS][:, :2], axis=1)
     return dict(S=np.stack(S, 1), A=np.stack(A, 1), S2=np.stack(S2, 1), z=mind.z().cpu().numpy(), hidden=H, fs=fs,
-                goal_err=goal_err, expect=np.stack(expect, 1))
+                goal_err=goal_err, expect=np.stack(expect, 1), rot_err=rot_err, tilt=tilt, radius=radius)
+
+
+def failures(d):
+    """Why episodes end below 0.5 fractional success."""
+    bad = d["fs"] < 0.5; n = int(bad.sum())
+    if n == 0:
+        return {"failed": 0}
+    far = bad & (d["goal_err"] > 0.03); tipped = bad & (d["tilt"] > 20); wall = bad & (d["radius"] > 0.16)
+    turned = bad & (d["goal_err"] <= 0.03) & (d["rot_err"] > 15) & ~tipped
+    return {"failed": n, "share": float(bad.mean()), "far >3cm": int(far.sum()), "tipped >20deg": int(tipped.sum()),
+            "near wall r>16cm": int(wall.sum()), "close but turned >15deg": int(turned.sum()),
+            "median final err mm (failed)": float(np.median(d["goal_err"][bad]) * 1000),
+            "median final err mm (all)": float(np.median(d["goal_err"]) * 1000),
+            "median rot err deg (all)": float(np.median(d["rot_err"]))}
 
 
 @torch.no_grad()
@@ -99,7 +119,7 @@ def main():
     for space, proto, s0 in (("A", "P10", 700_000), ("B", "P11", 800_000)):
         mind = M.Mind(m, dev, a.n, compile=a.compile or None)
         d = run(pool, mind, proto, list(range(s0, s0 + a.n)))
-        r = {"fs last": float(d["fs"].mean())}
+        r = {"fs last": float(d["fs"].mean()), "failures": failures(d)}
         Hm = {k: np.array([h[k] for h in d["hidden"]]) for k in d["hidden"][0]}
         parts = {"z": slice(0, m.dz)}
         if m.split:

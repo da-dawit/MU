@@ -83,6 +83,7 @@ def main():
     ap.add_argument("--split", type=int, default=0, help="felt context split into body and world halves")
     ap.add_argument("--task", default="pushing", help="CausalWorld task: pushing | picking (same observation layout)")
     ap.add_argument("--salience", type=float, default=0.0, help="emotional salience in consolidation (0 = off)")
+    ap.add_argument("--unroll", type=int, default=0, help="also train on k-step imagined rollouts (0 = off)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--wandb", type=int, default=1)
     ap.add_argument("--compile", default="default", help="torch.compile mode for imagination ('' = eager)")
@@ -148,7 +149,7 @@ def main():
         mind = M.Mind(m, dev, a.workers, feel=True, emotion=False, N=200, iters=3, elite=20, compile=a.compile or None)
         n, s = train_names()
         _, d = episode(pool, n, s, lambda O: mind.act(O, play=True, noise=0.003, rng=rng), mind.observe, record=True, bench=a.task)
-        X.add(d); M.train(m, X.Z, X.D(), dev, epochs=12, log=log, seed=a.seed + 1 + r, salience=a.salience)
+        X.add(d); M.train(m, X.Z, X.D(), dev, epochs=12, log=log, seed=a.seed + 1 + r, salience=a.salience, unroll=a.unroll)
         track(f"play {r + 1}")
 
     # 3. practice: goals pursued by imagination
@@ -156,7 +157,7 @@ def main():
         mind = M.Mind(m, dev, a.workers, feel=True, emotion=True, N=250, iters=3, elite=25, compile=a.compile or None)
         n, s = train_names()
         _, d = episode(pool, n, s, lambda O: mind.act(O, noise=0.003, rng=rng), mind.observe, record=True, bench=a.task)
-        X.add(d); M.train(m, X.Z, X.D(), dev, epochs=12, log=log, seed=a.seed + 100 + r, salience=a.salience)
+        X.add(d); M.train(m, X.Z, X.D(), dev, epochs=12, log=log, seed=a.seed + 100 + r, salience=a.salience, unroll=a.unroll)
         track(f"practice {r + 1}")
     torch.save({"model": m.state_dict(), "dz": a.dz, "split": a.split}, os.path.join(a.out, "model.pt"))
     np.savez_compressed(os.path.join(a.out, "experience.npz"), **X.D())

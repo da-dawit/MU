@@ -4063,3 +4063,29 @@ standard deviations: `Step 1/results/external/causalworld_fig10_bar_values.csv`.
 - The paper's text says curriculum-2 agents "fail to learn any relevant skill" (its Fig. 4 curves end near 0.23 / 0.06 /
   0.04), yet its Fig. 5 bars for PPO(2) and SAC(2) are high. This is unexplained; the table uses the bars.
 - Seed spread is large in some cells (SAC(2) P0 ± 0.48).
+
+### 5.90 MU learns to pick: registered before the run (2026-10-09 10:38 UTC)
+
+**Task.** CausalWorld `picking`: lift the cube to a goal in the air.
+- Goal height 8–20 cm in space A, 20–25 cm in space B.
+- The same 56-value observation as pushing; mass, friction and finger masses stay hidden.
+
+**Published** (OBS 5.89 data; mean last fractional success):
+
+| | P0 | P2 (heavy) | P6 | P8 | P9 | P10 | P11 | mean P0–P11 |
+|---|---|---|---|---|---|---|---|---|
+| PPO(1), the best generalist | 1.00 | 0.61 | 0.35 | 0.17 | 0.19 | 0.28 | 0.17 | 0.61 |
+
+- All curriculum-2 agents (full randomization) score 0 on every protocol; heavy cubes (P2) are hard for everyone (best
+  0.66).
+
+**MU.**
+- Run as v2.1 (body and world split, split felt context, curious play, practice), plus emotional salience in
+  consolidation (replay ∝ surprise^0.5) and imagination's own 4-step error in training.
+- Space A only (P10 + P10d). Test: P0–P11, 100 paired episodes each (MU only; lesions later).
+- It runs beside the pushing test on the same GPU.
+
+**Predictions:**
+- **K1 (MU learns to lift by itself).** The tracking score rises from exploration to the last round and ends ≥ 0.30.
+- **K2.** MU's mean over P0–P11 > 0.61 (the best published mean).
+- **K3 (space B).** MU ≥ the best published agent on each of P6, P8, P9 and P11 (0.35, 0.17, 0.19, 0.17).

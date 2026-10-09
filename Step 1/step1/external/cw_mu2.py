@@ -257,12 +257,25 @@ GROUPS = {"joints": ("b", slice(0, 18)), "tips": ("b", slice(18, 27)), "cube pos
           "cube rot": ("w", slice(3, 6)), "cube vel": ("w", slice(6, 12))}
 
 
+def unroll_loss(m, s, a, s2, ep, Z, starts, k):
+    """Imagination's own error: roll the model forward k steps from real states with the real commands and compare
+    with what happened (fingertips and cube; physical units: 1 cm, 5 mm, rotation 1 - <q, q_true>^2)."""
+    st = s[starts]; zz = Z[ep[starts]] if m.dz else None; loss = 0.0
+    for j in range(k):
+        st = m.step(st, a[starts + j], zz); tj = s2[starts + j]
+        loss = loss + (((st[..., D_TIP] - tj[..., D_TIP]) / 0.01) ** 2).mean() \
+            + (((st[..., D_CPOS] - tj[..., D_CPOS]) / 0.005) ** 2).mean() \
+            + ((1 - (st[..., D_CQ] * tj[..., D_CQ]).sum(-1) ** 2) / 0.005).mean()
+    return loss / k
+
+
 def train(m, Z, D, dev, epochs=20, batch=1024, lr=1e-3, lr_z=3e-3, lam_z=1e-2, val=0.05, log=print, fresh=False, seed=0,
-          salience=0.0):
+          salience=0.0, unroll=0, w_unroll=0.05):
     """Fit body, world and the per-episode felt contexts Z (n_episodes, dz) on all experience D = {S, A, S2, EP}.
     salience > 0: emotional salience in consolidation (IDEA.md: emotion gates how strongly experience is written):
     each experience is replayed in proportion to (its surprise under the current model) ** salience, so rare events
     (a cube that tips, a first lift) are not drowned by the common ones.
+    unroll > 0: also train on the model's own k-step rollouts (imagination's compounding error), weight w_unroll.
     Returns validation MSE per group with the felt context and without it (z = 0): what feeling explains."""
     rng = np.random.default_rng(seed)
     S, A, S2, EP = D["S"], D["A"], D["S2"], D["EP"]
@@ -285,6 +298,9 @@ def train(m, Z, D, dev, epochs=20, batch=1024, lr=1e-3, lr_z=3e-3, lam_z=1e-2, v
             sur = sur - sur.min() + 1e-3
             pw = (sur ** salience).cpu().numpy().astype(np.float64); pw /= pw.sum()
     boot = [rng.choice(ti, len(ti), p=pw) for _ in range(m.k)]
+    if unroll:                                                           # starts whose next k steps are one episode
+        EPa = np.asarray(EP); okst = np.nonzero(EPa[:-(unroll - 1) or None] == EPa[unroll - 1:])[0] if unroll > 1 else np.arange(n)
+        okst = np.setdiff1d(okst, vi)
     for _ in range(epochs):
         perm = [rng.permutation(b) for b in boot]
         for i in range(0, len(ti), batch):
@@ -296,6 +312,9 @@ def train(m, Z, D, dev, epochs=20, batch=1024, lr=1e-3, lr_z=3e-3, lam_z=1e-2, v
                                                             + m.world.max_lv.sum() - m.world.min_lv.sum())
             if m.dz:
                 loss = loss + lam_z * (z ** 2).mean()
+            if unroll:
+                st0 = torch.as_tensor(rng.choice(okst, (m.k, batch // 4)), device=dev)
+                loss = loss + w_unroll * unroll_loss(m, s, a, s2, ep, Z, st0, unroll)
             opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
     out = {}
     with torch.no_grad():
