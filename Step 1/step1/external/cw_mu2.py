@@ -492,8 +492,9 @@ class Mind:
         s0 = _T(dyn_state(O), self.dev)
         gp, gq = _T(O[:, GPOS], self.dev), _T(O[:, GQ], self.dev)
         risk = self.caution * self.arousal if self.emo_on else None
-        jumping = (self.jump_t > 0) if self.emo_on else None
-        tgt, err = self.imag.plan(s0, gp, gq, self.z(), risk, self.aim if self.emo_on else None, jumping, play)
+        aims = self.emo_on or self.approach_first                 # the jump (emotion) or the first approach (reasoning)
+        jumping = (self.jump_t > 0) if aims else None
+        tgt, err = self.imag.plan(s0, gp, gq, self.z(), risk, self.aim if aims else None, jumping, play)
         self.expect = err
         a = tgt.cpu().numpy()
         if noise > 0:
@@ -516,10 +517,12 @@ class Mind:
         if self.feel_on:
             self.feel.observe(s, a, s2)
             self.feel.update(1 + 3 * self.arousal if self.emo_on else torch.ones(self.E, device=self.dev))
+        if self.approach_first and not self._approached:          # deliberate: imagine the approach before acting
+            self._approached = True
+            self.jump(torch.arange(self.E, device=self.dev), s2, _T(O2[:, GPOS], self.dev)); self.log["jumps"] -= self.E
+        elif not self.emo_on:
+            self.jump_t = (self.jump_t - 1).clamp_min(0)
         if self.emo_on:
-            if self.approach_first and not getattr(self, "_approached", False):
-                self._approached = True
-                self.jump(torch.arange(self.E, device=self.dev), s2, _T(O2[:, GPOS], self.dev)); self.log["jumps"] -= self.E
             self._frustration(s2, O2)
 
     def _frustration(self, s2, O2):
