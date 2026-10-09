@@ -33,8 +33,8 @@ def metrics(F):
     return {"last": F[:, -1], "full": F.mean(1), "last_int": (F[:, 0] + F[:, -19:].sum(1)) / 20}
 
 
-def episode(pool, names, seeds, policy, observe=None, record=False):
-    O = pool.protocol("pushing", names, seeds)
+def episode(pool, names, seeds, policy, observe=None, record=False, bench="pushing"):
+    O = pool.protocol(bench, names, seeds)
     F = np.zeros((len(pool), EP), np.float32); S, A, S2 = [], [], []
     for t in range(EP):
         act = policy(O)
@@ -81,6 +81,8 @@ def main():
     ap.add_argument("--ablate", type=int, default=100, help="episodes per protocol, each lesion (0 = none; paired with the first of MU's)")
     ap.add_argument("--dz", type=int, default=M.DZ)
     ap.add_argument("--split", type=int, default=0, help="felt context split into body and world halves")
+    ap.add_argument("--task", default="pushing", help="CausalWorld task: pushing | picking (same observation layout)")
+    ap.add_argument("--salience", type=float, default=0.0, help="emotional salience in consolidation (0 = off)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--wandb", type=int, default=1)
     ap.add_argument("--compile", default="default", help="torch.compile mode for imagination ('' = eager)")
@@ -105,7 +107,8 @@ def main():
             log("wandb off:", type(e).__name__, e); wb = None
 
     m = M.BodyWorld(dz=a.dz, split=bool(a.split)).to(dev); X = Experience(dev, a.dz)
-    pool = CWPool(a.workers, P.TASK, P.WORLD); track_pool = CWPool(len(TRACK), P.TASK, P.WORLD)
+    TASK = {"task_generator_id": a.task}
+    pool = CWPool(a.workers, TASK, P.WORLD); track_pool = CWPool(len(TRACK), TASK, P.WORLD)
     log(f"{a.workers} + {len(TRACK)} simulators; device {dev}")
     seed_ctr = [TRAIN_SEED0]
 
@@ -119,7 +122,7 @@ def main():
 
     def track(stage):
         mind = M.Mind(m, dev, len(TRACK), feel=True, emotion=True, compile=a.compile or None)
-        F, _ = episode(track_pool, [n for n, _ in TRACK], [s for _, s in TRACK], lambda O: mind.act(O), mind.observe)
+        F, _ = episode(track_pool, [n for n, _ in TRACK], [s for _, s in TRACK], lambda O: mind.act(O), mind.observe, bench=a.task)
         r = metrics(F); rand, own, p0 = slice(0, 32), slice(32, 64), slice(64, None)
         row = dict(stage=stage, data=len(X), episodes=X.n_ep, track_last=float(r["last"][:64].mean()),
                    track_solved=float((r["last"][:64] > 0.9).mean()), track_full=float(r["full"][:64].mean()),
@@ -135,7 +138,7 @@ def main():
     # 1. explore: the random explorer MU starts as
     t0 = time.time()
     for _ in range(a.explore):
-        n, s = train_names(); _, d = episode(pool, n, s, lambda O: P.explore_action(O, rng), record=True); X.add(d)
+        n, s = train_names(); _, d = episode(pool, n, s, lambda O: P.explore_action(O, rng), record=True, bench=a.task); X.add(d)
     log(f"explored {len(X)} transitions in {time.time() - t0:.0f}s")
     t0 = time.time(); M.train(m, X.Z, X.D(), dev, epochs=30, fresh=True, log=log, seed=a.seed); log(f"trained {time.time() - t0:.0f}s")
     track("explore")
@@ -144,16 +147,16 @@ def main():
     for r in range(a.play):
         mind = M.Mind(m, dev, a.workers, feel=True, emotion=False, N=200, iters=3, elite=20, compile=a.compile or None)
         n, s = train_names()
-        _, d = episode(pool, n, s, lambda O: mind.act(O, play=True, noise=0.003, rng=rng), mind.observe, record=True)
-        X.add(d); M.train(m, X.Z, X.D(), dev, epochs=12, log=log, seed=a.seed + 1 + r)
+        _, d = episode(pool, n, s, lambda O: mind.act(O, play=True, noise=0.003, rng=rng), mind.observe, record=True, bench=a.task)
+        X.add(d); M.train(m, X.Z, X.D(), dev, epochs=12, log=log, seed=a.seed + 1 + r, salience=a.salience)
         track(f"play {r + 1}")
 
     # 3. practice: goals pursued by imagination
     for r in range(a.practice):
         mind = M.Mind(m, dev, a.workers, feel=True, emotion=True, N=250, iters=3, elite=25, compile=a.compile or None)
         n, s = train_names()
-        _, d = episode(pool, n, s, lambda O: mind.act(O, noise=0.003, rng=rng), mind.observe, record=True)
-        X.add(d); M.train(m, X.Z, X.D(), dev, epochs=12, log=log, seed=a.seed + 100 + r)
+        _, d = episode(pool, n, s, lambda O: mind.act(O, noise=0.003, rng=rng), mind.observe, record=True, bench=a.task)
+        X.add(d); M.train(m, X.Z, X.D(), dev, epochs=12, log=log, seed=a.seed + 100 + r, salience=a.salience)
         track(f"practice {r + 1}")
     torch.save({"model": m.state_dict(), "dz": a.dz, "split": a.split}, os.path.join(a.out, "model.pt"))
     np.savez_compressed(os.path.join(a.out, "experience.npz"), **X.D())
@@ -166,10 +169,10 @@ def main():
                  ("MU without emotion", dict(feel=True, emotion=False), a.ablate)]
     res = {}
     for arm, kw, n_ep in arms:
-        tp = CWPool(n_ep, P.TASK, P.WORLD); res[arm] = {}
+        tp = CWPool(n_ep, TASK, P.WORLD); res[arm] = {}
         for i, pr in enumerate(PROTOCOLS):
             t0 = time.time(); mind = M.Mind(m, dev, n_ep, compile=a.compile or None, **kw)
-            F, _ = episode(tp, [pr] * n_ep, [10_000 * i + j for j in range(n_ep)], lambda O: mind.act(O), mind.observe)
+            F, _ = episode(tp, [pr] * n_ep, [10_000 * i + j for j in range(n_ep)], lambda O: mind.act(O), mind.observe, bench=a.task)
             r = metrics(F)
             res[arm][pr] = {k: [float(x) for x in v] for k, v in r.items()}
             res[arm][pr]["jumps"] = mind.log["jumps"]

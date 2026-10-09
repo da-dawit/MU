@@ -257,8 +257,12 @@ GROUPS = {"joints": ("b", slice(0, 18)), "tips": ("b", slice(18, 27)), "cube pos
           "cube rot": ("w", slice(3, 6)), "cube vel": ("w", slice(6, 12))}
 
 
-def train(m, Z, D, dev, epochs=20, batch=1024, lr=1e-3, lr_z=3e-3, lam_z=1e-2, val=0.05, log=print, fresh=False, seed=0):
+def train(m, Z, D, dev, epochs=20, batch=1024, lr=1e-3, lr_z=3e-3, lam_z=1e-2, val=0.05, log=print, fresh=False, seed=0,
+          salience=0.0):
     """Fit body, world and the per-episode felt contexts Z (n_episodes, dz) on all experience D = {S, A, S2, EP}.
+    salience > 0: emotional salience in consolidation (IDEA.md: emotion gates how strongly experience is written):
+    each experience is replayed in proportion to (its surprise under the current model) ** salience, so rare events
+    (a cube that tips, a first lift) are not drowned by the common ones.
     Returns validation MSE per group with the felt context and without it (z = 0): what feeling explains."""
     rng = np.random.default_rng(seed)
     S, A, S2, EP = D["S"], D["A"], D["S2"], D["EP"]
@@ -270,7 +274,17 @@ def train(m, Z, D, dev, epochs=20, batch=1024, lr=1e-3, lr_z=3e-3, lam_z=1e-2, v
     if m.dz:
         groups.append({"params": [Z], "lr": lr_z, "weight_decay": 0.0})
     opt = torch.optim.AdamW(groups)
-    boot = [rng.choice(ti, len(ti)) for _ in range(m.k)]
+    pw = None
+    if salience > 0 and not fresh:                                       # surprise of every experience, current model
+        with torch.no_grad():
+            sur = torch.empty(len(ti), device=dev)
+            for i in range(0, len(ti), 65536):
+                j = torch.as_tensor(ti[i:i + 65536], device=dev)
+                nb, nw, _, _ = m.nll(s[j][None], a[j][None], s2[j][None], Z[ep[j]][None] if m.dz else None, reduce=False)
+                sur[i:i + len(j)] = nb.mean((0, 2)) + nw.mean((0, 2))
+            sur = sur - sur.min() + 1e-3
+            pw = (sur ** salience).cpu().numpy().astype(np.float64); pw /= pw.sum()
+    boot = [rng.choice(ti, len(ti), p=pw) for _ in range(m.k)]
     for _ in range(epochs):
         perm = [rng.permutation(b) for b in boot]
         for i in range(0, len(ti), batch):
