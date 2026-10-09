@@ -53,18 +53,38 @@ class HandBabble:
     small per-finger corrections), with the fingertips drawn to gather around the cube. Squeezing while rising, the
     infant's way to a first lift, is one simple motion here instead of a rare coincidence of nine."""
 
-    def __init__(self, E, rng, keep=0.9):
+    def __init__(self, E, rng, keep=0.9, reflex=0.0):
         self.p = np.zeros((E, 14), np.float32); self.rng, self.keep = rng, keep
         self.sd = np.array(M.SYN_STD, np.float32)
+        self.reflex = reflex                     # chance per step, once gathered, that the grasp reflex fires
+        self.phase = np.zeros(E, int); self.t = np.zeros(E, int)
+        self.depth = np.zeros(E, np.float32); self.rise = np.zeros(E, np.float32)
 
     def __call__(self, O):
         self.p = self.keep * self.p + np.sqrt(1 - self.keep ** 2) * self.rng.normal(0, 1, self.p.shape).astype(np.float32) * self.sd
         s = torch.as_tensor(M1.dyn_state(O)); mv = M.synergy_moves(s, torch.as_tensor(self.p)).numpy()
-        tips = O[:, M1.TIP].reshape(-1, 3, 3); cube = O[:, M1.CPOS]
+        tips = O[:, M1.TIP].reshape(-1, 3, 3); cube = O[:, M1.CPOS]; h = O[:, M1.CSIZE][:, 0] / 2
         far = np.linalg.norm(tips - cube[:, None], axis=-1, keepdims=True) > 0.06          # gather around the cube
         pull = np.clip((cube[:, None] - tips) * 0.3, -M1.STEP_MAX, M1.STEP_MAX)
-        mv = np.where(far, pull, mv.reshape(-1, 3, 3)).reshape(-1, 9)
-        return np.clip(O[:, M1.TIP] + mv, M1.LOW, M1.HIGH).astype(np.float32)
+        mv = np.where(far, pull, mv.reshape(-1, 3, 3))
+        if self.reflex > 0:                      # the grasp reflex (an infant's palmar grasp): close on the sides, rise
+            gathered = ~far[:, :, 0].any(1)
+            fire = (self.phase == 0) & gathered & (self.rng.uniform(0, 1, len(O)) < self.reflex)
+            self.phase[fire] = 1; self.t[fire] = 0
+            self.depth[fire] = self.rng.uniform(-0.004, 0.01, int(fire.sum()))           # how firmly (m past the faces)
+            self.rise[fire] = self.rng.uniform(0.004, 0.012, int(fire.sum()))            # how fast it lifts (m per step)
+            on = self.phase > 0
+            if on.any():
+                rel = tips - cube[:, None]; flat = rel.copy(); flat[..., 2] = 0
+                u = flat / np.maximum(np.linalg.norm(flat, axis=-1, keepdims=True), 1e-3)
+                side = cube[:, None] + u * (h - self.depth)[:, None, None]; side[..., 2] = cube[:, None, 2]
+                side[..., 2] += np.where(self.phase == 2, self.rise * np.maximum(self.t - 12, 0), 0)[:, None]
+                close = np.clip(side - tips, -M1.STEP_MAX, M1.STEP_MAX)
+                mv = np.where(on[:, None, None], close, mv)
+                self.t[on] += 1
+                self.phase[on & (self.t >= 12)] = 2                                        # closed: now rise
+                done = on & (self.t >= 35); self.phase[done] = 0
+        return np.clip(O[:, M1.TIP] + mv.reshape(-1, 9), M1.LOW, M1.HIGH).astype(np.float32)
 
 
 class Experience:
@@ -106,6 +126,7 @@ def main():
     ap.add_argument("--eval_only", type=int, default=0, help="skip learning: test the model saved in --out")
     ap.add_argument("--babble", default="points", help="exploration: points (fingertips to random points) | hand (synergies)")
     ap.add_argument("--mind", default="{}", help="JSON keyword arguments for every Mind (e.g. synergy, H, aim)")
+    ap.add_argument("--reflex", type=float, default=0.0, help="hand babbling: chance per step of the grasp reflex")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--wandb", type=int, default=1)
     ap.add_argument("--compile", default="default", help="torch.compile mode for imagination ('' = eager)")
@@ -133,7 +154,7 @@ def main():
     MK = json.loads(a.mind)
 
     def mind_for(E, **kw):                                                   # every Mind gets the run's options
-        return M.Mind(m, dev, E, compile=a.compile or None, **{**kw, **MK})
+        return M.Mind(m, dev, E, compile=a.compile or None, **{**MK, **kw})       # an arm's own settings win
     TASK = {"task_generator_id": a.task}
     if a.eval_only:                                                          # the test alone, on the saved model
         ck = torch.load(os.path.join(a.out, "model.pt"), map_location=dev); m.load_state_dict(ck["model"])
@@ -170,7 +191,8 @@ def main():
         t0 = time.time()
         for _ in range(a.explore):
             n, s = train_names()
-            explorer = HandBabble(a.workers, rng) if a.babble == "hand" else (lambda O: P.explore_action(O, rng))
+            explorer = (HandBabble(a.workers, rng, reflex=a.reflex) if a.babble == "hand"
+                    else (lambda O: P.explore_action(O, rng)))
             _, d = episode(pool, n, s, explorer, record=True, bench=a.task); X.add(d)
         log(f"explored {len(X)} transitions in {time.time() - t0:.0f}s")
         t0 = time.time(); M.train(m, X.Z, X.D(), dev, epochs=30, fresh=True, log=log, seed=a.seed); log(f"trained {time.time() - t0:.0f}s")
@@ -200,6 +222,8 @@ def main():
     if a.ablate:
         arms += [("MU without feel", dict(feel=False, emotion=True), a.ablate),
                  ("MU without emotion", dict(feel=True, emotion=False), a.ablate)]
+        if MK.get("aim") == "imagined" or MK.get("approach_first"):
+            arms += [("MU without imagined approach", dict(aim="ring", approach_first=False), a.ablate)]
     res = {}
     for arm, kw, n_ep in arms:
         tp = CWPool(n_ep, TASK, P.WORLD); res[arm] = {}
