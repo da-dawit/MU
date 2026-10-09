@@ -4311,3 +4311,23 @@ parent-child relationship across generations; the parent induces, it does not co
   v2.2 test) uses v2.2's acting: synergies, 24-step imagination, imagined approach, fading pull. A remembered plan enters
   imagination as per-finger corrections with no shared motion. M1 and M3 are unchanged. M2's comparison becomes "memory
   + full imagination ≥ v2.2's MU arm (first 100 paired episodes)".
+
+### 5.99 Run-to-run variance of learning, and box notes (2026-10-10, box 79.161.30.134)
+
+**Track A's relearned v2.1.**
+- Its tracking path follows the lost run: 0.292 / 0.344 / 0.489 / 0.536 / 0.553 / 0.536 / 0.597 / 0.610 (lost run:
+  0.297 / 0.401 / 0.461 / 0.541 / 0.523 / 0.619 / 0.510 / 0.565). P0 ends at 0.716.
+- **But acting the v2.2 way on development worlds it scores 0.618 (20% solved), against 0.753 (44%) on the lost
+  model.**
+- The same recipe can therefore give models whose development scores differ by about 0.13. The protocol test of a
+  single learned model is one draw.
+- For the paper: learn 3–5 seeds of the final recipe and report mean ± spread.
+- E1 (≥ 0.65) is at risk for this draw.
+
+**Track B (v2.3: learning with v2.2's acting).**
+- Tracking 0.453 after exploration (A: 0.292 from the same first model), 0.613 after one round of play, and
+  **0.707 (39% solved) after the first practice round**.
+- This is the best tracking so far: practising with the better acting improves the model where it is used.
+
+**Track F (living in space B)** was stopped and requeued to start after A's test and B. With eight jobs sharing the GPU
+one of its episodes took 12.6 min (36 episodes would take 7+ hours).
