@@ -28,12 +28,14 @@ def main():
     ap.add_argument("--variants", default='[{}]')
     ap.add_argument("--n", type=int, default=64)
     ap.add_argument("--out", default="")
+    ap.add_argument("--protocol", default="", help="every world from this protocol (e.g. P11); default: P10/P10d mixed")
     a = ap.parse_args()
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     ck = torch.load(a.model, map_location=dev)
     m = M.BodyWorld(dz=ck.get("dz", M.DZ), split=bool(ck.get("split", False))).to(dev); m.load_state_dict(ck["model"])
     pool = CWPool(a.n, {"task_generator_id": a.task}, P.WORLD)
-    names = ["P10" if i % 2 else "P10d" for i in range(a.n)]; seeds = [900_000 + i for i in range(a.n)]
+    names = [a.protocol] * a.n if a.protocol else ["P10" if i % 2 else "P10d" for i in range(a.n)]
+    seeds = [900_000 + i for i in range(a.n)]
     out = []
     for v in json.loads(a.variants):
         kw = {k: x for k, x in v.items() if k not in WEIGHTS}; t0 = time.time()
