@@ -3962,3 +3962,20 @@ strip):
 - **C5 (emotion).** Full MU beats MU without emotion, pooled over all twelve protocols.
 - **C6 (published baselines).** Full MU ≥ the best of the paper's PPO, SAC and TD3 agents (any curriculum) on at
   least 9 of the 12 protocols, checked against the paper's reported numbers.
+
+### 5.86 Imagination 3× faster; MU v2 rerun on a new box (2026-10-09 10:16 UTC; box 163.182.57.234:30198)
+
+- **The first launch was lost.** The box was released before MU v2 finished. All that survived is the first tracking
+  point: last fractional success 0.255 after exploration only.
+- **Why imagination was slow.** On the RTX PRO 6000 (Blackwell), a bf16 batched matmul over the 5 ensemble members ran at
+  67 TFLOPS. A plain matmul per member ran at 205 TFLOPS, and stacking the members between layers costs a third of
+  that. `GaussEns` now runs one `addmm` per member and stacks only the outputs. Imagination is also compiled
+  (`torch.compile`, default mode).
+- **Imagination step, 200 robots × 500 candidates × 4 iterations × 12 steps × 5 members:**
+  - 0.67 s eager, 0.53 s compiled, 0.49 s with max-autotune;
+  - before the fix, 0.5 s for only 80 robots under contention, about 1.7 s at 200 robots.
+- **Remaining cost.** Elementwise work is now about half the step. Further gains have to come from evaluating fewer
+  imagined states: memory-guided proposals and an emotion-governed imagination budget (next).
+- **Rerun.** MU v2 is relaunched unchanged: same schedule, same predictions C1–C6 as OBS 5.85. The lesions use 100 paired
+  episodes per protocol (the first 100 of MU's 200).
+- **W&B.** The new box has no W&B login, so results are pulled to the Mac and committed instead.

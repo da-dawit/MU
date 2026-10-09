@@ -77,10 +77,11 @@ def main():
     ap.add_argument("--play", type=int, default=3, help="rounds of curious play")
     ap.add_argument("--practice", type=int, default=4, help="rounds of practice by imagination")
     ap.add_argument("--final", type=int, default=200, help="episodes per protocol, full MU")
-    ap.add_argument("--ablate", type=int, default=200, help="episodes per protocol, each lesion (0 = none)")
+    ap.add_argument("--ablate", type=int, default=100, help="episodes per protocol, each lesion (0 = none; paired with the first of MU's)")
     ap.add_argument("--dz", type=int, default=M.DZ)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--wandb", type=int, default=1)
+    ap.add_argument("--compile", default="default", help="torch.compile mode for imagination ('' = eager)")
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     torch.backends.cuda.matmul.allow_tf32 = True; torch.backends.cudnn.allow_tf32 = True
@@ -113,7 +114,7 @@ def main():
     hist = []
 
     def track(stage):
-        mind = M.Mind(m, dev, len(TRACK), feel=True, emotion=True)
+        mind = M.Mind(m, dev, len(TRACK), feel=True, emotion=True, compile=a.compile or None)
         F, _ = episode(track_pool, [n for n, _ in TRACK], [s for _, s in TRACK], lambda O: mind.act(O), mind.observe)
         r = metrics(F); rand, p0 = slice(0, 64), slice(64, None)
         row = dict(stage=stage, data=len(X), episodes=X.n_ep, track_last=float(r["last"][rand].mean()),
@@ -135,7 +136,7 @@ def main():
 
     # 2. play: curiosity, no goal
     for r in range(a.play):
-        mind = M.Mind(m, dev, a.workers, feel=True, emotion=False, N=200, iters=3, elite=20)
+        mind = M.Mind(m, dev, a.workers, feel=True, emotion=False, N=200, iters=3, elite=20, compile=a.compile or None)
         n, s = train_names()
         _, d = episode(pool, n, s, lambda O: mind.act(O, play=True, noise=0.003, rng=rng), mind.observe, record=True)
         X.add(d); M.train(m, X.Z, X.D(), dev, epochs=12, log=log, seed=a.seed + 1 + r)
@@ -143,7 +144,7 @@ def main():
 
     # 3. practice: goals pursued by imagination
     for r in range(a.practice):
-        mind = M.Mind(m, dev, a.workers, feel=True, emotion=True, N=250, iters=3, elite=25)
+        mind = M.Mind(m, dev, a.workers, feel=True, emotion=True, N=250, iters=3, elite=25, compile=a.compile or None)
         n, s = train_names()
         _, d = episode(pool, n, s, lambda O: mind.act(O, noise=0.003, rng=rng), mind.observe, record=True)
         X.add(d); M.train(m, X.Z, X.D(), dev, epochs=12, log=log, seed=a.seed + 100 + r)
@@ -160,7 +161,7 @@ def main():
     for arm, kw, n_ep in arms:
         tp = CWPool(n_ep, P.TASK, P.WORLD); res[arm] = {}
         for i, pr in enumerate(PROTOCOLS):
-            t0 = time.time(); mind = M.Mind(m, dev, n_ep, **kw)
+            t0 = time.time(); mind = M.Mind(m, dev, n_ep, compile=a.compile or None, **kw)
             F, _ = episode(tp, [pr] * n_ep, [10_000 * i + j for j in range(n_ep)], lambda O: mind.act(O), mind.observe)
             r = metrics(F)
             res[arm][pr] = {k: [float(x) for x in v] for k, v in r.items()}

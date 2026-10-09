@@ -184,11 +184,15 @@ class GaussEns(nn.Module):
         x = (f - self.mu_in) / self.sd_in
         if self.dz:
             x = torch.cat([x, z.expand(x.shape[0], -1, -1).to(x.dtype)], -1)
-        for i, (w, b) in enumerate(zip(self.W, self.b)):
-            x = torch.baddbmm(b, x, w)
-            if i < len(self.W) - 1:
-                x = F.silu(x)
-        mu, lv = x.float().chunk(2, -1)
+        outs = []                                   # one plain matmul per member: 3x the throughput of a batched bmm
+        for k in range(self.k):                     # on the RTX PRO 6000 (205 vs 67 TFLOPS, bf16; OBS 5.86)
+            h = x[k if x.shape[0] > 1 else 0]
+            for i, (w, b) in enumerate(zip(self.W, self.b)):
+                h = torch.addmm(b[k, 0], h, w[k])
+                if i < len(self.W) - 1:
+                    h = F.silu(h)
+            outs.append(h)
+        mu, lv = torch.stack(outs).float().chunk(2, -1)
         lv = self.max_lv - F.softplus(self.max_lv - lv)
         return mu, self.min_lv + F.softplus(lv - self.min_lv)
 
@@ -328,8 +332,9 @@ class Imagine:
     """CEM-MPC over fingertip-target moves for E robots at once, rolled out through the K body-and-world models."""
 
     def __init__(self, m, dev, H=12, N=500, iters=4, elite=50, w_tip=1.0, w_goal=3.0, w_rot=0.2, w_move=0.02,
-                 w_cur=1.0, amp=True):
+                 w_cur=1.0, amp=True, compile=None):
         self.m, self.dev, self.H, self.N, self.iters, self.elite = m, dev, H, N, iters, elite
+        self.stepf = m.step if not compile else torch.compile(m.step, dynamic=False, mode=compile)
         self.w = dict(tip=w_tip, goal=w_goal, rot=w_rot, move=w_move, cur=w_cur)
         self.lo, self.hi = torch.as_tensor(LOW, device=dev), torch.as_tensor(HIGH, device=dev)
         self.sym = torch.as_tensor(SYM, device=dev)
@@ -389,7 +394,7 @@ class Imagine:
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=self.amp):
             for t in range(H):
                 tgt = (s[..., D_TIP] + mv[None, :, t]).clamp(self.lo, self.hi)
-                s = self.m.step(s, tgt, zz)
+                s = self.stepf(s, tgt, zz)
                 c, err, h = self.goal_cost(s, g_p, g_q)
                 if play:                                                       # curiosity: where the models disagree
                     spread = s[..., D_CPOS].std(0).sum(-1) / h.mean(0) + 0.3 * s[..., D_CQ].std(0).sum(-1)
@@ -414,9 +419,9 @@ class Mind:
     frustration -> the jump."""
 
     def __init__(self, m, dev, E, feel=True, emotion=True, H=12, N=500, iters=4, elite=50, caution=1.0,
-                 jump_after=40, jump_len=10, seed=0):
+                 jump_after=40, jump_len=10, seed=0, compile=None):
         self.m, self.dev, self.E, self.feel_on, self.emo_on = m, dev, E, feel and m.dz > 0, emotion
-        self.imag = Imagine(m, dev, H=H, N=N, iters=iters, elite=elite)
+        self.imag = Imagine(m, dev, H=H, N=N, iters=iters, elite=elite, compile=compile)
         self.feel = Feel(m, E, dev)
         self.caution, self.jump_after, self.jump_len = caution, jump_after, jump_len
         self.g = torch.Generator(device="cpu").manual_seed(seed)
