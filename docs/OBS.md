@@ -4358,3 +4358,16 @@ scored above MU on P0 and P1):
   knowing whether it will end well is the risk; the cube moving is not.
 - **Insightful jumps.** Frustration makes MU imagine other approaches, and it jumps only to one imagined to end at least
   1 cm nearer the goal than its current plan. If none is better it keeps going, a little calmer.
+- **The redesigns on development worlds (track D3, same model and worlds).**
+  - Caution about outcomes: 0.647 (28% solved).
+  - Insightful jumps: 0.692 (33%), with zero jumps (imagination rarely finds an approach a full 1 cm better than the
+    current plan, so the jumps do not happen).
+  - Both: 0.656 (34%). No caution + insightful jumps: 0.646 (36%).
+  - None beats "no caution, jumps kept" (0.712, 42%).
+  - Differences under about 0.05 are within the noise of 64 worlds.
+- **Space B tells a different story** (protocol test, paired worlds). On P6 (positions never seen), MU without emotion
+  scores 0.452 and MU without the imagined approach 0.377, against 0.680 without feel (emotion on); the best published
+  agent scores 0.45.
+- Emotion may pay mainly where the world is new (as in MU-Bench, where emotion paid in changed worlds), while in
+  familiar space-A worlds caution costs. The protocol test with its lesions is the authority; I do not tune emotion
+  further on development worlds before it ends.
