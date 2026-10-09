@@ -395,6 +395,8 @@ class Imagine:
                  w_cur=1.0, amp=True, compile=None, synergy=False, tip_near=0.0, fine_near=0.0, fine_min=0.25):
         self.m, self.dev, self.H, self.N, self.iters, self.elite = m, dev, H, N, iters, elite
         self.synergy = synergy; self.D = 14 if synergy else 9
+        self.caution_mode = "motion"   # "motion": caution about how uncertain the cube's motion is (OBS 5.85; it makes an
+                                       # aroused MU shy of touching the cube); "outcome": about how uncertain the result is
         self.tip_near = tip_near    # > 0: the pull of the fingertips to the cube fades as the cube nears its goal (m):
                                     # once the cube is in place, nothing makes MU keep pressing on it
         self.fine_near, self.fine_min = fine_near, fine_min   # > 0: coarse to fine; within fine_near (m) of the goal the
@@ -485,6 +487,8 @@ class Imagine:
                     cur = cur + s[..., D_CPOS].std(0).sum(-1)
         total = total.mean(0) + self.w["move"] * move_pen.mean(0) / STEP_MAX ** 2
         if risk is not None and not play:
+            if self.caution_mode == "outcome":                  # risk = not knowing whether it ends well: the spread,
+                cur = err.std(0) * self.w["goal"] * 3.0          # across imagined futures, of the final goal error
             total = total + rep(risk[:, None])[0, :, 0] * cur
         return total.reshape(E, N), err.mean(0).reshape(E, N)
 
@@ -496,10 +500,13 @@ class Mind:
 
     def __init__(self, m, dev, E, feel=True, emotion=True, H=12, N=500, iters=4, elite=50, caution=1.0,
                  jump_after=40, jump_len=10, seed=0, compile=None, stuck="promised", aim="ring", approach_first=False,
-                 synergy=False, tip_near=0.0, fine_near=0.0, fine_min=0.25):
+                 synergy=False, tip_near=0.0, fine_near=0.0, fine_min=0.25, caution_mode="motion", insight=0.0):
         self.m, self.dev, self.E, self.feel_on, self.emo_on = m, dev, E, feel and m.dz > 0, emotion
         self.imag = Imagine(m, dev, H=H, N=N, iters=iters, elite=elite, compile=compile, synergy=synergy, tip_near=tip_near,
                             fine_near=fine_near, fine_min=fine_min)
+        self.imag.caution_mode = caution_mode
+        self.insight = insight      # > 0 (m): a frustrated MU imagines other approaches but jumps only if one is imagined
+                                    # to end at least this much nearer the goal than its current plan (Hofstadter's jump)
         self.feel = Feel(m, E, dev)
         self.caution, self.jump_after, self.jump_len = caution, jump_after, jump_len
         self.stuck = stuck          # "promised": frustrated only when imagination promised progress the world did not
@@ -573,11 +580,18 @@ class Mind:
         self.jump_t = (self.jump_t - 1).clamp_min(0)
         go = self.frustration >= 1
         if go.any():                                            # the jump: let go, approach anew from other sides
-            self.jump(go.nonzero()[:, 0], s2, gp)
+            self.jump(go.nonzero()[:, 0], s2, gp, check=True)
 
-    def jump(self, idx, s2, gp):
+    def jump(self, idx, s2, gp, check=False):
         if self.aim_mode == "imagined":
-            self.aim[idx] = self.imagine_aim(s2[idx], gp[idx], self.z()[idx])
+            aim, imagined_err = self.imagine_aim(s2[idx], gp[idx], self.z()[idx], with_err=True)
+            if check and self.insight > 0:                       # only an approach clearly better than the current plan
+                better = imagined_err < self.expect[idx] - self.insight
+                self.frustration[idx[~better]] = 0.5             # nothing better in sight: keep going, a little calmer
+                idx, aim = idx[better], aim[better]
+                if len(idx) == 0:
+                    return
+            self.aim[idx] = aim
         elif self.aim_mode == "grasp":
             self.aim[idx] = self.grasp_aim(s2[idx])
         else:
@@ -603,7 +617,7 @@ class Mind:
         return torch.cat([aim[..., :2], c[:, None, 2:].expand(-1, 3, 1)], -1)
 
     @torch.no_grad()
-    def imagine_aim(self, s, gp, z, A=9, T=15, step=0.008):
+    def imagine_aim(self, s, gp, z, A=9, T=15, step=0.008, with_err=False):
         """Counterfactual imagination: "if my fingertips stood here, against the cube's far side, and pushed toward the
         goal, where would the cube go?" A approach angles around the side away from the goal; the fingertips side by
         side just off the cube, pushing through its centre for T steps in the world model (the fingers assumed to follow
@@ -635,4 +649,5 @@ class Mind:
         perms = torch.tensor([[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]], device=dev)
         cost = torch.stack([(spots[:, p] - now).norm(dim=-1).sum(-1) for p in perms], 1)
         best = perms[cost.argmin(1)]
-        return torch.gather(spots, 1, best[:, :, None].expand(-1, -1, 3))
+        aim = torch.gather(spots, 1, best[:, :, None].expand(-1, -1, 3))
+        return (aim, final.min(1).values) if with_err else aim
