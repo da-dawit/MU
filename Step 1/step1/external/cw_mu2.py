@@ -446,8 +446,8 @@ class Imagine:
                     c = 0.05 * near / h - self.w["cur"] * spread[None]
                 elif jump is not None:
                     tips = s[..., D_TIP].unflatten(-1, (3, 3))
-                    c_aim = (tips - aims).norm(dim=-1).mean(-1)
-                    c = torch.where(jump[None] > 0, c_aim, c)
+                    c_aim = (tips - aims).norm(dim=-1).mean(-1)          # on the way, do not knock the cube off course
+                    c = torch.where(jump[None] > 0, c_aim + self.w["goal"] * err, c)
                 total = total + c * (1.0 if t < H - 1 else 3.0)
                 if risk is not None and not play:
                     cur = cur + s[..., D_CPOS].std(0).sum(-1)
@@ -463,13 +463,16 @@ class Mind:
     frustration -> the jump."""
 
     def __init__(self, m, dev, E, feel=True, emotion=True, H=12, N=500, iters=4, elite=50, caution=1.0,
-                 jump_after=40, jump_len=10, seed=0, compile=None, stuck="promised"):
+                 jump_after=40, jump_len=10, seed=0, compile=None, stuck="promised", aim="ring", approach_first=False):
         self.m, self.dev, self.E, self.feel_on, self.emo_on = m, dev, E, feel and m.dz > 0, emotion
         self.imag = Imagine(m, dev, H=H, N=N, iters=iters, elite=elite, compile=compile)
         self.feel = Feel(m, E, dev)
         self.caution, self.jump_after, self.jump_len = caution, jump_after, jump_len
         self.stuck = stuck          # "promised": frustrated only when imagination promised progress the world did not
                                     # give; "any": also when no imagined plan leads anywhere (stuck either way)
+        self.aim_mode = aim         # where the jump goes: "ring" (three new sides at random) or "imagined"
+                                    # (counterfactual imagination: the approach whose imagined push works best)
+        self.approach_first = approach_first   # imagine the approach before the first move of an episode
         self.g = torch.Generator(device="cpu").manual_seed(seed)
         self.reset()
 
@@ -479,7 +482,7 @@ class Mind:
         self.arousal = torch.zeros(E, device=dev); self.frustration = torch.zeros(E, device=dev)
         self.best = torch.full((E,), 1e9, device=dev); self.expect = torch.zeros(E, device=dev)
         self.jump_t = torch.zeros(E, dtype=torch.long, device=dev); self.aim = torch.zeros(E, 3, 3, device=dev)
-        self.log = {"surprise": [], "arousal": [], "jumps": 0}
+        self.log = {"surprise": [], "arousal": [], "jumps": 0}; self._approached = False
 
     def z(self):
         return self.feel.z if self.feel_on else torch.zeros(self.E, self.m.dz, device=self.dev)
@@ -514,6 +517,9 @@ class Mind:
             self.feel.observe(s, a, s2)
             self.feel.update(1 + 3 * self.arousal if self.emo_on else torch.ones(self.E, device=self.dev))
         if self.emo_on:
+            if self.approach_first and not getattr(self, "_approached", False):
+                self._approached = True
+                self.jump(torch.arange(self.E, device=self.dev), s2, _T(O2[:, GPOS], self.dev)); self.log["jumps"] -= self.E
             self._frustration(s2, O2)
 
     def _frustration(self, s2, O2):
@@ -530,12 +536,52 @@ class Mind:
         self.jump_t = (self.jump_t - 1).clamp_min(0)
         go = self.frustration >= 1
         if go.any():                                            # the jump: let go, approach anew from other sides
-            idx = go.nonzero()[:, 0]
+            self.jump(go.nonzero()[:, 0], s2, gp)
+
+    def jump(self, idx, s2, gp):
+        if self.aim_mode == "imagined":
+            self.aim[idx] = self.imagine_aim(s2[idx], gp[idx], self.z()[idx])
+        else:
             h = s2[idx, D_SIZE][:, 0] / 2
             th0 = torch.rand(len(idx), generator=self.g).to(self.dev) * 2 * math.pi
             th = th0[:, None] + torch.arange(3, device=self.dev)[None] * 2 * math.pi / 3
             ring = torch.stack([torch.cos(th) * 1.9 * h[:, None], torch.sin(th) * 1.9 * h[:, None],
                                 0.6 * h[:, None].expand(-1, 3)], -1)
             self.aim[idx] = s2[idx, D_CPOS].unsqueeze(1) + ring
-            self.jump_t[idx] = self.jump_len; self.frustration[idx] = 0; self.best[idx] = 1e9
-            self.imag.reset(idx); self.log["jumps"] += int(len(idx))
+        self.jump_t[idx] = self.jump_len; self.frustration[idx] = 0; self.best[idx] = 1e9
+        self.imag.reset(idx); self.log["jumps"] += int(len(idx))
+
+    @torch.no_grad()
+    def imagine_aim(self, s, gp, z, A=9, T=15, step=0.008):
+        """Counterfactual imagination: "if my fingertips stood here, against the cube's far side, and pushed toward the
+        goal, where would the cube go?" A approach angles around the side away from the goal; the fingertips side by
+        side just off the cube, pushing through its centre for T steps in the world model (the fingers assumed to follow
+        their commands). The aim = the fingertip spots of the approach whose imagined push ends nearest the goal, each
+        spot given to the fingertip nearest to it."""
+        m, dev = self.m, self.dev; n = len(s); K = m.k
+        c, h = s[:, D_CPOS], s[:, D_SIZE][:, 0] / 2
+        d = gp - c; d = torch.cat([d[:, :2], torch.zeros_like(d[:, 2:])], 1)
+        u = d / d.norm(dim=-1, keepdim=True).clamp_min(1e-6)
+        back = torch.atan2(-u[:, 1], -u[:, 0])
+        ang = back[:, None] + torch.linspace(-1.2, 1.2, A, device=dev)[None]                 # (n, A)
+        th = ang[:, :, None] + torch.tensor([-0.55, 0.0, 0.55], device=dev)[None, None]      # (n, A, 3)
+        r = h[:, None, None] + 0.011
+        tips = torch.stack([c[:, None, None, 0] + r * torch.cos(th), c[:, None, None, 1] + r * torch.sin(th),
+                            (c[:, None, None, 2] - 0.3 * h[:, None, None]).expand(n, A, 3)], -1)   # (n, A, 3, 3)
+        push = -torch.stack([torch.cos(ang), torch.sin(ang), torch.zeros_like(ang)], -1) * step  # (n, A, 3)
+        S = s[:, None].expand(n, A, NS).clone(); S[..., D_TIP] = tips.flatten(-2)
+        S = S.reshape(1, n * A, NS).expand(K, -1, -1).contiguous()
+        zz = z[:, None].expand(n, A, z.shape[-1]).reshape(1, n * A, -1) if m.dz else None
+        mv = push[:, :, None, :].expand(n, A, 3, 3).reshape(1, n * A, 9).expand(K, -1, -1)
+        for _ in range(T):
+            mw, _ = m.world(world_features(S, S[..., D_TIP] + mv, mv), m.zw(zz))
+            nc, nq, nv, nw = world_decode(S, mw * m.world.sd_out + m.world.mu_out)
+            S = torch.cat([S[..., :D_TIP.start], S[..., D_TIP] + mv, nc, nq, nv, nw, S[..., D_SIZE]], -1)
+        g = gp[:, None].expand(n, A, 3).reshape(1, n * A, 3)
+        final = (S[..., D_CPOS] - g).norm(dim=-1).mean(0).reshape(n, A)
+        spots = tips[torch.arange(n, device=dev), final.argmin(1)]                              # (n, 3, 3)
+        now = s[:, D_TIP].reshape(n, 3, 3)                       # give each spot to the nearest fingertip (6 orders)
+        perms = torch.tensor([[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]], device=dev)
+        cost = torch.stack([(spots[:, p] - now).norm(dim=-1).sum(-1) for p in perms], 1)
+        best = perms[cost.argmin(1)]
+        return torch.gather(spots, 1, best[:, :, None].expand(-1, -1, 3))

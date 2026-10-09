@@ -4089,3 +4089,45 @@ standard deviations: `Step 1/results/external/causalworld_fig10_bar_values.csv`.
 - **K1 (MU learns to lift by itself).** The tracking score rises from exploration to the last round and ends ≥ 0.30.
 - **K2.** MU's mean over P0–P11 > 0.61 (the best published mean).
 - **K3 (space B).** MU ≥ the best published agent on each of P6, P8, P9 and P11 (0.35, 0.17, 0.19, 0.17).
+
+### 5.91 How well MU v2.1 understands pushing, and why it fails (probe, 2026-10-09 10:45 UTC)
+
+`scripts/cw_probe.py`: 128 fresh P10 worlds (space A) and 128 P11 worlds (space B).
+
+| | fractional success | failed (< 0.5) | of failures: cube still > 3 cm off | tipped | at the wall | close but turned |
+|---|---|---|---|---|---|---|
+| space A | 0.50 | 60 / 128 | 58 (median 77 mm off) | 0 | 4 | 1 |
+| space B | 0.32 | 88 / 128 | 87 (median 103 mm off) | 0 | 4 | 0 |
+
+**Predicting the world (U2): PASS.**
+- Open-loop prediction from the executed commands: cube error after 12 steps is 2.4 mm / 1.6° in space A and
+  3.3 mm / 2.5° in space B (ratio 1.37 ≤ 1.5).
+- After 1 step it is 0.3 / 0.5 mm.
+
+**Predicting itself (U3): PASS.**
+- Spearman ρ between the imagined goal error 12 steps before the end and the final error: 0.99 (A) and 1.00 (B).
+- This is near-trivial so close to the end, since the cube is mostly at rest. A harder version would predict from the
+  start.
+
+**Knowing itself (U1): FAIL as registered.**
+- The body half of the felt context decodes the fingers' mean link mass with R² 0.18 (A) and 0.02 (B). The world half
+  decodes cube mass and floor friction with R² ≈ 0.
+- In pushing the cube's physics barely changes what happens (OBS 5.83), so there is little to feel.
+- The probe's worlds vary the fingers only within the light range (P10). The body contrast that matters, the robot's
+  own fingers vs light ones (P10d vs P10), was not in the probe; a classification test of it is the right next test.
+
+**The failure is acting, not understanding.**
+- MU predicts the world to millimetres and foresees its own failure, but in half the worlds the cube never gets to
+  the goal.
+- Reading: a local minimum. Getting the fingertips behind the cube relative to the goal means a stretch without visible
+  progress, which a 12-step imagination does not see past.
+- Frustration only builds when imagination promises progress the world withholds, so in this stall it never builds
+  and the jump almost never fires (1–13 jumps per 80 robots per episode).
+
+**Fixes built.**
+- Frustration "stuck either way" (`stuck="any"`): it also builds when no imagined plan leads anywhere.
+- A jump guided by counterfactual imagination (`aim="imagined"`). MU imagines its fingertips standing against the cube's
+  far side at 9 approach angles and pushing toward the goal for 15 steps in the world model. It goes to the approach
+  whose imagined push ends nearest the goal, keeping the cube on course on the way.
+- `approach_first=True`: MU imagines the approach before its first move.
+- These are tested on development worlds (seeds 900,000+) before any test run.
