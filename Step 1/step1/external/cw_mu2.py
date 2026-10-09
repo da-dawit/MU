@@ -500,14 +500,16 @@ class Mind:
 
     def __init__(self, m, dev, E, feel=True, emotion=True, H=12, N=500, iters=4, elite=50, caution=1.0,
                  jump_after=40, jump_len=10, seed=0, compile=None, stuck="promised", aim="ring", approach_first=False,
-                 synergy=False, tip_near=0.0, fine_near=0.0, fine_min=0.25, caution_mode="motion", insight=0.0):
+                 synergy=False, tip_near=0.0, fine_near=0.0, fine_min=0.25, caution_mode="motion", insight=0.0,
+                 feel_lr=0.05, feel_steps=3, feel_lam=1e-2, feel_gain=3.0):
         self.m, self.dev, self.E, self.feel_on, self.emo_on = m, dev, E, feel and m.dz > 0, emotion
         self.imag = Imagine(m, dev, H=H, N=N, iters=iters, elite=elite, compile=compile, synergy=synergy, tip_near=tip_near,
                             fine_near=fine_near, fine_min=fine_min)
         self.imag.caution_mode = caution_mode
         self.insight = insight      # > 0 (m): a frustrated MU imagines other approaches but jumps only if one is imagined
                                     # to end at least this much nearer the goal than its current plan (Hofstadter's jump)
-        self.feel = Feel(m, E, dev)
+        self.feel = Feel(m, E, dev, lr=feel_lr, steps=feel_steps, lam=feel_lam)
+        self.feel_gain = feel_gain          # how much arousal speeds feeling (plasticity): rate x (1 + gain x arousal)
         self.caution, self.jump_after, self.jump_len = caution, jump_after, jump_len
         self.stuck = stuck          # "promised": frustrated only when imagination promised progress the world did not
                                     # give; "any": also when no imagined plan leads anywhere (stuck either way)
@@ -557,7 +559,7 @@ class Mind:
             self.log["surprise"].append(float(surprise.mean())); self.log["arousal"].append(float(self.arousal.mean()))
         if self.feel_on:
             self.feel.observe(s, a, s2)
-            self.feel.update(1 + 3 * self.arousal if self.emo_on else torch.ones(self.E, device=self.dev))
+            self.feel.update(1 + self.feel_gain * self.arousal if self.emo_on else torch.ones(self.E, device=self.dev))
         if self.approach_first and not self._approached:          # deliberate: imagine the approach before acting
             self._approached = True
             self.jump(torch.arange(self.E, device=self.dev), s2, _T(O2[:, GPOS], self.dev)); self.log["jumps"] -= self.E
