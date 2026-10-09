@@ -3806,3 +3806,20 @@ fixed before any batch result:
 - **The cost is small but real**: up to 0.0017 of stable AUC (grasp), from checking after betrayals that turned out to be
   local.
 - Deep RL agents, frozen after training, push polished pucks off the edge 9–27 times in 40.
+
+### 5.82 The best mind on fresh seeds: registered before the run (2026-10-09)
+
+**MU-2 = `mu2e15`:** the final emotion (E1 v2) + touch and vigilance + using what it feels + the law across kinds + no
+futile attempts + its own arm + anxiety → checking.
+
+**Comparisons:**
+- **No emotion = `mu2e15_noemo`:** the same mind with every emotional part off (no E1 memory trust, no mood or anxiety, no
+  fear modulation, no jump, no vigilance); touch, feel and the law kept. It is the clean lesion of this mind.
+- **Looks only (S7) = `mu2e15_visual`.**
+- **Deep RL = PPO, TD3, RL², VariBAD, SB3 PPO and MFEC.**
+
+**Fresh seeds 210–219, every task.** The predictions are the suite's S1–S7 (OBS 5.65) and the changing world's N1–N4
+(OBS 5.69), as defined in `report_suite.py` and `report_nonstat.py`, with these arms (`SUITE_*` / `NS_*` settings):
+S1 AUC@300, S2 breaks, S3 evaluation-curve AUC vs each deep-RL baseline; S4 changed first-try and S5 no stable cost vs no
+emotion; S6 final competence vs the best deep RL; S7 feel beats looks; N1 changing-world AUC and N2 recovery vs no emotion;
+N3 vs each deep-RL baseline; N4 no cost going back. Run: `run_queue_mind4.sh` (~1,000 jobs).

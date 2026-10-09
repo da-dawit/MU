@@ -26,8 +26,8 @@ import glob, json, os, sys
 import numpy as np
 
 TASKS = ("grasp", "push", "twist", "press", "drawer")
-MU, NOEMO, VIS = os.environ.get("SUITE_MU", "mu2e2"), "mu2e_noemotion", os.environ.get("SUITE_VIS", "mu2e2_visual")
-RL = ("ppo", "td3", "rl2", "varibad")
+MU, NOEMO, VIS = os.environ.get("SUITE_MU", "mu2e2"), os.environ.get("SUITE_NOEMO", "mu2e_noemotion"), os.environ.get("SUITE_VIS", "mu2e2_visual")
+RL = tuple(os.environ.get("SUITE_RL", "ppo td3 rl2 varibad").split())
 
 
 def ci(d, n=4000):

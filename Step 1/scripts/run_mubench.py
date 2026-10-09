@@ -127,6 +127,13 @@ def make(name, env, seed):
                      remap=True, feel_load=True, feel_sigma="law", feel_bounds=True, body_schema=True, anxiety=True)
     if base == "mu2e10":                                        # + E2 v3: anxiety -> checking (OBS 5.77)
         return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True, touch=True, law=True, forced=True, anxiety=True)
+    if base == "mu2e15_noemo":                                  # the CLEAN emotion lesion of the best mind (OBS 5.82): no
+        return MU2EB(seed=seed, e1v2=False, link=False, mood_fear=False, jump=False, q0=0.0, fear=0.75,   # E1-E4, no anxiety,
+                     blame_looks=True, feel_law=True, touch=True, law=True, forced=True, remap=True,       # no vigilance; touch,
+                     feel_load=True, feel_sigma="law", feel_bounds=True, body_schema=True)                 # feel and law kept
+    if base == "mu2e15_visual":                                 # the best mind with looks only: no feel, no probe (S7)
+        return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True, felt=False, probe=False, law=True, forced=True,
+                     anxiety=True)
     if base == "mu2e5_visual":                                  # the same mind with looks only (S7)
         return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True, felt=False, probe=False)
     if base in ("mu2eg5", "mu2eg5_alone", "mu2eg5_oracle", "mu2eg5_calls"):   # the dynasty with the final emotion

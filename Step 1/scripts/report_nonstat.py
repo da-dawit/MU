@@ -23,8 +23,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from step1.mubench.tasks import get_task                       # noqa: E402
 
 TASKS = ("grasp", "push", "twist", "press", "drawer")
-MU, NOEMO = __import__("os").environ.get("NS_MU", "mu2e5"), "mu2e_noemotion"
-RL = ("ppo", "td3", "rl2", "varibad", "sb3ppo", "sb3td3")
+MU, NOEMO = __import__("os").environ.get("NS_MU", "mu2e5"), __import__("os").environ.get("NS_NOEMO", "mu2e_noemotion")
+RL = tuple(__import__("os").environ.get("NS_RL", "ppo td3 rl2 varibad sb3ppo sb3td3").split())
 PERIOD = int(__import__("os").environ.get("NS_PERIOD", 500))
 SUFFIX = ("_wet", "_sticky", "_cold", "_swollen")
 NATIVE_EXTRA = {}                                               # (no task needs exclusions beyond the native-name rule)
