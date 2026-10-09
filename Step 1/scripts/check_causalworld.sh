@@ -7,7 +7,7 @@ set -u
 cd "$(dirname "$0")/.."
 command -v uv >/dev/null || pip install -q uv
 uv venv -q -p 3.8 /tmp/cw38 2>&1 | tail -1 || { echo "CW: no python 3.8"; exit 0; }
-uv pip install -q --python /tmp/cw38/bin/python causal_world scipy 2>&1 | tail -3        # scipy: an undeclared dependency (OBS 5.70)
+uv pip install -q --python /tmp/cw38/bin/python causal_world scipy 2>&1 | tail -3; uv pip install -q --python /tmp/cw38/bin/python "numpy==1.23.5" 2>&1 | tail -1   # scipy: undeclared (OBS 5.70); numpy 1.23: it uses np.bool (OBS 5.83)
 /tmp/cw38/bin/python - <<'PY' 2>&1 | tail -20
 import time, numpy as np
 from causal_world.envs import CausalWorld

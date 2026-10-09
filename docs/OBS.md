@@ -3851,3 +3851,30 @@ strip):
 - the glass brick (told vs untold vs never-taught);
 - a wet brick in the changed world (emotion vs the clean lesion: first grip 30 N held vs 10 → 14 → 20 N);
 - what MU's neural sense sees.
+
+### 5.83 CausalWorld, run (2026-10-09; box 184.96.144.200:40372)
+
+**Setup.**
+- CausalWorld 1.2 in a Python 3.8 venv (`check_causalworld.sh`). It needs `scipy` and NumPy 1.23: NumPy 1.24 removed the
+  `np.bool` it uses.
+- Pushing and picking run, about 700 steps per second.
+- A research agent mapped the API from the source (interventions, spaces A/B, protocols P0–P11, metrics, ten gotchas).
+  The important gotchas: an 11 mm height offset in fingertip-position control; scoring at the episode's last step; mass
+  and friction in one intervention dictionary leaving the friction unapplied.
+
+**Findings with scripted skills** (the library's own pick waypoints; fingertip-position control):
+- **Pushing:** a fingertip push carries the cube with the finger. It moved 3–4 cm whatever the push speed and floor
+  friction (0.3–0.8): the fingers are weak (±0.36 Nm) and the cube grips the floor. There is no decision that depends on
+  the hidden physics.
+- **Picking:** squeeze depth d (fingertip targets past the cube's faces) against the benchmark's mass range:
+  - heavy cubes need a firmer grip (100 g fails at d ≤ −0.5 cm, where 15 g holds at −0.8 cm);
+  - every mass fails at d = +2 cm;
+  - but **one fixed grip (d = 0) lifts every mass in spaces A and B** (fractional success 0.96–1.00).
+  CausalWorld scores only reaching the goal: no penalty for gripping hard, no fragility, no effort. So a fixed setting is
+  already optimal, and there is nothing for MU's decision layer to learn.
+- **Conclusion:** CausalWorld's difficulty is learning motor control from scratch. Its physical interventions (mass
+  15–100 g, floor friction 0.3–0.8) are not decision-relevant for a competent skill. A scripted grasp would beat its
+  published RL agents, but that would say nothing about understanding.
+- **Where MU's ideas could be tested on it:** emotion as neuromodulation of a deep RL learner (IDEA.md: "gating how
+  strongly experience is written and how boldly MU acts"), i.e. the same learner with and without emotion, under its
+  curricula and protocols.
