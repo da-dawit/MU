@@ -110,6 +110,24 @@ real decisions, filmed), `figures/mind/` (the concepts it formed), `figures/emo/
 | reasoning by structure (Gentner, Copycat) | a first step (OBS 5.74, development): a law MU learns across all its cases — the level a thing needs grows with how it felt — which speaks only beyond experience; the first never-seen kettlebell (heavier than anything ever held) lifted where copying cases crept 5 → 7 → 10 → 14 N (1 of 2 development seeds); L1–L3 pre-registered. Relational structure mapping is still missing (MU-3) |
 | neural senses and memory (ADR-E49) | senses: built, registered (OBS 5.76) — MU-Bench from pixels: a frozen neural sense per task (an autoencoder trained on renders of ordinary things) replaces the given looks for every agent; development: press 300-object life 0.907 from pixels vs 0.925 given. Memory stays Bayesian over cases and kinds |
 
+## MU on a standard benchmark: CausalWorld (ADR-E52, 2026-10-09/10) — what is built, what is missing
+
+The TriFinger robot of CausalWorld (Ahmed et al., ICLR 2021): nine joints and three fingertips. Scored by CausalWorld's
+own 12 protocols, which change the cube's pose, size and mass, the floor's friction and the fingers' own masses; space B
+is never seen in learning. Dawit's direction for this work: "make sure our idea is the best, most efficient, and
+intelligent from our IDEA.md and understand the world the best" (ADR-E52). Evidence: OBS 5.84–5.97.
+
+| this file asks for | MU on CausalWorld now |
+|---|---|
+| body and world model used in imagination | built: a learned body model (joints → fingertips) and a world model in the cube's own frame and size, fed by the body's predicted motion (body as meaning). Predicts the cube 12 steps ahead to 2.4 mm in space A and 3.3 mm in never-seen space B (U2 PASS, OBS 5.91). No reward, no policy gradient: MU acts by imagining (CEM over finger plans) |
+| imagination as reasoning | built: before pushing, MU imagines pushes from nine sides (counterfactual: "if my fingers stood there…") and goes where the push works; fingers move as a hand (synergies); 24-step imagination; it lets go once the cube is placed. Development worlds 0.56 → 0.75, solved 16% → 44% (OBS 5.92). The registered protocol test (E1–E6, OBS 5.93) is running |
+| feel (hidden physics, felt by touch) | built: a felt context inferred while acting, split into the body's and the world's (knowing itself). It explains the fingers' motion (joint error 0.10 felt vs 0.18 unfelt) but in pushing it barely reads the cube's mass or friction, which barely matter there (U1 FAIL; U1b own-vs-light body registered) |
+| emotion as neuromodulation | built: surprise → arousal → plasticity of feel and caution; frustration → the jump, aimed by counterfactual imagination. Its worth in the protocol test is E5 (running). Living in never-seen worlds with surprise-gated online learning (L1–L3, OBS 5.97) is queued |
+| curiosity ("explores where knowledge is thin") | built: play toward the ensemble's disagreement. One round of play, no goal, raised the default task from 0.18 to 0.61 |
+| one-shot memory, analogy in action | built (v3, OBS 5.88): plans written once with their outcome, recalled by felt similarity; emotion sets how much to imagine. Not yet tested |
+| dexterity (picking, stacking) | not yet: picking fails (mean 0.04). Hand babbling with an innate grasp reflex now lifts the cube in a third of babbling episodes; the diagnosis and a grasp approach are running (OBS 5.95–5.96) |
+| parent across generations, words | not yet on CausalWorld |
+
 ## MU's foundation, built and tested (2026-10-01): emotion and memory in parallel
 
 **Thesis (Dawit).** *Emotions that emerge, that let an AI understand the world like humans, used for manipulation and
