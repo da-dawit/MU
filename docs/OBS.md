@@ -4034,3 +4034,32 @@ strip):
   the 12 protocols.
 - **M3 (emotion, not familiarity alone).** On the protocols that change hidden physics (P1, P2, P7–P11), the emotion
   budget's mean last fractional success ≥ the familiarity-only budget's.
+
+### 5.89 The published baselines for CausalWorld pushing (for C6)
+
+**Source.** CausalWorld (Ahmed et al., ICLR 2021). The paper prints no numbers. Fig. 5 / Fig. 10 bars were read from the
+PDF's vector data (±0.002; checked against the rendered figure) by a research agent. All four tasks, with seed
+standard deviations: `Step 1/results/external/causalworld_fig10_bar_values.csv`.
+- Metric: mean last fractional success over 200 episodes per protocol, each bar the mean of 5 seeds.
+- X(c) = algorithm X trained under curriculum c: 0 none, 1 goal randomization, 2 full randomization in space A.
+
+| | P0 | P1 | P2 | P3 | P4 | P5 | P6 | P7 | P8 | P9 | P10 | P11 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| best published (any X(c)) | 1.00 | 1.00 | 1.00 | 0.96 | 0.92 | 0.96 | 0.45 | 0.96 | 0.50 | 0.46 | 0.89 | 0.55 |
+| SAC(2), the best generalist | 0.58 | 0.80 | 0.94 | 0.75 | 0.92 | 0.88 | 0.45 | 0.96 | 0.50 | 0.46 | 0.89 | 0.55 |
+| SAC(0), a specialist | 0.99 | 1.00 | 1.00 | 0.71 | 0.52 | 0.12 | 0.02 | 0.07 | 0.03 | 0.02 | 0.24 | 0.07 |
+
+**Their settings** (paper Appendix D and its released code):
+- PPO 100M steps; SAC and TD3 10M steps; stable-baselines MLP [256, 256].
+- Joint-position control at 83.3 Hz (skip_frame 3); 834-step episodes (10 s).
+- A dense shaped reward (the paper: no success from the sparse reward alone).
+- 10M SAC steps ≈ 12,000 episodes. SAC(0)'s training curve reads 0.86 at 2M steps (≈ 2,400 episodes, 6.7 h of
+  robot time) and 0.95 at 5M.
+
+**Caveats for the comparison:**
+- MU uses CausalWorld's fingertip-position control at 25 Hz.
+- MU uses no reward: it is given the goal pose and acts by imagination.
+- Its budget is 2,304 episodes (6.4 h of robot time).
+- The paper's text says curriculum-2 agents "fail to learn any relevant skill" (its Fig. 4 curves end near 0.23 / 0.06 /
+  0.04), yet its Fig. 5 bars for PPO(2) and SAC(2) are high. This is unexplained; the table uses the bars.
+- Seed spread is large in some cells (SAC(2) P0 ± 0.48).

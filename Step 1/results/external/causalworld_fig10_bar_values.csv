@@ -1,0 +1,424 @@
+task,protocol_label_in_paper,protocol,algorithm,curriculum,mean_last_fractional_success,std_over_5_seeds,upper_errbar_clipped
+pushing,P0,default (no intervention),PPO,0,0.999,0.002,0.001
+pushing,P0,default (no intervention),PPO,1,0.995,0.01,0.005
+pushing,P0,default (no intervention),PPO,2,0.723,0.376,0.277
+pushing,P0,default (no intervention),SAC,0,0.986,0.026,0.014
+pushing,P0,default (no intervention),SAC,1,0.92,0.146,0.08
+pushing,P0,default (no intervention),SAC,2,0.583,0.476,0.417
+pushing,P0,default (no intervention),TD3,0,0.913,0.104,0.087
+pushing,P0,default (no intervention),TD3,1,0.805,0.243,0.195
+pushing,P0,default (no intervention),TD3,2,0.0,,
+pushing,P1,"block mass, A",PPO,0,0.989,0.015,0.011
+pushing,P1,"block mass, A",PPO,1,0.961,0.043,0.039
+pushing,P1,"block mass, A",PPO,2,0.712,0.354,0.288
+pushing,P1,"block mass, A",SAC,0,0.998,0.002,0.002
+pushing,P1,"block mass, A",SAC,1,0.969,0.055,0.031
+pushing,P1,"block mass, A",SAC,2,0.795,0.232,0.205
+pushing,P1,"block mass, A",TD3,0,0.854,0.128,0.128
+pushing,P1,"block mass, A",TD3,1,0.739,0.174,0.174
+pushing,P1,"block mass, A",TD3,2,0.083,0.149,0.149
+pushing,P2,"block mass, B",PPO,0,0.987,0.025,0.013
+pushing,P2,"block mass, B",PPO,1,0.792,0.37,0.208
+pushing,P2,"block mass, B",PPO,2,0.728,0.366,0.272
+pushing,P2,"block mass, B",SAC,0,0.999,0.001,0.001
+pushing,P2,"block mass, B",SAC,1,0.959,0.051,0.041
+pushing,P2,"block mass, B",SAC,2,0.937,0.123,0.063
+pushing,P2,"block mass, B",TD3,0,0.77,0.186,0.186
+pushing,P2,"block mass, B",TD3,1,0.554,0.275,0.275
+pushing,P2,"block mass, B",TD3,2,0.049,0.092,0.092
+pushing,P3,"block size, A",PPO,0,0.957,0.035,0.035
+pushing,P3,"block size, A",PPO,1,0.847,0.03,0.03
+pushing,P3,"block size, A",PPO,2,0.665,0.328,0.328
+pushing,P3,"block size, A",SAC,0,0.711,0.169,0.169
+pushing,P3,"block size, A",SAC,1,0.621,0.194,0.194
+pushing,P3,"block size, A",SAC,2,0.745,0.204,0.203
+pushing,P3,"block size, A",TD3,0,0.307,0.095,0.095
+pushing,P3,"block size, A",TD3,1,0.262,0.195,0.195
+pushing,P3,"block size, A",TD3,2,0.027,0.014,0.014
+pushing,P4,"block pose, A",PPO,0,0.52,0.032,0.032
+pushing,P4,"block pose, A",PPO,1,0.674,0.106,0.106
+pushing,P4,"block pose, A",PPO,2,0.839,0.07,0.07
+pushing,P4,"block pose, A",SAC,0,0.518,0.078,0.078
+pushing,P4,"block pose, A",SAC,1,0.36,0.197,0.197
+pushing,P4,"block pose, A",SAC,2,0.925,0.021,0.021
+pushing,P4,"block pose, A",TD3,0,0.229,0.249,0.249
+pushing,P4,"block pose, A",TD3,1,0.24,0.11,0.11
+pushing,P4,"block pose, A",TD3,2,0.144,0.129,0.129
+pushing,P5,"goal pose, A",PPO,0,0.131,0.018,0.017
+pushing,P5,"goal pose, A",PPO,1,0.962,0.032,0.032
+pushing,P5,"goal pose, A",PPO,2,0.853,0.116,0.116
+pushing,P5,"goal pose, A",SAC,0,0.121,0.033,0.033
+pushing,P5,"goal pose, A",SAC,1,0.965,0.03,0.03
+pushing,P5,"goal pose, A",SAC,2,0.884,0.025,0.025
+pushing,P5,"goal pose, A",TD3,0,0.095,0.018,0.018
+pushing,P5,"goal pose, A",TD3,1,0.748,0.226,0.226
+pushing,P5,"goal pose, A",TD3,2,0.058,0.018,0.018
+pushing,P6,"block+goal pose, B",PPO,0,0.064,0.011,0.011
+pushing,P6,"block+goal pose, B",PPO,1,0.238,0.061,0.061
+pushing,P6,"block+goal pose, B",PPO,2,0.408,0.08,0.08
+pushing,P6,"block+goal pose, B",SAC,0,0.021,0.01,0.01
+pushing,P6,"block+goal pose, B",SAC,1,0.098,0.037,0.037
+pushing,P6,"block+goal pose, B",SAC,2,0.453,0.051,0.051
+pushing,P6,"block+goal pose, B",TD3,0,0.014,0.004,0.004
+pushing,P6,"block+goal pose, B",TD3,1,0.066,0.012,0.012
+pushing,P6,"block+goal pose, B",TD3,2,0.025,0.005,0.005
+pushing,P7,"block+goal pose + mass, A",PPO,0,0.081,0.007,0.007
+pushing,P7,"block+goal pose + mass, A",PPO,1,0.698,0.08,0.08
+pushing,P7,"block+goal pose + mass, A",PPO,2,0.847,0.064,0.064
+pushing,P7,"block+goal pose + mass, A",SAC,0,0.072,0.021,0.021
+pushing,P7,"block+goal pose + mass, A",SAC,1,0.516,0.155,0.155
+pushing,P7,"block+goal pose + mass, A",SAC,2,0.962,0.009,0.009
+pushing,P7,"block+goal pose + mass, A",TD3,0,0.036,0.028,0.028
+pushing,P7,"block+goal pose + mass, A",TD3,1,0.333,0.104,0.104
+pushing,P7,"block+goal pose + mass, A",TD3,2,0.186,0.051,0.051
+pushing,P8,"block+goal pose + mass, B",PPO,0,0.076,0.011,0.011
+pushing,P8,"block+goal pose + mass, B",PPO,1,0.236,0.053,0.053
+pushing,P8,"block+goal pose + mass, B",PPO,2,0.425,0.076,0.076
+pushing,P8,"block+goal pose + mass, B",SAC,0,0.026,0.007,0.007
+pushing,P8,"block+goal pose + mass, B",SAC,1,0.153,0.043,0.042
+pushing,P8,"block+goal pose + mass, B",SAC,2,0.502,0.036,0.036
+pushing,P8,"block+goal pose + mass, B",TD3,0,0.027,0.008,0.008
+pushing,P8,"block+goal pose + mass, B",TD3,1,0.076,0.026,0.026
+pushing,P8,"block+goal pose + mass, B",TD3,2,0.034,0.01,0.01
+pushing,P9,"block+goal pose + mass + floor friction, B",PPO,0,0.045,0.006,0.006
+pushing,P9,"block+goal pose + mass + floor friction, B",PPO,1,0.177,0.036,0.036
+pushing,P9,"block+goal pose + mass + floor friction, B",PPO,2,0.358,0.072,0.072
+pushing,P9,"block+goal pose + mass + floor friction, B",SAC,0,0.024,0.008,0.008
+pushing,P9,"block+goal pose + mass + floor friction, B",SAC,1,0.123,0.043,0.043
+pushing,P9,"block+goal pose + mass + floor friction, B",SAC,2,0.456,0.053,0.053
+pushing,P9,"block+goal pose + mass + floor friction, B",TD3,0,0.032,0.009,0.009
+pushing,P9,"block+goal pose + mass + floor friction, B",TD3,1,0.058,0.017,0.017
+pushing,P9,"block+goal pose + mass + floor friction, B",TD3,2,0.032,0.008,0.008
+pushing,P10,"all, A",PPO,0,0.384,0.03,0.03
+pushing,P10,"all, A",PPO,1,0.642,0.08,0.08
+pushing,P10,"all, A",PPO,2,0.693,0.103,0.103
+pushing,P10,"all, A",SAC,0,0.238,0.062,0.062
+pushing,P10,"all, A",SAC,1,0.438,0.155,0.155
+pushing,P10,"all, A",SAC,2,0.891,0.057,0.057
+pushing,P10,"all, A",TD3,0,0.082,0.045,0.045
+pushing,P10,"all, A",TD3,1,0.148,0.052,0.052
+pushing,P10,"all, A",TD3,2,0.085,0.017,0.017
+pushing,P11,"all, B",PPO,0,0.366,0.045,0.045
+pushing,P11,"all, B",PPO,1,0.322,0.104,0.104
+pushing,P11,"all, B",PPO,2,0.361,0.092,0.092
+pushing,P11,"all, B",SAC,0,0.069,0.043,0.043
+pushing,P11,"all, B",SAC,1,0.122,0.028,0.028
+pushing,P11,"all, B",SAC,2,0.547,0.047,0.047
+pushing,P11,"all, B",TD3,0,0.084,0.024,0.024
+pushing,P11,"all, B",TD3,1,0.105,0.05,0.05
+pushing,P11,"all, B",TD3,2,0.031,0.008,0.008
+picking,P0,default (no intervention),PPO,0,0.99,0.019,0.01
+picking,P0,default (no intervention),PPO,1,1.0,,
+picking,P0,default (no intervention),PPO,2,0.0,,
+picking,P0,default (no intervention),SAC,0,1.0,,
+picking,P0,default (no intervention),SAC,1,1.0,,
+picking,P0,default (no intervention),SAC,2,0.0,,
+picking,P0,default (no intervention),TD3,0,0.8,0.4,0.2
+picking,P0,default (no intervention),TD3,1,1.0,,
+picking,P0,default (no intervention),TD3,2,0.0,,
+picking,P1,"block mass, A",PPO,0,0.995,0.002,0.002
+picking,P1,"block mass, A",PPO,1,0.99,0.003,0.003
+picking,P1,"block mass, A",PPO,2,0.0,,
+picking,P1,"block mass, A",SAC,0,0.972,0.037,0.028
+picking,P1,"block mass, A",SAC,1,0.978,0.037,0.022
+picking,P1,"block mass, A",SAC,2,0.0,,
+picking,P1,"block mass, A",TD3,0,0.588,0.325,0.325
+picking,P1,"block mass, A",TD3,1,0.798,0.214,0.202
+picking,P1,"block mass, A",TD3,2,0.0,,
+picking,P2,"block mass, B",PPO,0,0.664,0.148,0.148
+picking,P2,"block mass, B",PPO,1,0.609,0.182,0.182
+picking,P2,"block mass, B",PPO,2,0.0,,
+picking,P2,"block mass, B",SAC,0,0.174,0.118,0.118
+picking,P2,"block mass, B",SAC,1,0.262,0.103,0.103
+picking,P2,"block mass, B",SAC,2,0.0,,
+picking,P2,"block mass, B",TD3,0,0.004,0.008,0.008
+picking,P2,"block mass, B",TD3,1,0.075,0.089,0.089
+picking,P2,"block mass, B",TD3,2,0.0,,
+picking,P3,"block size, A",PPO,0,0.911,0.03,0.03
+picking,P3,"block size, A",PPO,1,0.912,0.014,0.014
+picking,P3,"block size, A",PPO,2,0.0,,
+picking,P3,"block size, A",SAC,0,0.987,0.014,0.013
+picking,P3,"block size, A",SAC,1,0.979,0.017,0.017
+picking,P3,"block size, A",SAC,2,0.0,,
+picking,P3,"block size, A",TD3,0,0.604,0.346,0.346
+picking,P3,"block size, A",TD3,1,0.926,0.073,0.073
+picking,P3,"block size, A",TD3,2,0.0,,
+picking,P4,"block pose, A",PPO,0,0.801,0.067,0.067
+picking,P4,"block pose, A",PPO,1,0.846,0.02,0.02
+picking,P4,"block pose, A",PPO,2,0.0,,
+picking,P4,"block pose, A",SAC,0,0.147,0.041,0.041
+picking,P4,"block pose, A",SAC,1,0.176,0.07,0.07
+picking,P4,"block pose, A",SAC,2,0.0,,
+picking,P4,"block pose, A",TD3,0,0.086,0.06,0.06
+picking,P4,"block pose, A",TD3,1,0.137,0.02,0.02
+picking,P4,"block pose, A",TD3,2,0.0,,
+picking,P5,"goal pose, A",PPO,0,0.619,0.01,0.01
+picking,P5,"goal pose, A",PPO,1,0.989,0.002,0.002
+picking,P5,"goal pose, A",PPO,2,0.094,0.06,0.06
+picking,P5,"goal pose, A",SAC,0,0.605,0.017,0.016
+picking,P5,"goal pose, A",SAC,1,0.927,0.035,0.035
+picking,P5,"goal pose, A",SAC,2,0.0,0.0,0.0
+picking,P5,"goal pose, A",TD3,0,0.449,0.169,0.169
+picking,P5,"goal pose, A",TD3,1,0.902,0.052,0.052
+picking,P5,"goal pose, A",TD3,2,0.0,0.0,0.0
+picking,P6,"block+goal pose, B",PPO,0,0.099,0.042,0.043
+picking,P6,"block+goal pose, B",PPO,1,0.347,0.06,0.06
+picking,P6,"block+goal pose, B",PPO,2,0.0,0.0,0.0
+picking,P6,"block+goal pose, B",SAC,0,0.001,0.002,0.002
+picking,P6,"block+goal pose, B",SAC,1,0.015,0.01,0.01
+picking,P6,"block+goal pose, B",SAC,2,0.001,0.001,0.001
+picking,P6,"block+goal pose, B",TD3,0,0.002,0.003,0.003
+picking,P6,"block+goal pose, B",TD3,1,0.004,0.002,0.002
+picking,P6,"block+goal pose, B",TD3,2,0.0,0.001,0.001
+picking,P7,"block+goal pose + mass, A",PPO,0,0.47,0.068,0.068
+picking,P7,"block+goal pose + mass, A",PPO,1,0.865,0.038,0.038
+picking,P7,"block+goal pose + mass, A",PPO,2,0.042,0.02,0.02
+picking,P7,"block+goal pose + mass, A",SAC,0,0.078,0.034,0.034
+picking,P7,"block+goal pose + mass, A",SAC,1,0.187,0.053,0.053
+picking,P7,"block+goal pose + mass, A",SAC,2,0.001,0.001,0.001
+picking,P7,"block+goal pose + mass, A",TD3,0,0.062,0.04,0.04
+picking,P7,"block+goal pose + mass, A",TD3,1,0.14,0.046,0.046
+picking,P7,"block+goal pose + mass, A",TD3,2,0.002,0.001,0.001
+picking,P8,"block+goal pose + mass, B",PPO,0,0.025,0.014,0.014
+picking,P8,"block+goal pose + mass, B",PPO,1,0.169,0.056,0.056
+picking,P8,"block+goal pose + mass, B",PPO,2,0.0,0.0,0.0
+picking,P8,"block+goal pose + mass, B",SAC,0,0.002,0.003,0.002
+picking,P8,"block+goal pose + mass, B",SAC,1,0.013,0.018,0.018
+picking,P8,"block+goal pose + mass, B",SAC,2,0.0,0.0,0.0
+picking,P8,"block+goal pose + mass, B",TD3,0,0.004,0.006,0.006
+picking,P8,"block+goal pose + mass, B",TD3,1,0.002,0.002,0.002
+picking,P8,"block+goal pose + mass, B",TD3,2,0.001,0.002,0.002
+picking,P9,"block+goal pose + mass + floor friction, B",PPO,0,0.036,0.011,0.011
+picking,P9,"block+goal pose + mass + floor friction, B",PPO,1,0.194,0.048,0.049
+picking,P9,"block+goal pose + mass + floor friction, B",PPO,2,0.0,0.0,0.0
+picking,P9,"block+goal pose + mass + floor friction, B",SAC,0,0.0,0.0,0.0
+picking,P9,"block+goal pose + mass + floor friction, B",SAC,1,0.02,0.023,0.023
+picking,P9,"block+goal pose + mass + floor friction, B",SAC,2,0.001,0.001,0.001
+picking,P9,"block+goal pose + mass + floor friction, B",TD3,0,0.003,0.004,0.004
+picking,P9,"block+goal pose + mass + floor friction, B",TD3,1,0.001,0.002,0.002
+picking,P9,"block+goal pose + mass + floor friction, B",TD3,2,0.0,,
+picking,P10,"all, A",PPO,0,0.183,0.12,0.12
+picking,P10,"all, A",PPO,1,0.282,0.069,0.069
+picking,P10,"all, A",PPO,2,0.03,0.013,0.013
+picking,P10,"all, A",SAC,0,0.159,0.056,0.056
+picking,P10,"all, A",SAC,1,0.218,0.041,0.04
+picking,P10,"all, A",SAC,2,0.0,0.0,0.0
+picking,P10,"all, A",TD3,0,0.031,0.037,0.037
+picking,P10,"all, A",TD3,1,0.054,0.025,0.025
+picking,P10,"all, A",TD3,2,0.001,0.001,0.001
+picking,P11,"all, B",PPO,0,0.168,0.123,0.123
+picking,P11,"all, B",PPO,1,0.17,0.13,0.13
+picking,P11,"all, B",PPO,2,0.001,0.001,0.001
+picking,P11,"all, B",SAC,0,0.006,0.006,0.006
+picking,P11,"all, B",SAC,1,0.014,0.013,0.013
+picking,P11,"all, B",SAC,2,0.001,0.001,0.0
+picking,P11,"all, B",TD3,0,0.013,0.016,0.016
+picking,P11,"all, B",TD3,1,0.005,0.004,0.004
+picking,P11,"all, B",TD3,2,0.0,0.0,0.0
+pick_and_place,P0,default (no intervention),PPO,0,0.794,0.397,0.206
+pick_and_place,P0,default (no intervention),PPO,1,0.231,0.36,0.36
+pick_and_place,P0,default (no intervention),PPO,2,0.0,,
+pick_and_place,P0,default (no intervention),SAC,0,0.985,0.027,0.015
+pick_and_place,P0,default (no intervention),SAC,1,0.267,0.328,0.328
+pick_and_place,P0,default (no intervention),SAC,2,0.0,,
+pick_and_place,P0,default (no intervention),TD3,0,0.724,0.369,0.276
+pick_and_place,P0,default (no intervention),TD3,1,0.0,,
+pick_and_place,P0,default (no intervention),TD3,2,0.0,,
+pick_and_place,P1,"block mass, A",PPO,0,0.779,0.39,0.221
+pick_and_place,P1,"block mass, A",PPO,1,0.212,0.353,0.353
+pick_and_place,P1,"block mass, A",PPO,2,0.0,,
+pick_and_place,P1,"block mass, A",SAC,0,0.96,0.034,0.034
+pick_and_place,P1,"block mass, A",SAC,1,0.234,0.247,0.247
+pick_and_place,P1,"block mass, A",SAC,2,0.0,,
+pick_and_place,P1,"block mass, A",TD3,0,0.501,0.304,0.304
+pick_and_place,P1,"block mass, A",TD3,1,0.027,0.053,0.053
+pick_and_place,P1,"block mass, A",TD3,2,0.0,,
+pick_and_place,P2,"block mass, B",PPO,0,0.419,0.221,0.221
+pick_and_place,P2,"block mass, B",PPO,1,0.166,0.32,0.32
+pick_and_place,P2,"block mass, B",PPO,2,0.0,,
+pick_and_place,P2,"block mass, B",SAC,0,0.474,0.261,0.261
+pick_and_place,P2,"block mass, B",SAC,1,0.109,0.147,0.147
+pick_and_place,P2,"block mass, B",SAC,2,0.0,,
+pick_and_place,P2,"block mass, B",TD3,0,0.045,0.05,0.05
+pick_and_place,P2,"block mass, B",TD3,1,0.03,0.06,0.06
+pick_and_place,P2,"block mass, B",TD3,2,0.0,,
+pick_and_place,P3,"block size, A",PPO,0,0.665,0.35,0.335
+pick_and_place,P3,"block size, A",PPO,1,0.18,0.309,0.309
+pick_and_place,P3,"block size, A",PPO,2,0.0,,
+pick_and_place,P3,"block size, A",SAC,0,0.827,0.031,0.031
+pick_and_place,P3,"block size, A",SAC,1,0.191,0.18,0.18
+pick_and_place,P3,"block size, A",SAC,2,0.0,,
+pick_and_place,P3,"block size, A",TD3,0,0.424,0.242,0.242
+pick_and_place,P3,"block size, A",TD3,1,0.019,0.039,0.039
+pick_and_place,P3,"block size, A",TD3,2,0.0,,
+pick_and_place,P4,"block pose, A",PPO,0,0.509,0.256,0.257
+pick_and_place,P4,"block pose, A",PPO,1,0.178,0.313,0.313
+pick_and_place,P4,"block pose, A",PPO,2,0.0,,
+pick_and_place,P4,"block pose, A",SAC,0,0.376,0.095,0.095
+pick_and_place,P4,"block pose, A",SAC,1,0.056,0.048,0.047
+pick_and_place,P4,"block pose, A",SAC,2,0.002,0.004,0.004
+pick_and_place,P4,"block pose, A",TD3,0,0.099,0.089,0.089
+pick_and_place,P4,"block pose, A",TD3,1,0.007,0.014,0.014
+pick_and_place,P4,"block pose, A",TD3,2,0.0,,
+pick_and_place,P5,"goal pose, A",PPO,0,0.344,0.172,0.173
+pick_and_place,P5,"goal pose, A",PPO,1,0.181,0.291,0.291
+pick_and_place,P5,"goal pose, A",PPO,2,0.0,,
+pick_and_place,P5,"goal pose, A",SAC,0,0.436,0.024,0.024
+pick_and_place,P5,"goal pose, A",SAC,1,0.287,0.314,0.314
+pick_and_place,P5,"goal pose, A",SAC,2,0.0,,
+pick_and_place,P5,"goal pose, A",TD3,0,0.319,0.161,0.161
+pick_and_place,P5,"goal pose, A",TD3,1,0.022,0.033,0.033
+pick_and_place,P5,"goal pose, A",TD3,2,0.0,,
+pick_and_place,P6,"block+goal pose, B",PPO,0,0.045,0.039,0.039
+pick_and_place,P6,"block+goal pose, B",PPO,1,0.046,0.088,0.088
+pick_and_place,P6,"block+goal pose, B",PPO,2,0.0,,
+pick_and_place,P6,"block+goal pose, B",SAC,0,0.021,0.027,0.027
+pick_and_place,P6,"block+goal pose, B",SAC,1,0.022,0.019,0.018
+pick_and_place,P6,"block+goal pose, B",SAC,2,0.0,,
+pick_and_place,P6,"block+goal pose, B",TD3,0,0.002,0.004,0.004
+pick_and_place,P6,"block+goal pose, B",TD3,1,0.0,0.001,0.001
+pick_and_place,P6,"block+goal pose, B",TD3,2,0.0,,
+pick_and_place,P7,"block+goal pose + mass, A",PPO,0,0.241,0.122,0.122
+pick_and_place,P7,"block+goal pose + mass, A",PPO,1,0.128,0.232,0.232
+pick_and_place,P7,"block+goal pose + mass, A",PPO,2,0.0,,
+pick_and_place,P7,"block+goal pose + mass, A",SAC,0,0.195,0.017,0.017
+pick_and_place,P7,"block+goal pose + mass, A",SAC,1,0.049,0.05,0.05
+pick_and_place,P7,"block+goal pose + mass, A",SAC,2,0.001,0.003,0.003
+pick_and_place,P7,"block+goal pose + mass, A",TD3,0,0.053,0.046,0.046
+pick_and_place,P7,"block+goal pose + mass, A",TD3,1,0.016,0.032,0.033
+pick_and_place,P7,"block+goal pose + mass, A",TD3,2,0.0,,
+pick_and_place,P8,"block+goal pose + mass, B",PPO,0,0.012,0.013,0.013
+pick_and_place,P8,"block+goal pose + mass, B",PPO,1,0.036,0.069,0.069
+pick_and_place,P8,"block+goal pose + mass, B",PPO,2,0.0,,
+pick_and_place,P8,"block+goal pose + mass, B",SAC,0,0.002,0.002,0.002
+pick_and_place,P8,"block+goal pose + mass, B",SAC,1,0.001,0.002,0.002
+pick_and_place,P8,"block+goal pose + mass, B",SAC,2,0.0,,
+pick_and_place,P8,"block+goal pose + mass, B",TD3,0,0.0,,
+pick_and_place,P8,"block+goal pose + mass, B",TD3,1,0.001,0.003,0.003
+pick_and_place,P8,"block+goal pose + mass, B",TD3,2,0.0,,
+pick_and_place,P9,"block+goal pose + mass + floor friction, B",PPO,0,0.009,0.008,0.008
+pick_and_place,P9,"block+goal pose + mass + floor friction, B",PPO,1,0.033,0.062,0.062
+pick_and_place,P9,"block+goal pose + mass + floor friction, B",PPO,2,0.0,,
+pick_and_place,P9,"block+goal pose + mass + floor friction, B",SAC,0,0.001,0.002,0.002
+pick_and_place,P9,"block+goal pose + mass + floor friction, B",SAC,1,0.002,0.003,0.003
+pick_and_place,P9,"block+goal pose + mass + floor friction, B",SAC,2,0.0,,
+pick_and_place,P9,"block+goal pose + mass + floor friction, B",TD3,0,0.0,,
+pick_and_place,P9,"block+goal pose + mass + floor friction, B",TD3,1,0.0,0.0,0.0
+pick_and_place,P9,"block+goal pose + mass + floor friction, B",TD3,2,0.0,,
+pick_and_place,P10,"all, A",PPO,0,0.209,0.117,0.117
+pick_and_place,P10,"all, A",PPO,1,0.045,0.083,0.083
+pick_and_place,P10,"all, A",PPO,2,0.0,,
+pick_and_place,P10,"all, A",SAC,0,0.203,0.063,0.063
+pick_and_place,P10,"all, A",SAC,1,0.041,0.044,0.044
+pick_and_place,P10,"all, A",SAC,2,0.001,0.001,0.001
+pick_and_place,P10,"all, A",TD3,0,0.042,0.048,0.048
+pick_and_place,P10,"all, A",TD3,1,0.004,0.007,0.007
+pick_and_place,P10,"all, A",TD3,2,0.0,,
+pick_and_place,P11,"all, B",PPO,0,0.043,0.047,0.047
+pick_and_place,P11,"all, B",PPO,1,0.031,0.06,0.06
+pick_and_place,P11,"all, B",PPO,2,0.0,,
+pick_and_place,P11,"all, B",SAC,0,0.028,0.017,0.017
+pick_and_place,P11,"all, B",SAC,1,0.013,0.013,0.013
+pick_and_place,P11,"all, B",SAC,2,0.0,,
+pick_and_place,P11,"all, B",TD3,0,0.011,0.007,0.007
+pick_and_place,P11,"all, B",TD3,1,0.005,0.01,0.01
+pick_and_place,P11,"all, B",TD3,2,0.0,,
+stacking2,P0,default,PPO,0,0.475,0.058,0.058
+stacking2,P0,default,PPO,1,0.498,0.053,0.053
+stacking2,P0,default,PPO,2,0.051,0.094,0.093
+stacking2,P0,default,SAC,0,0.376,0.189,0.189
+stacking2,P0,default,SAC,1,0.066,0.132,0.132
+stacking2,P0,default,SAC,2,0.0,,
+stacking2,P0,default,TD3,0,0.198,0.197,0.197
+stacking2,P0,default,TD3,1,0.0,,
+stacking2,P0,default,TD3,2,0.038,0.064,0.064
+stacking2,P1,"block mass, A",PPO,0,0.464,0.023,0.023
+stacking2,P1,"block mass, A",PPO,1,0.451,0.031,0.031
+stacking2,P1,"block mass, A",PPO,2,0.045,0.079,0.079
+stacking2,P1,"block mass, A",SAC,0,0.397,0.044,0.044
+stacking2,P1,"block mass, A",SAC,1,0.226,0.129,0.129
+stacking2,P1,"block mass, A",SAC,2,0.004,0.006,0.006
+stacking2,P1,"block mass, A",TD3,0,0.259,0.106,0.106
+stacking2,P1,"block mass, A",TD3,1,0.022,0.04,0.04
+stacking2,P1,"block mass, A",TD3,2,0.015,0.017,0.017
+stacking2,P2,"block mass, B",PPO,0,0.459,0.017,0.017
+stacking2,P2,"block mass, B",PPO,1,0.47,0.039,0.039
+stacking2,P2,"block mass, B",PPO,2,0.013,0.017,0.017
+stacking2,P2,"block mass, B",SAC,0,0.303,0.116,0.116
+stacking2,P2,"block mass, B",SAC,1,0.293,0.137,0.137
+stacking2,P2,"block mass, B",SAC,2,0.006,0.009,0.009
+stacking2,P2,"block mass, B",TD3,0,0.331,0.112,0.113
+stacking2,P2,"block mass, B",TD3,1,0.03,0.038,0.038
+stacking2,P2,"block mass, B",TD3,2,0.037,0.058,0.058
+stacking2,P3,"block pose, A (code P4)",PPO,0,0.31,0.03,0.03
+stacking2,P3,"block pose, A (code P4)",PPO,1,0.328,0.019,0.019
+stacking2,P3,"block pose, A (code P4)",PPO,2,0.079,0.015,0.015
+stacking2,P3,"block pose, A (code P4)",SAC,0,0.047,0.013,0.013
+stacking2,P3,"block pose, A (code P4)",SAC,1,0.064,0.019,0.019
+stacking2,P3,"block pose, A (code P4)",SAC,2,0.036,0.011,0.011
+stacking2,P3,"block pose, A (code P4)",TD3,0,0.043,0.011,0.011
+stacking2,P3,"block pose, A (code P4)",TD3,1,0.038,0.008,0.008
+stacking2,P3,"block pose, A (code P4)",TD3,2,0.036,0.012,0.012
+stacking2,P4,"goal pose, A (code P5)",PPO,0,0.094,0.028,0.028
+stacking2,P4,"goal pose, A (code P5)",PPO,1,0.427,0.032,0.032
+stacking2,P4,"goal pose, A (code P5)",PPO,2,0.163,0.021,0.021
+stacking2,P4,"goal pose, A (code P5)",SAC,0,0.061,0.017,0.017
+stacking2,P4,"goal pose, A (code P5)",SAC,1,0.281,0.054,0.054
+stacking2,P4,"goal pose, A (code P5)",SAC,2,0.021,0.013,0.013
+stacking2,P4,"goal pose, A (code P5)",TD3,0,0.045,0.008,0.008
+stacking2,P4,"goal pose, A (code P5)",TD3,1,0.173,0.04,0.04
+stacking2,P4,"goal pose, A (code P5)",TD3,2,0.042,0.026,0.026
+stacking2,P5,"block+goal pose, B (code P6)",PPO,0,0.029,0.006,0.006
+stacking2,P5,"block+goal pose, B (code P6)",PPO,1,0.154,0.025,0.025
+stacking2,P5,"block+goal pose, B (code P6)",PPO,2,0.047,0.003,0.003
+stacking2,P5,"block+goal pose, B (code P6)",SAC,0,0.027,0.003,0.003
+stacking2,P5,"block+goal pose, B (code P6)",SAC,1,0.034,0.004,0.004
+stacking2,P5,"block+goal pose, B (code P6)",SAC,2,0.026,0.007,0.007
+stacking2,P5,"block+goal pose, B (code P6)",TD3,0,0.028,0.004,0.004
+stacking2,P5,"block+goal pose, B (code P6)",TD3,1,0.029,0.005,0.005
+stacking2,P5,"block+goal pose, B (code P6)",TD3,2,0.04,0.008,0.008
+stacking2,P6,"block+goal pose + mass, A (code P7)",PPO,0,0.074,0.009,0.01
+stacking2,P6,"block+goal pose + mass, A (code P7)",PPO,1,0.309,0.016,0.016
+stacking2,P6,"block+goal pose + mass, A (code P7)",PPO,2,0.125,0.012,0.012
+stacking2,P6,"block+goal pose + mass, A (code P7)",SAC,0,0.043,0.01,0.01
+stacking2,P6,"block+goal pose + mass, A (code P7)",SAC,1,0.078,0.028,0.028
+stacking2,P6,"block+goal pose + mass, A (code P7)",SAC,2,0.042,0.007,0.006
+stacking2,P6,"block+goal pose + mass, A (code P7)",TD3,0,0.05,0.014,0.014
+stacking2,P6,"block+goal pose + mass, A (code P7)",TD3,1,0.096,0.023,0.023
+stacking2,P6,"block+goal pose + mass, A (code P7)",TD3,2,0.048,0.011,0.011
+stacking2,P7,"block+goal pose + mass, B (code P8)",PPO,0,0.04,0.005,0.005
+stacking2,P7,"block+goal pose + mass, B (code P8)",PPO,1,0.167,0.024,0.024
+stacking2,P7,"block+goal pose + mass, B (code P8)",PPO,2,0.058,0.006,0.006
+stacking2,P7,"block+goal pose + mass, B (code P8)",SAC,0,0.032,0.007,0.007
+stacking2,P7,"block+goal pose + mass, B (code P8)",SAC,1,0.034,0.008,0.008
+stacking2,P7,"block+goal pose + mass, B (code P8)",SAC,2,0.028,0.002,0.002
+stacking2,P7,"block+goal pose + mass, B (code P8)",TD3,0,0.033,0.008,0.008
+stacking2,P7,"block+goal pose + mass, B (code P8)",TD3,1,0.033,0.005,0.004
+stacking2,P7,"block+goal pose + mass, B (code P8)",TD3,2,0.044,0.006,0.006
+stacking2,P8,"+ floor friction, B (code P9)",PPO,0,0.198,0.04,0.04
+stacking2,P8,"+ floor friction, B (code P9)",PPO,1,0.233,0.032,0.032
+stacking2,P8,"+ floor friction, B (code P9)",PPO,2,0.026,0.004,0.004
+stacking2,P8,"+ floor friction, B (code P9)",SAC,0,0.025,0.005,0.005
+stacking2,P8,"+ floor friction, B (code P9)",SAC,1,0.029,0.01,0.01
+stacking2,P8,"+ floor friction, B (code P9)",SAC,2,0.014,0.005,0.005
+stacking2,P8,"+ floor friction, B (code P9)",TD3,0,0.019,0.007,0.008
+stacking2,P8,"+ floor friction, B (code P9)",TD3,1,0.02,0.002,0.002
+stacking2,P8,"+ floor friction, B (code P9)",TD3,2,0.02,0.003,0.003
+stacking2,P9,"all, A (code P10)",PPO,0,0.199,0.023,0.023
+stacking2,P9,"all, A (code P10)",PPO,1,0.308,0.027,0.027
+stacking2,P9,"all, A (code P10)",PPO,2,0.109,0.006,0.006
+stacking2,P9,"all, A (code P10)",SAC,0,0.064,0.018,0.018
+stacking2,P9,"all, A (code P10)",SAC,1,0.093,0.031,0.031
+stacking2,P9,"all, A (code P10)",SAC,2,0.029,0.009,0.009
+stacking2,P9,"all, A (code P10)",TD3,0,0.053,0.021,0.021
+stacking2,P9,"all, A (code P10)",TD3,1,0.056,0.014,0.014
+stacking2,P9,"all, A (code P10)",TD3,2,0.045,0.003,0.003
+stacking2,P10,"all, B (code P11)",PPO,0,0.22,0.026,0.026
+stacking2,P10,"all, B (code P11)",PPO,1,0.275,0.027,0.027
+stacking2,P10,"all, B (code P11)",PPO,2,0.058,0.002,0.002
+stacking2,P10,"all, B (code P11)",SAC,0,0.067,0.011,0.011
+stacking2,P10,"all, B (code P11)",SAC,1,0.1,0.03,0.03
+stacking2,P10,"all, B (code P11)",SAC,2,0.033,0.008,0.007
+stacking2,P10,"all, B (code P11)",TD3,0,0.074,0.013,0.013
+stacking2,P10,"all, B (code P11)",TD3,1,0.048,0.008,0.008
+stacking2,P10,"all, B (code P11)",TD3,2,0.052,0.011,0.011
