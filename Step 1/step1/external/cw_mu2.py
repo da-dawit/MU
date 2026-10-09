@@ -572,6 +572,8 @@ class Mind:
     def jump(self, idx, s2, gp):
         if self.aim_mode == "imagined":
             self.aim[idx] = self.imagine_aim(s2[idx], gp[idx], self.z()[idx])
+        elif self.aim_mode == "grasp":
+            self.aim[idx] = self.grasp_aim(s2[idx])
         else:
             h = s2[idx, D_SIZE][:, 0] / 2
             th0 = torch.rand(len(idx), generator=self.g).to(self.dev) * 2 * math.pi
@@ -581,6 +583,18 @@ class Mind:
             self.aim[idx] = s2[idx, D_CPOS].unsqueeze(1) + ring
         self.jump_t[idx] = self.jump_len; self.frustration[idx] = 0; self.best[idx] = 1e9
         self.imag.reset(idx); self.log["jumps"] += int(len(idx))
+
+    @torch.no_grad()
+    def grasp_aim(self, s, gap=0.006):
+        """Where to hold the cube: each fingertip goes to the cube's side nearest to it, at mid-height, just off the
+        surface. The three fingers come from three sides (their bases are 120 degrees apart), so this closes a
+        three-finger grasp; imagination then finds the squeeze and the lift."""
+        c, h = s[:, D_CPOS], s[:, D_SIZE][:, 0] / 2
+        rel = s[:, D_TIP].reshape(-1, 3, 3) - c[:, None]
+        flat = torch.cat([rel[..., :2], torch.zeros_like(rel[..., 2:])], -1)
+        u = flat / flat.norm(dim=-1, keepdim=True).clamp_min(1e-4)
+        aim = c[:, None] + u * (h[:, None, None] + gap)
+        return torch.cat([aim[..., :2], c[:, None, 2:].expand(-1, 3, 1)], -1)
 
     @torch.no_grad()
     def imagine_aim(self, s, gp, z, A=9, T=15, step=0.008):
