@@ -129,6 +129,9 @@ def main():
     ap.add_argument("--reflex", type=float, default=0.0, help="hand babbling: chance per step of the grasp reflex")
     ap.add_argument("--arms", default="", help="comma-separated arm names to test (default: all)")
     ap.add_argument("--learn_only", type=int, default=0, help="stop after learning (model.pt, history, experience)")
+    ap.add_argument("--parent", default="", help="a grown MU's model.pt: it sets up the child's practice worlds (OBS 5.98)")
+    ap.add_argument("--parent_mind", default="{}", help="JSON: how the parent acts")
+    ap.add_argument("--parent_k", type=int, default=8, help="draws per practice world the parent chooses among")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--wandb", type=int, default=1)
     ap.add_argument("--compile", default="default", help="torch.compile mode for imagination ('' = eager)")
@@ -172,6 +175,34 @@ def main():
             s = list(range(seed_ctr[0], seed_ctr[0] + a.workers)); seed_ctr[0] += a.workers
             return ["P10" if i % 2 else "P10d" for i in range(a.workers)], s
 
+        def make_parent(pool):
+            """A grown MU (another life's model) lives a batch of space-A worlds; from its own successes it learns
+            what makes a world hard (OBS 5.98)."""
+            from step1.external.cw_parent import Parent, world_features
+            ckp = torch.load(a.parent, map_location=dev)
+            pm = M.BodyWorld(dz=ckp.get("dz", M.DZ), split=bool(ckp.get("split", False))).to(dev); pm.load_state_dict(ckp["model"])
+            pmind = M.Mind(pm, dev, a.workers, compile=a.compile or None, **json.loads(a.parent_mind))
+            n, sd = ["P10" if i % 2 else "P10d" for i in range(a.workers)], list(range(4_000_000, 4_000_000 + a.workers))
+            O0 = pool.protocol(a.task, n, sd)
+            F, _ = episode(pool, n, sd, lambda O: pmind.act(O), pmind.observe, bench=a.task)
+            feats = world_features(O0, np.array([x.endswith("d") for x in n]))
+            par = Parent(feats, (F[:, -1] > 0.5).astype(float))
+            log(f"the parent lived {a.workers} worlds (last fs {F[:, -1].mean():.3f}); its sense of difficulty: "
+                + ", ".join(f"{k} {w:+.2f}" for k, w in zip(["travel", "height", "turn", "size", "own body", "bias"], par.w)))
+            del pm, pmind
+            return par
+
+        def parent_chooses(pool, par, names, seeds):
+            """For every robot, `parent_k` draws of its practice world; the parent picks one (it sees only the world)."""
+            from step1.external.cw_parent import world_features
+            K = a.parent_k
+            alts = [(names, seeds)] + [(names, [x + 7_000_000 * k for x in seeds]) for k in range(1, K)]
+            feats = []
+            for nk, sk in alts:
+                Ok = pool.protocol(a.task, nk, sk); feats.append(world_features(Ok, np.array([x.endswith("d") for x in nk])))
+            pick = par.choose(np.stack(feats, 1))
+            return names, [alts[k][1][i] for i, k in enumerate(pick)]
+
         hist = []
 
         def track(stage):
@@ -208,11 +239,17 @@ def main():
             X.add(d); M.train(m, X.Z, X.D(), dev, epochs=12, log=log, seed=a.seed + 1 + r, salience=a.salience, unroll=a.unroll)
             track(f"play {r + 1}")
 
-        # 3. practice: goals pursued by imagination
+        # 3. practice: goals pursued by imagination (in worlds the parent sets up, if the child has one)
+        parent = make_parent(pool) if a.parent else None
         for r in range(a.practice):
             mind = mind_for(a.workers, feel=True, emotion=True, N=250, iters=3, elite=25)
             n, s = train_names()
-            _, d = episode(pool, n, s, lambda O: mind.act(O, noise=0.003, rng=rng), mind.observe, record=True, bench=a.task)
+            if parent is not None:
+                n, s = parent_chooses(pool, parent, n, s)
+            F, d = episode(pool, n, s, lambda O: mind.act(O, noise=0.003, rng=rng), mind.observe, record=True, bench=a.task)
+            if parent is not None:
+                parent.watch(F[:, -1], np.full(a.workers, mind.log["jumps"] / a.workers))
+                log(f"   the parent sees the child at {parent.level:.3f} (frustration {parent.frustrated:.2f})")
             X.add(d); M.train(m, X.Z, X.D(), dev, epochs=12, log=log, seed=a.seed + 100 + r, salience=a.salience, unroll=a.unroll)
             track(f"practice {r + 1}")
         torch.save({"model": m.state_dict(), "dz": a.dz, "split": a.split}, os.path.join(a.out, "model.pt"))

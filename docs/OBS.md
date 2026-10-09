@@ -4283,3 +4283,27 @@ Then all arms are scored back in space A (P10, fresh worlds), to measure forgett
 - **U1b (knowing itself, registered with OBS 5.97).** In the track-A probe, after 64 own-body (P10d) and 64 light-body
   (P10) episodes, the body half of the felt context tells the two bodies apart with out-of-fold accuracy ≥ 0.8, and
   better than the world half.
+
+### 5.98 The parent on CausalWorld: a grown MU raises a fresh child (registered before running)
+
+`step1/external/cw_parent.py`; `scripts/cw_run2.py --parent <grown MU's model.pt>`. IDEA.md's first pillar, a
+parent-child relationship across generations; the parent induces, it does not copy.
+
+**How the parent works.**
+- **Its sense of difficulty.** The parent (track A's grown MU, acting the v2.2 way) lives 256 space-A worlds and fits,
+  from its own successes, what makes a world hard: travel, height, turn, cube size, which body.
+- **Choosing worlds.**
+  - For each of the child's practice worlds it sees 8 draws of CausalWorld's own P10/P10d protocol and picks one.
+  - Its model of the child: the child's success = the parent's ease^κ. κ is read from how the child has done; the parent
+    picks the draw where the child should succeed about half the time (the zone of proximal development).
+  - It aims easier when the child was frustrated (its jumps).
+- **What it never does.** It never hands over its model, memories or plans.
+- Unit test: a struggling child gets the easiest worlds (3.5 cm of travel vs 10.3 cm on average); a frustrated child
+  easier still; an improving child harder.
+- **Comparison.** The raised child has v2.3's schedule and acting. Its control is track B's v2.3 child, who grows up
+  alone on random draws. Both are tracked on the same 64 random space-A worlds + 16 P0.
+
+**Predictions:**
+- **G1.** The raised child's mean tracking score over its 8 practice rounds > the lone child's.
+- **G2.** The raised child's mean last fractional success over P0–P11 (200 paired episodes) ≥ the lone child's (CI of
+  the difference not below 0).
