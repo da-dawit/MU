@@ -4131,3 +4131,7 @@ standard deviations: `Step 1/results/external/causalworld_fig10_bar_values.csv`.
   whose imagined push ends nearest the goal, keeping the cube on course on the way.
 - `approach_first=True`: MU imagines the approach before its first move.
 - These are tested on development worlds (seeds 900,000+) before any test run.
+- **The v2.1 protocol test was stopped at 10:50 UTC before any protocol had finished** (no results seen). The probe and
+  development worlds had shown the planning failure. The protocol test with the lesions will run once on the improved
+  MU, with predictions registered before it. C1 is judged from v2.1's tracking: 0.297 → 0.565, short of 0.70, so it
+  FAILS. C2–C6 were not tested for v2.1.
