@@ -4009,3 +4009,28 @@ strip):
   space A.
 - **U3 (predicting itself).** In space A, the imagined goal error 12 steps before the end ranks with the actual final
   error (Spearman ρ ≥ 0.5).
+
+### 5.88 MU v3: imagination guided by one-shot memory, budgeted by emotion (registered 2026-10-09 10:30 UTC, before running)
+
+**Design** (`step1/external/cw_mu3.py`, `scripts/cw_run3.py`):
+- **Memory.** Every executed 12-step stretch of action is written once, with:
+  - the felt situation: fingertips, goal and the cube's motion in the cube's frame and size, plus the felt context;
+  - the moves, in that frame;
+  - the progress they made toward the goal.
+- **Recall.** The 16 nearest felt situations whose moves made progress. Their moves, carried into the present frame,
+  become candidate plans for imagination (analogy in action).
+- **Emotion sets the imagination budget.**
+  - Calm and familiar: 64 imagined plans, one round.
+  - Full imagination (500 plans, four rounds) when MU is surprised (arousal > 0.25), frustrated (> 0.3), letting go,
+    or meets a situation farther than 1.5× the usual distance from anything remembered.
+- **Isolation.** v2.1's learned body-and-world model is used unchanged. Two practice rounds fill the memory; the memory
+  is frozen during the test. The test is P0–P11 × 100 episodes, paired with v2.1's first 100.
+- Unit test: memory fills, about 15–18% of decisions use full imagination, and the frame round trip is exact.
+
+**Predictions:**
+- **M1 (efficient).** Memory + emotion budget uses ≤ 1/3 of the imagined states per decision of memory + full
+  imagination, and its mean last fractional success over the 12 protocols is within 0.02 of it.
+- **M2 (memory helps imagination).** Memory + full imagination ≥ v2.1 (no memory) in mean last fractional success over
+  the 12 protocols.
+- **M3 (emotion, not familiarity alone).** On the protocols that change hidden physics (P1, P2, P7–P11), the emotion
+  budget's mean last fractional success ≥ the familiarity-only budget's.
