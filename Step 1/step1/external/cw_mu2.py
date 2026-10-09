@@ -198,18 +198,29 @@ class GaussEns(nn.Module):
 
 
 class BodyWorld(nn.Module):
-    def __init__(self, k=5, dz=DZ):
+    """split: the felt context is two felt contexts, one of the body (what MU's own fingers are like; read only by the
+    body model) and one of the world (what the cube and floor are like; read only by the world model). Knowing itself
+    (IDEA.md): MU tells what changed in itself from what changed in the world."""
+
+    def __init__(self, k=5, dz=DZ, split=False):
         super().__init__()
-        self.k, self.dz = k, dz
-        self.body = GaussEns(NB_IN, NB_OUT, k, 256, 3, dz)
-        self.world = GaussEns(NW_IN, NW_OUT, k, 512, 4, dz)
+        self.k, self.dz, self.split = k, dz, split
+        self.dzb = dz // 2 if split else dz
+        self.body = GaussEns(NB_IN, NB_OUT, k, 256, 3, self.dzb)
+        self.world = GaussEns(NW_IN, NW_OUT, k, 512, 4, dz - self.dzb if split else dz)
+
+    def zb(self, z):
+        return z[..., :self.dzb] if (z is not None and self.split) else z
+
+    def zw(self, z):
+        return z[..., self.dzb:] if (z is not None and self.split) else z
 
     def step(self, s, a, z):
         """One imagined step: (K, B, NS) states, (K, B, 9) fingertip targets, (1|K, B, dz) felt context -> next states."""
-        mb, _ = self.body(body_features(s, a), z)
+        mb, _ = self.body(body_features(s, a), self.zb(z))
         db = mb * self.body.sd_out + self.body.mu_out
         dtip = db[..., 18:27]
-        mw, _ = self.world(world_features(s, a, dtip), z)
+        mw, _ = self.world(world_features(s, a, dtip), self.zw(z))
         c, q, v, w = world_decode(s, mw * self.world.sd_out + self.world.mu_out)
         return torch.cat([s[..., D_JP] + db[..., 0:9], db[..., 9:18], s[..., D_TIP] + dtip, c, q, v, w,
                           s[..., D_SIZE]], -1)
@@ -220,8 +231,8 @@ class BodyWorld(nn.Module):
         yw = (world_targets(s, s2) - self.world.mu_out) / self.world.sd_out
         if s.shape[0] != self.k:
             s, a, s2 = (x.expand(self.k, -1, -1) for x in (s, a, s2)); yb, yw = yb.expand(self.k, -1, -1), yw.expand(self.k, -1, -1)
-        mb, lb = self.body(body_features(s, a), z)
-        mw, lw = self.world(world_features(s, a, s2[..., D_TIP] - s[..., D_TIP]), z)
+        mb, lb = self.body(body_features(s, a), self.zb(z))
+        mw, lw = self.world(world_features(s, a, s2[..., D_TIP] - s[..., D_TIP]), self.zw(z))
         nb = ((mb - yb) ** 2) * torch.exp(-lb) + lb
         nw = ((mw - yw) ** 2) * torch.exp(-lw) + lw
         if reduce:

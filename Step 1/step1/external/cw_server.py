@@ -99,15 +99,27 @@ def main():
                     gym.GoalEnv = gym.Env
                 from causal_world.benchmark import benchmarks
                 from causal_world.wrappers.protocol_wrapper import ProtocolWrapper
-                key = (arg["bench"], arg["name"])
+                name = arg["name"]                         # "<P>d": protocol <P> with the robot's own default body
+                keep_body = name.endswith("d"); base = name[:-1] if keep_body else name
+                key = (arg["bench"], base)
                 if key not in protos:
                     bench = getattr(benchmarks, arg["bench"].upper() + "_BENCHMARK")
-                    p = [q for q in bench["evaluation_protocols"] if q.get_name() == arg["name"]][0]
+                    p = [q for q in bench["evaluation_protocols"] if q.get_name() == base][0]
                     protos[key] = (p, ProtocolWrapper(env, p))
                 p, wrapped = protos[key]
                 p.init_protocol(env=env, tracker=env.get_tracker(), fraction=1)   # sets this protocol's space
                 np.random.seed(arg["seed"])                # the protocol samples with numpy's global generator
-                reply(tolist(wrapped.reset()))
+                if not keep_body:
+                    reply(tolist(wrapped.reset()))
+                else:                                      # the wrapper's logic, without the finger-link interventions
+                    obs = env.reset()
+                    for _ in range(6):
+                        d = {k: v for k, v in (p.get_intervention(episode=1, timestep=0) or {}).items()
+                             if not k.startswith("robot_finger")}
+                        ok, obs = env.do_intervention(d)
+                        if ok:
+                            break
+                    reply(tolist(obs))
             elif cmd == "close":
                 reply("bye"); break
             else:

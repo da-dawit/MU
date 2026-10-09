@@ -24,7 +24,8 @@ import cw_pilot as P                                                           #
 EP = 250
 PROTOCOLS = [f"P{i}" for i in range(12)]
 TRAIN_SEED0 = 1_000_000
-TRACK = [("P10", 500_000 + i) for i in range(64)] + [("P0", 0)] * 16
+TRACK = ([("P10", 500_000 + i) for i in range(32)] + [("P10d", 500_100 + i) for i in range(32)]   # random body | own body
+         + [("P0", 0)] * 16)
 
 
 def metrics(F):
@@ -79,6 +80,7 @@ def main():
     ap.add_argument("--final", type=int, default=200, help="episodes per protocol, full MU")
     ap.add_argument("--ablate", type=int, default=100, help="episodes per protocol, each lesion (0 = none; paired with the first of MU's)")
     ap.add_argument("--dz", type=int, default=M.DZ)
+    ap.add_argument("--split", type=int, default=0, help="felt context split into body and world halves")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--wandb", type=int, default=1)
     ap.add_argument("--compile", default="default", help="torch.compile mode for imagination ('' = eager)")
@@ -102,27 +104,31 @@ def main():
         except Exception as e:                                               # never let logging stop a run
             log("wandb off:", type(e).__name__, e); wb = None
 
-    m = M.BodyWorld(dz=a.dz).to(dev); X = Experience(dev, a.dz)
+    m = M.BodyWorld(dz=a.dz, split=bool(a.split)).to(dev); X = Experience(dev, a.dz)
     pool = CWPool(a.workers, P.TASK, P.WORLD); track_pool = CWPool(len(TRACK), P.TASK, P.WORLD)
     log(f"{a.workers} + {len(TRACK)} simulators; device {dev}")
     seed_ctr = [TRAIN_SEED0]
 
     def train_names():
+        """Space-A worlds: half fully random (P10, including the fingers' link masses), half the same with the robot's
+        own default body ("P10d"): ten of the twelve test protocols use the default fingers (OBS 5.87)."""
         s = list(range(seed_ctr[0], seed_ctr[0] + a.workers)); seed_ctr[0] += a.workers
-        return ["P10"] * a.workers, s
+        return ["P10" if i % 2 else "P10d" for i in range(a.workers)], s
 
     hist = []
 
     def track(stage):
         mind = M.Mind(m, dev, len(TRACK), feel=True, emotion=True, compile=a.compile or None)
         F, _ = episode(track_pool, [n for n, _ in TRACK], [s for _, s in TRACK], lambda O: mind.act(O), mind.observe)
-        r = metrics(F); rand, p0 = slice(0, 64), slice(64, None)
-        row = dict(stage=stage, data=len(X), episodes=X.n_ep, track_last=float(r["last"][rand].mean()),
-                   track_solved=float((r["last"][rand] > 0.9).mean()), track_full=float(r["full"][rand].mean()),
+        r = metrics(F); rand, own, p0 = slice(0, 32), slice(32, 64), slice(64, None)
+        row = dict(stage=stage, data=len(X), episodes=X.n_ep, track_last=float(r["last"][:64].mean()),
+                   track_solved=float((r["last"][:64] > 0.9).mean()), track_full=float(r["full"][:64].mean()),
+                   random_body=float(r["last"][rand].mean()), own_body=float(r["last"][own].mean()),
                    p0_last=float(r["last"][p0].mean()), jumps=mind.log["jumps"])
         hist.append(row); json.dump(hist, open(os.path.join(a.out, "history.json"), "w"), indent=1)
         log(f"[{stage}] data {len(X)} | tracking (64 space-A worlds): last fs {row['track_last']:.3f} "
-            f"(>0.9: {row['track_solved']:.2f}), full {row['track_full']:.3f} | P0 last {row['p0_last']:.3f} | jumps {row['jumps']}")
+            f"(>0.9: {row['track_solved']:.2f}; random body {row['random_body']:.3f}, own body {row['own_body']:.3f}), "
+            f"full {row['track_full']:.3f} | P0 last {row['p0_last']:.3f} | jumps {row['jumps']}")
         if wb is not None:
             wb.log({k: v for k, v in row.items() if k != "stage"})
 
@@ -149,7 +155,8 @@ def main():
         _, d = episode(pool, n, s, lambda O: mind.act(O, noise=0.003, rng=rng), mind.observe, record=True)
         X.add(d); M.train(m, X.Z, X.D(), dev, epochs=12, log=log, seed=a.seed + 100 + r)
         track(f"practice {r + 1}")
-    torch.save({"model": m.state_dict(), "dz": a.dz}, os.path.join(a.out, "model.pt"))
+    torch.save({"model": m.state_dict(), "dz": a.dz, "split": a.split}, os.path.join(a.out, "model.pt"))
+    np.savez_compressed(os.path.join(a.out, "experience.npz"), **X.D())
     pool.close(); track_pool.close()
 
     # 4. CausalWorld's protocols

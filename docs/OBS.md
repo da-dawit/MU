@@ -3979,3 +3979,33 @@ strip):
 - **Rerun.** MU v2 is relaunched unchanged: same schedule, same predictions C1–C6 as OBS 5.85. The lesions use 100 paired
   episodes per protocol (the first 100 of MU's 200).
 - **W&B.** The new box has no W&B login, so results are pulled to the Mac and committed instead.
+
+### 5.87 MU never felt its own body: the fix, and knowing itself (registered 2026-10-09 10:22 UTC, before the relaunch at 10:23)
+
+**Finding.**
+- The relaunched run's tracking reached 0.340 after one round of curious play (from 0.205 after exploration), but the
+  default world P0 scored 0.04.
+- Cause: every training world was P10, which re-draws the fingers' link masses in space A (link 1: 0.03 instead of the
+  default 0.149; the base link: 0.015–0.045 instead of 1.0). So MU learned a body it does not have in P0–P9, ten of the
+  twelve test protocols.
+- Measured with the same fingertip commands: tracking error is similar (8.8 mm default vs about 9.5 mm light fingers),
+  but the light fingers end with joint velocities 30× larger (3.7 vs 0.12 rad/s).
+- The run was stopped at 10:22 UTC.
+
+**Changes (v2.1).**
+- **Training worlds:** half are P10, half are "P10d" (the same P10 draw with the finger-link interventions removed, so
+  the robot has its own default body). Both are space A; the default body is the benchmark's own task (the paper's
+  curriculum 0 trains only on it).
+- **Tracking:** 32 P10, 32 P10d and 16 P0 worlds, reported separately.
+- **Split felt context (knowing itself):** 4 values felt about the body (read only by the body model) and 4 about the
+  world (read only by the world model).
+- The schedule, test and predictions C1–C6 (OBS 5.85) are unchanged.
+
+**New predictions** (`scripts/cw_probe.py`, after the run; 128 fresh worlds each of P10 and P11):
+- **U1 (knowing itself).** The body half decodes the finger-link mass (out-of-fold R² ≥ 0.5) better than the world half
+  does. For the world's physics (cube mass, floor friction), the world half decodes at least one better than the body
+  half.
+- **U2 (understanding transfers).** The 12-step open-loop cube position error in space B is at most 1.5× that in
+  space A.
+- **U3 (predicting itself).** In space A, the imagined goal error 12 steps before the end ranks with the actual final
+  error (Spearman ρ ≥ 0.5).
