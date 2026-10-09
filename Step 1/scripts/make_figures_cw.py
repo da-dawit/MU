@@ -11,7 +11,7 @@
 """
 from __future__ import annotations
 
-import argparse, csv, json, os
+import argparse, csv, glob, json, os
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -91,10 +91,15 @@ def main():
     ap.add_argument("--push", default="results/cw_mu2")
     ap.add_argument("--pick", default="results/cw_pick")
     ap.add_argument("--out", default="figures/causalworld")
+    ap.add_argument("--arms_glob", default="cw_v22_*")
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     for task, d in (("pushing", a.push), ("picking", a.pick)):
-        if os.path.exists(os.path.join(d, "protocols.json")):
-            protocols_fig(task, json.load(open(os.path.join(d, "protocols.json"))), a.out)
+        res = {}
+        for dd in [d] + (sorted(glob.glob(os.path.join(os.path.dirname(d.rstrip("/")) or ".", a.arms_glob))) if task == "pushing" else []):
+            if os.path.exists(os.path.join(dd, "protocols.json")):
+                res.update(json.load(open(os.path.join(dd, "protocols.json"))))
+        if "MU" in res:
+            protocols_fig(task, res, a.out)
         if os.path.exists(os.path.join(d, "history.json")):
             learning_fig(task, json.load(open(os.path.join(d, "history.json"))), a.out)
     print("figures in", a.out)

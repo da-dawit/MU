@@ -6,7 +6,7 @@ Paired bootstrap 95% CIs (episodes j of protocol i share the same world in every
 """
 from __future__ import annotations
 
-import argparse, json, os
+import argparse, glob, json, os
 import numpy as np
 
 PROTOCOLS = [f"P{i}" for i in range(12)]
@@ -35,11 +35,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mu2", default="results/cw_mu2")
     ap.add_argument("--mu3", default="results/cw_mu3")
+    ap.add_argument("--arms_glob", default="cw_v22_*", help="sibling directories holding one arm each")
     a = ap.parse_args()
     out = []
     say = lambda s: (print(s), out.append(s))
     hist = json.load(open(os.path.join(a.mu2, "history.json")))
-    res = json.load(open(os.path.join(a.mu2, "protocols.json")))
+    res = {}
+    for d in [a.mu2] + sorted(glob.glob(os.path.join(os.path.dirname(a.mu2.rstrip("/")) or ".", a.arms_glob))):
+        f = os.path.join(d, "protocols.json")
+        if os.path.exists(f):                                        # arms tested as parallel jobs, one per directory
+            res.update(json.load(open(f)))
     say("== MU on CausalWorld pushing: mean last fractional success per protocol (CausalWorld's own protocols) ==")
     say("arm".ljust(22) + " ".join(p.rjust(5) for p in PROTOCOLS) + "   mean")
     for arm in res:

@@ -392,11 +392,13 @@ class Imagine:
     """CEM-MPC over fingertip-target moves for E robots at once, rolled out through the K body-and-world models."""
 
     def __init__(self, m, dev, H=12, N=500, iters=4, elite=50, w_tip=1.0, w_goal=3.0, w_rot=0.2, w_move=0.02,
-                 w_cur=1.0, amp=True, compile=None, synergy=False, tip_near=0.0):
+                 w_cur=1.0, amp=True, compile=None, synergy=False, tip_near=0.0, fine_near=0.0, fine_min=0.25):
         self.m, self.dev, self.H, self.N, self.iters, self.elite = m, dev, H, N, iters, elite
         self.synergy = synergy; self.D = 14 if synergy else 9
         self.tip_near = tip_near    # > 0: the pull of the fingertips to the cube fades as the cube nears its goal (m):
                                     # once the cube is in place, nothing makes MU keep pressing on it
+        self.fine_near, self.fine_min = fine_near, fine_min   # > 0: coarse to fine; within fine_near (m) of the goal the
+                                    # imagined moves shrink (down to fine_min of their usual spread): careful finishing
         self.std0 = torch.as_tensor(SYN_STD if synergy else [STEP_MAX * 0.6] * 9, device=dev)
         self.lim = torch.as_tensor(SYN_LIM if synergy else [STEP_MAX] * 9, device=dev)
         self.stepf = m.step if not compile else torch.compile(m.step, dynamic=False, mode=compile)
@@ -435,6 +437,9 @@ class Imagine:
         else:
             self.mean = torch.cat([self.mean[:, 1:], torch.zeros(E, 1, D, device=dev)], 1)
         std = self.std0.expand(E, H, D).clone()
+        if self.fine_near > 0 and not play:
+            err0 = (s0[:, D_CPOS] - gp).norm(dim=-1) + 0.02 * sym_angle(s0[:, D_CQ], gq, self.sym)
+            std = std * (err0 / self.fine_near).clamp(self.fine_min, 1.0)[:, None, None]
         best, best_err = None, None
         for _ in range(self.iters):
             moves = self.mean.unsqueeze(1) + std.unsqueeze(1) * torch.randn(E, N, H, D, device=dev)
@@ -491,9 +496,10 @@ class Mind:
 
     def __init__(self, m, dev, E, feel=True, emotion=True, H=12, N=500, iters=4, elite=50, caution=1.0,
                  jump_after=40, jump_len=10, seed=0, compile=None, stuck="promised", aim="ring", approach_first=False,
-                 synergy=False, tip_near=0.0):
+                 synergy=False, tip_near=0.0, fine_near=0.0, fine_min=0.25):
         self.m, self.dev, self.E, self.feel_on, self.emo_on = m, dev, E, feel and m.dz > 0, emotion
-        self.imag = Imagine(m, dev, H=H, N=N, iters=iters, elite=elite, compile=compile, synergy=synergy, tip_near=tip_near)
+        self.imag = Imagine(m, dev, H=H, N=N, iters=iters, elite=elite, compile=compile, synergy=synergy, tip_near=tip_near,
+                            fine_near=fine_near, fine_min=fine_min)
         self.feel = Feel(m, E, dev)
         self.caution, self.jump_after, self.jump_len = caution, jump_after, jump_len
         self.stuck = stuck          # "promised": frustrated only when imagination promised progress the world did not
