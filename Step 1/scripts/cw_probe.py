@@ -111,13 +111,14 @@ def main():
     ap.add_argument("--n", type=int, default=128)
     ap.add_argument("--out", default=None)
     ap.add_argument("--compile", default="default")
+    ap.add_argument("--mind", default="{}", help="JSON keyword arguments for the Mind (how MU acts)")
     a = ap.parse_args()
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     ck = torch.load(a.model, map_location=dev)
     m = M.BodyWorld(dz=ck.get("dz", M.DZ), split=ck.get("split", False)).to(dev); m.load_state_dict(ck["model"]); m.eval()
     pool = CWPool(a.n, P.TASK, P.WORLD); res = {}
     for space, proto, s0 in (("A", "P10", 700_000), ("B", "P11", 800_000)):
-        mind = M.Mind(m, dev, a.n, compile=a.compile or None)
+        mind = M.Mind(m, dev, a.n, compile=a.compile or None, **json.loads(a.mind))
         d = run(pool, mind, proto, list(range(s0, s0 + a.n)))
         r = {"fs last": float(d["fs"].mean()), "failures": failures(d)}
         Hm = {k: np.array([h[k] for h in d["hidden"]]) for k in d["hidden"][0]}

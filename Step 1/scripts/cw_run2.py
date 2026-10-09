@@ -128,6 +128,7 @@ def main():
     ap.add_argument("--mind", default="{}", help="JSON keyword arguments for every Mind (e.g. synergy, H, aim)")
     ap.add_argument("--reflex", type=float, default=0.0, help="hand babbling: chance per step of the grasp reflex")
     ap.add_argument("--arms", default="", help="comma-separated arm names to test (default: all)")
+    ap.add_argument("--learn_only", type=int, default=0, help="stop after learning (model.pt, history, experience)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--wandb", type=int, default=1)
     ap.add_argument("--compile", default="default", help="torch.compile mode for imagination ('' = eager)")
@@ -217,6 +218,10 @@ def main():
         torch.save({"model": m.state_dict(), "dz": a.dz, "split": a.split}, os.path.join(a.out, "model.pt"))
         np.savez_compressed(os.path.join(a.out, "experience.npz"), **X.D())
         pool.close(); track_pool.close()
+
+    if a.learn_only:                                                         # the test runs as separate jobs
+        log("learned; model saved"); logf.close()
+        return
 
     # 4. CausalWorld's protocols
     arms = [("MU", dict(feel=True, emotion=True), a.final)]

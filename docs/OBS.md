@@ -4223,3 +4223,30 @@ the test gave P0 0.00, P5 0.11, P7 0.16, P10 0.10, P11 0.01 (mean 0.04). K1–K3
 2. Run the v2.2 test as registered (OBS 5.93: four parallel jobs, about 2 h).
 3. Picking: diagnose why lifting experience did not become lifting plans. Check the model's lift predictions on
    reflex data, then whether imagination finds a lift.
+
+### 5.95 The next box, prepared (registered 2026-10-09, before any run)
+
+**Scripts.**
+- `scripts/launch_cw.sh <ip> <port>` puts the code on the box and starts `scripts/run_queue_cw.sh`.
+- `scripts/watch_cw.sh <ip> <port>` pulls results after every finished stage and says when the box is safe to release.
+- Three tracks run in parallel; every stage leaves a `results/cw_stage_<name>.done` marker.
+
+**A. The registered v2.2 test (OBS 5.93, E1–E6).**
+- Relearn v2.1 exactly (OBS 5.87; the old model was lost with the box).
+- Run the four arms as parallel jobs (MU 200 episodes per protocol; lesions 100 paired).
+- Then the probe and the rollout films with v2.2's acting.
+
+**B. MU v2.3: learning with v2.2's acting.**
+- Play and practice use synergies, 24-step imagination, the imagined approach and the fading pull.
+- 8 practice rounds instead of 4.
+- Then its own test: MU, 200 episodes per protocol, the same paired seeds as A.
+- Predictions:
+  - **F1.** v2.3's last tracking score (64 space-A worlds) ≥ v2.1's last (0.565) + 0.10.
+  - **F2.** v2.3's mean last fractional success over P0–P11 ≥ v2.2's (track A), paired over the first 200 episodes;
+    the CI of the difference must not lie below 0.
+
+**C. Picking diagnosis** (`scripts/cw_pick_diag.py`). Relearn picking with the grasp reflex, then measure:
+1. whether the world model predicts lifts on reflex data (slope of predicted on actual rise; open-loop rise after 4
+   and 12 steps);
+2. whether MU, handed a cube already rising in the reflex's grasp, keeps it up and brings it to its goal.
+- Purely diagnostic, no predictions.
