@@ -98,23 +98,33 @@ class Imagine3(M2.Imagine):
 
     @torch.no_grad()
     def plan_sub(self, idx, s0, gp, gq, z, risk, aim, jumping, N, iters, elite, extra=None):
-        H = self.H; n = len(idx)
+        """Plan variables are fingertip moves (9 per step), or synergies (14 per step) when self.synergy; a remembered
+        plan enters as per-finger corrections with no shared motion. Returns the first fingertip move per robot."""
+        H, D, n = self.H, self.D, len(idx)
         mean = self.mean[idx]
-        std = torch.full((n, H, 9), STEP_MAX * 0.6, device=self.dev)
+        std = self.std0.expand(n, H, D).clone()
+        if self.fine_near > 0:
+            err0 = (s0[idx, D_CPOS] - gp[idx]).norm(dim=-1) + 0.02 * M2.sym_angle(s0[idx, D_CQ], gq[idx], self.sym)
+            std = std * (err0 / self.fine_near).clamp(self.fine_min, 1.0)[:, None, None]
         sub = lambda x: None if x is None else x[idx]
         best = best_err = None
         for it in range(iters):
-            moves = (mean.unsqueeze(1) + std.unsqueeze(1) * torch.randn(n, N, H, 9, device=self.dev)).clamp(-STEP_MAX, STEP_MAX)
+            moves = mean.unsqueeze(1) + std.unsqueeze(1) * torch.randn(n, N, H, D, device=self.dev)
+            moves = torch.maximum(torch.minimum(moves, self.lim), -self.lim)
             moves[:, 0] = mean
             if it == 0 and extra is not None:
-                k = min(extra.shape[1], N - 1); moves[:, 1:1 + k] = extra[:, :k].clamp(-STEP_MAX, STEP_MAX)
+                k = min(extra.shape[1], N - 1); ex = extra[:, :k].clamp(-STEP_MAX, STEP_MAX)
+                if self.synergy:
+                    ex = torch.cat([torch.zeros(*ex.shape[:-1], 5, device=self.dev), ex], -1)
+                moves[:, 1:1 + k] = ex
             cost, err = self.rollout(s0[idx], moves, gp[idx], gq[idx], z[idx], sub(risk), sub(aim), sub(jumping), False)
             el = cost.topk(elite, dim=1, largest=False).indices
-            em = torch.gather(moves, 1, el[:, :, None, None].expand(-1, -1, H, 9))
+            em = torch.gather(moves, 1, el[:, :, None, None].expand(-1, -1, H, D))
             mean = 0.2 * mean + 0.8 * em.mean(1); std = 0.2 * std + 0.8 * em.std(1)
             best = em[:, 0]; best_err = torch.gather(err, 1, el[:, :1])[:, 0]
         self.mean[idx] = mean
-        return best, best_err
+        first = M2.synergy_moves(s0[idx], best[:, 0]) if self.synergy else best[:, 0]
+        return first, best_err
 
 
 class Mind3(M2.Mind):
@@ -126,8 +136,9 @@ class Mind3(M2.Mind):
                  recall_k=16, arousal_hi=0.25, frustration_hi=0.3, far=1.5, emo_budget=True, **kw):
         compile_mode = kw.pop("compile", None)
         super().__init__(m, dev, E, **kw)
-        self.imag = Imagine3(m, dev, H=self.imag.H, N=self.imag.N, iters=self.imag.iters, elite=self.imag.elite,
-                             compile=compile_mode and "default")
+        old = self.imag
+        self.imag = Imagine3(m, dev, H=old.H, N=old.N, iters=old.iters, elite=old.elite, compile=compile_mode and "default",
+                             synergy=old.synergy, tip_near=old.tip_near, fine_near=old.fine_near, fine_min=old.fine_min)
         if compile_mode:                                         # robots are split into groups of varying size
             self.imag.stepf = torch.compile(m.step, dynamic=True)
         self.mem, self.write_on, self.budget_on = memory, write, budget
@@ -149,9 +160,9 @@ class Mind3(M2.Mind):
         key = situation(s0, gp, gq, z)
         im = self.imag
         if im.mean is None or im.mean.shape[0] != E:
-            im.mean = torch.zeros(E, H, 9, device=dev)
+            im.mean = torch.zeros(E, H, im.D, device=dev)
         else:
-            im.mean = torch.cat([im.mean[:, 1:], torch.zeros(E, 1, 9, device=dev)], 1)
+            im.mean = torch.cat([im.mean[:, 1:], torch.zeros(E, 1, im.D, device=dev)], 1)
         extra, near = (self.mem.recall(key, self.recall_k) if self.mem is not None and self.mem.n > 0 else (None, None))
         if extra is not None:
             extra = from_frame(extra, s0)
@@ -166,19 +177,19 @@ class Mind3(M2.Mind):
             full = (near > self.far * self.mem.d_med)
             if self.emo_on and self.emo_budget:
                 full = full | (self.arousal > self.arousal_hi) | (self.frustration > self.frustration_hi) | jumping
-        best = torch.zeros(E, H, 9, device=dev); err = torch.zeros(E, device=dev)
+        first = torch.zeros(E, 9, device=dev); err = torch.zeros(E, device=dev)
         K = self.m.k
         for grp, N, iters, elite in ((full, im.N, im.iters, im.elite), (~full, self.N_low, self.iters_low, self.elite_low)):
             idx = grp.nonzero()[:, 0]
             if len(idx) == 0:
                 continue
-            b, e = im.plan_sub(idx, s0, gp, gq, z, risk, aim, jumping, N, iters, elite,
+            f, e = im.plan_sub(idx, s0, gp, gq, z, risk, aim, jumping, N, iters, elite,
                                None if extra is None else extra[idx])
-            best[idx], err[idx] = b, e
+            first[idx], err[idx] = f, e
             self.evals += len(idx) * N * iters * H * K
         self.decisions += E; self.full += int(full.sum())
         self.expect = err
-        tgt = (s0[:, D_TIP] + best[:, 0]).clamp(im.lo, im.hi)
+        tgt = (s0[:, D_TIP] + first).clamp(im.lo, im.hi)
         a = tgt.cpu().numpy()
         if noise > 0:
             a = np.clip(a + rng.normal(0, noise, a.shape), M2.LOW, M2.HIGH)

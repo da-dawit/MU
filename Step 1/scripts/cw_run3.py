@@ -32,7 +32,9 @@ def main():
     ap.add_argument("--eps", type=int, default=100)
     ap.add_argument("--arms", default="budget,familiar,full")
     ap.add_argument("--compile", default="default")
+    ap.add_argument("--mind", default="{}", help="JSON: how MU acts (synergy, H, aim, ...) for practice and test")
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
+    MK = json.loads(a.mind)
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     rng = np.random.default_rng(3); torch.manual_seed(3)
     logf = open(os.path.join(a.out, "log.txt"), "a")
@@ -48,8 +50,8 @@ def main():
     for r in range(a.fill):
         seeds = list(range(2_000_000 + r * a.workers, 2_000_000 + (r + 1) * a.workers))
         names = ["P10" if i % 2 else "P10d" for i in range(a.workers)]
-        mind = M3.Mind3(m, dev, a.workers, memory=mem, write=True, budget=False, N=250, iters=3, elite=25,
-                        compile=a.compile or None)
+        mind = M3.Mind3(m, dev, a.workers, memory=mem, write=True, budget=False, compile=a.compile or None,
+                        **{**MK, "N": 250, "iters": 3, "elite": 25})
         t0 = time.time()
         F, _ = episode(pool, names, seeds, lambda O: mind.act(O, noise=0.003, rng=rng), mind.observe)
         log(f"practice {r + 1}: memory {mem.n} entries ({int((mem.G[:mem.n] > 0.05).sum())} with progress) | "
@@ -64,7 +66,7 @@ def main():
         res[arm] = {}
         for i, pr in enumerate(PROTOCOLS):
             t0 = time.time()
-            mind = M3.Mind3(m, dev, a.eps, memory=mem, write=False, compile=a.compile or None, **arms[arm])
+            mind = M3.Mind3(m, dev, a.eps, memory=mem, write=False, compile=a.compile or None, **{**MK, **arms[arm]})
             F, _ = episode(tp, [pr] * a.eps, [10_000 * i + j for j in range(a.eps)], lambda O: mind.act(O), mind.observe)
             r = metrics(F); ev, share = mind.compute()
             res[arm][pr] = {k: [float(x) for x in v] for k, v in r.items()}
