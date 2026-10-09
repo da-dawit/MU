@@ -45,6 +45,24 @@ def ridge_cv(X, y, lam=1e-2, folds=5, seed=0):
     return float(1 - ((pred - y) ** 2).sum() / max(((y - y.mean()) ** 2).sum(), 1e-12))
 
 
+def ridge_acc(X, y, lam=1e-2, folds=5, seed=0):
+    """Out-of-fold accuracy of a ridge classifier (targets 0/1, threshold 0.5)."""
+    n = len(y); idx = np.random.default_rng(seed).permutation(n); pred = np.zeros(n)
+    for f in range(folds):
+        te = idx[f::folds]; tr = np.setdiff1d(idx, te)
+        mu, sd = X[tr].mean(0), X[tr].std(0) + 1e-8; A = (X[tr] - mu) / sd; ym = y[tr].mean()
+        w = np.linalg.solve(A.T @ A + lam * len(tr) * np.eye(A.shape[1]), A.T @ (y[tr] - ym))
+        pred[te] = ((X[te] - mu) / sd) @ w + ym
+    return float(((pred > 0.5) == (y > 0.5)).mean())
+
+
+def run_mixed(pool, mind, names, seeds):
+    O = pool.protocol("pushing", names, seeds); mind.reset()
+    for t in range(EP):
+        act = mind.act(O); O2, _, _, _ = pool.step(act); mind.observe(O, act, O2); O = O2
+    return {"z": mind.z().cpu().numpy()}
+
+
 def spearman(a, b):
     ra, rb = np.argsort(np.argsort(a)), np.argsort(np.argsort(b))
     return float(np.corrcoef(ra, rb)[0, 1])
@@ -135,6 +153,15 @@ def main():
         r["self: rho(imagined err, -fs)"] = spearman(pred, -d["fs"])
         res[space] = r
         print(space, json.dumps(r, indent=1), flush=True)
+    # knowing itself (U1b): which body is it, its own fingers (P10d) or light ones (P10)? Linear read-out of each half
+    # of the felt context, 5-fold, after 64 + 64 episodes of space A
+    mind = M.Mind(m, dev, a.n, compile=a.compile or None, **json.loads(a.mind))
+    half = a.n // 2
+    d = run_mixed(pool, mind, ["P10d"] * half + ["P10"] * (a.n - half), list(range(900_500, 900_500 + a.n)))
+    y = np.array([0.0] * half + [1.0] * (a.n - half))
+    parts = {"z body": slice(0, m.dzb), "z world": slice(m.dzb, m.dz)} if m.split else {"z": slice(0, m.dz)}
+    res["own vs light body"] = {pn: ridge_acc(d["z"][:, sl], y) for pn, sl in parts.items()}
+    print("own vs light body:", res["own vs light body"], flush=True)
     pool.close()
     out = a.out or os.path.join(os.path.dirname(a.model), "probe.json")
     json.dump(res, open(out, "w"), indent=1); print("saved", out)
