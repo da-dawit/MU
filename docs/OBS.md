@@ -4250,3 +4250,33 @@ the test gave P0 0.00, P5 0.11, P7 0.16, P10 0.10, P11 0.01 (mean 0.04). K1–K3
    and 12 steps);
 2. whether MU, handed a cube already rising in the reflex's grasp, keeps it up and brings it to its goal.
 - Purely diagnostic, no predictions.
+
+### 5.96 New box 79.161.30.134:10914 (2026-10-10 02:14 local / 18:14 box time), the queue running
+
+- **Box.** RTX PRO 6000 Max-Q (96 GB), 192 CPUs, 251 GB RAM. One CausalWorld simulator takes about 100 MB; the queue
+  peaks at about 1,000 of them.
+- **Tracks A, B, C** (OBS 5.95) started at 18:14 box time. Track A reproduces the lost run: tracking after exploration
+  0.292 vs 0.297.
+- **The Mac's watcher** (`scripts/watch_cw.sh`) pulls results to `Step 1/results/box_cw/` after every stage.
+- **Added while running:**
+  - **Track D:** coarse-to-fine imagination near the goal (`fine_near`), against v2.2 on the development worlds,
+    once A's model exists.
+  - **Track E:** picking with the grasp approach (`aim="grasp"`: fingertips to the cube's nearest sides at mid-height,
+    re-grasp on frustration), on picking development worlds, once C's model exists.
+
+### 5.97 Living in worlds never seen: emotion gates what is written (registered before running)
+
+`scripts/cw_live.py`. After learning in space A, MU lives 12 episodes in never-seen space B (P11), 64 robots in
+parallel, the same worlds for every arm, acting as v2.2. After each episode its world model learns online from that
+episode:
+- **static:** no online learning;
+- **uniform:** 60 Adam steps, every experience alike;
+- **emotion:** the same 60 steps, each experience weighted by the surprise MU felt (prediction error beyond the
+  model's own expected error).
+
+Then all arms are scored back in space A (P10, fresh worlds), to measure forgetting.
+
+**Predictions:**
+- **L1.** Emotion's life-long mean last fractional success > static's.
+- **L2.** Emotion's ≥ uniform's.
+- **L3.** Emotion's space-A score after the life ≥ uniform's, and within 0.05 of static's (no forgetting).
