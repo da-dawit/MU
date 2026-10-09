@@ -4528,3 +4528,33 @@ episodes per protocol, lesions 100 paired. Mean last fractional success:
     - v2.3's test resumes from P4 (`--resume`), keeping P0–P3.
   - **Lesson.** Budget simulator memory before releasing staged jobs (one learning run = 336 simulators ≈ 34 GB, one
     test arm = 100–200 ≈ 10–20 GB); mark stages done only on success.
+
+### 5.105 CausalWorld's own grasp program as MU's innate reflex; picking v3 registered (2026-10-10)
+
+**The library's scripted grasp** (`GraspingPolicy`), run inside each simulator (`cw_server.py` "scripted").
+- Its phase speeds are per call and tuned for 83.3 Hz; scaled to this control rate.
+- From a reset it lifts reliably: P0 32/32 at least 6 cm; P10d 29/32 at least 6 cm, 21 at least 10 cm; P10 31/32,
+  24 at least 10 cm.
+- Its later phases let go at the goal (it was written for pick-and-place).
+
+**As MU's babbling reflex** (`HandBabble(careful=3)`).
+- Only its approach, grasp and lift (phases 0–2) are used: babbling has no goal, so the reflex ends when the program
+  would turn toward the goal, or after 120 steps.
+- Its own targets are used unclipped. MU's 2 cm-per-step clip made the fingers lag the program's clock and close at the
+  wrong moment (1/64 lifts).
+- Lifts per 64 babbling episodes (reflex rate 0.1): 47 at least 6 cm and 32 at least 10 cm, with 9.5 steps per episode
+  held at least 6 cm up. My first reflex gave 12, 6 and 1.4.
+
+**Picking v3.**
+- Learning: explore with this reflex (rate 0.1), curious play, 4 practice rounds. Emotional salience (0.5) and
+  imagination's own 4-step error in training.
+- Acting: the grip set-point synergy, 20-step imagination, a low grasp approach first (fingertips to three faces of the
+  cube, an opposing pair, low as the library grips), calm feeling, no caution.
+- Afterwards: the handover diagnosis, then CausalWorld's picking P0–P11, 100 episodes each.
+
+**Predictions:**
+- **K4.** Handed a cube rising in the reflex's grasp, MU keeps lifting it at least 5 cm in at least 30% of the
+  handovers.
+- **K5.** Picking tracking (64 space-A worlds) ends at least 0.20.
+- **K6.** Mean last fractional success over picking P0–P11 at least 0.10. The best published means are 0.61 (PPO,
+  random goals); all full-randomization agents score 0.

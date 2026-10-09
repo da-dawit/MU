@@ -636,7 +636,7 @@ class Mind:
                 if len(idx) == 0:
                     return
             self.aim[idx] = aim
-        elif self.aim_mode == "grasp":
+        elif self.aim_mode in ("grasp", "grasp_low"):
             self.aim[idx] = self.grasp_aim(s2[idx])
         else:
             h = s2[idx, D_SIZE][:, 0] / 2
@@ -650,6 +650,8 @@ class Mind:
 
     @torch.no_grad()
     def grasp_aim(self, s, gap=0.006):
+        if self.aim_mode == "grasp_low":                       # as CausalWorld's grasp program: low on the faces
+            aim = face_grasp(s, -gap); aim[..., 2] = 0.012; return aim
         return face_grasp(s, -gap) if self.aim_mode == "grasp" else self._nearest_side(s, gap)
 
     @torch.no_grad()

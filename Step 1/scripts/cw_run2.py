@@ -71,6 +71,8 @@ class HandBabble:
         mv = np.where(far, pull, mv.reshape(-1, 3, 3))
         if self.reflex > 0 and self.careful == 2:  # the encircling grasp (CausalWorld's own grasp program, as a reflex)
             return self._encircle(O, mv, tips, cube, h)
+        if self.reflex > 0 and self.careful == 3:  # CausalWorld's own grasp program run in the simulator (OBS 5.105)
+            return self._library(O, mv, tips, cube)
         if self.reflex > 0:                      # the grasp reflex (an infant's palmar grasp): close on the sides, rise
             gathered = ~far[:, :, 0].any(1)
             fire = (self.phase == 0) & gathered & (self.rng.uniform(0, 1, len(O)) < self.reflex)
@@ -136,6 +138,32 @@ def _encircle(self, O, mv, tips, cube, h):
 
 
 HandBabble._encircle = _encircle
+
+
+def _library(self, O, mv, tips, cube):
+    """careful == 3: the reflex is CausalWorld's own scripted grasp program (GraspingPolicy, its speeds scaled to this
+    control rate), run inside each simulator; only its approach, grasp and lift (phases 0-2): babbling has no goal, so
+    the reflex ends when the program would turn toward the goal (phase 3) or after 120 steps."""
+    E = len(O); gathered = ~(np.linalg.norm(tips - cube[:, None], axis=-1) > 0.10).any(1)
+    fire = (self.phase == 0) & gathered & (self.rng.uniform(0, 1, E) < self.reflex)
+    args = [None] * E
+    for i in np.nonzero(fire)[0]:
+        args[i] = "reset"
+    if fire.any():
+        self.pool.call_all("scripted", args); self.phase[fire] = 1; self.t[fire] = 0
+    on = self.phase > 0
+    if on.any():
+        out = self.pool.call_all("scripted", ["act" if o else None for o in on])
+        for i in np.nonzero(on)[0]:
+            a, ph = out[i]
+            mv[i] = np.asarray(a, np.float32).reshape(3, 3) - tips[i]       # unclipped: the program's own timing
+            self.t[i] += 1
+            if ph >= 3 or self.t[i] >= 120:
+                self.phase[i] = 0
+    return np.clip(O[:, M1.TIP] + mv.reshape(-1, 9), M1.LOW, M1.HIGH).astype(np.float32)
+
+
+HandBabble._library = _library
 
 
 class Experience:
@@ -277,8 +305,10 @@ def main():
         t0 = time.time()
         for _ in range(a.explore):
             n, s = train_names()
-            explorer = (HandBabble(a.workers, rng, reflex=a.reflex, careful=bool(a.careful)) if a.babble == "hand"
+            explorer = (HandBabble(a.workers, rng, reflex=a.reflex, careful=a.careful) if a.babble == "hand"
                     else (lambda O: P.explore_action(O, rng)))
+        if a.babble == "hand":
+            explorer.pool = pool
             _, d = episode(pool, n, s, explorer, record=True, bench=a.task); X.add(d)
         log(f"explored {len(X)} transitions in {time.time() - t0:.0f}s")
         t0 = time.time(); M.train(m, X.Z, X.D(), dev, epochs=30, fresh=True, log=log, seed=a.seed); log(f"trained {time.time() - t0:.0f}s")

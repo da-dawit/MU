@@ -14,6 +14,8 @@ Commands:
   ("state", None)                       -> the current state variables (nested lists; the cube's true mass etc.)
   ("tips", None)                        -> the fingertip positions (9, metres)
   ("render", [w, h])                    -> (w, h, RGB bytes): a camera frame with the goal shown (for rollout videos)
+  ("scripted", "reset" | "act" | None)  -> CausalWorld's own scripted grasp program (GraspingPolicy): "reset" starts it,
+                                           "act" -> (fingertip targets, its phase) for the latest observation
   ("protocol", {"bench", "name", "seed"}) -> obs: reset under one of the benchmark's own evaluation protocols
                                            (benchmarks.<BENCH>_BENCHMARK, ProtocolWrapper), numpy seeded for pairing
   ("close", None)                       -> "bye" and exit
@@ -56,6 +58,7 @@ def main():
     from causal_world.task_generators import generate_task
     env = None
     protos = {}
+    scripted = None; last_obs = None
     stdin = sys.stdin.buffer
     while True:
         try:
@@ -67,13 +70,13 @@ def main():
                 task = generate_task(**arg.get("task", {"task_generator_id": "pushing"}))
                 env = CausalWorld(task=task, **arg.get("world", {})); reply("ok")
             elif cmd == "reset":
-                reply(tolist(env.reset()))
+                last_obs = env.reset(); reply(tolist(last_obs))
             elif cmd == "step":
-                obs, r, done, info = env.step(np.asarray(arg, dtype=float))
+                obs, r, done, info = env.step(np.asarray(arg, dtype=float)); last_obs = obs
                 reply((tolist(obs), float(r), bool(done),
                        {"fractional_success": float(info["fractional_success"]), "success": bool(info["success"])}))
             elif cmd == "intervene":
-                ok, obs = env.do_intervention(toarray(arg)); reply((bool(ok), tolist(obs)))
+                ok, obs = env.do_intervention(toarray(arg)); last_obs = obs; reply((bool(ok), tolist(obs)))
             elif cmd == "start_state":
                 ok, obs = env.set_starting_state(toarray(arg)); reply((bool(ok), tolist(obs)))
             elif cmd == "space":
@@ -110,7 +113,7 @@ def main():
                 p.init_protocol(env=env, tracker=env.get_tracker(), fraction=1)   # sets this protocol's space
                 np.random.seed(arg["seed"])                # the protocol samples with numpy's global generator
                 if not keep_body:
-                    reply(tolist(wrapped.reset()))
+                    last_obs = wrapped.reset(); reply(tolist(last_obs))
                 else:                                      # the wrapper's logic, without the finger-link interventions
                     obs = env.reset()
                     for _ in range(6):
@@ -119,7 +122,19 @@ def main():
                         ok, obs = env.do_intervention(d)
                         if ok:
                             break
-                    reply(tolist(obs))
+                    last_obs = obs; reply(tolist(obs))
+            elif cmd == "scripted":                        # CausalWorld's own scripted grasp program (GraspingPolicy),
+                from causal_world.actors.grasping_policy import GraspingPolicy   # used as an innate reflex (OBS 5.105)
+                from causal_world.utils.env_utils import scale, unscale
+                if arg == "reset":                         # its phase speeds are per call, tuned for 83.3 Hz control:
+                    scripted = GraspingPolicy(tool_blocks_order=[0])          # scale them to this control rate
+                    k = 0.012 / env.dt
+                    scripted._phase_velocities = [v / k for v in scripted._phase_velocities]; reply("ok")
+                elif arg == "act" and scripted is not None and last_obs is not None:
+                    a = scripted.act(scale(np.asarray(last_obs, dtype=float), env.observation_space))
+                    reply((tolist(unscale(np.asarray(a, dtype=float), env.action_space)), int(scripted._phase)))
+                else:
+                    reply(None)
             elif cmd == "close":
                 reply("bye"); break
             else:
