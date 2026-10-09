@@ -4453,3 +4453,35 @@ worlds (OBS 5.100–5.101):
 
 **The parent experiment (OBS 5.98) moves to v2.4's acting.** The child and the parent (track A's grown MU) act the
 v2.4 way. The lone-child control is v2.4's seed 1, with the same schedule and acting. G1 and G2 are unchanged.
+
+### 5.103 Picking: what MU knows, why it still cannot hold, and the next step (2026-10-10)
+
+**What was tested and how it failed.**
+- The picking model, relearned with the grasp reflex, was tested on development worlds with every way of acting
+  tried: synergies, the grasp approach, re-grasping on frustration, and the grip set-point (alone and with the grasp
+  approach). All scored about 0.006–0.010.
+- Handed a cube already rising in the reflex's grasp, MU drops it whether or not it has the grip set-point (61 of
+  61; highest point 0.6 cm).
+
+**MU's model is right.**
+- From states 3 steps into a reflex lift (91 cases), the cube really rises only 0.77 cm over the next 20 steps (at
+  least 3 cm in 8% of cases).
+- MU's model imagines 0.67 cm for "grip 8 mm and rise 5 mm per step", 0.73 cm for "grip 12 mm, 3 mm per step", and
+  0.22 cm for standing still.
+- So MU does not lift because, from these grasps, lifting really does not work. The model understands this; the
+  experience it learned from holds almost no good lifts.
+
+**Better grasps, tried as the reflex** (lifts per 64 babbling episodes, ≥ 3 / 6 / 10 cm):
+
+| reflex | ≥ 3 cm | ≥ 6 cm | ≥ 10 cm |
+|---|---|---|---|
+| first reflex | 24 | 19 | 11 |
+| careful (always a squeeze, slow rise) | 23 | 21 | 11 |
+| opposing face grasp | 23 | 15 | 7 |
+| my re-implementation of CausalWorld's encircling grasp program | 8 | 5 | 4 |
+
+None makes grasping reliable.
+
+**Next.** CausalWorld's own scripted grasp lifts every mass (OBS 5.83). Run the library's `GraspingPolicy` itself
+inside the simulator server as the innate reflex: the library's program, not my reading of it (its waypoints are in
+normalized coordinates). Then relearn picking from experience rich in good lifts.

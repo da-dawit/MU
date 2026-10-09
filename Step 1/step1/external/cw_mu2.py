@@ -371,6 +371,35 @@ class Feel:
             self.z = (self.z - lr * mh / (vh.sqrt() + 1e-6)).detach()
 
 
+# ------------------------------------------------------------------ grasping
+_FACE_SETS = [(0, 2, 1), (0, 2, 3), (1, 3, 0), (1, 3, 2)]       # an opposing pair of side faces + one more
+_PERMS = [(0, 1, 2), (0, 2, 1), (1, 0, 2), (1, 2, 0), (2, 0, 1), (2, 1, 0)]
+
+
+def face_grasp(s, depth):
+    """An opposing grasp (OBS 5.103): the three fingertips at the centres of three side faces of the cube (an opposite
+    pair and one more), at mid-height, `depth` m past the surface (negative: just off it). Of the 4 face sets x 6
+    finger orders, the one with the least fingertip travel. s (n, NS) -> fingertip targets (n, 3, 3)."""
+    c, q = s[:, D_CPOS], s[:, D_CQ]
+    yaw = canon_yaw(q); h = s[:, D_SIZE][:, 0] / 2
+    ang = yaw[:, None] + torch.arange(4, device=s.device)[None] * (math.pi / 2)            # the 4 side-face normals
+    r = (h - (depth if torch.is_tensor(depth) else torch.full_like(h, depth)))[:, None]
+    faces = torch.stack([c[:, None, 0] + r * torch.cos(ang), c[:, None, 1] + r * torch.sin(ang),
+                         c[:, None, 2].expand(-1, 4)], -1)                                  # (n, 4, 3)
+    tips = s[:, D_TIP].reshape(-1, 3, 3)
+    best, best_cost = None, None
+    for fs in _FACE_SETS:
+        for pm in _PERMS:
+            cand = faces[:, [fs[pm[0]], fs[pm[1]], fs[pm[2]]]]
+            cost = (cand - tips).norm(dim=-1).sum(-1)
+            if best is None:
+                best, best_cost = cand.clone(), cost
+            else:
+                better = cost < best_cost
+                best[better], best_cost = cand[better], torch.minimum(cost, best_cost)
+    return best
+
+
 # ------------------------------------------------------------------ imagination
 SYN_STD = [0.6 * STEP_MAX] * 3 + [0.4, 0.006] + [0.3 * STEP_MAX] * 9
 SYN_LIM = [STEP_MAX] * 3 + [0.8, 0.012] + [STEP_MAX] * 9
@@ -621,6 +650,10 @@ class Mind:
 
     @torch.no_grad()
     def grasp_aim(self, s, gap=0.006):
+        return face_grasp(s, -gap) if self.aim_mode == "grasp" else self._nearest_side(s, gap)
+
+    @torch.no_grad()
+    def _nearest_side(self, s, gap=0.006):
         """Where to hold the cube: each fingertip goes to the cube's side nearest to it, at mid-height, just off the
         surface. The three fingers come from three sides (their bases are 120 degrees apart), so this closes a
         three-finger grasp; imagination then finds the squeeze and the lift."""

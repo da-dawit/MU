@@ -53,10 +53,12 @@ class HandBabble:
     small per-finger corrections), with the fingertips drawn to gather around the cube. Squeezing while rising, the
     infant's way to a first lift, is one simple motion here instead of a rare coincidence of nine."""
 
-    def __init__(self, E, rng, keep=0.9, reflex=0.0):
+    def __init__(self, E, rng, keep=0.9, reflex=0.0, careful=False):
         self.p = np.zeros((E, 14), np.float32); self.rng, self.keep = rng, keep
         self.sd = np.array(M.SYN_STD, np.float32)
         self.reflex = reflex                     # chance per step, once gathered, that the grasp reflex fires
+        self.careful = careful                   # a careful reflex (OBS 5.103): always some squeeze, a longer close, a
+        self.close_t, self.end_t = (18, 70) if careful else (12, 35)   # slow rise (fast rises slip)
         self.phase = np.zeros(E, int); self.t = np.zeros(E, int)
         self.depth = np.zeros(E, np.float32); self.rise = np.zeros(E, np.float32)
 
@@ -67,24 +69,73 @@ class HandBabble:
         far = np.linalg.norm(tips - cube[:, None], axis=-1, keepdims=True) > 0.06          # gather around the cube
         pull = np.clip((cube[:, None] - tips) * 0.3, -M1.STEP_MAX, M1.STEP_MAX)
         mv = np.where(far, pull, mv.reshape(-1, 3, 3))
+        if self.reflex > 0 and self.careful == 2:  # the encircling grasp (CausalWorld's own grasp program, as a reflex)
+            return self._encircle(O, mv, tips, cube, h)
         if self.reflex > 0:                      # the grasp reflex (an infant's palmar grasp): close on the sides, rise
             gathered = ~far[:, :, 0].any(1)
             fire = (self.phase == 0) & gathered & (self.rng.uniform(0, 1, len(O)) < self.reflex)
             self.phase[fire] = 1; self.t[fire] = 0
-            self.depth[fire] = self.rng.uniform(-0.004, 0.01, int(fire.sum()))           # how firmly (m past the faces)
-            self.rise[fire] = self.rng.uniform(0.004, 0.012, int(fire.sum()))            # how fast it lifts (m per step)
+            lo_d, hi_d, lo_r, hi_r = (0.002, 0.012, 0.002, 0.006) if self.careful else (-0.004, 0.01, 0.004, 0.012)
+            self.depth[fire] = self.rng.uniform(lo_d, hi_d, int(fire.sum()))             # how firmly (m past the faces)
+            self.rise[fire] = self.rng.uniform(lo_r, hi_r, int(fire.sum()))              # how fast it lifts (m per step)
             on = self.phase > 0
             if on.any():
-                rel = tips - cube[:, None]; flat = rel.copy(); flat[..., 2] = 0
-                u = flat / np.maximum(np.linalg.norm(flat, axis=-1, keepdims=True), 1e-3)
-                side = cube[:, None] + u * (h - self.depth)[:, None, None]; side[..., 2] = cube[:, None, 2]
-                side[..., 2] += np.where(self.phase == 2, self.rise * np.maximum(self.t - 12, 0), 0)[:, None]
+                if self.careful:                 # an opposing grasp: face centres, an opposite pair + one more
+                    side = M.face_grasp(s, torch.as_tensor(self.depth)).numpy().copy()
+                else:
+                    rel = tips - cube[:, None]; flat = rel.copy(); flat[..., 2] = 0
+                    u = flat / np.maximum(np.linalg.norm(flat, axis=-1, keepdims=True), 1e-3)
+                    side = cube[:, None] + u * (h - self.depth)[:, None, None]; side[..., 2] = cube[:, None, 2]
+                side[..., 2] += np.where(self.phase == 2, self.rise * np.maximum(self.t - self.close_t, 0), 0)[:, None]
                 close = np.clip(side - tips, -M1.STEP_MAX, M1.STEP_MAX)
                 mv = np.where(on[:, None, None], close, mv)
                 self.t[on] += 1
-                self.phase[on & (self.t >= 12)] = 2                                        # closed: now rise
-                done = on & (self.t >= 35); self.phase[done] = 0
+                self.phase[on & (self.t >= self.close_t)] = 2                              # closed: now rise
+                done = on & (self.t >= self.end_t); self.phase[done] = 0
         return np.clip(O[:, M1.TIP] + mv.reshape(-1, 9), M1.LOW, M1.HIGH).astype(np.float32)
+
+
+def _encircle_targets(cube, h, theta, radius, z):
+    """Three fingertip targets on a circle about the cube: one at theta, two opposite it 144 degrees apart (an
+    opposing grip whatever the cube's turn), at height z. cube (E, 3), theta/radius/z (E,) -> (E, 3, 3)."""
+    ang = theta[:, None] + np.array([np.pi / 2, 3 * np.pi / 2 + 0.4 * np.pi, 3 * np.pi / 2 - 0.4 * np.pi])[None]
+    return np.stack([cube[:, None, 0] + radius[:, None] * np.cos(ang), cube[:, None, 1] + radius[:, None] * np.sin(ang),
+                     np.broadcast_to(z[:, None], ang.shape)], -1)
+
+
+def _encircle(self, O, mv, tips, cube, h):
+    """careful == 2 (OBS 5.103): the grasp program of CausalWorld's own GraspingPolicy as an innate reflex. Above the
+    cube with the fingers open (5 cm out); down to just above the floor; close to 1.35 cm inside the faces (a firm
+    grip low on the cube); rise slowly. Squeeze depth and rise speed vary from grasp to grasp."""
+    E = len(O); gathered = ~(np.linalg.norm(tips - cube[:, None], axis=-1) > 0.08).any(1)
+    fire = (self.phase == 0) & gathered & (self.rng.uniform(0, 1, E) < self.reflex)
+    if fire.any():
+        k = int(fire.sum()); self.phase[fire] = 1; self.t[fire] = 0
+        self.depth[fire] = self.rng.uniform(0.008, 0.016, k); self.rise[fire] = self.rng.uniform(0.002, 0.006, k)
+        rel = tips[fire].mean(1) - cube[fire]                                  # turn the grip to the fingers' side
+        self.theta = getattr(self, "theta", np.zeros(E)); self.gc = getattr(self, "gc", np.zeros((E, 3)))
+        best = np.zeros(k)
+        for j, i in enumerate(np.nonzero(fire)[0]):                            # the turn with the least travel
+            cands = np.linspace(0, 2 * np.pi, 24, endpoint=False)
+            cost = [np.linalg.norm(_encircle_targets(cube[i:i + 1], np.array([0.05]), np.array([c]), np.array([0.05]),
+                                                     np.array([0.1]))[0] - tips[i], axis=-1).sum() for c in cands]
+            best[j] = cands[int(np.argmin(cost))]
+        self.theta[fire] = best; self.gc[fire] = cube[fire]
+    on = self.phase > 0
+    if on.any():
+        t = self.t; theta = getattr(self, "theta", np.zeros(E)); gc = getattr(self, "gc", cube)
+        open_r, low = np.full(E, 0.05), np.full(E, 0.012)
+        r = np.where(t < 20, open_r, np.maximum(h - self.depth, 0.005))
+        z = np.where(t < 10, cube[:, 2] + h + 0.03, np.where(t < 28, low, low + self.rise * np.maximum(t - 28, 0)))
+        tgt = _encircle_targets(gc, h, theta, r, z)
+        close = np.clip(tgt - tips, -M1.STEP_MAX, M1.STEP_MAX)
+        mv = np.where(on[:, None, None], close, mv)
+        self.t[on] += 1
+        done = on & (self.t >= 80); self.phase[done] = 0
+    return np.clip(O[:, M1.TIP] + mv.reshape(-1, 9), M1.LOW, M1.HIGH).astype(np.float32)
+
+
+HandBabble._encircle = _encircle
 
 
 class Experience:
@@ -127,6 +178,7 @@ def main():
     ap.add_argument("--babble", default="points", help="exploration: points (fingertips to random points) | hand (synergies)")
     ap.add_argument("--mind", default="{}", help="JSON keyword arguments for every Mind (e.g. synergy, H, aim)")
     ap.add_argument("--reflex", type=float, default=0.0, help="hand babbling: chance per step of the grasp reflex")
+    ap.add_argument("--careful", type=int, default=0, help="the careful grasp reflex (always a squeeze, slow rise)")
     ap.add_argument("--arms", default="", help="comma-separated arm names to test (default: all)")
     ap.add_argument("--learn_only", type=int, default=0, help="stop after learning (model.pt, history, experience)")
     ap.add_argument("--parent", default="", help="a grown MU's model.pt: it sets up the child's practice worlds (OBS 5.98)")
@@ -224,7 +276,7 @@ def main():
         t0 = time.time()
         for _ in range(a.explore):
             n, s = train_names()
-            explorer = (HandBabble(a.workers, rng, reflex=a.reflex) if a.babble == "hand"
+            explorer = (HandBabble(a.workers, rng, reflex=a.reflex, careful=bool(a.careful)) if a.babble == "hand"
                     else (lambda O: P.explore_action(O, rng)))
             _, d = episode(pool, n, s, explorer, record=True, bench=a.task); X.add(d)
         log(f"explored {len(X)} transitions in {time.time() - t0:.0f}s")
