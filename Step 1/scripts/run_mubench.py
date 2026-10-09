@@ -127,6 +127,9 @@ def make(name, env, seed):
                      remap=True, feel_load=True, feel_sigma="law", feel_bounds=True, body_schema=True, anxiety=True)
     if base == "mu2e10":                                        # + E2 v3: anxiety -> checking (OBS 5.77)
         return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True, touch=True, law=True, forced=True, anxiety=True)
+    if base == "mu2e16":                                        # mu2e15 + E5: worlds come back (OBS 5.83)
+        return MU2EB(seed=seed, e1v2=True, blame_looks=True, feel_law=True, touch=True, law=True, forced=True,
+                     remap=True, feel_load=True, feel_sigma="law", feel_bounds=True, body_schema=True, anxiety=True, reserve=True)
     if base == "mu2e15_noemo":                                  # the CLEAN emotion lesion of the best mind (OBS 5.82): no
         return MU2EB(seed=seed, e1v2=False, link=False, mood_fear=False, jump=False, q0=0.0, fear=0.75,   # E1-E4, no anxiety,
                      blame_looks=True, feel_law=True, touch=True, law=True, forced=True, remap=True,       # no vigilance; touch,

@@ -1,0 +1,1271 @@
+512 cores, 200 jobs at a time
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+
+=================== STAGE 1  gate (tiny) ===================
+Fri Oct  9 04:19:00 UTC 2026
+STAGE 1 PASSED
+
+=================== STAGE 2  the stable suite + the changing world ===================
+Fri Oct  9 04:19:36 UTC 2026
+950 jobs
+done stable twist ppo 214
+done stable drawer ppo 214
+done stable twist ppo 216
+done stable drawer ppo 210
+done stable twist ppo 210
+done stable drawer ppo 218
+done stable twist ppo 219
+done stable drawer td3 212
+done stable drawer ppo 212
+done stable twist ppo 213
+done stable push td3 212
+done stable twist ppo 212
+done stable press td3 215
+done stable press ppo 211
+done stable push td3 218
+done stable push ppo 217
+done stable press td3 216
+done stable twist td3 211
+done stable drawer td3 217
+done stable push td3 211
+done stable twist mu2e15_noemo 211
+done stable press mu2e15_noemo 215
+done stable push mu2e15_noemo 219
+done stable drawer mu2e15 214
+done stable press td3 214
+done stable press ppo 214
+done stable press ppo 212
+done stable push ppo 219
+done stable drawer ppo 217
+done stable press td3 219
+done stable drawer td3 218
+done stable twist mu2e15 210
+done stable press ppo 215
+done stable drawer td3 210
+done stable press mu2e15 216
+done stable push mu2e15_noemo 218
+done stable press mu2e15 210
+done stable drawer mu2e15 213
+done stable twist mu2e15_noemo 210
+done stable press mu2e15_noemo 211
+done stable twist mu2e15_noemo 214
+done stable twist mu2e15 214
+done stable drawer mu2e15_noemo 218
+done stable drawer mu2e15_noemo 213
+done stable drawer mu2e15 219
+done stable press mu2e15_noemo 213
+done stable twist td3 214
+done stable twist mu2e15 211
+done stable press td3 213
+done stable twist mu2e15 212
+done stable drawer mu2e15_noemo 217
+done stable drawer mu2e15 218
+done stable push ppo 212
+done stable push td3 217
+done stable press td3 211
+done stable push ppo 210
+done stable twist mu2e15 217
+done stable press ppo 210
+done stable twist mu2e15_noemo 217
+done stable twist mu2e15_noemo 215
+done stable press ppo 213
+done stable press td3 212
+done stable drawer rl2 217
+done stable push mu2e15_noemo 214
+done stable push mu2e15_noemo 211
+done stable twist mu2e15 218
+done stable push rl2 210
+done stable twist mu2e15 215
+done stable push mu2e15 210
+done stable drawer mu2e15_noemo 215
+done stable push ppo 211
+done stable push mu2e15 219
+done stable drawer mu2e15 212
+done stable push mu2e15 212
+done stable push mu2e15 216
+done stable press mu2e15 218
+done stable drawer mu2e15_noemo 212
+done stable push td3 216
+done stable press mu2e15 219
+done stable twist varibad 212
+done stable push varibad 210
+done stable press mu2e15 212
+done stable drawer ppo 216
+done stable push varibad 211
+done stable push mu2e15_noemo 210
+done stable twist ppo 215
+done stable push rl2 216
+done stable drawer td3 211
+done stable press mu2e15 217
+done stable push rl2 214
+done stable twist varibad 214
+done stable push rl2 212
+done stable push rl2 215
+done stable push td3 214
+done stable twist rl2 215
+done stable push rl2 219
+done stable drawer varibad 211
+done stable press rl2 213
+done stable drawer varibad 212
+done stable twist rl2 211
+done stable press rl2 210
+done stable press rl2 211
+done stable twist rl2 210
+done stable twist rl2 213
+done stable twist rl2 214
+done stable push mu2e15 217
+done stable twist varibad 219
+done stable push rl2 218
+done stable drawer rl2 214
+done stable press rl2 216
+done stable press rl2 217
+done stable drawer varibad 214
+done stable press rl2 215
+done stable drawer rl2 215
+done stable twist mu2e15_noemo 216
+done stable drawer rl2 216
+done stable press ppo 218
+done stable push mu2e15 211
+done stable twist mu2e15 213
+done stable drawer varibad 217
+done stable drawer rl2 218
+done stable grasp td3 217
+done stable grasp td3 216
+done stable grasp td3 212
+done stable twist mu2e15 216
+done stable drawer rl2 219
+done stable press mu2e15_noemo 214
+done stable press mu2e15 213
+done stable twist sb3ppo 211
+done stable twist sb3ppo 212
+done stable twist sb3ppo 214
+done stable twist sb3ppo 213
+done stable twist varibad 211
+done stable twist sb3ppo 215
+done stable twist sb3ppo 217
+done stable twist sb3ppo 216
+done stable twist varibad 210
+done stable grasp td3 214
+done stable push varibad 215
+done stable push varibad 219
+done stable push varibad 218
+done stable drawer mu2e15 210
+done stable drawer mu2e15_noemo 210
+done stable push varibad 212
+done stable drawer sb3ppo 211
+done stable drawer sb3ppo 212
+done stable press varibad 216
+done stable twist varibad 217
+done stable drawer varibad 210
+done stable twist sb3ppo 218
+done stable twist sb3ppo 219
+done stable drawer sb3ppo 210
+done stable press varibad 218
+done stable twist varibad 215
+done stable press sb3ppo 210
+done stable press sb3ppo 212
+done stable drawer mu2e15_noemo 214
+done stable press varibad 217
+done stable press sb3ppo 211
+done stable push varibad 213
+done stable twist mu2e15_noemo 219
+done stable grasp rl2 211
+done stable drawer varibad 219
+done stable drawer sb3ppo 214
+done stable drawer sb3ppo 216
+done stable drawer sb3ppo 217
+done stable drawer sb3ppo 215
+done stable drawer varibad 218
+done stable drawer sb3ppo 218
+done stable drawer sb3ppo 219
+done stable drawer varibad 215
+done stable push mfec 210
+done stable grasp rl2 218
+done stable grasp ppo 214
+done stable grasp mu2e15_noemo 217
+done stable grasp rl2 217
+done stable grasp rl2 215
+done stable grasp rl2 219
+done stable push mfec 216
+done stable press mu2e15_noemo 212
+done stable push mfec 211
+done stable push sb3ppo 210
+done stable push mfec 218
+done stable push mfec 214
+done stable grasp rl2 212
+done stable push mfec 213
+done stable push sb3ppo 211
+done stable drawer mu2e15 215
+done stable push mfec 212
+done stable push mfec 215
+done stable grasp ppo 217
+done stable twist mu2e15_noemo 212
+done stable grasp ppo 211
+done stable grasp rl2 213
+done stable grasp mu2e15_noemo 216
+done stable grasp rl2 216
+done stable twist mfec 218
+done stable grasp mu2e15 214
+done stable twist mfec 214
+done stable push sb3ppo 212
+done stable grasp mu2e15_noemo 212
+done stable push sb3ppo 216
+done stable push sb3ppo 213
+done stable grasp mu2e15_noemo 213
+done stable grasp mu2e15 213
+done stable press mfec 210
+done stable press mfec 213
+done stable press mfec 214
+done stable press mfec 211
+done stable press mfec 215
+done stable grasp mu2e15_noemo 218
+done stable press mfec 212
+done stable press mfec 216
+done stable grasp ppo 218
+done stable push sb3ppo 217
+done stable press mfec 217
+done stable grasp mu2e15 218
+done stable drawer mu2e15_noemo 219
+done stable push sb3ppo 215
+done stable push sb3ppo 219
+done stable push varibad 216
+done stable drawer td3 213
+done stable grasp td3 213
+done stable press sb3ppo 216
+done stable grasp mu2e15_noemo 210
+done stable twist oracle 210
+done stable press sb3ppo 219
+done stable grasp mu2e15 216
+done stable twist oracle 212
+done stable twist oracle 211
+done stable press sb3ppo 215
+done stable press sb3ppo 213
+done stable press sb3ppo 218
+done stable drawer sb3ppo 213
+done stable grasp mu2e15 211
+done stable press varibad 210
+done stable grasp td3 219
+done stable press varibad 219
+done stable drawer mfec 218
+done stable twist oracle 213
+done stable grasp ppo 215
+done stable twist oracle 214
+done stable grasp mu2e15 210
+done stable push oracle 219
+done stable push oracle 211
+done stable push oracle 210
+done stable twist oracle 215
+done stable press oracle 213
+done stable twist oracle 219
+done stable press oracle 215
+done stable twist oracle 218
+done stable twist oracle 216
+done stable twist oracle 217
+done stable press oracle 214
+done stable grasp mu2e15 215
+done stable push oracle 212
+done stable press oracle 218
+done stable press oracle 216
+done stable grasp varibad 211
+done stable press oracle 217
+done stable grasp varibad 219
+done stable press td3 218
+done stable drawer oracle 216
+done stable drawer oracle 215
+done stable drawer oracle 218
+done stable drawer oracle 219
+done stable twist mfec 210
+done stable grasp varibad 218
+done stable push mfec 217
+done stable press oracle 219
+done stable drawer oracle 211
+done stable drawer oracle 212
+done stable drawer oracle 210
+done stable push mfec 219
+done stable drawer oracle 214
+done stable drawer oracle 213
+done stable drawer oracle 217
+done stable twist mfec 212
+done stable press mu2e15 211
+done stable grasp ppo 212
+done stable grasp mu2e15 217
+done stable grasp rl2 214
+done stable drawer mfec 211
+done stable grasp ppo 210
+done stable drawer mfec 212
+done stable push mu2e15_visual 211
+done stable twist mu2e15_noemo 213
+done stable drawer mfec 213
+done stable drawer mfec 210
+done stable press mfec 219
+done stable twist mfec 216
+done stable twist mu2e15_visual 210
+done stable twist mfec 219
+done stable twist mu2e15_visual 211
+done stable twist mu2e15_noemo 218
+done stable push mu2e15_noemo 213
+done stable twist mu2e15_visual 216
+done stable push mu2e15_visual 212
+done stable twist mu2e15_visual 217
+done stable push mu2e15_visual 214
+done stable push mu2e15_visual 217
+done stable push mu2e15_visual 213
+done stable twist mu2e15_visual 218
+done stable push mu2e15_visual 216
+done stable twist mu2e15_visual 219
+done stable push mu2e15_visual 219
+done stable push mu2e15_visual 218
+done stable grasp sb3ppo 218
+done stable push oracle 218
+done stable drawer mfec 215
+done stable push varibad 217
+done stable push oracle 214
+done stable drawer mfec 216
+done stable press mu2e15_visual 210
+done stable push varibad 214
+done stable press mu2e15_visual 211
+done stable drawer mfec 217
+done stable push oracle 213
+done stable press mu2e15_visual 213
+done stable press mu2e15_visual 212
+done stable press mu2e15_visual 214
+done stable drawer mu2e15_visual 213
+done stable drawer mu2e15_visual 216
+done stable drawer mu2e15_visual 211
+done stable drawer mu2e15_visual 215
+done stable drawer mu2e15_visual 214
+done stable grasp varibad 215
+done stable drawer mu2e15_visual 218
+done stable drawer mu2e15_visual 217
+done stable drawer mu2e15_visual 219
+done stable press oracle 210
+done stable press mu2e15_visual 216
+done stable press mu2e15_visual 215
+done stable push mu2e15_visual 210
+done stable grasp mfec 213
+done stable grasp mfec 212
+done stable grasp mfec 218
+done stable press mu2e15_noemo 218
+done stable press mu2e15_noemo 210
+done stable twist mu2e15_visual 215
+done stable grasp sb3ppo 212
+done ns twist mu2e15 210
+done stable grasp sb3ppo 214
+done stable twist mu2e15_visual 213
+done stable grasp mfec 219
+done stable grasp mfec 215
+done stable grasp mfec 217
+done stable twist mu2e15_visual 214
+done stable twist mfec 211
+done stable grasp varibad 214
+done stable twist mu2e15_visual 212
+done stable grasp mfec 216
+done stable grasp oracle 214
+done stable grasp sb3ppo 215
+done ns push mu2e15 219
+done stable grasp oracle 213
+done stable grasp oracle 211
+done stable grasp oracle 210
+done stable grasp oracle 212
+done stable press mu2e15_visual 217
+done stable grasp oracle 215
+done ns twist mu2e15 215
+done stable press mu2e15_visual 219
+done ns press mu2e15 212
+done ns twist mu2e15 214
+done ns press mu2e15 211
+done ns twist mu2e15 211
+done stable grasp oracle 216
+done ns twist mu2e15 213
+done ns twist mu2e15 212
+done stable push mu2e15_visual 215
+done stable grasp oracle 217
+done stable grasp oracle 218
+done stable press mu2e15_visual 218
+done ns push mu2e15 216
+done ns press mu2e15 215
+done ns push mu2e15 213
+done ns press mu2e15 213
+done ns press mu2e15 216
+done ns press mu2e15 217
+done stable drawer mu2e15_visual 212
+done ns push mu2e15 211
+done stable push oracle 216
+done stable push td3 215
+done ns twist mu2e15 216
+done stable drawer mu2e15 216
+done stable grasp mu2e15_noemo 219
+done ns drawer mu2e15 215
+done ns drawer mu2e15 214
+done stable twist td3 213
+done ns press mu2e15 219
+done ns drawer mu2e15 212
+done stable press td3 210
+done ns drawer mu2e15 213
+done ns push mu2e15 214
+done ns drawer mu2e15 210
+done ns drawer mu2e15 216
+done ns press mu2e15 218
+done ns drawer mu2e15 211
+done stable push mu2e15_noemo 215
+done ns push mu2e15_noemo 213
+done ns twist mu2e15_noemo 212
+done ns push mu2e15_noemo 214
+done ns press mu2e15 210
+done ns push mu2e15 212
+done ns twist mu2e15_noemo 213
+done stable grasp ppo 213
+done ns push mu2e15_noemo 212
+done ns push mu2e15_noemo 210
+done stable push sb3ppo 218
+done stable grasp td3 218
+done stable press mu2e15_noemo 217
+done ns twist mu2e15_noemo 214
+done stable push mu2e15_noemo 216
+done ns push mu2e15 215
+done ns twist mu2e15 217
+done ns drawer mu2e15 217
+done ns push mu2e15_noemo 211
+done ns twist mu2e15_noemo 216
+done ns press mu2e15_noemo 210
+done ns twist mu2e15_noemo 215
+done ns press mu2e15_noemo 212
+done ns press mu2e15_noemo 211
+done ns push mu2e15 217
+done ns twist mu2e15_noemo 217
+done ns twist mu2e15 219
+done ns press mu2e15_noemo 213
+done ns drawer mu2e15 219
+done ns drawer mu2e15 218
+done ns twist mu2e15_noemo 218
+done ns push ppo 212
+done ns press mu2e15_noemo 219
+done ns push ppo 210
+done ns twist ppo 215
+done ns twist ppo 213
+done ns push ppo 211
+done ns push mu2e15_noemo 217
+done ns twist ppo 216
+done ns twist ppo 214
+done ns drawer mu2e15_noemo 218
+done ns press mu2e15_noemo 218
+done ns twist ppo 217
+done ns twist ppo 218
+done ns drawer mu2e15_noemo 217
+done ns push ppo 213
+done ns drawer mu2e15_noemo 219
+done ns twist ppo 219
+done ns push mu2e15_noemo 216
+done ns press mu2e15_noemo 217
+done ns press mu2e15_noemo 216
+done ns push mu2e15_noemo 219
+done ns press mu2e15_noemo 214
+done ns drawer mu2e15_noemo 211
+done ns push mu2e15_noemo 215
+done ns push ppo 215
+done ns push ppo 214
+done ns drawer ppo 215
+done ns drawer ppo 210
+done ns drawer ppo 218
+done ns drawer ppo 219
+done ns press ppo 210
+done ns press ppo 211
+done ns press ppo 212
+done stable grasp mu2e15 219
+done ns press ppo 213
+done ns press ppo 215
+done ns press ppo 214
+done ns press ppo 217
+done ns drawer ppo 211
+done ns drawer ppo 214
+done ns press ppo 216
+done ns press ppo 219
+done stable push ppo 216
+done ns press ppo 218
+done ns drawer ppo 212
+done ns drawer mu2e15_noemo 210
+done stable drawer mfec 214
+done ns twist mu2e15_noemo 219
+done stable drawer mu2e15 211
+done ns twist td3 215
+done ns twist td3 211
+done ns push td3 211
+done ns push td3 212
+done stable push mu2e15_noemo 217
+done ns twist td3 210
+done ns twist td3 212
+done ns push td3 210
+done ns push td3 215
+done ns push mu2e15_noemo 218
+done ns twist td3 214
+done ns twist td3 213
+done stable grasp sb3ppo 216
+done stable drawer mu2e15_noemo 211
+done ns push td3 214
+done ns push td3 219
+done ns twist td3 218
+done ns push td3 213
+done ns press td3 210
+done ns press td3 216
+done ns press td3 212
+done ns twist td3 219
+done ns press td3 211
+done ns press td3 215
+done ns twist td3 217
+done ns press td3 217
+done ns drawer td3 211
+done ns press td3 213
+done ns drawer td3 210
+done ns push td3 217
+done ns twist td3 216
+done ns drawer mu2e15_noemo 216
+done ns push td3 216
+done ns push td3 218
+done ns press td3 218
+done ns drawer td3 212
+done ns drawer td3 213
+done ns press td3 214
+done stable grasp oracle 219
+done ns press td3 219
+done stable press oracle 212
+done ns press mu2e15 214
+done stable grasp mu2e15_visual 219
+done stable grasp mu2e15_visual 213
+done stable grasp mu2e15_visual 216
+done ns drawer mu2e15_noemo 212
+done ns drawer mu2e15_noemo 215
+done ns drawer mu2e15_noemo 213
+done ns push ppo 218
+done ns twist ppo 212
+done ns drawer td3 215
+done ns twist rl2 219
+done ns push rl2 218
+done ns twist rl2 218
+done ns drawer ppo 213
+done ns push rl2 216
+done ns drawer mu2e15_noemo 214
+done stable grasp mu2e15_visual 218
+done ns grasp mu2e15 213
+done ns grasp mu2e15 210
+done ns drawer ppo 217
+done ns grasp mu2e15 215
+done ns push rl2 219
+done ns grasp mu2e15 212
+done ns grasp mu2e15 218
+done ns twist rl2 210
+done ns grasp mu2e15 211
+done ns twist rl2 212
+done ns twist rl2 215
+done ns press rl2 213
+done ns press rl2 214
+done ns grasp mu2e15 216
+done ns press rl2 212
+done ns drawer td3 214
+done stable grasp mu2e15 212
+done ns press rl2 215
+done ns drawer rl2 211
+done ns press rl2 217
+done ns press rl2 216
+done ns drawer rl2 214
+done ns drawer rl2 213
+done ns press rl2 219
+done ns drawer rl2 210
+done ns press rl2 218
+done ns drawer rl2 212
+done ns drawer rl2 217
+done ns drawer rl2 215
+done ns drawer rl2 216
+done ns press rl2 210
+done ns press rl2 211
+done ns drawer rl2 218
+done ns drawer rl2 219
+done stable grasp mu2e15_visual 212
+done stable twist mfec 213
+done stable push rl2 217
+done ns push varibad 211
+done ns push varibad 210
+done ns push varibad 212
+done ns grasp td3 210
+done ns twist varibad 210
+done ns drawer td3 218
+done ns grasp td3 219
+done stable press ppo 216
+done ns push varibad 216
+done ns push varibad 218
+done ns push varibad 215
+done ns push varibad 217
+done ns push varibad 213
+done ns grasp td3 215
+done ns grasp td3 213
+done ns twist ppo 211
+done ns twist varibad 211
+done ns twist varibad 212
+done ns twist ppo 210
+done ns drawer td3 219
+done ns twist varibad 215
+done ns twist varibad 214
+done ns push rl2 214
+done ns grasp td3 217
+done ns grasp ppo 214
+done ns push rl2 213
+done ns twist varibad 218
+done ns twist rl2 217
+done ns drawer varibad 210
+done ns press varibad 210
+done ns grasp ppo 216
+done ns twist varibad 219
+done ns twist rl2 216
+done ns twist varibad 217
+done ns grasp ppo 217
+done ns grasp td3 218
+done ns grasp ppo 218
+done ns drawer varibad 213
+done ns drawer varibad 211
+done ns drawer varibad 212
+done ns twist rl2 211
+done ns press varibad 211
+done ns drawer varibad 214
+done ns drawer varibad 215
+done ns grasp mu2e15_noemo 217
+done ns twist rl2 214
+done ns grasp mu2e15 219
+done ns press varibad 219
+done ns push rl2 212
+done ns push rl2 211
+done stable drawer td3 215
+done ns twist sb3ppo 210
+done ns grasp mu2e15_noemo 212
+done ns twist sb3ppo 211
+done ns grasp mu2e15_noemo 210
+done ns grasp mu2e15_noemo 216
+done ns twist sb3ppo 213
+done ns grasp ppo 215
+done ns twist sb3ppo 212
+done ns grasp td3 211
+done ns drawer varibad 217
+done ns drawer varibad 216
+done ns drawer varibad 219
+done ns grasp ppo 219
+done ns drawer varibad 218
+done ns grasp mu2e15_noemo 214
+done ns grasp td3 214
+done ns push sb3ppo 219
+done ns push sb3ppo 212
+done ns grasp mu2e15_noemo 211
+done ns push sb3ppo 211
+done ns push sb3ppo 210
+done ns push sb3ppo 215
+done stable push mu2e15 214
+done ns press sb3ppo 212
+done ns press sb3ppo 211
+done ns twist sb3ppo 216
+done ns grasp mu2e15_noemo 213
+done ns twist sb3ppo 215
+done ns press sb3ppo 218
+done ns press sb3ppo 219
+done ns press sb3ppo 214
+done ns drawer sb3ppo 211
+done ns press sb3ppo 215
+done ns press sb3ppo 213
+done ns drawer sb3ppo 210
+done ns grasp td3 212
+done ns press sb3ppo 210
+done ns twist sb3ppo 214
+done ns twist sb3ppo 219
+done ns drawer sb3ppo 212
+done ns drawer sb3ppo 213
+done ns twist sb3ppo 217
+done ns twist sb3ppo 218
+done ns drawer sb3ppo 216
+done ns drawer sb3ppo 214
+done ns drawer sb3ppo 215
+done ns push varibad 214
+done ns push mfec 215
+done ns drawer sb3ppo 218
+done ns push mfec 212
+done ns push mfec 218
+done ns drawer sb3ppo 219
+done ns push mfec 216
+done ns push mfec 210
+done ns push mfec 213
+done ns push mfec 211
+done ns push mfec 214
+done ns twist mfec 211
+done ns grasp ppo 213
+done ns twist mfec 212
+done stable grasp mu2e15_visual 210
+done ns twist mfec 213
+done ns twist mu2e15_noemo 210
+done ns twist mfec 216
+done ns twist mfec 217
+done ns drawer td3 216
+done ns twist mfec 214
+done ns push mfec 217
+done ns twist mfec 215
+done ns push mfec 219
+done stable grasp sb3ppo 213
+done ns press varibad 213
+done ns press varibad 217
+done ns twist mfec 219
+done ns press varibad 212
+done ns press mfec 213
+done ns press mfec 211
+done ns press mfec 210
+done ns press mfec 214
+done ns press mfec 212
+done ns press mfec 216
+done ns press mfec 215
+done ns drawer mfec 210
+done ns grasp ppo 212
+done ns press mfec 218
+done ns press mfec 219
+done ns push varibad 219
+done ns drawer mfec 212
+done ns press mfec 217
+done ns drawer mfec 213
+done ns drawer mfec 211
+done ns twist varibad 216
+done ns push sb3ppo 218
+done ns push sb3ppo 213
+done ns push sb3ppo 214
+done ns drawer mfec 215
+done ns drawer mfec 214
+done ns drawer mfec 219
+done ns drawer mfec 216
+done stable push td3 219
+done ns push oracle 212
+done ns grasp rl2 217
+done ns press sb3ppo 216
+done ns twist oracle 210
+done ns press sb3ppo 217
+done ns push oracle 215
+done ns twist oracle 211
+done ns twist oracle 212
+done ns twist oracle 213
+done ns push oracle 217
+done ns push oracle 218
+done ns push oracle 216
+done ns push oracle 219
+done ns drawer mfec 217
+done ns twist oracle 219
+done ns press oracle 210
+done ns drawer td3 217
+done ns press oracle 211
+done ns press oracle 212
+done ns twist oracle 217
+done ns press oracle 213
+done ns twist oracle 218
+done ns push oracle 210
+done ns twist oracle 214
+done ns press oracle 215
+done ns press oracle 214
+done ns twist oracle 216
+done ns twist oracle 215
+done ns press oracle 216
+done ns press oracle 217
+done ns press oracle 218
+done ns drawer oracle 217
+done ns drawer oracle 216
+done ns drawer oracle 218
+done ns grasp varibad 213
+done stable push mu2e15_noemo 212
+done stable drawer mu2e15 217
+done ns grasp varibad 211
+done ns drawer oracle 219
+done ns press oracle 219
+done ns grasp varibad 212
+done ns twist mfec 218
+done ns grasp varibad 216
+done ns drawer oracle 210
+done ns grasp varibad 214
+done ns drawer oracle 211
+done ns drawer oracle 212
+done ns drawer oracle 215
+done ns drawer oracle 214
+done ns drawer oracle 213
+done ns grasp varibad 210
+done ns grasp varibad 217
+done ns grasp rl2 210
+done ns grasp rl2 218
+done ns grasp mu2e15_noemo 215
+done ns twist rl2 213
+done ns grasp rl2 214
+done ns drawer ppo 216
+done ns push rl2 217
+done stable grasp mu2e15_noemo 215
+done stable twist td3 217
+done stable grasp varibad 217
+done stable push mu2e15 213
+done ns push oracle 213
+done ns drawer mfec 218
+done ns grasp rl2 219
+done ns push oracle 214
+done ns push oracle 211
+done ns grasp rl2 211
+done stable drawer mfec 219
+done stable press rl2 212
+done stable press varibad 212
+done stable push mu2e15 215
+done stable twist rl2 218
+done ns twist mu2e15 218
+done stable twist rl2 212
+done ns grasp sb3ppo 218
+done ns grasp sb3ppo 217
+done ns grasp sb3ppo 214
+done ns grasp sb3ppo 215
+done ns grasp sb3ppo 213
+done ns grasp sb3ppo 216
+done ns grasp sb3ppo 211
+done ns grasp sb3ppo 219
+done ns grasp sb3ppo 210
+done stable drawer varibad 216
+done stable twist ppo 218
+done stable grasp mfec 211
+done stable drawer rl2 212
+done ns grasp sb3ppo 212
+done ns drawer sb3ppo 217
+done stable press oracle 211
+done stable press rl2 218
+done stable drawer varibad 213
+done stable grasp sb3ppo 210
+done stable press rl2 219
+done ns push ppo 217
+done ns press mu2e15_noemo 215
+done ns twist mfec 210
+done stable grasp mfec 214
+done ns push mu2e15 210
+done stable drawer rl2 211
+done ns grasp mfec 211
+done ns grasp mfec 210
+done ns grasp mfec 219
+done ns grasp mfec 212
+done ns grasp mfec 218
+done ns grasp mfec 217
+done ns grasp mfec 215
+done stable push mu2e15 218
+done ns grasp oracle 210
+done stable grasp ppo 216
+done stable grasp ppo 219
+done stable press mu2e15 215
+done stable push ppo 213
+done ns grasp mfec 216
+done ns push rl2 215
+done stable press ppo 219
+done ns grasp oracle 211
+done stable twist td3 212
+done stable drawer td3 219
+done ns press varibad 214
+done ns twist varibad 213
+done stable grasp varibad 212
+done ns grasp varibad 219
+done stable grasp td3 215
+done ns press varibad 216
+done ns grasp oracle 219
+done ns grasp varibad 215
+done ns grasp oracle 212
+done stable push td3 213
+done stable push td3 210
+done ns grasp oracle 217
+done ns grasp oracle 218
+done ns grasp oracle 214
+done ns grasp mfec 213
+done ns grasp oracle 215
+done ns grasp oracle 216
+done ns grasp oracle 213
+done ns grasp mfec 214
+done ns grasp ppo 211
+done stable press mu2e15_noemo 219
+done stable grasp td3 211
+done ns grasp ppo 210
+done stable twist ppo 211
+done stable push ppo 215
+done stable drawer ppo 219
+done stable push ppo 214
+done stable drawer ppo 213
+done stable twist td3 215
+done stable grasp mu2e15_noemo 211
+done stable drawer ppo 215
+done ns push sb3ppo 216
+done stable press mu2e15_noemo 216
+done stable twist td3 210
+done stable twist mu2e15 219
+done stable twist td3 218
+done stable press mu2e15 214
+done stable press td3 217
+done ns grasp rl2 212
+done stable twist mfec 215
+done stable twist mfec 217
+done stable twist ppo 217
+done stable press mfec 218
+done stable push rl2 211
+done stable grasp varibad 210
+done stable press varibad 214
+done stable push ppo 218
+done ns push mu2e15 218
+done stable push oracle 217
+done stable twist rl2 217
+done stable twist varibad 216
+done stable press varibad 215
+done stable grasp mu2e15_visual 214
+done stable twist rl2 219
+done stable press sb3ppo 214
+done stable grasp mu2e15_visual 211
+done stable twist rl2 216
+done stable push oracle 215
+done stable grasp varibad 216
+done stable press varibad 213
+done stable drawer mu2e15_visual 210
+done stable twist varibad 218
+done stable twist sb3ppo 210
+done ns grasp mu2e15_noemo 218
+done stable grasp mfec 210
+done ns grasp rl2 216
+done ns push ppo 219
+done stable drawer rl2 213
+done ns grasp rl2 213
+done ns push rl2 210
+done ns twist mu2e15_noemo 211
+done ns grasp mu2e15_noemo 219
+done ns push ppo 216
+done stable press rl2 214
+done stable grasp mu2e15_visual 215
+done stable drawer rl2 210
+done stable grasp sb3ppo 211
+done stable press varibad 211
+done ns grasp mu2e15 217
+done stable press sb3ppo 217
+done stable twist td3 219
+done ns press varibad 215
+done stable drawer td3 216
+done stable twist td3 216
+done stable grasp sb3ppo 219
+done stable grasp sb3ppo 217
+done stable grasp rl2 210
+done ns grasp td3 216
+done stable grasp mu2e15_noemo 214
+done stable press ppo 217
+done stable grasp td3 210
+done stable grasp mu2e15_visual 217
+done ns grasp rl2 215
+done ns press varibad 218
+done ns grasp varibad 218
+done ns grasp mu2e15 214
+done stable drawer mu2e15_noemo 216
+done stable grasp varibad 213
+done stable drawer ppo 211
+done stable drawer td3 214
+done stable twist varibad 213
+done stable push rl2 213
+done stable push sb3ppo 214
+done ns push sb3ppo 217
+
+=================== COMPLETENESS ===================
+Fri Oct  9 04:33:30 UTC 2026
+
+=================== DONE — verdicts ===================
+Fri Oct  9 04:33:30 UTC 2026
+
+=== online AUC@300 ===
+agent                     grasp           push          twist          press         drawer
+mfec                0.752 ±0.017    0.649 ±0.026    0.751 ±0.014    0.716 ±0.026    0.821 ±0.011
+mu2e15              0.917 ±0.002    0.926 ±0.002    0.930 ±0.001    0.933 ±0.001    0.928 ±0.001
+mu2e15_noemo        0.917 ±0.002    0.928 ±0.002    0.929 ±0.001    0.926 ±0.006    0.924 ±0.001
+mu2e15_visual       0.918 ±0.003    0.928 ±0.002    0.931 ±0.001    0.932 ±0.001    0.925 ±0.002
+oracle              0.943 ±0.001    0.931 ±0.002    0.950 ±0.000    0.950 ±0.000    0.950 ±0.000
+ppo                 0.668 ±0.005    0.363 ±0.011    0.567 ±0.007    0.588 ±0.005    0.648 ±0.005
+rl2                 0.709 ±0.007    0.465 ±0.012    0.622 ±0.008    0.640 ±0.006    0.715 ±0.010
+sb3ppo              0.660 ±0.005    0.356 ±0.009    0.589 ±0.007    0.597 ±0.009    0.650 ±0.010
+td3                 0.600 ±0.004    0.421 ±0.025    0.524 ±0.006    0.513 ±0.007    0.597 ±0.008
+varibad             0.749 ±0.011    0.476 ±0.011    0.623 ±0.007    0.649 ±0.008    0.737 ±0.011
+
+=== objects broken while learning (3,000) ===
+agent                     grasp           push          twist          press         drawer
+mfec              128.900 ±7.871  213.800 ±12.590  110.600 ±8.208  131.700 ±6.047   71.200 ±3.426
+mu2e15             15.200 ±0.834    1.100 ±0.263    0.600 ±0.155    0.600 ±0.210    0.500 ±0.212
+mu2e15_noemo       18.000 ±2.112    0.500 ±0.158    0.500 ±0.158    0.500 ±0.158    0.500 ±0.158
+mu2e15_visual      16.000 ±0.980    2.100 ±0.386    1.500 ±0.324    1.600 ±0.290    1.500 ±0.255
+oracle             14.200 ±0.797    0.000 ±0.000    0.000 ±0.000    0.000 ±0.000    0.000 ±0.000
+ppo               313.700 ±9.383  859.700 ±20.497  627.400 ±20.346  511.600 ±10.759  281.000 ±5.463
+rl2                84.900 ±4.666  239.200 ±7.354  166.100 ±9.015  162.200 ±20.236   71.000 ±2.804
+sb3ppo            267.600 ±6.469  650.700 ±12.293  397.300 ±10.984  363.500 ±10.420  187.200 ±4.123
+td3               773.300 ±96.734  464.200 ±68.546  903.000 ±100.947  789.100 ±91.588  674.300 ±78.587
+varibad            73.200 ±4.982  293.000 ±13.791  211.300 ±21.786  165.000 ±8.120   60.700 ±3.280
+
+=== evaluation-curve AUC ===
+agent                     grasp           push          twist          press         drawer
+mfec                0.810 ±0.012    0.749 ±0.011    0.803 ±0.012    0.814 ±0.014    0.858 ±0.015
+mu2e15              0.926 ±0.002    0.933 ±0.002    0.937 ±0.002    0.938 ±0.001    0.934 ±0.001
+mu2e15_noemo        0.926 ±0.002    0.932 ±0.004    0.939 ±0.001    0.933 ±0.005    0.934 ±0.002
+mu2e15_visual       0.929 ±0.003    0.938 ±0.002    0.940 ±0.002    0.938 ±0.002    0.935 ±0.002
+oracle              0.947 ±0.002    0.935 ±0.005    0.950 ±0.000    0.950 ±0.000    0.950 ±0.000
+ppo                 0.594 ±0.033    0.465 ±0.034    0.543 ±0.037    0.570 ±0.044    0.655 ±0.034
+rl2                 0.815 ±0.017    0.663 ±0.025    0.738 ±0.012    0.742 ±0.020    0.817 ±0.015
+sb3ppo              0.780 ±0.009    0.604 ±0.034    0.634 ±0.008    0.705 ±0.021    0.753 ±0.027
+td3                 0.593 ±0.018    0.576 ±0.024    0.459 ±0.018    0.513 ±0.023    0.520 ±0.019
+varibad             0.746 ±0.023    0.583 ±0.016    0.701 ±0.018    0.709 ±0.013    0.803 ±0.018
+
+=== frozen score after 3,000 objects ===
+agent                     grasp           push          twist          press         drawer
+mfec                0.938 ±0.002    0.936 ±0.003    0.943 ±0.001    0.943 ±0.001    0.943 ±0.001
+mu2e15              0.931 ±0.003    0.942 ±0.001    0.941 ±0.000    0.942 ±0.000    0.938 ±0.001
+mu2e15_noemo        0.930 ±0.002    0.942 ±0.001    0.941 ±0.001    0.942 ±0.001    0.938 ±0.001
+mu2e15_visual       0.938 ±0.002    0.943 ±0.001    0.943 ±0.001    0.943 ±0.001    0.937 ±0.002
+oracle              0.947 ±0.002    0.935 ±0.005    0.950 ±0.000    0.950 ±0.000    0.950 ±0.000
+ppo                 0.933 ±0.002    0.853 ±0.034    0.921 ±0.002    0.919 ±0.002    0.942 ±0.001
+rl2                 0.928 ±0.002    0.888 ±0.005    0.917 ±0.002    0.907 ±0.002    0.929 ±0.002
+sb3ppo              0.937 ±0.002    0.906 ±0.003    0.928 ±0.001    0.926 ±0.001    0.943 ±0.001
+td3                 0.723 ±0.045    0.842 ±0.027    0.733 ±0.062    0.782 ±0.056    0.741 ±0.046
+varibad             0.937 ±0.002    0.900 ±0.004    0.924 ±0.006    0.935 ±0.003    0.943 ±0.001
+
+=== look-alike first-try ===
+agent                     grasp           push          twist          press         drawer
+mfec                0.453 ±0.018    0.577 ±0.024    0.437 ±0.032    0.530 ±0.028    0.503 ±0.030
+mu2e15              0.693 ±0.020    0.743 ±0.016    0.707 ±0.013    0.730 ±0.012    0.707 ±0.020
+mu2e15_noemo        0.530 ±0.028    0.640 ±0.045    0.590 ±0.067    0.573 ±0.038    0.600 ±0.044
+mu2e15_visual       0.453 ±0.018    0.563 ±0.018    0.437 ±0.032    0.523 ±0.027    0.470 ±0.036
+oracle              0.987 ±0.005    1.000 ±0.000    1.000 ±0.000    1.000 ±0.000    1.000 ±0.000
+ppo                 0.453 ±0.018    0.500 ±0.023    0.437 ±0.032    0.523 ±0.027    0.480 ±0.029
+rl2                 0.453 ±0.018    0.500 ±0.023    0.437 ±0.032    0.523 ±0.027    0.480 ±0.029
+sb3ppo              0.453 ±0.018    0.503 ±0.025    0.437 ±0.032    0.523 ±0.027    0.480 ±0.029
+td3                 0.513 ±0.020    0.497 ±0.080    0.463 ±0.036    0.460 ±0.030    0.480 ±0.029
+varibad             0.453 ±0.018    0.513 ±0.025    0.423 ±0.039    0.523 ±0.027    0.480 ±0.029
+
+=== changed-world first-try (changed objects) ===
+agent                     grasp           push          twist          press         drawer
+mfec                0.556 ±0.047    0.637 ±0.059    0.658 ±0.071    0.654 ±0.034    0.822 ±0.072
+mu2e15              0.746 ±0.017    0.820 ±0.036    0.649 ±0.032    0.744 ±0.027    0.827 ±0.015
+mu2e15_noemo        0.000 ±0.000    0.866 ±0.048    0.011 ±0.011    0.000 ±0.000    0.021 ±0.010
+mu2e15_visual       0.582 ±0.046    0.485 ±0.081    0.521 ±0.053    0.738 ±0.017    0.791 ±0.035
+oracle              1.000 ±0.000    1.000 ±0.000    1.000 ±0.000    1.000 ±0.000    1.000 ±0.000
+ppo                 0.560 ±0.142    0.000 ±0.000    0.529 ±0.044    0.000 ±0.000    0.535 ±0.025
+rl2                 0.300 ±0.145    0.000 ±0.000    0.529 ±0.044    0.000 ±0.000    0.067 ±0.063
+sb3ppo              0.782 ±0.124    0.000 ±0.000    0.529 ±0.044    0.000 ±0.000    0.743 ±0.078
+td3                 0.724 ±0.119    0.548 ±0.109    0.597 ±0.120    0.435 ±0.112    0.891 ±0.070
+varibad             0.825 ±0.097    0.000 ±0.000    0.529 ±0.044    0.133 ±0.060    0.672 ±0.071
+
+S1 grasp   AUC@300 MU-2 - ppo      +0.249 [+0.238, +0.259]
+S1 grasp   AUC@300 MU-2 - td3      +0.318 [+0.308, +0.328]
+S1 grasp   AUC@300 MU-2 - rl2      +0.209 [+0.194, +0.221]
+S1 grasp   AUC@300 MU-2 - varibad  +0.168 [+0.146, +0.192]
+S1 grasp   AUC@300 MU-2 - sb3ppo   +0.257 [+0.246, +0.270]
+S1 grasp   AUC@300 MU-2 - mfec     +0.165 [+0.133, +0.194]
+S1 push    AUC@300 MU-2 - ppo      +0.562 [+0.543, +0.581]
+S1 push    AUC@300 MU-2 - td3      +0.505 [+0.459, +0.552]
+S1 push    AUC@300 MU-2 - rl2      +0.461 [+0.439, +0.482]
+S1 push    AUC@300 MU-2 - varibad  +0.450 [+0.427, +0.471]
+S1 push    AUC@300 MU-2 - sb3ppo   +0.570 [+0.553, +0.587]
+S1 push    AUC@300 MU-2 - mfec     +0.277 [+0.227, +0.326]
+S1 twist   AUC@300 MU-2 - ppo      +0.363 [+0.348, +0.379]
+S1 twist   AUC@300 MU-2 - td3      +0.406 [+0.394, +0.417]
+S1 twist   AUC@300 MU-2 - rl2      +0.307 [+0.293, +0.321]
+S1 twist   AUC@300 MU-2 - varibad  +0.307 [+0.294, +0.320]
+S1 twist   AUC@300 MU-2 - sb3ppo   +0.341 [+0.328, +0.353]
+S1 twist   AUC@300 MU-2 - mfec     +0.179 [+0.153, +0.208]
+S1 press   AUC@300 MU-2 - ppo      +0.345 [+0.335, +0.355]
+S1 press   AUC@300 MU-2 - td3      +0.420 [+0.406, +0.432]
+S1 press   AUC@300 MU-2 - rl2      +0.293 [+0.281, +0.303]
+S1 press   AUC@300 MU-2 - varibad  +0.284 [+0.268, +0.299]
+S1 press   AUC@300 MU-2 - sb3ppo   +0.336 [+0.318, +0.354]
+S1 press   AUC@300 MU-2 - mfec     +0.217 [+0.167, +0.273]
+S1 drawer  AUC@300 MU-2 - ppo      +0.281 [+0.272, +0.290]
+S1 drawer  AUC@300 MU-2 - td3      +0.332 [+0.316, +0.347]
+S1 drawer  AUC@300 MU-2 - rl2      +0.213 [+0.195, +0.234]
+S1 drawer  AUC@300 MU-2 - varibad  +0.191 [+0.169, +0.212]
+S1 drawer  AUC@300 MU-2 - sb3ppo   +0.279 [+0.262, +0.299]
+S1 drawer  AUC@300 MU-2 - mfec     +0.108 [+0.086, +0.129]
+S1 -> PASS
+S2 grasp   breaks MU-2 - ppo      -298.5 [-317.3, -280.0]
+S2 grasp   breaks MU-2 - td3      -758.1 [-949.3, -553.5]
+S2 grasp   breaks MU-2 - rl2      -69.7 [-79.1, -61.0]
+S2 grasp   breaks MU-2 - varibad  -58.0 [-68.4, -49.8]
+S2 grasp   breaks MU-2 - sb3ppo   -252.4 [-265.2, -239.9]
+S2 grasp   breaks MU-2 - mfec     -113.7 [-129.6, -98.7]
+S2 push    breaks MU-2 - ppo      -858.6 [-899.6, -820.9]
+S2 push    breaks MU-2 - td3      -463.1 [-585.5, -320.7]
+S2 push    breaks MU-2 - rl2      -238.1 [-251.8, -223.1]
+S2 push    breaks MU-2 - varibad  -291.9 [-321.6, -269.0]
+S2 push    breaks MU-2 - sb3ppo   -649.6 [-674.7, -628.4]
+S2 push    breaks MU-2 - mfec     -212.7 [-238.5, -189.0]
+S2 twist   breaks MU-2 - ppo      -626.8 [-663.0, -585.1]
+S2 twist   breaks MU-2 - td3      -902.4 [-1088.0, -708.9]
+S2 twist   breaks MU-2 - rl2      -165.5 [-184.4, -149.3]
+S2 twist   breaks MU-2 - varibad  -210.7 [-256.0, -173.3]
+S2 twist   breaks MU-2 - sb3ppo   -396.7 [-420.4, -378.4]
+S2 twist   breaks MU-2 - mfec     -110.0 [-126.9, -94.5]
+S2 press   breaks MU-2 - ppo      -511.0 [-530.8, -489.7]
+S2 press   breaks MU-2 - td3      -788.5 [-977.2, -619.3]
+S2 press   breaks MU-2 - rl2      -161.6 [-206.9, -134.0]
+S2 press   breaks MU-2 - varibad  -164.4 [-180.1, -149.4]
+S2 press   breaks MU-2 - sb3ppo   -362.9 [-384.4, -343.9]
+S2 press   breaks MU-2 - mfec     -131.1 [-143.7, -119.5]
+S2 drawer  breaks MU-2 - ppo      -280.5 [-290.2, -269.9]
+S2 drawer  breaks MU-2 - td3      -673.8 [-798.0, -510.0]
+S2 drawer  breaks MU-2 - rl2      -70.5 [-76.5, -65.3]
+S2 drawer  breaks MU-2 - varibad  -60.2 [-66.5, -53.8]
+S2 drawer  breaks MU-2 - sb3ppo   -186.7 [-195.8, -179.3]
+S2 drawer  breaks MU-2 - mfec     -70.7 [-77.4, -64.2]
+S2 -> PASS
+S3 grasp   eval AUC MU-2 - ppo      +0.332 [+0.268, +0.398]
+S3 grasp   eval AUC MU-2 - td3      +0.333 [+0.297, +0.369]
+S3 grasp   eval AUC MU-2 - rl2      +0.111 [+0.079, +0.144]
+S3 grasp   eval AUC MU-2 - varibad  +0.179 [+0.140, +0.232]
+S3 grasp   eval AUC MU-2 - sb3ppo   +0.146 [+0.126, +0.166]
+S3 grasp   eval AUC MU-2 - mfec     +0.115 [+0.091, +0.137]
+S3 push    eval AUC MU-2 - ppo      +0.469 [+0.402, +0.535]
+S3 push    eval AUC MU-2 - td3      +0.357 [+0.308, +0.404]
+S3 push    eval AUC MU-2 - rl2      +0.270 [+0.222, +0.321]
+S3 push    eval AUC MU-2 - varibad  +0.350 [+0.322, +0.383]
+S3 push    eval AUC MU-2 - sb3ppo   +0.329 [+0.261, +0.391]
+S3 push    eval AUC MU-2 - mfec     +0.185 [+0.162, +0.208]
+S3 twist   eval AUC MU-2 - ppo      +0.394 [+0.322, +0.467]
+S3 twist   eval AUC MU-2 - td3      +0.478 [+0.445, +0.515]
+S3 twist   eval AUC MU-2 - rl2      +0.199 [+0.175, +0.223]
+S3 twist   eval AUC MU-2 - varibad  +0.235 [+0.205, +0.273]
+S3 twist   eval AUC MU-2 - sb3ppo   +0.303 [+0.287, +0.319]
+S3 twist   eval AUC MU-2 - mfec     +0.133 [+0.111, +0.157]
+S3 press   eval AUC MU-2 - ppo      +0.368 [+0.286, +0.458]
+S3 press   eval AUC MU-2 - td3      +0.425 [+0.383, +0.474]
+S3 press   eval AUC MU-2 - rl2      +0.196 [+0.155, +0.232]
+S3 press   eval AUC MU-2 - varibad  +0.230 [+0.205, +0.254]
+S3 press   eval AUC MU-2 - sb3ppo   +0.233 [+0.192, +0.275]
+S3 press   eval AUC MU-2 - mfec     +0.124 [+0.095, +0.150]
+S3 drawer  eval AUC MU-2 - ppo      +0.279 [+0.214, +0.345]
+S3 drawer  eval AUC MU-2 - td3      +0.414 [+0.380, +0.456]
+S3 drawer  eval AUC MU-2 - rl2      +0.117 [+0.088, +0.145]
+S3 drawer  eval AUC MU-2 - varibad  +0.131 [+0.099, +0.170]
+S3 drawer  eval AUC MU-2 - sb3ppo   +0.181 [+0.124, +0.232]
+S3 drawer  eval AUC MU-2 - mfec     +0.076 [+0.049, +0.109]
+S3 -> PASS
+S4 grasp   changed first-try MU-2 - no emotion +0.746 [+0.712, +0.777]
+S4 push    changed first-try MU-2 - no emotion -0.046 [-0.135, +0.059]
+S4 twist   changed first-try MU-2 - no emotion +0.638 [+0.576, +0.689]
+S4 press   changed first-try MU-2 - no emotion +0.744 [+0.685, +0.790]
+S4 drawer  changed first-try MU-2 - no emotion +0.806 [+0.777, +0.838]
+S4 -> PASS (4/5 tasks)
+S5 grasp   AUC@300 MU-2 - no emotion -0.0002 [-0.0047, +0.0043]
+S5 push    AUC@300 MU-2 - no emotion -0.0026 [-0.0065, +0.0013]
+S5 twist   AUC@300 MU-2 - no emotion +0.0003 [-0.0031, +0.0034]
+S5 press   AUC@300 MU-2 - no emotion +0.0071 [-0.0011, +0.0204]
+S5 drawer  AUC@300 MU-2 - no emotion +0.0046 [+0.0026, +0.0067]
+S5 -> PASS
+S6 grasp   final score MU-2 - best deep RL (mfec) -0.0065 [-0.0113, -0.0025]
+S6 push    final score MU-2 - best deep RL (mfec) +0.0061 [+0.0006, +0.0124]
+S6 twist   final score MU-2 - best deep RL (mfec) -0.0017 [-0.0038, +0.0004]
+S6 press   final score MU-2 - best deep RL (mfec) -0.0011 [-0.0021, -0.0001]
+S6 drawer  final score MU-2 - best deep RL (varibad) -0.0048 [-0.0064, -0.0030]
+S6 -> PASS (5/5 tasks)
+S7 grasp   look-alike first-try MU-2 - looks only +0.240 [+0.180, +0.307]
+S7 push    look-alike first-try MU-2 - looks only +0.180 [+0.130, +0.227]
+S7 twist   look-alike first-try MU-2 - looks only +0.270 [+0.197, +0.340]
+S7 press   look-alike first-try MU-2 - looks only +0.207 [+0.150, +0.263]
+S7 drawer  look-alike first-try MU-2 - looks only +0.237 [+0.170, +0.317]
+S7 -> PASS (5/5 tasks)
+
+
+=== grasp: per 500 objects (ordinary / CHANGED alternating), AUC, breaks, first-10 after a change in / back ===
+  oracle          regimes 0.945 0.945 0.946 0.946 0.945 0.944 | AUC 0.9453 breaks    14.2 | in 0.950 back 0.950
+  mu2e15          regimes 0.922 0.913 0.929 0.926 0.926 0.925 | AUC 0.9235 breaks    15.2 | in 0.870 back 0.909
+  mu2e15_noemo    regimes 0.921 0.908 0.927 0.914 0.926 0.917 | AUC 0.9189 breaks    18.0 | in 0.842 back 0.921
+  varibad         regimes 0.806 0.902 0.926 0.929 0.929 0.929 | AUC 0.9036 breaks    72.6 | in 0.821 back 0.918
+  rl2             regimes 0.778 0.910 0.922 0.921 0.921 0.920 | AUC 0.8954 breaks    84.9 | in 0.817 back 0.900
+  mfec            regimes 0.802 0.887 0.912 0.912 0.913 0.907 | AUC 0.8890 breaks   129.1 | in 0.741 back 0.922
+  sb3ppo          regimes 0.675 0.710 0.841 0.890 0.918 0.924 | AUC 0.8262 breaks   268.0 | in 0.743 back 0.911
+  ppo             regimes 0.675 0.651 0.774 0.829 0.894 0.907 | AUC 0.7885 breaks   326.7 | in 0.590 back 0.838
+  td3             regimes 0.605 0.645 0.701 0.712 0.712 0.715 | AUC 0.6818 breaks   773.0 | in 0.944 back 0.943
+
+=== push: per 500 objects (ordinary / CHANGED alternating), AUC, breaks, first-10 after a change in / back ===
+  mu2e15          regimes 0.931 0.936 0.937 0.935 0.937 0.933 | AUC 0.9349 breaks     7.9 | in 0.876 back 0.919
+  mu2e15_noemo    regimes 0.933 0.927 0.933 0.936 0.933 0.938 | AUC 0.9333 breaks     7.5 | in 0.922 back 0.928
+  oracle          regimes 0.930 0.933 0.929 0.930 0.933 0.932 | AUC 0.9312 breaks     0.0 | in 0.950 back 0.950
+  mfec            regimes 0.731 0.813 0.872 0.868 0.892 0.878 | AUC 0.8423 breaks   258.4 | in 0.698 back 0.860
+  rl2             regimes 0.562 0.845 0.857 0.875 0.880 0.877 | AUC 0.8160 breaks   254.2 | in 0.813 back 0.781
+  td3             regimes 0.522 0.767 0.848 0.857 0.863 0.860 | AUC 0.7859 breaks   412.7 | in 0.815 back 0.900
+  varibad         regimes 0.559 0.753 0.825 0.849 0.858 0.862 | AUC 0.7846 breaks   321.8 | in 0.712 back 0.748
+  sb3ppo          regimes 0.381 0.541 0.646 0.768 0.828 0.850 | AUC 0.6689 breaks   667.1 | in 0.685 back 0.668
+  ppo             regimes 0.377 0.452 0.539 0.647 0.659 0.767 | AUC 0.5735 breaks   872.1 | in 0.595 back 0.564
+
+=== twist: per 500 objects (ordinary / CHANGED alternating), AUC, breaks, first-10 after a change in / back ===
+  oracle          regimes 0.950 0.950 0.950 0.950 0.950 0.950 | AUC 0.9500 breaks     0.0 | in 0.950 back 0.950
+  mu2e15          regimes 0.934 0.929 0.938 0.935 0.938 0.936 | AUC 0.9348 breaks     0.6 | in 0.917 back 0.941
+  mu2e15_noemo    regimes 0.934 0.922 0.940 0.926 0.939 0.928 | AUC 0.9313 breaks     0.5 | in 0.888 back 0.942
+  mfec            regimes 0.806 0.901 0.912 0.911 0.917 0.909 | AUC 0.8925 breaks   112.6 | in 0.864 back 0.937
+  rl2             regimes 0.645 0.772 0.899 0.900 0.909 0.904 | AUC 0.8383 breaks   171.1 | in 0.828 back 0.922
+  varibad         regimes 0.653 0.763 0.868 0.889 0.915 0.915 | AUC 0.8339 breaks   216.7 | in 0.798 back 0.926
+  sb3ppo          regimes 0.597 0.630 0.737 0.804 0.873 0.897 | AUC 0.7564 breaks   408.3 | in 0.781 back 0.915
+  ppo             regimes 0.575 0.579 0.643 0.676 0.729 0.769 | AUC 0.6616 breaks   643.0 | in 0.760 back 0.925
+  td3             regimes 0.518 0.554 0.572 0.647 0.672 0.677 | AUC 0.6066 breaks   967.2 | in 0.918 back 0.939
+
+=== press: per 500 objects (ordinary / CHANGED alternating), AUC, breaks, first-10 after a change in / back ===
+  oracle          regimes 0.950 0.950 0.950 0.950 0.950 0.950 | AUC 0.9500 breaks     0.0 | in 0.950 back 0.950
+  mu2e15          regimes 0.936 0.933 0.939 0.935 0.939 0.935 | AUC 0.9361 breaks     0.6 | in 0.902 back 0.940
+  mu2e15_noemo    regimes 0.932 0.925 0.942 0.931 0.941 0.934 | AUC 0.9342 breaks     0.5 | in 0.896 back 0.950
+  mfec            regimes 0.784 0.891 0.913 0.912 0.919 0.916 | AUC 0.8891 breaks   135.5 | in 0.828 back 0.943
+  varibad         regimes 0.700 0.787 0.893 0.886 0.919 0.904 | AUC 0.8482 breaks   174.3 | in 0.775 back 0.923
+  rl2             regimes 0.689 0.781 0.886 0.887 0.893 0.894 | AUC 0.8384 breaks   181.0 | in 0.752 back 0.893
+  sb3ppo          regimes 0.619 0.662 0.795 0.840 0.888 0.902 | AUC 0.7845 breaks   351.4 | in 0.790 back 0.902
+  ppo             regimes 0.600 0.609 0.709 0.750 0.805 0.844 | AUC 0.7195 breaks   512.8 | in 0.775 back 0.876
+  td3             regimes 0.520 0.553 0.686 0.740 0.781 0.819 | AUC 0.6833 breaks   747.8 | in 0.928 back 0.942
+
+=== drawer: per 500 objects (ordinary / CHANGED alternating), AUC, breaks, first-10 after a change in / back ===
+  oracle          regimes 0.950 0.950 0.950 0.950 0.950 0.950 | AUC 0.9500 breaks     0.0 | in 0.950 back 0.950
+  mu2e15_noemo    regimes 0.929 0.927 0.938 0.937 0.939 0.938 | AUC 0.9347 breaks     0.5 | in 0.916 back 0.950
+  mu2e15          regimes 0.932 0.933 0.935 0.935 0.938 0.935 | AUC 0.9346 breaks     0.5 | in 0.919 back 0.950
+  mfec            regimes 0.864 0.921 0.922 0.923 0.924 0.923 | AUC 0.9128 breaks    71.6 | in 0.945 back 0.947
+  varibad         regimes 0.799 0.921 0.935 0.936 0.940 0.938 | AUC 0.9115 breaks    60.1 | in 0.925 back 0.946
+  rl2             regimes 0.774 0.907 0.923 0.918 0.929 0.921 | AUC 0.8955 breaks    71.9 | in 0.903 back 0.935
+  sb3ppo          regimes 0.673 0.804 0.888 0.919 0.931 0.935 | AUC 0.8583 breaks   184.4 | in 0.929 back 0.942
+  ppo             regimes 0.672 0.726 0.788 0.854 0.906 0.916 | AUC 0.8104 breaks   297.0 | in 0.913 back 0.936
+  td3             regimes 0.625 0.686 0.728 0.748 0.743 0.744 | AUC 0.7123 breaks   674.3 | in 0.946 back 0.945
+
+N1 grasp   AUC, emotion - no emotion +0.0046 [+0.0017, +0.0079]
+N1 push    AUC, emotion - no emotion +0.0016 [-0.0004, +0.0036]
+N1 twist   AUC, emotion - no emotion +0.0035 [+0.0019, +0.0053]
+N1 press   AUC, emotion - no emotion +0.0019 [+0.0010, +0.0032]
+N1 drawer  AUC, emotion - no emotion -0.0001 [-0.0014, +0.0014]
+N1 -> FAIL (3/5 tasks)
+N2 grasp   first 10 after a change, emotion - no emotion +0.0277 [+0.0091, +0.0468]
+N2 push    first 10 after a change, emotion - no emotion -0.0468 [-0.0754, -0.0171]
+N2 twist   first 10 after a change, emotion - no emotion +0.0286 [+0.0224, +0.0334]
+N2 press   first 10 after a change, emotion - no emotion +0.0059 [-0.0080, +0.0185]
+N2 drawer  first 10 after a change, emotion - no emotion +0.0025 [-0.0029, +0.0072]
+N2 -> FAIL (2/5 tasks)
+N3 grasp   AUC, MU-2 - ppo      +0.135 [+0.127, +0.143]
+N3 grasp   AUC, MU-2 - td3      +0.242 [+0.179, +0.302]
+N3 grasp   AUC, MU-2 - rl2      +0.028 [+0.026, +0.031]
+N3 grasp   AUC, MU-2 - varibad  +0.020 [+0.016, +0.025]
+N3 grasp   AUC, MU-2 - sb3ppo   +0.097 [+0.094, +0.101]
+N3 grasp   AUC, MU-2 - mfec     +0.035 [+0.029, +0.041]
+N3 push    AUC, MU-2 - ppo      +0.361 [+0.352, +0.370]
+N3 push    AUC, MU-2 - td3      +0.149 [+0.112, +0.183]
+N3 push    AUC, MU-2 - rl2      +0.119 [+0.113, +0.124]
+N3 push    AUC, MU-2 - varibad  +0.150 [+0.138, +0.165]
+N3 push    AUC, MU-2 - sb3ppo   +0.266 [+0.260, +0.271]
+N3 push    AUC, MU-2 - mfec     +0.093 [+0.084, +0.102]
+N3 twist   AUC, MU-2 - ppo      +0.273 [+0.261, +0.285]
+N3 twist   AUC, MU-2 - td3      +0.328 [+0.258, +0.393]
+N3 twist   AUC, MU-2 - rl2      +0.097 [+0.086, +0.109]
+N3 twist   AUC, MU-2 - varibad  +0.101 [+0.089, +0.117]
+N3 twist   AUC, MU-2 - sb3ppo   +0.178 [+0.172, +0.186]
+N3 twist   AUC, MU-2 - mfec     +0.042 [+0.037, +0.048]
+N3 press   AUC, MU-2 - ppo      +0.217 [+0.210, +0.222]
+N3 press   AUC, MU-2 - td3      +0.253 [+0.207, +0.306]
+N3 press   AUC, MU-2 - rl2      +0.098 [+0.080, +0.126]
+N3 press   AUC, MU-2 - varibad  +0.088 [+0.074, +0.107]
+N3 press   AUC, MU-2 - sb3ppo   +0.152 [+0.147, +0.158]
+N3 press   AUC, MU-2 - mfec     +0.047 [+0.042, +0.053]
+N3 drawer  AUC, MU-2 - ppo      +0.124 [+0.118, +0.130]
+N3 drawer  AUC, MU-2 - td3      +0.222 [+0.170, +0.263]
+N3 drawer  AUC, MU-2 - rl2      +0.039 [+0.037, +0.042]
+N3 drawer  AUC, MU-2 - varibad  +0.023 [+0.020, +0.026]
+N3 drawer  AUC, MU-2 - sb3ppo   +0.076 [+0.074, +0.079]
+N3 drawer  AUC, MU-2 - mfec     +0.022 [+0.020, +0.024]
+N3 -> PASS
+N4 grasp   first 10 after changing back, emotion - no emotion -0.0120 [-0.0171, -0.0069]
+N4 push    first 10 after changing back, emotion - no emotion -0.0095 [-0.0116, -0.0071]
+N4 twist   first 10 after changing back, emotion - no emotion -0.0008 [-0.0037, +0.0023]
+N4 press   first 10 after changing back, emotion - no emotion -0.0097 [-0.0125, -0.0070]
+N4 drawer  first 10 after changing back, emotion - no emotion +0.0000 [+0.0000, +0.0000]
+N4 -> PASS
+wandb: Find logs at: ./wandb/run-20261009_043339-skf1mjdz/logs
+uploaded 1901 files as artifact results_mind4
+pull with: bash scripts/watch_and_pull.sh <ip> <port> mind4

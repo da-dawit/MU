@@ -714,6 +714,14 @@ class MU2E(MU2v24):
         # is learned: after each genuine surprise, does another kind betray MU within 30 objects (shared) or not (solo)?
         self.anxiety_on = False; self.anx2 = 0.0; self.share_ab = [1.0, 1.0]; self.surp_open = []
         self.loss_hat = 0.15; self.t_obj = 0; self._surprised_now = False
+        # E5 — WORLDS COME BACK (OBS 5.83; IDEA.md: emotion "how far to trust memory" as a slow, global state learned from
+        # life). E1 retires memories a surprise has shown stale. In a world that keeps flipping between two states (a table
+        # wet, then dry, then wet again) that throws away exactly what will be needed next time: after the wet table came
+        # back, the emotional mind pushed 5-6% of pucks off the edge vs 1% for the same mind without emotion, which never
+        # forgot (OBS 5.82). Here MU learns HOW VOLATILE ITS WORLD IS: every genuine surprise is either an old world coming
+        # back (memories retired earlier turn out right) or something new. Once a world has come back, retired memories
+        # keep a trust floor of 0.5 x P(a world comes back): held in reserve, not forgotten. Set by MU2EB(reserve=True).
+        self.reserve_on = False; self.returns_ab = [1.0, 1.0]; self.returns_seen = 0
         # the FEEL LAW (OBS 5.67; v2.5's law, applied per past case): what a past object never showed about breaking is
         # filled from the experience of ITS felt class — things too heavy for the gentle heft have, in MU's experience,
         # never broken — instead of from all experience. A past brick held at 10 N then answers "would 20 N crush it?" with
@@ -778,6 +786,9 @@ class MU2E(MU2v24):
         if self.e1v2:
             self.ex_e2 = [t * (1 - h) for t in self.ex_e2]
             self.ex_trust = [e * r * k for e, r, k in zip(self.ex_e2, self.ex_rt, self.ex_shock)]
+            if self.reserve_on and self.returns_seen >= 1:                 # E5: retired memories held in reserve
+                floor = 0.5 * self.returns_ab[0] / sum(self.returns_ab)
+                self.ex_trust = [max(t, floor * e) for t, e in zip(self.ex_trust, self.ex_e2)]
         else:
             self.ex_trust = [t * (1 - h) for t in self.ex_trust]
         self.mood = (1 - self.mr) * self.mood + self.mr * omega
@@ -906,6 +917,9 @@ class MU2E(MU2v24):
             self.vigil = [v for v in self.vigil if v[1] > 0.1] + [[self.app.copy(), 1.0]]
             if self.anxiety_on:
                 self._genuine_surprise()
+            if self.reserve_on:                                             # E5: did an old world come back?
+                came_back = any(v == 1.0 and i < len(self.ex_trust) and self.ex_trust[i] < 0.3 for i, r_i, v in dec)
+                self.returns_ab[0 if came_back else 1] += 1.0; self.returns_seen += came_back
         for i, r_i, hit in dec:
             if hit > 0.5:                                                    # right, in proportion to how many were wrong:
                 keep = 1.0 - wrong_share                                     # agreeing with everyone restores nothing (a wet
@@ -1017,7 +1031,7 @@ class MU2EB(MU2E):
     so the calibration of MU's knowledge of itself can be measured (IDEA.md, ADR-E49: knowing itself)."""
 
     def __init__(self, *a, w_pain: float = 0.05, touch: bool = False, law: bool = False, law_fill: bool = False,
-                 forced: bool = False, anxiety: bool = False, remap: bool = False, feel_load: bool = False,
+                 forced: bool = False, anxiety: bool = False, reserve: bool = False, remap: bool = False, feel_load: bool = False,
                  feel_sigma: float | None = None, feel_bounds: bool = False, body_schema: bool = False,
                  jump_remap: bool = False, **kw):
         super().__init__(*a, **kw)
@@ -1056,6 +1070,7 @@ class MU2EB(MU2E):
         if jump_remap:
             self.jump_ab = {"continue": np.array([1.0, 1.0]), "double": np.array([1.0, 1.0]), "remap": np.array([1.0, 1.0])}
         self.anxiety_on = anxiety                                   # E2 v3: anxiety -> checking (OBS 5.77; needs touch)
+        self.reserve_on = reserve                                   # E5: worlds come back (OBS 5.83)
         self.w_pain = w_pain
         self.ex_pain = []; self.rec_pain = []
         # TOUCH (OBS 5.71): the gentle probe's felt RESISTANCE (how stiff the button, how tight the lid, how stuck the

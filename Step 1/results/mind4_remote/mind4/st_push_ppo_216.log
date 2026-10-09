@@ -1,0 +1,52 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run 3n28awm2
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261009_041941-3n28awm2
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run mubench_push_ppo_s216
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/3n28awm2
+wandb: 429 encountered ({"error":"rate limit exceeded: per_project limit on run update requests"}), retrying request
+wandb: 429 encountered ({"error":"rate limit exceeded: per_project limit on run update requests"}), retrying request
+wandb: 429 encountered ({"error":"rate limit exceeded: per_project limit on run update requests"}), retrying request
+wandb: 429 encountered ({"error":"rate limit exceeded: per_project limit on run update requests"}), retrying request
+wandb: 429 encountered ({"error":"rate limit exceeded: per_project limit on filestream requests"}), retrying request
+wandb: 429 encountered ({"error":"rate limit exceeded: per_project limit on filestream requests"}), retrying request
+wandb: 429 encountered ({"error":"rate limit exceeded: per_project limit on filestream requests"}), retrying request
+wandb: uploading data; updating run metadata
+wandb: uploading data; uploading config.yaml
+wandb: uploading data
+wandb: 
+wandb: Run history:
+wandb:           changed/attempts ▁
+wandb:              changed/broke ▁
+wandb:     changed/first_try_held ▁
+wandb:             changed/probes ▁
+wandb:            changed/success ▁
+wandb:       changed_all/attempts ▁
+wandb:          changed_all/broke ▁
+wandb: changed_all/first_try_held ▁
+wandb:         changed_all/probes ▁
+wandb:        changed_all/success ▁
+wandb:                        +38 ...
+wandb: 
+wandb: Run summary:
+wandb:           changed/attempts 1.775
+wandb:              changed/broke 0.05
+wandb:     changed/first_try_held 0.225
+wandb:             changed/probes 0
+wandb:            changed/success 0.95
+wandb:       changed_all/attempts 1.425
+wandb:          changed_all/broke 0.2
+wandb: changed_all/first_try_held 0.425
+wandb:         changed_all/probes 0
+wandb:        changed_all/success 0.8
+wandb:                        +38 ...
+wandb: 
+wandb: 🚀 View run mubench_push_ppo_s216 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/3n28awm2
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261009_041941-3n28awm2/logs
+[ppo seed 216] train_last500: succ 0.88 brk 0.11 att 1.78 probe 0.09 | dev: succ 0.93 brk 0.07 att 1.65 probe 0.00 | familiar: succ 0.93 brk 0.07 att 1.93 probe 0.00 | lookalike_jars: succ 0.90 brk 0.10 att 1.40 probe 0.00 | novel: succ 0.87 brk 0.07 att 3.23 probe 0.00 | changed: succ 0.95 brk 0.05 att 1.77 probe 0.00 | changed_all: succ 0.80 brk 0.20 att 1.43 probe 0.00 | online AUC 0.598 breaks 821 | 49s

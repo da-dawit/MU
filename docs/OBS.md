@@ -3823,3 +3823,31 @@ futile attempts + its own arm + anxiety → checking.
 S1 AUC@300, S2 breaks, S3 evaluation-curve AUC vs each deep-RL baseline; S4 changed first-try and S5 no stable cost vs no
 emotion; S6 final competence vs the best deep RL; S7 feel beats looks; N1 changing-world AUC and N2 recovery vs no emotion;
 N3 vs each deep-RL baseline; N4 no cost going back. Run: `run_queue_mind4.sh` (~1,000 jobs).
+
+**5.82 results** (box 184.96.144.200, 04:19–04:34 UTC; 950 jobs, no failure):
+- **Stable suite: S1–S7 all PASS.** S4 on 4/5 tasks, S6 on 5/5, S7 on 5/5.
+- **Changing world, against the clean lesion:**
+  - **N1 3/5:** grasp +0.0046, twist +0.0035, press +0.0019 pass; push +0.0016 and drawer −0.0001 are not significant.
+  - **N2 2/5:** grasp +0.028 and twist +0.029 pass; push **−0.047**.
+  - N3 (vs every deep-RL baseline) and N4 PASS.
+
+**What it shows: feeling and emotion divide the work.** The clean lesion keeps touch, feel and the law.
+- **Where a change can be felt before acting** (a cold button's stiffness, a swollen drawer's resistance, a wet table under
+  a test push), feeling alone tells the worlds apart, and emotion adds little.
+- **Where it cannot be felt** (a wet brick weighs the same), only emotion rescues MU: grasp passes N1 and N2.
+- **On push**, E1 retires the wet-world memories while the table is dry. When the wet table returns, MU pushes at the dry
+  speed: falls in the first 10 steel or wood pucks 0.05–0.06 vs 0.01 without emotion. The mind without emotion keeps both
+  worlds and, unsure, pushes gently first.
+
+**Next:**
+- (a) A 2 × 2 test of IDEA.md's M5: feel on/off × emotion on/off, felt vs unfelt changes, same seeds.
+- (b) **E5, worlds come back** (`reserve`, `mu2e16`). MU learns how often an old world returns and keeps retired memories
+  in reserve. A first version is built but too weak: it saw 1 return in 6 surprises on push, because returning memories
+  still had trust ~0.4 rather than the retirement threshold of 0.3.
+
+**Rollout figures** (`make_rollouts_v2.py`, `figures/rollouts_v2/`, each with a GIF, an MP4, an end frame and a per-step
+strip):
+- the polished table (anxiety vs none vs PPO);
+- the glass brick (told vs untold vs never-taught);
+- a wet brick in the changed world (emotion vs the clean lesion: first grip 30 N held vs 10 → 14 → 20 N);
+- what MU's neural sense sees.
