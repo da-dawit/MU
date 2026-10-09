@@ -154,8 +154,9 @@ def _library(self, O, mv, tips, cube):
     on = self.phase > 0
     if on.any():
         out = self.pool.call_all("scripted", ["act" if o else None for o in on])
+        self.lib_phase = getattr(self, "lib_phase", np.zeros(E, int)); self.lib_phase[~on] = -1
         for i in np.nonzero(on)[0]:
-            a, ph = out[i]
+            a, ph = out[i]; self.lib_phase[i] = ph
             mv[i] = np.asarray(a, np.float32).reshape(3, 3) - tips[i]       # unclipped: the program's own timing
             self.t[i] += 1
             if ph >= 3 or self.t[i] >= 120:

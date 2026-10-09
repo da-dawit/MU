@@ -51,6 +51,8 @@ def main():
     ap.add_argument("--n", type=int, default=64)
     ap.add_argument("--mind", default='{"synergy": true, "H": 20}')
     ap.add_argument("--out", default="")
+    ap.add_argument("--careful", type=int, default=3, help="the reflex: 0 first, 3 CausalWorld's own grasp program")
+    ap.add_argument("--reflex", type=float, default=0.1)
     a = ap.parse_args()
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     ck = torch.load(a.model, map_location=dev)
@@ -60,11 +62,12 @@ def main():
     names, seeds = ["P10d"] * n, list(range(980_000, 980_000 + n))
 
     # 1. predicting a lift
-    O = pool.protocol("picking", names, seeds); hb = HandBabble(n, rng, reflex=0.2)
+    O = pool.protocol("picking", names, seeds); hb = HandBabble(n, rng, reflex=a.reflex, careful=a.careful); hb.pool = pool
+    lifting = lambda: (getattr(hb, "lib_phase", np.full(n, -1)) == 2).astype(int) * 2 if a.careful == 3 else hb.phase.copy()
     S, A, S2, PH = [], [], [], []
     for t in range(EP):
         act = hb(O); O2, _, _, _ = pool.step(act)
-        S.append(M1.dyn_state(O)); A.append(act); S2.append(M1.dyn_state(O2)); PH.append(hb.phase.copy()); O = O2
+        S.append(M1.dyn_state(O)); A.append(act); S2.append(M1.dyn_state(O2)); PH.append(lifting()); O = O2
     S, A, S2, PH = (np.stack(x, 1) for x in (S, A, S2, PH))                     # (n, T, ...)
     z0 = np.zeros((n, M.DZ if m.dz else 1), np.float32)
     flatS, flatA, flatS2 = S.reshape(-1, S.shape[-1]), A.reshape(-1, 9), S2.reshape(-1, S2.shape[-1])
@@ -75,7 +78,7 @@ def main():
     res["predicted / actual rise per step (slope)"] = slope
     res["mean actual rise mm (lifts)"] = float(true[lift].mean() * 1000) if lift.any() else 0.0
     res["mean predicted rise mm (lifts)"] = float(pred[lift].mean() * 1000) if lift.any() else 0.0
-    starts = [(i, t) for i in range(n) for t in range(1, EP - 12) if PH[i, t] == 2 and PH[i, t - 1] == 1]
+    starts = [(i, t) for i in range(n) for t in range(1, EP - 12) if PH[i, t] == 2 and PH[i, t - 1] != 2]
     if starts:
         Sq = np.stack([S[i, t:t + 12] for i, t in starts]); Aq = np.stack([A[i, t:t + 12] for i, t in starts])
         zq = open_loop(m, Sq, Aq, np.zeros((len(starts), z0.shape[1]), np.float32), dev, 12)
@@ -87,12 +90,12 @@ def main():
     print(json.dumps(res, indent=1), flush=True)
 
     # 2. keeping a lift: the reflex lifts, MU takes over three steps into the rise
-    O = pool.protocol("picking", names, seeds); hb = HandBabble(n, rng, reflex=0.2)
+    O = pool.protocol("picking", names, seeds); hb = HandBabble(n, rng, reflex=a.reflex, careful=a.careful); hb.pool = pool
     mind = M.Mind(m, dev, n, **json.loads(a.mind)); mine = np.zeros(n, bool); since = np.full(n, -1)
     zmax = np.zeros(n); I = None
     for t in range(EP):
         act_hb = hb(O); act_mu = mind.act(O)
-        since = np.where((hb.phase == 2) & (since < 0), t, since)
+        since = np.where((lifting() == 2) & (since < 0), t, since)
         mine |= (since >= 0) & (t - since >= 3)
         act = np.where(mine[:, None], act_mu, act_hb); O2, _, _, I = pool.step(act)
         mind.observe(O, act, O2); O = O2
