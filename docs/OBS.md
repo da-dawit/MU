@@ -4280,3 +4280,6 @@ Then all arms are scored back in space A (P10, fresh worlds), to measure forgett
 - **L1.** Emotion's life-long mean last fractional success > static's.
 - **L2.** Emotion's ≥ uniform's.
 - **L3.** Emotion's space-A score after the life ≥ uniform's, and within 0.05 of static's (no forgetting).
+- **U1b (knowing itself, registered with OBS 5.97).** In the track-A probe, after 64 own-body (P10d) and 64 light-body
+  (P10) episodes, the body half of the felt context tells the two bodies apart with out-of-fold accuracy ≥ 0.8, and
+  better than the world half.
