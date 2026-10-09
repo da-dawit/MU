@@ -4485,3 +4485,33 @@ None makes grasping reliable.
 **Next.** CausalWorld's own scripted grasp lifts every mass (OBS 5.83). Run the library's `GraspingPolicy` itself
 inside the simulator server as the innate reflex: the library's program, not my reading of it (its waypoints are in
 normalized coordinates). Then relearn picking from experience rich in good lifts.
+
+### 5.104 MU v2.2's registered test: all six predictions fail; fast feeling is why (2026-10-10, box 79.161.30.134)
+
+Track A: v2.1 relearned (tracking 0.610 at the end; P0 0.716), acting the v2.2 way. CausalWorld's P0–P11; MU 200
+episodes per protocol, lesions 100 paired. Mean last fractional success:
+
+| arm | P0 | P1 | P2 | P3 | P4 | P5 | P6 | P7 | P8 | P9 | P10 | P11 | mean |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| MU v2.2 | 0.65 | 0.68 | 0.73 | 0.64 | 0.71 | 0.82 | 0.39 | 0.78 | 0.38 | 0.33 | 0.64 | 0.42 | 0.599 |
+| without emotion | 0.72 | 0.67 | 0.70 | 0.67 | 0.69 | 0.83 | 0.45 | 0.80 | 0.50 | 0.34 | 0.61 | 0.46 | 0.620 |
+| without feel | 0.72 | 0.79 | 0.76 | 0.66 | 0.86 | 0.87 | 0.68 | 0.91 | 0.71 | 0.46 | 0.74 | 0.63 | **0.732** |
+| without imagined approach | 0.64 | 0.63 | 0.65 | 0.69 | 0.71 | 0.78 | 0.38 | 0.77 | 0.41 | 0.30 | 0.63 | 0.40 | 0.581 |
+| best published (OBS 5.89) | 1.00 | 1.00 | 1.00 | 0.96 | 0.92 | 0.96 | 0.45 | 0.96 | 0.50 | 0.46 | 0.89 | 0.55 | |
+
+**Registered verdicts (OBS 5.93):**
+- **E1.** Mean 0.599 < 0.65: FAIL.
+- **E2.** 0 of 4 space-B protocols at or above the best published: FAIL.
+- **E3.** Full-integrated mean 0.564 < CausalCF's 0.634: FAIL.
+- **E4.** MU − without imagined approach +0.023 [−0.001, +0.047]: FAIL (narrowly).
+- **E5.** MU − without emotion −0.016 [−0.039, +0.007]: FAIL.
+- **E6.** MU − without feel −0.140 [−0.170, −0.110] over the physics protocols: FAIL. Feeling as inferred in v2.2
+  (fast, sped up by arousal) costs a great deal, most of all in never-seen worlds (P6 0.39 vs 0.68 without feel).
+
+**Exploratory (not registered).**
+- The arm without feel is close to v2.4's calm feeling. It averages 0.732 (full-integrated 0.668 > CausalCF's 0.634),
+  is above the best published agent on P6, P8 and P11 and level on P9.
+- On space B it beats the arm without emotion by +0.179 [+0.138, +0.220] and the arm without imagined approach by
+  +0.248 [+0.205, +0.291]: emotion and counterfactual imagination carry MU where the world is new.
+- These compare lesions with each other. The registered tests of the repaired mind are v2.4's H1–H6 (OBS 5.102),
+  running.
