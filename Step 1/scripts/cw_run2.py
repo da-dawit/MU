@@ -48,6 +48,25 @@ def episode(pool, names, seeds, policy, observe=None, record=False, bench="pushi
     return F, ((np.stack(S, 1), np.stack(A, 1), np.stack(S2, 1)) if record else None)
 
 
+class HandBabble:
+    """Motor babbling as a hand (OBS 5.92): a smooth random walk over the synergies (shared translation, twist, squeeze,
+    small per-finger corrections), with the fingertips drawn to gather around the cube. Squeezing while rising, the
+    infant's way to a first lift, is one simple motion here instead of a rare coincidence of nine."""
+
+    def __init__(self, E, rng, keep=0.9):
+        self.p = np.zeros((E, 14), np.float32); self.rng, self.keep = rng, keep
+        self.sd = np.array(M.SYN_STD, np.float32)
+
+    def __call__(self, O):
+        self.p = self.keep * self.p + np.sqrt(1 - self.keep ** 2) * self.rng.normal(0, 1, self.p.shape).astype(np.float32) * self.sd
+        s = torch.as_tensor(M1.dyn_state(O)); mv = M.synergy_moves(s, torch.as_tensor(self.p)).numpy()
+        tips = O[:, M1.TIP].reshape(-1, 3, 3); cube = O[:, M1.CPOS]
+        far = np.linalg.norm(tips - cube[:, None], axis=-1, keepdims=True) > 0.06          # gather around the cube
+        pull = np.clip((cube[:, None] - tips) * 0.3, -M1.STEP_MAX, M1.STEP_MAX)
+        mv = np.where(far, pull, mv.reshape(-1, 3, 3)).reshape(-1, 9)
+        return np.clip(O[:, M1.TIP] + mv, M1.LOW, M1.HIGH).astype(np.float32)
+
+
 class Experience:
     def __init__(self, dev, dz):
         self.S, self.A, self.S2, self.EP = [], [], [], []
@@ -85,6 +104,8 @@ def main():
     ap.add_argument("--salience", type=float, default=0.0, help="emotional salience in consolidation (0 = off)")
     ap.add_argument("--unroll", type=int, default=0, help="also train on k-step imagined rollouts (0 = off)")
     ap.add_argument("--eval_only", type=int, default=0, help="skip learning: test the model saved in --out")
+    ap.add_argument("--babble", default="points", help="exploration: points (fingertips to random points) | hand (synergies)")
+    ap.add_argument("--mind", default="{}", help="JSON keyword arguments for every Mind (e.g. synergy, H, aim)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--wandb", type=int, default=1)
     ap.add_argument("--compile", default="default", help="torch.compile mode for imagination ('' = eager)")
@@ -109,6 +130,10 @@ def main():
             log("wandb off:", type(e).__name__, e); wb = None
 
     m = M.BodyWorld(dz=a.dz, split=bool(a.split)).to(dev); X = Experience(dev, a.dz)
+    MK = json.loads(a.mind)
+
+    def mind_for(E, **kw):                                                   # every Mind gets the run's options
+        return M.Mind(m, dev, E, compile=a.compile or None, **{**kw, **MK})
     TASK = {"task_generator_id": a.task}
     if a.eval_only:                                                          # the test alone, on the saved model
         ck = torch.load(os.path.join(a.out, "model.pt"), map_location=dev); m.load_state_dict(ck["model"])
@@ -127,7 +152,7 @@ def main():
         hist = []
 
         def track(stage):
-            mind = M.Mind(m, dev, len(TRACK), feel=True, emotion=True, compile=a.compile or None)
+            mind = mind_for(len(TRACK), feel=True, emotion=True)
             F, _ = episode(track_pool, [n for n, _ in TRACK], [s for _, s in TRACK], lambda O: mind.act(O), mind.observe, bench=a.task)
             r = metrics(F); rand, own, p0 = slice(0, 32), slice(32, 64), slice(64, None)
             row = dict(stage=stage, data=len(X), episodes=X.n_ep, track_last=float(r["last"][:64].mean()),
@@ -144,14 +169,16 @@ def main():
         # 1. explore: the random explorer MU starts as
         t0 = time.time()
         for _ in range(a.explore):
-            n, s = train_names(); _, d = episode(pool, n, s, lambda O: P.explore_action(O, rng), record=True, bench=a.task); X.add(d)
+            n, s = train_names()
+            explorer = HandBabble(a.workers, rng) if a.babble == "hand" else (lambda O: P.explore_action(O, rng))
+            _, d = episode(pool, n, s, explorer, record=True, bench=a.task); X.add(d)
         log(f"explored {len(X)} transitions in {time.time() - t0:.0f}s")
         t0 = time.time(); M.train(m, X.Z, X.D(), dev, epochs=30, fresh=True, log=log, seed=a.seed); log(f"trained {time.time() - t0:.0f}s")
         track("explore")
 
         # 2. play: curiosity, no goal
         for r in range(a.play):
-            mind = M.Mind(m, dev, a.workers, feel=True, emotion=False, N=200, iters=3, elite=20, compile=a.compile or None)
+            mind = mind_for(a.workers, feel=True, emotion=False, N=200, iters=3, elite=20)
             n, s = train_names()
             _, d = episode(pool, n, s, lambda O: mind.act(O, play=True, noise=0.003, rng=rng), mind.observe, record=True, bench=a.task)
             X.add(d); M.train(m, X.Z, X.D(), dev, epochs=12, log=log, seed=a.seed + 1 + r, salience=a.salience, unroll=a.unroll)
@@ -159,7 +186,7 @@ def main():
 
         # 3. practice: goals pursued by imagination
         for r in range(a.practice):
-            mind = M.Mind(m, dev, a.workers, feel=True, emotion=True, N=250, iters=3, elite=25, compile=a.compile or None)
+            mind = mind_for(a.workers, feel=True, emotion=True, N=250, iters=3, elite=25)
             n, s = train_names()
             _, d = episode(pool, n, s, lambda O: mind.act(O, noise=0.003, rng=rng), mind.observe, record=True, bench=a.task)
             X.add(d); M.train(m, X.Z, X.D(), dev, epochs=12, log=log, seed=a.seed + 100 + r, salience=a.salience, unroll=a.unroll)
@@ -177,7 +204,7 @@ def main():
     for arm, kw, n_ep in arms:
         tp = CWPool(n_ep, TASK, P.WORLD); res[arm] = {}
         for i, pr in enumerate(PROTOCOLS):
-            t0 = time.time(); mind = M.Mind(m, dev, n_ep, compile=a.compile or None, **kw)
+            t0 = time.time(); mind = mind_for(n_ep, **kw)
             F, _ = episode(tp, [pr] * n_ep, [10_000 * i + j for j in range(n_ep)], lambda O: mind.act(O), mind.observe, bench=a.task)
             r = metrics(F)
             res[arm][pr] = {k: [float(x) for x in v] for k, v in r.items()}
