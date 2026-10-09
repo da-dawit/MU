@@ -4331,3 +4331,30 @@ parent-child relationship across generations; the parent induces, it does not co
 
 **Track F (living in space B)** was stopped and requeued to start after A's test and B. With eight jobs sharing the GPU
 one of its episodes took 12.6 min (36 episodes would take 7+ hours).
+
+### 5.100 Which part of emotion helps, and which hurts (development worlds, track A's model, 2026-10-10)
+
+Setup: the same 64 development worlds and track A's relearned model; all variants act the v2.2 way.
+
+| variant | last fractional success | solved |
+|---|---|---|
+| v2.2: all of emotion (arousal → caution and plasticity; frustration → jumps) | 0.618 | 20% |
+| emotion off | 0.686 | ~30% |
+| no frustration jumps (caution kept) | 0.685 | 36% |
+| **no caution** (jumps and plasticity kept) | **0.712** | **42%** |
+| coarse-to-fine finishing (instead) | 0.653 | 19% |
+
+**Caution as designed in OBS 5.85 hurts.**
+- It charged an aroused MU for plans in which the ensemble disagrees about the cube's motion. Pushing the cube always
+  creates such disagreement, so caution makes MU shy of touching the cube: the opposite of what the task needs.
+- Without caution, the rest of emotion is slightly ahead of no emotion (+0.026, within noise).
+
+**First protocol scores** (track A's test, running) point the same way: without emotion 0.724 (P0) and 0.667 (P1),
+against MU's 0.653 and 0.684.
+
+**Redesigns now in development test** (track D3; then track D4, gentler feeling, since the lesion without feel also
+scored above MU on P0 and P1):
+- **Caution about outcomes.** An aroused MU avoids plans whose final goal error the imagined futures disagree on. Not
+  knowing whether it will end well is the risk; the cube moving is not.
+- **Insightful jumps.** Frustration makes MU imagine other approaches, and it jumps only to one imagined to end at least
+  1 cm nearer the goal than its current plan. If none is better it keeps going, a little calmer.
