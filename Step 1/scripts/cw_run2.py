@@ -84,6 +84,7 @@ def main():
     ap.add_argument("--task", default="pushing", help="CausalWorld task: pushing | picking (same observation layout)")
     ap.add_argument("--salience", type=float, default=0.0, help="emotional salience in consolidation (0 = off)")
     ap.add_argument("--unroll", type=int, default=0, help="also train on k-step imagined rollouts (0 = off)")
+    ap.add_argument("--eval_only", type=int, default=0, help="skip learning: test the model saved in --out")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--wandb", type=int, default=1)
     ap.add_argument("--compile", default="default", help="torch.compile mode for imagination ('' = eager)")
@@ -109,59 +110,63 @@ def main():
 
     m = M.BodyWorld(dz=a.dz, split=bool(a.split)).to(dev); X = Experience(dev, a.dz)
     TASK = {"task_generator_id": a.task}
-    pool = CWPool(a.workers, TASK, P.WORLD); track_pool = CWPool(len(TRACK), TASK, P.WORLD)
-    log(f"{a.workers} + {len(TRACK)} simulators; device {dev}")
-    seed_ctr = [TRAIN_SEED0]
+    if a.eval_only:                                                          # the test alone, on the saved model
+        ck = torch.load(os.path.join(a.out, "model.pt"), map_location=dev); m.load_state_dict(ck["model"])
+        log("evaluating the saved model", os.path.join(a.out, "model.pt"))
+    else:
+        pool = CWPool(a.workers, TASK, P.WORLD); track_pool = CWPool(len(TRACK), TASK, P.WORLD)
+        log(f"{a.workers} + {len(TRACK)} simulators; device {dev}")
+        seed_ctr = [TRAIN_SEED0]
 
-    def train_names():
-        """Space-A worlds: half fully random (P10, including the fingers' link masses), half the same with the robot's
-        own default body ("P10d"): ten of the twelve test protocols use the default fingers (OBS 5.87)."""
-        s = list(range(seed_ctr[0], seed_ctr[0] + a.workers)); seed_ctr[0] += a.workers
-        return ["P10" if i % 2 else "P10d" for i in range(a.workers)], s
+        def train_names():
+            """Space-A worlds: half fully random (P10, including the fingers' link masses), half the same with the robot's
+            own default body ("P10d"): ten of the twelve test protocols use the default fingers (OBS 5.87)."""
+            s = list(range(seed_ctr[0], seed_ctr[0] + a.workers)); seed_ctr[0] += a.workers
+            return ["P10" if i % 2 else "P10d" for i in range(a.workers)], s
 
-    hist = []
+        hist = []
 
-    def track(stage):
-        mind = M.Mind(m, dev, len(TRACK), feel=True, emotion=True, compile=a.compile or None)
-        F, _ = episode(track_pool, [n for n, _ in TRACK], [s for _, s in TRACK], lambda O: mind.act(O), mind.observe, bench=a.task)
-        r = metrics(F); rand, own, p0 = slice(0, 32), slice(32, 64), slice(64, None)
-        row = dict(stage=stage, data=len(X), episodes=X.n_ep, track_last=float(r["last"][:64].mean()),
-                   track_solved=float((r["last"][:64] > 0.9).mean()), track_full=float(r["full"][:64].mean()),
-                   random_body=float(r["last"][rand].mean()), own_body=float(r["last"][own].mean()),
-                   p0_last=float(r["last"][p0].mean()), jumps=mind.log["jumps"])
-        hist.append(row); json.dump(hist, open(os.path.join(a.out, "history.json"), "w"), indent=1)
-        log(f"[{stage}] data {len(X)} | tracking (64 space-A worlds): last fs {row['track_last']:.3f} "
-            f"(>0.9: {row['track_solved']:.2f}; random body {row['random_body']:.3f}, own body {row['own_body']:.3f}), "
-            f"full {row['track_full']:.3f} | P0 last {row['p0_last']:.3f} | jumps {row['jumps']}")
-        if wb is not None:
-            wb.log({k: v for k, v in row.items() if k != "stage"})
+        def track(stage):
+            mind = M.Mind(m, dev, len(TRACK), feel=True, emotion=True, compile=a.compile or None)
+            F, _ = episode(track_pool, [n for n, _ in TRACK], [s for _, s in TRACK], lambda O: mind.act(O), mind.observe, bench=a.task)
+            r = metrics(F); rand, own, p0 = slice(0, 32), slice(32, 64), slice(64, None)
+            row = dict(stage=stage, data=len(X), episodes=X.n_ep, track_last=float(r["last"][:64].mean()),
+                       track_solved=float((r["last"][:64] > 0.9).mean()), track_full=float(r["full"][:64].mean()),
+                       random_body=float(r["last"][rand].mean()), own_body=float(r["last"][own].mean()),
+                       p0_last=float(r["last"][p0].mean()), jumps=mind.log["jumps"])
+            hist.append(row); json.dump(hist, open(os.path.join(a.out, "history.json"), "w"), indent=1)
+            log(f"[{stage}] data {len(X)} | tracking (64 space-A worlds): last fs {row['track_last']:.3f} "
+                f"(>0.9: {row['track_solved']:.2f}; random body {row['random_body']:.3f}, own body {row['own_body']:.3f}), "
+                f"full {row['track_full']:.3f} | P0 last {row['p0_last']:.3f} | jumps {row['jumps']}")
+            if wb is not None:
+                wb.log({k: v for k, v in row.items() if k != "stage"})
 
-    # 1. explore: the random explorer MU starts as
-    t0 = time.time()
-    for _ in range(a.explore):
-        n, s = train_names(); _, d = episode(pool, n, s, lambda O: P.explore_action(O, rng), record=True, bench=a.task); X.add(d)
-    log(f"explored {len(X)} transitions in {time.time() - t0:.0f}s")
-    t0 = time.time(); M.train(m, X.Z, X.D(), dev, epochs=30, fresh=True, log=log, seed=a.seed); log(f"trained {time.time() - t0:.0f}s")
-    track("explore")
+        # 1. explore: the random explorer MU starts as
+        t0 = time.time()
+        for _ in range(a.explore):
+            n, s = train_names(); _, d = episode(pool, n, s, lambda O: P.explore_action(O, rng), record=True, bench=a.task); X.add(d)
+        log(f"explored {len(X)} transitions in {time.time() - t0:.0f}s")
+        t0 = time.time(); M.train(m, X.Z, X.D(), dev, epochs=30, fresh=True, log=log, seed=a.seed); log(f"trained {time.time() - t0:.0f}s")
+        track("explore")
 
-    # 2. play: curiosity, no goal
-    for r in range(a.play):
-        mind = M.Mind(m, dev, a.workers, feel=True, emotion=False, N=200, iters=3, elite=20, compile=a.compile or None)
-        n, s = train_names()
-        _, d = episode(pool, n, s, lambda O: mind.act(O, play=True, noise=0.003, rng=rng), mind.observe, record=True, bench=a.task)
-        X.add(d); M.train(m, X.Z, X.D(), dev, epochs=12, log=log, seed=a.seed + 1 + r, salience=a.salience, unroll=a.unroll)
-        track(f"play {r + 1}")
+        # 2. play: curiosity, no goal
+        for r in range(a.play):
+            mind = M.Mind(m, dev, a.workers, feel=True, emotion=False, N=200, iters=3, elite=20, compile=a.compile or None)
+            n, s = train_names()
+            _, d = episode(pool, n, s, lambda O: mind.act(O, play=True, noise=0.003, rng=rng), mind.observe, record=True, bench=a.task)
+            X.add(d); M.train(m, X.Z, X.D(), dev, epochs=12, log=log, seed=a.seed + 1 + r, salience=a.salience, unroll=a.unroll)
+            track(f"play {r + 1}")
 
-    # 3. practice: goals pursued by imagination
-    for r in range(a.practice):
-        mind = M.Mind(m, dev, a.workers, feel=True, emotion=True, N=250, iters=3, elite=25, compile=a.compile or None)
-        n, s = train_names()
-        _, d = episode(pool, n, s, lambda O: mind.act(O, noise=0.003, rng=rng), mind.observe, record=True, bench=a.task)
-        X.add(d); M.train(m, X.Z, X.D(), dev, epochs=12, log=log, seed=a.seed + 100 + r, salience=a.salience, unroll=a.unroll)
-        track(f"practice {r + 1}")
-    torch.save({"model": m.state_dict(), "dz": a.dz, "split": a.split}, os.path.join(a.out, "model.pt"))
-    np.savez_compressed(os.path.join(a.out, "experience.npz"), **X.D())
-    pool.close(); track_pool.close()
+        # 3. practice: goals pursued by imagination
+        for r in range(a.practice):
+            mind = M.Mind(m, dev, a.workers, feel=True, emotion=True, N=250, iters=3, elite=25, compile=a.compile or None)
+            n, s = train_names()
+            _, d = episode(pool, n, s, lambda O: mind.act(O, noise=0.003, rng=rng), mind.observe, record=True, bench=a.task)
+            X.add(d); M.train(m, X.Z, X.D(), dev, epochs=12, log=log, seed=a.seed + 100 + r, salience=a.salience, unroll=a.unroll)
+            track(f"practice {r + 1}")
+        torch.save({"model": m.state_dict(), "dz": a.dz, "split": a.split}, os.path.join(a.out, "model.pt"))
+        np.savez_compressed(os.path.join(a.out, "experience.npz"), **X.D())
+        pool.close(); track_pool.close()
 
     # 4. CausalWorld's protocols
     arms = [("MU", dict(feel=True, emotion=True), a.final)]

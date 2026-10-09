@@ -156,3 +156,34 @@ hidden-property inference, help-seeking robots or affect-modulated learning.
 
 ### The framing
 - Hofstadter D.R. (1979). *Gödel, Escher, Bach: an Eternal Golden Braid.* Basic Books. — Isomorphism as understanding; jumping out of the system (the MU-puzzle probes, B6).
+
+## CausalWorld and TriFinger: published reference points (collected 2026-10-09; OBS 5.89)
+
+- **Ahmed et al., CausalWorld, ICLR 2021 (arXiv 2010.04296).**
+  - PPO 100M / SAC 10M / TD3 10M steps; joint-position control at 83.3 Hz; dense shaped reward; 5 seeds.
+  - Evaluation: protocols P0–P11, 200 episodes, mean last fractional success. The paper prints no numbers.
+  - Bars read from the vector data of Figs. 5/10: `Step 1/results/external/causalworld_fig10_bar_values.csv`; Fig. 4
+    training curves: `causalworld_fig4_training_curves.json`.
+  - Released PPO actors: `causal_world/assets/baseline_actors` (pushing_ppo_curr1, picking_ppo_curr1,
+    pick_and_place_ppo_curr0, stacking2_ppo_curr1).
+- **Kang et al., multi-objective curricula (MOC), CoRL 2022 (arXiv 2110.03032).**
+  - PPO, 10M steps, their own goal families (not P0–P11); 3 seeds.
+  - Fractional success, read from vector Fig. 2/11 data (MOC / GoalGAN / ALP-GMM):
+    - pushing 0.76 / 0.28 / 0.17;
+    - picking 0.99 / 0.47 / 0.62;
+    - pick-and-place 0.70 / 0.19 / 0.19;
+    - stacking 0.70 / 0.28 / 0.37.
+- **Wang & Jin, ASME IDETC 2024 (arXiv 2403.17266; JCISE 25(8) 081003, 2025).**
+  - SAC transfer between custom pushing tasks: size, goal and mass (mass up to 0.5 kg, unobserved); their own ID/OOD
+    tests.
+  - Fractional success from scratch 0.78–0.97, fine-tuned 0.80–0.97 (plot readings).
+- **Wang & Jin, KCAC (arXiv 2505.10522).** SAC on a modified stacking2 with a grasp/pick curriculum. About 1,500
+  episodes to ≈0.97 top-block success, vs ≈2,500 for direct learning with a redesigned reward; the original reward stays
+  at 0.
+- **TriFinger sample efficiency:**
+  - Real-robot DDPG reaching: 700 episodes, 23 min (arXiv 2008.03596).
+  - RRC 2021 winner (DDPG+HER, simulation): about 10M steps ≈ 6 simulated days (arXiv 2109.15233, 2205.09683).
+  - Allshire et al. (IROS 2022): PPO in IsaacGym, 1B steps in 6 h (4B with domain randomization); 82.5% real 6-DoF
+    reposing.
+  - Gürtler et al. (ICLR 2023): PPO experts push 0.99 at 0.83B steps, lift 0.87 at 1.72B; offline CRR on real data
+    push 0.87, lift 0.57.

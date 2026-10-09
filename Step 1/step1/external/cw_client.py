@@ -9,8 +9,15 @@ Set CW_PY to CausalWorld's Python (default /tmp/cw38/bin/python).
 """
 from __future__ import annotations
 
-import os, pickle, subprocess
+import os, pickle, resource, subprocess
 import numpy as np
+
+try:                                                    # every worker holds pipes: lift the soft limit on open files
+    _soft, _hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+    if _soft < _hard:
+        resource.setrlimit(resource.RLIMIT_NOFILE, (min(_hard, 1 << 16), _hard))
+except (ValueError, OSError):
+    pass
 
 CW_PY = os.environ.get("CW_PY", "/tmp/cw38/bin/python")
 SERVER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cw_server.py")
@@ -56,7 +63,12 @@ class CWWorker:
             self.call("close")
         except Exception:
             pass
-        self.p.kill()
+        for f in (self.p.stdin, self.p.stdout):                 # close the pipes too, or they leak (OBS 5.90)
+            try:
+                f.close()
+            except Exception:
+                pass
+        self.p.kill(); self.p.wait()
 
 
 class CWPool:
