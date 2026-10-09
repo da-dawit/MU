@@ -1,0 +1,101 @@
+"""The learner's side of CausalWorld (OBS 5.84): drives CausalWorld simulators running as worker processes under their own
+Python 3.8 environment (step1/external/cw_server.py), from Python 3.12 where the GPU learner lives.
+
+  w = CWWorker({"task_generator_id": "pushing"}, {"action_mode": "end_effector_positions", "skip_frame": 10, ...})
+  obs = w.reset(); obs, r, done, info = w.step(action)
+  pool = CWPool(64, task, world); O = pool.reset(); O, R, D, I = pool.step(A)     # 64 simulators stepped in parallel
+
+Set CW_PY to CausalWorld's Python (default /tmp/cw38/bin/python).
+"""
+from __future__ import annotations
+
+import os, pickle, subprocess
+import numpy as np
+
+CW_PY = os.environ.get("CW_PY", "/tmp/cw38/bin/python")
+SERVER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cw_server.py")
+
+
+class CWError(RuntimeError):
+    pass
+
+
+class CWWorker:
+    def __init__(self, task: dict, world: dict, log=None):
+        self.p = subprocess.Popen([CW_PY, SERVER], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                  stderr=log if log is not None else subprocess.DEVNULL)
+        self.call("make", {"task": task, "world": world})
+
+    def send(self, cmd, arg=None):
+        pickle.dump((cmd, arg), self.p.stdin, protocol=4); self.p.stdin.flush()
+
+    def recv(self):
+        r = pickle.load(self.p.stdout)
+        if isinstance(r, tuple) and len(r) == 2 and r[0] == "error":
+            raise CWError(r[1])
+        return r
+
+    def call(self, cmd, arg=None):
+        self.send(cmd, arg); return self.recv()
+
+    def reset(self):
+        return np.asarray(self.call("reset"), np.float32)
+
+    def step(self, action):
+        obs, r, done, info = self.call("step", [float(x) for x in action])
+        return np.asarray(obs, np.float32), r, done, info
+
+    def intervene(self, d):
+        ok, obs = self.call("intervene", d); return ok, np.asarray(obs, np.float32)
+
+    def close(self):
+        try:
+            self.call("close")
+        except Exception:
+            pass
+        self.p.kill()
+
+
+class CWPool:
+    """N simulators stepped in parallel: every command is sent to all workers first, then every reply is collected."""
+
+    def __init__(self, n: int, task: dict, world: dict, log=None):
+        self.w = []
+        for _ in range(n):                                      # start all processes, then make all envs
+            self.w.append(object.__new__(CWWorker))
+            self.w[-1].p = subprocess.Popen([CW_PY, SERVER], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                            stderr=log if log is not None else subprocess.DEVNULL)
+        for w in self.w:
+            w.send("make", {"task": task, "world": world})
+        for w in self.w:
+            w.recv()
+
+    def __len__(self):
+        return len(self.w)
+
+    def _all(self, cmd, args):
+        for w, a in zip(self.w, args):
+            w.send(cmd, a)
+        return [w.recv() for w in self.w]
+
+    def reset(self, idx=None):
+        idx = range(len(self.w)) if idx is None else idx
+        for i in idx:
+            self.w[i].send("reset")
+        return np.stack([np.asarray(self.w[i].recv(), np.float32) for i in idx])
+
+    def step(self, A):
+        out = self._all("step", [[float(x) for x in a] for a in A])
+        O = np.stack([np.asarray(o[0], np.float32) for o in out])
+        return O, np.array([o[1] for o in out]), np.array([o[2] for o in out]), [o[3] for o in out]
+
+    def intervene(self, dicts):
+        out = self._all("intervene", dicts)
+        return np.array([o[0] for o in out]), np.stack([np.asarray(o[1], np.float32) for o in out])
+
+    def call_all(self, cmd, args=None):
+        return self._all(cmd, args if args is not None else [None] * len(self.w))
+
+    def close(self):
+        for w in self.w:
+            w.close()

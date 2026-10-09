@@ -19,6 +19,11 @@ class WandbLogger:
         env_mode = os.environ.get("WANDB_MODE")
         if env_mode == "disabled":
             self.enabled = False
+        # ONE W&B RUN PER BATCH, not per job (2026-10-09: Dawit's inbox was flooded — W&B emails per finished run, and a
+        # batch makes 380-1,790 job runs). Job runs are now opt-in (IGEN_WANDB_PER_JOB=1); each batch still logs as one
+        # run: scripts/upload_results.py uploads every result, figure and verdict at the end.
+        if os.environ.get("IGEN_WANDB_PER_JOB", "0") != "1":
+            self.enabled = False
         elif env_mode in ("online", "offline"):
             mode = env_mode
         if not self.enabled:
