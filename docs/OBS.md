@@ -3772,3 +3772,37 @@ fixed before any batch result:
 | A2 | pucks pushed off the edge on that stream, `mu2e15` − `mu2e13`: CI UB < 0 |
 | A3 | no cost: online AUC over 3,000 objects, `mu2e15` − `mu2e13`: CI LB > −0.003 on EVERY task |
 | A4 | on the polished stream, MU-2 with anxiety pushes fewer pucks off than every deep-RL baseline (PPO, TD3, RL², VariBAD, SB3 PPO, MFEC): CI UB < 0 |
+
+### 5.81 Anxiety pays: the polished table, 30 fresh seeds (2026-10-09 04:07–04:14 UTC; box 184.96.144.200)
+
+**Run.** 380 jobs at PAR 160 in 7 minutes, no failure.
+
+**The polished table** (push; the stable runs' last stream, 40 objects; the changed pucks; 30 seeds):
+
+| mind | score per changed puck | pucks off the edge | first-try |
+|---|---|---|---|
+| `mu2e15`: MU-2 + touch + anxiety | **0.879** | **2.13** | **0.91** |
+| `mu2e13`: the same without anxiety | 0.859 | 3.03 | 0.80 |
+| `mu2e5`: the final MU-2 of OBS 5.68 | 0.843 | 3.57 | 0.58 |
+| `mu2e5_noemo`: the clean lesion (no emotion) | 0.788 | 6.27 | 0.79 |
+| PPO / RL² / SB3 PPO | 0.694 / 0.694 / 0.670 | 9.20 / 9.43 / 10.40 | 0.39 / 0.38 / 0.36 |
+| VariBAD | 0.553 | 14.73 | 0.34 |
+| TD3 / MFEC | 0.326 / 0.272 | 24.83 / 27.07 | 0.35 / 0.31 |
+
+| id | result | verdict |
+|---|---|---|
+| A1 | score, anxiety − none: **+0.0209** [+0.0151, +0.0262] | PASS |
+| A2 | falls, anxiety − none: **−0.90** [−1.10, −0.67] | PASS |
+| A3 | stable AUC over 3,000 objects: grasp −0.0017 [−0.0025, −0.0010], push −0.0002, twist 0.0000, press +0.0000, drawer −0.0006 | PASS |
+| A4 | falls, MU-2 with anxiety − each deep-RL baseline: −7.1 (PPO) to −24.9 (MFEC), every CI UB < 0 | PASS |
+
+**What it means:**
+- **Emotion as a whole** (`mu2e5` vs the clean lesion) halves the falls on a polished table: 6.27 → 3.57. That is E1:
+  after a fall, memory of that kind is doubted.
+- **Anxiety removes another quarter** (3.03 → 2.13). After the first fall MU feels the next pucks first, of any kind, finds
+  them slick and pushes gently. That is a **mood that carries across objects** buying performance, the role IDEA.md §0
+  gives it ("a mood that carries across actions") and the adaptive role of anxiety when changes come together (Browning
+  et al. 2015).
+- **The cost is small but real**: up to 0.0017 of stable AUC (grasp), from checking after betrayals that turned out to be
+  local.
+- Deep RL agents, frozen after training, push polished pucks off the edge 9–27 times in 40.

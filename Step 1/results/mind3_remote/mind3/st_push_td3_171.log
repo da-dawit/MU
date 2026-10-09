@@ -1,0 +1,44 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261009_040821-8f6tuob9
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run mubench_push_td3_s171
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/8f6tuob9
+wandb: uploading data; updating run metadata
+wandb: uploading data
+wandb: uploading history steps 0-69, summary
+wandb: 
+wandb: Run history:
+wandb:           changed/attempts ▁
+wandb:              changed/broke ▁
+wandb:     changed/first_try_held ▁
+wandb:             changed/probes ▁
+wandb:            changed/success ▁
+wandb:       changed_all/attempts ▁
+wandb:          changed_all/broke ▁
+wandb: changed_all/first_try_held ▁
+wandb:         changed_all/probes ▁
+wandb:        changed_all/success ▁
+wandb:                        +38 ...
+wandb: 
+wandb: Run summary:
+wandb:           changed/attempts 1
+wandb:              changed/broke 0.375
+wandb:     changed/first_try_held 0.625
+wandb:             changed/probes 0
+wandb:            changed/success 0.625
+wandb:       changed_all/attempts 1
+wandb:          changed_all/broke 0.8
+wandb: changed_all/first_try_held 0.2
+wandb:         changed_all/probes 0
+wandb:        changed_all/success 0.2
+wandb:                        +38 ...
+wandb: 
+wandb: 🚀 View run mubench_push_td3_s171 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/8f6tuob9
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 4 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261009_040821-8f6tuob9/logs
+[td3 seed 171] train_last500: succ 0.69 brk 0.31 att 1.06 probe 0.00 | dev: succ 0.68 brk 0.32 att 1.05 probe 0.00 | familiar: succ 0.73 brk 0.27 att 1.00 probe 0.00 | lookalike_jars: succ 0.60 brk 0.40 att 1.43 probe 0.00 | novel: succ 0.53 brk 0.40 att 2.20 probe 0.00 | changed: succ 0.62 brk 0.38 att 1.00 probe 0.00 | changed_all: succ 0.20 brk 0.80 att 1.00 probe 0.00 | online AUC 0.614 breaks 945 | 21s

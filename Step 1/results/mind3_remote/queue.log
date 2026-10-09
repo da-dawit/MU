@@ -1,0 +1,426 @@
+512 cores, 160 jobs at a time
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+
+=================== STAGE 1  gate (tiny) ===================
+Fri Oct  9 04:07:27 UTC 2026
+polished stream present: 6 objects
+STAGE 1 PASSED
+
+=================== STAGE 2  the polished table + the cost check ===================
+Fri Oct  9 04:07:35 UTC 2026
+380 jobs
+done stable push ppo 155
+done stable push ppo 166
+done stable push td3 151
+done stable push ppo 152
+done stable push ppo 168
+done stable push ppo 173
+done stable push td3 150
+done stable push ppo 165
+done stable push td3 156
+done stable push ppo 156
+done stable push ppo 151
+done stable push td3 159
+done stable push td3 157
+done stable push td3 153
+done stable push td3 154
+done stable push ppo 171
+done stable push td3 158
+done stable push ppo 159
+done stable push td3 152
+done stable push ppo 164
+done stable push ppo 179
+done stable push ppo 172
+done stable push ppo 150
+done stable push td3 162
+done stable push td3 160
+done stable push mu2e5_noemo 168
+done stable push td3 161
+done stable push mu2e5_noemo 164
+done stable push td3 166
+done stable push mu2e5_noemo 157
+done stable push mu2e5_noemo 174
+done stable push td3 163
+done stable push mu2e5_noemo 178
+done stable push mu2e5_noemo 155
+done stable push mu2e5_noemo 172
+done stable push mu2e5_noemo 165
+done stable push mu2e5 153
+done stable push mu2e5 172
+done stable push mu2e5 150
+done stable push mu2e5 159
+done stable push mu2e5 156
+done stable push td3 173
+done stable push mu2e5 162
+done stable push mu2e5_noemo 159
+done stable push mu2e5 174
+done stable push mu2e5_noemo 163
+done stable push mu2e5 177
+done stable push mu2e5_noemo 154
+done stable push mu2e5 164
+done stable push mu2e5_noemo 173
+done stable push mu2e5 157
+done stable push td3 179
+done stable push td3 177
+done stable push ppo 175
+done stable push td3 178
+done stable push mu2e15 157
+done stable push mu2e15 161
+done stable push mu2e15 167
+done stable push rl2 154
+done stable push mu2e5 168
+done stable push mu2e15 170
+done stable push rl2 155
+done stable push mu2e13 166
+done stable push mu2e15 177
+done stable push rl2 157
+done stable push rl2 156
+done stable push mu2e15 169
+done stable push rl2 164
+done stable push mu2e5_noemo 152
+done stable push rl2 160
+done stable push rl2 158
+done stable push mu2e15 155
+done stable push mu2e13 177
+done stable push mu2e13 165
+done stable push mu2e13 151
+done stable push mu2e13 150
+done stable push rl2 151
+done stable push mu2e15 162
+done stable push mu2e15 152
+done stable push mu2e13 178
+done stable push mu2e15 176
+done stable push mu2e13 174
+done stable push mu2e15 172
+done stable push mu2e13 176
+done stable push mu2e5 166
+done stable push mu2e13 152
+done stable push mu2e13 163
+done stable push mu2e13 161
+done stable push mu2e15 154
+done stable push mu2e15 159
+done stable push mu2e15 153
+done stable push mu2e15 179
+done stable push ppo 163
+done stable push mu2e5 170
+done stable push td3 164
+done stable push mu2e5 173
+done stable push mu2e5 169
+done stable push td3 175
+done stable push mu2e5 160
+done stable push rl2 152
+done stable push td3 172
+done stable push mu2e5_noemo 156
+done stable push td3 171
+done stable push td3 169
+done stable push sb3ppo 158
+done stable push td3 165
+done stable push td3 167
+done stable push varibad 156
+done stable push sb3ppo 155
+done stable push td3 168
+done stable push rl2 170
+done stable push sb3ppo 160
+done stable push sb3ppo 162
+done stable push rl2 167
+done stable push sb3ppo 161
+done stable push sb3ppo 156
+done stable push sb3ppo 159
+done stable push varibad 157
+done stable push varibad 159
+done stable push varibad 162
+done stable push varibad 166
+done stable push sb3ppo 165
+done stable push sb3ppo 164
+done stable push sb3ppo 163
+done stable push varibad 171
+done stable push sb3ppo 166
+done stable push varibad 176
+done stable push sb3ppo 169
+done stable push sb3ppo 167
+done stable push sb3ppo 171
+done stable push sb3ppo 172
+done stable push sb3ppo 173
+done stable push mfec 150
+done stable push mfec 155
+done stable push mfec 152
+done stable push sb3ppo 170
+done stable push sb3ppo 168
+done stable push mfec 151
+done stable push mfec 156
+done stable push mfec 153
+done stable push mfec 154
+done stable push sb3ppo 176
+done stable push sb3ppo 174
+done stable push sb3ppo 177
+done stable push sb3ppo 175
+done stable push sb3ppo 179
+done stable push sb3ppo 178
+done stable push varibad 160
+done stable push mu2e13 175
+done stable push mu2e5 176
+done stable push varibad 175
+done stable push varibad 161
+done stable push varibad 158
+done stable push mfec 157
+done stable push mfec 161
+done stable push mfec 160
+done stable push mfec 165
+done stable push mfec 159
+done stable push mfec 158
+done stable push rl2 161
+done stable push mfec 168
+done stable push mfec 170
+done stable push mfec 166
+done stable push mfec 167
+done stable push mfec 162
+done stable push mfec 172
+done stable push mu2e13 160
+done stable push mu2e15 178
+done stable push mu2e13 172
+done stable push mu2e13 179
+done stable push mfec 164
+done stable push ppo 153
+done stable push mu2e13 153
+done stable push mfec 169
+done stable push mfec 171
+done stable push mfec 163
+done stable push mfec 173
+done stable push mfec 175
+done stable push mfec 178
+done stable push mu2e15 165
+done stable push mfec 176
+done stable push ppo 178
+done stable push mu2e5 161
+done stable push rl2 150
+done stable push mfec 174
+done stable push mfec 179
+done stable push mfec 177
+done stable push rl2 168
+done stable push td3 176
+done stable push rl2 173
+done stable push rl2 175
+done stable push rl2 165
+done stable push rl2 171
+done stable push varibad 154
+done stable push varibad 152
+done stable push rl2 178
+done stable push mu2e15 150
+done stable push mu2e15 156
+done stable push rl2 166
+done stable push rl2 153
+done stable push rl2 179
+done stable push varibad 150
+done stable push varibad 153
+done stable push rl2 172
+done stable push mu2e13 155
+done stable push mu2e15 171
+done stable push mu2e13 173
+done stable push rl2 169
+done stable push varibad 174
+done stable push varibad 172
+done stable push varibad 165
+done stable push varibad 168
+done stable push sb3ppo 153
+done stable push varibad 178
+done stable push varibad 163
+done stable push sb3ppo 154
+done stable push varibad 173
+done stable push sb3ppo 150
+done stable push sb3ppo 157
+done stable push sb3ppo 152
+done stable push sb3ppo 151
+done stable push varibad 167
+done stable push varibad 164
+done stable push varibad 155
+done stable push varibad 177
+done stable push varibad 179
+done stable push mu2e5_noemo 171
+done stable press mu2e13 157
+done stable push varibad 151
+done stable push mu2e5_noemo 158
+done stable push mu2e5_noemo 162
+done stable push mu2e5_noemo 170
+done stable press mu2e15 153
+done stable drawer mu2e13 157
+done stable press mu2e15 151
+done stable press mu2e15 157
+done stable drawer mu2e13 153
+done stable press mu2e15 152
+done stable push mu2e5_noemo 166
+done stable push mu2e13 164
+done stable drawer mu2e13 151
+done stable push ppo 167
+done stable press mu2e13 159
+done stable push mu2e5 151
+done stable push mu2e13 159
+done stable push mu2e15 164
+done stable push mu2e5 179
+done stable push ppo 162
+done stable push mu2e13 167
+done stable press mu2e13 158
+done stable press mu2e15 150
+done stable push mu2e15 160
+done stable push td3 174
+done stable push mu2e5 155
+done stable push mu2e5 158
+done stable push rl2 162
+done stable drawer mu2e15 153
+done stable drawer mu2e15 150
+done stable drawer mu2e15 152
+done stable twist mu2e15 153
+done stable twist mu2e13 151
+done stable drawer mu2e15 157
+done stable press mu2e13 153
+done stable drawer mu2e15 154
+done stable drawer mu2e15 151
+done stable drawer mu2e15 159
+done stable twist mu2e15 152
+done stable twist mu2e13 157
+done stable twist mu2e13 159
+done stable twist mu2e13 158
+done stable twist mu2e13 155
+done stable twist mu2e13 152
+done stable drawer mu2e15 155
+done stable twist mu2e13 153
+done stable twist mu2e13 154
+done stable drawer mu2e13 158
+done stable drawer mu2e13 159
+done stable press mu2e13 151
+done stable twist mu2e15 156
+done stable press mu2e13 152
+done stable drawer mu2e13 154
+done stable press mu2e15 159
+done stable press mu2e15 155
+done stable press mu2e15 154
+done stable drawer mu2e13 156
+done stable drawer mu2e13 155
+done stable drawer mu2e13 150
+done stable twist mu2e15 155
+done stable press mu2e15 158
+done stable push td3 170
+done stable drawer mu2e15 156
+done stable drawer mu2e15 158
+done stable push mu2e13 169
+done stable push mu2e15 173
+done stable push mu2e15 163
+done stable push mu2e13 156
+done stable push mu2e5 171
+done stable push ppo 176
+done stable push mu2e5_noemo 177
+done stable push mu2e13 168
+done stable push mu2e5 152
+done stable push mu2e13 154
+done stable push mu2e5 154
+done stable push mu2e13 162
+done stable push mu2e13 158
+done stable push mu2e15 166
+done stable push mu2e15 175
+done stable push mu2e5 175
+done stable push ppo 170
+done stable push ppo 160
+done stable push mu2e5_noemo 169
+done stable push mu2e15 174
+done stable push ppo 177
+done stable push rl2 163
+done stable push mu2e5_noemo 175
+done stable twist mu2e13 150
+done stable push ppo 157
+done stable twist mu2e15 150
+done stable push rl2 176
+done stable twist mu2e15 157
+done stable push mu2e13 170
+done stable twist mu2e15 158
+done stable press mu2e13 154
+done stable twist mu2e13 156
+done stable push td3 155
+done stable push rl2 174
+done stable push rl2 177
+done stable press mu2e13 156
+done stable press mu2e13 150
+done stable twist mu2e15 154
+done stable twist mu2e15 151
+done stable twist mu2e15 159
+done stable press mu2e13 155
+done stable push varibad 170
+done stable push varibad 169
+done stable press mu2e15 156
+done stable drawer mu2e13 152
+done stable push mu2e5_noemo 161
+done stable push mu2e15 151
+done stable push mu2e13 157
+done stable push ppo 174
+done stable push mu2e5_noemo 153
+done stable push mu2e5 167
+done stable push mu2e5 178
+done stable push ppo 161
+done stable push ppo 154
+done stable push mu2e5_noemo 151
+done stable push mu2e5_noemo 160
+done stable push mu2e5 165
+done stable push mu2e15 168
+done stable push mu2e5_noemo 167
+done stable push rl2 159
+done stable push mu2e15 158
+done stable push mu2e13 171
+done stable push mu2e5_noemo 176
+done stable push ppo 169
+done stable push ppo 158
+done stable push mu2e5_noemo 179
+done stable grasp mu2e13 151
+done stable grasp mu2e13 152
+done stable grasp mu2e13 155
+done stable grasp mu2e13 153
+done stable grasp mu2e13 158
+done stable grasp mu2e13 156
+done stable grasp mu2e13 157
+done stable grasp mu2e13 150
+done stable grasp mu2e15 152
+done stable grasp mu2e15 151
+done stable grasp mu2e13 154
+done stable grasp mu2e13 159
+done stable grasp mu2e15 154
+done stable grasp mu2e15 153
+done stable grasp mu2e15 158
+done stable grasp mu2e15 150
+done stable grasp mu2e15 157
+done stable grasp mu2e15 156
+done stable grasp mu2e15 155
+done stable grasp mu2e15 159
+done stable push mu2e5_noemo 150
+done stable push mu2e5 163
+
+=================== COMPLETENESS ===================
+Fri Oct  9 04:14:00 UTC 2026
+
+=================== DONE — verdicts ===================
+Fri Oct  9 04:14:00 UTC 2026
+=== the polished table (push): score per changed puck | falls | first-try (mean over seeds) ===
+  mu2e15       score 0.879 | falls  2.13 | first-try 0.91 (n=30)
+  mu2e13       score 0.859 | falls  3.03 | first-try 0.80 (n=30)
+  mu2e5        score 0.843 | falls  3.57 | first-try 0.58 (n=30)
+  mu2e5_noemo  score 0.788 | falls  6.27 | first-try 0.79 (n=30)
+  ppo          score 0.694 | falls  9.20 | first-try 0.39 (n=30)
+  td3          score 0.326 | falls 24.83 | first-try 0.35 (n=30)
+  rl2          score 0.694 | falls  9.43 | first-try 0.38 (n=30)
+  varibad      score 0.553 | falls 14.73 | first-try 0.34 (n=30)
+  sb3ppo       score 0.670 | falls 10.40 | first-try 0.36 (n=30)
+  mfec         score 0.272 | falls 27.07 | first-try 0.31 (n=30)
+A1 score, anxiety - none +0.0209 [+0.0151, +0.0262] (n=30) -> PASS
+A2 falls, anxiety - none -0.90 [-1.10, -0.67] -> PASS
+A3 grasp   stable AUC, anxiety - none -0.0017 [-0.0025, -0.0010] (n=10)
+A3 push    stable AUC, anxiety - none -0.0002 [-0.0005, -0.0000] (n=30)
+A3 twist   stable AUC, anxiety - none -0.0000 [-0.0001, -0.0000] (n=10)
+A3 press   stable AUC, anxiety - none +0.0000 [-0.0001, +0.0002] (n=10)
+A3 drawer  stable AUC, anxiety - none -0.0006 [-0.0011, -0.0002] (n=10)
+A3 -> PASS
+A4 falls, MU-2 with anxiety - ppo      -7.07 [-7.87, -6.27] (n=30)
+A4 falls, MU-2 with anxiety - td3      -22.70 [-25.63, -19.63] (n=30)
+A4 falls, MU-2 with anxiety - rl2      -7.30 [-8.27, -6.37] (n=30)
+A4 falls, MU-2 with anxiety - varibad  -12.60 [-14.83, -10.57] (n=30)
+A4 falls, MU-2 with anxiety - sb3ppo   -8.27 [-9.67, -6.97] (n=30)
+A4 falls, MU-2 with anxiety - mfec     -24.93 [-26.97, -22.87] (n=30)
+A4 -> PASS
+wandb: Find logs at: ./wandb/run-20261009_041403-bks9vpu2/logs
+uploaded 761 files as artifact results_mind3
+pull with: bash scripts/watch_and_pull.sh <ip> <port> mind3

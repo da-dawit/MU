@@ -1,0 +1,26 @@
+=== the polished table (push): score per changed puck | falls | first-try (mean over seeds) ===
+  mu2e15       score 0.879 | falls  2.13 | first-try 0.91 (n=30)
+  mu2e13       score 0.859 | falls  3.03 | first-try 0.80 (n=30)
+  mu2e5        score 0.843 | falls  3.57 | first-try 0.58 (n=30)
+  mu2e5_noemo  score 0.788 | falls  6.27 | first-try 0.79 (n=30)
+  ppo          score 0.694 | falls  9.20 | first-try 0.39 (n=30)
+  td3          score 0.326 | falls 24.83 | first-try 0.35 (n=30)
+  rl2          score 0.694 | falls  9.43 | first-try 0.38 (n=30)
+  varibad      score 0.553 | falls 14.73 | first-try 0.34 (n=30)
+  sb3ppo       score 0.670 | falls 10.40 | first-try 0.36 (n=30)
+  mfec         score 0.272 | falls 27.07 | first-try 0.31 (n=30)
+A1 score, anxiety - none +0.0209 [+0.0151, +0.0262] (n=30) -> PASS
+A2 falls, anxiety - none -0.90 [-1.10, -0.67] -> PASS
+A3 grasp   stable AUC, anxiety - none -0.0017 [-0.0025, -0.0010] (n=10)
+A3 push    stable AUC, anxiety - none -0.0002 [-0.0005, -0.0000] (n=30)
+A3 twist   stable AUC, anxiety - none -0.0000 [-0.0001, -0.0000] (n=10)
+A3 press   stable AUC, anxiety - none +0.0000 [-0.0001, +0.0002] (n=10)
+A3 drawer  stable AUC, anxiety - none -0.0006 [-0.0011, -0.0002] (n=10)
+A3 -> PASS
+A4 falls, MU-2 with anxiety - ppo      -7.07 [-7.87, -6.27] (n=30)
+A4 falls, MU-2 with anxiety - td3      -22.70 [-25.63, -19.63] (n=30)
+A4 falls, MU-2 with anxiety - rl2      -7.30 [-8.27, -6.37] (n=30)
+A4 falls, MU-2 with anxiety - varibad  -12.60 [-14.83, -10.57] (n=30)
+A4 falls, MU-2 with anxiety - sb3ppo   -8.27 [-9.67, -6.97] (n=30)
+A4 falls, MU-2 with anxiety - mfec     -24.93 [-26.97, -22.87] (n=30)
+A4 -> PASS

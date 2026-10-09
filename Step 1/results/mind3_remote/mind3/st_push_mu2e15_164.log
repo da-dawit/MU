@@ -1,0 +1,44 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run jgwk85ay
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261009_040745-jgwk85ay
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run mubench_push_mu2e15_s164
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/jgwk85ay
+wandb: uploading data; updating run metadata
+wandb: uploading data
+wandb: 
+wandb: Run history:
+wandb:           changed/attempts ▁
+wandb:              changed/broke ▁
+wandb:     changed/first_try_held ▁
+wandb:             changed/probes ▁
+wandb:            changed/success ▁
+wandb:       changed_all/attempts ▁
+wandb:          changed_all/broke ▁
+wandb: changed_all/first_try_held ▁
+wandb:         changed_all/probes ▁
+wandb:        changed_all/success ▁
+wandb:                        +32 ...
+wandb: 
+wandb: Run summary:
+wandb:           changed/attempts 1.025
+wandb:              changed/broke 0.025
+wandb:     changed/first_try_held 0.95
+wandb:             changed/probes 0.2
+wandb:            changed/success 0.975
+wandb:       changed_all/attempts 1.025
+wandb:          changed_all/broke 0.05
+wandb: changed_all/first_try_held 0.925
+wandb:         changed_all/probes 0.4
+wandb:        changed_all/success 0.95
+wandb:                        +32 ...
+wandb: 
+wandb: 🚀 View run mubench_push_mu2e15_s164 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/jgwk85ay
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 4 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261009_040745-jgwk85ay/logs
+[mu2e15 seed 164] dev: succ 0.97 brk 0.02 att 1.35 probe 0.57 | familiar: succ 1.00 brk 0.00 att 1.03 probe 0.07 | lookalike_jars: succ 1.00 brk 0.00 att 1.23 probe 0.33 | novel: succ 1.00 brk 0.00 att 1.13 probe 0.07 | changed: succ 0.97 brk 0.03 att 1.02 probe 0.20 | changed_all: succ 0.95 brk 0.05 att 1.02 probe 0.40 | online AUC 0.942 breaks 0 | 84s
