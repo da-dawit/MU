@@ -372,12 +372,31 @@ class Feel:
 
 
 # ------------------------------------------------------------------ imagination
+SYN_STD = [0.6 * STEP_MAX] * 3 + [0.4, 0.006] + [0.3 * STEP_MAX] * 9
+SYN_LIM = [STEP_MAX] * 3 + [0.8, 0.012] + [STEP_MAX] * 9
+
+
+def synergy_moves(s, p):
+    """Motor synergies (the fingers move as a hand): plan variables p (..., 14) -> fingertip moves (..., 9) for states s.
+    A shared translation (3), a twist about the cube's vertical axis (1, rad), a squeeze toward the cube's axis (1, m)
+    and each fingertip's own correction (9)."""
+    rel = s[..., D_TIP].unflatten(-1, (3, 3)) - s[..., D_CPOS].unsqueeze(-2)
+    flat = torch.cat([rel[..., :2], torch.zeros_like(rel[..., 2:])], -1)
+    twist = torch.stack([-rel[..., 1], rel[..., 0], torch.zeros_like(rel[..., 0])], -1) * p[..., 3:4].unsqueeze(-2)
+    squeeze = -flat / flat.norm(dim=-1, keepdim=True).clamp_min(1e-3) * p[..., 4:5].unsqueeze(-2)
+    mv = p[..., None, 0:3] + twist + squeeze + p[..., 5:14].unflatten(-1, (3, 3))
+    return mv.flatten(-2).clamp(-STEP_MAX, STEP_MAX)
+
+
 class Imagine:
     """CEM-MPC over fingertip-target moves for E robots at once, rolled out through the K body-and-world models."""
 
     def __init__(self, m, dev, H=12, N=500, iters=4, elite=50, w_tip=1.0, w_goal=3.0, w_rot=0.2, w_move=0.02,
-                 w_cur=1.0, amp=True, compile=None):
+                 w_cur=1.0, amp=True, compile=None, synergy=False):
         self.m, self.dev, self.H, self.N, self.iters, self.elite = m, dev, H, N, iters, elite
+        self.synergy = synergy; self.D = 14 if synergy else 9
+        self.std0 = torch.as_tensor(SYN_STD if synergy else [STEP_MAX * 0.6] * 9, device=dev)
+        self.lim = torch.as_tensor(SYN_LIM if synergy else [STEP_MAX] * 9, device=dev)
         self.stepf = m.step if not compile else torch.compile(m.step, dynamic=False, mode=compile)
         self.w = dict(tip=w_tip, goal=w_goal, rot=w_rot, move=w_move, cur=w_cur)
         self.lo, self.hi = torch.as_tensor(LOW, device=dev), torch.as_tensor(HIGH, device=dev)
@@ -407,21 +426,24 @@ class Imagine:
         Returns fingertip targets (E, 9) and the imagined final goal error of the chosen plan (E,)."""
         dev, H, N, K = self.dev, self.H, self.N, self.m.k
         E = len(s0)
+        D = self.D
         if self.mean is None or self.mean.shape[0] != E:
-            self.mean = torch.zeros(E, H, 9, device=dev)
+            self.mean = torch.zeros(E, H, D, device=dev)
         else:
-            self.mean = torch.cat([self.mean[:, 1:], torch.zeros(E, 1, 9, device=dev)], 1)
-        std = torch.full((E, H, 9), STEP_MAX * 0.6, device=dev)
+            self.mean = torch.cat([self.mean[:, 1:], torch.zeros(E, 1, D, device=dev)], 1)
+        std = self.std0.expand(E, H, D).clone()
         best, best_err = None, None
         for _ in range(self.iters):
-            moves = (self.mean.unsqueeze(1) + std.unsqueeze(1) * torch.randn(E, N, H, 9, device=dev)).clamp(-STEP_MAX, STEP_MAX)
+            moves = self.mean.unsqueeze(1) + std.unsqueeze(1) * torch.randn(E, N, H, D, device=dev)
+            moves = torch.maximum(torch.minimum(moves, self.lim), -self.lim)
             moves[:, 0] = self.mean
             cost, err = self.rollout(s0, moves, gp, gq, z, risk, aim, jumping, play)
             el = cost.topk(self.elite, dim=1, largest=False).indices
-            em = torch.gather(moves, 1, el[:, :, None, None].expand(-1, -1, H, 9))
+            em = torch.gather(moves, 1, el[:, :, None, None].expand(-1, -1, H, D))
             self.mean = 0.2 * self.mean + 0.8 * em.mean(1); std = 0.2 * std + 0.8 * em.std(1)
             best = em[:, 0]; best_err = torch.gather(err, 1, el[:, :1])[:, 0]
-        target = (s0[:, D_TIP] + best[:, 0]).clamp(self.lo, self.hi)
+        first = synergy_moves(s0, best[:, 0]) if self.synergy else best[:, 0]
+        target = (s0[:, D_TIP] + first).clamp(self.lo, self.hi)
         return target, best_err
 
     def rollout(self, s0, moves, gp, gq, z, risk, aim, jumping, play):
@@ -430,14 +452,16 @@ class Imagine:
         rep = lambda x: x[:, None].expand(E, N, *x.shape[1:]).reshape(1, B, *x.shape[1:])
         g_p, g_q = rep(gp), rep(gq)
         zz = rep(z) if self.m.dz else None
-        mv = moves.reshape(B, H, 9)
-        total = torch.zeros(K, B, device=s0.device)
+        mv = moves.reshape(B, H, moves.shape[-1])
+        total = torch.zeros(K, B, device=s0.device); move_pen = 0.0
         cur = torch.zeros(B, device=s0.device)
         jump = rep(jumping.float())[0] if jumping is not None else None
         aims = rep(aim) if aim is not None else None
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=self.amp):
             for t in range(H):
-                tgt = (s[..., D_TIP] + mv[None, :, t]).clamp(self.lo, self.hi)
+                mv_t = synergy_moves(s, mv[None, :, t]) if self.synergy else mv[None, :, t]
+                move_pen = move_pen + (mv_t ** 2).sum(-1)
+                tgt = (s[..., D_TIP] + mv_t).clamp(self.lo, self.hi)
                 s = self.stepf(s, tgt, zz)
                 c, err, h = self.goal_cost(s, g_p, g_q)
                 if play:                                                       # curiosity: where the models disagree
@@ -451,7 +475,7 @@ class Imagine:
                 total = total + c * (1.0 if t < H - 1 else 3.0)
                 if risk is not None and not play:
                     cur = cur + s[..., D_CPOS].std(0).sum(-1)
-        total = total.mean(0) + self.w["move"] * (mv ** 2).sum((-1, -2)) / STEP_MAX ** 2
+        total = total.mean(0) + self.w["move"] * move_pen.mean(0) / STEP_MAX ** 2
         if risk is not None and not play:
             total = total + rep(risk[:, None])[0, :, 0] * cur
         return total.reshape(E, N), err.mean(0).reshape(E, N)
@@ -463,9 +487,10 @@ class Mind:
     frustration -> the jump."""
 
     def __init__(self, m, dev, E, feel=True, emotion=True, H=12, N=500, iters=4, elite=50, caution=1.0,
-                 jump_after=40, jump_len=10, seed=0, compile=None, stuck="promised", aim="ring", approach_first=False):
+                 jump_after=40, jump_len=10, seed=0, compile=None, stuck="promised", aim="ring", approach_first=False,
+                 synergy=False):
         self.m, self.dev, self.E, self.feel_on, self.emo_on = m, dev, E, feel and m.dz > 0, emotion
-        self.imag = Imagine(m, dev, H=H, N=N, iters=iters, elite=elite, compile=compile)
+        self.imag = Imagine(m, dev, H=H, N=N, iters=iters, elite=elite, compile=compile, synergy=synergy)
         self.feel = Feel(m, E, dev)
         self.caution, self.jump_after, self.jump_len = caution, jump_after, jump_len
         self.stuck = stuck          # "promised": frustrated only when imagination promised progress the world did not
