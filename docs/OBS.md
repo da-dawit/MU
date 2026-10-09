@@ -4167,3 +4167,33 @@ never used for testing. The v2.1 learned model is unchanged; only how MU acts va
 - Seeing further (20 steps), the fingers moving as a hand, and imagining where to stand before the first move help, and
   the three add up.
 - Next: the fingertips' pull fades as the cube nears its goal (`tip_near`), for failure 1.
+
+### 5.93 MU v2.2 on CausalWorld pushing: registered before the test (2026-10-09 13:20 UTC)
+
+**MU v2.2** = the v2.1 learned model (unchanged) acting the way development worlds favoured (OBS 5.92):
+- synergies (the fingers move as a hand) and 24-step imagination (400 plans × 4 rounds);
+- imagining the approach before the first move (counterfactual imagination);
+- the jump aimed by counterfactual imagination, triggered by frustration as before ("promised");
+- the fingertips' pull fading within 2 cm of the goal.
+- On development worlds: 0.753, 44% solved (v2.1 acting: 0.560, 16%). "Stuck either way" frustration scored 0.719 /
+  33% on top of the best configuration, so it is not used.
+
+**Test.**
+- CausalWorld's P0–P11 through its own protocol code, seeds 10,000·i + j.
+- MU: 200 episodes per protocol. Lesions: 100 paired episodes each.
+  - without feel (z = 0);
+  - without emotion (no arousal effects, no frustration jumps; the deliberate first approach is kept);
+  - without imagined approach (ring jumps, no first approach).
+
+**Predictions** (paired bootstrap 95% CI for differences):
+- **E1.** Mean last fractional success over P0–P11 ≥ 0.65.
+- **E2 (space B).** MU ≥ the best published agent (OBS 5.89) on at least 3 of P6, P8, P9, P11 (0.45, 0.50, 0.46,
+  0.55).
+- **E3.** MU's mean full-integrated fractional success over P0–P11 > CausalCF(iter)'s 0.63 (the only other result on
+  the official protocols).
+- **E4 (counterfactual imagination).** MU − without imagined approach > 0, pooled over the 12 protocols.
+- **E5 (emotion).** MU − without emotion > 0, pooled.
+- **E6 (feel).** MU − without feel > 0, pooled over P1, P2, P7–P11.
+
+**Picking v2** (hand babbling with the grasp reflex; OBS 5.90) **failed.** Tracking stayed 0.004 through all rounds;
+the test gave P0 0.00, P5 0.11, P7 0.16, P10 0.10, P11 0.01 (mean 0.04). K1–K3 FAIL. Diagnosis pending.
