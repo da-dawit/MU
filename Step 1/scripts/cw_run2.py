@@ -1,0 +1,183 @@
+"""MU v2 on CausalWorld pushing (OBS 5.85; ADR-E52): explore, play, practice, then CausalWorld's own protocols P0-P11.
+
+  PYTHONPATH=. /venv/main/bin/python scripts/cw_run2.py [--out results/cw_mu2] [--final 200] [--ablate 200]
+
+Learning happens only in space A: every training episode is CausalWorld's fully random space-A protocol (P10) with seeds
+never used in testing (the paper's "full randomization" curriculum). Testing: each protocol of
+benchmarks.PUSHING_BENCHMARK run by CausalWorld's own protocol code, `--final` episodes each, numpy-seeded 10_000*i + j so
+every agent meets the same worlds. Scores: CausalWorld's three metrics (last fractional success, full and last
+integrated fractional success, the last one with the library's indexing).
+"""
+from __future__ import annotations
+
+import argparse, json, os, sys, time
+import numpy as np
+import torch
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from step1.external.cw_client import CWPool                                   # noqa: E402
+from step1.external import cw_mu as M1                                         # noqa: E402
+from step1.external import cw_mu2 as M                                         # noqa: E402
+import cw_pilot as P                                                           # noqa: E402
+
+EP = 250
+PROTOCOLS = [f"P{i}" for i in range(12)]
+TRAIN_SEED0 = 1_000_000
+TRACK = [("P10", 500_000 + i) for i in range(64)] + [("P0", 0)] * 16
+
+
+def metrics(F):
+    """CausalWorld's metrics per episode from the per-step fractional success F (E, EP)."""
+    return {"last": F[:, -1], "full": F.mean(1), "last_int": (F[:, 0] + F[:, -19:].sum(1)) / 20}
+
+
+def episode(pool, names, seeds, policy, observe=None, record=False):
+    O = pool.protocol("pushing", names, seeds)
+    F = np.zeros((len(pool), EP), np.float32); S, A, S2 = [], [], []
+    for t in range(EP):
+        act = policy(O)
+        O2, _, _, I = pool.step(act)
+        F[:, t] = [i["fractional_success"] for i in I]
+        if observe is not None:
+            observe(O, act, O2)
+        if record:
+            S.append(M1.dyn_state(O)); A.append(act.astype(np.float32)); S2.append(M1.dyn_state(O2))
+        O = O2
+    return F, ((np.stack(S, 1), np.stack(A, 1), np.stack(S2, 1)) if record else None)
+
+
+class Experience:
+    def __init__(self, dev, dz):
+        self.S, self.A, self.S2, self.EP = [], [], [], []
+        self.n_ep, self.dev, self.dz = 0, dev, dz
+        self.Z = torch.nn.Parameter(torch.zeros(1024, max(dz, 1), device=dev))
+
+    def add(self, data):
+        S, A, S2 = data; E, T = S.shape[:2]
+        self.S.append(S.reshape(E * T, -1)); self.A.append(A.reshape(E * T, -1)); self.S2.append(S2.reshape(E * T, -1))
+        self.EP.append(np.repeat(np.arange(self.n_ep, self.n_ep + E), T)); self.n_ep += E
+        if self.n_ep > len(self.Z):                                           # grow the felt-context table
+            Z = torch.zeros(2 * self.n_ep, self.Z.shape[1], device=self.dev); Z[:len(self.Z)] = self.Z.data
+            self.Z = torch.nn.Parameter(Z)
+
+    def D(self):
+        return {"S": np.concatenate(self.S), "A": np.concatenate(self.A), "S2": np.concatenate(self.S2),
+                "EP": np.concatenate(self.EP)}
+
+    def __len__(self):
+        return sum(len(s) for s in self.S)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="results/cw_mu2")
+    ap.add_argument("--workers", type=int, default=256)
+    ap.add_argument("--explore", type=int, default=2, help="episodes of random exploration per worker")
+    ap.add_argument("--play", type=int, default=3, help="rounds of curious play")
+    ap.add_argument("--practice", type=int, default=4, help="rounds of practice by imagination")
+    ap.add_argument("--final", type=int, default=200, help="episodes per protocol, full MU")
+    ap.add_argument("--ablate", type=int, default=200, help="episodes per protocol, each lesion (0 = none)")
+    ap.add_argument("--dz", type=int, default=M.DZ)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--wandb", type=int, default=1)
+    a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    torch.backends.cuda.matmul.allow_tf32 = True; torch.backends.cudnn.allow_tf32 = True
+    rng = np.random.default_rng(a.seed); torch.manual_seed(a.seed)
+    logf = open(os.path.join(a.out, "log.txt"), "a")
+
+    def log(*x):
+        line = time.strftime("%H:%M:%S ") + " ".join(str(v) for v in x)
+        print(line, flush=True); logf.write(line + "\n"); logf.flush()
+
+    wb = None
+    if a.wandb:
+        try:
+            import wandb, yaml
+            cfg = yaml.safe_load(open("configs/step1.yaml")).get("wandb", {})
+            wb = wandb.init(project=cfg.get("project", "igen-emergent-step1"), entity=cfg.get("entity"),
+                            name=f"cw_mu2_{time.strftime('%m%d_%H%M')}", job_type="causalworld", config=vars(a))
+        except Exception as e:                                               # never let logging stop a run
+            log("wandb off:", type(e).__name__, e); wb = None
+
+    m = M.BodyWorld(dz=a.dz).to(dev); X = Experience(dev, a.dz)
+    pool = CWPool(a.workers, P.TASK, P.WORLD); track_pool = CWPool(len(TRACK), P.TASK, P.WORLD)
+    log(f"{a.workers} + {len(TRACK)} simulators; device {dev}")
+    seed_ctr = [TRAIN_SEED0]
+
+    def train_names():
+        s = list(range(seed_ctr[0], seed_ctr[0] + a.workers)); seed_ctr[0] += a.workers
+        return ["P10"] * a.workers, s
+
+    hist = []
+
+    def track(stage):
+        mind = M.Mind(m, dev, len(TRACK), feel=True, emotion=True)
+        F, _ = episode(track_pool, [n for n, _ in TRACK], [s for _, s in TRACK], lambda O: mind.act(O), mind.observe)
+        r = metrics(F); rand, p0 = slice(0, 64), slice(64, None)
+        row = dict(stage=stage, data=len(X), episodes=X.n_ep, track_last=float(r["last"][rand].mean()),
+                   track_solved=float((r["last"][rand] > 0.9).mean()), track_full=float(r["full"][rand].mean()),
+                   p0_last=float(r["last"][p0].mean()), jumps=mind.log["jumps"])
+        hist.append(row); json.dump(hist, open(os.path.join(a.out, "history.json"), "w"), indent=1)
+        log(f"[{stage}] data {len(X)} | tracking (64 space-A worlds): last fs {row['track_last']:.3f} "
+            f"(>0.9: {row['track_solved']:.2f}), full {row['track_full']:.3f} | P0 last {row['p0_last']:.3f} | jumps {row['jumps']}")
+        if wb is not None:
+            wb.log({k: v for k, v in row.items() if k != "stage"})
+
+    # 1. explore: the random explorer MU starts as
+    t0 = time.time()
+    for _ in range(a.explore):
+        n, s = train_names(); _, d = episode(pool, n, s, lambda O: P.explore_action(O, rng), record=True); X.add(d)
+    log(f"explored {len(X)} transitions in {time.time() - t0:.0f}s")
+    t0 = time.time(); M.train(m, X.Z, X.D(), dev, epochs=30, fresh=True, log=log, seed=a.seed); log(f"trained {time.time() - t0:.0f}s")
+    track("explore")
+
+    # 2. play: curiosity, no goal
+    for r in range(a.play):
+        mind = M.Mind(m, dev, a.workers, feel=True, emotion=False, N=200, iters=3, elite=20)
+        n, s = train_names()
+        _, d = episode(pool, n, s, lambda O: mind.act(O, play=True, noise=0.003, rng=rng), mind.observe, record=True)
+        X.add(d); M.train(m, X.Z, X.D(), dev, epochs=12, log=log, seed=a.seed + 1 + r)
+        track(f"play {r + 1}")
+
+    # 3. practice: goals pursued by imagination
+    for r in range(a.practice):
+        mind = M.Mind(m, dev, a.workers, feel=True, emotion=True, N=250, iters=3, elite=25)
+        n, s = train_names()
+        _, d = episode(pool, n, s, lambda O: mind.act(O, noise=0.003, rng=rng), mind.observe, record=True)
+        X.add(d); M.train(m, X.Z, X.D(), dev, epochs=12, log=log, seed=a.seed + 100 + r)
+        track(f"practice {r + 1}")
+    torch.save({"model": m.state_dict(), "dz": a.dz}, os.path.join(a.out, "model.pt"))
+    pool.close(); track_pool.close()
+
+    # 4. CausalWorld's protocols
+    arms = [("MU", dict(feel=True, emotion=True), a.final)]
+    if a.ablate:
+        arms += [("MU without feel", dict(feel=False, emotion=True), a.ablate),
+                 ("MU without emotion", dict(feel=True, emotion=False), a.ablate)]
+    res = {}
+    for arm, kw, n_ep in arms:
+        tp = CWPool(n_ep, P.TASK, P.WORLD); res[arm] = {}
+        for i, pr in enumerate(PROTOCOLS):
+            t0 = time.time(); mind = M.Mind(m, dev, n_ep, **kw)
+            F, _ = episode(tp, [pr] * n_ep, [10_000 * i + j for j in range(n_ep)], lambda O: mind.act(O), mind.observe)
+            r = metrics(F)
+            res[arm][pr] = {k: [float(x) for x in v] for k, v in r.items()}
+            res[arm][pr]["jumps"] = mind.log["jumps"]
+            log(f"{arm:20s} {pr:4s}: last fs {r['last'].mean():.3f} ± {r['last'].std():.3f} | full {r['full'].mean():.3f} "
+                f"| last-int {r['last_int'].mean():.3f} | >0.9 {np.mean(r['last'] > 0.9):.2f} | jumps {mind.log['jumps']} "
+                f"| {time.time() - t0:.0f}s")
+            if wb is not None:
+                wb.log({f"{arm}/{pr}/last": float(r["last"].mean()), f"{arm}/{pr}/full": float(r["full"].mean())})
+            json.dump(res, open(os.path.join(a.out, "protocols.json"), "w"))
+        tp.close()
+    log("summary (mean last fractional success): " + " | ".join(
+        f"{arm}: " + " ".join(f"{pr} {np.mean(res[arm][pr]['last']):.2f}" for pr in PROTOCOLS) for arm in res))
+    if wb is not None:
+        wb.finish()
+    log("done")
+
+
+if __name__ == "__main__":
+    main()

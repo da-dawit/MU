@@ -14,6 +14,8 @@ Commands:
   ("state", None)                       -> the current state variables (nested lists; the cube's true mass etc.)
   ("tips", None)                        -> the fingertip positions (9, metres)
   ("render", [w, h])                    -> (w, h, RGB bytes): a camera frame with the goal shown (for rollout videos)
+  ("protocol", {"bench", "name", "seed"}) -> obs: reset under one of the benchmark's own evaluation protocols
+                                           (benchmarks.<BENCH>_BENCHMARK, ProtocolWrapper), numpy seeded for pairing
   ("close", None)                       -> "bye" and exit
 """
 import os, sys, pickle
@@ -53,6 +55,7 @@ def main():
     from causal_world.envs import CausalWorld
     from causal_world.task_generators import generate_task
     env = None
+    protos = {}
     stdin = sys.stdin.buffer
     while True:
         try:
@@ -90,6 +93,21 @@ def main():
                                              physicsClientId=env._pybullet_client_full_id)[2]
                 rgb = np.asarray(px, dtype=np.uint8).reshape(h, w, 4)[:, :, :3]
                 reply((w, h, rgb.tobytes()))
+            elif cmd == "protocol":                       # CausalWorld's own evaluation protocol: reset + its intervention
+                import gym
+                if not hasattr(gym, "GoalEnv"):            # gym 0.26 dropped GoalEnv; causal_world.wrappers imports it
+                    gym.GoalEnv = gym.Env
+                from causal_world.benchmark import benchmarks
+                from causal_world.wrappers.protocol_wrapper import ProtocolWrapper
+                key = (arg["bench"], arg["name"])
+                if key not in protos:
+                    bench = getattr(benchmarks, arg["bench"].upper() + "_BENCHMARK")
+                    p = [q for q in bench["evaluation_protocols"] if q.get_name() == arg["name"]][0]
+                    protos[key] = (p, ProtocolWrapper(env, p))
+                p, wrapped = protos[key]
+                p.init_protocol(env=env, tracker=env.get_tracker(), fraction=1)   # sets this protocol's space
+                np.random.seed(arg["seed"])                # the protocol samples with numpy's global generator
+                reply(tolist(wrapped.reset()))
             elif cmd == "close":
                 reply("bye"); break
             else:

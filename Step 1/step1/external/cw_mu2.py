@@ -1,0 +1,488 @@
+"""MU on CausalWorld, v2 (ADR-E52; OBS 5.85). MU is Dawit Chun's idea; this is its architecture on the TriFinger robot.
+
+No reward-trained policy, no policy gradient, no value function. MU learns how its body and the world work, and acts
+by imagining.
+
+  BODY      how the nine joints move the three fingertips toward a commanded target (a probabilistic ensemble).
+  WORLD     how the fingertips' motion moves the cube, learned in the CUBE's own frame (canonical yaw, lengths in units
+            of the cube's half-size): the cube is understood through what the fingers do to it, so what is learned at
+            one place, angle or size carries to every other. The world model is fed the body model's own prediction of
+            the fingertips' motion (body as meaning).
+  FEEL      hidden physics (cube mass, floor friction, the fingers' own link masses) is a felt context z, learned per
+            episode in training (an auto-decoder) and inferred online while acting by prediction error: how the world
+            answers MU's touches.
+  EMOTION   neuromodulation (IDEA.md): surprise, prediction error beyond the model's own expected error, raises arousal;
+            arousal gates how strongly experience is written (the plasticity of z) and how boldly MU acts (risk
+            aversion to the ensemble's disagreement). Frustration, a stall the model does not explain (it imagines
+            progress, the world gives none), triggers the jump: MU lets go and approaches anew from other sides.
+  CURIOSITY (knowing itself: "explores exactly where its knowledge is thin") in play, MU acts where its ensemble
+            disagrees about the cube.
+  IMAGINE   CEM model-predictive control: for every robot, hundreds of 12-step finger plans are rolled out through
+            the body and world models on the GPU and refined; the first move of the best plan is executed.
+"""
+from __future__ import annotations
+
+import itertools
+import math
+
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+from step1.external.cw_mu import (GPOS, GQ, LOW, HIGH, STEP_MAX, dyn_state, D_JP, D_JV, D_TIP, D_CPOS, D_CQ,  # noqa
+                                  D_CV, D_CW, D_SIZE, NS)
+
+DZ = 8                                            # size of the felt context
+NB_IN, NB_OUT = 46, 27                            # body: features, targets
+NW_IN, NW_OUT = 41, 12                            # world: features, targets
+
+
+# ------------------------------------------------------------------ geometry (quaternions are x, y, z, w as PyBullet)
+def qmul(a, b):
+    ax, ay, az, aw = a.unbind(-1); bx, by, bz, bw = b.unbind(-1)
+    return torch.stack([aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx,
+                        aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz], -1)
+
+
+def qconj(q):
+    return torch.cat([-q[..., :3], q[..., 3:]], -1)
+
+
+def qz(ang):
+    h = ang / 2; zero = torch.zeros_like(h)
+    return torch.stack([zero, zero, torch.sin(h), torch.cos(h)], -1)
+
+
+def yaw_of(q):
+    x, y, z, w = q.unbind(-1)
+    return torch.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))
+
+
+def canon_yaw(q):
+    """The cube's yaw folded into [-45°, 45°): a cube looks the same every quarter turn."""
+    return torch.remainder(yaw_of(q) + math.pi / 4, math.pi / 2) - math.pi / 4
+
+
+def q_from_rotvec(r):
+    a = r.norm(dim=-1, keepdim=True)
+    k = torch.where(a > 1e-6, torch.sin(a / 2) / a.clamp_min(1e-6), 0.5 - a * a / 48)
+    return torch.cat([r * k, torch.cos(a / 2)], -1)
+
+
+def rotvec_from_q(q):
+    q = torch.where(q[..., 3:4] < 0, -q, q)
+    s = q[..., :3].norm(dim=-1, keepdim=True)
+    a = 2 * torch.atan2(s, q[..., 3:4])
+    return q[..., :3] * torch.where(s > 1e-6, a / s.clamp_min(1e-6), 2.0 + 0 * s)
+
+
+def rot(v, c, s):
+    """Rotate vectors (..., 3) about z by the angle with cosine c and sine s (broadcastable to v[..., 0])."""
+    x, y = v[..., 0], v[..., 1]
+    return torch.stack([c * x - s * y, s * x + c * y, v[..., 2]], -1)
+
+
+def _cube_symmetries():
+    """The 24 rotations that map a cube onto itself, as quaternions."""
+    out = []
+    for perm in itertools.permutations(range(3)):
+        for sg in itertools.product((1, -1), repeat=3):
+            R = np.zeros((3, 3))
+            for i in range(3):
+                R[i, perm[i]] = sg[i]
+            if np.linalg.det(R) < 0:
+                continue
+            w = math.sqrt(max(0.0, 1 + R[0, 0] + R[1, 1] + R[2, 2])) / 2
+            x = math.copysign(math.sqrt(max(0.0, 1 + R[0, 0] - R[1, 1] - R[2, 2])) / 2, R[2, 1] - R[1, 2])
+            y = math.copysign(math.sqrt(max(0.0, 1 - R[0, 0] + R[1, 1] - R[2, 2])) / 2, R[0, 2] - R[2, 0])
+            z = math.copysign(math.sqrt(max(0.0, 1 - R[0, 0] - R[1, 1] + R[2, 2])) / 2, R[1, 0] - R[0, 1])
+            out.append([x, y, z, w])
+    return np.array(out, np.float32)
+
+
+SYM = _cube_symmetries()                          # (24, 4)
+
+
+def sym_angle(q, g, sym):
+    """The smallest rotation (rad) taking orientation q to goal g, up to the cube's symmetry."""
+    r = qmul(qconj(g), q)
+    d = (r.unsqueeze(-2) * sym).sum(-1).abs().amax(-1)
+    return 2 * torch.arccos(d.clamp(max=1.0))
+
+
+# ------------------------------------------------------------------ features and targets
+def frame(s):
+    c, q = s[..., D_CPOS], s[..., D_CQ]
+    yaw = canon_yaw(q)
+    return c, q, yaw, torch.cos(yaw), torch.sin(yaw), s[..., D_SIZE][..., :1] / 2
+
+
+def body_features(s, a):
+    """The body's view: joints, fingertips, the command (target - fingertips), where the fingertips are from the cube."""
+    tips = s[..., D_TIP]
+    rel = (tips.unflatten(-1, (3, 3)) - s[..., D_CPOS].unsqueeze(-2)).flatten(-2)
+    return torch.cat([s[..., D_JP], s[..., D_JV], tips, a - tips, rel, s[..., D_SIZE][..., :1] / 2], -1)
+
+
+def body_targets(s, s2):
+    return torch.cat([s2[..., D_JP] - s[..., D_JP], s2[..., D_JV], s2[..., D_TIP] - s[..., D_TIP]], -1)
+
+
+def world_features(s, a, dtip):
+    """The cube's view, in its own frame and its own size: where the fingertips are, how they moved, where they are
+    commanded, how the cube moves and tilts, where the arena's centre and wall are."""
+    c, q, yaw, co, si, h = frame(s)
+    c3, s3, h3 = co[..., None], -si[..., None], h[..., None]
+    rel = rot(s[..., D_TIP].unflatten(-1, (3, 3)) - c.unsqueeze(-2), c3, s3) / h3
+    dt = rot(dtip.unflatten(-1, (3, 3)), c3, s3) / h3
+    cmd = rot((a - s[..., D_TIP]).unflatten(-1, (3, 3)), c3, s3) / h3
+    v = rot(s[..., D_CV], co, -si) / h
+    w = rot(s[..., D_CW], co, -si)
+    qr = qmul(qz(-yaw), q); qr = torch.where(qr[..., 3:4] < 0, -qr, qr)
+    rxy = c[..., :2].norm(dim=-1, keepdim=True)
+    cen = rot(torch.cat([-c[..., :2], torch.zeros_like(rxy)], -1) / (rxy + 1e-3), co, -si)[..., :2]
+    return torch.cat([rel.flatten(-2), dt.flatten(-2), cmd.flatten(-2), v, w, qr, c[..., 2:3] / h, cen, rxy / 0.1], -1)
+
+
+def world_targets(s, s2):
+    c, q, yaw, co, si, h = frame(s)
+    dpos = rot(s2[..., D_CPOS] - c, co, -si) / h
+    rv = rot(rotvec_from_q(qmul(s2[..., D_CQ], qconj(q))), co, -si)
+    return torch.cat([dpos, rv, rot(s2[..., D_CV], co, -si) / h, rot(s2[..., D_CW], co, -si)], -1)
+
+
+def world_decode(s, out):
+    c, q, yaw, co, si, h = frame(s)
+    nc = c + rot(out[..., 0:3], co, si) * h
+    nq = qmul(q_from_rotvec(rot(out[..., 3:6], co, si)), q)
+    nq = nq / nq.norm(dim=-1, keepdim=True).clamp_min(1e-6)
+    return nc, nq, rot(out[..., 6:9], co, si) * h, rot(out[..., 9:12], co, si)
+
+
+# ------------------------------------------------------------------ the ensembles
+class GaussEns(nn.Module):
+    """K MLPs in one batched module: raw features (K, B, n_in) and felt context (K|1, B, dz) -> mean and log-variance of
+    the normalized targets (K, B, n_out)."""
+
+    def __init__(self, n_in, n_out, k=5, h=512, layers=4, dz=DZ):
+        super().__init__()
+        self.k, self.dz = k, dz
+        dims = [n_in + dz] + [h] * layers + [2 * n_out]
+        self.W, self.b = nn.ParameterList(), nn.ParameterList()
+        for a, c in zip(dims[:-1], dims[1:]):
+            w = torch.empty(k, a, c)
+            for i in range(k):
+                nn.init.trunc_normal_(w[i], std=1 / math.sqrt(a))
+            self.W.append(nn.Parameter(w)); self.b.append(nn.Parameter(torch.zeros(k, 1, c)))
+        self.max_lv = nn.Parameter(torch.full((1, 1, n_out), 0.5))
+        self.min_lv = nn.Parameter(torch.full((1, 1, n_out), -10.0))
+        for nm, n in (("mu_in", n_in), ("sd_in", n_in), ("mu_out", n_out), ("sd_out", n_out)):
+            self.register_buffer(nm, torch.zeros(n) if nm.startswith("mu") else torch.ones(n))
+
+    def forward(self, f, z=None):
+        x = (f - self.mu_in) / self.sd_in
+        if self.dz:
+            x = torch.cat([x, z.expand(x.shape[0], -1, -1).to(x.dtype)], -1)
+        for i, (w, b) in enumerate(zip(self.W, self.b)):
+            x = torch.baddbmm(b, x, w)
+            if i < len(self.W) - 1:
+                x = F.silu(x)
+        mu, lv = x.float().chunk(2, -1)
+        lv = self.max_lv - F.softplus(self.max_lv - lv)
+        return mu, self.min_lv + F.softplus(lv - self.min_lv)
+
+
+class BodyWorld(nn.Module):
+    def __init__(self, k=5, dz=DZ):
+        super().__init__()
+        self.k, self.dz = k, dz
+        self.body = GaussEns(NB_IN, NB_OUT, k, 256, 3, dz)
+        self.world = GaussEns(NW_IN, NW_OUT, k, 512, 4, dz)
+
+    def step(self, s, a, z):
+        """One imagined step: (K, B, NS) states, (K, B, 9) fingertip targets, (1|K, B, dz) felt context -> next states."""
+        mb, _ = self.body(body_features(s, a), z)
+        db = mb * self.body.sd_out + self.body.mu_out
+        dtip = db[..., 18:27]
+        mw, _ = self.world(world_features(s, a, dtip), z)
+        c, q, v, w = world_decode(s, mw * self.world.sd_out + self.world.mu_out)
+        return torch.cat([s[..., D_JP] + db[..., 0:9], db[..., 9:18], s[..., D_TIP] + dtip, c, q, v, w,
+                          s[..., D_SIZE]], -1)
+
+    def nll(self, s, a, s2, z, reduce=True):
+        """Gaussian negative log-likelihood of observed transitions (inputs (K|1, B, ...))."""
+        yb = (body_targets(s, s2) - self.body.mu_out) / self.body.sd_out
+        yw = (world_targets(s, s2) - self.world.mu_out) / self.world.sd_out
+        if s.shape[0] != self.k:
+            s, a, s2 = (x.expand(self.k, -1, -1) for x in (s, a, s2)); yb, yw = yb.expand(self.k, -1, -1), yw.expand(self.k, -1, -1)
+        mb, lb = self.body(body_features(s, a), z)
+        mw, lw = self.world(world_features(s, a, s2[..., D_TIP] - s[..., D_TIP]), z)
+        nb = ((mb - yb) ** 2) * torch.exp(-lb) + lb
+        nw = ((mw - yw) ** 2) * torch.exp(-lw) + lw
+        if reduce:
+            return nb.mean() + nw.mean()
+        return nb, nw, (mb, lb, yb), (mw, lw, yw)
+
+
+def _T(x, dev):
+    return torch.as_tensor(np.asarray(x), dtype=torch.float32, device=dev)
+
+
+def fit_normalizers(m, S, A, S2, dev):
+    s, a, s2 = _T(S, dev), _T(A, dev), _T(S2, dev)
+    with torch.no_grad():
+        for ens, f, y in ((m.body, body_features(s, a), body_targets(s, s2)),
+                          (m.world, world_features(s, a, s2[:, D_TIP] - s[:, D_TIP]), world_targets(s, s2))):
+            ens.mu_in.copy_(f.mean(0)); ens.sd_in.copy_(f.std(0).clamp_min(1e-3))
+            ens.mu_out.copy_(y.mean(0)); ens.sd_out.copy_(y.std(0).clamp_min(1e-4))
+
+
+GROUPS = {"joints": ("b", slice(0, 18)), "tips": ("b", slice(18, 27)), "cube pos": ("w", slice(0, 3)),
+          "cube rot": ("w", slice(3, 6)), "cube vel": ("w", slice(6, 12))}
+
+
+def train(m, Z, D, dev, epochs=20, batch=1024, lr=1e-3, lr_z=3e-3, lam_z=1e-2, val=0.05, log=print, fresh=False, seed=0):
+    """Fit body, world and the per-episode felt contexts Z (n_episodes, dz) on all experience D = {S, A, S2, EP}.
+    Returns validation MSE per group with the felt context and without it (z = 0): what feeling explains."""
+    rng = np.random.default_rng(seed)
+    S, A, S2, EP = D["S"], D["A"], D["S2"], D["EP"]
+    n = len(S); perm0 = rng.permutation(n); nv = max(int(n * val), 1); vi, ti = perm0[:nv], perm0[nv:]
+    if fresh:
+        fit_normalizers(m, S[ti], A[ti], S2[ti], dev)
+    s, a, s2 = _T(S, dev), _T(A, dev), _T(S2, dev); ep = torch.as_tensor(EP, device=dev, dtype=torch.long)
+    groups = [{"params": m.parameters(), "lr": lr, "weight_decay": 1e-5}]
+    if m.dz:
+        groups.append({"params": [Z], "lr": lr_z, "weight_decay": 0.0})
+    opt = torch.optim.AdamW(groups)
+    boot = [rng.choice(ti, len(ti)) for _ in range(m.k)]
+    for _ in range(epochs):
+        perm = [rng.permutation(b) for b in boot]
+        for i in range(0, len(ti), batch):
+            bi = torch.as_tensor(np.stack([p[i:i + batch] for p in perm]), device=dev)
+            if bi.shape[1] == 0:
+                break
+            z = Z[ep[bi]] if m.dz else None
+            loss = m.nll(s[bi], a[bi], s2[bi], z) + 0.01 * (m.body.max_lv.sum() - m.body.min_lv.sum()
+                                                            + m.world.max_lv.sum() - m.world.min_lv.sum())
+            if m.dz:
+                loss = loss + lam_z * (z ** 2).mean()
+            opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
+    out = {}
+    with torch.no_grad():
+        vt = torch.as_tensor(vi, device=dev)
+        for tag, zz in (("felt", Z[ep[vt]][None] if m.dz else None),
+                        ("unfelt", torch.zeros(1, len(vi), m.dz, device=dev) if m.dz else None)):
+            _, _, (mb, _, yb), (mw, _, yw) = m.nll(s[vt][None], a[vt][None], s2[vt][None], zz, reduce=False)
+            eb = ((mb.mean(0) - yb[0]) ** 2).mean(0); ew = ((mw.mean(0) - yw[0]) ** 2).mean(0)
+            for g, (part, sl) in GROUPS.items():
+                out[f"{g} ({tag})"] = float((eb if part == "b" else ew)[sl].mean())
+            if not m.dz:
+                break
+    log("model fit, normalized val MSE: " + ", ".join(f"{k} {v:.3f}" for k, v in out.items()))
+    return out
+
+
+# ------------------------------------------------------------------ feel: the felt context, inferred while acting
+class Feel:
+    """For every robot: its felt context z, inferred from this episode's transitions by prediction error (a few Adam
+    steps per control step, per-robot learning rate = the emotion's plasticity)."""
+
+    def __init__(self, m, E, dev, T=48, lr=0.05, steps=3, lam=1e-2):
+        self.m, self.E, self.dev, self.T, self.lr, self.steps, self.lam = m, E, dev, T, lr, steps, lam
+        self.reset()
+
+    def reset(self):
+        E, T, dev = self.E, self.T, self.dev
+        self.z = torch.zeros(E, self.m.dz, device=dev)
+        self.m1 = torch.zeros_like(self.z); self.m2 = torch.zeros_like(self.z); self.k = 0
+        self.bs = torch.zeros(E, T, NS, device=dev); self.ba = torch.zeros(E, T, 9, device=dev)
+        self.bs2 = torch.zeros(E, T, NS, device=dev); self.n = 0
+
+    def observe(self, s, a, s2):
+        i = self.n % self.T
+        self.bs[:, i], self.ba[:, i], self.bs2[:, i] = s, a, s2; self.n += 1
+
+    def update(self, gain):
+        if not self.m.dz or self.n == 0:
+            return
+        L = min(self.n, self.T); E = self.E
+        s = self.bs[:, :L].reshape(1, E * L, NS); a = self.ba[:, :L].reshape(1, E * L, 9)
+        s2 = self.bs2[:, :L].reshape(1, E * L, NS)
+        lr = (self.lr * gain)[:, None]
+        for _ in range(self.steps):
+            z = self.z.clone().requires_grad_(True)
+            zz = z.repeat_interleave(L, 0)[None]
+            nb, nw, _, _ = self.m.nll(s, a, s2, zz, reduce=False)
+            per = (nb.mean(-1) + nw.mean(-1)).mean(0).reshape(E, L).mean(1)
+            loss = per.sum() + self.lam * (z ** 2).sum()
+            g, = torch.autograd.grad(loss, z)
+            self.k += 1
+            self.m1 = 0.9 * self.m1 + 0.1 * g; self.m2 = 0.999 * self.m2 + 0.001 * g * g
+            mh = self.m1 / (1 - 0.9 ** self.k); vh = self.m2 / (1 - 0.999 ** self.k)
+            self.z = (self.z - lr * mh / (vh.sqrt() + 1e-6)).detach()
+
+
+# ------------------------------------------------------------------ imagination
+class Imagine:
+    """CEM-MPC over fingertip-target moves for E robots at once, rolled out through the K body-and-world models."""
+
+    def __init__(self, m, dev, H=12, N=500, iters=4, elite=50, w_tip=1.0, w_goal=3.0, w_rot=0.2, w_move=0.02,
+                 w_cur=1.0, amp=True):
+        self.m, self.dev, self.H, self.N, self.iters, self.elite = m, dev, H, N, iters, elite
+        self.w = dict(tip=w_tip, goal=w_goal, rot=w_rot, move=w_move, cur=w_cur)
+        self.lo, self.hi = torch.as_tensor(LOW, device=dev), torch.as_tensor(HIGH, device=dev)
+        self.sym = torch.as_tensor(SYM, device=dev)
+        self.amp = amp and dev.type == "cuda"
+        self.mean = None
+
+    def reset(self, idx=None):
+        if self.mean is not None:
+            if idx is None:
+                self.mean.zero_()
+            else:
+                self.mean[idx] = 0
+
+    def goal_cost(self, S, gp, gq):
+        cube, h = S[..., D_CPOS], S[..., D_SIZE][..., 0] / 2
+        tips = S[..., D_TIP].unflatten(-1, (3, 3))
+        c_tip = (tips - cube.unsqueeze(-2)).norm(dim=-1).mean(-1)
+        c_goal = (cube - gp).norm(dim=-1)
+        c_rot = sym_angle(S[..., D_CQ], gq, self.sym)
+        return self.w["tip"] * c_tip + self.w["goal"] * c_goal + self.w["rot"] * c_rot, c_goal + 0.02 * c_rot, h
+
+    @torch.no_grad()
+    def plan(self, s0, gp, gq, z, risk=None, aim=None, jumping=None, play=False):
+        """s0 (E, NS) states; gp, gq (E, 3/4) goal; z (E, dz) felt context; risk (E,) caution; aim (E, 3, 3) fingertip
+        aims for robots in a jump (jumping (E,) bool); play: curiosity instead of a goal.
+        Returns fingertip targets (E, 9) and the imagined final goal error of the chosen plan (E,)."""
+        dev, H, N, K = self.dev, self.H, self.N, self.m.k
+        E = len(s0)
+        if self.mean is None or self.mean.shape[0] != E:
+            self.mean = torch.zeros(E, H, 9, device=dev)
+        else:
+            self.mean = torch.cat([self.mean[:, 1:], torch.zeros(E, 1, 9, device=dev)], 1)
+        std = torch.full((E, H, 9), STEP_MAX * 0.6, device=dev)
+        best, best_err = None, None
+        for _ in range(self.iters):
+            moves = (self.mean.unsqueeze(1) + std.unsqueeze(1) * torch.randn(E, N, H, 9, device=dev)).clamp(-STEP_MAX, STEP_MAX)
+            moves[:, 0] = self.mean
+            cost, err = self.rollout(s0, moves, gp, gq, z, risk, aim, jumping, play)
+            el = cost.topk(self.elite, dim=1, largest=False).indices
+            em = torch.gather(moves, 1, el[:, :, None, None].expand(-1, -1, H, 9))
+            self.mean = 0.2 * self.mean + 0.8 * em.mean(1); std = 0.2 * std + 0.8 * em.std(1)
+            best = em[:, 0]; best_err = torch.gather(err, 1, el[:, :1])[:, 0]
+        target = (s0[:, D_TIP] + best[:, 0]).clamp(self.lo, self.hi)
+        return target, best_err
+
+    def rollout(self, s0, moves, gp, gq, z, risk, aim, jumping, play):
+        E, N, H, _ = moves.shape; K = self.m.k; B = E * N
+        s = s0[:, None].expand(E, N, NS).reshape(1, B, NS).expand(K, -1, -1).contiguous()
+        rep = lambda x: x[:, None].expand(E, N, *x.shape[1:]).reshape(1, B, *x.shape[1:])
+        g_p, g_q = rep(gp), rep(gq)
+        zz = rep(z) if self.m.dz else None
+        mv = moves.reshape(B, H, 9)
+        total = torch.zeros(K, B, device=s0.device)
+        cur = torch.zeros(B, device=s0.device)
+        jump = rep(jumping.float())[0] if jumping is not None else None
+        aims = rep(aim) if aim is not None else None
+        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=self.amp):
+            for t in range(H):
+                tgt = (s[..., D_TIP] + mv[None, :, t]).clamp(self.lo, self.hi)
+                s = self.m.step(s, tgt, zz)
+                c, err, h = self.goal_cost(s, g_p, g_q)
+                if play:                                                       # curiosity: where the models disagree
+                    spread = s[..., D_CPOS].std(0).sum(-1) / h.mean(0) + 0.3 * s[..., D_CQ].std(0).sum(-1)
+                    near = (s[..., D_TIP].unflatten(-1, (3, 3)) - s[..., D_CPOS].unsqueeze(-2)).norm(dim=-1).mean(-1)
+                    c = 0.05 * near / h - self.w["cur"] * spread[None]
+                elif jump is not None:
+                    tips = s[..., D_TIP].unflatten(-1, (3, 3))
+                    c_aim = (tips - aims).norm(dim=-1).mean(-1)
+                    c = torch.where(jump[None] > 0, c_aim, c)
+                total = total + c * (1.0 if t < H - 1 else 3.0)
+                if risk is not None and not play:
+                    cur = cur + s[..., D_CPOS].std(0).sum(-1)
+        total = total.mean(0) + self.w["move"] * (mv ** 2).sum((-1, -2)) / STEP_MAX ** 2
+        if risk is not None and not play:
+            total = total + rep(risk[:, None])[0, :, 0] * cur
+        return total.reshape(E, N), err.mean(0).reshape(E, N)
+
+
+# ------------------------------------------------------------------ the mind: feel + emotion + imagination
+class Mind:
+    """One MU for E robots. feel: infer the felt context; emotion: surprise -> arousal -> plasticity and caution,
+    frustration -> the jump."""
+
+    def __init__(self, m, dev, E, feel=True, emotion=True, H=12, N=500, iters=4, elite=50, caution=1.0,
+                 jump_after=40, jump_len=10, seed=0):
+        self.m, self.dev, self.E, self.feel_on, self.emo_on = m, dev, E, feel and m.dz > 0, emotion
+        self.imag = Imagine(m, dev, H=H, N=N, iters=iters, elite=elite)
+        self.feel = Feel(m, E, dev)
+        self.caution, self.jump_after, self.jump_len = caution, jump_after, jump_len
+        self.g = torch.Generator(device="cpu").manual_seed(seed)
+        self.reset()
+
+    def reset(self):
+        E, dev = self.E, self.dev
+        self.feel.reset(); self.imag.reset()
+        self.arousal = torch.zeros(E, device=dev); self.frustration = torch.zeros(E, device=dev)
+        self.best = torch.full((E,), 1e9, device=dev); self.expect = torch.zeros(E, device=dev)
+        self.jump_t = torch.zeros(E, dtype=torch.long, device=dev); self.aim = torch.zeros(E, 3, 3, device=dev)
+        self.log = {"surprise": [], "arousal": [], "jumps": 0}
+
+    def z(self):
+        return self.feel.z if self.feel_on else torch.zeros(self.E, self.m.dz, device=self.dev)
+
+    @torch.no_grad()
+    def act(self, O, play=False, noise=0.0, rng=None):
+        s0 = _T(dyn_state(O), self.dev)
+        gp, gq = _T(O[:, GPOS], self.dev), _T(O[:, GQ], self.dev)
+        risk = self.caution * self.arousal if self.emo_on else None
+        jumping = (self.jump_t > 0) if self.emo_on else None
+        tgt, err = self.imag.plan(s0, gp, gq, self.z(), risk, self.aim if self.emo_on else None, jumping, play)
+        self.expect = err
+        a = tgt.cpu().numpy()
+        if noise > 0:
+            a = np.clip(a + rng.normal(0, noise, a.shape), LOW, HIGH)
+        return a.astype(np.float32)
+
+    def observe(self, O, A, O2):
+        s, a, s2 = _T(dyn_state(O), self.dev), _T(A, self.dev), _T(dyn_state(O2), self.dev)
+        if self.emo_on or self.feel_on:
+            with torch.no_grad():
+                zz = self.z()[None]
+                _, _, (mb, lb, yb), (mw, lw, yw) = self.m.nll(s[None], a[None], s2[None], zz, reduce=False)
+                sur = []
+                for mu, lv, y in ((mb, lb, yb), (mw, lw, yw)):     # error beyond the model's own expected error
+                    var = lv.exp().mean(0) + mu.var(0)
+                    sur.append(torch.log((((mu.mean(0) - y[0]) ** 2) / var).mean(-1) + 1e-6))
+                surprise = torch.maximum(*sur)
+            self.arousal = 0.85 * self.arousal + 0.15 * surprise.clamp(0, 4)
+            self.log["surprise"].append(float(surprise.mean())); self.log["arousal"].append(float(self.arousal.mean()))
+        if self.feel_on:
+            self.feel.observe(s, a, s2)
+            self.feel.update(1 + 3 * self.arousal if self.emo_on else torch.ones(self.E, device=self.dev))
+        if self.emo_on:
+            self._frustration(s2, O2)
+
+    def _frustration(self, s2, O2):
+        gp, gq = _T(O2[:, GPOS], self.dev), _T(O2[:, GQ], self.dev)
+        g = (s2[:, D_CPOS] - gp).norm(dim=-1) + 0.02 * sym_angle(s2[:, D_CQ], gq, self.imag.sym)
+        improved = g < self.best - 0.002
+        self.best = torch.where(improved, g, self.best)
+        promised = self.expect < g - 0.005                      # imagination expects progress the world does not give
+        stalled = (~improved) & promised & (g > 0.015) & (self.jump_t == 0)
+        self.frustration = torch.where(stalled, self.frustration + 1.0 / self.jump_after,
+                                       (self.frustration - 2.0 / self.jump_after).clamp_min(0))
+        self.jump_t = (self.jump_t - 1).clamp_min(0)
+        go = self.frustration >= 1
+        if go.any():                                            # the jump: let go, approach anew from other sides
+            idx = go.nonzero()[:, 0]
+            h = s2[idx, D_SIZE][:, 0] / 2
+            th0 = torch.rand(len(idx), generator=self.g).to(self.dev) * 2 * math.pi
+            th = th0[:, None] + torch.arange(3, device=self.dev)[None] * 2 * math.pi / 3
+            ring = torch.stack([torch.cos(th) * 1.9 * h[:, None], torch.sin(th) * 1.9 * h[:, None],
+                                0.6 * h[:, None].expand(-1, 3)], -1)
+            self.aim[idx] = s2[idx, D_CPOS].unsqueeze(1) + ring
+            self.jump_t[idx] = self.jump_len; self.frustration[idx] = 0; self.best[idx] = 1e9
+            self.imag.reset(idx); self.log["jumps"] += int(len(idx))

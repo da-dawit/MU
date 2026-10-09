@@ -42,7 +42,7 @@ def episode(pool, layouts, policy, title, every=2):
         O, R, D, I = pool.step(policy(O)); fs = np.array([i["fractional_success"] for i in I])
         if t % every == 0 or t == P.EP - 1:
             for k, fr in enumerate(frames_of(pool)):
-                per[k].append(caption(fr, f"{title} — robot {k + 1}, t = {t * 0.04:.1f} s", fs[k]))
+                per[k].append(caption(fr, f"{title} - robot {k + 1}, t = {t * 0.04:.1f} s", fs[k]))
     return per, fs
 
 

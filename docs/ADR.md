@@ -1372,3 +1372,37 @@ how it will be put to others' tests.
 1. The three feasibility checks run on the next box beside the changing-world batch (OBS 5.69).
 2. Then CausalWorld (best fit), COLOSSEUM, Continual World.
 3. Each gets pre-registered predictions before its first run.
+
+## ADR-E52 — MU's own architecture on CausalWorld: a body-and-world model used in imagination (2026-10-09)
+
+**Context.** OBS 5.83 showed that CausalWorld's difficulty is learning motor control from scratch: scripted skills solve
+it, so MU-2's schema-parameter layer (ADR-E51) would say nothing about understanding. Putting emotion inside PPO or SAC
+was considered and rejected by Dawit: *"if we put emotion inside deep RL wont that break our idea?"*, *"we will be using
+neural networks but not necessarily PPO or SAC"*, *"essentially we are making our own architecture"*. MU is Dawit's idea;
+this records the architecture Claude implements for it.
+
+**Decision.** On CausalWorld, MU is built from IDEA.md's substrate (ADR-E49: "neural networks ... for the body and world
+model used in imagination"), with no reward-trained policy, no policy gradient and no value function:
+1. **Body-and-world model.** A probabilistic ensemble learns, from MU's own experience, how its nine joints move its three
+   fingertips (the body) and how fingertips move the cube (the world). The world part is egocentric to the cube (cube
+   frame, lengths in units of the cube's half-size), so what is learned about one place, angle or size carries to
+   others.
+2. **Imagination.** Acting is model-predictive control: thousands of finger plans per robot are rolled out inside the
+   model on the GPU (cross-entropy method) against the task's own need (fingertips at the cube, the cube on its goal).
+   A new goal needs no retraining.
+3. **Feel.** Hidden physics (cube mass, floor friction, the fingers' own masses) is a felt context inferred online from
+   how the world answers MU's touches (inference by prediction error), not given.
+4. **Emotion as neuromodulation** (IDEA.md): surprise, i.e. prediction error beyond what the model expects, gates how
+   strongly experience is written (plasticity of the felt context) and how boldly MU acts (risk aversion to model
+   disagreement). A stall that the model does not explain triggers the jump: MU lets go and approaches anew.
+5. **Curiosity** (IDEA.md, knowing itself: "explores exactly where its knowledge is thin"): in play, MU acts where its
+   ensemble disagrees about the cube.
+
+**Evaluation.** CausalWorld's own protocols P0–P11 for each task, run by CausalWorld's own protocol code
+(`benchmarks.PUSHING_BENCHMARK`, `ProtocolWrapper`), 200 episodes per protocol, scored by its metrics (mean last
+fractional success; full and last integrated fractional success). MU learns only in space A; space B is never seen
+before testing. Baselines: the paper's PPO/SAC/TD3 under its three curricula, and reproductions on the same simulator
+bridge where needed. Tasks in order: pushing, then picking, pick-and-place and stacking (dexterity).
+
+**Consequences.** Simulators run as Python 3.8 worker processes (`step1/external/cw_server.py`) driven from the Python
+3.12 GPU learner (`cw_client.py`); the architecture is `step1/external/cw_mu*.py`.

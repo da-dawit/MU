@@ -93,6 +93,11 @@ class CWPool:
         out = self._all("intervene", dicts)
         return np.array([o[0] for o in out]), np.stack([np.asarray(o[1], np.float32) for o in out])
 
+    def protocol(self, bench, names, seeds):
+        """Reset every simulator under a CausalWorld evaluation protocol (names[i], numpy seed seeds[i])."""
+        out = self._all("protocol", [{"bench": bench, "name": n, "seed": int(s)} for n, s in zip(names, seeds)])
+        return np.stack([np.asarray(o, np.float32) for o in out])
+
     def call_all(self, cmd, args=None):
         return self._all(cmd, args if args is not None else [None] * len(self.w))
 

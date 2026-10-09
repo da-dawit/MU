@@ -1,0 +1,12 @@
+05:15:13 128 simulators up; device cuda
+05:15:18 explored 102400 transitions
+05:15:19 baseline, doing nothing: fractional success mean 0.094 (>0.9: 0.00)
+05:15:22 model fit (normalized val MSE): joints 0.142, tips 0.152, cube pos 0.429, cube rot 1.078, cube vel 0.480
+05:16:51 round 0: data 102400 | train 3s | imagination over 32 robots x 250 steps 89s | fractional success mean 0.340 (>0.9: 0.16) median 0.125
+05:19:09 model fit (normalized val MSE): joints 0.102, tips 0.101, cube pos 0.333, cube rot 0.772, cube vel 0.379
+05:20:40 round 1: data 134400 | train 1s | imagination over 32 robots x 250 steps 91s | fractional success mean 0.591 (>0.9: 0.38) median 0.759
+05:23:00 model fit (normalized val MSE): joints 0.078, tips 0.076, cube pos 0.255, cube rot 0.544, cube vel 0.286
+05:24:32 round 2: data 166400 | train 2s | imagination over 32 robots x 250 steps 91s | fractional success mean 0.699 (>0.9: 0.38) median 0.868
+05:26:52 model fit (normalized val MSE): joints 0.065, tips 0.058, cube pos 0.227, cube rot 0.393, cube vel 0.254
+05:28:23 round 3: data 198400 | train 2s | imagination over 32 robots x 250 steps 91s | fractional success mean 0.572 (>0.9: 0.28) median 0.755
+05:28:23 done

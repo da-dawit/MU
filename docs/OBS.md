@@ -3878,3 +3878,87 @@ strip):
 - **Where MU's ideas could be tested on it:** emotion as neuromodulation of a deep RL learner (IDEA.md: "gating how
   strongly experience is written and how boldly MU acts"), i.e. the same learner with and without emotion, under its
   curricula and protocols.
+
+### 5.84 MU on CausalWorld, pilot: a learned body-and-world model, acting by imagination (2026-10-09 05:15–05:31 UTC)
+
+**What was run** (ADR-E52; `scripts/cw_pilot.py`, `step1/external/cw_mu.py`; box 184.96.144.200:40372, RTX PRO 6000):
+- Task `pushing`, fingertip-position control, 25 Hz, episodes of 10 s (250 steps; CausalWorld's default length).
+- Cube and goal positions drawn per episode from space A.
+- Model: an ensemble of 5 Gaussian MLPs (4 × 512), predicting the state change of the joints, the fingertips and the
+  cube from the fingertip command.
+- Imagination: CEM over 12-step plans (600 candidates × 4 iterations per robot per step).
+- Data:
+  1. 128 simulators explore for 800 steps each (random fingertip moves, pulled toward the cube 60% of the time; 102,400
+     transitions in 5 s).
+  2. Each round: train, evaluate 32 robots by imagination, then add one 250-step episode of noisy imagination from 128
+     robots.
+
+**Result** (CausalWorld's fractional success at the last step, 32 robots, fresh layouts each round):
+
+| round | transitions | fractional success | > 0.9 | median | val MSE cube pos / rot |
+|---|---|---|---|---|---|
+| doing nothing | — | 0.094 | 0% | — | — |
+| 0 | 102,400 | 0.340 | 16% | 0.125 | 0.429 / 1.078 |
+| 1 | 134,400 | 0.591 | 38% | 0.759 | 0.333 / 0.772 |
+| 2 | 166,400 | **0.699** | 38% | 0.868 | 0.255 / 0.544 |
+| 3 | 198,400 | 0.572 | 28% | 0.755 | 0.227 / 0.393 |
+
+- 166k transitions are 1.8 hours of robot time; the paper's baselines used 10M (SAC, TD3) and 100M (PPO) steps.
+- The model's error fell every round. The round-3 dip is within the noise of 32 unpaired layouts (SE about 0.07);
+  evaluation layouts must be fixed and paired across rounds from now on.
+- **Rollouts** (`scripts/cw_rollouts.py`, round-3 model, four fresh layouts, `figures/causalworld/`):
+  - MU 0.93, 0.87, 0.89, 0.88; the random explorer it started as scored 0.00 on all four;
+  - files: `mu_imagination_grid.gif`, `before_after_robot{1,2}.gif`.
+
+**What v2 needs (ADR-E52):**
+- an object-centric world model;
+- a cube-symmetric orientation cost (a 90° turn of a cube is a perfect overlap, which the full quaternion angle
+  penalizes);
+- felt context, emotion and curiosity;
+- CausalWorld's own protocols P0–P11 run by its own protocol code, 200 episodes each. From the source:
+  - P0 default;
+  - P1/P2 mass A/B;
+  - P3 size A;
+  - P4 cube position A; P5 goal position A;
+  - P6 both positions B;
+  - P7/P8 positions + mass A/B;
+  - P9 positions + mass + floor friction B;
+  - P10/P11 fully random A/B, which includes the fingers' own link masses.
+
+### 5.85 MU v2 on CausalWorld pushing: registered before the run (2026-10-09)
+
+**MU v2** (ADR-E52; `step1/external/cw_mu2.py`, `scripts/cw_run2.py`):
+- **Body and world split.** The body model predicts the joints and fingertips. The world model predicts the cube in the
+  cube's own frame (yaw folded to ±45°, lengths in half-sizes) and is fed the body model's predicted fingertip motion.
+  A unit test confirms that all 41 world features are unchanged when the whole scene turns about the arena's axis.
+- **Feel.** A per-episode felt context (8 values): an auto-decoder in training, inferred online by prediction error
+  while acting.
+- **Emotion.**
+  - Surprise is prediction error divided by the model's own predictive variance; arousal tracks it.
+  - Arousal raises the plasticity of the felt context (×(1 + 3·arousal)) and caution (a cost on the ensemble's
+    disagreement about the cube).
+  - Frustration (40 steps without progress while imagination promises it) triggers the jump: the fingers let go and
+    re-approach from three new sides.
+- **Curiosity in play.** Planning toward the ensemble's disagreement about the cube.
+- **Goal cost.** Symmetric under the cube's 24 rotations.
+
+**Schedule** (256 simulators):
+1. 2 episodes of random exploration;
+2. 3 rounds of curious play (no goal);
+3. 4 rounds of practice by imagination;
+4. each round: retrain, then track on 64 fixed space-A worlds and 16 default worlds.
+- In total 576,000 transitions (6.4 h of robot time); the paper's SAC and TD3 used 10M steps and PPO 100M.
+- All learning is in space A, through CausalWorld's own P10 protocol with seeds ≥ 1,000,000.
+- **Test:** P0–P11 through CausalWorld's own protocol code, 200 episodes each with paired seeds (10,000·i + j). Arms:
+  full MU, MU without feel (z = 0), MU without emotion (no plasticity gain, no caution, no jump). Metric: mean last
+  fractional success; the integrated metrics are recorded too.
+
+**Predictions** (paired bootstrap 95% CI where a difference is claimed):
+- **C1 (learning).** The tracking score rises from exploration to the last practice round, ending ≥ 0.70.
+- **C2 (space A).** Full MU ≥ 0.65 on each of P0, P1, P3, P4, P5, P7 and P10.
+- **C3 (understanding transfers to space B, never seen).** The mean over P6, P8, P9 and P11 is at least 0.80 × the mean
+  over their space-A counterparts P4, P5, P7 and P10.
+- **C4 (feel).** Full MU beats MU without feel, pooled over the protocols that change hidden physics (P1, P2, P7–P11).
+- **C5 (emotion).** Full MU beats MU without emotion, pooled over all twelve protocols.
+- **C6 (published baselines).** Full MU ≥ the best of the paper's PPO, SAC and TD3 agents (any curriculum) on at
+  least 9 of the 12 protocols, checked against the paper's reported numbers.
