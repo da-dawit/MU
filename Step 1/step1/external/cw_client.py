@@ -14,6 +14,9 @@ import numpy as np
 
 CW_PY = os.environ.get("CW_PY", "/tmp/cw38/bin/python")
 SERVER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cw_server.py")
+# one math thread per simulator: by default each worker starts a full OpenBLAS/OpenMP pool (64 threads on a 192-CPU
+# box), and 337 workers then nearly exhaust the container's thread limit (OBS 5.90)
+ENV = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
 
 
 class CWError(RuntimeError):
@@ -23,7 +26,7 @@ class CWError(RuntimeError):
 class CWWorker:
     def __init__(self, task: dict, world: dict, log=None):
         self.p = subprocess.Popen([CW_PY, SERVER], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                  stderr=log if log is not None else subprocess.DEVNULL)
+                                  stderr=log if log is not None else subprocess.DEVNULL, env=ENV)
         self.call("make", {"task": task, "world": world})
 
     def send(self, cmd, arg=None):
@@ -64,7 +67,7 @@ class CWPool:
         for _ in range(n):                                      # start all processes, then make all envs
             self.w.append(object.__new__(CWWorker))
             self.w[-1].p = subprocess.Popen([CW_PY, SERVER], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                            stderr=log if log is not None else subprocess.DEVNULL)
+                                            stderr=log if log is not None else subprocess.DEVNULL, env=ENV)
         for w in self.w:
             w.send("make", {"task": task, "world": world})
         for w in self.w:
