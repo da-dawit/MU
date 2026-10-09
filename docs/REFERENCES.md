@@ -197,3 +197,15 @@ hidden-property inference, help-seeking robots or affect-modulated learning.
   - **CausalCF** (arXiv 2211.05551; model-free SAC). Uses all 12 protocols, plot only.
   - **OILCA** (arXiv 2310.04706). Returns, space A → B.
   - So MU appears to be the first model-based / planning agent scored on CausalWorld's own protocols.
+- **CausalCF** (arXiv 2211.05551; AAMAS 2023 ARMS workshop). SAC, 7M steps, skip_frame 3, 834-step episodes. The
+  official P0–P11, 200 episodes, but scored with the **full integrated** fractional success (mean over all steps), not
+  the last-step one.
+  - Fig. 4b, digitized, P0…P11; best method CausalCF(iter), pushing:
+    .98 .98 .98 .67 .54 .98 .22 .76 .28 .20 .67 .35.
+  - Picking ("Intervene"): .97 .97 .41 .91 .22 .90 .01 .24 .01 ~0 .31 .02.
+  - Compare with MU's "full" metric.
+- **CausalDyna** (ICLR 2022 submission, openreview uy602F8cTrh). MBPO-style; its state **includes mass and friction
+  explicitly** (in MU they are hidden); its own splits.
+  - Unseen-range average fractional success (CausalDyna / MBPO / SAC): picking mass 0.47 / 0.37 / 0.30; pushing mass
+    0.87 / 0.70 / 0.25; pushing friction 0.82 / 0.83 / 0.48.
+  - Budgets: 600k steps (pushing), 1.2M (picking).
