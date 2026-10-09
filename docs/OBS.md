@@ -4371,3 +4371,40 @@ scored above MU on P0 and P1):
 - Emotion may pay mainly where the world is new (as in MU-Bench, where emotion paid in changed worlds), while in
   familiar space-A worlds caution costs. The protocol test with its lesions is the authority; I do not tune emotion
   further on development worlds before it ends.
+
+### 5.101 Why MU does not pick: it understands lifting but cannot hold (picking diagnosis, 2026-10-10)
+
+`scripts/cw_pick_diag.py` on the picking model relearned with the grasp reflex (track C). Fresh picking worlds (P10d).
+
+**1. Predicting a lift: MU understands it.**
+- On the 392 transitions where the reflex lifts the cube, the world model predicts 0.89 of the rise per step (5.8 vs
+  6.7 mm).
+- Over 127 lifts, rolled out open loop, it predicts 1.01 cm after 12 steps against 1.14 cm actual.
+
+**2. Keeping a lift: MU cannot.**
+- MU was handed control three steps into the reflex's lift (58 episodes). It let the cube drop every time: highest
+  0.56 cm, final height 0.01 cm, goal 10.7 cm, fractional success 0.005.
+
+**Why.**
+- CausalWorld's fingertip commands are positions, and MU's plans are moves relative to where the fingertips are.
+- Once the fingertips touch the cube they are blocked, so "no move" means "stop pressing" and the grip lets go.
+- Holding needs an inward squeeze re-issued at every one of the 20 steps of a plan: a needle in a 280-number haystack.
+  The reflex held because it aimed at an absolute point inside the faces.
+
+**Fix (as a human grip works): a grip set-point** (`synergy="grip"`).
+- The fifth synergy says how far past the cube's surface the fingertips aim (0 or less = no grip). A steady setting
+  keeps a steady force, so holding and lifting becomes two constant numbers (grip, rise).
+- Checked: at the faces, an 8 mm grip moves each fingertip 0.9 cm inward while rising 1 cm.
+- Development test on picking worlds: track E2.
+
+**Same development round, pushing (track D4, gentler feeling).** The online felt context was being re-fitted too fast:
+3 Adam steps per control step at rate 0.05, sped up 4× by arousal.
+
+| feel | last fractional success | solved |
+|---|---|---|
+| no caution, feel at rate 0.05 | 0.712 | 42% |
+| feel off | 0.751 | 38% |
+| **feel at rate 0.01, no arousal speed-up** | **0.752** | **44%** |
+| feel at rate 0.02, stronger prior | 0.734 | 39% |
+
+Calm feeling keeps everything no-feel gains and solves the most worlds, so feel stays (IDEA.md), felt calmly.

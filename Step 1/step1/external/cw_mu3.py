@@ -123,7 +123,7 @@ class Imagine3(M2.Imagine):
             mean = 0.2 * mean + 0.8 * em.mean(1); std = 0.2 * std + 0.8 * em.std(1)
             best = em[:, 0]; best_err = torch.gather(err, 1, el[:, :1])[:, 0]
         self.mean[idx] = mean
-        first = M2.synergy_moves(s0[idx], best[:, 0]) if self.synergy else best[:, 0]
+        first = M2.synergy_moves(s0[idx], best[:, 0], self.grip) if self.synergy else best[:, 0]
         return first, best_err
 
 

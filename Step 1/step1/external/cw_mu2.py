@@ -376,14 +376,24 @@ SYN_STD = [0.6 * STEP_MAX] * 3 + [0.4, 0.006] + [0.3 * STEP_MAX] * 9
 SYN_LIM = [STEP_MAX] * 3 + [0.8, 0.012] + [STEP_MAX] * 9
 
 
-def synergy_moves(s, p):
+def synergy_moves(s, p, grip=False):
     """Motor synergies (the fingers move as a hand): plan variables p (..., 14) -> fingertip moves (..., 9) for states s.
     A shared translation (3), a twist about the cube's vertical axis (1, rad), a squeeze toward the cube's axis (1, m)
-    and each fingertip's own correction (9)."""
+    and each fingertip's own correction (9).
+    grip=True: the fifth synergy is a grip set-point instead of a squeeze (OBS 5.101): how far past the cube's surface
+    the fingertips aim (m; 0 or less = no grip). A steady setting keeps a steady force, so holding and lifting is two
+    constant numbers (grip, rise), as in a human grip. Position commands are relative to where the fingertips are, so a
+    squeeze must be re-issued every step or the grip lets go."""
     rel = s[..., D_TIP].unflatten(-1, (3, 3)) - s[..., D_CPOS].unsqueeze(-2)
     flat = torch.cat([rel[..., :2], torch.zeros_like(rel[..., 2:])], -1)
+    u = flat / flat.norm(dim=-1, keepdim=True).clamp_min(1e-3)
     twist = torch.stack([-rel[..., 1], rel[..., 0], torch.zeros_like(rel[..., 0])], -1) * p[..., 3:4].unsqueeze(-2)
-    squeeze = -flat / flat.norm(dim=-1, keepdim=True).clamp_min(1e-3) * p[..., 4:5].unsqueeze(-2)
+    if grip:
+        d = p[..., 4:5].unsqueeze(-2); h = (s[..., D_SIZE][..., :1] / 2).unsqueeze(-2)
+        on = (d / 0.004).clamp(0.0, 1.0)                           # a grip fades in over its first 4 mm
+        squeeze = on * (u * (h - d) - flat)                         # toward the set-point inside the side faces
+    else:
+        squeeze = -u * p[..., 4:5].unsqueeze(-2)
     mv = p[..., None, 0:3] + twist + squeeze + p[..., 5:14].unflatten(-1, (3, 3))
     return mv.flatten(-2).clamp(-STEP_MAX, STEP_MAX)
 
@@ -394,15 +404,18 @@ class Imagine:
     def __init__(self, m, dev, H=12, N=500, iters=4, elite=50, w_tip=1.0, w_goal=3.0, w_rot=0.2, w_move=0.02,
                  w_cur=1.0, amp=True, compile=None, synergy=False, tip_near=0.0, fine_near=0.0, fine_min=0.25):
         self.m, self.dev, self.H, self.N, self.iters, self.elite = m, dev, H, N, iters, elite
-        self.synergy = synergy; self.D = 14 if synergy else 9
+        self.synergy = bool(synergy); self.grip = synergy == "grip"; self.D = 14 if synergy else 9
         self.caution_mode = "motion"   # "motion": caution about how uncertain the cube's motion is (OBS 5.85; it makes an
                                        # aroused MU shy of touching the cube); "outcome": about how uncertain the result is
         self.tip_near = tip_near    # > 0: the pull of the fingertips to the cube fades as the cube nears its goal (m):
                                     # once the cube is in place, nothing makes MU keep pressing on it
         self.fine_near, self.fine_min = fine_near, fine_min   # > 0: coarse to fine; within fine_near (m) of the goal the
                                     # imagined moves shrink (down to fine_min of their usual spread): careful finishing
-        self.std0 = torch.as_tensor(SYN_STD if synergy else [STEP_MAX * 0.6] * 9, device=dev)
-        self.lim = torch.as_tensor(SYN_LIM if synergy else [STEP_MAX] * 9, device=dev)
+        std, lim = list(SYN_STD), list(SYN_LIM)
+        if self.grip:                                               # grip set-point: -1 cm (free) .. +1.5 cm (firm)
+            std[4], lim[4] = 0.006, 0.015
+        self.std0 = torch.as_tensor(std if synergy else [STEP_MAX * 0.6] * 9, device=dev)
+        self.lim = torch.as_tensor(lim if synergy else [STEP_MAX] * 9, device=dev)
         self.stepf = m.step if not compile else torch.compile(m.step, dynamic=False, mode=compile)
         self.w = dict(tip=w_tip, goal=w_goal, rot=w_rot, move=w_move, cur=w_cur)
         self.lo, self.hi = torch.as_tensor(LOW, device=dev), torch.as_tensor(HIGH, device=dev)
@@ -452,7 +465,7 @@ class Imagine:
             em = torch.gather(moves, 1, el[:, :, None, None].expand(-1, -1, H, D))
             self.mean = 0.2 * self.mean + 0.8 * em.mean(1); std = 0.2 * std + 0.8 * em.std(1)
             best = em[:, 0]; best_err = torch.gather(err, 1, el[:, :1])[:, 0]
-        first = synergy_moves(s0, best[:, 0]) if self.synergy else best[:, 0]
+        first = synergy_moves(s0, best[:, 0], self.grip) if self.synergy else best[:, 0]
         target = (s0[:, D_TIP] + first).clamp(self.lo, self.hi)
         return target, best_err
 
@@ -469,7 +482,7 @@ class Imagine:
         aims = rep(aim) if aim is not None else None
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=self.amp):
             for t in range(H):
-                mv_t = synergy_moves(s, mv[None, :, t]) if self.synergy else mv[None, :, t]
+                mv_t = synergy_moves(s, mv[None, :, t], self.grip) if self.synergy else mv[None, :, t]
                 move_pen = move_pen + (mv_t ** 2).sum(-1)
                 tgt = (s[..., D_TIP] + mv_t).clamp(self.lo, self.hi)
                 s = self.stepf(s, tgt, zz)
