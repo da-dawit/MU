@@ -4135,3 +4135,35 @@ standard deviations: `Step 1/results/external/causalworld_fig10_bar_values.csv`.
   development worlds had shown the planning failure. The protocol test with the lesions will run once on the improved
   MU, with predictions registered before it. C1 is judged from v2.1's tracking: 0.297 → 0.565, short of 0.70, so it
   FAILS. C2–C6 were not tested for v2.1.
+
+### 5.92 Watching MU fail, and fixing how it acts (development worlds, 2026-10-09 10:46–11:10 UTC)
+
+`scripts/cw_tune.py` and `scripts/cw_watch.py`. Development worlds: 64 space-A worlds (32 P10 + 32 P10d, seeds 900,000+),
+never used for testing. The v2.1 learned model is unchanged; only how MU acts varies. Mean last fractional success
+(standard error about 0.04):
+
+| variant | fractional success | > 0.9 | jumps / 64 episodes |
+|---|---|---|---|
+| v2.1 as tested (H 12) | 0.560 | 16% | 1 |
+| frustration "stuck either way", random re-approach | 0.486 | 11% | 216 |
+| frustration "stuck either way" + counterfactual aim | 0.526 | 9% | 195 |
+| weaker pull of the fingertips to the cube (w_tip 0.3) | 0.435 | 6% | 2 |
+| synergies (the fingers move as a hand) | 0.560 | 19% | 1 |
+| imagine 20 steps | 0.612 | 19% | 1 |
+| imagine the approach first (counterfactual) | 0.622 | 9% | 3 |
+| synergies + 20 steps | 0.642 | 16% | 2 |
+| **synergies + 20 steps + imagine the approach first** | **0.702** | **23%** | 1 |
+
+**What the films show** (`results/cw_mu2_watch`, the four worst worlds):
+1. **Not stopping when done.** In world 21, MU had the cube on its goal after 1 s (fractional success 1.00, 0.3 cm off),
+   then dragged it away (13.9 cm off at the end). The pull of the fingertips to the cube never lets go, and every noisy
+   move of a finger in contact nudges the cube.
+2. **Not starting.** In world 12 the fingertips hover at the cube without pushing it toward the goal: the local minimum
+   of OBS 5.91.
+
+**Lessons.**
+- Frequent jumps hurt: frustration that fires whenever there is no visible progress interrupts slow pushes that were
+  working.
+- Seeing further (20 steps), the fingers moving as a hand, and imagining where to stand before the first move help, and
+  the three add up.
+- Next: the fingertips' pull fades as the cube nears its goal (`tip_near`), for failure 1.
