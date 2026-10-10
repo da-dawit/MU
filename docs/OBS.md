@@ -4579,3 +4579,30 @@ plus 64 own-body (P10d) and 64 light-body (P10) worlds for U1b.
 
 **Failures with v2.2's acting.** Space A fractional success 0.684 (23% below 0.5: 29 far, 11 at the wall); space B 0.430
 (55% below 0.5: 70 far, 18 at the wall). Fast feeling was still on here; v2.4's runs use calm feeling.
+
+### 5.107 v2.3 on the protocols, and the hunt for much better (2026-10-10 02:00–02:45 box time)
+
+**v2.3's model acting the v2.4 way** (exploratory, not registered; 200 paired episodes per protocol):
+
+| | P0 | P1 | P2 | P3 | P4 | P5 | P6 | P7 | P8 | P9 | P10 | P11 | mean |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| MU | 0.92 | 0.92 | 0.92 | 0.86 | **0.94** | 0.90 | **0.79** | 0.89 | **0.73** | **0.58** | 0.78 | 0.51 | **0.804** |
+| SAC(2), the best single generalist | 0.58 | 0.80 | 0.94 | 0.75 | 0.92 | 0.88 | 0.45 | 0.96 | 0.50 | 0.46 | 0.89 | 0.55 | 0.723 |
+| best of the 9 published agents per protocol | 1.00 | 1.00 | 1.00 | 0.96 | 0.92 | 0.96 | 0.45 | 0.96 | 0.50 | 0.46 | 0.89 | 0.55 | |
+
+- MU is better than every single published agent on average (SAC(2) by 0.08; MU leads on 8 of 12). It is ahead of
+  all 9 on P4, P6, P8 and P9, with about 830k transitions (SAC 10M, PPO 100M).
+- Where specialists win they were trained on that world. MU is 0.04–0.11 below them in space A and 0.04 below SAC(2)
+  on P11.
+- Space B falls as more changes at once: positions 0.79 → + mass 0.73 → + friction 0.58 → everything 0.51. Heavier
+  cubes on grippier floors respond outside what MU learned.
+
+**Levers now under test** (development worlds; v2.3's model unless stated):
+1. **Compute:** imagination 400 × 4 vs 1,000 × 6 plans, in space A and space B.
+2. **Model:** a bigger world model (768 × 5), retrained 60 epochs with imagination's own 4-step error on v2.3's saved
+   life (832k transitions).
+3. **Emotion-gated feeling, done calmly:** base rate 0.01, sped up ×(1 + 3 or 8 × arousal) only when surprised.
+   Fast feeling hurt (OBS 5.104); calm feeling without the speed-up is v2.4.
+4. **Living MU** (OBS 5.97, L1–L3) runs now on v2.3's model with v2.4's acting, ahead of picking in the queue: online
+   learning during life in space B may be the biggest lever there.
+5. **The failure breakdown** of v2.3 with v2.4's acting (`probe_v24.json`).
