@@ -571,6 +571,7 @@ class Mind:
         self.caution, self.jump_after, self.jump_len = caution, jump_after, jump_len
         self.stuck = stuck          # "promised": frustrated only when imagination promised progress the world did not
                                     # give; "any": also when no imagined plan leads anywhere (stuck either way)
+        self.wall_r = 0.14          # aim="adaptive": a cube farther out than this (m) is against the wall: grasp it
         self.aim_mode = aim         # where the jump goes: "ring" (three new sides at random) or "imagined"
                                     # (counterfactual imagination: the approach whose imagined push works best)
         self.approach_first = approach_first   # imagine the approach before the first move of an episode
@@ -643,7 +644,13 @@ class Mind:
             self.jump(go.nonzero()[:, 0], s2, gp, check=True)
 
     def jump(self, idx, s2, gp, check=False):
-        if self.aim_mode == "imagined":
+        if self.aim_mode == "adaptive":                         # push where pushing can work; at the wall, grasp
+            c = s2[idx, D_CPOS]; wall = c[:, :2].norm(dim=-1) > self.wall_r
+            aim = self.imagine_aim(s2[idx], gp[idx], self.z()[idx])
+            if wall.any():
+                g = face_grasp(s2[idx][wall], -0.006); g[..., 2] = 0.012; aim[wall] = g
+            self.aim[idx] = aim
+        elif self.aim_mode == "imagined":
             aim, imagined_err = self.imagine_aim(s2[idx], gp[idx], self.z()[idx], with_err=True)
             if check and self.insight > 0:                       # only an approach clearly better than the current plan
                 better = imagined_err < self.expect[idx] - self.insight

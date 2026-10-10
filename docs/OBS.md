@@ -4676,3 +4676,15 @@ approach):
 - **J3.** Picking mean over P0–P11 ≥ 0.30. MU at least the best published picking agent on 3 of P6, P8, P9 and P11
   (0.35 / 0.17 / 0.19 / 0.17).
 - **J4.** Learning both tasks costs pushing nothing: J1's mean ≥ 0.804 − 0.02.
+- **Amended before running (2026-10-10).** Four weaknesses of the prepared test, fixed:
+  1. **Pushing would have got half v2.3's practice** (256 simulators split over two tasks). Now 256 per task.
+  2. **Grip for pushing would have been judged on v2.3's model,** which never gripped. Now the life chooses pushing's
+     acting after it has learned, on its own tracking worlds (never test seeds), among three candidates: the chosen
+     turn setting; + grip; + grip with an adaptive aim (`aim="adaptive"`: imagine a push, but grasp a cube that is
+     against the wall, farther out than 14 cm, where there is no "behind" to push from; 12% of failures were cubes
+     lost at the wall).
+  3. **A final consolidation:** 30 more epochs on the whole life after the last practice round, before choosing and
+     testing.
+  4. **The lever stage now judges only what v2.3's model can fairly judge:** the turn-at-goal strength and cheaper
+     planning.
+  - J1–J4 stand as registered.

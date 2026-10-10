@@ -23,7 +23,8 @@ $PY scripts/cw_tune.py --protocol P11 --model $R/cw_v23/model.pt --out $R/lever2
 wait
 [ -f $R/lever2_A.json ] && [ -f $R/lever2_B.json ] && mark levers
 
-# 2. the choice, made by the data: the best turn setting; grip if it does not lose; the cheaper planning if it costs < 0.02
+# 2. the choice, made by the data on v2.3's model: the best turn setting; the cheaper planning if it costs < 0.02.
+#    Grip and the adaptive wall grasp are chosen after the life has learned (its model has gripped; v2.3's never did).
 $PY - > $R/choice.json <<'PYEOF'
 import json
 A = json.load(open("results/lever2_A.json")); B = json.load(open("results/lever2_B.json"))
@@ -32,20 +33,21 @@ base = score(0); mind = dict(A[0]["variant"])
 best_rot = max([0, 1, 2], key=score)
 if best_rot:
     mind.update({k: A[best_rot]["variant"][k] for k in ("rot_near", "w_rot_near")})
-if score(3) >= base:
-    mind["synergy"] = "grip"
 if score(4) >= base - 0.02:
     mind["k_plan"] = 3
+cands = [mind, {**mind, "synergy": "grip"}, {**mind, "synergy": "grip", "aim": "adaptive"}]
 pick = {"synergy": "grip", "H": 20, "aim": "grasp_low", "approach_first": True, "caution": 0.0, "feel_lr": 0.01, "feel_gain": 0.0}
 if "k_plan" in mind:
     pick["k_plan"] = 3
-print(json.dumps({"pushing": mind, "picking": pick, "scores": [round(score(i), 3) for i in range(len(A))]}))
+print(json.dumps({"pushing_candidates": cands, "picking": pick, "scores": [round(score(i), 3) for i in range(len(A))]}))
 PYEOF
 log "choice: $(cat $R/choice.json)"
-MP=$($PY -c "import json; print(json.dumps(json.load(open('results/choice.json'))['pushing']))")
+CP=$($PY -c "import json; print(json.dumps(json.load(open('results/choice.json'))['pushing_candidates']))")
+MP=$($PY -c "import json; print(json.dumps(json.load(open('results/choice.json'))['pushing_candidates'][0]))")
 MK=$($PY -c "import json; print(json.dumps(json.load(open('results/choice.json'))['picking']))")
 
-# 3. one life, two tasks, then both tasks' protocols (100 episodes each)
-$PY scripts/cw_life.py --tasks pushing,picking --out $R/cw_life --practice 8 --final 100 --mind_pushing "$MP" \
-    --mind_picking "$MK" > $R/cw_life_stdout.txt 2>&1 && mark life
+# 3. one life, two tasks (256 learning simulators each), a final consolidation, pushing's acting chosen on tracking
+#    worlds among the candidates, then both tasks' protocols (100 episodes each)
+$PY scripts/cw_life.py --tasks pushing,picking --out $R/cw_life --workers 256 --practice 8 --final_epochs 30 --final 100 \
+    --mind_pushing "$MP" --choose_pushing "$CP" --mind_picking "$MK" > $R/cw_life_stdout.txt 2>&1 && mark life
 mark ALL

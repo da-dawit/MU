@@ -30,7 +30,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tasks", default="pushing,picking")
     ap.add_argument("--out", default="results/cw_life")
-    ap.add_argument("--workers", type=int, default=256, help="simulators for learning, shared among the tasks")
+    ap.add_argument("--workers", type=int, default=256, help="simulators for learning, per task")
+    ap.add_argument("--final_epochs", type=int, default=30, help="a last, longer consolidation on the whole life")
+    ap.add_argument("--choose_pushing", default="", help="JSON list of candidate pushing minds, chosen after learning "
+                    "on the tracking worlds (never the test seeds)")
     ap.add_argument("--explore", type=int, default=2)
     ap.add_argument("--play", type=int, default=3)
     ap.add_argument("--practice", type=int, default=8)
@@ -44,10 +47,11 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--compile", default="default")
     ap.add_argument("--model", default="", help="test only: a saved model instead of learning")
+    ap.add_argument("--choice", default="", help="test only: a choice.json from a life (pushing's chosen mind)")
     for t in ("pushing", "picking"):
         ap.add_argument(f"--mind_{t}", default="{}", help=f"JSON: how MU acts in {t}")
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
-    tasks = a.tasks.split(","); W = a.workers // len(tasks)
+    tasks = a.tasks.split(","); W = a.workers
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     torch.backends.cuda.matmul.allow_tf32 = True
     rng = np.random.default_rng(a.seed); torch.manual_seed(a.seed)
@@ -60,6 +64,8 @@ def main():
     MK = {t: json.loads(getattr(a, f"mind_{t}", "{}") or "{}") for t in tasks}
     if a.model:
         m = M.load_model(a.model, dev); log("testing the saved model", a.model)
+        if a.choice:
+            MK["pushing"] = json.load(open(a.choice))["pushing"]
     else:
         m = M.BodyWorld(dz=M.DZ, split=True, world_h=a.world_h, world_layers=a.world_layers).to(dev)
         X = Experience(dev, M.DZ)
@@ -111,6 +117,21 @@ def main():
                 _, d = episode(pools[t], n, s, lambda O: mi.act(O, noise=0.003, rng=rng), mi.observe, record=True, bench=t)
                 X.add(d)
             learn(f"practice {r + 1}", a.seed + 100 + r)
+        if a.final_epochs:                                                    # 4. consolidation: the whole life, longer
+            M.train(m, X.Z, X.D(), dev, epochs=a.final_epochs, log=log, seed=a.seed + 999, salience=a.salience,
+                    unroll=a.unroll)
+            track("consolidated")
+        if a.choose_pushing and "pushing" in tasks:                           # 5. how to act, chosen on tracking worlds
+            best = None
+            for cand in json.loads(a.choose_pushing):
+                mi = M.Mind(m, dev, len(TRACK), compile=a.compile or None, **cand)
+                F, _ = episode(tracks["pushing"], [n for n, _ in TRACK], [s for _, s in TRACK], lambda O: mi.act(O),
+                               mi.observe, bench="pushing")
+                sc = float(metrics(F)["last"].mean()); log(f"   pushing candidate {sc:.3f}: {json.dumps(cand)}")
+                if best is None or sc > best[0]:
+                    best = (sc, cand)
+            MK["pushing"] = best[1]; json.dump({"pushing": best[1], "score": best[0]}, open(os.path.join(a.out, "choice.json"), "w"))
+            log(f"pushing will act as: {json.dumps(best[1])}")
         torch.save({"model": m.state_dict(), "dz": M.DZ, "split": True, "world_h": a.world_h,
                     "world_layers": a.world_layers}, os.path.join(a.out, "model.pt"))
         np.savez_compressed(os.path.join(a.out, "experience.npz"), **X.D())
