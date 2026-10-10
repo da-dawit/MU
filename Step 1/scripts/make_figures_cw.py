@@ -37,7 +37,7 @@ def published(task):
     for r in csv.DictReader(open("results/external/causalworld_fig10_bar_values.csv")):
         if r["task"] == task:
             out.setdefault((r["algorithm"], r["curriculum"]), {})[r["protocol_label_in_paper"]] = (
-                float(r["mean_last_fractional_success"]), float(r["std_over_5_seeds"]))
+                float(r["mean_last_fractional_success"]), float(r["std_over_5_seeds"] or 0))
     return out
 
 
@@ -49,7 +49,7 @@ def boot(x, n=2000, seed=0):
 def protocols_fig(task, res, out):
     pub = published(task); series = [("MU (ours): no reward, learns by playing, acts by imagination", None)]
     series += [(lab, (alg, cur)) for alg, cur, lab in SHOW[task]]
-    fig, ax = plt.subplots(figsize=(11, 3.6)); bw = 0.8 / len(series); x = np.arange(len(PROTOCOLS))
+    fig, ax = plt.subplots(figsize=(11, 4.0)); bw = 0.8 / len(series); x = np.arange(len(PROTOCOLS))
     for i, (lab, key) in enumerate(series):
         if key is None:
             st = [boot(res["MU"][p]["last"]) for p in PROTOCOLS]
@@ -59,13 +59,13 @@ def protocols_fig(task, res, out):
             lo, hi = np.minimum(sd, v), np.minimum(sd, 1 - v)
         ax.bar(x + (i - (len(series) - 1) / 2) * bw, v, width=bw * 0.92, color=PAL[i], label=lab, edgecolor=SURF, linewidth=1)
         ax.errorbar(x + (i - (len(series) - 1) / 2) * bw, v, yerr=[lo, hi], fmt="none", ecolor=INK2, elinewidth=0.8, capsize=1.5)
-    ax.set_xticks(x); ax.set_xticklabels([f"{p}\n{LABEL[p]}" for p in PROTOCOLS], fontsize=8)
+    ax.set_xticks(x); ax.set_xticklabels([f"{p}\n" + (LABEL[p].replace(" ", "\n", 1) if len(LABEL[p]) > 9 else LABEL[p]) for p in PROTOCOLS], fontsize=8)
     for i, p in enumerate(PROTOCOLS):
         if p in ("P2", "P6", "P8", "P9", "P11"):
             ax.axvspan(i - 0.45, i + 0.45, color=INK2, alpha=0.04, linewidth=0)
     ax.set_ylim(0, 1.08); ax.set_ylabel("fractional success (last step)")
     ax.set_title(f"CausalWorld {task}: its own 12 evaluation protocols (shaded = space B, never seen in training)", loc="left", fontsize=10)
-    ax.legend(fontsize=8, ncol=2, loc="upper right", bbox_to_anchor=(1.0, 1.0))
+    ax.legend(fontsize=8, ncol=4, loc="upper center", bbox_to_anchor=(0.5, -0.2))
     fig.tight_layout(); fig.savefig(os.path.join(out, f"{task}_protocols.png"), dpi=200); plt.close(fig)
 
 
@@ -92,16 +92,25 @@ def main():
     ap.add_argument("--pick", default="results/cw_pick")
     ap.add_argument("--out", default="figures/causalworld")
     ap.add_argument("--arms_glob", default="cw_v22_*")
+    ap.add_argument("--life", default="", help="one life learning both tasks (cw_life.py, OBS 5.109): its folder, with "
+                    "protocols_<task>.json and history.json; replaces --push and --pick")
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     for task, d in (("pushing", a.push), ("picking", a.pick)):
-        res = {}
-        for dd in [d] + (sorted(glob.glob(os.path.join(os.path.dirname(d.rstrip("/")) or ".", a.arms_glob))) if task == "pushing" else []):
-            if os.path.exists(os.path.join(dd, "protocols.json")):
-                res.update(json.load(open(os.path.join(dd, "protocols.json"))))
-        if "MU" in res:
+        res, hist = {}, None
+        if a.life:                                      # experience counts the whole life, both tasks
+            f, h = os.path.join(a.life, f"protocols_{task}.json"), os.path.join(a.life, "history.json")
+            res = json.load(open(f)) if os.path.exists(f) else {}
+            hist = [r for r in json.load(open(h)) if r.get("task") == task] if os.path.exists(h) else None
+        else:
+            for dd in [d] + (sorted(glob.glob(os.path.join(os.path.dirname(d.rstrip("/")) or ".", a.arms_glob))) if task == "pushing" else []):
+                if os.path.exists(os.path.join(dd, "protocols.json")):
+                    res.update(json.load(open(os.path.join(dd, "protocols.json"))))
+            if os.path.exists(os.path.join(d, "history.json")):
+                hist = json.load(open(os.path.join(d, "history.json")))
+        if "MU" in res and all(p in res["MU"] for p in PROTOCOLS):
             protocols_fig(task, res, a.out)
-        if os.path.exists(os.path.join(d, "history.json")):
-            learning_fig(task, json.load(open(os.path.join(d, "history.json"))), a.out)
+        if hist:
+            learning_fig(task, hist, a.out)
     print("figures in", a.out)
 
 

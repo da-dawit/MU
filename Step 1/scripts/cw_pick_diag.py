@@ -55,8 +55,7 @@ def main():
     ap.add_argument("--reflex", type=float, default=0.1)
     a = ap.parse_args()
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    ck = torch.load(a.model, map_location=dev)
-    m = M.BodyWorld(dz=ck.get("dz", M.DZ), split=bool(ck.get("split", False))).to(dev); m.load_state_dict(ck["model"])
+    m = M.load_model(a.model, dev)
     rng = np.random.default_rng(11); n = a.n; res = {}
     pool = CWPool(n, {"task_generator_id": "picking"}, P.WORLD)
     names, seeds = ["P10d"] * n, list(range(980_000, 980_000 + n))

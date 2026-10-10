@@ -1,6 +1,7 @@
 """MU lives in worlds it never saw, learning as it goes; emotion gates what is written (OBS 5.97).
 
   PYTHONPATH=. /venv/main/bin/python scripts/cw_live.py --model results/cw_mu2/model.pt --out results/cw_live [--mind '{...}']
+      [--choice results/cw_life/choice.json] [--arms emotion]   (one arm per process: arms can run side by side)
 
 IDEA.md: "Emotion acts as neuromodulation, gating how strongly experience is written." After learning in space A, MU
 lives through `--episodes` episodes of CausalWorld's never-seen space B (protocol P11: positions or sizes, masses,
@@ -67,18 +68,22 @@ def main():
     ap.add_argument("--alpha", type=float, default=1.0)
     ap.add_argument("--arms", default="static,uniform,emotion")
     ap.add_argument("--mind", default="{}")
+    ap.add_argument("--choice", default="", help="a life's choice.json: act as that life chose (overrides --mind)")
+    ap.add_argument("--compile", default="default")
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    ck = torch.load(a.model, map_location=dev)
-    base = M.BodyWorld(dz=ck.get("dz", M.DZ), split=bool(ck.get("split", False))).to(dev); base.load_state_dict(ck["model"])
-    pool = CWPool(a.robots, {"task_generator_id": a.task}, P.WORLD); res = {}
+    torch.backends.cuda.matmul.allow_tf32 = True
+    base = M.load_model(a.model, dev)
+    mk = json.load(open(a.choice))[a.task] if a.choice else json.loads(a.mind)
+    pool = CWPool(a.robots, {"task_generator_id": a.task}, P.WORLD)
+    rf = os.path.join(a.out, f"live_{a.arms.replace(',', '_')}.json"); res = {}
     for arm in a.arms.split(","):
-        m = copy.deepcopy(base); life = []; t0 = time.time()
+        m = copy.deepcopy(base); life, per_robot = [], []; t0 = time.time()
         for e in range(a.episodes):
             seeds = [3_000_000 + e * 1000 + j for j in range(a.robots)]          # the same worlds for every arm
-            mind = M.Mind(m, dev, a.robots, compile=None, **json.loads(a.mind))
+            mind = M.Mind(m, dev, a.robots, compile=a.compile or None, **mk)
             F, d = episode(pool, ["P11"] * a.robots, seeds, lambda O: mind.act(O), mind.observe, record=True, bench=a.task)
-            life.append(float(F[:, -1].mean()))
+            life.append(float(F[:, -1].mean())); per_robot.append([float(x) for x in F[:, -1]])
             if arm != "static":
                 S, A_, S2 = (x.reshape(-1, x.shape[-1]) for x in d)
                 z = np.repeat(mind.z().cpu().numpy(), d[0].shape[1], 0)
@@ -88,12 +93,13 @@ def main():
                     w = np.clip(sur - sur.min(), 0, None).astype(np.float64) ** a.alpha + 1e-6
                 online_update(m, S, A_, S2, z, dev, a.steps, w)
             print(f"{arm:8s} episode {e + 1}: last fs {life[-1]:.3f} | {time.time() - t0:.0f}s", flush=True)
-        mind = M.Mind(m, dev, a.robots, compile=None, **json.loads(a.mind))      # back home: space A, fresh worlds
+        mind = M.Mind(m, dev, a.robots, compile=a.compile or None, **mk)         # back home: space A, fresh worlds
         F, _ = episode(pool, ["P10"] * a.robots, [3_900_000 + j for j in range(a.robots)], lambda O: mind.act(O),
                        mind.observe, bench=a.task)
-        res[arm] = {"life": life, "life_mean": float(np.mean(life)), "space A after": float(F[:, -1].mean())}
+        res[arm] = {"life": life, "life_mean": float(np.mean(life)), "space A after": float(F[:, -1].mean()),
+                    "per_robot": per_robot, "space A after per_robot": [float(x) for x in F[:, -1]]}
         print(f"{arm:8s} life mean {res[arm]['life_mean']:.3f} | space A after {res[arm]['space A after']:.3f}", flush=True)
-        json.dump(res, open(os.path.join(a.out, "live.json"), "w"), indent=1)
+        json.dump(res, open(rf, "w"), indent=1)
     pool.close()
 
 

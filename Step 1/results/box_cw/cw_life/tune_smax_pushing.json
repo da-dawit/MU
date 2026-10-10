@@ -1,0 +1,22 @@
+[
+ {
+  "variant": {
+   "synergy": true,
+   "H": 24,
+   "N": 400,
+   "aim": "imagined",
+   "approach_first": true,
+   "tip_near": 0.02,
+   "caution": 0.0,
+   "feel_lr": 0.01,
+   "feel_gain": 0.0,
+   "k_plan": 3,
+   "step_max": 0.04
+  },
+  "last": 0.8393440246582031,
+  "solved": 0.375,
+  "full": 0.7644574046134949,
+  "jumps": 2,
+  "seconds": 187
+ }
+]

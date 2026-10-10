@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import itertools
 import math
+import os
 
 import numpy as np
 import torch
@@ -279,13 +280,18 @@ def unroll_loss(m, s, a, s2, ep, Z, starts, k):
 
 
 def train(m, Z, D, dev, epochs=20, batch=1024, lr=1e-3, lr_z=3e-3, lam_z=1e-2, val=0.05, log=print, fresh=False, seed=0,
-          salience=0.0, unroll=0, w_unroll=0.05):
+          salience=0.0, unroll=0, w_unroll=0.05, graph=None):
     """Fit body, world and the per-episode felt contexts Z (n_episodes, dz) on all experience D = {S, A, S2, EP}.
     salience > 0: emotional salience in consolidation (IDEA.md: emotion gates how strongly experience is written):
     each experience is replayed in proportion to (its surprise under the current model) ** salience, so rare events
     (a cube that tips, a first lift) are not drowned by the common ones.
     unroll > 0: also train on the model's own k-step rollouts (imagination's compounding error), weight w_unroll.
+    graph (default: on CUDA, unless MU_GRAPH=0): every training step is replayed as one recorded CUDA graph. The math is
+    the same; Python no longer launches some 3,000 small kernels per step, which on a slow host CPU made training 4x
+    slower than the GPU allows (OBS 5.110). Each epoch's last partial batch is dropped.
     Returns validation MSE per group with the felt context and without it (z = 0): what feeling explains."""
+    if graph is None:
+        graph = dev.type == "cuda" and os.environ.get("MU_GRAPH", "1") != "0"
     rng = np.random.default_rng(seed)
     S, A, S2, EP = D["S"], D["A"], D["S2"], D["EP"]
     n = len(S); perm0 = rng.permutation(n); nv = max(int(n * val), 1); vi, ti = perm0[:nv], perm0[nv:]
@@ -295,7 +301,7 @@ def train(m, Z, D, dev, epochs=20, batch=1024, lr=1e-3, lr_z=3e-3, lam_z=1e-2, v
     groups = [{"params": m.parameters(), "lr": lr, "weight_decay": 1e-5}]
     if m.dz:
         groups.append({"params": [Z], "lr": lr_z, "weight_decay": 0.0})
-    opt = torch.optim.AdamW(groups)
+    opt = torch.optim.AdamW(groups, capturable=graph)
     pw = None
     if salience > 0 and not fresh:                                       # surprise of every experience, current model
         with torch.no_grad():
@@ -310,21 +316,52 @@ def train(m, Z, D, dev, epochs=20, batch=1024, lr=1e-3, lr_z=3e-3, lam_z=1e-2, v
     if unroll:                                                           # starts whose next k steps are one episode
         EPa = np.asarray(EP); okst = np.nonzero(EPa[:-(unroll - 1) or None] == EPa[unroll - 1:])[0] if unroll > 1 else np.arange(n)
         okst = np.setdiff1d(okst, vi)
+
+    def loss_of(bi, st0):
+        z = Z[ep[bi]] if m.dz else None
+        loss = m.nll(s[bi], a[bi], s2[bi], z) + 0.01 * (m.body.max_lv.sum() - m.body.min_lv.sum()
+                                                        + m.world.max_lv.sum() - m.world.min_lv.sum())
+        if m.dz:
+            loss = loss + lam_z * (z ** 2).mean()
+        if unroll:
+            loss = loss + w_unroll * unroll_loss(m, s, a, s2, ep, Z, st0, unroll)
+        return loss
+
+    if graph:                                       # fixed buffers the recorded step reads its batch from
+        bi_buf = torch.zeros((m.k, batch), dtype=torch.long, device=dev)
+        st_buf = torch.zeros((m.k, batch // 4), dtype=torch.long, device=dev) if unroll else None
+        side, g, warm = torch.cuda.Stream(), None, 0
     for _ in range(epochs):
         perm = [rng.permutation(b) for b in boot]
-        for i in range(0, len(ti), batch):
-            bi = torch.as_tensor(np.stack([p[i:i + batch] for p in perm]), device=dev)
-            if bi.shape[1] == 0:
-                break
-            z = Z[ep[bi]] if m.dz else None
-            loss = m.nll(s[bi], a[bi], s2[bi], z) + 0.01 * (m.body.max_lv.sum() - m.body.min_lv.sum()
-                                                            + m.world.max_lv.sum() - m.world.min_lv.sum())
-            if m.dz:
-                loss = loss + lam_z * (z ** 2).mean()
+        if not graph:
+            for i in range(0, len(ti), batch):
+                bi = torch.as_tensor(np.stack([p[i:i + batch] for p in perm]), device=dev)
+                if bi.shape[1] == 0:
+                    break
+                st0 = torch.as_tensor(rng.choice(okst, (m.k, batch // 4)), device=dev) if unroll else None
+                loss = loss_of(bi, st0)
+                opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
+            continue
+        nb = len(ti) // batch                       # the whole epoch's batches go to the GPU at once: no host sync
+        P = torch.as_tensor(np.stack([p[:nb * batch] for p in perm]), device=dev)
+        ST = torch.as_tensor(rng.choice(okst, (nb, m.k, batch // 4)), device=dev) if unroll else None
+        for j in range(nb):
+            bi_buf.copy_(P[:, j * batch:(j + 1) * batch])
             if unroll:
-                st0 = torch.as_tensor(rng.choice(okst, (m.k, batch // 4)), device=dev)
-                loss = loss + w_unroll * unroll_loss(m, s, a, s2, ep, Z, st0, unroll)
-            opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
+                st_buf.copy_(ST[j])
+            if g is None and warm < 3:              # the first steps run normally, on a side stream, then one is recorded
+                side.wait_stream(torch.cuda.current_stream())
+                with torch.cuda.stream(side):
+                    opt.zero_grad(set_to_none=True); loss_of(bi_buf, st_buf).backward(); opt.step()
+                torch.cuda.current_stream().wait_stream(side); warm += 1
+                continue
+            if g is None:
+                g = torch.cuda.CUDAGraph(); opt.zero_grad(set_to_none=True)
+                with torch.cuda.graph(g):
+                    loss_of(bi_buf, st_buf).backward(); opt.step()
+            g.replay()
+    if graph:
+        torch.cuda.synchronize(); opt.zero_grad(set_to_none=True); del g
     out = {}
     with torch.no_grad():
         vt = torch.as_tensor(vi, device=dev)
@@ -410,11 +447,29 @@ def face_grasp(s, depth):
 
 
 # ------------------------------------------------------------------ imagination
-SYN_STD = [0.6 * STEP_MAX] * 3 + [0.4, 0.006] + [0.3 * STEP_MAX] * 9
+def colored_noise(shape, beta, dev):
+    """Unit-variance Gaussian noise whose power spectrum along the last axis goes as 1/f^beta (iCEM, Pinneri et al.
+    2020; the construction of the `colorednoise` package). beta 0 is white noise; at 2-3 a sampled plan holds a steady
+    intention (keep gripping, keep rising) with the moves varying around it (OBS 5.112). Normalized by the exact
+    variance (the package's normalization leaves out the constant term, which dominates at short horizons)."""
+    n = shape[-1]
+    f = torch.fft.rfftfreq(n, device=dev).clamp_min(1.0 / n)
+    sc = f ** (-beta / 2)
+    sr = torch.randn(*shape[:-1], len(f), device=dev) * sc
+    si = torch.randn(*shape[:-1], len(f), device=dev) * sc
+    si[..., 0] = 0; sr[..., 0] = sr[..., 0] * math.sqrt(2)
+    edge = n % 2 == 0 and n > 1                               # the Nyquist term is real
+    if edge:
+        si[..., -1] = 0; sr[..., -1] = sr[..., -1] * math.sqrt(2)
+    var = 2 * sc[0] ** 2 + 4 * (sc[1:len(f) - edge] ** 2).sum() + (2 * sc[-1] ** 2 if edge else 0.0)
+    return torch.fft.irfft(torch.complex(sr, si), n=n) * n / torch.sqrt(var)   # exactly unit variance per step
+
+
+SYN_STD =[0.6 * STEP_MAX] * 3 + [0.4, 0.006] + [0.3 * STEP_MAX] * 9
 SYN_LIM = [STEP_MAX] * 3 + [0.8, 0.012] + [STEP_MAX] * 9
 
 
-def synergy_moves(s, p, grip=False):
+def synergy_moves(s, p, grip=False, smax=STEP_MAX):
     """Motor synergies (the fingers move as a hand): plan variables p (..., 14) -> fingertip moves (..., 9) for states s.
     A shared translation (3), a twist about the cube's vertical axis (1, rad), a squeeze toward the cube's axis (1, m)
     and each fingertip's own correction (9).
@@ -433,7 +488,7 @@ def synergy_moves(s, p, grip=False):
     else:
         squeeze = -u * p[..., 4:5].unsqueeze(-2)
     mv = p[..., None, 0:3] + twist + squeeze + p[..., 5:14].unflatten(-1, (3, 3))
-    return mv.flatten(-2).clamp(-STEP_MAX, STEP_MAX)
+    return mv.flatten(-2).clamp(-smax, smax)
 
 
 class Imagine:
@@ -441,8 +496,10 @@ class Imagine:
 
     def __init__(self, m, dev, H=12, N=500, iters=4, elite=50, w_tip=1.0, w_goal=3.0, w_rot=0.2, w_move=0.02,
                  w_cur=1.0, amp=True, compile=None, synergy=False, tip_near=0.0, fine_near=0.0, fine_min=0.25,
-                 rot_near=0.0, w_rot_near=1.0, k_plan=0):
+                 rot_near=0.0, w_rot_near=1.0, k_plan=0, beta=0.0, step_max=STEP_MAX):
         self.m, self.dev, self.H, self.N, self.iters, self.elite = m, dev, H, N, iters, elite
+        self.beta = beta            # > 0: plans sampled with colored noise (1/f^beta over the horizon): steady
+                                    # intentions, such as a grip held while rising (OBS 5.112; iCEM)
         self.synergy = bool(synergy); self.grip = synergy == "grip"; self.D = 14 if synergy else 9
         self.caution_mode = "motion"   # "motion": caution about how uncertain the cube's motion is (OBS 5.85; it makes an
                                        # aroused MU shy of touching the cube); "outcome": about how uncertain the result is
@@ -453,17 +510,26 @@ class Imagine:
         self.rot_near, self.w_rot_near = rot_near, w_rot_near   # > 0: within rot_near (m) of the goal the cube's turn
                                     # weighs up to w_rot_near (OBS 5.108: placed cubes stayed 12.7 deg off)
         self.k_plan = k_plan        # > 0: imagine with only this many of the ensemble's members (cheaper planning)
+        self.smax = step_max        # the largest fingertip command per step (m). Under position control the command
+                                    # offset is the force: CausalWorld's grasp program lifts with a median 3.6 cm rise
+                                    # command, above the default 2 cm (OBS 5.112)
+        k = step_max / STEP_MAX
         std, lim = list(SYN_STD), list(SYN_LIM)
+        for i in list(range(0, 3)) + list(range(5, 14)):            # translations and per-finger moves scale with it
+            std[i], lim[i] = std[i] * k, lim[i] * k
         if self.grip:                                               # grip set-point: -1 cm (free) .. +1.5 cm (firm)
             std[4], lim[4] = 0.006, 0.015
-        self.std0 = torch.as_tensor(std if synergy else [STEP_MAX * 0.6] * 9, device=dev)
-        self.lim = torch.as_tensor(lim if synergy else [STEP_MAX] * 9, device=dev)
+        self.std0 = torch.as_tensor(std if synergy else [step_max * 0.6] * 9, device=dev)
+        self.lim = torch.as_tensor(lim if synergy else [step_max] * 9, device=dev)
         self.stepf = m.step if not compile else torch.compile(m.step, dynamic=False, mode=compile)
         self.w = dict(tip=w_tip, goal=w_goal, rot=w_rot, move=w_move, cur=w_cur)
         self.lo, self.hi = torch.as_tensor(LOW, device=dev), torch.as_tensor(HIGH, device=dev)
         self.sym = torch.as_tensor(SYM, device=dev)
         self.amp = amp and dev.type == "cuda"
         self.mean = None
+        self.graph = dev.type == "cuda" and os.environ.get("MU_GRAPH", "1") != "0"   # imagination as recorded CUDA
+        self.graphs = {}            # graphs, one per kind of call (OBS 5.110): the same rollouts, without Python launching
+                                    # every small kernel of every imagined step
 
     def reset(self, idx=None):
         if self.mean is not None:
@@ -502,17 +568,44 @@ class Imagine:
             std = std * (err0 / self.fine_near).clamp(self.fine_min, 1.0)[:, None, None]
         best, best_err = None, None
         for _ in range(self.iters):
-            moves = self.mean.unsqueeze(1) + std.unsqueeze(1) * torch.randn(E, N, H, D, device=dev)
+            eps = (colored_noise((E, N, D, H), self.beta, dev).transpose(-1, -2) if self.beta > 0
+                   else torch.randn(E, N, H, D, device=dev))
+            moves = self.mean.unsqueeze(1) + std.unsqueeze(1) * eps
             moves = torch.maximum(torch.minimum(moves, self.lim), -self.lim)
             moves[:, 0] = self.mean
-            cost, err = self.rollout(s0, moves, gp, gq, z, risk, aim, jumping, play)
+            cost, err = self._rollout(s0, moves, gp, gq, z, risk, aim, jumping, play)
             el = cost.topk(self.elite, dim=1, largest=False).indices
             em = torch.gather(moves, 1, el[:, :, None, None].expand(-1, -1, H, D))
             self.mean = 0.2 * self.mean + 0.8 * em.mean(1); std = 0.2 * std + 0.8 * em.std(1)
             best = em[:, 0]; best_err = torch.gather(err, 1, el[:, :1])[:, 0]
-        first = synergy_moves(s0, best[:, 0], self.grip) if self.synergy else best[:, 0]
+        first = synergy_moves(s0, best[:, 0], self.grip, self.smax) if self.synergy else best[:, 0]
         target = (s0[:, D_TIP] + first).clamp(self.lo, self.hi)
         return target, best_err
+
+    def _rollout(self, s0, moves, gp, gq, z, risk, aim, jumping, play):
+        """rollout(), replayed from a recorded CUDA graph when on the GPU. The outputs are the graph's own tensors,
+        overwritten by the next call: use them before imagining again."""
+        if not self.graph:
+            return self.rollout(s0, moves, gp, gq, z, risk, aim, jumping, play)
+        args = (s0, moves, gp, gq, z, risk, aim, jumping)
+        key = (tuple(moves.shape), play) + tuple(x is None for x in args)
+        if key not in self.graphs:
+            bufs = [None if x is None else x.clone() for x in args]
+            side = torch.cuda.Stream(); side.wait_stream(torch.cuda.current_stream())
+            with torch.cuda.stream(side):                        # warm up (compiles stepf) off the capture
+                for _ in range(2):
+                    self.rollout(*bufs, play)
+            torch.cuda.current_stream().wait_stream(side)
+            g = torch.cuda.CUDAGraph()
+            with torch.cuda.graph(g):
+                out = self.rollout(*bufs, play)
+            self.graphs[key] = (g, bufs, out)
+        g, bufs, out = self.graphs[key]
+        for b, x in zip(bufs, args):
+            if b is not None:
+                b.copy_(x)
+        g.replay()
+        return out
 
     def rollout(self, s0, moves, gp, gq, z, risk, aim, jumping, play):
         E, N, H, _ = moves.shape; K = self.k_plan or self.m.k; B = E * N
@@ -525,9 +618,9 @@ class Imagine:
         cur = torch.zeros(B, device=s0.device)
         jump = rep(jumping.float())[0] if jumping is not None else None
         aims = rep(aim) if aim is not None else None
-        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=self.amp):
+        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=self.amp, cache_enabled=not self.graph):
             for t in range(H):
-                mv_t = synergy_moves(s, mv[None, :, t], self.grip) if self.synergy else mv[None, :, t]
+                mv_t = synergy_moves(s, mv[None, :, t], self.grip, self.smax) if self.synergy else mv[None, :, t]
                 move_pen = move_pen + (mv_t ** 2).sum(-1)
                 tgt = (s[..., D_TIP] + mv_t).clamp(self.lo, self.hi)
                 s = self.stepf(s, tgt, zz)
@@ -559,10 +652,12 @@ class Mind:
     def __init__(self, m, dev, E, feel=True, emotion=True, H=12, N=500, iters=4, elite=50, caution=1.0,
                  jump_after=40, jump_len=10, seed=0, compile=None, stuck="promised", aim="ring", approach_first=False,
                  synergy=False, tip_near=0.0, fine_near=0.0, fine_min=0.25, caution_mode="motion", insight=0.0,
-                 feel_lr=0.05, feel_steps=3, feel_lam=1e-2, feel_gain=3.0, rot_near=0.0, w_rot_near=1.0, k_plan=0):
+                 feel_lr=0.05, feel_steps=3, feel_lam=1e-2, feel_gain=3.0, rot_near=0.0, w_rot_near=1.0, k_plan=0,
+                 beta=0.0, step_max=STEP_MAX):
         self.m, self.dev, self.E, self.feel_on, self.emo_on = m, dev, E, feel and m.dz > 0, emotion
         self.imag = Imagine(m, dev, H=H, N=N, iters=iters, elite=elite, compile=compile, synergy=synergy, tip_near=tip_near,
-                            fine_near=fine_near, fine_min=fine_min, rot_near=rot_near, w_rot_near=w_rot_near, k_plan=k_plan)
+                            fine_near=fine_near, fine_min=fine_min, rot_near=rot_near, w_rot_near=w_rot_near, k_plan=k_plan,
+                            beta=beta, step_max=step_max)
         self.imag.caution_mode = caution_mode
         self.insight = insight      # > 0 (m): a frustrated MU imagines other approaches but jumps only if one is imagined
                                     # to end at least this much nearer the goal than its current plan (Hofstadter's jump)

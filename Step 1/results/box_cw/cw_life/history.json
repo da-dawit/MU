@@ -1,0 +1,66 @@
+[
+ {
+  "stage": "babble",
+  "task": "pushing",
+  "data": 256000,
+  "track_last": 0.20739057660102844,
+  "track_solved": 0.046875,
+  "p0_last": 0.16660550236701965
+ },
+ {
+  "stage": "babble",
+  "task": "picking",
+  "data": 256000,
+  "track_last": 0.0,
+  "track_solved": 0.0,
+  "p0_last": 0.0
+ },
+ {
+  "stage": "play 3",
+  "task": "pushing",
+  "data": 640000,
+  "track_last": 0.5291465520858765,
+  "track_solved": 0.234375,
+  "p0_last": 0.5421044230461121
+ },
+ {
+  "stage": "play 3",
+  "task": "picking",
+  "data": 640000,
+  "track_last": 0.0013431976549327374,
+  "track_solved": 0.0,
+  "p0_last": 0.0
+ },
+ {
+  "stage": "practice 3",
+  "task": "pushing",
+  "data": 1024000,
+  "track_last": 0.8386755585670471,
+  "track_solved": 0.453125,
+  "p0_last": 0.942298412322998
+ },
+ {
+  "stage": "practice 3",
+  "task": "picking",
+  "data": 1024000,
+  "track_last": 0.003879481926560402,
+  "track_solved": 0.0,
+  "p0_last": 0.0
+ },
+ {
+  "stage": "consolidated",
+  "task": "pushing",
+  "data": 1408000,
+  "track_last": 0.8966326713562012,
+  "track_solved": 0.6875,
+  "p0_last": 0.9897716641426086
+ },
+ {
+  "stage": "consolidated",
+  "task": "picking",
+  "data": 1408000,
+  "track_last": 0.004090082831680775,
+  "track_solved": 0.0,
+  "p0_last": 0.0
+ }
+]

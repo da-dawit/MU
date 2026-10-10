@@ -1,0 +1,21 @@
+== pushing: mean last fractional success (100 episodes per protocol; seeds 10,000*i + j) ==
+agent              P0    P1    P2    P3    P4    P5    P6    P7    P8    P9   P10   P11   mean  space-B
+MU               0.98  0.96  0.96  0.95  0.96  0.92  0.88  0.93  0.83  0.74  0.87  0.73  0.892  0.792
+best of 9        1.00  1.00  1.00  0.96  0.93  0.96  0.45  0.96  0.50  0.46  0.89  0.55  0.804  0.490
+SAC(2)           0.58  0.80  0.94  0.74  0.93  0.88  0.45  0.96  0.50  0.46  0.89  0.55  0.723  0.490
+MU >= best published on 5/12: P4, P6, P8, P9, P11
+MU mean 0.892 [95% CI 0.881, 0.902]; generalist SAC(2) 0.723; best-of-9 oracle 0.804
+
+== picking: mean last fractional success (100 episodes per protocol; seeds 10,000*i + j) ==
+agent              P0    P1    P2    P3    P4    P5    P6    P7    P8    P9   P10   P11   mean  space-B
+MU               0.00  0.00  0.00  0.00  0.00  0.19  0.16  0.17  0.05  0.07  0.12  0.03  0.065  0.076
+best of 9        1.00  0.99  0.66  0.99  0.85  0.99  0.35  0.86  0.17  0.19  0.28  0.17  0.626  0.220
+PPO(1)           1.00  0.99  0.61  0.91  0.85  0.99  0.35  0.86  0.17  0.19  0.28  0.17  0.614  0.220
+MU >= best published on 0/12: 
+MU mean 0.065 [95% CI 0.054, 0.075]; generalist PPO(1) 0.614; best-of-9 oracle 0.626
+
+== Verdicts (registered in OBS 5.109 before the run) ==
+J1 pushing mean >= 0.85: 0.892  => PASS
+J2 pushing space-B mean >= 0.70: 0.792  => PASS
+J4 pushing mean >= 0.804 - 0.02: 0.892  => PASS
+J3 picking mean >= 0.30 (0.065) and >= best published on 3 of P6/P8/P9/P11 (0: none)  => FAIL

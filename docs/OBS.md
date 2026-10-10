@@ -4590,6 +4590,12 @@ plus 64 own-body (P10d) and 64 light-body (P10) worlds for U1b.
 | SAC(2), the best single generalist | 0.58 | 0.80 | 0.94 | 0.75 | 0.92 | 0.88 | 0.45 | 0.96 | 0.50 | 0.46 | 0.89 | 0.55 | 0.723 |
 | best of the 9 published agents per protocol | 1.00 | 1.00 | 1.00 | 0.96 | 0.92 | 0.96 | 0.45 | 0.96 | 0.50 | 0.46 | 0.89 | 0.55 | |
 
+- **Correction (2026-10-10, found by `scripts/report_life.py`).** The mean was mislabelled. The row's own mean, over
+  all 200 episodes, is **0.812** [95% CI 0.800, 0.823]. The 0.804 above is the mean of the first 100 episodes (0.806)
+  as it stood mid-pull, and it also happens to equal the best-of-9 oracle's mean (0.804). The per-protocol cells are
+  the 200-episode values. Space B (P6, P8, P9, P11): 0.652 over 200 episodes, 0.641 over the first 100.
+  - The life test (OBS 5.109) runs the first 100 episodes of each protocol, so its paired reference is 0.806.
+  - J1–J4 stay as registered. J4's line is 0.784.
 - MU is better than every single published agent on average (SAC(2) by 0.08; MU leads on 8 of 12). It is ahead of
   all 9 on P4, P6, P8 and P9, with about 830k transitions (SAC 10M, PPO 100M).
 - Where specialists win they were trained on that world. MU is 0.04–0.11 below them in space A and 0.04 below SAC(2)
@@ -4697,3 +4703,242 @@ approach):
   4. **3 of the 5 ensemble members imagine** (`k_plan=3`) throughout.
   5. **Both tasks' tests run in parallel.**
   - J1–J4 stand.
+
+### 5.110 A slow host CPU, and imagination and learning as recorded CUDA graphs (2026-10-10, box 87.31.77.164)
+
+**The finding.** The new box pairs an RTX PRO 6000 Blackwell Workstation with an AMD EPYC 7R32 (Zen 2, 2.8 GHz max).
+- One training step of the body-and-world model took 34 ms without the unrolled loss: 3.7× slower than on the box of
+  OBS 5.107, where the 30-epoch first fit on 128k transitions took 34 s.
+- The learner used one core at 100% while the GPU sat at 9%.
+- Every step launches some 3,000 small kernels from Python (the 5 members' layers, the cube-frame geometry, 4
+  unrolled imagined steps, and the backward pass). On a slow core the launches, not the GPU, set the pace.
+- At that pace the life of OBS 5.109 (about 129k training steps) would have spent about 3.8 h in training alone,
+  against 1.5 h planned for the whole run. It was stopped after 12 minutes (babbling and the first tracking;
+  `results/cw_life_eager_aborted`) and restarted.
+
+**The fix, the same math.**
+- `cw_mu2.train(graph=...)` records one training step (forward, backward, AdamW with `capturable=True`) as a CUDA
+  graph after three ordinary warm-up steps, then replays it.
+  - Each batch's indices are copied into fixed buffers; the whole epoch's indices go to the GPU at once, so there is no
+    host sync per step.
+  - Each epoch's last partial batch is dropped (under 0.1% of a large life's data).
+  - On by default on CUDA; `MU_GRAPH=0` turns it off. The CPU path is unchanged.
+- `Imagine._rollout` replays imagination's rollout from a CUDA graph, one per kind of call (plan shape; play; which
+  inputs are given). Outputs are the graph's own tensors and are used before the next call. With graphs on, autocast
+  runs without its weight cache, as CUDA graphs require.
+
+**Checks on the box** (a side process while the life ran; `scripts/check_graph_train.py`, `scripts/check_graph_plan.py`).
+- **Training, same batches, eager vs graph** (one epoch of 50 full batches): the validation fit is identical to four
+  decimals. Parameters differ by at most 1.1e-4 after 50 Adam steps, from the order of floating-point atomics.
+- **Training speed, 256k transitions, 2 epochs:**
+  - with the 4-step unrolled loss and salience: 55.9 s → 8.2 s (6.8×), validation fit unchanged;
+  - first fit without unrolling: 13.2 s → 2.1 s (6.3×).
+  - In the restarted life, the 30-epoch first fit on 256k took **17 s instead of 4 min**.
+- **Imagination:** plans are bitwise identical (target and imagined error differences 0.0).
+  - 80 robots × 400 plans × 4 iterations: 289 → 210 ms per step (1.4×).
+  - 256 × 250 × 3: 317 → 320 ms (no gain; the GPU is the limit at that size).
+  - Peak memory 0.5 GB.
+  - Deployed for the protocol tests only; the life's own acting ran the code it started with.
+- **Lesson** (also in memory): check the host CPU of a new box, not just the GPU. This learner is launch-bound
+  wherever Python drives small kernels.
+
+### 5.111 Living MU on the life's model (registered before running, 2026-10-10; Dawit: "Run it")
+
+OBS 5.97's test of living in never-seen worlds was registered but never run. It now runs on this box right after the
+life's protocol tests (`scripts/run_live_cw.sh`, about 25 min).
+- **Model and acting:** the model MU learned in its life of pushing and picking (OBS 5.109), acting as the life chose
+  (`choice.json`).
+- **The life in space B:** 12 episodes of P11 pushing, 64 robots, seeds 3,000,000 + 1,000·e + j, the same worlds for
+  every arm.
+- **The arms** run side by side, one process each:
+  - static (no online learning);
+  - uniform (60 Adam steps per episode, lr 2e-4);
+  - emotion (the same steps, each experience weighted by its felt surprise).
+- **Then home:** each arm is scored back in space A (P10, seeds 3,900,000 + j).
+- **Since registration:** `cw_live.py` loads the model's own sizes, imagines with the compiled step (and CUDA graphs,
+  OBS 5.110), runs one arm per process, and keeps per-robot scores for paired statistics.
+- **Predictions as in OBS 5.97, unchanged:**
+  - **L1.** Emotion's life-long mean last fractional success > static's.
+  - **L2.** Emotion's ≥ uniform's.
+  - **L3.** Emotion's space-A score after the life ≥ uniform's, and within 0.05 of static's.
+- **Alongside, adding no box time:** the picking handover diagnosis of OBS 5.105 (K4), on the life's model
+  (`scripts/run_pickdiag_cw.sh`).
+  - CausalWorld's grasp reflex lifts the cube; three steps into the rise, MU takes over, acting as the life's picking
+    mind.
+  - Why: the life's picking tracking was still 0.001 after play (pushing 0.529). If MU keeps a lift it is handed, the
+    trouble is getting into a grasp; if it drops it, the trouble is holding.
+
+### 5.112 One life, two tasks: what MU learned (OBS 5.109's run, box 87.31.77.164, 2026-10-10 05:23–06:30 box time)
+
+**The life.** 2 babbling rounds with CausalWorld's grasp program as the reflex, 3 rounds of curious play, 6 practice
+rounds, then 30 consolidation epochs.
+- 256 simulators per task; 1,408,000 transitions in all, 704k per task.
+- About 66 min from start to saved model with CUDA-graph training (OBS 5.110).
+
+**Tracking (64 space-A worlds per task, single episodes, last fractional success):**
+
+| after | pushing | pushing solved (>0.9) | pushing P0 | picking |
+|---|---|---|---|---|
+| babbling (256k) | 0.207 | 0.05 | 0.167 | 0.000 |
+| play (640k) | 0.529 | 0.23 | 0.542 | 0.001 |
+| practice 3 (1.02M) | 0.839 | 0.45 | 0.942 | 0.004 |
+| consolidation (1.41M) | **0.897** | **0.69** | **0.990** | 0.004 |
+
+- For reference, v2.3's last tracking was 0.831 (0.50 solved, P0 0.729) after 8 practice rounds on 832k
+  pushing-only transitions. It acted the v2.2 way, so the protocol test below is the fair comparison.
+- **Picking never lifted:** tracking stayed at 0.000–0.004, as in picking v2 (OBS 5.93).
+
+**Pushing's acting, chosen after learning on the 80 tracking worlds** (one episode each; never the test seeds):
+
+| candidate | score |
+|---|---|
+| base (v2.4 acting, 3-member imagination) | **0.917, chosen** |
+| + turn at the goal (`rot_near` 0.03, weight 1.0) | 0.850 |
+| + grip set-point synergy (with the turn) | 0.832 |
+| + grip + adaptive wall grasp (with the turn) | 0.856 |
+
+- **The turn-at-goal fix of OBS 5.108 hurts** (−0.067): weighting the cube's turn up to 1.0 within 3 cm of the goal
+  costs more in position than it gains in turn.
+- **Grip for pushing hurts** in this form. The wall grasp gets back +0.024 of it.
+- Both are confounded with the turn setting, which every grip candidate carried. Untested: grip or the wall grasp
+  without the turn, and a gentler turn weight.
+
+**The protocol tests** (100 episodes per protocol, seeds 10,000·i + j; `scripts/report_life.py`,
+`results/box_cw/cw_life/report.txt`; figures in `figures/causalworld_life/`).
+
+Pushing, mean last fractional success:
+
+| | P0 | P1 | P2 | P3 | P4 | P5 | P6 | P7 | P8 | P9 | P10 | P11 | mean | space B |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **MU, one life** | 0.98 | 0.96 | 0.96 | 0.95 | **0.96** | 0.92 | **0.88** | 0.93 | **0.83** | **0.74** | 0.87 | **0.73** | **0.892** | **0.792** |
+| v2.3 acting the v2.4 way, same 100 worlds | 0.93 | 0.92 | 0.94 | 0.84 | 0.92 | 0.89 | 0.79 | 0.88 | 0.69 | 0.60 | 0.77 | 0.49 | 0.806 | 0.641 |
+| best of the 9 published agents, per protocol | 1.00 | 1.00 | 1.00 | 0.96 | 0.93 | 0.96 | 0.45 | 0.96 | 0.50 | 0.46 | 0.89 | 0.55 | 0.804 | 0.490 |
+| SAC(2), the best single published agent | 0.58 | 0.80 | 0.94 | 0.74 | 0.93 | 0.88 | 0.45 | 0.96 | 0.50 | 0.46 | 0.89 | 0.55 | 0.723 | 0.490 |
+
+- **MU's mean is 0.892** [95% CI 0.881, 0.902].
+  - It is above the best single published agent, SAC(2), by 0.169.
+  - It is also above the best-of-9 oracle (the best agent chosen separately for each protocol) by 0.088.
+- **Ahead of every published agent on 5 of 12 protocols:** P4, and all of space B except P2 (P6, P8, P9, P11). In
+  space B the margins are +0.43, +0.33, +0.28 and +0.18.
+  - Below the best specialist on P0–P3, P5, P7 and P10, by 0.02–0.05. Each of those agents was trained on that
+    world's own distribution.
+- **Against v2.3 with v2.4's acting, paired over the same 1,200 worlds: +0.086 [+0.070, +0.102].** Every protocol
+  improves; the most where the world is least familiar: P11 +0.239, P9 +0.138, P8 +0.137, P3 +0.109, P10 +0.097.
+- Full integrated fractional success (CausalCF's metric) 0.81; CausalCF reports 0.634.
+- Learning data: 704k pushing + 704k picking transitions (about 7.8 h of robot time per task). SAC was trained on
+  10M steps, PPO on 100M.
+
+Picking, mean last fractional success:
+
+| | P0 | P1 | P2 | P3 | P4 | P5 | P6 | P7 | P8 | P9 | P10 | P11 | mean |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| MU, one life | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.19 | 0.16 | 0.17 | 0.05 | 0.07 | 0.12 | 0.03 | 0.065 |
+| best of the 9 published agents | 1.00 | 0.99 | 0.66 | 0.99 | 0.85 | 0.99 | 0.35 | 0.86 | 0.17 | 0.19 | 0.28 | 0.17 | 0.626 |
+
+- MU never lifts. It scores only where a drawn goal is low enough to reach by pushing (P5–P11 move the goal).
+- Picking v2 scored 0.04 (OBS 5.93). All of the paper's full-randomization agents score 0 in picking.
+
+**Verdicts (registered in OBS 5.109):**
+- **J1 PASS:** pushing mean 0.892 ≥ 0.85.
+- **J2 PASS:** space B 0.792 ≥ 0.70.
+- **J3 FAIL:** picking mean 0.065 < 0.30; MU is at or above the best published on none of P6/P8/P9/P11.
+- **J4 PASS:** learning both tasks cost pushing nothing; it gained (0.892 ≥ 0.784).
+
+**What the gain is not yet separated from:**
+- practising with the v2.4 acting from the start (v2.3 practised with v2.2's);
+- the picking experience in the same model;
+- the 30-epoch consolidation (tracking rose 0.839 → 0.897 over the last three practice rounds and consolidation);
+- 3-member imagination.
+
+A pushing-only life with the same recipe would tell whether learning to pick helps pushing.
+
+**Picking diagnosis on the life's model** (`scripts/run_pickdiag_cw.sh`; 64 P10d worlds, seeds 980,000+;
+`results/box_cw/cw_life/pick_diag.json`).
+- **The model understands lifting.**
+  - On the 1,097 transitions where the reflex lifts the cube, the predicted rise is 1.03 × the actual (8.5 vs 8.3 mm
+    per step).
+  - Rolled out open loop for 12 steps from the 128 lift starts, it predicts 3.29 cm of rise against 3.20 cm actual.
+- **K4 FAIL: MU cannot keep a lift it is handed.**
+  - In all 64 episodes the reflex grasped and began to lift, and MU took over three steps into the rise.
+  - It took the cube to 2.2 cm at most, then lost it every time: final height 0.0 cm, goal 10.9 cm, fractional
+    success 0.006.
+- **Diagnosis: acting, not understanding.**
+  - MU's planner (CEM) samples every plan variable afresh at every step of the imagined horizon, including the grip
+    set-point.
+  - A hold needs the grip on at every step: one step with the set-point below zero releases the squeeze, because
+    position commands are relative to where the fingertips are.
+  - So steady-grip plans are vanishingly rare among 500 samples, and the CEM mean, warm-started from a non-grip plan,
+    rarely gets there before the cube falls.
+- **Next fix: colored noise in imagination.** iCEM (Pinneri et al., CoRL 2020) samples plans with temporally
+  correlated noise (power spectrum 1/f^β, β about 2–3), so a sampled plan holds a steady intention, such as keep
+  gripping and keep rising. In IDEA.md's terms: a steady intention, with the moves around it.
+- **Colored noise, first trial** (registered 06:56 box time, before results). Run beside living MU on the life's model:
+  `cw_tune.py`, 64 development worlds (32 P10 + 32 P10d, seeds 900,000+, never test seeds), one episode each.
+  - Picking: the life's picking mind, with and without `beta` 2.5.
+  - Pushing: the chosen acting, with and without `beta` 2.5.
+  - Implementation: `cw_mu2.colored_noise`, normalized by the exact variance (the `colorednoise` construction leaves
+    out the constant term and gave variance 1.35 at β = 2 over 24 steps). At β = 2.5 the lag-1 correlation along the
+    horizon is 0.92, against 0 for white noise.
+  - **C1.** Picking with β = 2.5 reaches at least 0.05 and beats white noise.
+  - **C2.** Pushing with β = 2.5 is within 0.02 of white noise, or better.
+- **Colored noise, result: C1 FAIL, C2 FAIL.**
+  - Picking: 0.010 with β = 2.5, 0.010 without. The integrated score rose 0.014 → 0.030, so cubes spent a little
+    more time near the goal, but none were lifted to it.
+  - Pushing: 0.866 (0.54 solved) against 0.898 (0.70 solved), −0.032.
+  - Steady plan sampling is not what stops the lift.
+- **What the reflex's lifts look like** (the life's experience, 10,077 transitions where a held cube rises).
+  - The fingertips sit a median 11.1 mm outside the cube's faces, measured from its vertical axis; the tip is a
+    mesh about 1 cm thick.
+  - The program commands them a median 1.9 mm inside the faces. MU's grip set-point can express that.
+  - **It commands the rise a median 35.9 mm above the fingertips per step.** MU's moves are capped at 20 mm per step
+    (`STEP_MAX`). Under position control the command offset is the force, so the reflex lifts with commands MU is not
+    allowed to make.
+  - The same cap may limit how hard MU can push a heavy cube on a high-friction floor (P9).
+- **Step limit, second trial** (registered 07:04 box time, before results). Same 64 development worlds;
+  `Imagine(step_max=...)` scales the translation and per-finger limits and spreads; the default is unchanged.
+  - **S1.** Picking with `step_max` 0.04 or 0.06 reaches at least 0.05 (white-noise baseline 0.010).
+  - **S2.** Pushing with `step_max` 0.04 is within 0.02 of 0.898, or better.
+- **Step limit, result: S1 FAIL, S2 FAIL.**
+  - Picking: 0.008 at 4 cm, 0.005 at 6 cm.
+  - Pushing at 4 cm: 0.839 (0.38 solved) against 0.898 (0.70); larger moves cost precision.
+  - The cap is not what stops the lift.
+- **Third check** (registered 07:11 box time, before results): the handover with emotion off.
+  - Hypothesis: the frustration jump drops the cube. Its "grasp_low" aim puts the fingertips at the faces 1.2 cm above
+    the floor (an absolute height), so a jump fired while MU holds a lifted cube would pull its fingers down.
+  - The handover diagnosis is rerun with `emotion: false`: no frustration and no jumps. The one approach at the start
+    has decayed long before the handover.
+  - If MU now keeps the lifts, the jump's aim is the culprit, not imagination.
+- **Third check, result: not the jump.** With emotion off, MU still loses every lift it is handed: highest 2.25 cm,
+  final height 0.0 cm, fractional success 0.006.
+  - So the planner itself chooses plans that lose a held cube, although the model predicts the reflex's lifts to
+    within 3%.
+  - Untested suspects:
+    - **the grip synergy's geometry:** it squeezes toward the cube's vertical axis at each fingertip's own height,
+      which is not the reflex's grip circle about the grip centre;
+    - **the model's predictions under MU's own commands,** which are not the reflex's commands the model learned
+      lifting from.
+  - **Next diagnostic:** imagine from the handover states both "continue the reflex's own command" and MU's best
+    grip-and-lift plan, and compare the imagined and the real outcomes.
+
+**Living MU, results (OBS 5.111; `scripts/report_live.py`; `figures/causalworld_life/living_mu.png`).** 12 episodes of
+P11 pushing, 64 robots, the same worlds for every arm, then each arm back home in space A (P10).
+
+| arm | episodes 1–12 (mean last fractional success) | life mean | late − early half | space A after |
+|---|---|---|---|---|
+| static (no online learning) | .76 .76 .74 .71 .72 .68 .69 .72 .72 .69 .66 .71 | **0.714** | −0.031 | **0.822** |
+| uniform (60 Adam steps per episode) | .78 .79 .68 .74 .69 .70 .65 .62 .67 .66 .65 .56 | 0.683 | −0.095 | 0.757 |
+| emotion (steps weighted by felt surprise) | .73 .79 .76 .68 .67 .71 .68 .71 .70 .63 .63 .59 | 0.689 | −0.068 | 0.778 |
+
+- **L1 FAIL:** emotion − static = −0.026 [−0.049, −0.003], paired over 768 robot-episodes.
+- **L2 PASS (narrowly):** emotion − uniform = +0.006 [−0.017, +0.028].
+- **L3 PASS:** back in space A, emotion − uniform = +0.021 [−0.046, +0.085] and emotion − static = −0.044
+  (within 0.05).
+- **Reading.** Learning online this way makes MU worse, and more so the longer it lives. Each episode's 60 steps
+  (lr 2e-4) fit only that episode's experience, with no replay of the life's: classic forgetting. Weighting by felt
+  surprise reduces the harm, in B and back home, but does not turn it into a gain.
+- **What would make living pay:**
+  - replay of the life's experience alongside the new;
+  - a far smaller learning rate, or learning only the felt context or the last layers;
+  - emotion gating whether to write at all (surprise beyond the model's own expected error), not only how much.
+- **Already true without online learning:** the felt context adapts within each episode, and MU scores 0.73 on P11
+  in the protocol test (best published 0.55).

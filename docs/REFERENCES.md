@@ -209,3 +209,9 @@ hidden-property inference, help-seeking robots or affect-modulated learning.
   - Unseen-range average fractional success (CausalDyna / MBPO / SAC): picking mass 0.47 / 0.37 / 0.30; pushing mass
     0.87 / 0.70 / 0.25; pushing friction 0.82 / 0.83 / 0.48.
   - Budgets: 600k steps (pushing), 1.2M (picking).
+- **Pinneri et al., iCEM: Sample-efficient Cross-Entropy Method for Real-time Planning, CoRL 2020 (arXiv
+  2008.06389).** CEM-MPC with temporally correlated ("colored", power spectrum 1/f^β) action noise, elites kept across
+  iterations and shifted in time.
+  - Reports large gains in manipulation and locomotion with far fewer samples.
+  - MU adopts the colored noise (OBS 5.112): a held grip and a steady rise need the same plan variable at every step
+    of the horizon, which white noise almost never samples.
