@@ -4606,3 +4606,47 @@ plus 64 own-body (P10d) and 64 light-body (P10) worlds for U1b.
 4. **Living MU** (OBS 5.97, L1–L3) runs now on v2.3's model with v2.4's acting, ahead of picking in the queue: online
    learning during life in space B may be the biggest lever there.
 5. **The failure breakdown** of v2.3 with v2.4's acting (`probe_v24.json`).
+
+### 5.108 Where this box session ended, and what to fix next (2026-10-10, box 79.161.30.134 released)
+
+**v2.3's registered test (OBS 5.95; acting the v2.2 way).** P0–P11: 0.903, 0.868, 0.848, 0.843, 0.932, 0.929, 0.688,
+0.892, 0.573, 0.438, 0.779, 0.475; mean 0.764.
+- **F1 PASS:** last tracking 0.831 ≥ 0.665.
+- **F2 PASS:** v2.3 − v2.2 = +0.176 [+0.159, +0.192], paired over the 11 protocols pulled.
+- Practising with the better acting is the largest single gain this session.
+
+**The same model acting the v2.4 way** (exploratory): mean 0.804 (OBS 5.107). Best single published agent: SAC(2),
+0.723.
+
+**Failure breakdown of that pair** (`probe_v24`, 96 space-A worlds; space B was not pulled before the box went):
+- Fractional success 0.758. Only 12.5% end below 0.5, and 11 of those 12 lose the cube far away (median 12 cm off),
+  6 at the wall.
+- The rest land close, with a median position error of 5 mm, but a **median rotation error of 12.7°**. That is what
+  holds the successes near 0.85 rather than 1.0.
+- The goal cost values 12.7° of turn about as much as 1.5 cm of position, so MU does not bother to turn.
+- 12-step open-loop cube error 4.8 mm.
+
+**What two fixes are needed.**
+1. **Turn to match near the goal.** Weight the rotation error more once the cube is close.
+2. **Rescue a cube at the wall** by gripping and carrying it (the grip set-point synergy, built for picking), because
+   at the wall there is no "behind" to push from.
+
+**Not finished when the box was released** (credits):
+- the levers: imagination compute 1,000 × 6, a bigger world model, emotion-gated calm feeling;
+- the registered v2.4 tests (H1–H6): seed 1 learned, model saved; seeds 2 and 3 were killed while learning;
+- the parent run (G1–G2): stopped in practice;
+- living MU (L1–L3);
+- picking v3 (K4–K6);
+- v3 memory budget (M1–M3).
+
+**Saved on the Mac** (`Step 1/results/box_cw/`):
+- models of track A (v2.1), v2.3 and v2.4 seed 1;
+- every protocol table;
+- the development-world JSONs.
+
+**Lessons for cost.** About 10 hours of evaluation were queued for a recipe the lever tests could still change.
+Next time:
+- test the levers first (one hour);
+- learn the chosen recipe once and test it at 100 episodes per protocol;
+- only then run seeds and lesions at 200;
+- keep at most ~1,000 simulators on a 251 GB box.
