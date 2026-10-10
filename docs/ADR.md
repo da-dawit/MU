@@ -1514,3 +1514,19 @@ functional.
 **Cost.** S0 is implementation and unit tests on the Mac (no box). Then S1 calibration (~45 min box), S2 generation 0
 with all tests (~3 h) and S3 generation 1 with the invulnerable control (~3 h). Each stage is judged before the next is
 paid for.
+
+**ADR-E53 amendment (2026-10-11, before any implementation): memory in parallel with emotion** (math/17 §8). Dawit:
+*"we are doing innovative boundary, and i hope emotions emerge and develop further with memory from IDEA.md to make our
+robot extremely good at manipulation."*
+- The design gains IDEA.md's other half: one-shot episodic memory of what each touch did to the body. Write strength is
+  set by emotion. Records cluster into felt kinds (concepts), updated by the change-point rule of math/14.
+- The links run both ways, as in MU-Bench's foundation:
+  - memory sets the grip before a lift (anticipatory grip, Johansson & Westling 1984);
+  - memory's gut feeling and surprise feed emotion, so anticipation can grow;
+  - emotion sets memory's doubt after a betrayal.
+- Emotions are expected to develop with memory: core affect, then object-specific feelings, then social trust, then
+  moods.
+- Added predictions M1–M5: one-shot learning from a drop, anticipatory grip, a double dissociation on the robot, emotion
+  telling memory, development with age.
+- No prior work combines these on a robot benchmark, so the claim is the synthesis, guarded by the frozen predictions
+  and by CausalWorld's own protocols.

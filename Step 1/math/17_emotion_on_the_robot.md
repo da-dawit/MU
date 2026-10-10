@@ -225,3 +225,64 @@ Each stage is judged before the next is paid for.
   never at test.
 - **Thinking tiers** split each planning batch three ways. The GPU still runs one graph per tier (OBS 5.110), so the cost
   is bounded.
+
+## 8. Memory in parallel with emotion, for manipulation (amendment, 2026-10-11)
+
+Dawit: *"we are doing innovative boundary, and i hope emotions emerge and develop further with memory from IDEA.md to
+make our robot extremely good at manipulation."* There is no prior work to follow, so the parts lean on what is known
+of brains, the synthesis is ours, and every claim is a frozen prediction.
+
+IDEA.md's foundation is **emotion and memory in parallel**: memory holds what touching each kind of thing did to the
+body; emotion holds what matters to the body now, and when what is remembered may no longer be true. Each changes the
+other (math/14; P1–P4 passed in MU-Bench, OBS 5.43). §1–§7 gave the robot the emotion half; this section gives it the
+memory half and the links.
+
+**What memory holds.** One-shot episodic records of touches, written once.
+- Each record holds:
+  - the felt situation: the world half of the felt context (how heavy and slippery the cube felt), cube size, grip
+    geometry;
+  - the act: grip set-point, rise rate, the plan's first moves;
+  - what it did to the body: food gained or lost, a drop, wear;
+  - age.
+- **Write strength is set by emotion** (salience ∝ |ΔD| and arousal). Emotionally arousing events are consolidated more
+  strongly (McGaugh 2004): the cube that dropped is remembered.
+- **Kinds (concepts).** Records cluster online by felt similarity into kinds. Per kind, memory keeps beliefs about
+  consequences, such as the drop probability as a function of grip, and the grip that held.
+  - They are updated with the change-point rate of math/14, $\eta=\Omega+(1-\Omega)v/(v+r)$ (Nassar et al. 2010). A
+    first contact is believed, consistent ones are averaged, and a changed meaning is relearned in one contact.
+- **Building on `cw_mu3.PlanMemory`.** The robot's existing plan memory (felt situation → moves → progress) is extended
+  with the body's consequences and with kinds.
+
+**The links.**
+- **Memory → action (analogy; Johansson & Westling 1984).** Before lifting, MU sets its grip from the remembered kind,
+  as people set grip force from sensorimotor memory before a lift. Recalled grips and plans seed imagination.
+- **Memory → emotion.** The recalled consequence (the gut feeling $g$: what touching this does to my body) and memory's
+  surprise $\Omega$ enter the affect inputs $x_t$. This is where anticipation can come from: fear before a slip,
+  confidence before a known lift.
+- **Emotion → memory: doubt.** Emotion sets each kind's change probability, $q=\sigma(w\cdot[h,z]+b)$, fitted by EM to
+  memory's own surprises (math/14). After one betrayal (a mid-life shift of physics), doubt spreads and old grips are
+  re-checked, not trusted. This is the polished-table anxiety that paid (OBS 5.80–5.81).
+
+**Development: emotions growing richer with memory.**
+- From birth: core affect, the forecast of the body.
+- Once kinds form: object-specific feelings (this kind slips, so fear when gripping it again).
+- From memory of the parent's answers: social feelings (calling this parent pays: trust).
+- Across episodes: moods that shape strategy.
+- Each stage is measurable (M below).
+
+**Predictions, group M** (thresholds frozen in OBS before the first run; weights frozen where stated):
+- **M1 one-shot:** after one drop of a cube of a felt kind, MU's next grip on that kind is ≥ 1 mm firmer, and its drops
+  on the next encounter fall ≥ 50%. Weights frozen; memory off: no change.
+- **M2 anticipatory grip (the Johansson–Westling signature):** once memory holds the kind, the grip set-point at lift
+  onset correlates with the cube's true mass and friction, $r\ge0.5$. Memory off: $r<0.2$ until the first slip.
+- **M3 double dissociation on the robot** (the P3 analog):
+  - memory off loses M1–M2 but keeps body-state behaviour (thrift when hungry, care when worn);
+  - emotion off keeps the remembered grips but loses that modulation and anticipation (G1).
+- **M4 emotion tells memory:** after a mid-life change shared by all cubes, cutting the emotion → memory link slows
+  recovery (CI), and the doubt over-generalizes to unchanged kinds (the P4b analog).
+- **M5 development:** appraisal-triggered responses (A3) and anticipation (G1, AUC) grow with age as memory fills.
+- **Manipulation payoff:** M1–M2 carry C2 (picking ≥ 0.15). Then pick-and-place and stacking2, where remembered kinds and
+  anticipatory grips should matter most.
+
+**S0 adds:** the memory records and kinds (extending `cw_mu3`), the three links, and frozen-weight evaluation hooks.
+**S2 adds** M1–M4; **S3 adds** M5.

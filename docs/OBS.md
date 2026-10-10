@@ -5349,3 +5349,14 @@ thresholds frozen before the run:
 - Mid-life shifts of physics.
 
 Next is S0 (implementation and unit tests, no box), then calibration.
+- **Amendment, same day: memory in parallel.**
+  - Dawit clarified that by "no GT" he meant there is no prior work to follow: *"we are doing innovative boundary, and i
+    hope emotions emerge and develop further with memory from IDEA.md to make our robot extremely good at
+    manipulation."*
+  - ADR-E53 now includes IDEA.md's memory half (math/17 §8): one-shot memory of what each touch did to the body,
+    written as strongly as it was felt, clustered into felt kinds.
+  - The links: memory sets the grip before a lift (Johansson & Westling 1984); memory's gut feeling feeds emotion
+    (anticipation); emotion sets memory's doubt after a betrayal.
+  - Predictions M1–M5 are added.
+  - With no prior work to follow, the frozen predictions and CausalWorld's own protocols are what keep the claims
+    honest.
