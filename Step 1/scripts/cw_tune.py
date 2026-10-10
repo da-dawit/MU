@@ -31,8 +31,7 @@ def main():
     ap.add_argument("--protocol", default="", help="every world from this protocol (e.g. P11); default: P10/P10d mixed")
     a = ap.parse_args()
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    ck = torch.load(a.model, map_location=dev)
-    m = M.BodyWorld(dz=ck.get("dz", M.DZ), split=bool(ck.get("split", False))).to(dev); m.load_state_dict(ck["model"])
+    m = M.load_model(a.model, dev)
     pool = CWPool(a.n, {"task_generator_id": a.task}, P.WORLD)
     names = [a.protocol] * a.n if a.protocol else ["P10" if i % 2 else "P10d" for i in range(a.n)]
     seeds = [900_000 + i for i in range(a.n)]

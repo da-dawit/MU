@@ -202,12 +202,12 @@ class BodyWorld(nn.Module):
     body model) and one of the world (what the cube and floor are like; read only by the world model). Knowing itself
     (IDEA.md): MU tells what changed in itself from what changed in the world."""
 
-    def __init__(self, k=5, dz=DZ, split=False):
+    def __init__(self, k=5, dz=DZ, split=False, world_h=512, world_layers=4):
         super().__init__()
         self.k, self.dz, self.split = k, dz, split
         self.dzb = dz // 2 if split else dz
         self.body = GaussEns(NB_IN, NB_OUT, k, 256, 3, self.dzb)
-        self.world = GaussEns(NW_IN, NW_OUT, k, 512, 4, dz - self.dzb if split else dz)
+        self.world = GaussEns(NW_IN, NW_OUT, k, world_h, world_layers, dz - self.dzb if split else dz)
 
     def zb(self, z):
         return z[..., :self.dzb] if (z is not None and self.split) else z
@@ -238,6 +238,14 @@ class BodyWorld(nn.Module):
         if reduce:
             return nb.mean() + nw.mean()
         return nb, nw, (mb, lb, yb), (mw, lw, yw)
+
+
+def load_model(path, dev):
+    """A saved body-and-world model, built to the sizes stored with it."""
+    ck = torch.load(path, map_location=dev)
+    m = BodyWorld(dz=ck.get("dz", DZ), split=bool(ck.get("split", False)), world_h=ck.get("world_h", 512),
+                  world_layers=ck.get("world_layers", 4)).to(dev)
+    m.load_state_dict(ck["model"]); return m
 
 
 def _T(x, dev):
