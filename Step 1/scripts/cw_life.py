@@ -32,6 +32,7 @@ def main():
     ap.add_argument("--out", default="results/cw_life")
     ap.add_argument("--workers", type=int, default=256, help="simulators for learning, per task")
     ap.add_argument("--final_epochs", type=int, default=30, help="a last, longer consolidation on the whole life")
+    ap.add_argument("--track_every", type=int, default=3, help="track every n practice rounds (and after babbling, play)")
     ap.add_argument("--choose_pushing", default="", help="JSON list of candidate pushing minds, chosen after learning "
                     "on the tracking worlds (never the test seeds)")
     ap.add_argument("--explore", type=int, default=2)
@@ -94,9 +95,10 @@ def main():
                 log(f"[{stage}] {t:8s} data {len(X)} | tracking (64 space-A worlds): last fs {row['track_last']:.3f} "
                     f"(>0.9: {row['track_solved']:.2f}) | P0 last {row['p0_last']:.3f}")
 
-        def learn(stage, seed):
+        def learn(stage, seed, show=True):
             M.train(m, X.Z, X.D(), dev, epochs=12, log=log, seed=seed, salience=a.salience, unroll=a.unroll)
-            track(stage)
+            if show:
+                track(stage)
 
         t0 = time.time()                                                      # 1. babbling, with the grasp reflex
         for _ in range(a.explore):
@@ -110,13 +112,13 @@ def main():
                 mi = mind(t, W, feel=True, emotion=False, N=200, iters=3, elite=20); n, s = names_seeds()
                 _, d = episode(pools[t], n, s, lambda O: mi.act(O, play=True, noise=0.003, rng=rng), mi.observe, record=True, bench=t)
                 X.add(d)
-            learn(f"play {r + 1}", a.seed + 1 + r)
+            learn(f"play {r + 1}", a.seed + 1 + r, show=(r == a.play - 1))
         for r in range(a.practice):                                           # 3. practice
             for t in tasks:
                 mi = mind(t, W, feel=True, emotion=True, N=250, iters=3, elite=25); n, s = names_seeds()
                 _, d = episode(pools[t], n, s, lambda O: mi.act(O, noise=0.003, rng=rng), mi.observe, record=True, bench=t)
                 X.add(d)
-            learn(f"practice {r + 1}", a.seed + 100 + r)
+            learn(f"practice {r + 1}", a.seed + 100 + r, show=((r + 1) % a.track_every == 0 and r < a.practice - 1))
         if a.final_epochs:                                                    # 4. consolidation: the whole life, longer
             M.train(m, X.Z, X.D(), dev, epochs=a.final_epochs, log=log, seed=a.seed + 999, salience=a.salience,
                     unroll=a.unroll)

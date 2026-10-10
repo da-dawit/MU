@@ -4688,3 +4688,12 @@ approach):
   4. **The lever stage now judges only what v2.3's model can fairly judge:** the turn-at-goal strength and cheaper
      planning.
   - J1–J4 stand as registered.
+- **Made cheaper, before running (2026-10-10; Dawit: "wow 4 hrs?").** Estimated about 1.5 h on an RTX PRO 6000 Max-Q
+  (about 1 h on an H100 or H200), down from 4.5–5 h:
+  1. **No separate lever stage.** The turn-at-goal setting joins the post-learning candidates (base / + turn / + grip
+     / + adaptive wall grasp), judged on the life's own tracking worlds.
+  2. **Tracking 4 times instead of 13:** after babbling, after play, mid-practice, after consolidation.
+  3. **6 practice rounds instead of 8.**
+  4. **3 of the 5 ensemble members imagine** (`k_plan=3`) throughout.
+  5. **Both tasks' tests run in parallel.**
+  - J1–J4 stand.
