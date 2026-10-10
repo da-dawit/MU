@@ -24,6 +24,7 @@ from step1.external.cw_client import CWPool                                   # 
 from step1.external import cw_mu2 as M                                         # noqa: E402
 import cw_pilot as P                                                           # noqa: E402
 from cw_run2 import episode, metrics, Experience, HandBabble, TRACK, PROTOCOLS, TRAIN_SEED0   # noqa: E402
+from cw_grip_play import grip_play                                             # noqa: E402
 
 
 def main():
@@ -36,6 +37,8 @@ def main():
     ap.add_argument("--choose_pushing", default="", help="JSON list of candidate pushing minds, chosen after learning "
                     "on the tracking worlds (never the test seeds)")
     ap.add_argument("--explore", type=int, default=2)
+    ap.add_argument("--grip_play", type=int, default=0, help="rounds of grip play in picking worlds after babbling: the "
+                    "reflex grasps, then MU plays with its own grip (OBS 5.113)")
     ap.add_argument("--play", type=int, default=3)
     ap.add_argument("--practice", type=int, default=8)
     ap.add_argument("--final", type=int, default=100, help="test episodes per protocol per task (0 = learn only)")
@@ -106,6 +109,10 @@ def main():
                 n, s = names_seeds(); hb = HandBabble(W, rng, reflex=a.reflex, careful=a.careful); hb.pool = pools[t]
                 _, d = episode(pools[t], n, s, hb, record=True, bench=t); X.add(d)
         log(f"babbled {len(X)} transitions in {time.time() - t0:.0f}s")
+        if a.grip_play and "picking" in tasks:                                # 1b. MU plays with its own grip
+            for _ in range(a.grip_play):
+                n, s = names_seeds(); d, k = grip_play(pools["picking"], n, s, rng); X.add(d)
+                log(f"grip play: {k} of {W} robots played with a held cube; {len(X)} transitions")
         M.train(m, X.Z, X.D(), dev, epochs=30, fresh=True, log=log, seed=a.seed); track("babble")
         for r in range(a.play):                                               # 2. curious play
             for t in tasks:
@@ -135,7 +142,8 @@ def main():
             MK["pushing"] = best[1]; json.dump({"pushing": best[1], "score": best[0]}, open(os.path.join(a.out, "choice.json"), "w"))
             log(f"pushing will act as: {json.dumps(best[1])}")
         torch.save({"model": m.state_dict(), "dz": M.DZ, "split": True, "world_h": a.world_h,
-                    "world_layers": a.world_layers}, os.path.join(a.out, "model.pt"))
+                    "world_layers": a.world_layers, "Z": X.Z.detach().cpu()[:X.n_ep]},   # felt contexts: a life can go on
+                   os.path.join(a.out, "model.pt"))
         np.savez_compressed(os.path.join(a.out, "experience.npz"), **X.D())
         for p in list(pools.values()) + list(tracks.values()):
             p.close()

@@ -90,7 +90,10 @@ def main():
 
     # 2. keeping a lift: the reflex lifts, MU takes over three steps into the rise
     O = pool.protocol("picking", names, seeds); hb = HandBabble(n, rng, reflex=a.reflex, careful=a.careful); hb.pool = pool
-    mind = M.Mind(m, dev, n, **json.loads(a.mind)); mine = np.zeros(n, bool); since = np.full(n, -1)
+    kw = json.loads(a.mind); wts = {k: kw.pop(k) for k in list(kw) if k.startswith("w_")}   # imagination weights
+    mind = M.Mind(m, dev, n, **kw); mine = np.zeros(n, bool); since = np.full(n, -1)
+    for k, v in wts.items():
+        mind.imag.w[k[2:]] = v
     zmax = np.zeros(n); I = None
     for t in range(EP):
         act_hb = hb(O); act_mu = mind.act(O)

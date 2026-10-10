@@ -1,0 +1,54 @@
+10:13:57 tasks ['pushing', 'picking']: 256 learning + 80 tracking simulators each; device cuda
+10:15:14 babbled 256000 transitions in 77s
+10:15:35 grip play: 256 of 256 robots played with a held cube; 320000 transitions
+10:15:59 grip play: 256 of 256 robots played with a held cube; 384000 transitions
+10:16:24 model fit, normalized val MSE: joints (felt) 0.175, tips (felt) 0.069, cube pos (felt) 0.141, cube rot (felt) 0.342, cube vel (felt) 0.440, joints (unfelt) 0.180, tips (unfelt) 0.074, cube pos (unfelt) 0.141, cube rot (unfelt) 0.342, cube vel (unfelt) 0.440
+10:17:20 [babble] pushing  data 384000 | tracking (64 space-A worlds): last fs 0.150 (>0.9: 0.02) | P0 last 0.058
+10:18:10 [babble] picking  data 384000 | tracking (64 space-A worlds): last fs 0.001 (>0.9: 0.00) | P0 last 0.000
+10:21:08 model fit, normalized val MSE: joints (felt) 0.351, tips (felt) 0.148, cube pos (felt) 0.110, cube rot (felt) 0.269, cube vel (felt) 0.364, joints (unfelt) 0.368, tips (unfelt) 0.159, cube pos (unfelt) 0.120, cube rot (unfelt) 0.278, cube vel (unfelt) 0.373
+10:24:19 model fit, normalized val MSE: joints (felt) 0.363, tips (felt) 0.142, cube pos (felt) 0.137, cube rot (felt) 0.280, cube vel (felt) 0.394, joints (unfelt) 0.413, tips (unfelt) 0.163, cube pos (unfelt) 0.142, cube rot (unfelt) 0.286, cube vel (unfelt) 0.400
+10:27:46 model fit, normalized val MSE: joints (felt) 0.339, tips (felt) 0.129, cube pos (felt) 0.159, cube rot (felt) 0.301, cube vel (felt) 0.433, joints (unfelt) 0.410, tips (unfelt) 0.155, cube pos (unfelt) 0.164, cube rot (unfelt) 0.308, cube vel (unfelt) 0.442
+10:28:36 [play 3] pushing  data 768000 | tracking (64 space-A worlds): last fs 0.292 (>0.9: 0.19) | P0 last 0.173
+10:29:26 [play 3] picking  data 768000 | tracking (64 space-A worlds): last fs 0.001 (>0.9: 0.00) | P0 last 0.000
+10:33:30 model fit, normalized val MSE: joints (felt) 0.312, tips (felt) 0.108, cube pos (felt) 0.159, cube rot (felt) 0.277, cube vel (felt) 0.416, joints (unfelt) 0.404, tips (unfelt) 0.138, cube pos (unfelt) 0.168, cube rot (unfelt) 0.288, cube vel (unfelt) 0.422
+10:37:47 model fit, normalized val MSE: joints (felt) 0.273, tips (felt) 0.095, cube pos (felt) 0.166, cube rot (felt) 0.286, cube vel (felt) 0.432, joints (unfelt) 0.382, tips (unfelt) 0.127, cube pos (unfelt) 0.178, cube rot (unfelt) 0.298, cube vel (unfelt) 0.439
+10:42:21 model fit, normalized val MSE: joints (felt) 0.242, tips (felt) 0.084, cube pos (felt) 0.159, cube rot (felt) 0.267, cube vel (felt) 0.399, joints (unfelt) 0.363, tips (unfelt) 0.118, cube pos (unfelt) 0.175, cube rot (unfelt) 0.278, cube vel (unfelt) 0.406
+10:43:11 [practice 3] pushing  data 1152000 | tracking (64 space-A worlds): last fs 0.759 (>0.9: 0.44) | P0 last 0.844
+10:44:01 [practice 3] picking  data 1152000 | tracking (64 space-A worlds): last fs 0.003 (>0.9: 0.00) | P0 last 0.000
+10:48:51 model fit, normalized val MSE: joints (felt) 0.227, tips (felt) 0.073, cube pos (felt) 0.156, cube rot (felt) 0.255, cube vel (felt) 0.391, joints (unfelt) 0.353, tips (unfelt) 0.112, cube pos (unfelt) 0.171, cube rot (unfelt) 0.267, cube vel (unfelt) 0.401
+10:53:58 model fit, normalized val MSE: joints (felt) 0.203, tips (felt) 0.064, cube pos (felt) 0.150, cube rot (felt) 0.246, cube vel (felt) 0.376, joints (unfelt) 0.337, tips (unfelt) 0.108, cube pos (unfelt) 0.162, cube rot (unfelt) 0.255, cube vel (unfelt) 0.383
+10:59:21 model fit, normalized val MSE: joints (felt) 0.192, tips (felt) 0.059, cube pos (felt) 0.133, cube rot (felt) 0.231, cube vel (felt) 0.353, joints (unfelt) 0.327, tips (unfelt) 0.103, cube pos (unfelt) 0.150, cube rot (unfelt) 0.244, cube vel (unfelt) 0.364
+11:07:21 model fit, normalized val MSE: joints (felt) 0.191, tips (felt) 0.055, cube pos (felt) 0.131, cube rot (felt) 0.233, cube vel (felt) 0.354, joints (unfelt) 0.337, tips (unfelt) 0.102, cube pos (unfelt) 0.156, cube rot (unfelt) 0.245, cube vel (unfelt) 0.369
+11:08:10 [consolidated] pushing  data 1536000 | tracking (64 space-A worlds): last fs 0.868 (>0.9: 0.48) | P0 last 0.989
+11:09:00 [consolidated] picking  data 1536000 | tracking (64 space-A worlds): last fs 0.004 (>0.9: 0.00) | P0 last 0.000
+11:09:40 learned; model saved
+11:09:49 testing the saved model results/cw_life4/model.pt
+11:09:49 testing the saved model results/cw_life4/model.pt
+11:13:53 pushing  MU P0  : last fs 0.978 | full 0.903 | >0.9 0.94 | 236s
+11:14:01 picking  MU P0  : last fs 0.000 | full 0.012 | >0.9 0.00 | 245s
+11:16:18 pushing  MU P1  : last fs 0.967 | full 0.902 | >0.9 0.91 | 145s
+11:16:29 picking  MU P1  : last fs 0.000 | full 0.007 | >0.9 0.00 | 147s
+11:18:08 pushing  MU P2  : last fs 0.967 | full 0.904 | >0.9 0.91 | 110s
+11:18:17 picking  MU P2  : last fs 0.000 | full 0.001 | >0.9 0.00 | 109s
+11:19:42 pushing  MU P3  : last fs 0.940 | full 0.863 | >0.9 0.73 | 94s
+11:19:53 picking  MU P3  : last fs 0.000 | full 0.012 | >0.9 0.00 | 96s
+11:21:18 pushing  MU P4  : last fs 0.952 | full 0.896 | >0.9 0.85 | 96s
+11:21:31 picking  MU P4  : last fs 0.000 | full 0.010 | >0.9 0.00 | 99s
+11:22:54 pushing  MU P5  : last fs 0.913 | full 0.859 | >0.9 0.73 | 96s
+11:23:10 picking  MU P5  : last fs 0.185 | full 0.192 | >0.9 0.05 | 98s
+11:24:30 pushing  MU P6  : last fs 0.841 | full 0.709 | >0.9 0.63 | 96s
+11:24:47 picking  MU P6  : last fs 0.122 | full 0.097 | >0.9 0.05 | 97s
+11:26:04 pushing  MU P7  : last fs 0.905 | full 0.851 | >0.9 0.67 | 94s
+11:26:21 picking  MU P7  : last fs 0.177 | full 0.181 | >0.9 0.03 | 94s
+11:27:40 pushing  MU P8  : last fs 0.763 | full 0.622 | >0.9 0.49 | 96s
+11:27:58 picking  MU P8  : last fs 0.040 | full 0.036 | >0.9 0.00 | 97s
+11:29:16 pushing  MU P9  : last fs 0.704 | full 0.535 | >0.9 0.42 | 96s
+11:29:33 picking  MU P9  : last fs 0.047 | full 0.038 | >0.9 0.00 | 95s
+11:30:51 pushing  MU P10 : last fs 0.857 | full 0.803 | >0.9 0.53 | 96s
+11:31:11 picking  MU P10 : last fs 0.121 | full 0.124 | >0.9 0.01 | 97s
+11:32:28 pushing  MU P11 : last fs 0.744 | full 0.636 | >0.9 0.35 | 97s
+11:32:30 pushing: mean last fs 0.878
+11:32:30 done
+11:32:40 picking  MU P11 : last fs 0.026 | full 0.036 | >0.9 0.00 | 89s
+11:32:43 picking: mean last fs 0.060
+11:32:43 done

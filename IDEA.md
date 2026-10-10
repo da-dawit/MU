@@ -125,6 +125,11 @@ reward, acting by imagination. On CausalWorld's 12 pushing protocols it averages
 
 Picking does not yet lift (0.065).
 
+**One mind, several skills, understands more (OBS 5.113).** A pushing-only MU with the same recipe and the same
+pushing experience scores 0.835. The MU that also learned to grasp and lift scores 0.892. The gap is entirely in
+never-seen worlds: space B +0.126 [+0.093, +0.158], space A +0.007. Experience of contact, holding and lifting
+taught MU's world model physics that carries to new positions, masses and frictions.
+
 | this file asks for | MU on CausalWorld now |
 |---|---|
 | body and world model used in imagination | built: a learned body model (joints → fingertips) and a world model in the cube's own frame and size, fed by the body's predicted motion (body as meaning). Predicts the cube 12 steps ahead to 2.4 mm in space A and 3.3 mm in never-seen space B (U2 PASS, OBS 5.91). No reward, no policy gradient: MU acts by imagining (CEM over finger plans) |
@@ -133,7 +138,7 @@ Picking does not yet lift (0.065).
 | emotion as neuromodulation | built: surprise → arousal → plasticity of feel and caution; frustration → the jump, aimed by counterfactual imagination. Caution about uncertain motion hurt and is off (OBS 5.104). Living in never-seen worlds with online learning made MU worse, by forgetting. Surprise-weighting reduced the harm against uniform learning (space A afterwards 0.778 vs 0.757) but did not beat not learning (L1 FAIL, L2–L3 PASS; OBS 5.112) |
 | curiosity ("explores where knowledge is thin") | built: play toward the ensemble's disagreement. One round of play, no goal, raised the default task from 0.18 to 0.61 |
 | one-shot memory, analogy in action | built (v3, OBS 5.88): plans written once with their outcome, recalled by felt similarity; emotion sets how much to imagine. Not yet tested |
-| dexterity (picking, stacking) | not yet: picking fails (0.065 over P0–P11, OBS 5.112), although CausalWorld's own grasp program, as MU's innate reflex, lifts in 47 of 64 babbling episodes (OBS 5.105). Its model predicts the reflex's lifts within 3%, but its imagination loses every lift it is handed (K4 FAIL). Colored-noise planning, larger steps and no jumps did not fix it (OBS 5.112) |
+| dexterity (picking, stacking) | not yet: picking fails (0.065 over P0–P11, OBS 5.112), although CausalWorld's own grasp program, as MU's innate reflex, lifts in 47 of 64 babbling episodes (OBS 5.105). Its model predicts the reflex's lifts within 3%, but MU loses every lift it is handed (K4 FAIL). The plan-grid probe found why: MU's own steady grip-and-lift commands lift 10 cm in reality, but the model imagined a third of that or nonsense. Grip play inside the life fixed the imagination (OBS 5.114), but MU still drops held cubes. Next: a grip intention that persists while holding |
 | parent across generations, words | not yet on CausalWorld |
 
 ## MU's foundation, built and tested (2026-10-01): emotion and memory in parallel

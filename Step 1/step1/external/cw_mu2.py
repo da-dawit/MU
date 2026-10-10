@@ -267,14 +267,22 @@ GROUPS = {"joints": ("b", slice(0, 18)), "tips": ("b", slice(18, 27)), "cube pos
           "cube rot": ("w", slice(3, 6)), "cube vel": ("w", slice(6, 12))}
 
 
+def _robust_sq(x, c=10.0):
+    """x^2 up to |x| = c, then linear (a Huber loss scaled to x^2): an outlier (a cube thrown out of the arena, OBS
+    5.113) cannot dominate learning, while ordinary errors are untouched."""
+    ax = x.abs()
+    return torch.where(ax < c, x * x, 2 * c * ax - c * c)
+
+
 def unroll_loss(m, s, a, s2, ep, Z, starts, k):
     """Imagination's own error: roll the model forward k steps from real states with the real commands and compare
-    with what happened (fingertips and cube; physical units: 1 cm, 5 mm, rotation 1 - <q, q_true>^2)."""
+    with what happened (fingertips and cube; physical units: 1 cm, 5 mm, rotation 1 - <q, q_true>^2). Robust beyond
+    10 units (10 cm of fingertip, 5 cm of cube error)."""
     st = s[starts]; zz = Z[ep[starts]] if m.dz else None; loss = 0.0
     for j in range(k):
         st = m.step(st, a[starts + j], zz); tj = s2[starts + j]
-        loss = loss + (((st[..., D_TIP] - tj[..., D_TIP]) / 0.01) ** 2).mean() \
-            + (((st[..., D_CPOS] - tj[..., D_CPOS]) / 0.005) ** 2).mean() \
+        loss = loss + _robust_sq((st[..., D_TIP] - tj[..., D_TIP]) / 0.01).mean() \
+            + _robust_sq((st[..., D_CPOS] - tj[..., D_CPOS]) / 0.005).mean() \
             + ((1 - (st[..., D_CQ] * tj[..., D_CQ]).sum(-1) ** 2) / 0.005).mean()
     return loss / k
 
@@ -496,7 +504,7 @@ class Imagine:
 
     def __init__(self, m, dev, H=12, N=500, iters=4, elite=50, w_tip=1.0, w_goal=3.0, w_rot=0.2, w_move=0.02,
                  w_cur=1.0, amp=True, compile=None, synergy=False, tip_near=0.0, fine_near=0.0, fine_min=0.25,
-                 rot_near=0.0, w_rot_near=1.0, k_plan=0, beta=0.0, step_max=STEP_MAX):
+                 rot_near=0.0, w_rot_near=1.0, k_plan=0, beta=0.0, step_max=STEP_MAX, finger_scale=1.0):
         self.m, self.dev, self.H, self.N, self.iters, self.elite = m, dev, H, N, iters, elite
         self.beta = beta            # > 0: plans sampled with colored noise (1/f^beta over the horizon): steady
                                     # intentions, such as a grip held while rising (OBS 5.112; iCEM)
@@ -517,6 +525,8 @@ class Imagine:
         std, lim = list(SYN_STD), list(SYN_LIM)
         for i in list(range(0, 3)) + list(range(5, 14)):            # translations and per-finger moves scale with it
             std[i], lim[i] = std[i] * k, lim[i] * k
+        for i in range(5, 14):                  # finger_scale < 1: a hand that holds still, the fingers moving together
+            std[i], lim[i] = std[i] * finger_scale, lim[i] * finger_scale   # (OBS 5.113: per-finger noise in a hold)
         if self.grip:                                               # grip set-point: -1 cm (free) .. +1.5 cm (firm)
             std[4], lim[4] = 0.006, 0.015
         self.std0 = torch.as_tensor(std if synergy else [step_max * 0.6] * 9, device=dev)
@@ -578,13 +588,15 @@ class Imagine:
             em = torch.gather(moves, 1, el[:, :, None, None].expand(-1, -1, H, D))
             self.mean = 0.2 * self.mean + 0.8 * em.mean(1); std = 0.2 * std + 0.8 * em.std(1)
             best = em[:, 0]; best_err = torch.gather(err, 1, el[:, :1])[:, 0]
+        self.last_best = best                                   # the chosen plan (E, H, D), for diagnostics
         first = synergy_moves(s0, best[:, 0], self.grip, self.smax) if self.synergy else best[:, 0]
         target = (s0[:, D_TIP] + first).clamp(self.lo, self.hi)
         return target, best_err
 
     def _rollout(self, s0, moves, gp, gq, z, risk, aim, jumping, play):
         """rollout(), replayed from a recorded CUDA graph when on the GPU. The outputs are the graph's own tensors,
-        overwritten by the next call: use them before imagining again."""
+        overwritten by the next call: use them before imagining again. The graph is recorded at the first call of each
+        kind, with the settings of that moment (cost weights `self.w`, `tip_near`, ...): set them before imagining."""
         if not self.graph:
             return self.rollout(s0, moves, gp, gq, z, risk, aim, jumping, play)
         args = (s0, moves, gp, gq, z, risk, aim, jumping)
@@ -653,11 +665,11 @@ class Mind:
                  jump_after=40, jump_len=10, seed=0, compile=None, stuck="promised", aim="ring", approach_first=False,
                  synergy=False, tip_near=0.0, fine_near=0.0, fine_min=0.25, caution_mode="motion", insight=0.0,
                  feel_lr=0.05, feel_steps=3, feel_lam=1e-2, feel_gain=3.0, rot_near=0.0, w_rot_near=1.0, k_plan=0,
-                 beta=0.0, step_max=STEP_MAX):
+                 beta=0.0, step_max=STEP_MAX, finger_scale=1.0):
         self.m, self.dev, self.E, self.feel_on, self.emo_on = m, dev, E, feel and m.dz > 0, emotion
         self.imag = Imagine(m, dev, H=H, N=N, iters=iters, elite=elite, compile=compile, synergy=synergy, tip_near=tip_near,
                             fine_near=fine_near, fine_min=fine_min, rot_near=rot_near, w_rot_near=w_rot_near, k_plan=k_plan,
-                            beta=beta, step_max=step_max)
+                            beta=beta, step_max=step_max, finger_scale=finger_scale)
         self.imag.caution_mode = caution_mode
         self.insight = insight      # > 0 (m): a frustrated MU imagines other approaches but jumps only if one is imagined
                                     # to end at least this much nearer the goal than its current plan (Hofstadter's jump)

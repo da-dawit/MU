@@ -1,0 +1,34 @@
+[
+ {
+  "stage": "babble",
+  "task": "pushing",
+  "data": 128000,
+  "track_last": 0.2280944287776947,
+  "track_solved": 0.046875,
+  "p0_last": 0.282573401927948
+ },
+ {
+  "stage": "play 3",
+  "task": "pushing",
+  "data": 320000,
+  "track_last": 0.3767232894897461,
+  "track_solved": 0.140625,
+  "p0_last": 0.43375495076179504
+ },
+ {
+  "stage": "practice 3",
+  "task": "pushing",
+  "data": 512000,
+  "track_last": 0.7895228862762451,
+  "track_solved": 0.453125,
+  "p0_last": 0.8772162199020386
+ },
+ {
+  "stage": "consolidated",
+  "task": "pushing",
+  "data": 704000,
+  "track_last": 0.8839991092681885,
+  "track_solved": 0.625,
+  "p0_last": 0.9650365710258484
+ }
+]

@@ -1,0 +1,76 @@
+[
+ {
+  "variant": {
+   "synergy": "grip",
+   "H": 20,
+   "aim": "grasp_low",
+   "approach_first": true,
+   "caution": 0.0,
+   "feel_lr": 0.01,
+   "feel_gain": 0.0,
+   "k_plan": 3,
+   "w_move": 0.002
+  },
+  "last": 0.012952362187206745,
+  "solved": 0.0,
+  "full": 0.01882047951221466,
+  "jumps": 8,
+  "seconds": 196
+ },
+ {
+  "variant": {
+   "synergy": "grip",
+   "H": 20,
+   "aim": "grasp_low",
+   "approach_first": true,
+   "caution": 0.0,
+   "feel_lr": 0.01,
+   "feel_gain": 0.0,
+   "k_plan": 3,
+   "w_move": 0.0
+  },
+  "last": 0.010176574811339378,
+  "solved": 0.0,
+  "full": 0.018114659935235977,
+  "jumps": 8,
+  "seconds": 170
+ },
+ {
+  "variant": {
+   "synergy": "grip",
+   "H": 20,
+   "aim": "grasp_low",
+   "approach_first": true,
+   "caution": 0.0,
+   "feel_lr": 0.01,
+   "feel_gain": 0.0,
+   "k_plan": 3,
+   "w_move": 0.002,
+   "step_max": 0.04
+  },
+  "last": 0.010787824168801308,
+  "solved": 0.0,
+  "full": 0.01058928295969963,
+  "jumps": 62,
+  "seconds": 191
+ },
+ {
+  "variant": {
+   "synergy": "grip",
+   "H": 20,
+   "aim": "grasp_low",
+   "approach_first": true,
+   "caution": 0.0,
+   "feel_lr": 0.01,
+   "feel_gain": 0.0,
+   "k_plan": 3,
+   "w_move": 0.0,
+   "step_max": 0.04
+  },
+  "last": 0.013621642254292965,
+  "solved": 0.0,
+  "full": 0.006031777709722519,
+  "jumps": 100,
+  "seconds": 209
+ }
+]

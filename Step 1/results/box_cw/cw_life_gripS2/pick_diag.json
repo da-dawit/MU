@@ -1,0 +1,16 @@
+{
+ "lift transitions": 1097,
+ "predicted / actual rise per step (slope)": 0.8331331014633179,
+ "mean actual rise mm (lifts)": 8.302127838134766,
+ "mean predicted rise mm (lifts)": 6.778824329376221,
+ "lift starts": 128,
+ "actual rise after 4 steps cm": 0.004601058084517717,
+ "predicted rise after 4 steps cm": 0.16299642622470856,
+ "actual rise after 12 steps cm": 3.1973559856414795,
+ "predicted rise after 12 steps cm": 3.884119987487793,
+ "handed over": 64,
+ "fs (handed over)": 0.001871480551567958,
+ "max height reached cm (handed over)": 2.9314470681129023,
+ "goal height cm (handed over)": 10.923589706420898,
+ "final height cm (handed over)": -0.04779297858476639
+}

@@ -4942,3 +4942,375 @@ P11 pushing, 64 robots, the same worlds for every arm, then each arm back home i
   - emotion gating whether to write at all (surprise beyond the model's own expected error), not only how much.
 - **Already true without online learning:** the felt context adapts within each episode, and MU scores 0.73 on P11
   in the protocol test (best published 0.55).
+
+### 5.113 Does learning to pick help pushing? And where is the next gain? (registered 08:11 box time, before results)
+
+Dawit, 2026-10-10: "Keep going, and make my idea the best best!!!" The box was kept for the next experiments.
+
+**1. A pushing-only life** (`scripts/run_queue_cw3.sh`).
+- Exactly the two-task life's recipe for its pushing half: the same simulators, rounds, consolidation and acting; seed
+  1; 704k pushing transitions.
+- No picking experience, so half the total data.
+- Then pushing P0–P11 at 100 episodes, paired with the two-task life's test (same seeds).
+- **T1.** The two-task life − the pushing-only life > 0, paired over 1,200 worlds: experience of grasping and lifting
+  makes MU's understanding of contact better for pushing too. If it fails, OBS 5.112's gain came from the recipe, not
+  from the second task.
+
+**2. Imagination compute and the whole ensemble** (`cw_tune.py`, the life's model, the 64 development worlds of OBS
+5.112; base 0.898 there).
+- 1,000 plans × 6 rounds (elite 100), against 400 × 4.
+- All 5 ensemble members imagining (`k_plan` 5), against 3.
+- **T2.** Either variant gains at least 0.02 on the development worlds. Only then is it worth a protocol run.
+
+**3. Picking: why the planner loses a lift it is handed.** A diagnostic on the handover states (next).
+
+**4. Living MU v2, with replay** (`scripts/run_live2_cw.sh`; registered 08:14 box time, before results).
+- As OBS 5.111, but each update batch is half the life's own experience (1.4M transitions, felt context 0) and half
+  the new episode's. Learning rate 1e-4 instead of 2e-4; 60 steps per episode.
+- The same 12 P11 episodes and seeds, then home to space A.
+- All three arms are rerun side by side; static has no online learning, so it differs from OBS 5.112's only by planning
+  noise.
+- **L1r.** Emotion with replay − static > 0 over the life, paired.
+- **L2r.** Emotion with replay ≥ uniform with replay.
+- **L3r.** Emotion with replay back in space A ≥ static − 0.02 (no forgetting).
+
+**3. Picking diagnostic, result** (`scripts/cw_pick_diag2.py`; `results/box_cw/cw_life/pick_diag2.json`). 64
+handovers; means per step after MU takes over.
+
+| step | cube centre (cm) | real rise | predicted, MU's command | predicted, reflex's command | MU grip (mm) | MU lift (mm) | imagined height, 20 steps on |
+|---|---|---|---|---|---|---|---|
+| 0 | 3.36 | 0.06 | 0.03 | 0.01 | 0.4 | 2.7 | 4.44 |
+| 3 | 3.51 | 0.02 | 0.06 | 0.18 | 1.6 | 1.1 | 4.61 |
+| 6 | 3.64 | 0.07 | 0.09 | 0.35 | 1.7 | 2.1 | 4.62 |
+| 9 | 3.86 | 0.04 | 0.07 | 0.47 | 2.8 | 0.4 | 4.71 |
+| 11 | 3.95 | 0.06 | 0.08 | 0.30 | 2.4 | 1.2 | 4.62 |
+
+Rises in cm per step.
+- **MU does hold the cube, and lifts it, slowly:** 0.2–0.8 mm per step, rising from 3.4 to 4.0 cm (centre) in 12 steps.
+  The handover came early in the reflex's rise (centre 3.36 cm against 3.25 at rest).
+- **The model predicts MU's own commands correctly** (0.3–1.0 mm per step predicted).
+- **It also knows the reflex's command would lift up to 5× faster** (up to 4.8 mm per step).
+- **MU chooses timid lifts** (0–3.6 mm commanded) and imagines the cube only 1 cm higher after 20 steps, with the goal
+  at 10.9 cm.
+- The "reflex's command held fixed" imagination drifted far outside the data (negative heights), so it is not used.
+- **Diagnosis: the effort cost.** The planner charges w_move · Σ move² / STEP_MAX² per step (w_move 0.02, tuned for
+  pushing). Under position control a lift needs a large commanded offset; the reflex commands a median 3.6 cm.
+  - A 3.6 cm rise on three fingers costs about 0.19 per step, about 3.9 over a 20-step plan.
+  - Reaching a goal 7 cm up saves about 2.
+  - So imagination finds the lift and rejects it as too effortful. This also explains why raising the step limit
+    alone did not help.
+- **Trial (registered 08:18 box time, before results):** picking on the 64 development worlds with w_move 0.002 and 0,
+  each with the default step limit and with 4 cm.
+  - **E1.** At least one variant reaches 0.10 (white-noise baseline 0.010).
+- **2. Compute, result: T2 FAIL.** On the 64 development worlds (base 400 × 4, 3 members: 0.898, 0.70 solved):
+  - 1,000 plans × 6 rounds: 0.879 (0.61 solved);
+  - all 5 members imagining: 0.893 (0.55 solved).
+  - Neither gains, and both are within the noise of single episodes on 64 worlds. Imagination compute is not
+    pushing's bottleneck, and the cheap setting stays.
+- **Effort-cost trial, result: E1 FAIL.** Picking from the floor stays at about 0.01 with w_move 0.002 or 0, with the
+  default step limit (0.013, 0.010) and with 4 cm (0.011, 0.014). Lowering the effort cost does not make MU pick from
+  the floor.
+- **Next check** (registered 08:35 box time): the handover test with w_move 0 and 4 cm steps. If MU now carries handed
+  cubes up, the remaining problem is getting the grasp itself (the approach and the close), not holding or lifting.
+- **4. Living MU v2 with replay, result** (`results/box_cw/cw_live2`; `figures/causalworld_life/living_mu_replay.png`).
+
+  | arm | life mean | late − early half | space A after |
+  |---|---|---|---|
+  | static | 0.711 | −0.024 | 0.819 |
+  | uniform + replay | 0.704 | −0.069 | 0.798 |
+  | emotion + replay | 0.697 | −0.059 | 0.820 |
+
+  - **L1r FAIL:** emotion − static = −0.014 [−0.038, +0.010].
+  - **L2r FAIL:** emotion − uniform = −0.007 [−0.028, +0.016]. Both are within noise.
+  - **L3r PASS:** back in space A, emotion − static = +0.001. Replay removed the forgetting (v1: −0.044).
+  - **Reading.** Updating the weights between episodes does not pay in space B, with or without replay; the learning
+    arms still sag in later episodes. MU's adaptation to new physics comes from feeling within the episode (the felt
+    context), not from rewriting its model.
+- **5. Emotion lesion on the best agent** (registered 08:44 box time, before results).
+  - With the chosen acting, emotion's one active role is frustration: the jump (caution 0; arousal does not speed
+    feeling).
+  - Run: P0–P11 at 100 episodes with `emotion: false`, paired with the life's test on the same worlds
+    (`results/cw_life_noemo`).
+  - **EM1.** MU − MU without emotion > 0, paired over 1,200 worlds.
+- **Handover with no effort cost and 4 cm steps, result:** worse. Highest 1.31 cm (defaults 2.2 cm), final 0.0 cm,
+  fractional success 0.004.
+  - Freed to lift hard, MU loses the cube sooner. The likely cause is the planner exploiting model errors: hard lifts
+    with a half-closed grip (set-point 1–3 mm, a partial squeeze) are a combination the reflex never made, so the model
+    never saw the cube slip out of one.
+- **Caution, the emotional defence against that** (registered 08:56 box time, before results). Caution makes MU averse
+  to plans its ensemble disagrees about (risk = caution × arousal: anxiety). It was turned off because it hurt pushing
+  (OBS 5.104), but holding a cube is where it should pay.
+  - Handover with caution 1.0 ("motion" mode): with the default effort cost, and with no effort cost and 4 cm steps.
+  - **CA1.** With caution, MU keeps handed lifts better: highest height above 2.2 cm, or fractional success above
+    0.006.
+- **Caution, first result: CA1 FAIL** for the default effort cost. Highest 1.91 cm (2.2 without caution), fractional
+  success 0.006, every cube dropped.
+  - Likely too weak to act: risk = caution × arousal multiplies the spread of the cube's imagined position summed
+    over the horizon, about 0.01–0.04, beside plan costs of several units.
+- **A second reading of the grip.** The effort cost also charges the squeeze. Holding under position control means
+  re-commanding a 13–15 mm inward offset every step, so every step of a hold is billed as effort.
+  - The planner settles on a grip set-point of 1–3 mm, which squeezes only part of the way (`on` = d / 4 mm): about
+    half the reflex's grip force.
+  - The earlier no-effort-cost handover also doubled the step limit, which made plans wild.
+  - Clean test (registered 08:58 box time): the handover with w_move 0 at the default step limit.
+- **Handover results, effort and caution:**
+  - w_move 0 at the default step limit: highest 2.0 cm, final 0.0, fractional success 0.006 (defaults: 2.2 cm).
+  - Caution 1.0 with w_move 0 and 4 cm steps: highest 1.26 cm.
+  - Neither the effort cost nor caution is the decisive problem.
+- **A still hand** (registered 09:14 box time, before results).
+  - The grip plan has 9 per-finger correction dimensions, sampled with a 6 mm spread at every step. In a hold, they
+    jiggle the fingers off the faces, while the reflex keeps its fingers in a fixed circle.
+  - `Imagine(finger_scale=0.1)` cuts their spread and limit tenfold, so the fingers move together.
+  - Tests: the handover, and picking from the floor on the 64 development worlds, each with the default effort cost
+    and with none.
+  - **FS1.** With a still hand, MU keeps handed lifts (highest above 3 cm), or picks from the floor (at least 0.05).
+- **5. Emotion lesion, result: EM1 PASS by its rule, but small and not significant.**
+  - MU − MU without emotion = +0.006 [−0.004, +0.017], paired over 1,200 worlds; without emotion the mean is 0.885.
+  - Space B: +0.010 [−0.012, +0.033]; space A: +0.004.
+  - Per protocol: P9 +0.033, P6 +0.023, P8 +0.014, P0 +0.013, P10 +0.010; P11 −0.009, P2 −0.009, P4 −0.008.
+  - In this agent emotion's one active role is the frustration jump. It rescues some lost episodes and spoils others:
+    in P9, 8 rescued (≥ 0.6 against < 0.2 without) and 6 spoiled; in P11, 4 and 4.
+- **Where MU fails in the hardest worlds** (last fractional success):
+  - P9: 13% under 0.2, 10% at 0.2–0.6, 28% at 0.6–0.9, 49% at 0.9 or above.
+  - P11: 13%, 7%, 48%, 32%.
+  - Two problems: total failures (13%) and near misses (about half of P10 and P11 at 0.6–0.9).
+- **6. Insight and careful finishing** (registered 09:15 box time, before results). 128 development worlds (space A,
+  seeds 900,000+): base, + `insight` 0.01, + `fine_near` 0.02 (`fine_min` 0.25), and both.
+  - `insight`: frustrated, MU imagines other approaches (counterfactual imagination) but jumps only if one is imagined
+    to end at least 1 cm nearer the goal than its current plan. Emotion gating deliberation, not a blind jump.
+  - `fine_near`: within 2 cm of the goal, the imagined moves shrink to a quarter.
+  - **IN1.** Insight gains at least 0.01 over base (emotion that thinks before it jumps).
+  - **IN2.** Fine finishing gains at least 0.01 over base.
+- **Still hand, result: FS1 FAIL.**
+  - Handover: highest 1.50 cm (default effort cost) and 1.39 cm (none), against 2.2 cm with defaults.
+  - From the floor: 0.010 and 0.008.
+- **Six one-change fixes have now failed for picking:** colored noise, a 4–6 cm step limit, emotion off, a lower or no
+  effort cost, caution, and a still hand. Next is a trace, not another guess (`cw_pick_diag2.py --k_after 120`): 120
+  steps after each handover, following the cube's height and tilt, the fingertips' distance from the faces and their
+  height against the cube's centre, MU's grip and lift, its imagination, and its jumps.
+- **1. Pushing-only life:** tracking after consolidation 0.884 (0.62 solved, P0 0.965), against the two-task life's
+  0.897 (0.69, P0 0.990). Its protocol test is running.
+- **The 120-step trace: the grip slips** (`results/box_cw/cw_life/pick_diag2_long.json`). Means over 64 handovers,
+  every 10 steps:
+  - **Steps 0–20:** the cube rises 1.3 cm (centre 3.36 → 4.64 cm), but the fingertips climb faster. Their height
+    above the cube's centre goes 6 → 13 → 21 mm.
+  - **Step 30:** they are 34 mm above it, at the top edge (half-size about 33 mm), and the cube drops (−1.6 mm per
+    step).
+  - **Steps 40–110:** the fingertips sit on top of the cube (46–48 mm above its centre, 9 mm inside the faces' radius),
+    and MU commands them down (−7 to −8 mm per step).
+  - MU's grip set-point stays 0.5–2.3 mm, a partial squeeze (`on` = d / 4 mm), about half the reflex's force. Its lift
+    is 3 → 0.4 → −2 mm per step.
+  - MU's imagination tracked the slow rise (imagined height 20 steps on: 4.3–4.7 cm), then lower.
+  - So the hold fails by slip: too weak a squeeze for the lift. (The tilt column is not usable: a cube can rest on any
+    face.)
+- **The plan-grid probe** (`scripts/cw_pick_probe.py`; registered 09:26 box time).
+  - 250 handovers. Each robot then holds one fixed command in MU's own grip synergy for 30 steps: grip set-point 0, 2,
+    4, 8 or 12 mm × rise 0, 3, 6, 12 or 24 mm per step; 10 robots per cell.
+  - Per cell: the real rise against the rise the model imagines for the same command from the same state.
+  - If the model knows firm grips lift and weak ones slip, the planner is at fault; if it believes a weak grip lifts
+    as well, the model is.
+- **The plan-grid probe, result: the model is at fault.** All 250 handed over. Rise of the cube's centre after 30
+  steps (cm), real (imagined) [highest real]:
+
+  | grip \ rise per step | 0 mm | 3 mm | 6 mm | 12 mm | 24 mm |
+  |---|---|---|---|---|---|
+  | 0 mm | 0.0 (−0.1) [0.0] | 0.0 (0.1) [2.2] | 0.0 (0.7) [2.4] | 0.0 (1.6) [3.3] | 0.0 (−15.1) [2.2] |
+  | 2 mm | 2.2 (0.4) [2.4] | 5.1 (1.0) [5.3] | 5.0 (1.0) [5.2] | 5.0 (−30.1) [7.8] | 3.2 (−13.2) [13.9] |
+  | 4 mm | 2.4 (1.2) [2.6] | 2.4 (1.2) [2.5] | 7.4 (3.4) [8.1] | 5.8 (−4.8) [7.8] | 2.4 (−33.4) [9.7] |
+  | 8 mm | 2.7 (1.6) [3.1] | 4.4 (2.8) [4.7] | **10.1** (4.9) [11.7] | 8.1 (−7.1) [12.4] | 2.4 (25.1) [9.2] |
+  | 12 mm | 9.3 (3.8) [9.3] | 6.4 (3.6) [7.6] | 8.8 (4.2) [10.0] | 6.6 (−3.0) [9.7] | 4.1 (−26.2) [13.2] |
+
+  - **In reality, MU's own steady grip-and-lift commands lift well:** an 8 mm grip rising 6 mm per step carries the
+    cube 10.1 cm up in 30 steps. With no grip nothing rises, as it should.
+  - **MU's model is pessimistic about its own grips:** 2–3× too little rise for moderate lifts. For lifts of 12 mm per
+    step or more it predicts nonsense (the cube 13–33 cm below the floor).
+  - It learned lifting only from the reflex's commands: unclipped targets, a median 3.6 cm above the fingertips, around
+    a grip circle. MU's own grip synergy lies outside that experience.
+  - The planner, which samples rises with a 12 mm spread, sees lifting as useless or catastrophic and settles on timid
+    lifts. With the step limit raised it is worse, because more plans fall where the model breaks.
+  - **The fix this points to (IDEA.md: the body learned by play):** after the reflex grasps, MU plays with its own grip.
+    It babbles steady grip-and-lift commands in its own synergy, so its model learns what its own hand does: an
+    infant exploring an object that its grasp reflex caught.
+- **7. MU plays with its own grip** (`scripts/run_grip_cw.sh`; registered 09:32 box time, before results).
+  - **Grip play** (`cw_grip_play.py`): 256 picking worlds × 2 rounds (half P10, half P10d; seeds 2,000,000+). The
+    reflex grasps; three steps into its rise MU takes over and plays.
+    - Each command is held 8–20 steps, then another: grip set-point 0–14 mm, rise −4..12 mm per step, a small sideways
+      move (3 mm spread) and twist; 10% of commands release.
+    - About 128k transitions.
+  - **Consolidation** (`cw_consolidate.py`): the life's model goes on learning on the life's 1.41M transitions plus the
+    play, 12 epochs, salience 0.5, 4-step unrolled error, felt contexts learned afresh.
+  - **Then, side by side:** the plan-grid probe, picking on the 64 development worlds, the handover, and pushing on its
+    64 development worlds.
+  - **GP1.** Imagination now matches MU's own grips. In the probe's 8 mm × 6 mm cell, the imagined rise is within 30%
+    of the real one, and no cell up to 12 mm per step imagines the cube below the floor.
+  - **GP2.** Picking on the development worlds reaches at least 0.10 (from 0.01).
+  - **GP3.** Pushing on its development worlds stays within 0.02 of 0.898.
+- **1. Pushing-only life, result: T1 PASS. Learning to pick makes pushing generalize** (`results/box_cw/cw_life_push`).
+
+  | | P0 | P1 | P2 | P3 | P4 | P5 | P6 | P7 | P8 | P9 | P10 | P11 | mean |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | pushing-only life | .978 | .965 | .947 | .946 | .943 | .921 | .705 | .928 | .650 | .541 | .847 | .651 | 0.835 |
+  | two-task − pushing-only | .000 | −.001 | +.008 | +.006 | +.019 | −.002 | **+.172** | +.001 | **+.179** | **+.196** | +.024 | **+.075** | **+.057** |
+
+  - **Paired over 1,200 worlds: +0.057 [+0.042, +0.071].** Space B (P2, P6, P8, P9, P11): **+0.126 [+0.093,
+    +0.158]**. Space A: +0.007 [−0.003, +0.017].
+  - **In familiar worlds the two lives are the same; in never-seen worlds the one that also learned to grasp and lift
+    pushes far better.** Same recipe, same pushing experience (704k transitions); the only difference is 704k
+    transitions of picking.
+  - The picking life never lifted under its own control. Its picking experience is the reflex's grasps and lifts plus
+    its own failed attempts. That experience of contact, holding and cubes moving under the fingers taught its world
+    model physics that carries to new positions, masses and frictions.
+  - The pushing-only life (0.835) is itself above every published agent (best single 0.723; best-of-9 oracle 0.804).
+  - **For the paper:** one MU, learning several skills in one life, understands the world better than a specialist.
+    This is IDEA.md's understanding over task-fitting, measured on CausalWorld's own out-of-distribution protocols.
+- **6. Insight and careful finishing, results** (128 development worlds, one episode each):
+
+  | variant | last | solved | jumps |
+  |---|---|---|---|
+  | base | 0.872 | 0.625 | 3 |
+  | + insight 0.01 | 0.891 | 0.609 | 0 |
+  | + `fine_near` 0.02 | **0.900** | **0.695** | 3 |
+  | both | 0.890 | 0.641 | 0 |
+
+  - **IN2 PASS:** careful finishing +0.028, and 7 points more solved. Near the goal, smaller imagined moves place the
+    cube more precisely.
+  - **IN1 PASS by its rule (+0.019), not credited to emotion.** With insight the jump never fired (0 jumps against 3
+    in base), so the difference is mostly plan noise.
+  - Next (registered 09:35 box time): pushing P0–P11 at 100 episodes with `fine_near` 0.02 on the life's model, paired
+    with its 0.892 (`results/cw_life_fine`).
+    - **FN1.** Careful finishing raises the protocol mean by at least 0.01.
+- **7. Grip play, collected:** 254 and 256 of 256 robots played with a held cube in the two rounds; 15,169 robot-steps
+  with the cube 1 cm or more up, in 128k transitions.
+- **7. Grip play, first consolidation: diverged** (`results/cw_life_grip`, not to be used).
+  - Validation error: cube position 67, rotation 227 (the life's model: 0.11, 0.18).
+  - The probe's imagined rises ran to millions of cm. The lift slope on the reflex's lifts fell from 1.03 to 0.64.
+  - **Cause:** grip play threw some cubes out of the arena: positions up to 0.41 m from the centre (the life's data: up
+    to 0.26 m) and speeds up to 2.2 m/s. Imagination's 4-step error in training is a plain squared error in physical
+    units (cube position over 5 mm), so a cube that flew 40 cm gives an enormous loss. Continuing an already-trained
+    model at a fresh optimizer's lr 1e-3 made it worse.
+  - **Second consolidation** (`results/cw_life_grip2`): episodes whose cube leaves the arena (more than 0.22 m from the
+    centre or 0.30 m up) are dropped, and the learning rate is 3e-4. GP1–GP3 are judged on this model.
+  - **For the code:** the unrolled error should be robust (Huber, or clipped per sample), so that one thrown cube cannot
+    wreck a model.
+- **Second consolidation (`cw_life_grip2`): still broken.**
+  - Validation error: cube position 8.6, rotation 3.3 (the life's model: 0.11, 0.18).
+  - The probe's imagined rises still run to thousands of cm, even with no grip and no lift.
+  - Neither the learning rate nor the 7 dropped out-of-arena episodes (of 512) was the cause.
+- **Two runs to find the cause** (09:49 box time), each followed by the plan-grid probe:
+  - **salience off** (`cw_life_grip3`). Hypothesis: grip play's violent events (cubes dropped from height, bouncing,
+    flung) are hugely surprising, so salience replays them far more often than the rest, and they drag the model
+    off;
+  - **a control** (`cw_life_ctrl`): the same consolidation on the life's experience alone (no play, salience 0.5). If
+    the control also breaks, the consolidation procedure itself is at fault: felt contexts restarted at 0, a fresh
+    optimizer on a trained model.
+- **Robustness for future training** (`cw_mu2.unroll_loss`): the unrolled error is now quadratic up to 10 units (5 cm
+  of cube, 10 cm of fingertip error) and linear beyond, so one thrown cube cannot dominate. Ordinary errors are
+  unchanged. It applies to runs started after 09:45; the consolidations above ran the code they started with.
+- **6. Careful finishing on the protocols, result: FN1 FAIL.**
+  - Mean 0.885 against base 0.892. P0–P11: .967 .974 .958 .944 .957 .924 .869 .926 .832 .721 .832 .722.
+  - The +0.028 on the 128 development worlds did not transfer. With single episodes, 64–128 worlds cannot resolve
+    gains of 0.02–0.03, so development-world screening needs more worlds or repeats before a protocol run.
+  - The base acting stays.
+- **7. Grip play, consolidation diagnosis.**
+  - Salience off (`cw_life_grip3`): imagination is NaN; validation cube position 53.6.
+  - The control (`cw_life_ctrl`; the life's own data, no play) is broken too: imagination runs to 10^19 cm, validation
+    cube position 7.8. **So grip play is not the cause: continuing to train a saved model in a fresh process for 12
+    epochs breaks it.**
+  - Three short checks on 300k of the life's transitions:
+    - the reloaded model before any training: validation cube position 28.0, rotation 27.4, velocity 91.7;
+    - after 1 epoch: 0.19, 0.37, 0.80 with CUDA graphs, and 0.22, 0.38, 0.60 eager.
+  - Graph training is not at fault, and one epoch is sound.
+  - The reloaded model's 28 before training is unexplained. The same file acted at 0.892 on the protocols and imagined
+    sensibly in the first probe, so a few extreme transitions in that subset may dominate the squared error.
+  - The life's per-episode felt contexts are not saved. Every consolidation restarts them at 0, unlike the life's own
+    rounds; a likely ingredient. **To do: save the felt-context table (`X.Z`) with the model.**
+  - **Short consolidations** (10:03 box time; `cw_life_gripS1`, `cw_life_gripS2`): grip play plus 1,024 of the life's
+    episodes, 1 or 2 epochs, salience 0, each followed by the plan-grid probe.
+- **Short consolidations, result: imagination learns MU's own grip.**
+  - Both took seconds. Their validation errors (cube position 2,723 and 950) are dominated by grip play's violent
+    transitions and are not a usable measure here.
+  - The plan-grid probe after 2 epochs (`cw_life_gripS2`), real (imagined), cm after 30 steps:
+    - 8 mm grip: rise 3 mm 4.4 (3.2); 6 mm **10.1 (8.4)**; 12 mm **8.1 (7.8)**; 24 mm 2.4 (1.2).
+    - 12 mm grip: rise 6 mm 8.8 (5.9); 12 mm 6.6 (7.0).
+    - 4 mm grip: rise 6 mm 7.4 (4.3); 12 mm 5.8 (4.7); 24 mm 2.4 (18.4).
+    - 2 mm grip: still pessimistic, 0.9–2.0 against 2.2–5.1.
+    - No grip, rise 12 mm: −18.2, the one cell still below the floor.
+  - The life's model had imagined 4.9, −7.1, 4.2 and −3.0 for those firm-grip cells.
+  - After 1 epoch the imagination was sane but more uniform (8 × 6: 5.6).
+  - **GP1, mostly PASS:** the 8 × 6 cell is 17% off. No cell with a grip of 2 mm or more imagines the cube below the
+    floor up to 12 mm per step; the no-grip 12 mm cell still does.
+  - Next (10:04 box time): picking on the 64 development worlds (GP2), the handover, and pushing on its 64 development
+    worlds (GP3), all with `cw_life_gripS2`.
+- **Grip-play model (`cw_life_gripS2`), checks: GP2 FAIL, GP3 FAIL.**
+  - Picking from the floor: 0.007.
+  - Handover: the cube is carried higher (2.93 cm against 2.2) but still dropped; lift slope on the reflex's lifts 0.83.
+  - Pushing on its development worlds: **0.725 against 0.898.** The short consolidation, 1,024 of the life's episodes
+    plus the play with felt contexts restarted, damaged what the model knew about pushing.
+- **Conclusion for the next life.** Grip play does teach imagination MU's own grip (GP1), but bolting new experience
+  onto a finished model breaks it.
+  - The principled form is developmental: grip play as a stage of the life itself, after babbling and before curious
+    play, learned with everything else in every round, as the life already does.
+  - Save the felt-context table with the model, so a life can continue.
+  - Use the robust unrolled error, so a thrown cube cannot wreck learning.
+
+### 5.114 Life v3: grip play as a stage of MU's development (registered 10:14 box time, before results)
+
+`scripts/run_queue_cw4.sh` (`results/cw_life4`). The two-task life of OBS 5.109/5.112, acting as it chose (base v2.4,
+3-member imagination), with three changes:
+- **Grip play** (`--grip_play 2`): after babbling, 2 rounds of 256 picking worlds. The reflex grasps; three steps into
+  its rise MU plays with steady commands in its own grip synergy (`cw_grip_play.grip_play`). Learned with all the
+  rest in every round.
+- **The robust unrolled error** (OBS 5.113).
+- **The felt contexts saved** with the model (`"Z"`).
+
+Then both tasks' P0–P11 at 100 episodes (paired with the 0.892 life), the handover diagnostic and the plan-grid probe.
+About 1.6 h.
+
+**Predictions:**
+- **V1.** Picking mean over P0–P11 ≥ 0.10 (the 0.892 life: 0.065), because MU now lifts.
+- **V2.** Pushing mean ≥ 0.88: grip play costs pushing at most 0.012.
+- **V3 (K4 again).** Handed a rising cube, MU keeps lifting it at least 5 cm in at least 30% of handovers.
+- **V4.** In the plan-grid probe's 8 mm × 6 mm cell, the imagined rise is within 30% of the real one.
+- **Alongside the tests** (`scripts/run_life4_extra.sh`; registered 10:44 box time, before results).
+  - Grip play shows the model *steady* commands, but the planner samples a fresh command at every step: jittery plans,
+    unlike anything grip play showed. Colored noise (OBS 5.113, β 2.5–3) makes sampled plans hold steady intentions.
+    It failed before only because the model did not yet know the grip.
+  - Picking on the 64 development worlds with white noise, β 2.5 and β 3.0; the handover with β 2.5.
+  - **V5.** With grip play, colored noise picks at least 0.05 on the development worlds, or keeps handed lifts better
+    than white noise.
+- **Progress:** after play, pushing tracking 0.292 (the 0.892 life: 0.529) and picking 0.001.
+- **Life v3, learning:** tracking after babbling, play, practice 3 and consolidation.
+  - Pushing: 0.150, 0.292, 0.759, 0.868 (0.48 solved, P0 0.989). The 0.892 life: 0.207, 0.529, 0.839, 0.897.
+  - Picking: 0.001, 0.001, 0.003, 0.004.
+  - Grip play slowed pushing's early learning and it nearly caught up; picking never took off.
+- **V4 PASS (at the edge): imagination is sane everywhere.** The plan-grid probe on life v3's model, real (imagined):
+  - 8 mm grip: rise 6 mm 10.1 (7.1), 30% low; 12 mm 8.1 (7.8).
+  - 12 mm grip: rise 6 mm 8.8 (6.2); 12 mm 6.6 (6.4); 24 mm 4.1 (11.0).
+  - 2 mm grip: 2.0–3.5 against 5.0–5.1.
+  - No cell imagines the cube below the floor.
+  - Learned inside the life, grip play fixed the model without breaking it, unlike the bolted-on consolidations.
+- **V3 FAIL:** handed a rising cube, MU still loses it. Highest 2.16 cm, final 0.0 cm, fractional success 0.006; the lift
+  slope on the reflex's lifts is 1.04.
+- **V5 FAIL:**
+  - Colored noise: picking on the development worlds 0.011 (white), 0.011 (β 2.5), 0.010 (β 3.0).
+  - Handover with β 2.5: highest 3.67 cm (the best yet), still dropped.
+- **Where picking stands.** The model now knows that a steady firm grip lifts, but MU's acting does not hold one. It
+  re-plans from scratch every step, and nothing keeps a grip once the cube is held.
+  - **Next design:** a grip intention that persists. Once holding, keep a firm grip set-point (with hysteresis) and plan
+    only the motion, as human grip force is regulated apart from the arm's movement (grip-load coupling).
+  - The parts are in place: the model's grip knowledge (grip play) and steady plan sampling (colored noise).
+- **Life v3, protocols** (100 episodes each, paired with the 0.892 life):
+
+  | | P0 | P1 | P2 | P3 | P4 | P5 | P6 | P7 | P8 | P9 | P10 | P11 | mean |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | pushing, life v3 | .98 | .97 | .97 | .94 | .95 | .91 | .84 | .90 | .76 | .70 | .86 | .74 | 0.878 |
+  | picking, life v3 | .00 | .00 | .00 | .00 | .00 | .19 | .12 | .18 | .04 | .05 | .12 | .03 | 0.060 |
+
+  - **V1 FAIL:** picking 0.060 (the 0.892 life: 0.065); v3 − v2 = −0.005 [−0.009, −0.001].
+  - **V2 FAIL (narrowly):** pushing 0.878 < 0.88; v3 − v2 = −0.014 [−0.027, −0.001]; space B −0.021 [−0.050, +0.007].
+  - **Verdicts:** V1 FAIL, V2 FAIL, V3 FAIL, V4 PASS (at the edge), V5 FAIL.
+  - Grip play built into the life taught imagination MU's own grip, but it does not make MU pick, and it costs pushing a
+    little. **The 0.892 life (`results/box_cw/cw_life`) remains the best model.**
+  - Picking needs the persistent grip intention above. The parts it needs are now in place: grip knowledge from grip
+    play, and steady sampling from colored noise.
+  - Life v3's model with its felt contexts and its experience are kept (`results/box_cw/cw_life4`).
