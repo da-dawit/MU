@@ -307,9 +307,9 @@ def main():
         for _ in range(a.explore):
             n, s = train_names()
             explorer = (HandBabble(a.workers, rng, reflex=a.reflex, careful=a.careful) if a.babble == "hand"
-                    else (lambda O: P.explore_action(O, rng)))
-        if a.babble == "hand":
-            explorer.pool = pool
+                        else (lambda O: P.explore_action(O, rng)))
+            if a.babble == "hand":
+                explorer.pool = pool
             _, d = episode(pool, n, s, explorer, record=True, bench=a.task); X.add(d)
         log(f"explored {len(X)} transitions in {time.time() - t0:.0f}s")
         t0 = time.time(); M.train(m, X.Z, X.D(), dev, epochs=30, fresh=True, log=log, seed=a.seed); log(f"trained {time.time() - t0:.0f}s")
