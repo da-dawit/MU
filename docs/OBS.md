@@ -4558,3 +4558,24 @@ episodes per protocol, lesions 100 paired. Mean last fractional success:
 - **K5.** Picking tracking (64 space-A worlds) ends at least 0.20.
 - **K6.** Mean last fractional success over picking P0–P11 at least 0.10. The best published means are 0.61 (PPO,
   random goals); all full-randomization agents score 0.
+
+### 5.106 Knowing itself: MU's body-feeling knows which body it has (U1b PASS; probe of track A's model, 2026-10-10)
+
+`scripts/cw_probe.py`. Track A's relearned model acts the v2.2 way; 128 worlds each of P10 (space A) and P11 (space B),
+plus 64 own-body (P10d) and 64 light-body (P10) worlds for U1b.
+
+**U1b (registered with OBS 5.97): PASS.**
+- After an episode, the body half of the felt context tells the robot's own fingers from light ones with out-of-fold
+  accuracy **0.945**. The world half manages 0.34, no better than guessing.
+- MU knows what changed in itself, apart from what changed in the world (IDEA.md, knowing itself: "tells what it
+  caused from what the world did").
+- Cube mass and floor friction remain unreadable from either half (R² ≈ 0): in pushing they barely matter.
+
+**U2 (on this model): holds.** The 12-step open-loop cube error is 8.5 mm / 6.0° in space B vs 6.9 mm / 3.8° in space A
+(ratio 1.23 ≤ 1.5).
+
+**U3: holds.** Spearman ρ between the imagined goal error 12 steps before the end and the final error: 0.87 (A) and
+0.99 (B).
+
+**Failures with v2.2's acting.** Space A fractional success 0.684 (23% below 0.5: 29 far, 11 at the wall); space B 0.430
+(55% below 0.5: 70 far, 18 at the wall). Fast feeling was still on here; v2.4's runs use calm feeling.
