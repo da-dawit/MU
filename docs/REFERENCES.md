@@ -120,6 +120,9 @@ hidden-property inference, help-seeking robots or affect-modulated learning.
 ### Computational accounts of affect
 - †Joffily M., Coricelli G. (2013). Emotional valence and the free-energy principle. *PLoS Computational Biology* 9(6), e1003094. — Valence as the negative rate of change of free energy. **E3 correlate.**
 - †Hesp C., Smith R., Parr T., Allen M., Friston K.J., Ramstead M.J.D. (2021). Deeply felt affect: the emergence of valence in deep active inference. *Neural Computation* 33(2), 398–446. — Valence as confidence in one's own action model. **E3 correlate (policy confidence).**
+- Shenhav A., Botvinick M.M., Cohen J.D. (2013). The expected value of control: an integrative theory of anterior cingulate cortex function. *Neuron* 79(2), 217–240. — How much cognitive control to spend is chosen by its expected payoff minus its cost. ADR-E53: MU's choice of how much to imagine, learned from what its imagination did to its body.
+- Lieder F., Griffiths T.L. (2017). Strategy selection as rational metareasoning. *Psychological Review* 124(6), 762–794. — Learning which way of thinking pays in which situation. ADR-E53, mental acts.
+- Kool W., Botvinick M. (2018). Mental labour. *Nature Human Behaviour* 2, 899–908. — Thinking is costly and the cost shapes choices. ADR-E53: imagination costs MU energy (IDEA §0, pressure 4).
 - †Keramati M., Gutkin B. (2014). Homeostatic reinforcement learning for integrating reward collection and physiological stability. *eLife* 3, e04811. — Reward as drive reduction. **Our drive (math/02) and the caregiver's relief reward.**
 - †Moerland T.M., Broekens J., Jonker C.M. (2018). Emotion in reinforcement learning agents and robots: a survey. *Machine Learning* 107(2), 443–480.
 - †Man K., Damasio A. (2019). Homeostasis and soft robotics in the design of feeling machines. *Nature Machine Intelligence* 1, 446–452.

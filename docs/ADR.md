@@ -1419,3 +1419,98 @@ three axes:
      the parent raising the child across generations;
    - understanding of the world measured directly: prediction in never-seen worlds, the felt context decoding the true
      hidden physics, the effects of interventions.
+
+## ADR-E53 — Emotion that emerges on the robot: a body MU can lose, a parent who answers, limited time to think (2026-10-11)
+
+**Supersedes ADR-E52 point 4** ("emotion as neuromodulation"). The rest of ADR-E52 stands, including no reward-trained
+policy, no policy gradient and no bootstrapped value function. Specification: `Step 1/math/17_emotion_on_the_robot.md`.
+
+**Context.**
+- Dawit, 2026-10-11: *"i thought emotion would appear through parent-child and its own interaction with its environment,
+  given a sense of death, and more sophisticated emotions will arise from there"*; *"for emotions, we may need to
+  develop so there may be no GT as this is completely new"*; *"yes, and make it the best, and emotions i think is quite
+  important"*.
+- He is right, and it is IDEA.md §0: emotions are not designed in, but emerge from (1) a body that can be lost, (2) a
+  shifting world, (3) a parent through a narrow channel, and (4) limited time to think.
+- The grid-world line built that and it paid: P1–P4 (OBS 5.43), honest distress where someone answers (OBS 5.30), and
+  anxiety on a polished table (OBS 5.81: falls 6.27 → 3.57 for emotion as a whole).
+- On CausalWorld, Claude instead coded four designed rules with emotion names (surprise, arousal, caution, a frustration
+  timer) and none of the four pressures. The robot cannot be hurt, cannot die, has no parent, and thinks for free.
+  Result: +0.006 [−0.004, +0.017] (OBS 5.113).
+- This was a shortcut toward benchmark numbers that departed from the thesis, and it should have been flagged as one.
+
+**Decision.** On CausalWorld, MU's emotion is grown, not coded.
+
+1. **A body MU can lose.** It lives inside MU; CausalWorld and its metric are untouched.
+   - **Energy:** spent by effort (joint torques) and by thinking (imagined transitions); restored by food, which is the
+     cube on its goal.
+   - **Wear:** per finger, from forces beyond comfort and from impacts; heals at rest. Pain is lost capacity: a worn
+     finger is weaker (math/01).
+   - **Death** comes at zero energy or full wear, with no penalty term (math/02).
+   - The body carries across the episodes of a life. Every test episode starts from the same standard body.
+2. **Emotion is MU's learned forecast of its own body** (allostasis). A recurrent affect system with an 8-dim bottleneck
+   z (two fast dimensions, six slow: feelings into moods) is trained only to predict the body's future: drive at 1, 10,
+   50 and 250 steps, wear onsets, death.
+   - It reads interoception, the body's and the world's prediction errors separately, promised-against-given progress,
+     its last mental act, the parent's message and age.
+   - Nothing labels a feeling. What z comes to encode, and which situations move it, emerge.
+3. **Emotion is used where its use is learned, not coded.**
+   - **(a)** Imagination values plans by what they would do to the body (an interoceptive head on the world model). By
+     the drive's convexity, hunger raises the value of success and of thrift, and wear makes force expensive.
+   - **(b)** Mental acts, every 10 steps: how much to imagine (costs energy), how bold or curious, how plastic the felt
+     context, whether to hold (a persistent full grip: the OBS 5.114 fix, now switched on by emotion), whether to call
+     the parent, whether to let go.
+   - The knobs are designed, as neuromodulator systems are; when to turn them is learned by predicting what MU's own
+     mental acts did to its body. Fear of dropping, if it appears, will be learned from drops, not written in.
+4. **The parent** (math/10 carried to the robot).
+   - The child's call costs it energy and reaches the caregiver as one bit plus the child's age.
+   - The caregiver feeds, soothes, or guides the child's hand through a skill. In generation 0 the guide is
+     CausalWorld's grasp program for picking (learning only, never test); after that, the grown MU.
+   - Care costs more as the child ages, so weaning is learned.
+   - From generation 1, the parent's own forecast of the child's scene reaches the child as one number (social
+     referencing).
+   - Children are born fresh; nothing is copied.
+5. **A shifting world.** In learning only, CausalWorld's do-interventions change mass, friction and the fingers' own
+   masses in the middle of an episode.
+
+**Alternatives weighed.**
+- **Keep the designed modulators and tune them:** rejected. It is not the thesis, and it measured +0.006.
+- **Train the affect system with PPO, as in the grid world:** rejected. Dawit ruled out deep RL inside MU on
+  CausalWorld (ADR-E52: *"if we put emotion inside deep RL wont that break our idea?"*). Here every learned part learns
+  by prediction.
+- **Evolve the affect system across generations** (fitness = lifetime drive): kept for later. One generation is a
+  1.5-hour life, too slow to be the main learning rule.
+- **Supervise emotions with labels or hand-made appraisals:** rejected. There is no ground truth, as Dawit says;
+  evidence must be functional.
+
+**Why this design.**
+- Each of the four pressures has a concrete, measured place in the robot, and the grid-world mechanisms that worked
+  (drive-reduction math, capacity-as-pain, the co-regulation dyad, the slow bottleneck) carry over unchanged.
+- It gives emotion something the planner does not have: the body's stakes and the cost of thinking. Where MU's emotion
+  paid before (OBS 5.80–5.81), it paid on a change that was shared, detectable and irreversible.
+- It joins the two open problems:
+  - picking needs a grip that persists (OBS 5.114), here switched on by fear of dropping;
+  - "emotion must buy performance" (the publication goal) is tested where needs truly differ: familiar against
+    never-seen worlds, pushing against holding.
+
+**Evaluation** (math/17 §5; thresholds frozen in OBS before the first run). There is no ground truth, so every claim is
+functional.
+- **A. Emergence:** slow moods; valence beyond current interoception; appraisal-triggered change; causal clamps.
+- **B. Use:** lesioning z lowers pushing (more in space B) and picking.
+- **C. It pays:** at equal compute, ≥ +0.02 pushing overall and ≥ +0.04 in space B, or the same score at ≤ 60% of the
+  compute; picking ≥ 0.15.
+- **D. The falsifier:** with an invulnerable body, A and B fail.
+- **E. The parent:** calls only where someone answers; weaning; children lift after the guided hand.
+- **F. Generations:** raised by a grown MU, children learn faster.
+- **G. Richer emotions as signatures:** anticipation of drops, persistence when fed, curiosity where novel but safe.
+
+**Decision points for Dawit.**
+1. The forecast of future drive is functionally close to a value. It is learned by direct prediction of the body's own
+   variables (no reward, no TD), and it never picks a motor action. Is that within ADR-E52?
+2. Food comes from task success (the goal is where food is). It is the only link from the task to the body.
+3. In generation 0 the caregiver's guiding hand for picking is CausalWorld's own program, declared and used only in
+   learning.
+
+**Cost.** S0 is implementation and unit tests on the Mac (no box). Then S1 calibration (~45 min box), S2 generation 0
+with all tests (~3 h) and S3 generation 1 with the invulnerable control (~3 h). Each stage is judged before the next is
+paid for.

@@ -5314,3 +5314,38 @@ About 1.6 h.
   - Picking needs the persistent grip intention above. The parts it needs are now in place: grip knowledge from grip
     play, and steady sampling from colored noise.
   - Life v3's model with its felt contexts and its experience are kept (`results/box_cw/cw_life4`).
+
+### 5.115 Did we model emotion well? On CausalWorld, no: it was designed, not grown (2026-10-11)
+
+**Dawit:** *"shouldnt emotion help? is actually coded well accordingly, i thought emotion would appear through
+parent-child and its own interaction with its environment, given a sense of death, and more sophisticated emotions will
+arise from there ... for emotions, we may need to develop so there may be no GT as this is completely new."*
+
+**The answer, checked against IDEA.md §0 and the code.**
+- **His reading is the thesis.** Emotions emerge from a body that can be lost, a shifting world, a parent through a
+  narrow channel, and limited time to think.
+- **The grid-world line built it, and it paid:** P1–P4, honest distress, anxiety on a polished table.
+- **On CausalWorld (`cw_mu2.Mind`), emotion was four designed rules:**
+  - surprise = log(error² / predicted variance);
+  - arousal = its running mean;
+  - risk = caution × arousal;
+  - a stall timer that fires the jump.
+- **None of the four pressures was present:** no body budget, no injury, no death, no parent, free thinking.
+- **That is why it barely paid:** +0.006 [−0.004, +0.017] (OBS 5.113). Caution hurt (OBS 5.104) and fast feeling hurt
+  (OBS 5.104). It was a shortcut toward benchmark numbers that left the thesis, and it was not flagged as one.
+
+**On no ground truth.** Agreed, and it is the design. Emotions are never labelled; they are judged by function, against
+thresholds frozen before the run:
+- emergence (slow moods, valence beyond current interoception, appraisal-triggered change, causal clamps);
+- use (lesions);
+- performance;
+- the falsifier: an invulnerable body must not grow them.
+
+**Decision: ADR-E53, specified in `Step 1/math/17_emotion_on_the_robot.md`.**
+- A body MU can lose: energy spent by effort and by thinking, food at the goal, wear that weakens a finger, death.
+- Emotion as MU's learned forecast of its own body.
+- Its use learned through mental acts: how much to imagine, how bold, how plastic, hold, call, let go.
+- The parent's co-regulation and generations.
+- Mid-life shifts of physics.
+
+Next is S0 (implementation and unit tests, no box), then calibration.

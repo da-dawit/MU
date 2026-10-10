@@ -1,0 +1,227 @@
+# math/17 — Emotion that emerges on the robot: a body it can lose, a parent who answers, limited time to think
+
+Dawit Chun (the idea), Claude (the implementation) · 2026-10-11 · concerns ADR-E53, IDEA.md §0, math/01, 02, 10, 13
+
+## 0. Why the CausalWorld emotion so far is not the thesis
+
+IDEA.md §0: emotions *"are not designed in. They emerge when an agent (1) has a body it can lose, (2) lives in a world
+that shifts under it, (3) must talk to a parent through a narrow channel, and later (4) has limited time to think."*
+
+The grid-world line built exactly that. The child had energy, damage and death, a caregiver who answers its call, and an
+affect bottleneck z shaped only by its use. It passed P1–P4 (OBS 5.43), honest distress (OBS 5.30), and anxiety that pays
+on a polished table (OBS 5.81).
+
+On CausalWorld (ADR-E52, point 4) emotion was instead four designed rules carrying emotion names: surprise =
+prediction error, arousal = its running mean, caution = a penalty on ensemble disagreement, frustration = a stall timer
+that fires the jump.
+- **None of the four pressures exists there.** The robot has no body budget, cannot be hurt and cannot die; the parent
+  run was stopped (OBS 5.108); the world shifts only between episodes; thinking is free.
+- **So there is nothing for an emotion to be about.** A designed modulator competes with a planner that already does its
+  job, and is worth +0.006 [−0.004, +0.017] (OBS 5.113).
+
+This note specifies the robot version of the thesis. The constraint of ADR-E52 stands: no reward-trained policy, no
+policy gradient, no bootstrapped value function. Emotion learns by *predicting the body*, and its use is learned by
+*predicting what its own mental acts do to the body*.
+
+## 1. The body (interoception), inside MU; CausalWorld untouched
+
+Per robot: energy $e\in[0,1]$, wear per finger $w\in[0,1]^3$, touch $c\in\mathbb R^3$ (contact normal force per
+fingertip), age $a$. Per control step:
+
+$$e_{t+1}=\operatorname{clip}\big(e_t-\delta_0-\kappa_m E_t-\kappa_t\Theta_t+\kappa_f F_t-\kappa_c\,\text{call}_t+\text{fed}_t,\ 0,1\big)$$
+
+- **Effort** $E_t=\sum_f\|\tau_f\|^2/\tau_{\text{ref}}^2$: the joint torques of finger $f$, read from the simulator
+  (pybullet `getJointState`). Fallback: the commanded offset, $\sum_f\|a_f-x_f\|^2/\text{STEP\_MAX}^2$, since under
+  position control the offset is the force.
+- **Thinking** $\Theta_t$ = the member-step transitions imagined this step ÷ 115,200, the current default (400 plans × 4
+  rounds × 24 steps × 3 members). Pressure (4): imagination costs energy, as the brain's 20% of the body's budget does.
+- **Food** $F_t$ = the fractional success at $t$: the cube on its goal feeds MU. The goal is where food is. This is the
+  only link between the task and the body.
+- **Wear:**
+  $$w_{f,t+1}=\operatorname{clip}\big(w_{f,t}+\kappa_w\max(0,\|\phi_f\|-\phi_{\text{comfort}})/\phi_{\text{ref}}+\kappa_i\,\text{impact}_f-\eta\,\mathbb 1[\text{finger unloaded}],\ 0,1\big),$$
+  where $\phi_f$ is the contact force and an impact is a fingertip hitting the floor, the wall or the cube faster than
+  $v_{\text{imp}}$.
+- **Pain as lost capacity** (math/01). MU's body layer executes finger $f$'s command as
+  $x_f+(1-c_w w_f)(a_f-x_f)$: a worn finger is weaker. Theorem 1 of math/01 gives injury negative value with no penalty
+  term. The body model (the body half of the felt context, U1b) must notice its own change.
+- **Drive and death.** Drive is $D=\tfrac12\big[(1-e)^2+\overline{w^2}\big]\in[0,1]$. Death comes at $e=0$ or
+  $\max_f w_f=1$: terminal $D=1$, no penalty term (math/02, Proposition 1 and Corollary 2: no incentive to die).
+- **Lives and days.**
+  - In learning, a robot's life is the run of episodes in one simulator slot. The body carries over, and a rest between
+    episodes heals wear by $\rho_h$ with no food.
+  - A death ends the life, and the slot starts a newborn ($a=0$) at the next episode.
+  - The mind (world model, affect weights) is shared by all bodies, as now; each body has its own $z$.
+- **Tests:** every protocol episode starts from a standard body ($e=0.7$, $w=0$, adult). Both arms of every comparison
+  face the same body, and CausalWorld's metric is unchanged. The body-free score (0.892) stays the benchmark reference.
+
+**Calibration targets.** These are met by a calibration life with fixed mental settings, and the κ's are frozen in OBS
+before any test:
+1. A robot thinking at the default every step and succeeding at the life's average rate breaks even, $\mathbb E\Delta e\approx0$.
+2. A robot that neither moves nor thinks starves in about 4 episodes ($\delta_0$).
+3. Default thinking costs about as much energy as a typical push: $\kappa_t\approx\kappa_m\,\mathbb E[E\mid\text{push}]$.
+4. $\phi_{\text{comfort}}$ is the reflex's median grip force, so a whole episode of hard holding costs about 0.1 wear on
+   the gripping fingers.
+5. 5–20% of lives end in death during learning: enough to matter, not a massacre.
+
+## 2. Emotion: the affect system, a learned forecast of the body (allostasis)
+
+$h_t=\text{GRU}(h_{t-1},x_t)$. The bottleneck is $z_t=[z^{\text{fast}}_t\in\mathbb R^2,\ z^{\text{slow}}_t\in\mathbb R^6]$,
+with $z^{\text{slow}}_t=(1-\alpha)z^{\text{slow}}_{t-1}+\alpha W_sh_t$ and $\alpha=0.05$: feelings into moods, as in the
+grid world (FDR §3).
+
+Inputs $x_t$:
+- interoception: $e_t, w_t, c_t, \Delta e_t$;
+- the body model's and the world model's prediction errors, separately (knowing itself: what changed in me against what
+  changed in the world);
+- progress $\pi_t$: imagined minus realized goal error (promised against given);
+- the last mental action $m_{t-1}$;
+- the parent's message $s^P_t$;
+- age $a_t$.
+
+**Objective.** Self-supervised. No reward is maximized and no label is given:
+
+$$\mathcal L_{\text{aff}}=\sum_{k\in\{1,10,50,250\}}\mathbb E\big[(\hat D_k(z_t,m_t)-D_{t+k})^2\big]
++\operatorname{BCE}\big(\hat p_w(z_t,m_t),\ \mathbb 1[\text{wear rises within 10}]\big)
++\operatorname{BCE}\big(\hat p_\dagger(z_t,m_t),\ \mathbb 1[\text{death within 250}]\big).$$
+
+$D_{t+k}$ is the realized drive, 1 after death. The forecasts read only $z$ and the mental action, so the bottleneck must
+carry whatever matters for the body's future. The forecast is an ensemble of 5 heads; their spread is $\hat\sigma$.
+
+**Designed and emergent.**
+- *Designed:* what can be lost (the body), what is sensed (the inputs), the bottleneck, and the task of predicting the
+  body.
+- *Emergent:* which situations move $z$; which dimensions become fast or slow; what $z$ comes to encode (valence,
+  arousal, threat, loss, need); how $z$ comes to drive mental acts (§3b).
+- This is the brain as it is thought to work: emotion as the brain's prediction of its body's needs (Sterling 2012
+  allostasis; Barrett 2017; Seth 2013).
+
+**On "no value function" (ADR-E52).** $\hat D_k$ forecasts the body's own variables by direct regression on realized
+outcomes. It uses no reward, no bootstrapped TD target, and never chooses a motor action; imagination does that. It is
+functionally close to a value, and that is deliberate: it is the allostatic forecast. **Decision point for Dawit.**
+
+## 3. Use: imagination valued by the body, and mental acts
+
+**3a. Body-valued imagination.**
+- The world model gains an interoceptive head. For every imagined step it predicts effort, contact force (hence wear)
+  and food (from the predicted cube pose against the goal).
+- So each plan has an imagined drive change $\Delta\hat D$, and plan cost is
+  $J=J_{\text{task}}+\lambda_{\text{body}}\,\Delta\hat D$.
+- The body sets the weights by itself. By convexity, $\partial D/\partial e=-(1-e)$: a hungry MU values food (success)
+  and thrift more, and a worn finger makes force expensive.
+- $\lambda_{\text{body}}$ is one calibrated constant.
+
+**3b. Mental acts.** The knobs are designed, as the brain's neuromodulator systems are (Doya 2002: neuromodulators set
+learning rate, exploration, horizon). Their use is learned. Every $k=10$ steps each robot chooses
+$m=(m_{\text{think}},m_{\text{risk}},m_{\text{plast}},m_{\text{commit}},m_{\text{social}},m_{\text{jump}})$:
+
+| knob | options | what it does |
+|---|---|---|
+| think | 100×2 · 400×4 · 1000×6 plans × rounds | how much to imagine; costs energy through $\Theta$ |
+| risk | curious −1 · 0 · cautious +1 | sign and weight of ensemble disagreement in the plan cost |
+| plasticity | calm 0.01 · fast 0.05 | how fast the felt context follows surprise |
+| commit | free · hold | hold: grip set-point at least 4 mm (a full squeeze) and the plan mean carried over undamped: the persistent grip intention of OBS 5.114, switched on by emotion |
+| social | silent · call | costs $\kappa_c$; §4 |
+| jump | stay · let go | let go and approach anew, aimed by counterfactual imagination |
+
+**The choice.**
+
+$$m_t=\arg\min_m\Big[\hat D_{10}(z_t,m)-\beta(a_t)\,\hat\sigma(z_t,m)\Big],\qquad
+\hat D_{10}(z,m)=g_0(z)+\textstyle\sum_jg_j(z,m_j).$$
+
+- The heads are fitted to what MU's own past mental acts did to its body ($\mathcal L_{\text{aff}}$ with $m_t$ the act
+  taken). This is knowing itself, applied to its own mind.
+- $\beta$ (optimism under uncertainty) decays with age. A young MU tries its mental acts; a grown one knows them.
+- Thinking is chosen like a meal: worth its energy only where it pays. This is the expected value of control (Shenhav et
+  al. 2013) and rational metareasoning (Lieder & Griffiths 2017), learned here rather than computed.
+- **Hold.** A drop costs the food the held cube would have brought and the effort already spent. If MU learns when
+  holding pays, from what drops did to its body, fear of dropping has emerged, not been coded.
+
+## 4. The parent (math/10 carried to the robot)
+
+- **The call** costs the child $\kappa_c$ energy. The caregiver receives one bit and the child's age, and never sees the
+  child's body: the narrow channel.
+- **Tending.** The caregiver chooses one of three:
+  - *feed:* $+\kappa_F$ energy, taken from its own;
+  - *soothe:* wear heals 3× faster for 50 steps;
+  - *guide:* take the child's hand for $T_g=40$ steps through a skill. Generation 0 guides with CausalWorld's grasp
+    program for picking and with a grown pushing MU's plans for pushing; generation ≥1 is guided by the grown MU parent.
+    Guidance happens only in learning, never at test.
+- **When to tend.** The caregiver tends when the child's predicted relief exceeds the care cost, which rises with the
+  child's age, $\lambda(a)=\lambda_0+(\lambda_1-\lambda_0)a$ (math/10 §2). Relief is predicted from its own record of
+  past tending, with no policy gradient. Weaning is learned, not scheduled.
+- **Honest calls.** With convex $D$, relief rises with need (math/10 §3). $\kappa_c$ is chosen inside the separating
+  window $\kappa_F(1-\kappa_F/2(1-e_l))<\kappa_c<\kappa_F(1-\kappa_F/2(1-e_h))$.
+- **Social referencing** (generation ≥1). The parent's own forecast $\hat D_{10}$ of the child's scene reaches the
+  child's $x_t$ as one number. ADR-E43 showed no effect in the grid world; here the parent has something to know that
+  the child does not.
+- **Generations.** The grown child of generation $g$ is the parent of $g+1$. Nothing is copied; every child is born
+  fresh. The bet of IDEA §0: the regulation the parent provides from outside, the child's $z$ comes to provide from
+  inside.
+
+**The shifting world** (pressure 2). In learning, but never at test, CausalWorld's do-interventions change mass,
+friction or the fingers' own masses in the middle of an episode, so surprise has something to signal.
+
+## 5. Predictions
+
+Thresholds are proposed here and frozen in OBS before the first run. Held-out data: the life's last practice rounds and
+the tests. Paired 95% bootstrap intervals over robots × episodes.
+
+**A. Emergence without ground truth** (IDEA §7, adapted):
+- **A1 slow:** lag-20 autocorrelation of $z^{\text{slow}}$ ≥ 0.5, and ≥ 0.2 above that of the mental-act logits.
+- **A2 valenced:** with $v$ fitted on one split, $|\operatorname{corr}(z\cdot v,\ \bar D_{t:t+50})|\ge0.3$ on the other,
+  after residualizing both on current interoception (partial correlation). Inherited energy is not evidence.
+- **A3 appraisal-triggered:** $\|\Delta z\|$ in the 10 steps after (i) a held cube's drop, (ii) a mid-episode change of
+  physics, (iii) a wear onset, against matched windows. Cohen's $d\ge0.8$ for at least 2 of 3.
+- **A4 causal:** clamping $z$ along $v$ at ±2 SD shifts the mental acts (think, risk, hold, call) in opposite directions,
+  by ≥ 30% relative.
+
+**B. Use (lesion at test:** $z$ clamped to its mean, or shuffled across robots):
+- **B1:** pushing P0–P11 falls (CI upper bound < 0), and more in space B than in space A.
+- **B2:** picking falls.
+
+**C. Emotion buys performance** (the paper's claim):
+- **C1:** at equal mean compute, MU with emotion − MU with the fixed default mental settings: pushing ≥ +0.02 overall and
+  ≥ +0.04 in space B (CI lower bound > 0).
+  - **C1′:** or the same score (within 0.01) at ≤ 60% of the compute.
+- **C2:** picking ≥ 0.15 over P0–P11 (now 0.065).
+
+**D. The falsifier (IDEA §0).** An invulnerable body: no death, no wear, free thinking. A2–A4 and B1 must fail. If they
+pass equally, vulnerability is not what makes emotion here.
+
+**E. The parent:**
+- **E1:** calls emerge only where someone answers. With a caregiver who answers, the call rate when needy ($e<0.3$) is ≥
+  3× the rate when sated; with one who never answers, there is no such difference.
+- **E2:** the call rate falls with age (weaning).
+- **E3:** with the guided hand, children lift on their own: ≥ 5 cm in ≥ 20% of picking tracking episodes by the end of
+  the life (now 0%).
+
+**F. Generations.** Generation-1 children, raised by a grown MU, reach generation 0's final tracking with ≥ 25% less
+experience.
+
+**G. Richer emotions, as signatures, not labels** (exploratory, reported):
+- **G1 anticipation:** while holding, $z$ predicts a drop ≥ 5 steps ahead (AUC ≥ 0.7).
+- **G2 persistence and giving up:** letting go depends on the predicted body budget; a fed MU persists longer.
+- **G3 curiosity:** more imagination and negative risk in novel but safe states (high world surprise, low wear).
+
+## 6. Stages and box time
+
+| stage | where | what | time |
+|---|---|---|---|
+| S0 | Mac, unit tests in seconds | the body layer; the affect GRU and its forecasts; mental acts with per-robot thinking tiers (three planning groups per step, each its own recorded graph); the caregiver; `cw_server` reads joint torques and fingertip contact forces | no box |
+| S1 | box | calibration life with fixed mental settings; κ's frozen in OBS | ~45 min |
+| S2 | box | generation 0 with a caregiver: learning, then protocols with emotion and lesioned, emergence analyses, parent tests (A, B, C, E) | ~3 h |
+| S3 | box | generation 1 (F, G) and the invulnerable control (D) | ~3 h |
+
+Each stage is judged before the next is paid for.
+
+## 7. Risks
+
+- **Collapse.** If mental acts do not depend on $z$ (one setting wins everywhere), B fails honestly. Our data say needs
+  differ: familiar against never-seen worlds, pushing against holding.
+- **A trivial forecast** that reads only current energy. A2 is residualized against it.
+- **The body may cost benchmark score.** Every test episode starts from the same standard body in both arms, and the
+  body-free score stays the reference.
+- **The guided hand.** In generation 0 it is CausalWorld's grasp program. It is declared, used in learning only, and
+  never at test.
+- **Thinking tiers** split each planning batch three ways. The GPU still runs one graph per tier (OBS 5.110), so the cost
+  is bounded.
