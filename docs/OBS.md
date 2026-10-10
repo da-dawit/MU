@@ -4650,3 +4650,29 @@ Next time:
 - learn the chosen recipe once and test it at 100 episodes per protocol;
 - only then run seeds and lesions at 200;
 - keep at most ~1,000 simulators on a 251 GB box.
+
+### 5.109 The next test, prepared and registered: one MU learns pushing and picking in one life (2026-10-10)
+
+**Code ready** (local unit tests only).
+- `Imagine(rot_near, w_rot_near)`: the cube's turn weighs more as it nears its goal. This answers OBS 5.108's 12.7°
+  median turn error.
+- `k_plan`: imagine with a subset of the ensemble (cheaper planning).
+- `synergy="grip"` for pushing: carry a cube off the wall and turn a held cube.
+- `scripts/cw_life.py`: one body-and-world model learned while living in pushing and picking worlds.
+  - Babbling with CausalWorld's own grasp program as the innate reflex (OBS 5.105).
+  - Curious play, then 8 practice rounds; each task acts its own way.
+  - Then each task's P0–P11 at 100 episodes.
+- `scripts/run_queue_cw2.sh` + `scripts/launch_cw2.sh` (uploads the saved v2.3 model):
+  1. **Levers** (about 40 min), on v2.3's model, 64 familiar + 64 never-seen (P11) worlds: turn-at-goal at weight 1.0
+     and 2.0; grip for pushing; 3-member planning; 256 × 3 plans.
+  2. **An automatic choice:** the best turn setting; grip if it does not lose; 3-member planning if it costs under
+     0.02.
+  3. **The life and its tests.** No waiting on me between stages.
+
+**Predictions for the life** (pushing acts with the chosen settings; picking with the grip set-point and the low grasp
+approach):
+- **J1.** Pushing mean last fractional success over P0–P11 ≥ 0.85 (v2.3 with v2.4's acting: 0.804).
+- **J2.** Pushing space-B mean (P6, P8, P9, P11) ≥ 0.70 (0.652).
+- **J3.** Picking mean over P0–P11 ≥ 0.30. MU at least the best published picking agent on 3 of P6, P8, P9 and P11
+  (0.35 / 0.17 / 0.19 / 0.17).
+- **J4.** Learning both tasks costs pushing nothing: J1's mean ≥ 0.804 − 0.02.

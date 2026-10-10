@@ -185,7 +185,8 @@ class GaussEns(nn.Module):
         if self.dz:
             x = torch.cat([x, z.expand(x.shape[0], -1, -1).to(x.dtype)], -1)
         outs = []                                   # one plain matmul per member: 3x the throughput of a batched bmm
-        for k in range(self.k):                     # on the RTX PRO 6000 (205 vs 67 TFLOPS, bf16; OBS 5.86)
+        for k in range(x.shape[0] if x.shape[0] > 1 else self.k):   # (205 vs 67 TFLOPS, bf16; OBS 5.86); fewer when
+                                                                       # only some members imagine (k_plan)
             h = x[k if x.shape[0] > 1 else 0]
             for i, (w, b) in enumerate(zip(self.W, self.b)):
                 h = torch.addmm(b[k, 0], h, w[k])
@@ -439,7 +440,8 @@ class Imagine:
     """CEM-MPC over fingertip-target moves for E robots at once, rolled out through the K body-and-world models."""
 
     def __init__(self, m, dev, H=12, N=500, iters=4, elite=50, w_tip=1.0, w_goal=3.0, w_rot=0.2, w_move=0.02,
-                 w_cur=1.0, amp=True, compile=None, synergy=False, tip_near=0.0, fine_near=0.0, fine_min=0.25):
+                 w_cur=1.0, amp=True, compile=None, synergy=False, tip_near=0.0, fine_near=0.0, fine_min=0.25,
+                 rot_near=0.0, w_rot_near=1.0, k_plan=0):
         self.m, self.dev, self.H, self.N, self.iters, self.elite = m, dev, H, N, iters, elite
         self.synergy = bool(synergy); self.grip = synergy == "grip"; self.D = 14 if synergy else 9
         self.caution_mode = "motion"   # "motion": caution about how uncertain the cube's motion is (OBS 5.85; it makes an
@@ -448,6 +450,9 @@ class Imagine:
                                     # once the cube is in place, nothing makes MU keep pressing on it
         self.fine_near, self.fine_min = fine_near, fine_min   # > 0: coarse to fine; within fine_near (m) of the goal the
                                     # imagined moves shrink (down to fine_min of their usual spread): careful finishing
+        self.rot_near, self.w_rot_near = rot_near, w_rot_near   # > 0: within rot_near (m) of the goal the cube's turn
+                                    # weighs up to w_rot_near (OBS 5.108: placed cubes stayed 12.7 deg off)
+        self.k_plan = k_plan        # > 0: imagine with only this many of the ensemble's members (cheaper planning)
         std, lim = list(SYN_STD), list(SYN_LIM)
         if self.grip:                                               # grip set-point: -1 cm (free) .. +1.5 cm (firm)
             std[4], lim[4] = 0.006, 0.015
@@ -474,7 +479,10 @@ class Imagine:
         c_goal = (cube - gp).norm(dim=-1)
         c_rot = sym_angle(S[..., D_CQ], gq, self.sym)
         w_tip = self.w["tip"] * ((c_goal / self.tip_near).clamp(max=1.0) if self.tip_near > 0 else 1.0)
-        return w_tip * c_tip + self.w["goal"] * c_goal + self.w["rot"] * c_rot, c_goal + 0.02 * c_rot, h
+        w_rot = self.w["rot"]
+        if self.rot_near > 0:
+            w_rot = w_rot + (self.w_rot_near - w_rot) * (1 - (c_goal / self.rot_near).clamp(max=1.0))
+        return w_tip * c_tip + self.w["goal"] * c_goal + w_rot * c_rot, c_goal + 0.02 * c_rot, h
 
     @torch.no_grad()
     def plan(self, s0, gp, gq, z, risk=None, aim=None, jumping=None, play=False):
@@ -507,7 +515,7 @@ class Imagine:
         return target, best_err
 
     def rollout(self, s0, moves, gp, gq, z, risk, aim, jumping, play):
-        E, N, H, _ = moves.shape; K = self.m.k; B = E * N
+        E, N, H, _ = moves.shape; K = self.k_plan or self.m.k; B = E * N
         s = s0[:, None].expand(E, N, NS).reshape(1, B, NS).expand(K, -1, -1).contiguous()
         rep = lambda x: x[:, None].expand(E, N, *x.shape[1:]).reshape(1, B, *x.shape[1:])
         g_p, g_q = rep(gp), rep(gq)
@@ -551,10 +559,10 @@ class Mind:
     def __init__(self, m, dev, E, feel=True, emotion=True, H=12, N=500, iters=4, elite=50, caution=1.0,
                  jump_after=40, jump_len=10, seed=0, compile=None, stuck="promised", aim="ring", approach_first=False,
                  synergy=False, tip_near=0.0, fine_near=0.0, fine_min=0.25, caution_mode="motion", insight=0.0,
-                 feel_lr=0.05, feel_steps=3, feel_lam=1e-2, feel_gain=3.0):
+                 feel_lr=0.05, feel_steps=3, feel_lam=1e-2, feel_gain=3.0, rot_near=0.0, w_rot_near=1.0, k_plan=0):
         self.m, self.dev, self.E, self.feel_on, self.emo_on = m, dev, E, feel and m.dz > 0, emotion
         self.imag = Imagine(m, dev, H=H, N=N, iters=iters, elite=elite, compile=compile, synergy=synergy, tip_near=tip_near,
-                            fine_near=fine_near, fine_min=fine_min)
+                            fine_near=fine_near, fine_min=fine_min, rot_near=rot_near, w_rot_near=w_rot_near, k_plan=k_plan)
         self.imag.caution_mode = caution_mode
         self.insight = insight      # > 0 (m): a frustrated MU imagines other approaches but jumps only if one is imagined
                                     # to end at least this much nearer the goal than its current plan (Hofstadter's jump)
