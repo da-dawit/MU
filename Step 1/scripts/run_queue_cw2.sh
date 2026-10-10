@@ -17,7 +17,7 @@ mark setup
 
 # 1. levers on the saved v2.3 model (uploaded to results/cw_v23/model.pt), familiar (A) and never-seen (B) worlds
 B='"synergy": true, "H": 24, "N": 400, "aim": "imagined", "approach_first": true, "tip_near": 0.02, "caution": 0.0, "feel_lr": 0.01, "feel_gain": 0.0'
-V="[{$B}, {$B, \"rot_near\": 0.03, \"w_rot_near\": 1.0}, {$B, \"rot_near\": 0.03, \"w_rot_near\": 2.0}, {$B, \"synergy\": \"grip\"}, {$B, \"k_plan\": 3}, {$B, \"N\": 256, \"iters\": 3, \"elite\": 26}]"
+V="[{$B}, {$B, \"rot_near\": 0.03, \"w_rot_near\": 1.0}, {$B, \"rot_near\": 0.03, \"w_rot_near\": 2.0}, {$B, \"synergy\": \"grip\"}, {$B, \"k_plan\": 3}, {$B, \"N\": 256, \"iters\": 3, \"elite\": 26}, {$B, \"N\": 1000, \"iters\": 6, \"elite\": 100}]"
 $PY scripts/cw_tune.py --model $R/cw_v23/model.pt --out $R/lever2_A.json --variants "$V" > $R/lever2_A.txt 2>&1 &
 $PY scripts/cw_tune.py --protocol P11 --model $R/cw_v23/model.pt --out $R/lever2_B.json --variants "$V" > $R/lever2_B.txt 2>&1 &
 wait
