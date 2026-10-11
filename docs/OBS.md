@@ -5412,3 +5412,57 @@ CPU):
 
 **Next: S1 on a box** (~45 min): the smoke life against the real simulators, then the calibration life at the default
 acts, which reports the body constants for math/17 §1's targets. Pick a box with a fast host CPU (OBS 5.110).
+
+### 5.117 S1 on box 81.166.173.12 (RTX PRO 6000 + Threadripper PRO 7995WX): the smoke life found two blind senses
+
+**The smoke life ran end to end against CausalWorld** (8 robots per task, 40-step episodes): bodies, calls and care,
+the guided hand, mid-episode shifts, tracking, saving. But it showed:
+- **Memory recorded no touches and wear never rose.** Reading the senses during a scripted grasp found:
+  - **Torques were zero.** CausalWorld drives the joints in torque-control mode, where pybullet's `getJointState`
+    reports zero applied torque. The server now wraps the robot's own `send_torque_commands` and reports each joint's
+    RMS torque over the step's ten sub-steps.
+  - **Contact forces were zero.** A finger's contacts are reported on its last collision link (4, 9, 14), the parent
+    of the tip frame (5, 10, 15) I filtered for. Both now count.
+  - After the fix, during a grasp: joint torques 0.03–0.36 N m rising as the grip closes, and 1.1–1.5 N per fingertip,
+    all from the cube.
+- **Body sense fit at R² −490.** Its output scale could not represent targets whose mean is large against their
+  spread. It now predicts in normalized units and trains by gradient steps (1,000 per round). On a synthetic check:
+  R² 0.97–0.99.
+- The calibration life had started on blind senses. It was stopped within a minute and S1 relaunched; the blind
+  results are kept in `results/blind_senses` on the box.
+
+### 5.118 S1 done: the body's constants, frozen before S2 (2026-10-11)
+
+**The calibration life** (`results/cw_life5_calib`: 256 robots per task, default mental acts, the starting constants).
+- The starting body was far too harsh: 552 deaths in two practice rounds; energy fell to 0.22 and 0.07 (round 1) and
+  0.50 and 0.01 (round 2), pushing and picking.
+- Measured: effort 1.88 per step (2.08 while touching); grip force median 1.57 N.
+- Body sense fits the senses at R² 0.80–0.85 (effort) and 0.35–0.63 (contact force). Emotion's forecast loss was
+  0.055–0.065 on 770 lives.
+- Its own suggestion was flawed in two ways:
+  - **It balanced food against the last step's success.** Food comes every step, so the mean over every step must be
+    used.
+  - **One food rate for both tasks starves picking**, where MU barely succeeds.
+
+**Per task** (`scripts/cw_calib5.py`: one episode of life per task with the calibration model, the default acts, an
+invulnerable body so nothing dies while measuring):
+
+| task | effort per step | effort while touching | success, mean over steps | success, last step | grip force |
+|---|---|---|---|---|---|
+| pushing | 1.61 | 1.53 | 0.648 | 0.740 | 1.70 N |
+| picking | 1.40 | 1.67 | 0.008 | 0.002 | 1.65 N |
+
+**Frozen constants for S2 and S3** (math/17 §1):
+- Shared:
+  - delta0 = 0.001: an idle MU starves in about 4 episodes;
+  - k_m = 0.000665: effort costs as much as the basal drain;
+  - k_t = 0.00106: the default imagination costs about a push. The deepest tier (1,000 × 6) costs 3.75× that, nearly
+    doubling the drain; the shallowest (100 × 2) about 0.06×;
+  - phi_comfort = phi_ref = 1.67 N: the median grip;
+  - k_w = 0.0008.
+- **Pushing:** k_f = 0.00484, breaking even at its measured success (0.648) with the default acts.
+- **Picking:** k_f = 0.060, breaking even at success 0.05, about what MU's best picking reaches on the protocols
+  (0.060–0.065). At today's 0.008 it would need 0.36, a survival decided by accidental overlaps.
+  - So a young picker depends on its caregiver until it improves: the infant's dependence that the parent-child pillar
+    is about.
+  - Deaths in picking without care are expected to exceed math/17's 5–20%.

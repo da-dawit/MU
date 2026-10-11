@@ -1,0 +1,249 @@
+"""Verdicts for ADR-E53 stage S2 (math/17 §5): does MU v4's grown emotion emerge, get used, and pay?
+
+  PYTHONPATH=. python scripts/report_mu4.py --life results/box_cw/cw_life5_g0 [--out report.txt]
+
+C   emotion pays: emotion − fixed acts, paired over the same worlds (pushing; picking), and the imagination spent
+B   emotion is used: emotion − lesioned emotion (clamped to its mean; shuffled across robots)
+M   memory: emotion − memory off; one-shot learning from a drop (memory's own log)
+A   emotion emerges (on the life's record, z recomputed with the saved affect system):
+      A1 slow (lag-20 autocorrelation of the slow dims against the act scores), A2 valenced (partial correlation with
+      future drive beyond current energy and wear), A3 appraisal-triggered (|dz| after a shift, a drop, a wear onset,
+      against matched moments), A4 causal (clamping z along its valence direction moves the mental acts)
+E   the parent: calls by need (energy) and by age
+G   signatures (reported): anticipation of drops
+Paired bootstrap intervals over episodes. Missing pieces are skipped and said so.
+"""
+from __future__ import annotations
+
+import argparse, glob, json, os, pickle, sys
+import numpy as np
+import torch
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from step1.external import cw_mu4 as M4                                        # noqa: E402
+
+PROTOCOLS = [f"P{i}" for i in range(12)]
+SPACE_B = ["P2", "P6", "P8", "P9", "P11"]
+
+
+def boot(d, n=4000, seed=0):
+    d = np.asarray(d, float); rng = np.random.default_rng(seed)
+    m = d[rng.integers(0, len(d), (n, len(d)))].mean(1)
+    return float(d.mean()), float(np.percentile(m, 2.5)), float(np.percentile(m, 97.5))
+
+
+def load_tests(life, task):
+    arms = {}
+    for f in glob.glob(os.path.join(life, f"test5_{task}*.json")):
+        for k, v in json.load(open(f)).items():
+            if isinstance(v, dict):
+                arms.setdefault(k, {}).update(v)
+    return arms
+
+
+def paired(a, b, protos):
+    ps = [p for p in protos if p in a and p in b]
+    if not ps:
+        return None, []
+    d = np.concatenate([np.asarray(a[p]["last"]) - np.asarray(b[p]["last"])[:len(a[p]["last"])] for p in ps])
+    return boot(d), ps
+
+
+def recompute_z(aff, segs, dev):
+    """z along every life, with the saved affect system (no learning)."""
+    out = []
+    with torch.no_grad():
+        for s in segs:
+            h, zs = aff.init_state(1, dev); Z = []
+            X = torch.as_tensor(s["x"], device=dev)
+            for t in range(len(X)):
+                h, zs, z = aff.cell(X[t:t + 1], h, zs); Z.append(z[0])
+            out.append(torch.stack(Z).cpu().numpy() if Z else np.zeros((0, 8), np.float32))
+    return out
+
+
+def autocorr(x, lag):
+    x = x - x.mean(0)
+    if len(x) <= lag:
+        return np.nan
+    num = (x[lag:] * x[:-lag]).sum(0); den = (x * x).sum(0) + 1e-12
+    return float(np.nanmean(num / den))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--life", default="results/box_cw/cw_life5_g0")
+    ap.add_argument("--out", default="")
+    ap.add_argument("--max_lives", type=int, default=400)
+    ap.add_argument("--min_len", type=int, default=80)
+    a = ap.parse_args()
+    lines = []
+    say = lambda s="": (print(s), lines.append(s))
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    # ---------------------------------------------------------------- C, B, M on the protocols
+    for task in ("pushing", "picking"):
+        T = load_tests(a.life, task)
+        if not T:
+            say(f"{task}: no test results"); continue
+        say(f"== {task}: mean last fractional success and imagination per arm (P0-P11 where run) ==")
+        for arm, r in T.items():
+            ps = [p for p in PROTOCOLS if p in r]
+            say(f"  {arm:10s} n_protocols {len(ps):2d} | mean {np.mean([np.mean(r[p]['last']) for p in ps]):.3f} | "
+                f"think {np.mean([r[p]['think'] for p in ps]):.2f} | energy at end {np.mean([r[p]['energy'] for p in ps]):.2f}")
+        if "emotion" in T and "fixed" in T:
+            c, ps = paired(T["emotion"], T["fixed"], PROTOCOLS)
+            cb, _ = paired(T["emotion"], T["fixed"], SPACE_B)
+            th_e = np.mean([T["emotion"][p]["think"] for p in ps]); th_f = np.mean([T["fixed"][p]["think"] for p in ps])
+            if task == "pushing":
+                ok1 = c[1] > 0 and c[0] >= 0.02 and cb is not None and cb[0] >= 0.04 and cb[1] > 0
+                ok1p = abs(c[0]) <= 0.01 and th_e <= 0.6 * th_f
+                say(f"C1  emotion - fixed: {c[0]:+.3f} [{c[1]:+.3f}, {c[2]:+.3f}] over {len(ps)} protocols; space B "
+                    f"{cb[0]:+.3f} [{cb[1]:+.3f}, {cb[2]:+.3f}]  => {'PASS' if ok1 else 'FAIL'}")
+                say(f"C1' the same score at <= 60% of the imagination: think {th_e:.2f} vs {th_f:.2f} "
+                    f"({th_e / max(th_f, 1e-9):.0%})  => {'PASS' if ok1p else 'FAIL'}")
+            else:
+                pm = np.mean([np.mean(T["emotion"][p]["last"]) for p in ps])
+                say(f"C2  picking with emotion >= 0.15: {pm:.3f}  => {'PASS' if pm >= 0.15 else 'FAIL'}; emotion - "
+                    f"fixed {c[0]:+.3f} [{c[1]:+.3f}, {c[2]:+.3f}]")
+        for les in ("z_mean", "z_shuffle", "memory_off", "link_off"):
+            if "emotion" in T and les in T:
+                c, ps = paired(T["emotion"], T[les], PROTOCOLS)
+                tag = {"z_mean": "B1", "z_shuffle": "B1", "memory_off": "M3", "link_off": "M4"}[les]
+                say(f"{tag}  emotion - {les}: {c[0]:+.3f} [{c[1]:+.3f}, {c[2]:+.3f}] over {', '.join(ps)}  => "
+                    f"{'used (CI > 0)' if c[1] > 0 else 'not shown'}")
+        say()
+
+    # ---------------------------------------------------------------- the life's history
+    hf = os.path.join(a.life, "history.json")
+    if os.path.exists(hf):
+        say("== the life ==")
+        for h in json.load(open(hf)):
+            if "round" in h:
+                say(f"  life {h['round']} {h['task']:8s} fs {h['F_last']:.3f} energy {h['energy']:.2f} wear {h['wear']:.3f} "
+                    f"deaths {h['deaths']} think {h['think']:.2f} calls {h['calls']} care {h['care']} memory "
+                    f"{h.get('mem_kinds')} kinds / {h.get('mem_events')} touches")
+            elif "track_last" in h:
+                say(f"  [{h['stage']}] {h['task']:8s} tracking {h['track_last']:.3f} think {h['think']:.2f}")
+        say()
+
+    # ---------------------------------------------------------------- A, E, G on the record of the lives
+    lf, mf = os.path.join(a.life, "lives.npz"), os.path.join(a.life, "mind4.pt")
+    if not (os.path.exists(lf) and os.path.exists(mf)):
+        say("no lives.npz / mind4.pt: emergence tests skipped")
+    else:
+        D = np.load(lf); n = len(D["dead"]); rng = np.random.default_rng(0)
+        idx = rng.permutation(n)[:a.max_lives]
+        segs = [dict(x=D[f"x_{i}"], a=D[f"a_{i}"], D=D[f"D_{i}"], wi=D[f"wi_{i}"], dec=D[f"dec_{i}"],
+                     ev=D[f"ev_{i}"] if f"ev_{i}" in D else np.zeros(len(D[f"D_{i}"]), np.int64)) for i in idx]
+        segs = [s for s in segs if len(s["D"]) > a.min_len]
+        ck = torch.load(mf, map_location=dev)
+        aff = M4.Affect().to(dev); aff.load_state_dict(ck["affect"]); aff.fitted = ck["fitted"]
+        Z = recompute_z(aff, segs, dev)
+        say(f"== emergence (A), {len(segs)} lives recomputed ==")
+        # A1 slow
+        ac_z = np.nanmean([autocorr(z[:, 2:], 20) for z in Z])
+        with torch.no_grad():
+            sc = [torch.cat([g[..., 1].mean(0) for g in aff.contrib(torch.as_tensor(z, device=dev))[1]], -1).cpu().numpy()
+                  for z in Z]
+        ac_l = np.nanmean([autocorr(s, 20) for s in sc])
+        say(f"A1  lag-20 autocorrelation: slow z {ac_z:.2f}, act scores {ac_l:.2f}  => "
+            f"{'PASS' if ac_z >= 0.5 and ac_z - ac_l >= 0.2 else 'FAIL'}")
+        # A2 valence: z -> mean future drive over 50 steps, residualized on current energy and wear
+        Xs, Ys, Cs = [], [], []
+        for s, z in zip(segs, Z):
+            T_ = len(s["D"]) - 50
+            if T_ <= 0:
+                continue
+            fut = np.array([s["D"][t + 1:t + 51].mean() for t in range(T_)])
+            Xs.append(z[:T_]); Ys.append(fut); Cs.append(s["x"][:T_, 0:4])
+        half = len(Xs) // 2
+        if half >= 2:
+            def resid(y, C):
+                C1 = np.c_[C, np.ones(len(C))]; beta = np.linalg.lstsq(C1, y, rcond=None)[0]; return y - C1 @ beta
+            Xf, Yf, Cf = (np.concatenate(v[:half]) for v in (Xs, Ys, Cs))
+            Xe, Ye, Ce = (np.concatenate(v[half:]) for v in (Xs, Ys, Cs))
+            v = np.linalg.lstsq(np.c_[resid(Xf, Cf), np.ones(len(Xf))], resid(Yf, Cf), rcond=None)[0][:-1]
+            r = np.corrcoef(resid(Xe, Ce) @ v, resid(Ye, Ce))[0, 1]
+            say(f"A2  partial correlation of z . v with future drive (beyond current energy and wear): {r:+.2f}  => "
+                f"{'PASS' if abs(r) >= 0.3 else 'FAIL'}")
+        else:
+            v = None; say("A2  too few lives")
+        # A3 appraisal-triggered change
+        def dz_after(mask_fn):
+            ev_d, base_d = [], []
+            for s, z in zip(segs, Z):
+                dz = np.r_[0, np.linalg.norm(np.diff(z, axis=0), axis=1)]
+                m = mask_fn(s)
+                for t in np.nonzero(m)[0]:
+                    if t + 10 < len(dz):
+                        ev_d.append(dz[t + 1:t + 11].mean())
+                        u = rng.integers(0, max(1, len(dz) - 11))
+                        if not m[max(0, u - 10):u + 11].any():
+                            base_d.append(dz[u + 1:u + 11].mean())
+            if len(ev_d) < 5 or len(base_d) < 5:
+                return None, len(ev_d)
+            pooled = np.sqrt((np.var(ev_d) + np.var(base_d)) / 2) + 1e-12
+            return (np.mean(ev_d) - np.mean(base_d)) / pooled, len(ev_d)
+        ds = {"shift": dz_after(lambda s: (s["ev"] & 1) > 0), "drop": dz_after(lambda s: (s["ev"] & 2) > 0),
+              "wear onset": dz_after(lambda s: s["wi"] > 0.005)}
+        big = sum(1 for d_, _ in ds.values() if d_ is not None and d_ >= 0.8)
+        say("A3  Cohen's d of |dz| after events: " + ", ".join(f"{k} {('%.2f' % d_) if d_ is not None else 'n/a'} (n {n_})"
+                                                           for k, (d_, n_) in ds.items())
+            + f"  => {'PASS' if big >= 2 else 'FAIL'}")
+        # A4 causal clamp along v
+        if v is not None:
+            zd = np.concatenate([z[s["dec"] > 0] for s, z in zip(segs, Z)])
+            if len(zd) > 20:
+                vh = v / (np.linalg.norm(v) + 1e-12); proj = zd @ vh; sd = proj.std()
+                rates = {}
+                for sgn in (+2, -2):
+                    zc = zd + np.outer(sgn * sd - (proj - proj.mean()), vh)
+                    acts = M4.choose_acts(aff, torch.as_tensor(zc, device=dev, dtype=torch.float32),
+                                          age=np.full(len(zc), 1e6), rng=np.random.default_rng(0), eps0=0, eps1=0)
+                    rates[sgn] = dict(think_high=(acts[:, 0] == 2).mean(), cautious=(acts[:, 1] == 2).mean(),
+                                      hold=(acts[:, 3] == 1).mean(), call=(acts[:, 4] == 1).mean())
+                moved = [k for k in rates[2] if abs(rates[2][k] - rates[-2][k]) >= 0.3 * max(rates[2][k], rates[-2][k], 1e-9)
+                         and max(rates[2][k], rates[-2][k]) > 0.02]
+                say("A4  acts at +2 / -2 SD along the valence direction: " + ", ".join(
+                    f"{k} {rates[2][k]:.2f}/{rates[-2][k]:.2f}" for k in rates[2]) + f"  => "
+                    f"{'PASS' if len(moved) >= 2 else 'FAIL'} ({', '.join(moved) or 'none moved'})")
+        # E the parent: calls by need and by age (decision moments)
+        e_, call_, age_ = [], [], []
+        for s in segs:
+            d = s["dec"] > 0
+            e_.append(s["x"][d, 0]); call_.append(s["a"][d, 4]); age_.append(s["x"][d, -1] * 10_000)
+        e_, call_, age_ = (np.concatenate(v_) if len(v_) else np.zeros(0) for v_ in (e_, call_, age_))
+        if len(e_):
+            needy, sated = call_[e_ < 0.3].mean() if (e_ < 0.3).any() else np.nan, call_[e_ > 0.6].mean() if (e_ > 0.6).any() else np.nan
+            say(f"E1  call rate when needy (energy < 0.3) {needy:.3f} vs sated (> 0.6) {sated:.3f}: ratio "
+                f"{needy / max(sated, 1e-9):.1f}  => {'PASS' if needy >= 3 * sated else 'FAIL'}")
+            q = np.quantile(age_, [0.25, 0.75]) if len(age_) > 10 else (0, 0)
+            young, old = call_[age_ <= q[0]].mean(), call_[age_ >= q[1]].mean()
+            say(f"E2  call rate young (age <= {q[0]:.0f}) {young:.3f} vs old (>= {q[1]:.0f}) {old:.3f}  => "
+                f"{'PASS' if young > old else 'FAIL'}")
+    # ---------------------------------------------------------------- memory's own log
+    pf = os.path.join(a.life, "memory_caregiver.pkl")
+    if os.path.exists(pf):
+        mc = pickle.load(open(pf, "rb")); mem = mc["memory"]
+        say(f"== memory: {len(mem.protos)} kinds, {mem.events} touches ==")
+        after = {}
+        for i, (k, g, dropped, held, om) in enumerate(mem.log):
+            if dropped:
+                nxt = next(((g2, d2) for (k2, g2, d2, h2, o2) in mem.log[i + 1:] if k2 == k), None)
+                prv = next(((g0, d0) for (k0, g0, d0, h0, o0) in reversed(mem.log[:i]) if k0 == k), None)
+                if nxt and prv:
+                    after.setdefault("dg", []).append(nxt[0] - prv[0]); after.setdefault("next_drop", []).append(nxt[1])
+        if after:
+            say(f"M1  after a drop, the next grip on that kind: {np.mean(after['dg']) * 1000:+.2f} mm; next touch dropped "
+                f"{np.mean(after['next_drop']):.2f} (n {len(after['dg'])})")
+        if mc.get("caregiver") is not None:
+            cg = mc["caregiver"]
+            say("caregiver's learned relief by care (rows none/feed/soothe/guide) x age band:\n" +
+                np.array2string(np.where(cg.cnt > 1, cg.sum / cg.cnt, np.nan), precision=3))
+    if a.out:
+        open(a.out, "w").write("\n".join(lines) + "\n")
+
+
+if __name__ == "__main__":
+    main()

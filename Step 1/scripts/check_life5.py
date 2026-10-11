@@ -68,7 +68,7 @@ E, T = 6, 30
 m = M.BodyWorld(dz=M.DZ, split=True, world_h=64, world_layers=2)
 M4.THINK[:] = [(8, 1, 4), (16, 2, 8), (32, 2, 8)]
 affect, bs, doubt, mem = M4.Affect(), M4.BodySense(h=32), M4.Doubt(64 + 8), M4.TouchMemory(dk=5)
-bp = M4.BodyParams(delta0=0.05)                                                  # a hard body: some will die
+bp = M4.BodyParams(delta0=0.03)                                                  # a hard body: some will die
 body = M4.Body(E, bp); rec = M4.LifeRecorder(E)
 care = M4.Caregiver(eps=1.0, rng=np.random.default_rng(1))                       # answers with any kind of care
 mind = M4.Mind4(m, dev, E, affect=affect, bodysense=None, memory=mem, doubt=doubt, body_p=bp, synergy="grip", H=4,
@@ -92,10 +92,13 @@ res.append(ok(len(dead_segs) == st["deaths"] and all(s["D"][-1] == 1.0 for s in 
               f"life: each death closes a life with drive 1 ({len(dead_segs)} closed)"))
 res.append(ok(all(len(s["x"]) == len(s["a"]) == len(s["D"]) == len(s["dec"]) for s in segs) and
               sum(float(s["dec"].sum()) for s in segs) > 0, "life: records aligned, decision moments marked"))
+nev = {b: int(sum(((sg["ev"] & b) > 0).sum() for sg in segs)) for b in (1, 2, 4)}
+res.append(ok(nev[1] > 0 and nev[4] > 0, f"life: events recorded for the appraisal tests (shifts {nev[1]}, drops "
+              f"{nev[2]}, care {nev[4]})"))
 reborn = body.between_episodes()
 res.append(ok(reborn.sum() == st["deaths"] and body.alive.all(), f"life: {int(reborn.sum())} dead slots reborn"))
 loss = M4.train_affect(affect, segs, dev, steps=5, L=16, burn=4, batch=8, log=lambda *x: None)
-r2 = M4.train_bodysense(bs, sen[0], sen[1], sen[2], sen[3], dev, epochs=1, log=lambda *x: None)
+r2 = M4.train_bodysense(bs, sen[0], sen[1], sen[2], sen[3], dev, steps=5, log=lambda *x: None)
 res.append(ok(np.isfinite(loss) and torch.isfinite(r2).all(), f"life: affect (loss {loss:.3f}) and body sense train "
               f"on what was lived"))
 print(f"\n{sum(res)} of {len(res)} checks pass")

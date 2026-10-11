@@ -56,22 +56,42 @@ def reply(obj):
     pickle.dump(obj, PROTO, protocol=4); PROTO.flush()
 
 
+def _effort_meter(robot):
+    """CausalWorld drives the joints in torque-control mode, where pybullet reports zero applied torque; so the server
+    wraps the robot's own send_torque_commands and accumulates the squared torques it actually sends (after its safety
+    check), over the control step's sub-steps (OBS 5.117)."""
+    if getattr(robot, "_mu_meter", None) is None:
+        acc = {"sq": np.zeros(9), "n": 0}
+        orig = robot.send_torque_commands
+
+        def metered(desired_torque_commands):
+            tc = orig(desired_torque_commands=desired_torque_commands)
+            acc["sq"] += np.asarray(tc, dtype=float) ** 2; acc["n"] += 1
+            return tc
+        robot.send_torque_commands = metered; robot._mu_meter = acc
+    return robot._mu_meter
+
+
 def sense(env):
-    """The body's own senses after a step: applied joint torques (the robot's latest state) and, per fingertip, the summed
-    contact normal force, all of it and the part from the cube (any body that is not the robot, floor or stage)."""
+    """The body's own senses after a step: each joint's RMS torque over the step's sub-steps, and per fingertip the
+    summed contact normal force, all of it and the part from the cube (any body that is not the robot, floor or stage).
+    A finger's contacts are reported on its last collision link (the tip frame's parent), so both count."""
     import pybullet
     from causal_world.configs.world_constants import WorldConstants
     robot = env.get_robot()
-    tq = robot.get_latest_full_state()["torques"]
+    acc = _effort_meter(robot)
+    tq = np.sqrt(acc["sq"] / max(acc["n"], 1)); acc["sq"][:] = 0; acc["n"] = 0
     cid = robot._pybullet_client_w_o_goal_id
     if cid is None:
         cid = robot._pybullet_client_full_id
-    tips = list(robot._finger_tip_ids)
+    links = {}
+    for f, t in enumerate(robot._finger_tip_ids):
+        links[t] = f; links[t - 1] = f
     total, cube = [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]
     other = (WorldConstants.ROBOT_ID, WorldConstants.FLOOR_ID, WorldConstants.STAGE_ID)
     for c in pybullet.getContactPoints(bodyA=WorldConstants.ROBOT_ID, physicsClientId=cid):
-        if c[3] in tips:
-            f = tips.index(c[3]); total[f] += float(c[9])
+        if c[3] in links:
+            f = links[c[3]]; total[f] += float(c[9])
             if c[2] not in other:
                 cube[f] += float(c[9])
     return {"torques": tolist(tq), "tip_force": total, "tip_force_cube": cube}
@@ -92,7 +112,7 @@ def main():
         try:
             if cmd == "make":
                 task = generate_task(**arg.get("task", {"task_generator_id": "pushing"}))
-                env = CausalWorld(task=task, **arg.get("world", {})); reply("ok")
+                env = CausalWorld(task=task, **arg.get("world", {})); _effort_meter(env.get_robot()); reply("ok")
             elif cmd == "reset":
                 last_obs = env.reset(); reply(tolist(last_obs))
             elif cmd == "step":

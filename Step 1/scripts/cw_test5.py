@@ -40,6 +40,8 @@ def main():
     ap.add_argument("--final", type=int, default=100)
     ap.add_argument("--ep", type=int, default=250)
     ap.add_argument("--compile", default="default")
+    ap.add_argument("--tag", default="", help="suffix of the results file, so arms can run as parallel processes")
+    ap.add_argument("--zref_from", default="", help="a results file whose emotion arm gives the average feeling")
     a = ap.parse_args()
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu"); torch.backends.cuda.matmul.allow_tf32 = True
     m = M.load_model(os.path.join(a.life, "model.pt"), dev)
@@ -47,10 +49,13 @@ def main():
     affect = M4.Affect().to(dev); affect.load_state_dict(ck["affect"]); affect.fitted = ck["fitted"]
     bsense = M4.BodySense().to(dev); bsense.load_state_dict(ck["bodysense"])
     doubt = M4.Doubt(affect.dh + 8).to(dev); doubt.load_state_dict(ck["doubt"])
-    bp = M4.BodyParams(**ck["body"]); mc = pickle.load(open(os.path.join(a.life, "memory_caregiver.pkl"), "rb"))
+    bp = M4.BodyParams(**ck.get("body_task", {}).get(a.task, ck["body"]))         # this task's own body
+    mc = pickle.load(open(os.path.join(a.life, "memory_caregiver.pkl"), "rb"))
     MK = json.loads(a.mind)
-    out_f = os.path.join(a.life, f"test5_{a.task}.json")
+    out_f = os.path.join(a.life, f"test5_{a.task}{a.tag}.json")
     res = json.load(open(out_f)) if os.path.exists(out_f) else {}
+    if a.zref_from and "z_ref" not in res and os.path.exists(a.zref_from):
+        res["z_ref"] = json.load(open(a.zref_from)).get("z_ref")
     pool = CWPool(a.final, {"task_generator_id": a.task}, P.WORLD)
     rng = np.random.default_rng(0); z_ref = res.get("z_ref"); zsum, zn = 0.0, 0
     log = lambda *x: print(time.strftime("%H:%M:%S"), *x, flush=True)

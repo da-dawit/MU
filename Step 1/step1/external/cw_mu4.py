@@ -166,26 +166,29 @@ class BodySense(nn.Module):
     def __init__(self, h=128):
         super().__init__()
         self.net = nn.Sequential(nn.Linear(M.NB_IN, h), nn.SiLU(), nn.Linear(h, h), nn.SiLU(), nn.Linear(h, 6))
-        for nm, n in (("mu_in", M.NB_IN), ("sd_in", M.NB_IN), ("sc_out", 6)):
-            self.register_buffer(nm, torch.zeros(n) if nm == "mu_in" else torch.ones(n))
+        for nm, n in (("mu_in", M.NB_IN), ("sd_in", M.NB_IN), ("mu_out", 6), ("sc_out", 6)):
+            self.register_buffer(nm, torch.zeros(n) if nm.startswith("mu") else torch.ones(n))
+
+    def raw(self, s, a):
+        return self.net((M.body_features(s, a) - self.mu_in) / self.sd_in)       # normalized prediction
 
     def forward(self, s, a):
-        y = F.softplus(self.net((M.body_features(s, a) - self.mu_in) / self.sd_in)) * self.sc_out
+        y = (self.raw(s, a) * self.sc_out + self.mu_out).clamp_min(0.0)
         return y[..., :3], y[..., 3:]                                            # effort (…, 3), force (…, 3)
 
 
-def train_bodysense(bs, S, A, EFF, FORCE, dev, epochs=6, batch=4096, lr=1e-3, log=print):
+def train_bodysense(bs, S, A, EFF, FORCE, dev, steps=1000, batch=2048, lr=1e-3, log=print, epochs=None):
+    """Counted in gradient steps (like the affect system): a young MU's few transitions still get enough learning."""
     s, a = M._T(S, dev), M._T(A, dev)
     y = torch.cat([M._T(EFF, dev), M._T(FORCE, dev)], 1)
     with torch.no_grad():
         f = M.body_features(s, a); bs.mu_in.copy_(f.mean(0)); bs.sd_in.copy_(f.std(0).clamp_min(1e-3))
-        bs.sc_out.copy_(y.std(0).clamp_min(1e-3))
+        bs.mu_out.copy_(y.mean(0)); bs.sc_out.copy_(y.std(0).clamp_min(1e-3))     # predict in normalized units
     opt = torch.optim.Adam(bs.parameters(), lr=lr); n = len(S); g = torch.Generator(device="cpu").manual_seed(0)
-    for _ in range(epochs):
-        for i in torch.randperm(n, generator=g).split(batch):
-            i = i.to(dev); e, fo = bs(s[i], a[i])
-            loss = F.smooth_l1_loss(torch.cat([e, fo], 1) / bs.sc_out, y[i] / bs.sc_out)
-            opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
+    for _ in range(steps):
+        i = torch.randint(0, n, (min(batch, n),), generator=g).to(dev)
+        loss = F.smooth_l1_loss(bs.raw(s[i], a[i]), (y[i] - bs.mu_out) / bs.sc_out)
+        opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
     with torch.no_grad():
         e, fo = bs(s[:65536], a[:65536]); yy = y[:65536]
         r2 = 1 - ((torch.cat([e, fo], 1) - yy) ** 2).mean(0) / yy.var(0).clamp_min(1e-9)
@@ -255,13 +258,14 @@ class LifeRecorder:
 
     @staticmethod
     def _new():
-        return dict(x=[], a=[], D=[], wi=[], dec=[])
+        return dict(x=[], a=[], D=[], wi=[], dec=[], ev=[])
 
-    def add(self, x, acts, D, wear_inc, active, decided):
-        """x: the affect input at this step; acts: the acts in force for the next step; decided: acts chosen this step."""
+    def add(self, x, acts, D, wear_inc, active, decided, events=None):
+        """x: the affect input at this step; acts: the acts in force for the next step; decided: acts chosen this step;
+        events (E,) bitmask: 1 a shift of physics, 2 a held cube dropped, 4 a care received (for the appraisal tests)."""
         for i in np.nonzero(active)[0]:
             c = self.cur[i]; c["x"].append(x[i]); c["a"].append(acts[i]); c["D"].append(D[i]); c["wi"].append(wear_inc[i])
-            c["dec"].append(float(decided[i]))
+            c["dec"].append(float(decided[i])); c["ev"].append(0 if events is None else int(events[i]))
 
     def death(self, idx):
         for i in idx:
@@ -276,7 +280,8 @@ class LifeRecorder:
     @staticmethod
     def _arr(c, dead):
         return dict(x=np.asarray(c["x"], np.float32), a=np.asarray(c["a"], np.int64), D=np.asarray(c["D"], np.float32),
-                    wi=np.asarray(c["wi"], np.float32), dec=np.asarray(c["dec"], np.float32), dead=dead)
+                    wi=np.asarray(c["wi"], np.float32), dec=np.asarray(c["dec"], np.float32),
+                    ev=np.asarray(c["ev"], np.int64), dead=dead)
 
     def segments(self):
         """Finished lives plus the open ones (an open life's distant targets are unknown and masked)."""
@@ -766,7 +771,7 @@ class Mind4(M.Mind):
         """Touch events for memory: a touch starts with the cube held by two or more fingers; it ends when they let go.
         Its outcome is resolved 5 steps later: dropped (fell 1 cm or more, not at the goal), held (lifted 2 cm or kept
         at the goal)."""
-        E = self.E; out = np.zeros((E, 4), np.float32); self.mem_om *= 0.9
+        E = self.E; out = np.zeros((E, 4), np.float32); self.mem_om *= 0.9; self.dropped_now = np.zeros(E, bool)
         if self.memory is None or self.lesion == "memory_off" or sense is None or key is None:
             return out
         cube_f = sense["tip_force_cube"] > 0.2
@@ -800,6 +805,8 @@ class Mind4(M.Mind):
             held = (lifted and not dropped) or at_goal
             sal = 0.0 if felt is None else float(min(1.0, abs(felt["de"][i]) * 50 + 0.2 * abs(self.sur_w[i])))
             om = self.memory.write(k, gu, dropped, held, salience=sal, hazard=hz_now)
+            if dropped:
+                self.dropped_now[i] = True
             self.mem_om[i] = om
             if hz0 is not None:
                 self.doubt_data.append((hz0, float(om > 0.5)))
