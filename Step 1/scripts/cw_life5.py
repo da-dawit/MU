@@ -56,7 +56,7 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
     pend = []; touching = np.zeros(E, bool); ev_prev = np.zeros(E, np.int64)
     x_prev = None; D_prev = wi_prev = act_prev = None
     st = dict(calls=0, care=np.zeros(4, int), deaths=0, shifts=int((shift_t >= 0).sum()), think=[], energy=[], wear=[],
-              heard=0)
+              heard=0, needy=np.zeros(2), sated=np.zeros(2), alive_steps=0, needy_steps=0)
     for t in range(ep_len):
         sh = np.nonzero(shift_t == t)[0]                                        # the world shifts under it
         if len(sh):
@@ -71,12 +71,18 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
             rec.add(x_prev, mind.acts, D_prev, wi_prev, act_prev, mind.decided, ev_prev)
         calls = mind.call & body.alive & (guide == 0)
         st["calls"] += int(calls.sum())
+        if mind.decided[0]:                                                     # call rate by need, at decisions
+            free = body.alive & (guide == 0)
+            for k_, m_ in (("needy", body.e < 0.3), ("sated", body.e > 0.7)):
+                st[k_] += [int((calls & m_).sum()), int((free & m_).sum())]
+        st["alive_steps"] += int(body.alive.sum()); st["needy_steps"] += int((body.alive & (body.e < 0.3)).sum())
         c = care.respond(calls, body.age) if care is not None else np.zeros(E, np.int64)
         if task != "picking" and parent is None:
             c[c == 3] = 0                                                       # CausalWorld's program: picking only
         for i in np.nonzero(c > 0)[0]:
             pend.append((i, int(c[i]), float(body.age[i]), float(body.D()[i]), t)); st["care"][c[i]] += 1
-        fed[c == 1] = care.feed_amt if care is not None else 0.0
+        if care is not None:                                                    # a meal: it eats to its hunger
+            fed[c == 1] = care.feed_amt * (1 - body.e[c == 1])
         soothe[c == 2] = 50
         start = c == 3; guide[start] = guide_T
         if (guide > 0).any() and parent is not None:                            # the grown MU's own hand guides
@@ -123,7 +129,13 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
     for (i, k, age, d0, t0) in pend:
         care.learn(np.array([k]), np.array([age]), np.array([d0 - body.D()[i]]))
     st["energy"] = float(body.e.mean()); st["wear"] = float(body.w.mean()); st["think"] = float(np.mean(st["think"]))
-    st["F_last"] = float(F[:, -1].mean())
+    st["F_last"] = float(F[:, -1].mean()); st["fs_mean"] = float(F.mean())        # food comes every step
+    st["effort"] = float(np.concatenate(EFF).sum(1).mean())
+    st["call_needy"] = float(st["needy"][0] / max(st["needy"][1], 1)); st["call_sated"] = float(st["sated"][0] /
+                                                                                              max(st["sated"][1], 1))
+    st["needy_frac"] = st["needy_steps"] / max(st["alive_steps"], 1)
+    for k_ in ("needy", "sated", "alive_steps", "needy_steps"):
+        del st[k_]
     exp = tuple(np.stack(x, 1) for x in (S, A, S2))                            # (E, T, ...)
     return F, exp, (np.concatenate(S), np.concatenate(A), np.concatenate(EFF), np.concatenate(FRC)), st
 
@@ -267,11 +279,14 @@ def main():
             doubt_all.extend(getattr(mind, "doubt_data", []))
             st.update(task=t, round=r + 1, lives=bodies[t].lives, mem_kinds=len(memory.protos), mem_events=memory.events)
             hist.append({k: (v.tolist() if isinstance(v, np.ndarray) else v) for k, v in st.items()})
-            wb_log(wb, {f"{t}/{k}": float(st[k]) for k in ("F_last", "energy", "wear", "deaths", "think", "calls",
-                                                         "heard")} | {f"{t}/care_{n}": int(st["care"][i]) for i, n in
+            wb_log(wb, {f"{t}/{k}": float(st[k]) for k in ("F_last", "fs_mean", "energy", "needy_frac", "wear",
+                                                         "deaths", "effort", "think", "calls", "call_needy",
+                                                         "call_sated", "heard")} | {f"{t}/care_{n}": int(st["care"][i]) for i, n in
                                                                       enumerate(M4.Caregiver.KINDS)})
-            log(f"[life {r + 1}] {t:8s} last fs {st['F_last']:.3f} | energy {st['energy']:.2f} wear {st['wear']:.3f} "
-                f"deaths {st['deaths']} | think {st['think']:.2f} | calls {st['calls']} care {st['care'].tolist()} | "
+            log(f"[life {r + 1}] {t:8s} last fs {st['F_last']:.3f} (mean {st['fs_mean']:.3f}) | energy {st['energy']:.2f} "
+                f"(needy {st['needy_frac']:.0%}) wear {st['wear']:.3f} deaths {st['deaths']} | effort {st['effort']:.2f} "
+                f"think {st['think']:.2f} | calls {st['calls']} (rate needy {st['call_needy']:.2f}, sated "
+                f"{st['call_sated']:.2f}) care {st['care'].tolist()} | "
                 f"shifts {st['shifts']} | memory {len(memory.protos)} kinds, {memory.events} touches" +
                 (f" | heard the parent {st['heard']}" if par is not None else ""))
             if doubt_all:                                                       # emotion -> memory, on all touches

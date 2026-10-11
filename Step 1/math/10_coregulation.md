@@ -49,6 +49,13 @@ i.e. (dividing by 2(1−e) > 0)
       κ_f (1 − κ_f / (2(1−e_l))) < κ_c < κ_f (1 − κ_f / (2(1−e_h)))
 
 which is non-empty for e_l > e_h (Spence/Zahavi single-crossing, here from the convexity of the drive).
+
+> **Correction (2026-10-12, OBS 5.121).** The window above prices the cry's cost and the tending's benefit separately at
+> the same e. Both are paid in energy, so a tended cry nets κ_f − κ_c of energy to every type, and the convex drive
+> scales gain and cost alike. To first order a cry pays for every type or for none: no separation from convexity alone.
+> Separation needs a benefit that grows with need while the cost does not. On the robot (math/17 §4) the feed is a meal
+> eaten to the child's own hunger, f(1 − e). The grid-world results of ADR-E42 stand as measured; only this
+> existence argument was wrong.
 With κ_f = 0.08 the boundary deficit where crying starts to pay is 1−e* = κ_f² / (2(κ_f − κ_c)); a
 hungry child at 1−e_h = 0.5 separates for any κ_c < 0.074. We use κ_c = 0.03 energy per crying step
 (3× the resting drain): children with deficit above ≈ 0.064 gain by crying, fuller ones lose — a

@@ -1558,3 +1558,19 @@ S0 (implementation and unit tests on the Mac) begins.
   tracking by round 4 of 6 or earlier (≤ 75% of the practice), without consolidation.
 - **The falsifier (D) runs alongside**: generation 0's life with an invulnerable body (no death, no wear, free
   thinking), tested with the same standard body as every other arm.
+
+**ADR-E53 amendment (2026-10-12, before the S2 rerun; OBS 5.121): calls made honest, acts valued over the life's time
+scales.** The lost life (OBS 5.120) showed sated children calling on most steps, and the reason was in the design.
+- **Costly signalling had been derived wrongly** (math/10 §3, carried into math/17 §4). With a fixed feed, the call's
+  cost and the feed's benefit are both energy, so convex drive cannot separate the needy from the sated. Now:
+  - a call is one bit at a decision, costing 0.10;
+  - a feed is a meal the child eats to its own hunger, half its deficit;
+  - so the benefit grows with need and the cost does not, and the caregiver's weaning moves the line where calling
+    pays;
+  - the caregiver's chance care fades as it comes to know children of an age.
+- **Mental acts are chosen on the body's forecast averaged over 10, 50 and 250 steps**, not 10 alone. Thinking's cost
+  is immediate, but its use (food from success) comes later.
+- **Hold grips at 8 mm** (OBS 5.114's lifting grip), and **picking's food breaks even at success 0.03** (deaths had
+  run above the 5–20% target).
+- The predictions stay as frozen.
+

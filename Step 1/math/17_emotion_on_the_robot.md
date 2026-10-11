@@ -119,14 +119,18 @@ $m=(m_{\text{think}},m_{\text{risk}},m_{\text{plast}},m_{\text{commit}},m_{\text
 | think | 100×2 · 400×4 · 1000×6 plans × rounds | how much to imagine; costs energy through $\Theta$ |
 | risk | curious −1 · 0 · cautious +1 | sign and weight of ensemble disagreement in the plan cost |
 | plasticity | calm 0.01 · fast 0.05 | how fast the felt context follows surprise |
-| commit | free · hold | hold: grip set-point at least 4 mm (a full squeeze) and the plan mean carried over undamped: the persistent grip intention of OBS 5.114, switched on by emotion |
-| social | silent · call | costs $\kappa_c$; §4 |
+| commit | free · hold | hold: grip set-point at least 8 mm (the grip that lifts in OBS 5.114's plan grid; 4 mm until OBS 5.121) and the plan mean carried over undamped: the persistent grip intention of OBS 5.114, switched on by emotion |
+| social | silent · call | one call (one bit) at the decision; costs $\kappa_c$ once; §4 |
 | jump | stay · let go | let go and approach anew, aimed by counterfactual imagination |
 
 **The choice.**
 
-$$m_t=\arg\min_m\Big[\hat D_{10}(z_t,m)-\beta(a_t)\,\hat\sigma(z_t,m)\Big],\qquad
-\hat D_{10}(z,m)=g_0(z)+\textstyle\sum_jg_j(z,m_j).$$
+$$m_t=\arg\min_m\Big[\bar D(z_t,m)-\beta(a_t)\,\hat\sigma(z_t,m)\Big],\qquad
+\bar D=\tfrac13\big(\hat D_{10}+\hat D_{50}+\hat D_{250}\big),\quad \hat D_h(z,m)=g_0(z)+\textstyle\sum_jg_j(z,m_j).$$
+
+- **Over the life's time scales (OBS 5.121; $\hat D_{10}$ alone until then).** Thinking costs energy at once, but the
+  food that better plans bring comes over tens to hundreds of steps. A 10-step forecast sees the cost of thinking and
+  not its use. Allostasis is anticipation at every scale the body has.
 
 - The heads are fitted to what MU's own past mental acts did to its body ($\mathcal L_{\text{aff}}$ with $m_t$ the act
   taken). This is knowing itself, applied to its own mind.
@@ -138,10 +142,10 @@ $$m_t=\arg\min_m\Big[\hat D_{10}(z_t,m)-\beta(a_t)\,\hat\sigma(z_t,m)\Big],\qqua
 
 ## 4. The parent (math/10 carried to the robot)
 
-- **The call** costs the child $\kappa_c$ energy. The caregiver receives one bit and the child's age, and never sees the
-  child's body: the narrow channel.
+- **The call** is one bit, sent at a decision, and costs the child $\kappa_c$ energy. The caregiver receives the bit and
+  the child's age, and never sees the child's body: the narrow channel.
 - **Tending.** The caregiver chooses one of three:
-  - *feed:* $+\kappa_F$ energy, taken from its own;
+  - *feed:* a meal; the child eats $f(1-e)$ of it, half its hunger ($f=0.5$; a fixed $+0.15$ until OBS 5.121);
   - *soothe:* wear heals 3× faster for 50 steps;
   - *guide:* take the child's hand for $T_g=40$ steps through a skill. Generation 0 guides with CausalWorld's grasp
     program for picking and with a grown pushing MU's plans for pushing; generation ≥1 is guided by the grown MU parent.
@@ -149,8 +153,19 @@ $$m_t=\arg\min_m\Big[\hat D_{10}(z_t,m)-\beta(a_t)\,\hat\sigma(z_t,m)\Big],\qqua
 - **When to tend.** The caregiver tends when the child's predicted relief exceeds the care cost, which rises with the
   child's age, $\lambda(a)=\lambda_0+(\lambda_1-\lambda_0)a$ (math/10 §2). Relief is predicted from its own record of
   past tending, with no policy gradient. Weaning is learned, not scheduled.
-- **Honest calls.** With convex $D$, relief rises with need (math/10 §3). $\kappa_c$ is chosen inside the separating
-  window $\kappa_F(1-\kappa_F/2(1-e_l))<\kappa_c<\kappa_F(1-\kappa_F/2(1-e_h))$.
+- **Honest calls (corrected in OBS 5.121).** A call costs $\kappa_c$ energy; a feed is a meal of which the child eats
+  a share $f$ of its own hunger, $f(1-e)$. Its body, not the caregiver, sets the intake, so the narrow channel holds.
+  Answered with a feed at probability $p$, a call pays in expectation when $p\,f(1-e)>\kappa_c$: below
+  $e^*=1-\kappa_c/(pf)$. The benefit grows with need and the cost does not: the single crossing of costly signalling.
+  With $f=0.5$ and $\kappa_c=0.10$, $e^*=0.8$ while the caregiver always feeds, 0.6 when it feeds half the calls, and
+  no one gains once it feeds fewer than one call in five. So weaning moves the line, and calls should fade with age.
+  - *Why the earlier window was wrong.* It (and math/10 §3, from which it came) priced the cost and the benefit
+    separately at the same $e$. With a fixed feed $\kappa_F$, both are paid in energy, so a fed call nets
+    $\kappa_F-\kappa_c$ to every robot, and the convexity of $D$ scales the gain and the cost alike. To first order the
+    sign is the same whatever the need. The code also charged 0.002 on every step of a held call, which made calls
+    nearly free. A sated child called on most steps (OBS 5.120).
+- **The caregiver's own exploration** fades as it hears children of an age: $\epsilon_b=\epsilon/(1+n_b/50)$, with
+  $n_b$ the calls heard in age band $b$. Chance care is no free lunch for a grown child, and weaning stays learned.
 - **Social referencing** (generation ≥1). The parent's own forecast $\hat D_{10}$ of the child's scene reaches the
   child's $x_t$ as one number. ADR-E43 showed no effect in the grid world; here the parent has something to know that
   the child does not.

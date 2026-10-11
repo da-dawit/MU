@@ -65,7 +65,8 @@ class BodyParams:
     tau_ref: float = 0.36          # torque reference (N m), the actuators' scale
     k_t: float = 0.001             # thinking, per default amount of imagination
     k_f: float = 0.006             # food per step at full fractional success
-    k_c: float = 0.002             # a call
+    k_c: float = 0.10              # a call (one per decision). Fed half its hunger, a call pays below e = 0.8 when
+                                   # always answered, and lower as answers grow rare (math/17 §4; OBS 5.121)
     k_w: float = 0.0008            # wear per step per unit of excess contact force
     phi_comfort: float = 2.0       # N; set in S1 to the reflex's median grip force
     phi_ref: float = 2.0           # N
@@ -359,16 +360,19 @@ def train_affect(aff, segments, dev, steps=1500, L=64, burn=16, batch=128, lr=1e
 
 
 @torch.no_grad()
-def choose_acts(aff, z, age, rng, beta0=0.5, age_scale=LIFE / 2, eps0=0.2, eps1=0.02, k=1):
-    """Each factor's option with the lowest forecast drive at horizon HORIZONS[k], minus optimism beta(age) x the heads'
-    disagreement (a young MU tries its mental acts; a grown one knows them), with a little exploration."""
+def choose_acts(aff, z, age, rng, beta0=0.5, age_scale=LIFE / 2, eps0=0.2, eps1=0.02, k=(1, 2, 3)):
+    """Each factor's option with the lowest forecast drive, averaged over horizons HORIZONS[k] (10, 50 and 250 steps:
+    food from success comes slowly, so 10 steps alone see the cost of thinking but not its use; OBS 5.121), minus
+    optimism beta(age) x the heads' disagreement (a young MU tries its mental acts; a grown one knows them), with a
+    little exploration."""
+    k = list(np.atleast_1d(k))
     _, gj = aff.contrib(z)
     a = np.zeros((len(z), len(NOPT)), np.int64)
     young = np.exp(-np.asarray(age, np.float32) / age_scale)
     beta = torch.as_tensor(beta0 * young, device=z.device, dtype=torch.float32)[:, None]
     eps = eps1 + (eps0 - eps1) * young
     for j, g in enumerate(gj):
-        c = (g - g.mean(-2, keepdim=True))[..., k]                                # (heads, E, n_opt), relative effects
+        c = (g - g.mean(-2, keepdim=True))[..., k].mean(-1)                      # (heads, E, n_opt), relative effects
         score = c.mean(0) - beta * c.std(0)
         a[:, j] = score.argmin(-1).cpu().numpy()
         r = rng.uniform(0, 1, len(z)) < eps
@@ -466,17 +470,21 @@ def fit_doubt(doubt, HZ, changed, epochs=200, lr=0.05):
 class Caregiver:
     """Hears one bit (the call) and the child's age; never the child's body. Chooses none / feed / soothe / guide by the
     child's relief it has learned to expect (mean drive reduction over the next 50 steps, by kind of care and age band),
-    minus a care cost that rises with the child's age. never=True: a caregiver who never answers (the control)."""
+    minus a care cost that rises with the child's age. never=True: a caregiver who never answers (the control).
+    feed: a meal, of which the child eats this share of its own hunger, feed x (1 - e): its body, not the caregiver,
+    sets the intake. So a fed call's worth grows with need while its cost does not (OBS 5.121), the single crossing
+    that makes calls honest."""
 
     KINDS = ("none", "feed", "soothe", "guide")
 
-    def __init__(self, cost=(0.0, 0.01, 0.01, 0.02), lam0=0.2, lam1=10.0, age_scale=float(LIFE), feed=0.15, eps=0.1,
+    def __init__(self, cost=(0.0, 0.01, 0.01, 0.02), lam0=0.2, lam1=10.0, age_scale=float(LIFE), feed=0.5, eps=0.1,
                  never=False, guide_ok=True, rng=None):
         self.cost, self.lam0, self.lam1, self.age_scale, self.feed_amt = cost, lam0, lam1, age_scale, feed
         self.eps, self.never, self.guide_ok = eps, never, guide_ok
         self.rng = rng or np.random.default_rng(0)
         self.sum = np.zeros((4, 4)); self.cnt = np.ones((4, 4)) * 1e-3              # relief by kind and age band
         self.prior = np.array([0.0, 0.05, 0.02, 0.05])
+        self.heard = np.zeros(4)                                                    # calls heard, by age band
 
     def band(self, age):
         return np.clip((np.asarray(age) / self.age_scale * 4).astype(int), 0, 3)
@@ -495,7 +503,9 @@ class Caregiver:
             val = exp - self.lam(age[i]) * np.asarray(self.cost)
             if not self.guide_ok:
                 val[3] = -np.inf
-            out[i] = int(val.argmax()) if self.rng.uniform() > self.eps else int(self.rng.integers(0, 4 if self.guide_ok else 3))
+            eps = self.eps / (1 + self.heard[b[i]] / 50)       # it tries things while it knows little of this age, then
+            self.heard[b[i]] += 1                              # not: chance care is no free lunch for a grown child
+            out[i] = int(val.argmax()) if self.rng.uniform() > eps else int(self.rng.integers(0, 4 if self.guide_ok else 3))
         return out
 
     def learn(self, kind, age, relief):
@@ -628,7 +638,7 @@ class Mind4(M.Mind):
     (emotion no longer sets memory's doubt)."""
 
     def __init__(self, m, dev, E, affect=None, bodysense=None, memory=None, doubt=None, body_p=None, fixed=False,
-                 lesion=None, z_ref=None, lam_body=50.0, risk_scale=0.5, d_hold=0.004, grip_margin=0.002,
+                 lesion=None, z_ref=None, lam_body=50.0, risk_scale=0.5, d_hold=0.008, grip_margin=0.002,
                  decide_every=10, seed=0, explore=True, **kw):
         kw = dict(kw); kw["emotion"] = False
         imag_kw = {k: kw.pop(k) for k in ("w_tip", "w_goal", "w_rot", "w_move", "w_cur") if k in kw}
@@ -700,7 +710,8 @@ class Mind4(M.Mind):
             self.imag.mean = torch.zeros(self.E, self.imag.H, self.imag.D, device=self.dev)
         risk = torch.as_tensor(self.risk_scale * np.asarray(RISK)[self.acts[:, 1]], device=self.dev, dtype=torch.float32)
         floor = np.full(self.E, -1.0, np.float32)
-        floor[self.acts[:, 3] == 1] = self.d_hold                                 # hold: a full squeeze at least
+        floor[self.acts[:, 3] == 1] = self.d_hold                                 # hold: a grip that lifts (8 mm,
+                                                                                  # OBS 5.114's plan grid)
         if self.memory is not None and self.lesion != "memory_off" and touching is not None:
             p_drop, g_held, g_sd, known = self.memory.recall(self.kind)            # the grip before the lift
             trust = self._trust()
@@ -722,7 +733,7 @@ class Mind4(M.Mind):
             self.last_p[it] = bp[:, 0]
             self.think[idx] = N * iters * self.imag.H * (self.imag.k_plan or self.m.k) / THINK_REF
         self.expect = err
-        self.call = self.acts[:, 4] == 1
+        self.call = (self.acts[:, 4] == 1) & self.decided                         # one call per decision: one bit
         return targets.cpu().numpy().astype(np.float32)
 
     def _trust(self):

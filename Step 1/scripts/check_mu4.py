@@ -139,6 +139,19 @@ old = cg.respond(np.array([True]), np.array([200_000.0]))[0]
 results.append(ok(young == 1 and old == 0, f"caregiver: feeds a calling infant (care {young}), weans an adult (care {old})"))
 results.append(ok(M4.Caregiver(never=True).respond(np.array([True, True]), np.zeros(2)).sum() == 0,
                   "caregiver: the never-answering control never answers"))
+hb = M4.Body(2, p); hb.e[:] = [0.3, 0.85]; hb2 = M4.Body(2, p); hb2.e[:] = [0.3, 0.85]  # math/17 §4: honest calls
+z2 = np.zeros(2, np.float32); s0 = {k: np.zeros((2,) + v.shape[1:], np.float32) for k, v in sense.items()}
+fc = hb.step(O[:2], O[:2, TIP], O[:2], s0, z2, z2, call=np.ones(2, bool),
+             fed=(M4.Caregiver().feed_amt * (1 - hb.e)).astype(np.float32))          # a meal to its hunger
+fn = hb2.step(O[:2], O[:2, TIP], O[:2], s0, z2, z2)
+gain = fn["D1"] - fc["D1"]                                                         # drive relieved by calling and being fed
+results.append(ok(gain[0] > 0 > gain[1], f"caregiver: a fed call pays the needy (dD {-gain[0]:+.4f}) and not the sated "
+                  f"(dD {-gain[1]:+.4f}): calls are honest"))
+cg2 = M4.Caregiver(eps=0.5, rng=np.random.default_rng(3))
+care = np.array([cg2.respond(np.array([True]), np.array([1400.0]))[0] for _ in range(1000)])
+results.append(ok((care[:50] > 0).mean() > 0.2 and (care[-200:] > 0).mean() < 0.05,
+                  f"caregiver: chance care fades as it comes to know a grown child ({(care[:50] > 0).mean():.2f} -> "
+                  f"{(care[-200:] > 0).mean():.2f})"))
 
 # ---------------------------------------------------------------- imagination and the mind (tiny model, CPU)
 m = M.BodyWorld(dz=M.DZ, split=True, world_h=64, world_layers=2)
@@ -149,8 +162,9 @@ mind = M4.Mind4(m, dev, 6, affect=M4.Affect(), bodysense=bs, memory=M4.TouchMemo
 M4.THINK[:] = [(8, 1, 4), (32, 2, 8), (64, 2, 16)]                               # tiny tiers for the CPU check
 O = obs(6); body = np.tile([0.5, 0, 0, 0], (6, 1)).astype(np.float32)
 mind.acts[:] = M4.DEFAULT_ACTS; mind.t = 1
-mind.acts[0, 0] = 0; mind.acts[1, 0] = 2; mind.acts[2, 3] = 1
+mind.acts[0, 0] = 0; mind.acts[1, 0] = 2; mind.acts[2, 3] = 1; mind.acts[4, 4] = 1
 T = mind.act(O, body=body, age=np.zeros(6), touching=np.ones(6, bool))
+results.append(ok(not mind.call.any(), "mind: a call is one bit at a decision, not a cry held between decisions"))
 results.append(ok(T.shape == (6, 9) and mind.think[0] < mind.think[3] < mind.think[1],
                   f"imagine: each robot imagines at its own depth (think {np.round(mind.think, 4)})"))
 results.append(ok(float(mind.last_p[2, 4]) >= mind.d_hold - 1e-6, f"imagine: hold keeps a full grip "

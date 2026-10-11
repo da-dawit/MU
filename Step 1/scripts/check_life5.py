@@ -75,6 +75,18 @@ mind = M4.Mind4(m, dev, E, affect=affect, bodysense=None, memory=mem, doubt=doub
                 N=16, iters=1, elite=4, aim="grasp_low", approach_first=True, caution=0.0, feel_lr=0.01, feel_gain=0.0,
                 k_plan=3)
 mind.rng = np.random.default_rng(3)
+
+
+def always_calling(mi):
+    """Calls are one bit per decision now: in these short fake lives every decision calls, so care is exercised."""
+    dec = mi._decide
+
+    def d(*x):
+        dec(*x); mi.acts[:, 4] = 1
+    mi._decide = d
+
+
+always_calling(mind)
 pool = FakePool(E)
 F, exp, sen, st = L.live(pool, "picking", mind, body, rec, care, rng, ["P10"] * E, list(range(E)), T, shift_p=1.0,
                          log=lambda *x: None)
@@ -116,7 +128,7 @@ def counted_guide(O, mask, touching=None):
 
 par.guide = counted_guide
 mind1 = M4.Mind4(m, dev, E, affect=M4.Affect(), memory=M4.TouchMemory(dk=5), doubt=M4.Doubt(64 + 8), body_p=bp, **MK1)
-mind1.rng = np.random.default_rng(4)
+mind1.rng = np.random.default_rng(4); always_calling(mind1)
 pool1 = FakePool(E); rec1 = M4.LifeRecorder(E)
 F1, _, _, st1 = L.live(pool1, "pushing", mind1, M4.Body(E, M4.BodyParams()), rec1,
                        M4.Caregiver(eps=1.0, rng=np.random.default_rng(2)), rng, ["P0"] * E, list(range(E)), T, 0.0,

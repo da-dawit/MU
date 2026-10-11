@@ -1,5 +1,6 @@
 """One W&B run per stage that streams its results off the box while they are made (OBS 5.120: a box that stops
-answering must not take the results with it). Every minute it uploads the small files that changed (json, txt, log)
+answering must not take the results with it). Every minute it uploads the files that changed (json, txt, log, and
+the saved mind: model.pt, mind4.pt, memory_caregiver.pkl, lives.npz)
 under the watched directories and logs each new life round and tracking from their history.json; when the stage's
 marker appears it uploads everything once more as an artifact (as upload_results.py) and ends.
 One run per stage, never per process (Dawit, 2026-10-09: the per-job runs flooded his inbox).
@@ -11,7 +12,7 @@ from __future__ import annotations
 import argparse, json, os, time
 from pathlib import Path
 
-SMALL = (".json", ".txt", ".log")
+SMALL = (".json", ".txt", ".log", ".pt", ".pkl", ".npz")      # the saved mind too: S3 can start on another box
 
 
 def main():
@@ -51,8 +52,9 @@ def main():
                 for i, r in enumerate(H[logged.get(d, 0):]):
                     k = f"{d.name}/{r.get('task')}"
                     if "round" in r:
-                        run.log({f"{k}/{m}": float(r[m]) for m in ("F_last", "energy", "wear", "deaths", "think",
-                                                                    "calls") if m in r})
+                        run.log({f"{k}/{m}": float(r[m]) for m in ("F_last", "fs_mean", "energy", "needy_frac", "wear",
+                                                                    "deaths", "effort", "think", "calls", "call_needy",
+                                                                    "call_sated", "heard") if m in r})
                     elif "track_last" in r:
                         run.log({f"{k}/track_last": float(r["track_last"]), f"{k}/track_think": float(r["think"])})
                 logged[d] = len(H)

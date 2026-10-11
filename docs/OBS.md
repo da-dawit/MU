@@ -5556,3 +5556,67 @@ invulnerable body so nothing dies while measuring):
 1. Rerun S2 unchanged, with the frozen constants and predictions: about 80 minutes of life plus 50 minutes of tests.
    The predictions stay frozen; the E2 concern above is written down before the test, not after.
 2. Judge S2, then S3.
+
+### 5.121 Fixes from the lost life, made before the rerun (2026-10-12)
+
+Dawit: *"try to fix the code based on the feedback and get ready."* Each change answers something the lost life
+showed (OBS 5.120), and each is written down here before any new run. The predictions of math/17 §5 and §8 stay as
+frozen: no threshold moves.
+
+**1. Calls were nearly free, and the honest-call argument was wrong.** Calls stayed at 40–85% of steps while the
+caregiver weaned.
+- The code charged 0.002 energy on each of the 10 steps a call act was held.
+- The caregiver's own exploration (ε = 0.1) still cared for one call in about 13 at any age.
+- The deeper error was in the math. math/17 §4's "separating window" (taken from math/10 §3) priced the cost and the
+  benefit separately at the same energy. But with a fixed feed, both are paid in energy: a fed call nets
+  κ_F − κ_c to every child, and convex drive scales gain and cost alike. To first order, convexity alone cannot make
+  calls honest. A unit check written to confirm the window found this, by failing.
+
+  Fixed:
+  - **A call is one bit at a decision**, costing κ_c = 0.10 once.
+  - **A feed is a meal eaten to the child's own hunger**, f(1 − e) with f = 0.5. The child's body, not the caregiver,
+    sets the intake, so the narrow channel holds. The benefit now grows with need while the cost does not.
+  - With every call fed, a call pays below e = 0.8; with half fed, below 0.6; with fewer than one in five fed, never.
+    So the caregiver's weaning moves the line, and calls should fade with age (E2).
+  - **The caregiver's exploration fades** with the calls it has heard from children of that age: ε/(1 + n/50).
+  - math/17 §4 is rewritten; math/10 §3 carries a correction note (its grid-world results stand as measured).
+
+**2. Mental acts saw only 10 steps ahead.** Thinking costs energy at once, but the food that better plans bring comes
+over tens to hundreds of steps. So the 10-step forecast saw the cost of thinking and not its use, and a fed robot was
+nearly indifferent among its acts. Acts are now chosen on the forecast averaged over 10, 50 and 250 steps (math/17
+§3b). This affects every act choice, including the A4 clamp analysis.
+
+**3. Hold was too weak to lift.** Hold set the grip set-point to at least 4 mm. OBS 5.114's plan grid showed that a
+2 mm grip barely lifts and 8–12 mm lifts well (real rise 8–10 mm per 6 mm commanded). Hold is now 8 mm.
+
+**4. Picking starved.** Deaths ran at 13–56% of robots per round, against math/17 §1's target of 5–20%; energy stayed
+at 0.24–0.41.
+- Food for picking now breaks even at success 0.03 instead of 0.05: k_f 0.060 → 0.10.
+- The other frozen constants (OBS 5.118) are unchanged.
+
+**5. Measured every round now:**
+- food actually eaten (fractional success averaged over every step);
+- effort;
+- the share of robot-steps spent needy (e < 0.3);
+- the call rate at decisions when needy and when sated (E1 at a glance).
+
+**6. Results leave the box.** One W&B run per stage (`wb_stream.py`) uploads, every minute, the logs, the results, and
+the saved mind (model, emotion, memory, the lives' record). So a stage can be judged, and S3 started, even if the box
+dies. S2 now runs the report on the box before marking the stage done.
+
+**Checks:** 12/12 (life) and 20/20 (MU v4). New checks:
+- a fed call pays the needy and costs the sated;
+- the caregiver's chance care fades for a grown child (0.24 → 0.01 of calls);
+- a call is one bit at a decision;
+- hold keeps 8 mm.
+
+**Ready.** `bash "Step 1/scripts/launch_cw5.sh" <ip> <port>` starts `run_queue_cw5_next.sh`:
+1. Setup.
+2. A smoke of every changed path, about 5 minutes, which stops the box's queue on any failure:
+   - a generation-0 life and a generation-1 life raised by it;
+   - the protocol test with a lesion (never yet run with MU v4 on a box);
+   - the report with the generation comparison;
+   - whether W&B takes files from the box.
+3. S2, about 2 h 15 min.
+
+Then, if S2 justifies it, `launch_cw5.sh <ip> <port> run_queue_cw5_s3.sh` (about 2 h).

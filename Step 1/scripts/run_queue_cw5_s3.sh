@@ -16,7 +16,7 @@ mark() { touch "$R/cw_stage_$1.done"; log "stage $1 done"; }
 B='{"synergy": true, "H": 24, "N": 400, "aim": "imagined", "approach_first": true, "tip_near": 0.02, "caution": 0.0, "feel_lr": 0.01, "feel_gain": 0.0, "k_plan": 3}'
 MK='{"synergy": "grip", "H": 20, "aim": "grasp_low", "approach_first": true, "caution": 0.0, "feel_lr": 0.01, "feel_gain": 0.0, "k_plan": 3}'
 BODY='{"delta0": 0.001, "k_m": 0.000665, "k_t": 0.00106, "phi_comfort": 1.67, "phi_ref": 1.67, "k_w": 0.0008}'
-BT='{"pushing": {"k_f": 0.00484}, "picking": {"k_f": 0.060}}'
+BT='{"pushing": {"k_f": 0.00484}, "picking": {"k_f": 0.10}}'      # picking breaks even at success 0.03 (OBS 5.121)
 SB=P0,P6,P8,P9,P11
 [ -f $G0/mind4.pt ] || { log "S3 needs generation 0 ($G0)"; mark S3; exit 1; }
 log "S3: generation 1 and the invulnerable control started"
