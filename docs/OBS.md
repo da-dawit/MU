@@ -5490,3 +5490,69 @@ invulnerable body so nothing dies while measuring):
 - **Memory's kinds** were too narrow. Felt keys spread about 1.0 per dimension, and kinds lie a median 2.55 apart, so
   radius 1.0 had carved 64 small kinds within one round. Now radius 2.0, with cube size weighted 5× (it changes the
   grip): broad felt kinds such as "heavy and slippery", with enough touches each.
+
+### 5.120 S2's generation 0 lived its life, but its tests were lost with the box (2026-10-11)
+
+**What happened.** The rerun after OBS 5.119 started at 09:30 UTC, and the life ran to its sixth round.
+- Around 11:20 UTC, at about the time the six test processes would have started, the box's SSH stopped answering. It
+  dropped every connection before the handshake, though the port stayed open.
+- It never came back. Dawit ended the box when the credits ran out.
+- Nothing from this run was pulled: the watcher pulls only when a stage finishes and could no longer connect.
+- **The MU v4 scripts did not log to W&B**, against the standing rule. So nothing streamed off the box either.
+
+**Lost:**
+- every protocol test (C1/C1′, C2, B1, M3, M4);
+- the record-based analyses (A1–A4, E1, G1);
+- the saved models.
+
+**Kept:** the life's per-round lines, read on the box while it ran. They are below, and they are training-time numbers
+(exploration on, shifts, the caregiver), not test scores.
+
+**Pushing** (256 robots, 250 steps per round; calls out of 64,000 robot-steps; care is feed / soothe):
+
+| round | last fs | energy | deaths | think | calls | care |
+|---|---|---|---|---|---|---|
+| 1 | 0.577 | 0.69 | 11 | 1.13 | 6,513 | 1,465 / 159 |
+| 2 | 0.562 | 0.84 | 18 | 0.94 | 44,220 | 8,940 / 1,169 |
+| 3 | 0.743 | 0.83 | 10 | 1.79 | 27,986 | 1,060 / 727 |
+| 4 | 0.654 | 0.79 | 8 | 0.77 | 44,896 | 1,086 / 1,140 |
+| 5 | 0.751 | 0.82 | 9 | 1.67 | 54,288 | 1,407 / 1,319 |
+| 6 | 0.767 | 0.89 | 7 | 0.53 | 40,094 | 1,014 / 1,018 |
+
+**Picking** (round 6 was not seen; care is feed / soothe / guide):
+
+| round | last fs | energy | deaths | think | calls | care |
+|---|---|---|---|---|---|---|
+| 1 | 0.029 | 0.24 | 33 | 0.94 | 4,157 | 105 / 98 / 211 |
+| 2 | 0.033 | 0.27 | 143 | 0.69 | 15,417 | 1,687 / 400 / 395 |
+| 3 | 0.034 | 0.41 | 33 | 1.33 | 24,018 | 2,977 / 597 / 628 |
+| 4 | 0.040 | 0.25 | 111 | 0.75 | 11,241 | 285 / 274 / 265 |
+| 5 | 0.049 | 0.33 | 72 | 1.20 | 24,604 | 1,073 / 603 / 618 |
+
+**Tracking after round 3** (standard body, no exploration): pushing 0.737, with 41% of episodes above 0.9, at think
+1.11; picking 0.002.
+
+**What these numbers suggest.** They are hints, not verdicts.
+- **Pushing learns within the life, and its thinking became frugal.** Round 6 reached its best training score at 53% of
+  the default imagination. That is the shape C1′ asks for (the same score at ≤ 60% of the compute), but only the
+  paired test can show it.
+- **The caregiver weaned; the children did not.** Feeds per call fell from 20% in round 2 to 2.5% in round 6. Yet calls
+  stayed at 40–85% of steps. The likely reason is that a fed robot is nearly indifferent: drive is convex in the energy
+  deficit, so at e ≈ 0.85 a call's cost (0.002 energy) moves drive by about 0.15 × 0.002 = 0.0003 per step. The call
+  forecast is then a near-tie that noise decides. E1 (calls when needy ≥ 3× calls when sated) may still hold, since it
+  is about need, but E2 (calls fall with age) would likely fail in this form. Honest calls need need; a sated child
+  has none, and cheap calls are not dishonest, just free.
+- **Picking is not solved.** It lives hungry (energy 0.24–0.41, up to 143 deaths per round of 256), success stays near
+  0.04 in training, and tracking is 0.002. C2 (≥ 0.15) would fail. The persistent grip (the hold act, memory's grip
+  floor) has not yet turned into lifts.
+
+**Fixed for the next box** (checks 17/17 and 12/12):
+- `cw_life5.py` and `cw_test5.py` now log to W&B by default. The life streams `log.txt` and `history.json` live, plus
+  each round's numbers; each test streams its results file and every protocol's score. Results leave the box as they
+  are made.
+- S3 is prepared (ADR-E53 note): the grown MU raises generation 1, with the invulnerable control alongside.
+
+**Next, when there is box time:**
+1. Rerun S2 unchanged, with the frozen constants and predictions: about 80 minutes of life plus 50 minutes of tests.
+   The predictions stay frozen; the E2 concern above is written down before the test, not after.
+2. Judge S2, then S3.

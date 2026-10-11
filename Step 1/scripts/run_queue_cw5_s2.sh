@@ -17,6 +17,7 @@ MK='{"synergy": "grip", "H": 20, "aim": "grasp_low", "approach_first": true, "ca
 BODY='{"delta0": 0.001, "k_m": 0.000665, "k_t": 0.00106, "phi_comfort": 1.67, "phi_ref": 1.67, "k_w": 0.0008}'
 BT='{"pushing": {"k_f": 0.00484}, "picking": {"k_f": 0.060}}'
 log "S2: generation 0 started"
+( $PY scripts/wb_stream.py --name S2 --until $R/cw_stage_S2.done $L > $R/wb_stream_S2.txt 2>&1 & )   # results leave the box
 $PY scripts/cw_life5.py --tasks pushing,picking --out $L --caregiver answer --body "$BODY" --body_task "$BT" \
     --mind_pushing "$B" --mind_picking "$MK" > $R/cw_life5_g0_stdout.txt 2>&1 && mark g0_life \
     || { log "g0 life FAILED"; mark S2; exit 1; }

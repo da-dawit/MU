@@ -27,7 +27,7 @@ from step1.external import cw_mu2 as M                                         #
 from step1.external import cw_mu4 as M4                                        # noqa: E402
 import cw_pilot as P                                                           # noqa: E402
 from cw_run2 import PROTOCOLS                                                  # noqa: E402
-from cw_life5 import live                                                      # noqa: E402
+from cw_life5 import live, wandb_init, wb_log, wb_save                         # noqa: E402
 
 
 def main():
@@ -42,6 +42,7 @@ def main():
     ap.add_argument("--compile", default="default")
     ap.add_argument("--tag", default="", help="suffix of the results file, so arms can run as parallel processes")
     ap.add_argument("--zref_from", default="", help="a results file whose emotion arm gives the average feeling")
+    ap.add_argument("--wandb", type=int, default=0, help="a W&B run of its own (opt-in: wb_stream.py streams results)")
     a = ap.parse_args()
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu"); torch.backends.cuda.matmul.allow_tf32 = True
     m = M.load_model(os.path.join(a.life, "model.pt"), dev)
@@ -59,6 +60,7 @@ def main():
     pool = CWPool(a.final, {"task_generator_id": a.task}, P.WORLD)
     rng = np.random.default_rng(0); z_ref = res.get("z_ref"); zsum, zn = 0.0, 0
     log = lambda *x: print(time.strftime("%H:%M:%S"), *x, flush=True)
+    wb = wandb_init(a, f"cw_mu4_test_{os.path.basename(a.life.rstrip('/'))}_{a.task}{a.tag}", [], log)
     for arm in a.arms.split(","):
         res.setdefault(arm, {})
         if arm == "z_mean" and z_ref is None:
@@ -79,6 +81,8 @@ def main():
             res[arm][pr] = dict(last=[float(x) for x in F[:, -1]], think=st["think"], energy=float(body.e.mean()),
                                 wear=float(body.w.mean()), deaths=st["deaths"])
             json.dump(res, open(out_f, "w"))
+            wb_save(wb, [out_f])
+            wb_log(wb, {f"{arm}/{pr}/last": float(F[:, -1].mean()), f"{arm}/{pr}/think": float(st["think"])})
             log(f"{a.task} {arm:10s} {pr:4s}: last fs {F[:, -1].mean():.3f} | think {st['think']:.2f} | energy "
                 f"{body.e.mean():.2f} | {time.time() - t0:.0f}s")
         done = [p_ for p_ in a.protocols.split(",") if p_ in res[arm]]
@@ -87,6 +91,8 @@ def main():
         log(f"{a.task} {arm}: mean last fs {np.mean([np.mean(res[arm][p_]['last']) for p_ in done]):.3f}, mean think "
             f"{np.mean([res[arm][p_]['think'] for p_ in done]):.2f}")
     pool.close()
+    if wb is not None:
+        wb.finish()
 
 
 if __name__ == "__main__":

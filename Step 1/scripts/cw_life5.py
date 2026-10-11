@@ -152,6 +152,8 @@ def main():
     ap.add_argument("--track_every", type=int, default=3, help="practice rounds between tracking (generation 1: 1)")
     ap.add_argument("--calibrate", action="store_true")
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--wandb", type=int, default=0,
+                    help="a W&B run of its own (opt-in; the stage's wb_stream.py is its one run)")
     ap.add_argument("--reflex", type=float, default=0.05)
     ap.add_argument("--salience", type=float, default=0.5)
     ap.add_argument("--unroll", type=int, default=4)
@@ -172,6 +174,7 @@ def main():
         line = time.strftime("%H:%M:%S ") + " ".join(str(v) for v in x)
         print(line, flush=True); logf.write(line + "\n"); logf.flush()
 
+    wb = wandb_init(a, f"cw_mu4_life_{os.path.basename(a.out.rstrip('/'))}", [os.path.join(a.out, "log.txt")], log)
     MK = {t: json.loads(getattr(a, f"mind_{t}") or "{}") for t in tasks}
     bp = M4.BodyParams(**json.loads(a.body))
     bps = {t: M4.BodyParams(**{**json.loads(a.body), **json.loads(a.body_task).get(t, {})}) for t in tasks}
@@ -241,6 +244,7 @@ def main():
             F, _, _, st = live(tracks[t], t, mi, tb, M4.LifeRecorder(ntr), None, rng, [n for n, _ in TRACK[:ntr]],
                                [s_ for _, s_ in TRACK[:ntr]], a.ep, 0.0, log=log)
             hist.append(dict(stage=stage, task=t, track_last=float(F[:, -1].mean()), think=st["think"]))
+            wb_log(wb, {f"{t}/track_last": hist[-1]["track_last"], f"{t}/track_think": st["think"]})
             log(f"[{stage}] {t:8s} tracking: last fs {F[:, -1].mean():.3f} (>0.9: {(F[:, -1] > 0.9).mean():.2f}) | "
                 f"think {st['think']:.2f}")
     for r in range(a.practice):
@@ -263,6 +267,9 @@ def main():
             doubt_all.extend(getattr(mind, "doubt_data", []))
             st.update(task=t, round=r + 1, lives=bodies[t].lives, mem_kinds=len(memory.protos), mem_events=memory.events)
             hist.append({k: (v.tolist() if isinstance(v, np.ndarray) else v) for k, v in st.items()})
+            wb_log(wb, {f"{t}/{k}": float(st[k]) for k in ("F_last", "energy", "wear", "deaths", "think", "calls",
+                                                         "heard")} | {f"{t}/care_{n}": int(st["care"][i]) for i, n in
+                                                                      enumerate(M4.Caregiver.KINDS)})
             log(f"[life {r + 1}] {t:8s} last fs {st['F_last']:.3f} | energy {st['energy']:.2f} wear {st['wear']:.3f} "
                 f"deaths {st['deaths']} | think {st['think']:.2f} | calls {st['calls']} care {st['care'].tolist()} | "
                 f"shifts {st['shifts']} | memory {len(memory.protos)} kinds, {memory.events} touches" +
@@ -278,6 +285,7 @@ def main():
         if (r + 1) % a.track_every == 0 or a.smoke:
             track(f"life {r + 1}")
         json.dump(hist, open(os.path.join(a.out, "history.json"), "w"), indent=1)
+        wb_save(wb, [os.path.join(a.out, "history.json")])
     if a.final_epochs:                                                        # 4. consolidation
         M.train(m, X.Z, X.D(), dev, epochs=a.final_epochs, log=log, seed=a.seed + 999, salience=a.salience,
                 unroll=a.unroll)
@@ -285,6 +293,7 @@ def main():
         M4.train_affect(affect, segs, dev, steps=2 * a.affect_steps, log=log, seed=a.seed + 999)
         track("consolidated")
         json.dump(hist, open(os.path.join(a.out, "history.json"), "w"), indent=1)
+        wb_save(wb, [os.path.join(a.out, "history.json")])
     torch.save({"model": m.state_dict(), "dz": M.DZ, "split": True, "world_h": 512, "world_layers": 4,
                 "Z": X.Z.detach().cpu()[:X.n_ep]}, os.path.join(a.out, "model.pt"))
     torch.save({"affect": affect.state_dict(), "fitted": affect.fitted, "bodysense": bsense.state_dict(),
@@ -300,6 +309,44 @@ def main():
     for p_ in list(pools.values()) + list(tracks.values()):
         p_.close()
     log("life lived; everything saved")
+    wb_save(wb, [os.path.join(a.out, f) for f in ("history.json", "log.txt")])
+    if wb is not None:
+        wb.finish()
+
+
+def wandb_init(a, name, live_files, log):
+    """W&B for every run (results leave the box as they are made); logging never stops a run."""
+    if not getattr(a, "wandb", 0):
+        return None
+    try:
+        import wandb, yaml
+        cfg = yaml.safe_load(open("configs/step1.yaml")).get("wandb", {})
+        wb = wandb.init(project=cfg.get("project", "igen-emergent-step1"), entity=cfg.get("entity"),
+                        name=f"{name}_{time.strftime('%m%d_%H%M')}", job_type="causalworld", config=vars(a))
+        wb_save(wb, live_files)
+        return wb
+    except Exception as e:
+        log("wandb off:", type(e).__name__, e)
+        return None
+
+
+def wb_log(wb, d):
+    if wb is not None:
+        try:
+            wb.log(d)
+        except Exception:
+            pass
+
+
+def wb_save(wb, files):
+    """Upload files now and again whenever they change."""
+    if wb is not None:
+        for f in files:
+            try:
+                if os.path.exists(f):
+                    wb.save(os.path.abspath(f), base_path=os.path.dirname(os.path.abspath(f)), policy="live")
+            except Exception:
+                pass
 
 
 def load_parent(life, dev):

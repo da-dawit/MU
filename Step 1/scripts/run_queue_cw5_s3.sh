@@ -20,6 +20,7 @@ BT='{"pushing": {"k_f": 0.00484}, "picking": {"k_f": 0.060}}'
 SB=P0,P6,P8,P9,P11
 [ -f $G0/mind4.pt ] || { log "S3 needs generation 0 ($G0)"; mark S3; exit 1; }
 log "S3: generation 1 and the invulnerable control started"
+( $PY scripts/wb_stream.py --name S3 --until $R/cw_stage_S3.done $G1 $INV > $R/wb_stream_S3.txt 2>&1 & )   # results leave the box
 ( $PY scripts/cw_life5.py --tasks pushing,picking --out $G1 --caregiver answer --body "$BODY" --body_task "$BT" \
       --parent $G0 --track_every 1 --mind_pushing "$B" --mind_picking "$MK" > $R/cw_life5_g1_stdout.txt 2>&1 \
   && mark g1_life || log "g1 life FAILED"
