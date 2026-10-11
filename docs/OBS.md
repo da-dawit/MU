@@ -5466,3 +5466,27 @@ invulnerable body so nothing dies while measuring):
   - So a young picker depends on its caregiver until it improves: the infant's dependence that the parent-child pillar
     is about.
   - Deaths in picking without care are expected to exceed math/17's 5–20%.
+
+### 5.119 S2's first generation 0 stopped after round 2: the age scales were wrong (2026-10-11)
+
+**What the first two rounds showed** (`results/cw_life5_g0_agebug` on the box):
+- Pushing improved, success 0.577 → 0.695, with energy 0.92 and no deaths in round 2.
+- Picking was hungry (energy 0.25, 13% deaths), and the caregiver guided the hand 212 times.
+- But robots called on 38% of steps, and the caregiver fed them 16,476 times in round 2.
+
+**The cause:** every age scale assumed lives of tens of thousands of steps, while a robot lives about 1,500 in learning
+(6 rounds × 250).
+- The caregiver never weaned: care stays cheap for an infant, and everyone stayed an infant. So MU learned, rightly,
+  that crying always pays. E2 could not have passed.
+- Optimism about untried mental acts never faded. At test, emotion would still have taken 13% of its acts at random,
+  against the fixed arm's none.
+- The age input would have been far outside its training range at test.
+
+**Fixed before the rerun** (checks still 17/17 and 10/10):
+- `cw_mu4.LIFE = 1500`. The caregiver's care cost reaches its full height at the end of a life (weaning learned within
+  it). Optimism halves about every 500 steps. Age enters emotion as age / LIFE. The standard body at test is a grown
+  body (age LIFE).
+- Tests and tracking run with exploration off (`Mind4(explore=False)`): a grown MU acts on what it knows.
+- **Memory's kinds** were too narrow. Felt keys spread about 1.0 per dimension, and kinds lie a median 2.55 apart, so
+  radius 1.0 had carved 64 small kinds within one round. Now radius 2.0, with cube size weighted 5× (it changes the
+  grip): broad felt kinds such as "heavy and slippery", with enough touches each.

@@ -212,7 +212,7 @@ def main():
         e_, call_, age_ = [], [], []
         for s in segs:
             d = s["dec"] > 0
-            e_.append(s["x"][d, 0]); call_.append(s["a"][d, 4]); age_.append(s["x"][d, -1] * 10_000)
+            e_.append(s["x"][d, 0]); call_.append(s["a"][d, 4]); age_.append(s["x"][d, -1] * M4.LIFE)
         e_, call_, age_ = (np.concatenate(v_) if len(v_) else np.zeros(0) for v_ in (e_, call_, age_))
         if len(e_):
             needy, sated = call_[e_ < 0.3].mean() if (e_ < 0.3).any() else np.nan, call_[e_ > 0.6].mean() if (e_ > 0.6).any() else np.nan

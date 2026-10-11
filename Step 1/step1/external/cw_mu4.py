@@ -41,6 +41,8 @@ NOPT = [n for _, n in FACTORS]
 NM = sum(NOPT)
 DEFAULT_ACTS = [1, 1, 0, 0, 0, 0]                              # MU v2.4: 400 x 4, neutral, calm, free, silent, stay
 THINK_REF = 400 * 4 * 24 * 3                                   # imagined member-steps of the default, per real step
+LIFE = 1500                                                    # steps a robot lives in learning (6 practice rounds x
+                                                               # 250): every age scale is set from it (OBS 5.119)
 HORIZONS = (1, 10, 50, 250)
 NX = 1 + 3 + 3 + 3 + 1 + 2 + 1 + 4 + NM + 1 + 1                # affect inputs (see Mind4._affect_input)
 
@@ -153,7 +155,7 @@ class Body:
         self.prev_force[:] = 0
         return dead
 
-    def standard(self, age=10_000.0):
+    def standard(self, age=float(LIFE)):
         """Every test episode starts from the same body (math/17 §1), so both arms of a comparison face the same body."""
         self.e[:] = self.p.e_test; self.w[:] = 0; self.age[:] = age; self.alive[:] = True; self.prev_force[:] = 0
 
@@ -357,7 +359,7 @@ def train_affect(aff, segments, dev, steps=1500, L=64, burn=16, batch=128, lr=1e
 
 
 @torch.no_grad()
-def choose_acts(aff, z, age, rng, beta0=0.5, age_scale=20_000.0, eps0=0.2, eps1=0.02, k=1):
+def choose_acts(aff, z, age, rng, beta0=0.5, age_scale=LIFE / 2, eps0=0.2, eps1=0.02, k=1):
     """Each factor's option with the lowest forecast drive at horizon HORIZONS[k], minus optimism beta(age) x the heads'
     disagreement (a young MU tries its mental acts; a grown one knows them), with a little exploration."""
     _, gj = aff.contrib(z)
@@ -468,7 +470,7 @@ class Caregiver:
 
     KINDS = ("none", "feed", "soothe", "guide")
 
-    def __init__(self, cost=(0.0, 0.01, 0.01, 0.02), lam0=0.2, lam1=10.0, age_scale=60_000.0, feed=0.15, eps=0.1,
+    def __init__(self, cost=(0.0, 0.01, 0.01, 0.02), lam0=0.2, lam1=10.0, age_scale=float(LIFE), feed=0.15, eps=0.1,
                  never=False, guide_ok=True, rng=None):
         self.cost, self.lam0, self.lam1, self.age_scale, self.feed_amt = cost, lam0, lam1, age_scale, feed
         self.eps, self.never, self.guide_ok = eps, never, guide_ok
@@ -627,7 +629,7 @@ class Mind4(M.Mind):
 
     def __init__(self, m, dev, E, affect=None, bodysense=None, memory=None, doubt=None, body_p=None, fixed=False,
                  lesion=None, z_ref=None, lam_body=50.0, risk_scale=0.5, d_hold=0.004, grip_margin=0.002,
-                 decide_every=10, seed=0, **kw):
+                 decide_every=10, seed=0, explore=True, **kw):
         kw = dict(kw); kw["emotion"] = False
         imag_kw = {k: kw.pop(k) for k in ("w_tip", "w_goal", "w_rot", "w_move", "w_cur") if k in kw}
         super().__init__(m, dev, E, **kw)
@@ -642,6 +644,7 @@ class Mind4(M.Mind):
         self.affect, self.memory, self.doubt = affect, memory, doubt
         self.fixed, self.lesion, self.z_ref = fixed, lesion, z_ref
         self.risk_scale, self.d_hold, self.grip_margin, self.decide_every = risk_scale, d_hold, grip_margin, decide_every
+        self.explore = explore      # False (tests, tracking): a grown MU acts on what it knows, no optimism or chance
         self.rng = np.random.default_rng(seed)
         self.reset4()
 
@@ -670,11 +673,12 @@ class Mind4(M.Mind):
     def _decide(self, s0, gp, age):
         if self.fixed or self.affect is None or not self.affect.fitted:
             new = np.tile(np.asarray(DEFAULT_ACTS), (self.E, 1))
-            if not self.fixed and self.affect is not None:                         # an unfitted mind still explores
+            if not self.fixed and self.affect is not None and self.explore:        # an unfitted mind still explores
                 r = self.rng.uniform(0, 1, new.shape) < 0.2
                 new[r] = (self.rng.integers(0, 1 << 30, new.shape) % np.asarray(NOPT))[r]
         else:
-            new = choose_acts(self.affect, self.z_used(), age, self.rng)
+            new = (choose_acts(self.affect, self.z_used(), age, self.rng) if self.explore else
+                   choose_acts(self.affect, self.z_used(), age, self.rng, beta0=0.0, eps0=0.0, eps1=0.0))
         go = np.nonzero(new[:, 5] == 1)[0]                                         # let go: approach anew
         if len(go):
             self.jump(torch.as_tensor(go, device=self.dev), s0, gp)
@@ -833,6 +837,6 @@ class Mind4(M.Mind):
         x[:, o:o + 4] = mem; o += 4
         x[:, o:o + NM] = acts_onehot(self.acts); o += NM
         x[:, o] = 0 if parent_msg is None else parent_msg; o += 1
-        x[:, o] = self.age / 10_000.0; o += 1
+        x[:, o] = self.age / LIFE; o += 1
         assert o == NX
         return x

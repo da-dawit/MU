@@ -40,7 +40,7 @@ MASS_A, FRICTION_A = (0.015, 0.045), (0.3, 0.6)
 def mem_key(mind, O):
     """The felt situation memory files a touch under: the world half of the felt context and the cube's size."""
     z = mind.z()[:, mind.m.dzb:].detach().cpu().numpy()
-    return np.concatenate([z, (O[:, CSIZE][:, :1] / 0.065)], 1).astype(np.float32)
+    return np.concatenate([z, 5 * (O[:, CSIZE][:, :1] / 0.065)], 1).astype(np.float32)   # size weighs like a felt dim
 
 
 def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, guide_T=40, log=print):
@@ -201,7 +201,7 @@ def main():
 
     # 3. the life
     affect = M4.Affect().to(dev); bsense = M4.BodySense().to(dev); doubt = M4.Doubt(affect.dh + 8).to(dev)
-    memory = M4.TouchMemory(dk=5)
+    memory = M4.TouchMemory(dk=5, radius=2.0)        # broad felt kinds (OBS 5.119: keys spread ~1 per dim)
     care = None if a.caregiver == "none" else M4.Caregiver(never=(a.caregiver == "never"), rng=rng)
     bodies = {t: M4.Body(W, bps[t], invulnerable=a.invulnerable) for t in tasks}
     recs = {t: M4.LifeRecorder(W) for t in tasks}
@@ -213,7 +213,7 @@ def main():
         for t in tasks:
             tb = M4.Body(ntr, bps[t], invulnerable=a.invulnerable); tb.standard()
             mi = M4.Mind4(m, dev, ntr, affect=affect, bodysense=bsense, memory=memory, doubt=doubt, body_p=bps[t],
-                          fixed=a.fixed, lam_body=a.lam_body, compile=a.compile or None, seed=a.seed,
+                          fixed=a.fixed, lam_body=a.lam_body, compile=a.compile or None, seed=a.seed, explore=False,
                           **{**MK[t], "N": 250, "iters": 3, "elite": 25})
             F, _, _, st = live(tracks[t], t, mi, tb, M4.LifeRecorder(ntr), None, rng, [n for n, _ in TRACK[:ntr]],
                                [s_ for _, s_ in TRACK[:ntr]], a.ep, 0.0, log=log)

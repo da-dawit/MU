@@ -70,7 +70,7 @@ def main():
             mind = M4.Mind4(m, dev, a.final, affect=affect, bodysense=bsense, memory=copy.deepcopy(mc["memory"]),
                             doubt=doubt, body_p=bp, fixed=(arm == "fixed"), lam_body=ck.get("lam_body", 50.0),
                             lesion=(None if arm in ("emotion", "fixed") else arm), z_ref=z_ref,
-                            compile=a.compile or None, seed=1000 + i, **MK)
+                            compile=a.compile or None, seed=1000 + i, explore=False, **MK)
             F, _, _, st = live(pool, a.task, mind, body, M4.LifeRecorder(a.final), None, rng, [pr] * a.final,
                                [10_000 * PROTOCOLS.index(pr) + j for j in range(a.final)], a.ep, 0.0, log=log)
             if arm == "emotion" and getattr(mind, "z_n", 0):                    # the average feeling over every step
