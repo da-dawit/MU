@@ -1,0 +1,294 @@
+"""MU v4's life (ADR-E53; Step 1/math/17_emotion_on_the_robot.md): a body it can lose, emotion grown from it, memory in
+parallel, a caregiver who answers, and a world that shifts. MU is Dawit Chun's idea.
+
+  PYTHONPATH=. /venv/main/bin/python scripts/cw_life5.py --tasks pushing,picking --out results/cw_life5 \\
+      --mind_pushing '{...}' --mind_picking '{...}' [--caregiver answer|never|none] [--invulnerable] [--fixed]
+      [--calibrate] [--smoke]
+
+Stages:
+  1. babbling with the innate grasp reflex (and grip play, --grip_play), the first fit;
+  2. curious play (pre-life motor development, as cw_life.py);
+  3. practice: the LIFE. Every robot lives with a body (energy, wear, death; it carries over from round to round, and a
+     dead robot's slot is reborn), emotion (Mind4's affect state, carried across rounds), memory of touches, the
+     caregiver (feeds, soothes, or guides the hand through CausalWorld's grasp program, in learning only), and shifts
+     of mass and friction in the middle of episodes. After each round: the world model, the body-sense model, the
+     affect system (by gradient steps) and memory's doubt learn from everything so far;
+  4. consolidation; everything is saved (model, affect, body sense, doubt, memory, caregiver, the lives' records).
+--fixed: every robot acts with MU v2.4's default mental acts (the comparison arm; also the calibration life).
+--calibrate: report the body's statistics and the constants that meet math/17 §1's targets.
+--smoke: 8 robots, short episodes, one round of each stage: a check that the life runs, before paying for it.
+"""
+from __future__ import annotations
+
+import argparse, json, os, pickle, sys, time
+import numpy as np
+import torch
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from step1.external.cw_client import CWPool                                   # noqa: E402
+from step1.external import cw_mu2 as M                                         # noqa: E402
+from step1.external import cw_mu4 as M4                                        # noqa: E402
+from step1.external.cw_mu import CPOS, CSIZE, dyn_state                        # noqa: E402
+import cw_pilot as P                                                           # noqa: E402
+from cw_run2 import episode, metrics, Experience, HandBabble, TRACK, TRAIN_SEED0   # noqa: E402
+from cw_grip_play import grip_play                                             # noqa: E402
+
+MASS_A, FRICTION_A = (0.015, 0.045), (0.3, 0.6)
+
+
+def mem_key(mind, O):
+    """The felt situation memory files a touch under: the world half of the felt context and the cube's size."""
+    z = mind.z()[:, mind.m.dzb:].detach().cpu().numpy()
+    return np.concatenate([z, (O[:, CSIZE][:, :1] / 0.065)], 1).astype(np.float32)
+
+
+def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, guide_T=40, log=print):
+    """One episode of life for every robot of a pool. Returns fractional success (E, T), the experience for the world
+    model, the senses for the body-sense model, and what happened."""
+    E = len(pool); O = pool.protocol(task, names, seeds)
+    S, A, S2, EFF, FRC = [], [], [], [], []
+    F = np.zeros((E, ep_len), np.float32)
+    fed = np.zeros(E, np.float32); soothe = np.zeros(E, int); guide = np.zeros(E, int)
+    lo = max(1, ep_len // 5); hi = max(lo + 1, ep_len - ep_len // 5)            # a shift in the middle fifths
+    shift_t = np.where(rng.uniform(size=E) < shift_p, rng.integers(lo, hi, E), -1)
+    pend = []; touching = np.zeros(E, bool)
+    x_prev = None; D_prev = wi_prev = act_prev = None
+    st = dict(calls=0, care=np.zeros(4, int), deaths=0, shifts=int((shift_t >= 0).sum()), think=[], energy=[], wear=[])
+    for t in range(ep_len):
+        sh = np.nonzero(shift_t == t)[0]                                        # the world shifts under it
+        if len(sh):
+            d = [{"tool_block": {"mass": float(rng.uniform(*MASS_A))}, "floor_friction": float(rng.uniform(*FRICTION_A)),
+                  "stage_friction": float(rng.uniform(*FRICTION_A))} for _ in sh]
+            try:
+                pool.intervene_subset(list(sh), d)
+            except Exception as e:                                              # a refused intervention is not fatal
+                log(f"shift refused: {e}")
+        Am = mind.act(O, body.state(), body.age, touching)
+        if x_prev is not None:                                                  # the input that chose these acts
+            rec.add(x_prev, mind.acts, D_prev, wi_prev, act_prev, mind.decided)
+        calls = mind.call & body.alive & (guide == 0)
+        st["calls"] += int(calls.sum())
+        c = care.respond(calls, body.age) if care is not None else np.zeros(E, np.int64)
+        if task != "picking":
+            c[c == 3] = 0                                                       # a guided hand only for picking
+        for i in np.nonzero(c > 0)[0]:
+            pend.append((i, int(c[i]), float(body.age[i]), float(body.D()[i]), t)); st["care"][c[i]] += 1
+        fed[c == 1] = care.feed_amt if care is not None else 0.0
+        soothe[c == 2] = 50
+        start = c == 3; guide[start] = guide_T
+        if (guide > 0).any():                                                   # the caregiver's hand guides
+            if start.any():
+                pool.call_all("scripted", ["reset" if s else None for s in start])
+            out = pool.call_all("scripted", ["act" if g > 0 else None for g in guide])
+            for i in np.nonzero(guide > 0)[0]:
+                if out[i] is not None:
+                    Am[i] = np.asarray(out[i][0], np.float32)
+        Ax = body.execute(O, Am)
+        O2, _, _, I, sense = pool.step(Ax, sense=True)
+        fs = np.array([i["fractional_success"] for i in I], np.float32)
+        felt = body.step(O, Ax, O2, sense, fs, mind.think, call=calls, fed=fed, soothe=np.where(soothe > 0, 3.0, 1.0))
+        x = mind.observe(O, Ax, O2, felt=felt, sense=sense, mem_key=mem_key(mind, O2))
+        touching = (sense["tip_force_cube"] > 0.2).sum(1) >= 2
+        died = np.nonzero(felt["died"])[0]
+        if len(died):                                                           # a life ends: its last moment, drive 1
+            only = np.zeros(E, bool); only[died] = True
+            rec.add(x, mind.acts, np.ones(E, np.float32), felt["dw"].sum(1), only, np.zeros(E, bool))
+            rec.death(died); st["deaths"] += len(died)
+        x_prev, D_prev, wi_prev, act_prev = x, felt["D1"], felt["dw"].sum(1), body.alive.copy()
+        S.append(dyn_state(O)); A.append(Ax); S2.append(dyn_state(O2)); EFF.append(felt["effort"]); FRC.append(sense["tip_force"])
+        F[:, t] = fs; st["think"].append(float(mind.think[body.alive].mean()) if body.alive.any() else 0.0)
+        fed[:] = 0; soothe = np.maximum(soothe - 1, 0); guide = np.maximum(guide - 1, 0)
+        keep = []
+        for (i, k, age, d0, t0) in pend:                                        # relief, 50 steps after the care
+            if t - t0 >= 50:
+                care.learn(np.array([k]), np.array([age]), np.array([d0 - body.D()[i]]))
+            else:
+                keep.append((i, k, age, d0, t0))
+        pend = keep
+        O = O2
+    if x_prev is not None:
+        rec.add(x_prev, mind.acts, D_prev, wi_prev, act_prev, np.zeros(E, bool))
+    for (i, k, age, d0, t0) in pend:
+        care.learn(np.array([k]), np.array([age]), np.array([d0 - body.D()[i]]))
+    st["energy"] = float(body.e.mean()); st["wear"] = float(body.w.mean()); st["think"] = float(np.mean(st["think"]))
+    st["F_last"] = float(F[:, -1].mean())
+    exp = tuple(np.stack(x, 1) for x in (S, A, S2))                            # (E, T, ...)
+    return F, exp, (np.concatenate(S), np.concatenate(A), np.concatenate(EFF), np.concatenate(FRC)), st
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tasks", default="pushing,picking")
+    ap.add_argument("--out", default="results/cw_life5")
+    ap.add_argument("--workers", type=int, default=256)
+    ap.add_argument("--explore", type=int, default=2)
+    ap.add_argument("--grip_play", type=int, default=0)
+    ap.add_argument("--play", type=int, default=3)
+    ap.add_argument("--practice", type=int, default=6)
+    ap.add_argument("--final_epochs", type=int, default=30)
+    ap.add_argument("--ep", type=int, default=250, help="steps per episode")
+    ap.add_argument("--affect_steps", type=int, default=1500)
+    ap.add_argument("--caregiver", default="answer", choices=["answer", "never", "none"])
+    ap.add_argument("--invulnerable", action="store_true")
+    ap.add_argument("--fixed", action="store_true", help="MU v2.4's default mental acts for every robot")
+    ap.add_argument("--shift_p", type=float, default=0.3, help="chance per episode of a mid-episode shift of physics")
+    ap.add_argument("--body", default="{}", help="JSON: BodyParams overrides (the calibrated constants)")
+    ap.add_argument("--lam_body", type=float, default=50.0)
+    ap.add_argument("--calibrate", action="store_true")
+    ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--reflex", type=float, default=0.05)
+    ap.add_argument("--salience", type=float, default=0.5)
+    ap.add_argument("--unroll", type=int, default=4)
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--compile", default="default")
+    for t in ("pushing", "picking"):
+        ap.add_argument(f"--mind_{t}", default="{}")
+    a = ap.parse_args()
+    if a.smoke:
+        a.workers, a.explore, a.play, a.practice, a.final_epochs, a.ep, a.affect_steps = 8, 1, 1, 2, 1, 40, 50
+    os.makedirs(a.out, exist_ok=True)
+    tasks = a.tasks.split(","); W = a.workers
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu"); torch.backends.cuda.matmul.allow_tf32 = True
+    rng = np.random.default_rng(a.seed); torch.manual_seed(a.seed)
+    logf = open(os.path.join(a.out, "log.txt"), "a")
+
+    def log(*x):
+        line = time.strftime("%H:%M:%S ") + " ".join(str(v) for v in x)
+        print(line, flush=True); logf.write(line + "\n"); logf.flush()
+
+    MK = {t: json.loads(getattr(a, f"mind_{t}") or "{}") for t in tasks}
+    bp = M4.BodyParams(**json.loads(a.body))
+    m = M.BodyWorld(dz=M.DZ, split=True).to(dev)
+    X = Experience(dev, M.DZ)
+    pools = {t: CWPool(W, {"task_generator_id": t}, P.WORLD) for t in tasks}
+    ntr = min(len(TRACK), W) if a.smoke else len(TRACK)
+    tracks = {t: CWPool(ntr, {"task_generator_id": t}, P.WORLD) for t in tasks}
+    seed_ctr = [TRAIN_SEED0 + 5_000_000]
+    log(f"MU v4 life: tasks {tasks}, {W} robots each, caregiver {a.caregiver}, invulnerable {a.invulnerable}, fixed "
+        f"{a.fixed}, body {bp}")
+
+    def names_seeds():
+        s = list(range(seed_ctr[0], seed_ctr[0] + W)); seed_ctr[0] += W
+        return ["P10" if i % 2 else "P10d" for i in range(W)], s
+
+    def learn_world(seed, epochs=12):
+        M.train(m, X.Z, X.D(), dev, epochs=epochs, log=log, seed=seed, salience=a.salience, unroll=a.unroll)
+
+    t0 = time.time()                                                          # 1. babbling, grip play, first fit
+    for _ in range(a.explore):
+        for t in tasks:
+            n, s = names_seeds(); hb = HandBabble(W, rng, reflex=a.reflex, careful=3); hb.pool = pools[t]
+            _, d = episode(pools[t], n, s, hb, record=True, bench=t); X.add(d)
+    if a.grip_play and "picking" in tasks:
+        for _ in range(a.grip_play):
+            n, s = names_seeds(); d, k = grip_play(pools["picking"], n, s, rng); X.add(d)
+    log(f"babbled {len(X)} transitions in {time.time() - t0:.0f}s")
+    M.train(m, X.Z, X.D(), dev, epochs=30 if not a.smoke else 1, fresh=True, log=log, seed=a.seed)
+    for r in range(a.play):                                                   # 2. curious play (pre-life)
+        for t in tasks:
+            mi = M.Mind(m, dev, W, feel=True, emotion=False, compile=a.compile or None,
+                        **{**MK[t], "N": 200, "iters": 3, "elite": 20}); n, s = names_seeds()
+            _, d = episode(pools[t], n, s, lambda O: mi.act(O, play=True, noise=0.003, rng=rng), mi.observe,
+                           record=True, bench=t)
+            X.add(d)
+        learn_world(a.seed + 1 + r)
+
+    # 3. the life
+    affect = M4.Affect().to(dev); bsense = M4.BodySense().to(dev); doubt = M4.Doubt(affect.dh + 8).to(dev)
+    memory = M4.TouchMemory(dk=5)
+    care = None if a.caregiver == "none" else M4.Caregiver(never=(a.caregiver == "never"), rng=rng)
+    bodies = {t: M4.Body(W, bp, invulnerable=a.invulnerable) for t in tasks}
+    recs = {t: M4.LifeRecorder(W) for t in tasks}
+    carry = {t: affect.init_state(W, dev) for t in tasks}
+    SENSE = {"S": [], "A": [], "EFF": [], "FRC": []}; hist = []; doubt_all = []
+
+    def track(stage):
+        """Progress: MU v4 on the tracking worlds, a standard body, no learning, no caregiver, no shifts."""
+        for t in tasks:
+            tb = M4.Body(ntr, bp, invulnerable=a.invulnerable); tb.standard()
+            mi = M4.Mind4(m, dev, ntr, affect=affect, bodysense=bsense, memory=memory, doubt=doubt, body_p=bp,
+                          fixed=a.fixed, lam_body=a.lam_body, compile=a.compile or None, seed=a.seed,
+                          **{**MK[t], "N": 250, "iters": 3, "elite": 25})
+            F, _, _, st = live(tracks[t], t, mi, tb, M4.LifeRecorder(ntr), None, rng, [n for n, _ in TRACK[:ntr]],
+                               [s_ for _, s_ in TRACK[:ntr]], a.ep, 0.0, log=log)
+            hist.append(dict(stage=stage, task=t, track_last=float(F[:, -1].mean()), think=st["think"]))
+            log(f"[{stage}] {t:8s} tracking: last fs {F[:, -1].mean():.3f} (>0.9: {(F[:, -1] > 0.9).mean():.2f}) | "
+                f"think {st['think']:.2f}")
+    for r in range(a.practice):
+        for t in tasks:
+            mind = M4.Mind4(m, dev, W, affect=affect, bodysense=bsense if r > 0 else None, memory=memory, doubt=doubt,
+                            body_p=bp, fixed=a.fixed, lam_body=a.lam_body, compile=a.compile or None, seed=a.seed + r,
+                            **{**MK[t], "N": 250, "iters": 3, "elite": 25})
+            mind.h, mind.zs = carry[t]                                           # emotion carries across rounds
+            n, s = names_seeds()
+            F, d, sen, st = live(pools[t], t, mind, bodies[t], recs[t], care, rng, n, s, a.ep, a.shift_p, log=log)
+            X.add(d)
+            for k, v in zip(("S", "A", "EFF", "FRC"), sen):
+                SENSE[k].append(v)
+            reborn = bodies[t].between_episodes()
+            h, zs = mind.h.clone(), mind.zs.clone()
+            if reborn.any():
+                rb = torch.as_tensor(np.nonzero(reborn)[0], device=dev); h[rb] = 0; zs[rb] = 0
+            carry[t] = (h, zs)
+            doubt_all.extend(getattr(mind, "doubt_data", []))
+            st.update(task=t, round=r + 1, lives=bodies[t].lives, mem_kinds=len(memory.protos), mem_events=memory.events)
+            hist.append({k: (v.tolist() if isinstance(v, np.ndarray) else v) for k, v in st.items()})
+            log(f"[life {r + 1}] {t:8s} last fs {st['F_last']:.3f} | energy {st['energy']:.2f} wear {st['wear']:.3f} "
+                f"deaths {st['deaths']} | think {st['think']:.2f} | calls {st['calls']} care {st['care'].tolist()} | "
+                f"shifts {st['shifts']} | memory {len(memory.protos)} kinds, {memory.events} touches")
+            if doubt_all:                                                       # emotion -> memory, on all touches
+                HZ = np.stack([h_ for h_, _ in doubt_all]); ch = np.array([c_ for _, c_ in doubt_all])
+                M4.fit_doubt(doubt.cpu(), HZ, ch); doubt.to(dev)
+        learn_world(a.seed + 100 + r)
+        S_, A_, E_, F_ = (np.concatenate(SENSE[k]) for k in ("S", "A", "EFF", "FRC"))
+        M4.train_bodysense(bsense, S_, A_, E_, F_, dev, epochs=2 if not a.smoke else 1, log=log)
+        segs = [sg for t in tasks for sg in recs[t].segments()]
+        M4.train_affect(affect, segs, dev, steps=a.affect_steps, log=log, seed=a.seed + r)
+        if (r + 1) % 3 == 0 or a.smoke:
+            track(f"life {r + 1}")
+        json.dump(hist, open(os.path.join(a.out, "history.json"), "w"), indent=1)
+    if a.final_epochs:                                                        # 4. consolidation
+        M.train(m, X.Z, X.D(), dev, epochs=a.final_epochs, log=log, seed=a.seed + 999, salience=a.salience,
+                unroll=a.unroll)
+        segs = [sg for t in tasks for sg in recs[t].segments()]
+        M4.train_affect(affect, segs, dev, steps=2 * a.affect_steps, log=log, seed=a.seed + 999)
+        track("consolidated")
+        json.dump(hist, open(os.path.join(a.out, "history.json"), "w"), indent=1)
+    torch.save({"model": m.state_dict(), "dz": M.DZ, "split": True, "world_h": 512, "world_layers": 4,
+                "Z": X.Z.detach().cpu()[:X.n_ep]}, os.path.join(a.out, "model.pt"))
+    torch.save({"affect": affect.state_dict(), "fitted": affect.fitted, "bodysense": bsense.state_dict(),
+                "doubt": doubt.state_dict(), "body": vars(bp), "lam_body": a.lam_body}, os.path.join(a.out, "mind4.pt"))
+    pickle.dump({"memory": memory, "caregiver": care}, open(os.path.join(a.out, "memory_caregiver.pkl"), "wb"))
+    segs = [sg for t in tasks for sg in recs[t].segments()]
+    np.savez_compressed(os.path.join(a.out, "lives.npz"), **{f"{k}_{i}": sg[k] for i, sg in enumerate(segs)
+                                                           for k in ("x", "a", "D", "wi", "dec")},
+                        dead=np.array([sg["dead"] for sg in segs]))
+    if a.calibrate:
+        calibrate(SENSE, hist, bp, log)
+    for p_ in list(pools.values()) + list(tracks.values()):
+        p_.close()
+    log("life lived; everything saved")
+
+
+def calibrate(SENSE, hist, bp, log):
+    """math/17 §1: the constants that meet the targets, from a life lived at the default mental acts."""
+    eff = np.concatenate(SENSE["EFF"]).sum(1); frc = np.concatenate(SENSE["FRC"])
+    contact = frc.max(1) > bp.contact_on
+    e_mean, e_push = float(eff.mean()), float(eff[contact].mean()) if contact.any() else float(eff.mean())
+    fs = np.mean([h["F_last"] for h in hist])
+    grip = frc[frc > 1.0]
+    phi = float(np.median(grip)) if len(grip) else bp.phi_comfort
+    delta0 = 1.0 / (4 * 250)                                                   # an idle MU starves in ~4 episodes
+    k_m = delta0 / max(e_mean, 1e-9)                                           # effort costs as much as the basal drain
+    k_t = k_m * e_push                                                         # default thinking ~ a push
+    k_f = (delta0 + k_m * e_mean + k_t * 1.0) / max(fs, 1e-3)                  # break even at the life's success rate
+    k_w = 0.1 / (250 * 0.5)                                                    # 0.1 wear per episode held at 1.5 x comfort
+    sug = dict(delta0=delta0, k_m=k_m, k_t=k_t, k_f=k_f, phi_comfort=phi, phi_ref=phi, k_w=k_w)
+    log("CALIBRATION: effort mean {:.3f}, while touching {:.3f}; fractional success {:.3f}; grip force median {:.2f} N; "
+        "deaths {}".format(e_mean, e_push, fs, phi, sum(h["deaths"] for h in hist)))
+    log("CALIBRATION suggested --body '" + json.dumps({k: float(f"{v:.6g}") for k, v in sug.items()}) + "'")
+
+
+if __name__ == "__main__":
+    main()

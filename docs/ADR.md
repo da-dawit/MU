@@ -1530,3 +1530,12 @@ robot extremely good at manipulation."*
   telling memory, development with age.
 - No prior work combines these on a robot benchmark, so the claim is the synthesis, guarded by the frozen predictions
   and by CausalWorld's own protocols.
+
+**ADR-E53 decision points resolved (Dawit, 2026-10-11: "yes yes yes").**
+1. The learned forecast of the body's future drive is within ADR-E52. It is learned by direct prediction of the body's
+   own variables, uses no reward and no TD, and never picks a motor action.
+2. Food comes from task success: the cube on its goal feeds MU.
+3. In generation 0 the caregiver's guiding hand for picking is CausalWorld's grasp program, used in learning only and
+   never at test.
+
+S0 (implementation and unit tests on the Mac) begins.

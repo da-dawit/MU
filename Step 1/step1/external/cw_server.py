@@ -8,6 +8,9 @@ Commands:
   ("make", {"task": {...task_generator kwargs incl. task_generator_id}, "world": {...CausalWorld kwargs}})  -> "ok"
   ("reset", None)                       -> obs
   ("step", action list)                 -> (obs, reward, done, {"fractional_success", "success"})
+  ("step_sense", action list)           -> the same plus the body's own senses (ADR-E53): {"torques": 9 applied joint
+                                           torques, "tip_force": per fingertip total contact normal force (N), "tip_force_cube":
+                                           the part from the cube}
   ("intervene", dict)                   -> (ok, obs)          do_intervention (lost on the next reset)
   ("start_state", dict)                 -> (ok, obs)          set_starting_state (kept across resets)
   ("space", "a" | "b")                  -> the task's intervention space as nested lists
@@ -53,6 +56,27 @@ def reply(obj):
     pickle.dump(obj, PROTO, protocol=4); PROTO.flush()
 
 
+def sense(env):
+    """The body's own senses after a step: applied joint torques (the robot's latest state) and, per fingertip, the summed
+    contact normal force, all of it and the part from the cube (any body that is not the robot, floor or stage)."""
+    import pybullet
+    from causal_world.configs.world_constants import WorldConstants
+    robot = env.get_robot()
+    tq = robot.get_latest_full_state()["torques"]
+    cid = robot._pybullet_client_w_o_goal_id
+    if cid is None:
+        cid = robot._pybullet_client_full_id
+    tips = list(robot._finger_tip_ids)
+    total, cube = [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]
+    other = (WorldConstants.ROBOT_ID, WorldConstants.FLOOR_ID, WorldConstants.STAGE_ID)
+    for c in pybullet.getContactPoints(bodyA=WorldConstants.ROBOT_ID, physicsClientId=cid):
+        if c[3] in tips:
+            f = tips.index(c[3]); total[f] += float(c[9])
+            if c[2] not in other:
+                cube[f] += float(c[9])
+    return {"torques": tolist(tq), "tip_force": total, "tip_force_cube": cube}
+
+
 def main():
     from causal_world.envs import CausalWorld
     from causal_world.task_generators import generate_task
@@ -75,6 +99,11 @@ def main():
                 obs, r, done, info = env.step(np.asarray(arg, dtype=float)); last_obs = obs
                 reply((tolist(obs), float(r), bool(done),
                        {"fractional_success": float(info["fractional_success"]), "success": bool(info["success"])}))
+            elif cmd == "step_sense":                     # MU's interoception and touch (ADR-E53): read after the step
+                obs, r, done, info = env.step(np.asarray(arg, dtype=float)); last_obs = obs
+                reply((tolist(obs), float(r), bool(done),
+                       {"fractional_success": float(info["fractional_success"]), "success": bool(info["success"])},
+                       sense(env)))
             elif cmd == "intervene":
                 ok, obs = env.do_intervention(toarray(arg)); last_obs = obs; reply((bool(ok), tolist(obs)))
             elif cmd == "start_state":

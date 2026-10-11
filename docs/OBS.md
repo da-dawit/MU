@@ -5360,3 +5360,55 @@ Next is S0 (implementation and unit tests, no box), then calibration.
   - Predictions M1–M5 are added.
   - With no prior work to follow, the frozen predictions and CausalWorld's own protocols are what keep the claims
     honest.
+
+### 5.116 ADR-E53 stage S0: MU v4 built and checked on the Mac (2026-10-11)
+
+Dawit approved the three decision points ("yes yes yes"). Built, with unit checks only (seconds to about a minute,
+CPU):
+- `step1/external/cw_mu4.py`: `Body`, `BodySense`, `Affect` (with `LifeRecorder`, `train_affect`, `choose_acts`),
+  `TouchMemory`, `Doubt`, `Caregiver`, `Imagine4` and `Mind4`.
+- `cw_server` and `cw_client`: a `step_sense` command (applied joint torques; contact force per fingertip, in all and
+  from the cube) and `intervene_subset`.
+- `scripts/cw_life5.py` (the life), `scripts/cw_test5.py` (protocols with arms: emotion, fixed, z_mean, z_shuffle,
+  memory_off, link_off) and `scripts/run_queue_cw5_s1.sh` + `launch_cw5.sh` (S1).
+
+**Checks** (`scripts/check_mu4.py`: 17 of 17; `scripts/check_life5.py`: 9 of 9).
+- **The body:** effort and thinking drain energy; food restores it; a fully worn finger moves half as far; death at full
+  wear with drive 1; a newborn takes the slot; the invulnerable control loses nothing.
+- **Emotion forecasts the body.** On synthetic lives, a one-step cue of a danger that comes 30 steps later raises the
+  50-step forecast before the danger arrives (0.080 → 0.097). Anticipation needs enough life: with 48 lives the rise was
+  0.002; with 160 lives, 0.019–0.026.
+- **The use of a mental act is learned.** Where thinking hard pays (energy up) and where it only costs, at the real
+  decision moments of fresh lives:
+
+  | seed | thinking only costs: low chosen | thinking pays: high chosen |
+  |---|---|---|
+  | 0 | 480 of 480 | 470 of 544 |
+  | 1 | 424 of 448 | 558 of 576 |
+  | 2 | 450 of 480 | 544 of 544 |
+
+- **Memory:** a first touch is believed (7.9 mm against 8); a changed grip is relearned at once when doubt is high
+  (10.7 mm, against 9.5 with doubt low); one drop raises the chance of a drop; a different feel is a new kind.
+- **The caregiver** feeds a calling infant and weans an adult; the never-answering control never answers.
+- **Imagination:** each robot imagines at its own depth (the thinking cost follows); hold keeps a full grip.
+- **The life loop** (against a fake simulator pool): calls reach the caregiver, the guided hand runs CausalWorld's
+  program, shifts are sent, deaths close lives with drive 1, slots are reborn, records are aligned with decision moments
+  marked, and emotion and body sense train on what was lived.
+
+**Design refinements forced by the checks** (math/17 §9):
+1. **What a mental act does is learned only where it was chosen.** At other moments its effects were already visible in
+   emotion's inputs (the recent change of energy), so the forecast could explain the future without crediting the act,
+   and never learned it. The act's terms now count only at decision moments, where emotion was formed before the act
+   took effect; they are centered across options and weighted 10×.
+2. **Emotion trains by gradient steps, not epochs.** That an act's value depends on how MU feels is an interaction that
+   needed about 1,200 steps to learn, however little data a young MU has: 12 epochs of small data were about 120 steps
+   and left it unlearned.
+3. Smaller fixes:
+   - a first touch is believed in full;
+   - the caregiver's cost rises steeply enough with age to wean;
+   - mid-episode shifts fall in the middle fifths of any episode length.
+4. The synthetic check's own errors are fixed: a hidden-danger flag that was not wired, and an energy that saturated
+   where thinking paid.
+
+**Next: S1 on a box** (~45 min): the smoke life against the real simulators, then the calibration life at the default
+acts, which reports the body constants for math/17 §1's targets. Pick a box with a fast host CPU (OBS 5.110).

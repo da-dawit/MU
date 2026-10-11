@@ -99,14 +99,27 @@ class CWPool:
             self.w[i].send("reset")
         return np.stack([np.asarray(self.w[i].recv(), np.float32) for i in idx])
 
-    def step(self, A):
-        out = self._all("step", [[float(x) for x in a] for a in A])
+    def step(self, A, sense=False):
+        """sense=True (ADR-E53): also the body's senses, as arrays (n, 9) torques, (n, 3) fingertip contact force, (n, 3)
+        the part from the cube, returned as a fifth element."""
+        out = self._all("step_sense" if sense else "step", [[float(x) for x in a] for a in A])
         O = np.stack([np.asarray(o[0], np.float32) for o in out])
-        return O, np.array([o[1] for o in out]), np.array([o[2] for o in out]), [o[3] for o in out]
+        res = (O, np.array([o[1] for o in out]), np.array([o[2] for o in out]), [o[3] for o in out])
+        if not sense:
+            return res
+        S = {k: np.asarray([o[4][k] for o in out], np.float32) for k in ("torques", "tip_force", "tip_force_cube")}
+        return res + (S,)
 
     def intervene(self, dicts):
         out = self._all("intervene", dicts)
         return np.array([o[0] for o in out]), np.stack([np.asarray(o[1], np.float32) for o in out])
+
+    def intervene_subset(self, idx, dicts):
+        """do_intervention on some workers only (a mid-life shift of physics, ADR-E53): returns their (ok, obs)."""
+        for i, d in zip(idx, dicts):
+            self.w[i].send("intervene", d)
+        out = [self.w[i].recv() for i in idx]
+        return np.array([o[0] for o in out]), (np.stack([np.asarray(o[1], np.float32) for o in out]) if out else None)
 
     def protocol(self, bench, names, seeds):
         """Reset every simulator under a CausalWorld evaluation protocol (names[i], numpy seed seeds[i])."""

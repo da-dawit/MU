@@ -286,3 +286,16 @@ memory half and the links.
 
 **S0 adds:** the memory records and kinds (extending `cw_mu3`), the three links, and frozen-weight evaluation hooks.
 **S2 adds** M1–M4; **S3 adds** M5.
+
+## 9. Refinements from the S0 checks (2026-10-11; OBS 5.116)
+
+1. **Act effects are learned only where acts are chosen.** In $\hat D_k(z_t,m_t)=g_0(z_t)+\sum_jg_j(z_t)[m_j]$, the act
+   terms count only at decision moments. There $z_t$ was formed before the act took effect. At other moments the act's
+   effect is already visible in the inputs (the recent change of energy), so the forecast can explain the future
+   without crediting the act. Each $g_j$ is centered across its options, and decision moments weigh 10× in the loss
+   (they are a tenth of the steps).
+2. **Training is counted in gradient steps** (1,500 per round; 3,000 at consolidation). An act's value depends on how
+   MU feels, and learning that interaction took about 1,200 steps on synthetic lives, however little data a young MU
+   has.
+3. **The record's alignment.** Each record pairs the affect input that chose the acts with the acts then in force, and
+   with the drive after the step. So $D_{t+k}$ is the drive after $k$ steps of those acts.

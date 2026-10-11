@@ -1,0 +1,171 @@
+"""Unit checks for MU v4 (ADR-E53; math/17), seconds on a CPU: PYTHONPATH=. python scripts/check_mu4.py
+
+Each check is a claim of the design, tested on synthetic data:
+  body       drains with effort and thinking, food restores, wear weakens a finger, death, the invulnerable control
+  affect     learns to forecast the body: a cue that predicts a later drop in energy moves the forecast before it comes
+  acts       the use of a mental act is learned: thinking hard is chosen where it pays and not where it only costs
+  memory     one-shot (a first touch is believed), averaging, a change relearned at once when doubt is high
+  caregiver  learns which care relieves, and weans (care stops as its cost rises with age); never answers if told
+  imagine    per-robot planning at its own depth, the grip floor, the body's value of plans (shapes and accounting)
+  mind       act + observe end to end, touch events into memory, affect inputs of the right size
+"""
+from __future__ import annotations
+
+import os, sys
+import numpy as np
+import torch
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from step1.external import cw_mu2 as M                                         # noqa: E402
+from step1.external import cw_mu4 as M4                                        # noqa: E402
+from step1.external.cw_mu import TIP, CPOS, CSIZE, CQ, GPOS, GQ                # noqa: E402
+
+torch.manual_seed(0); rng = np.random.default_rng(0); dev = torch.device("cpu")
+ok = lambda c, msg: print(("PASS " if c else "FAIL ") + msg) or c
+results = []
+
+
+def obs(E, lift=0.0):
+    O = np.zeros((E, 56), np.float32)
+    O[:, CSIZE] = 0.065; O[:, CPOS] = [0.0, 0.0, 0.0325 + lift]; O[:, CQ] = [0, 0, 0, 1]
+    O[:, TIP] = np.tile([0.04, 0.0, 0.03, -0.02, 0.035, 0.03, -0.02, -0.035, 0.03], (E, 1))
+    O[:, GPOS] = [0.05, 0.05, 0.0325]; O[:, GQ] = [0, 0, 0, 1]
+    return O
+
+
+# ---------------------------------------------------------------- body
+p = M4.BodyParams(); E = 4; b = M4.Body(E, p); O = obs(E); A = O[:, TIP].copy(); A[:, 0] += 0.01
+sense = {"torques": np.zeros((E, 9), np.float32), "tip_force": np.zeros((E, 3), np.float32),
+         "tip_force_cube": np.zeros((E, 3), np.float32)}
+sense["torques"][1] = 0.3; e0 = b.e.copy()
+f = b.step(O, A, O, sense, fs=np.array([0, 0, 1, 0], np.float32), think=np.array([0, 0, 0, 3], np.float32))
+results.append(ok(f["de"][1] < f["de"][0] < 0 and f["de"][2] > 0 and f["de"][3] < f["de"][0],
+                  f"body: effort and thinking drain, food restores (de {np.round(f['de'] * 1000, 2)} x1e-3)"))
+b.w[0, 0] = 1.0; X = b.execute(O, O[:, TIP] + 0.01)
+results.append(ok(np.allclose(X[0, :3] - O[0, TIP][:3], 0.005) and np.allclose(X[0, 3:6] - O[0, TIP][3:6], 0.01),
+                  "body: a fully worn finger moves half as far (pain as lost capacity)"))
+b.w[0, 0] = 0.999; sense["tip_force"][0, 0] = 50.0
+f = b.step(O, A, O, sense, fs=np.zeros(E, np.float32), think=np.zeros(E, np.float32))
+results.append(ok(f["died"][0] and not b.alive[0] and b.D()[0] == 1.0, "body: death at full wear, drive 1"))
+dead = b.between_episodes()
+results.append(ok(dead[0] and b.alive[0] and b.age[0] == 0 and b.e[0] == p.e_born, "body: a newborn takes the dead slot"))
+bi = M4.Body(E, p, invulnerable=True); f = bi.step(O, A, O, sense, fs=np.zeros(E, np.float32), think=np.ones(E, np.float32) * 9)
+results.append(ok(np.all(f["de"] == 0) and np.all(bi.w == 0), "body: the invulnerable control loses nothing"))
+
+# ---------------------------------------------------------------- affect: forecasting the body
+def synth_lives(n_lives=48, T=320, cue_effect=True, act_effect=False):
+    segs = []
+    for _ in range(n_lives):
+        x = np.zeros((T, M4.NX), np.float32); a = np.tile(np.asarray(M4.DEFAULT_ACTS), (T, 1)); e = 0.8; D = []
+        dec = np.zeros(T, np.float32); de_prev = 0.0
+        cue_t = rng.integers(40, 200) if (cue_effect and rng.uniform() < 0.7) else 10_000
+        ctx = rng.integers(0, 2)
+        for t in range(T):
+            if act_effect and t % 10 == 0:
+                a[t:t + 10, 0] = rng.integers(0, 3); dec[t] = 1.0
+            de = -0.0005 + 0.01 * (0.6 - e)                                           # a homeostatic pull to 0.6
+            if t >= cue_t + 30:
+                de -= 0.004                                                       # a hidden danger arrives 30 steps later
+            if act_effect:
+                th = a[t, 0]
+                de += (0.003 * th if ctx == 1 else 0.0) - 0.0015 * th             # thinking pays in context 1 only
+            x[t, 0] = e; x[t, 10] = de_prev * 100                                   # what the body felt so far
+            e = float(np.clip(e + de, 0, 1)); D.append(0.5 * (1 - e) ** 2); de_prev = de
+            x[t, 12] = 1.0 if t == cue_t else 0.0                                 # the cue (a surprise input)
+            x[t, 14] = ctx                                                        # the context, seen
+        segs.append(dict(x=x, a=a, D=np.asarray(D, np.float32), wi=np.zeros(T, np.float32), dec=dec, dead=False))
+    return segs
+
+
+aff = M4.Affect(); segs = synth_lives(n_lives=160)                                 # anticipation needs ~160 lives
+l0 = M4.train_affect(aff, segs, dev, steps=20, L=48, burn=8, batch=64, log=lambda *x: None)
+l1 = M4.train_affect(aff, segs, dev, steps=500, L=48, burn=8, batch=64, log=lambda *x: None)
+results.append(ok(l1 < l0 * 0.8, f"affect: learns to forecast the body (loss {l0:.4f} -> {l1:.4f})"))
+with torch.no_grad():                                                            # after a cue, the 50-step forecast rises
+    s = segs[0] if segs[0]["x"][:, 12].any() else next(s for s in segs if s["x"][:, 12].any())
+    cue = int(np.nonzero(s["x"][:, 12])[0][0]); h, zs = aff.init_state(1, dev); preds = []
+    for t in range(cue + 10):
+        h, zs, z = aff.cell(torch.as_tensor(s["x"][t:t + 1]), h, zs)
+        preds.append(float(aff.predict(z, torch.as_tensor(s["a"][t:t + 1]), torch.zeros(1)).mean(0)[0, 2]))
+results.append(ok(preds[cue + 5] > preds[cue - 2] + 0.002,
+                  f"affect: a cue of danger raises the 50-step forecast before the danger ({preds[cue - 2]:.4f} -> "
+                  f"{preds[cue + 5]:.4f})"))
+
+# ---------------------------------------------------------------- acts: the use of thinking is learned
+aff2 = M4.Affect(); segs2 = synth_lives(n_lives=96, act_effect=True, cue_effect=False)
+M4.train_affect(aff2, segs2, dev, steps=1200, L=48, burn=8, batch=64, lr=3e-3, log=lambda *x: None)
+held_out = synth_lives(n_lives=32, act_effect=True, cue_effect=False)            # fresh lives, real decision moments
+with torch.no_grad():
+    picks = {0: np.zeros(3, int), 1: np.zeros(3, int)}
+    for sg in held_out:
+        ctx = int(sg["x"][0, 14]); h, zs = aff2.init_state(1, dev)
+        for t in range(len(sg["D"])):
+            h, zs, z = aff2.cell(torch.as_tensor(sg["x"][t:t + 1]), h, zs)
+            if sg["dec"][t]:
+                a = M4.choose_acts(aff2, z, age=np.full(1, 1e6), rng=np.random.default_rng(1), eps0=0, eps1=0)
+                picks[ctx][a[0, 0]] += 1
+results.append(ok(picks[1][2] > 0.6 * picks[1].sum() and picks[0][0] > 0.6 * picks[0].sum(),
+                  f"acts: thinking hard is chosen where it pays (context 1: {picks[1]}) and not where it only costs "
+                  f"(context 0: {picks[0]})"))
+
+# ---------------------------------------------------------------- memory
+mem = M4.TouchMemory(dk=5, radius=0.5)
+k = mem.kind_of(np.zeros((1, 5), np.float32))[0]
+mem.write(k, 0.008, dropped=False, held=True)
+results.append(ok(abs(mem.recall(np.array([k]))[1][0] - 0.008) < 0.0015, f"memory: a first touch is believed "
+                  f"(grip {mem.recall(np.array([k]))[1][0] * 1000:.1f} mm)"))
+for _ in range(10):
+    mem.write(k, 0.008 + rng.normal(0, 0.0005), dropped=False, held=True)
+g_before = mem.recall(np.array([k]))[1][0]
+m_hi = M4.TouchMemory(dk=5, radius=0.5); m_lo = M4.TouchMemory(dk=5, radius=0.5)
+for mm in (m_hi, m_lo):
+    kk = mm.kind_of(np.zeros((1, 5), np.float32))[0]
+    for _ in range(10):
+        mm.write(kk, 0.008, dropped=False, held=True, hazard=0.05)
+m_hi.write(0, 0.014, dropped=False, held=True, hazard=0.6); m_lo.write(0, 0.014, dropped=False, held=True, hazard=0.001)
+gh, gl = m_hi.recall(np.array([0]))[1][0], m_lo.recall(np.array([0]))[1][0]
+results.append(ok(gh > gl + 0.001, f"memory: with doubt high, a changed grip is relearned at once ({gh * 1000:.1f} mm) "
+                  f"against {gl * 1000:.1f} mm with doubt low"))
+pd0 = mem.recall(np.array([k]))[0][0]; mem.write(k, 0.004, dropped=True, held=False, salience=1.0)
+results.append(ok(mem.recall(np.array([k]))[0][0] > pd0 + 0.05, "memory: one drop raises the chance of a drop"))
+results.append(ok(mem.kind_of(np.ones((1, 5), np.float32) * 3)[0] != k, "memory: a different feel is a new kind"))
+
+# ---------------------------------------------------------------- caregiver
+cg = M4.Caregiver(eps=0.0, rng=np.random.default_rng(0))
+for _ in range(50):
+    cg.learn(np.array([1]), np.array([1000.0]), np.array([0.08]))               # feeding relieves a hungry infant
+young = cg.respond(np.array([True]), np.array([1000.0]))[0]
+old = cg.respond(np.array([True]), np.array([200_000.0]))[0]
+results.append(ok(young == 1 and old == 0, f"caregiver: feeds a calling infant (care {young}), weans an adult (care {old})"))
+results.append(ok(M4.Caregiver(never=True).respond(np.array([True, True]), np.zeros(2)).sum() == 0,
+                  "caregiver: the never-answering control never answers"))
+
+# ---------------------------------------------------------------- imagination and the mind (tiny model, CPU)
+m = M.BodyWorld(dz=M.DZ, split=True, world_h=64, world_layers=2)
+bs = M4.BodySense(h=32)
+mind = M4.Mind4(m, dev, 6, affect=M4.Affect(), bodysense=bs, memory=M4.TouchMemory(dk=5),
+                doubt=M4.Doubt(64 + 8), synergy="grip", H=6, N=32, iters=2, elite=8, aim="grasp_low",
+                approach_first=True, caution=0.0, feel_lr=0.01, feel_gain=0.0, k_plan=3)
+M4.THINK[:] = [(8, 1, 4), (32, 2, 8), (64, 2, 16)]                               # tiny tiers for the CPU check
+O = obs(6); body = np.tile([0.5, 0, 0, 0], (6, 1)).astype(np.float32)
+mind.acts[:] = M4.DEFAULT_ACTS; mind.t = 1
+mind.acts[0, 0] = 0; mind.acts[1, 0] = 2; mind.acts[2, 3] = 1
+T = mind.act(O, body=body, age=np.zeros(6), touching=np.ones(6, bool))
+results.append(ok(T.shape == (6, 9) and mind.think[0] < mind.think[3] < mind.think[1],
+                  f"imagine: each robot imagines at its own depth (think {np.round(mind.think, 4)})"))
+results.append(ok(float(mind.last_p[2, 4]) >= mind.d_hold - 1e-6, f"imagine: hold keeps a full grip "
+                  f"({float(mind.last_p[2, 4]) * 1000:.1f} mm >= {mind.d_hold * 1000:.0f})"))
+sense = {"torques": np.zeros((6, 9), np.float32), "tip_force": np.ones((6, 3), np.float32),
+         "tip_force_cube": np.ones((6, 3), np.float32)}
+b6 = M4.Body(6, p); key = np.zeros((6, 5), np.float32)
+for t in range(14):                                                              # grasp, lift 3 cm, let go, fall
+    lift = 0.03 if 3 <= t < 8 else 0.0
+    sense["tip_force_cube"][:] = 1.0 if t < 7 else 0.0
+    O2 = obs(6, lift=lift); A = mind.act(O, body=b6.state(), age=b6.age, touching=(sense["tip_force_cube"] > 0.2).sum(1) >= 2)
+    felt = b6.step(O, A, O2, sense, fs=np.zeros(6, np.float32), think=mind.think)
+    x = mind.observe(O, A, O2, felt=felt, sense=sense, mem_key=key); O = O2
+results.append(ok(x.shape == (6, M4.NX) and mind.memory.events >= 6 and mind.memory.pdrop[0] > 0.5,
+                  f"mind: act and observe run; touches reach memory ({mind.memory.events} events, p_drop "
+                  f"{mind.memory.pdrop[0]:.2f}); affect input {x.shape}"))
+print(f"\n{sum(results)} of {len(results)} checks pass")
+sys.exit(0 if all(results) else 1)
