@@ -76,6 +76,7 @@ def main():
     ap.add_argument("--out", default="")
     ap.add_argument("--max_lives", type=int, default=400)
     ap.add_argument("--min_len", type=int, default=80)
+    ap.add_argument("--compare", default="", help="another life (generation 0): F, and emotion arm against emotion arm")
     a = ap.parse_args()
     lines = []
     say = lambda s="": (print(s), lines.append(s))
@@ -125,6 +126,31 @@ def main():
                     f"{h.get('mem_kinds')} kinds / {h.get('mem_events')} touches")
             elif "track_last" in h:
                 say(f"  [{h['stage']}] {h['task']:8s} tracking {h['track_last']:.3f} think {h['think']:.2f}")
+        say()
+
+    # ---------------------------------------------------------------- F and D: against another life (S3)
+    if a.compare and os.path.exists(os.path.join(a.compare, "history.json")):
+        say(f"== against {a.compare} ==")
+        H = json.load(open(hf)) if os.path.exists(hf) else []
+        H0 = json.load(open(os.path.join(a.compare, "history.json")))
+        n_rounds = max([h["round"] for h in H if "round" in h] or [6])
+        for task in ("pushing", "picking"):
+            ref = [h["track_last"] for h in H0 if h.get("task") == task and h.get("stage") == "consolidated"]
+            mine = [(h["stage"], h["track_last"]) for h in H if h.get("task") == task and "track_last" in h]
+            if not ref or not mine:
+                continue
+            reach = next((st for st, v in mine if st.startswith("life ") and v >= ref[0]), None)
+            frac = int(reach.split()[1]) / n_rounds if reach else None
+            say(f"F   {task}: tracking " + ", ".join(f"{st} {v:.3f}" for st, v in mine) + f" | the other's final "
+                f"{ref[0]:.3f} | reached at {reach or 'never'}" + (f" ({frac:.0%} of the practice)" if frac else "") +
+                f"  => {'PASS' if frac is not None and frac <= 0.75 else 'FAIL'} (needs <= 75%)")
+        for task in ("pushing", "picking"):
+            T, T0 = load_tests(a.life, task), load_tests(a.compare, task)
+            if "emotion" in T and "emotion" in T0:
+                c, ps = paired(T["emotion"], T0["emotion"], PROTOCOLS)
+                cb, _ = paired(T["emotion"], T0["emotion"], SPACE_B)
+                say(f"    {task}: this life's emotion - the other's: {c[0]:+.3f} [{c[1]:+.3f}, {c[2]:+.3f}] over "
+                    f"{len(ps)} protocols" + (f"; space B {cb[0]:+.3f} [{cb[1]:+.3f}, {cb[2]:+.3f}]" if cb else ""))
         say()
 
     # ---------------------------------------------------------------- A, E, G on the record of the lives

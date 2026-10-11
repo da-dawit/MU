@@ -1539,3 +1539,22 @@ robot extremely good at manipulation."*
    never at test.
 
 S0 (implementation and unit tests on the Mac) begins.
+
+**ADR-E53 note (2026-10-11, S3 prepared during S2): how the grown MU raises generation 1** (math/17 §4; code
+`cw_mu4.Parent`, `cw_life5.py --parent`, `run_queue_cw5_s3.sh`).
+- **The parent watches every child's scene as if it were its own.** It uses its own world model, felt context, memory
+  and emotion, with its own body sated and whole: it never feels the child's body. What it sees of the child is the
+  visible hand: the grip commanded and the progress the child is heading for.
+- **Social referencing is a look.** A call opens a look for one decision period (10 steps). While the child looks, it
+  hears 1 + 10 × the parent's forecast of its own drive 10 steps ahead in that scene. Otherwise it hears 0, so silence
+  is a common input, and at test (no parent) the child is in a familiar state, not a broken one.
+- **The guiding hand is the parent's own planning**, for the guided children only, with the mental acts its emotion
+  chooses, in both tasks. CausalWorld's grasp program is no longer used.
+- **The caregiver's decision rule is unchanged** (relief learned from its own record against a care cost that rises
+  with age), and it starts with no record. The generations differ only in the parent.
+- **Nothing is copied.** The child's world model, emotion, memory and body sense start fresh, with the same seeds as
+  generation 0, so F is a paired comparison.
+- **Measurement.** Generation 1 is tracked after every round. F passes if it reaches generation 0's consolidated
+  tracking by round 4 of 6 or earlier (≤ 75% of the practice), without consolidation.
+- **The falsifier (D) runs alongside**: generation 0's life with an invulnerable body (no death, no wear, free
+  thinking), tested with the same standard body as every other arm.

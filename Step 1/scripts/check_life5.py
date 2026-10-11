@@ -101,5 +101,31 @@ loss = M4.train_affect(affect, segs, dev, steps=5, L=16, burn=4, batch=8, log=la
 r2 = M4.train_bodysense(bs, sen[0], sen[1], sen[2], sen[3], dev, steps=5, log=lambda *x: None)
 res.append(ok(np.isfinite(loss) and torch.isfinite(r2).all(), f"life: affect (loss {loss:.3f}) and body sense train "
               f"on what was lived"))
+
+# generation 1: a grown MU (here an untrained one) watches, answers looks, and guides with its own hand, in pushing too
+MK1 = dict(synergy=True, H=4, N=16, iters=1, elite=4, aim="imagined", approach_first=True, caution=0.0, feel_lr=0.01,
+           feel_gain=0.0, k_plan=3)
+pm = M4.Mind4(M.BodyWorld(dz=M.DZ, split=True, world_h=64, world_layers=2), dev, E, affect=M4.Affect(),
+              memory=M4.TouchMemory(dk=5), doubt=M4.Doubt(64 + 8), body_p=bp, explore=False, **MK1)
+par = M4.Parent(pm, bp); n_guide = [0]; g0 = par.guide
+
+
+def counted_guide(O, mask, touching=None):
+    n_guide[0] += int(mask.sum()); return g0(O, mask, touching)
+
+
+par.guide = counted_guide
+mind1 = M4.Mind4(m, dev, E, affect=M4.Affect(), memory=M4.TouchMemory(dk=5), doubt=M4.Doubt(64 + 8), body_p=bp, **MK1)
+mind1.rng = np.random.default_rng(4)
+pool1 = FakePool(E); rec1 = M4.LifeRecorder(E)
+F1, _, _, st1 = L.live(pool1, "pushing", mind1, M4.Body(E, M4.BodyParams()), rec1,
+                       M4.Caregiver(eps=1.0, rng=np.random.default_rng(2)), rng, ["P0"] * E, list(range(E)), T, 0.0,
+                       log=lambda *x: None, parent=par)
+xs = np.concatenate([sg["x"] for sg in rec1.segments()])
+res.append(ok(st1["calls"] > 0 and st1["heard"] > 0 and (xs[:, M4.NX - 2] > 0).any() and (xs[:, M4.NX - 2] == 0).any(),
+              f"parent: looks are answered ({st1['calls']} calls, {st1['heard']} steps heard) and silence is 0"))
+res.append(ok(st1["care"][3] > 0 and n_guide[0] > 0 and pool1.scripted == 0,
+              f"parent: its own hand guides in pushing ({st1['care'][3]} guides, {n_guide[0]} guided robot-steps, "
+              f"{pool1.scripted} scripted)"))
 print(f"\n{sum(res)} of {len(res)} checks pass")
 sys.exit(0 if all(res) else 1)

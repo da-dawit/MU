@@ -685,8 +685,9 @@ class Mind4(M.Mind):
         self.acts = new
 
     @torch.no_grad()
-    def act(self, O, body=None, age=None, touching=None):
+    def act(self, O, body=None, age=None, touching=None, only=None):
         """O (E, obs). body (E, 4) energy and wear (None: no body value). touching (E,) bool: the fingers on the cube.
+        only (E,) bool: plan for these robots alone (a parent's guiding hand); the others' targets are zero.
         Returns fingertip targets (E, 9); self.think holds each robot's imagination / THINK_REF."""
         s0 = M._T(dyn_state(O), self.dev)
         gp, gq = M._T(O[:, GPOS], self.dev), M._T(O[:, GQ], self.dev)
@@ -712,7 +713,7 @@ class Mind4(M.Mind):
         targets = torch.zeros(self.E, 9, device=self.dev); err = torch.zeros(self.E, device=self.dev)
         self.think[:] = 0
         for k, (N, iters, elite) in enumerate(THINK):
-            idx = np.nonzero(self.acts[:, 0] == k)[0]
+            idx = np.nonzero((self.acts[:, 0] == k) & (True if only is None else only))[0]
             if not len(idx):
                 continue
             it = torch.as_tensor(idx, device=self.dev)
@@ -840,3 +841,50 @@ class Mind4(M.Mind):
         x[:, o] = self.age / LIFE; o += 1
         assert o == NX
         return x
+
+
+# ------------------------------------------------------------------ the parent of the next generation
+class Parent:
+    """A grown MU raising the next generation (math/17 §4). It watches each child's scene as if it were its own, with its
+    own world model, felt context, memory and emotion, and its own body, sated and whole (it never feels the child's):
+      - social referencing: when the child calls (looks to it), its forecast of its own drive 10 steps ahead in that
+        scene reaches the child as one number, held for one decision period;
+      - guide: when the caregiver guides, the parent's own hand plans for that child, with the mental acts its emotion
+        chooses.
+    Watching, it sees what the child's hand visibly does: the grip it commands and the progress it is heading for. Nothing
+    is copied into the child; the child is born fresh."""
+
+    def __init__(self, mind: Mind4, body_p: BodyParams, look=10, scale=10.0):
+        self.mind, self.look, self.scale = mind, look, scale
+        E = mind.E; self.E = E
+        self.body = Body(E, body_p, invulnerable=True); self.body.standard()
+        self.felt = dict(e=self.body.e.copy(), w=self.body.w.copy(), de=np.full(E, -body_p.delta0, np.float32))
+        self.left = np.zeros(E, int); self.guided = np.zeros(E, bool); self.k10 = HORIZONS.index(10)
+        self.acts0 = torch.as_tensor(np.tile(DEFAULT_ACTS, (E, 1)), device=mind.dev)
+        mind.age = np.full(E, float(LIFE), np.float32)
+
+    def guide(self, O, mask, touching=None):
+        """Fingertip targets (E, 9) from the parent's own planning; meaningful for the robots in mask."""
+        self.guided = np.asarray(mask, bool).copy()
+        return self.mind.act(O, body=self.body.state(), age=np.full(self.E, float(LIFE), np.float32), touching=touching,
+                             only=self.guided)
+
+    def watch(self, O, A, O2, sense, key, child):
+        """Update the parent's view of every child's scene; returns its forecast of D 10 steps ahead (E,)."""
+        m = self.mind
+        lp = child.last_p.clone()
+        lp[torch.as_tensor(self.guided, device=m.dev)] = m.last_p[torch.as_tensor(self.guided, device=m.dev)]
+        m.last_p = lp; m.expect = child.expect                                    # the child's visible hand
+        m.observe(O, A, O2, felt=self.felt, sense=sense, mem_key=key)
+        self.guided[:] = False
+        with torch.no_grad():
+            d = m.affect.predict(m.zv, self.acts0).mean(0)[:, self.k10]
+        return d.cpu().numpy().astype(np.float32)
+
+    def message(self, d10, call):
+        """What the child hears: while it is looking (a call opens a look), 1 + scale x the parent's forecast, so an
+        answer is never mistaken for silence (0)."""
+        self.left[np.asarray(call, bool)] = self.look
+        msg = np.where(self.left > 0, 1.0 + self.scale * np.clip(d10, 0.0, 1.0), 0.0).astype(np.float32)
+        self.left = np.maximum(self.left - 1, 0)
+        return msg

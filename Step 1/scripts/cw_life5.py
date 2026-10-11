@@ -43,9 +43,10 @@ def mem_key(mind, O):
     return np.concatenate([z, 5 * (O[:, CSIZE][:, :1] / 0.065)], 1).astype(np.float32)   # size weighs like a felt dim
 
 
-def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, guide_T=40, log=print):
+def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, guide_T=40, log=print, parent=None):
     """One episode of life for every robot of a pool. Returns fractional success (E, T), the experience for the world
-    model, the senses for the body-sense model, and what happened."""
+    model, the senses for the body-sense model, and what happened. parent (M4.Parent, generation >= 1): a grown MU who
+    watches, answers the child's looks with its own forecast, and guides with its own hand in both tasks."""
     E = len(pool); O = pool.protocol(task, names, seeds)
     S, A, S2, EFF, FRC = [], [], [], [], []
     F = np.zeros((E, ep_len), np.float32)
@@ -54,7 +55,8 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
     shift_t = np.where(rng.uniform(size=E) < shift_p, rng.integers(lo, hi, E), -1)
     pend = []; touching = np.zeros(E, bool); ev_prev = np.zeros(E, np.int64)
     x_prev = None; D_prev = wi_prev = act_prev = None
-    st = dict(calls=0, care=np.zeros(4, int), deaths=0, shifts=int((shift_t >= 0).sum()), think=[], energy=[], wear=[])
+    st = dict(calls=0, care=np.zeros(4, int), deaths=0, shifts=int((shift_t >= 0).sum()), think=[], energy=[], wear=[],
+              heard=0)
     for t in range(ep_len):
         sh = np.nonzero(shift_t == t)[0]                                        # the world shifts under it
         if len(sh):
@@ -70,14 +72,17 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
         calls = mind.call & body.alive & (guide == 0)
         st["calls"] += int(calls.sum())
         c = care.respond(calls, body.age) if care is not None else np.zeros(E, np.int64)
-        if task != "picking":
-            c[c == 3] = 0                                                       # a guided hand only for picking
+        if task != "picking" and parent is None:
+            c[c == 3] = 0                                                       # CausalWorld's program: picking only
         for i in np.nonzero(c > 0)[0]:
             pend.append((i, int(c[i]), float(body.age[i]), float(body.D()[i]), t)); st["care"][c[i]] += 1
         fed[c == 1] = care.feed_amt if care is not None else 0.0
         soothe[c == 2] = 50
         start = c == 3; guide[start] = guide_T
-        if (guide > 0).any():                                                   # the caregiver's hand guides
+        if (guide > 0).any() and parent is not None:                            # the grown MU's own hand guides
+            Ag = parent.guide(O, guide > 0, touching)
+            Am[guide > 0] = Ag[guide > 0]
+        elif (guide > 0).any():                                                 # the caregiver's hand guides
             if start.any():
                 pool.call_all("scripted", ["reset" if s else None for s in start])
             out = pool.call_all("scripted", ["act" if g > 0 else None for g in guide])
@@ -88,7 +93,11 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
         O2, _, _, I, sense = pool.step(Ax, sense=True)
         fs = np.array([i["fractional_success"] for i in I], np.float32)
         felt = body.step(O, Ax, O2, sense, fs, mind.think, call=calls, fed=fed, soothe=np.where(soothe > 0, 3.0, 1.0))
-        x = mind.observe(O, Ax, O2, felt=felt, sense=sense, mem_key=mem_key(mind, O2))
+        msg = None
+        if parent is not None:                                                  # it watches; a look is answered
+            msg = parent.message(parent.watch(O, Ax, O2, sense, mem_key(parent.mind, O2), mind), calls)
+            st["heard"] += int((msg > 0).sum())
+        x = mind.observe(O, Ax, O2, felt=felt, sense=sense, mem_key=mem_key(mind, O2), parent_msg=msg)
         touching = (sense["tip_force_cube"] > 0.2).sum(1) >= 2
         died = np.nonzero(felt["died"])[0]
         if len(died):                                                           # a life ends: its last moment, drive 1
@@ -139,6 +148,8 @@ def main():
     ap.add_argument("--body_task", default="{}", help="JSON: per-task overrides, e.g. each task's food rate k_f "
                     "(each task breaks even at its own success, OBS 5.118)")
     ap.add_argument("--lam_body", type=float, default=50.0)
+    ap.add_argument("--parent", default="", help="a grown MU's life directory: it raises this generation (math/17 §4)")
+    ap.add_argument("--track_every", type=int, default=3, help="practice rounds between tracking (generation 1: 1)")
     ap.add_argument("--calibrate", action="store_true")
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--reflex", type=float, default=0.05)
@@ -207,6 +218,18 @@ def main():
     recs = {t: M4.LifeRecorder(W) for t in tasks}
     carry = {t: affect.init_state(W, dev) for t in tasks}
     SENSE = {"S": [], "A": [], "EFF": [], "FRC": []}; hist = []; doubt_all = []
+    par = load_parent(a.parent, dev) if a.parent else None
+
+    def parent_for(t, r):
+        """The grown MU, fresh each episode (its view of the children starts anew), its memory its own and growing."""
+        if par is None:
+            return None
+        pbp = M4.BodyParams(**par["ck"].get("body_task", {}).get(t, par["ck"]["body"]))
+        pm = M4.Mind4(par["m"], dev, W, affect=par["affect"], bodysense=par["bsense"], memory=par["memory"],
+                      doubt=par["doubt"], body_p=pbp, lam_body=par["ck"].get("lam_body", a.lam_body),
+                      compile=a.compile or None, seed=a.seed + 500 + r, explore=False,
+                      **{**MK[t], "N": 250, "iters": 3, "elite": 25})
+        return M4.Parent(pm, pbp)
 
     def track(stage):
         """Progress: MU v4 on the tracking worlds, a standard body, no learning, no caregiver, no shifts."""
@@ -227,7 +250,8 @@ def main():
                             **{**MK[t], "N": 250, "iters": 3, "elite": 25})
             mind.h, mind.zs = carry[t]                                           # emotion carries across rounds
             n, s = names_seeds()
-            F, d, sen, st = live(pools[t], t, mind, bodies[t], recs[t], care, rng, n, s, a.ep, a.shift_p, log=log)
+            F, d, sen, st = live(pools[t], t, mind, bodies[t], recs[t], care, rng, n, s, a.ep, a.shift_p, log=log,
+                                 parent=parent_for(t, r))
             X.add(d)
             for k, v in zip(("S", "A", "EFF", "FRC"), sen):
                 SENSE[k].append(v)
@@ -241,7 +265,8 @@ def main():
             hist.append({k: (v.tolist() if isinstance(v, np.ndarray) else v) for k, v in st.items()})
             log(f"[life {r + 1}] {t:8s} last fs {st['F_last']:.3f} | energy {st['energy']:.2f} wear {st['wear']:.3f} "
                 f"deaths {st['deaths']} | think {st['think']:.2f} | calls {st['calls']} care {st['care'].tolist()} | "
-                f"shifts {st['shifts']} | memory {len(memory.protos)} kinds, {memory.events} touches")
+                f"shifts {st['shifts']} | memory {len(memory.protos)} kinds, {memory.events} touches" +
+                (f" | heard the parent {st['heard']}" if par is not None else ""))
             if doubt_all:                                                       # emotion -> memory, on all touches
                 HZ = np.stack([h_ for h_, _ in doubt_all]); ch = np.array([c_ for _, c_ in doubt_all])
                 M4.fit_doubt(doubt.cpu(), HZ, ch); doubt.to(dev)
@@ -250,7 +275,7 @@ def main():
         M4.train_bodysense(bsense, S_, A_, E_, F_, dev, steps=1000 if not a.smoke else 50, log=log)
         segs = [sg for t in tasks for sg in recs[t].segments()]
         M4.train_affect(affect, segs, dev, steps=a.affect_steps, log=log, seed=a.seed + r)
-        if (r + 1) % 3 == 0 or a.smoke:
+        if (r + 1) % a.track_every == 0 or a.smoke:
             track(f"life {r + 1}")
         json.dump(hist, open(os.path.join(a.out, "history.json"), "w"), indent=1)
     if a.final_epochs:                                                        # 4. consolidation
@@ -264,7 +289,7 @@ def main():
                 "Z": X.Z.detach().cpu()[:X.n_ep]}, os.path.join(a.out, "model.pt"))
     torch.save({"affect": affect.state_dict(), "fitted": affect.fitted, "bodysense": bsense.state_dict(),
                 "doubt": doubt.state_dict(), "body": vars(bp), "body_task": {t: vars(bps[t]) for t in tasks},
-                "lam_body": a.lam_body}, os.path.join(a.out, "mind4.pt"))
+                "lam_body": a.lam_body, "parent": a.parent}, os.path.join(a.out, "mind4.pt"))
     pickle.dump({"memory": memory, "caregiver": care}, open(os.path.join(a.out, "memory_caregiver.pkl"), "wb"))
     segs = [sg for t in tasks for sg in recs[t].segments()]
     np.savez_compressed(os.path.join(a.out, "lives.npz"), **{f"{k}_{i}": sg[k] for i, sg in enumerate(segs)
@@ -275,6 +300,17 @@ def main():
     for p_ in list(pools.values()) + list(tracks.values()):
         p_.close()
     log("life lived; everything saved")
+
+
+def load_parent(life, dev):
+    """A grown MU from its life directory: world model, emotion, body sense, doubt and memory (its own copy)."""
+    ck = torch.load(os.path.join(life, "mind4.pt"), map_location=dev)
+    affect = M4.Affect().to(dev); affect.load_state_dict(ck["affect"]); affect.fitted = ck["fitted"]
+    bsense = M4.BodySense().to(dev); bsense.load_state_dict(ck["bodysense"])
+    doubt = M4.Doubt(affect.dh + 8).to(dev); doubt.load_state_dict(ck["doubt"])
+    memory = pickle.load(open(os.path.join(life, "memory_caregiver.pkl"), "rb"))["memory"]
+    return dict(m=M.load_model(os.path.join(life, "model.pt"), dev), ck=ck, affect=affect, bsense=bsense, doubt=doubt,
+                memory=memory)
 
 
 def calibrate(SENSE, hist, bp, log):
