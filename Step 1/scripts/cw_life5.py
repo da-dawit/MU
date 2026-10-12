@@ -92,7 +92,7 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
             st["alone"] += [int((calls & ~present).sum()), int((free & ~present).sum())]
             free = free & present                                               # by need, where someone is there
             for k_, m_ in (("needy", body.e < 0.3), ("sated", body.e > 0.7)):
-                st[k_] += [int((calls & m_).sum()), int((free & m_).sum())]
+                st[k_] += [int((calls & free & m_).sum()), int((free & m_).sum())]
         st["alive_steps"] += int(body.alive.sum()); st["needy_steps"] += int((body.alive & (body.e < 0.3)).sum())
         c = care.respond(calls & present, body.age) if care is not None else np.zeros(E, np.int64)
         if task != "picking" and parent is None:
