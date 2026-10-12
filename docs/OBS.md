@@ -5738,3 +5738,90 @@ while the fixed arm never calls. C1 would then have measured calling, not emotio
   - The check now trains for the life's budget and judges 40 cue lives, not one.
 
 **S2 restarted at 05:45:55 UTC.**
+
+### 5.125 S2 verdicts: generation 0 grew an emotion that is used and valenced, but thrifty, and it does not yet pay (2026-10-12, box 70.69.192.6)
+
+The run of OBS 5.124 (life 05:45–07:39 UTC, tests until 09:00; everything pulled to
+`results/box_cw/cw_life5_g0`, and streamed to W&B).
+
+**The life.**
+- **Pushing:** training fs rose 0.60 → 0.82 over six rounds, with 11–33 deaths per round. Tracking: 0.833 after
+  round 3 (at the default thinking), 0.886 after round 6 (at 0.68 of it), and 0.845 consolidated (at 0.45).
+- **Picking:** training fs 0.02–0.06, deaths 30–161 per round, tracking 0.002–0.009. Most pickers cannot feed
+  themselves and live on the caregiver's care.
+- **The caregiver learned what helps:** meals for young children, and in picking, guiding (learned relief 0.05 in the
+  youngest band). It weaned: meals fell from 1,051 in round 2 to 231 in round 6.
+
+**The tests** (CausalWorld P0–P11, 100 episodes each, standard body, no one there):
+
+| | pushing | think | picking | think |
+|---|---|---|---|---|
+| emotion | 0.813 | 0.46 | 0.048 | 0.58 |
+| fixed (MU v2.4's default acts) | 0.837 | 1.00 | 0.069 | 0.83 |
+| memory off | (5 protocols) | | 0.074 | 0.37 |
+
+Pushing per protocol, emotion against fixed:
+
+| | P0 | P1 | P2 | P3 | P4 | P5 | P6 | P7 | P8 | P9 | P10 | P11 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| emotion | .92 | .96 | .94 | .89 | .94 | .91 | .70 | .87 | .67 | .57 | .80 | .57 |
+| fixed | .95 | .95 | .92 | .90 | .96 | .89 | .80 | .90 | .67 | .61 | .82 | .68 |
+
+By space: A 0.899 against 0.909; B 0.693 against 0.736.
+
+**Verdicts (math/17 §5 and §8, frozen):**
+- **C1 FAIL:** emotion − fixed = −0.024 [−0.040, −0.008]; space B −0.043 [−0.078, −0.007].
+- **C1′ FAIL:** 46% of the compute, but the score differs by more than 0.01.
+- **C2 FAIL:** picking 0.048 (needs ≥ 0.15); emotion − fixed −0.021 [−0.030, −0.012].
+- **B1** (the lesions on P0, P6, P8, P9, P11):
+  - z clamped to its mean: emotion − lesion +0.041 [+0.005, +0.079], **used**. But the clamped mind thinks at 0.12, so
+    much of this is the thinking that emotion sets.
+  - z shuffled across robots: −0.022 [−0.054, +0.011], **not shown**. Another robot's feelings do as well, so what
+    matters is the level of feeling, not which robot it belongs to.
+- **M3 PASS for pushing:** memory off costs +0.046 [+0.012, +0.081]. **For picking, no:** memory off does better by
+  0.025 [0.015, 0.036].
+- **M4 PASS:** emotion telling memory when to doubt itself is worth +0.048 [+0.013, +0.084] in pushing.
+- **A1 FAIL:** lag-20 autocorrelation of slow z 0.70 against the act scores' 0.58; it needs a 0.2 lead.
+- **A2 PASS:** z along its valence direction correlates with future drive, beyond current energy and wear, at partial
+  r = +0.41.
+- **A3 FAIL:** Cohen's d for |Δz| after a shift −0.15, after a drop 0.12, after a wear onset 0.37.
+- **A4 PASS:** clamping z at ±2 SD along valence moves every act:
+  - thinking hard 0.12 / 0.05;
+  - caution 0.03 / 0.71;
+  - hold 0.21 / 0.94;
+  - call 0.78 / 0.14.
+
+  Bad feeling makes MU cautious and holding, good feeling makes it call.
+- **E0 not shown:** the call rate with someone there is 0.31, alone 0.25.
+- **E1 FAIL:** the call rate when needy is 0.28, when sated 0.33.
+- **E2 PASS (weakly):** the call rate when young is 0.29, when old 0.26.
+- **M1:** after a drop, the next grip on that kind is +0.22 mm firmer; the next touch is still dropped 47% of the time
+  (n 890).
+
+**What it means.**
+1. **An emotion grew, and it is real in the functional sense:**
+   - it forecasts the body beyond what the body reports now (A2);
+   - it causally sets MU's mental acts in coherent directions (A4);
+   - removing it (z_mean), or memory (M3), or the emotion→memory link (M4) costs pushing about 0.04–0.05.
+   No ground truth was used.
+2. **It is thrifty, and the thrift costs score where the world is new.**
+   - Emotion values the body, and in this body thinking costs energy now, while the food better plans bring is small
+     and slow. So it thinks at 46% of the default and gives up 0.024. Most of that is in space B: P6 −0.10, P11
+     −0.11, the unfamiliar worlds where more imagination pays.
+   - Emotion buys efficiency, not yet performance. The body's prices decide which, and in this body, success is not
+     worth much more thought.
+3. **Picking is still blocked by the motor skill,** not by emotion (tracking ≤ 0.009). Memory's anticipatory grip
+   does not help yet (memory off is better), because the grips it remembers were held by guided hands, not its own.
+4. **The social side is weak:**
+   - calls do not follow need or presence (E0, E1);
+   - weaning is barely visible (E2);
+   - the caregiver mostly fed the young, regardless of need.
+
+**Next, before more box time:**
+- **Make success worth thought, inside the body's own terms.** Thinking is priced against food; in space B, the
+  forecast cannot know that more thought pays, because it rarely tried it there. Candidates, to be weighed in an ADR:
+  - food from success that scales with surprise (novel success is worth more, as curiosity predicts);
+  - or a cheaper think tier;
+  - or emotion's exploration aimed at thinking where the world model is surprised.
+- **S3 (generation 1, and the invulnerable falsifier)** is not run yet. The falsifier is what tells whether A2, A4 and
+  B1 come from vulnerability. It is the next box stage worth paying for once the thrift question is settled.

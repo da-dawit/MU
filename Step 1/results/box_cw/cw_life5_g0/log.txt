@@ -1,0 +1,45 @@
+05:46:04 MU v4 life: tasks ['pushing', 'picking'], 256 robots each, caregiver answer, invulnerable False, fixed False, bodies pushing BodyParams(delta0=0.001, k_m=0.000665, tau_ref=0.36, k_t=0.00106, k_f=0.00484, k_c=0.03, k_w=0.0008, phi_comfort=1.67, phi_ref=1.67, k_i=0.02, v_imp=0.3, eta=0.0005, rest_heal=0.05, c_w=0.5, e_born=0.8, e_test=0.7, dt=0.04, contact_on=0.2); picking BodyParams(delta0=0.001, k_m=0.000665, tau_ref=0.36, k_t=0.00106, k_f=0.1, k_c=0.03, k_w=0.0008, phi_comfort=1.67, phi_ref=1.67, k_i=0.02, v_imp=0.3, eta=0.0005, rest_heal=0.05, c_w=0.5, e_born=0.8, e_test=0.7, dt=0.04, contact_on=0.2)
+05:46:39 babbled 256000 transitions in 35s
+05:46:56 model fit, normalized val MSE: joints (felt) 0.165, tips (felt) 0.070, cube pos (felt) 0.135, cube rot (felt) 0.299, cube vel (felt) 0.420, joints (unfelt) 0.171, tips (unfelt) 0.075, cube pos (unfelt) 0.135, cube rot (unfelt) 0.299, cube vel (unfelt) 0.420
+05:49:41 model fit, normalized val MSE: joints (felt) 0.463, tips (felt) 0.180, cube pos (felt) 0.112, cube rot (felt) 0.231, cube vel (felt) 0.339, joints (unfelt) 0.479, tips (unfelt) 0.189, cube pos (unfelt) 0.116, cube rot (unfelt) 0.234, cube vel (unfelt) 0.343
+05:52:39 model fit, normalized val MSE: joints (felt) 0.447, tips (felt) 0.152, cube pos (felt) 0.160, cube rot (felt) 0.265, cube vel (felt) 0.406, joints (unfelt) 0.508, tips (unfelt) 0.174, cube pos (unfelt) 0.164, cube rot (unfelt) 0.267, cube vel (unfelt) 0.412
+05:55:54 model fit, normalized val MSE: joints (felt) 0.438, tips (felt) 0.142, cube pos (felt) 0.181, cube rot (felt) 0.277, cube vel (felt) 0.446, joints (unfelt) 0.541, tips (unfelt) 0.171, cube pos (unfelt) 0.236, cube rot (unfelt) 0.289, cube vel (unfelt) 0.470
+05:59:51 [life 1] pushing  last fs 0.602 (mean 0.545) | energy 0.73 (needy 4%) wear 0.022 deaths 11 | effort 1.61 think 1.13 | calls 654 (rate needy 0.22, sated 0.13, alone 0.12) care [0, 358, 101, 0] | shifts 62 | memory 20 kinds, 972 touches
+06:03:08 [life 1] picking  last fs 0.021 (mean 0.025) | energy 0.42 (needy 12%) wear 0.014 deaths 30 | effort 1.46 think 0.94 | calls 629 (rate needy 0.36, sated 0.14, alone 0.11) care [0, 362, 0, 65] | shifts 69 | memory 31 kinds, 3040 touches
+06:04:47 model fit, normalized val MSE: joints (felt) 0.368, tips (felt) 0.114, cube pos (felt) 0.164, cube rot (felt) 0.242, cube vel (felt) 0.391, joints (unfelt) 0.472, tips (unfelt) 0.143, cube pos (unfelt) 0.167, cube rot (unfelt) 0.248, cube vel (unfelt) 0.394
+06:04:49 body sense fit, R^2 effort 0.80 0.76 0.77 | force 0.49 0.38 0.54
+06:07:06 affect fit on 512 lives (127085 steps), 1500 steps: loss 0.02865
+06:10:17 [life 2] pushing  last fs 0.638 (mean 0.525) | energy 0.70 (needy 5%) wear 0.031 deaths 12 | effort 1.62 think 0.65 | calls 2489 (rate needy 2.91, sated 0.44, alone 0.26) care [0, 1051, 7, 0] | shifts 72 | memory 46 kinds, 4338 touches
+06:13:01 [life 2] picking  last fs 0.041 (mean 0.045) | energy 0.35 (needy 11%) wear 0.025 deaths 63 | effort 1.73 think 0.58 | calls 2594 (rate needy 1.94, sated 0.42, alone 0.28) care [0, 982, 1, 18] | shifts 77 | memory 46 kinds, 6770 touches
+06:14:56 model fit, normalized val MSE: joints (felt) 0.314, tips (felt) 0.094, cube pos (felt) 0.160, cube rot (felt) 0.248, cube vel (felt) 0.390, joints (unfelt) 0.427, tips (unfelt) 0.124, cube pos (unfelt) 0.164, cube rot (unfelt) 0.254, cube vel (unfelt) 0.394
+06:14:58 body sense fit, R^2 effort 0.80 0.77 0.78 | force 0.52 0.43 0.59
+06:17:16 affect fit on 553 lives (245964 steps), 1500 steps: loss 0.08718
+06:29:28 [life 3] pushing  last fs 0.795 (mean 0.700) | energy 0.53 (needy 17%) wear 0.013 deaths 33 | effort 1.16 think 2.13 | calls 994 (rate needy 0.15, sated 0.26, alone 0.16) care [0, 105, 0, 0] | shifts 77 | memory 47 kinds, 7733 touches
+06:36:42 [life 3] picking  last fs 0.046 (mean 0.046) | energy 0.30 (needy 24%) wear 0.011 deaths 141 | effort 1.45 think 1.59 | calls 1142 (rate needy 0.33, sated 0.39, alone 0.22) care [0, 544, 1, 48] | shifts 66 | memory 48 kinds, 9103 touches
+06:38:55 model fit, normalized val MSE: joints (felt) 0.256, tips (felt) 0.077, cube pos (felt) 0.151, cube rot (felt) 0.240, cube vel (felt) 0.375, joints (unfelt) 0.380, tips (unfelt) 0.110, cube pos (unfelt) 0.157, cube rot (unfelt) 0.244, cube vel (unfelt) 0.379
+06:38:57 body sense fit, R^2 effort 0.80 0.78 0.79 | force 0.54 0.46 0.61
+06:41:21 affect fit on 628 lives (348142 steps), 1500 steps: loss 0.09316
+06:43:15 [life 3] pushing  tracking: last fs 0.833 (>0.9: 0.53) | think 1.00
+06:44:36 [life 3] picking  tracking: last fs 0.002 (>0.9: 0.00) | think 0.80
+06:47:26 [life 4] pushing  last fs 0.771 (mean 0.685) | energy 0.71 (needy 14%) wear 0.013 deaths 23 | effort 1.37 think 0.60 | calls 1334 (rate needy 0.09, sated 0.49, alone 0.21) care [0, 427, 7, 0] | shifts 82 | memory 55 kinds, 10548 touches
+06:50:16 [life 4] picking  last fs 0.050 (mean 0.063) | energy 0.36 (needy 13%) wear 0.005 deaths 65 | effort 1.51 think 0.63 | calls 1266 (rate needy 0.35, sated 0.54, alone 0.28) care [0, 218, 0, 345] | shifts 63 | memory 56 kinds, 11594 touches
+06:52:45 model fit, normalized val MSE: joints (felt) 0.233, tips (felt) 0.067, cube pos (felt) 0.139, cube rot (felt) 0.227, cube vel (felt) 0.351, joints (unfelt) 0.363, tips (unfelt) 0.102, cube pos (unfelt) 0.146, cube rot (unfelt) 0.231, cube vel (unfelt) 0.358
+06:52:47 body sense fit, R^2 effort 0.81 0.78 0.79 | force 0.56 0.46 0.63
+06:55:05 affect fit on 802 lives (465809 steps), 1500 steps: loss 0.09412
+06:59:17 [life 5] pushing  last fs 0.813 (mean 0.723) | energy 0.57 (needy 8%) wear 0.007 deaths 18 | effort 1.15 think 1.06 | calls 4117 (rate needy 0.72, sated 0.86, alone 0.62) care [0, 642, 10, 0] | shifts 79 | memory 62 kinds, 12684 touches
+07:03:33 [life 5] picking  last fs 0.058 (mean 0.062) | energy 0.18 (needy 34%) wear 0.008 deaths 161 | effort 1.39 think 0.92 | calls 1795 (rate needy 0.68, sated 1.38, alone 0.52) care [0, 0, 0, 426] | shifts 70 | memory 62 kinds, 13784 touches
+07:06:19 model fit, normalized val MSE: joints (felt) 0.213, tips (felt) 0.059, cube pos (felt) 0.135, cube rot (felt) 0.222, cube vel (felt) 0.339, joints (unfelt) 0.341, tips (unfelt) 0.094, cube pos (unfelt) 0.145, cube rot (unfelt) 0.226, cube vel (unfelt) 0.348
+07:06:22 body sense fit, R^2 effort 0.81 0.78 0.79 | force 0.58 0.48 0.64
+07:08:47 affect fit on 890 lives (573092 steps), 1500 steps: loss 0.08961
+07:12:51 [life 6] pushing  last fs 0.816 (mean 0.697) | energy 0.72 (needy 11%) wear 0.016 deaths 14 | effort 1.42 think 0.77 | calls 631 (rate needy 0.09, sated 0.20, alone 0.10) care [0, 231, 0, 0] | shifts 79 | memory 64 kinds, 14392 touches
+07:16:06 [life 6] picking  last fs 0.040 (mean 0.052) | energy 0.27 (needy 19%) wear 0.008 deaths 66 | effort 1.47 think 0.68 | calls 845 (rate needy 0.27, sated 0.40, alone 0.18) care [0, 1, 1, 428] | shifts 74 | memory 64 kinds, 15558 touches
+07:19:09 model fit, normalized val MSE: joints (felt) 0.192, tips (felt) 0.053, cube pos (felt) 0.129, cube rot (felt) 0.212, cube vel (felt) 0.325, joints (unfelt) 0.321, tips (unfelt) 0.087, cube pos (unfelt) 0.161, cube rot (unfelt) 0.243, cube vel (unfelt) 0.339
+07:19:11 body sense fit, R^2 effort 0.81 0.79 0.80 | force 0.58 0.48 0.64
+07:21:28 affect fit on 1069 lives (690346 steps), 1500 steps: loss 0.08893
+07:23:01 [life 6] pushing  tracking: last fs 0.886 (>0.9: 0.68) | think 0.68
+07:24:02 [life 6] picking  tracking: last fs 0.003 (>0.9: 0.00) | think 0.32
+07:31:35 model fit, normalized val MSE: joints (felt) 0.196, tips (felt) 0.050, cube pos (felt) 0.127, cube rot (felt) 0.220, cube vel (felt) 0.321, joints (unfelt) 0.340, tips (unfelt) 0.084, cube pos (unfelt) 0.700, cube rot (unfelt) 0.712, cube vel (unfelt) 1.061
+07:36:08 affect fit on 1069 lives (690346 steps), 3000 steps: loss 0.08362
+07:37:41 [consolidated] pushing  tracking: last fs 0.845 (>0.9: 0.40) | think 0.45
+07:38:50 [consolidated] picking  tracking: last fs 0.009 (>0.9: 0.00) | think 0.56
+07:39:11 life lived; everything saved

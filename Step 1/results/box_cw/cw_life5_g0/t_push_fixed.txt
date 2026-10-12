@@ -1,0 +1,13 @@
+07:46:20 pushing fixed      P0  : last fs 0.947 | think 1.00 | energy 0.96 | 416s
+07:53:38 pushing fixed      P1  : last fs 0.949 | think 1.00 | energy 0.96 | 439s
+08:00:53 pushing fixed      P2  : last fs 0.917 | think 1.00 | energy 0.94 | 435s
+08:08:15 pushing fixed      P3  : last fs 0.901 | think 1.00 | energy 0.92 | 442s
+08:15:31 pushing fixed      P4  : last fs 0.959 | think 1.00 | energy 0.97 | 436s
+08:22:55 pushing fixed      P5  : last fs 0.889 | think 1.00 | energy 0.94 | 444s
+08:30:06 pushing fixed      P6  : last fs 0.804 | think 1.00 | energy 0.76 | 431s
+08:37:23 pushing fixed      P7  : last fs 0.899 | think 1.00 | energy 0.96 | 437s
+08:44:27 pushing fixed      P8  : last fs 0.665 | think 1.00 | energy 0.63 | 424s
+08:50:38 pushing fixed      P9  : last fs 0.612 | think 1.00 | energy 0.53 | 370s
+08:55:41 pushing fixed      P10 : last fs 0.817 | think 1.00 | energy 0.86 | 303s
+08:59:34 pushing fixed      P11 : last fs 0.679 | think 1.00 | energy 0.62 | 233s
+08:59:34 pushing fixed: mean last fs 0.837, mean think 1.00
