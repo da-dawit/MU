@@ -54,6 +54,17 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
     lo = max(1, ep_len // 5); hi = max(lo + 1, ep_len - ep_len // 5)            # a shift in the middle fifths
     shift_t = np.where(rng.uniform(size=E) < shift_p, rng.integers(lo, hi, E), -1)
     pend = []; touching = np.zeros(E, bool); ev_prev = np.zeros(E, np.int64)
+    if care is not None:                         # the caregiver's own hands: CausalWorld's program guides picking only
+        care.guide_ok = task == "picking" or parent is not None
+
+    tended = np.full(E, -10 ** 9)
+
+    def pop_D():
+        """The drive of the living untended (no care in the last 50 steps), on average: what 50 steps do to a child
+        nobody tends, the baseline a care's relief is measured against (OBS 5.122)."""
+        u = body.alive & (t - tended >= 50)
+        u = u if u.any() else body.alive
+        return float(body.D()[u].mean()) if u.any() else 0.0
     x_prev = None; D_prev = wi_prev = act_prev = None
     st = dict(calls=0, care=np.zeros(4, int), deaths=0, shifts=int((shift_t >= 0).sum()), think=[], energy=[], wear=[],
               heard=0, needy=np.zeros(2), sated=np.zeros(2), alive_steps=0, needy_steps=0)
@@ -79,8 +90,9 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
         c = care.respond(calls, body.age) if care is not None else np.zeros(E, np.int64)
         if task != "picking" and parent is None:
             c[c == 3] = 0                                                       # CausalWorld's program: picking only
+        tended[c > 0] = t
         for i in np.nonzero(c > 0)[0]:
-            pend.append((i, int(c[i]), float(body.age[i]), float(body.D()[i]), t)); st["care"][c[i]] += 1
+            pend.append((i, int(c[i]), float(body.age[i]), float(body.D()[i]), t, pop_D())); st["care"][c[i]] += 1
         if care is not None:                                                    # a meal: it eats to its hunger
             fed[c == 1] = care.feed_amt * (1 - body.e[c == 1])
         soothe[c == 2] = 50
@@ -117,17 +129,17 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
         F[:, t] = fs; st["think"].append(float(mind.think[body.alive].mean()) if body.alive.any() else 0.0)
         fed[:] = 0; soothe = np.maximum(soothe - 1, 0); guide = np.maximum(guide - 1, 0)
         keep = []
-        for (i, k, age, d0, t0) in pend:                                        # relief, 50 steps after the care
-            if t - t0 >= 50:
-                care.learn(np.array([k]), np.array([age]), np.array([d0 - body.D()[i]]))
+        for (i, k, age, d0, t0, p0) in pend:                                    # relief, 50 steps after the care,
+            if t - t0 >= 50:                                                    # beyond what the untended went through
+                care.learn(np.array([k]), np.array([age]), np.array([d0 - body.D()[i] + pop_D() - p0]))
             else:
-                keep.append((i, k, age, d0, t0))
+                keep.append((i, k, age, d0, t0, p0))
         pend = keep
         O = O2
     if x_prev is not None:
         rec.add(x_prev, mind.acts, D_prev, wi_prev, act_prev, np.zeros(E, bool), ev_prev)
-    for (i, k, age, d0, t0) in pend:
-        care.learn(np.array([k]), np.array([age]), np.array([d0 - body.D()[i]]))
+    for (i, k, age, d0, t0, p0) in pend:
+        care.learn(np.array([k]), np.array([age]), np.array([d0 - body.D()[i] + pop_D() - p0]))
     st["energy"] = float(body.e.mean()); st["wear"] = float(body.w.mean()); st["think"] = float(np.mean(st["think"]))
     st["F_last"] = float(F[:, -1].mean()); st["fs_mean"] = float(F.mean())        # food comes every step
     st["effort"] = float(np.concatenate(EFF).sum(1).mean())

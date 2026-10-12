@@ -5620,3 +5620,30 @@ dies. S2 now runs the report on the box before marking the stage done.
 3. S2, about 2 h 15 min.
 
 Then, if S2 justifies it, `launch_cw5.sh <ip> <port> run_queue_cw5_s3.sh` (about 2 h).
+
+### 5.122 S2 stopped after round 1 again: the caregiver measured relief without a baseline (2026-10-12, box 70.69.192.6)
+
+The smoke passed on the new box (96-core EPYC 7K62, RTX PRO 6000). Every changed path ran on the real simulator, and
+W&B took the files. S2 started at 03:49 UTC.
+
+**Round 1:**
+- **Pushing:** last fs 0.626 (mean 0.560), energy 0.51, 38 deaths (15%). Calls were 645, at the same 10% rate when
+  needy and when sated (emotion is not fitted yet, so these are exploration), against 6,513 calls before OBS 5.121.
+- **Picking:** last fs 0.021, energy 0.12, **164 deaths of 256**. The caregiver answered 128 calls, every one by
+  guiding the hand, and **fed no one**.
+
+**Why.** The caregiver learned relief as the child's drive at the call minus its drive 50 steps later.
+- Every child is draining, so even a good meal showed little or negative relief. The caregiver learned that feeding
+  does not help and turned to guiding, whose untried prior was higher.
+- In pushing, where generation 0 has no hand to guide with, those answers were converted to nothing.
+- So the starving pickers called, paid 0.10 per call, and were not fed.
+
+**Fixed** (checks 13/13 for the life; MU v4's 20/20 unchanged):
+- **Relief is measured against the untended.** A care's relief is the child's drop in drive over the next 50 steps
+  minus the drop of the living children nobody tended in that window. The new check: in a draining population, the
+  learned relief of a meal is +0.019. Measured as before, it comes out about zero or negative.
+- **The caregiver knows its hands.** In generation 0 it cannot choose to guide in pushing; in generation 1 the
+  parent's hand can guide both tasks.
+
+Round 1's data (`results/cw_life5_g0_carebias` on the box) is set aside. S2 restarts from the beginning with
+everything else unchanged.

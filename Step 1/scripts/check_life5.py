@@ -114,6 +114,26 @@ r2 = M4.train_bodysense(bs, sen[0], sen[1], sen[2], sen[3], dev, steps=5, log=la
 res.append(ok(np.isfinite(loss) and torch.isfinite(r2).all(), f"life: affect (loss {loss:.3f}) and body sense train "
               f"on what was lived"))
 
+# the caregiver's relief: in a population that drains, a meal still relieves (measured against the untended)
+cg = M4.Caregiver(eps=0.0, rng=np.random.default_rng(5))
+mind2 = M4.Mind4(m, dev, E, affect=M4.Affect(), memory=M4.TouchMemory(dk=5), doubt=M4.Doubt(64 + 8), body_p=bp,
+                 synergy="grip", H=4, N=16, iters=1, elite=4, aim="grasp_low", approach_first=True, caution=0.0,
+                 feel_lr=0.01, feel_gain=0.0, k_plan=3)
+dec2 = mind2._decide
+
+
+def half_calling(*x):                                    # half the children call, so some stay untended
+    dec2(*x); mind2.acts[:, 4] = np.arange(E) % 2
+
+
+mind2._decide = half_calling
+_, _, _, st2 = L.live(FakePool(E), "pushing", mind2, M4.Body(E, M4.BodyParams(delta0=0.005)), M4.LifeRecorder(E), cg,
+                      rng, ["P0"] * E, list(range(E)), T, 0.0, log=lambda *x: None)
+fed_relief = cg.sum[1].sum() / max(cg.cnt[1].sum(), 1e-9)
+res.append(ok(st2["care"][1] > 0 and fed_relief > 0 and st2["care"][3] == 0 and not cg.guide_ok,
+              f"caregiver: a meal relieves a draining child (learned relief {fed_relief:+.4f} over {st2['care'][1]} "
+              f"meals), and with no hand for pushing it never guides"))
+
 # generation 1: a grown MU (here an untrained one) watches, answers looks, and guides with its own hand, in pushing too
 MK1 = dict(synergy=True, H=4, N=16, iters=1, elite=4, aim="imagined", approach_first=True, caution=0.0, feel_lr=0.01,
            feel_gain=0.0, k_plan=3)
