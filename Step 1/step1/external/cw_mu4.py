@@ -882,7 +882,8 @@ class Parent:
         scene reaches the child as one number, held for one decision period;
       - guide: when the caregiver guides, the parent's own hand plans for that child, with the mental acts its emotion
         chooses.
-    Watching, it sees what the child's hand visibly does: the grip it commands and the progress it is heading for. Nothing
+    Watching, it sees what the child's hand visibly does: the grip it commands, the progress it is heading for, and how
+    unsettled its movement still is (its plan's unsettledness, OBS 5.126). Nothing
     is copied into the child; the child is born fresh."""
 
     def __init__(self, mind: Mind4, body_p: BodyParams, look=10, scale=10.0):
@@ -905,7 +906,8 @@ class Parent:
         m = self.mind
         lp = child.last_p.clone()
         lp[torch.as_tensor(self.guided, device=m.dev)] = m.last_p[torch.as_tensor(self.guided, device=m.dev)]
-        m.last_p = lp; m.expect = child.expect                                    # the child's visible hand
+        m.last_p = lp; m.expect = child.expect                                    # the child's visible hand,
+        un = child.unsettled.copy(); un[self.guided] = m.unsettled[self.guided]; m.unsettled = un   # and hesitation
         m.observe(O, A, O2, felt=self.felt, sense=sense, mem_key=key)
         self.guided[:] = False
         with torch.no_grad():
