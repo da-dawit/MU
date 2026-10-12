@@ -127,12 +127,12 @@ def half_calling(*x):                                    # half the children cal
 
 
 mind2._decide = half_calling
-_, _, _, st2 = L.live(FakePool(E), "pushing", mind2, M4.Body(E, M4.BodyParams(delta0=0.005)), M4.LifeRecorder(E), cg,
+_, _, _, st2 = L.live(FakePool(E), "pushing", mind2, M4.Body(E, M4.BodyParams(delta0=0.03)), M4.LifeRecorder(E), cg,
                       rng, ["P0"] * E, list(range(E)), T, 0.0, log=lambda *x: None)
 fed_relief = cg.sum[1].sum() / max(cg.cnt[1].sum(), 1e-9)
-res.append(ok(st2["care"][1] > 0 and fed_relief > 0 and st2["care"][3] == 0 and not cg.guide_ok,
-              f"caregiver: a meal relieves a draining child (learned relief {fed_relief:+.4f} over {st2['care'][1]} "
-              f"meals), and with no hand for pushing it never guides"))
+res.append(ok(st2["care"][1] > 0 and st2["deaths"] > 0 and fed_relief > 0 and st2["care"][3] == 0 and not cg.guide_ok,
+              f"caregiver: a meal relieves even children who then die ({st2['deaths']} deaths; learned relief "
+              f"{fed_relief:+.4f} over {st2['care'][1]} meals), and with no hand for pushing it never guides"))
 
 # generation 1: a grown MU (here an untrained one) watches, answers looks, and guides with its own hand, in pushing too
 MK1 = dict(synergy=True, H=4, N=16, iters=1, elite=4, aim="imagined", approach_first=True, caution=0.0, feel_lr=0.01,

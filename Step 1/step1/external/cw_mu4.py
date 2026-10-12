@@ -362,20 +362,23 @@ def train_affect(aff, segments, dev, steps=1500, L=64, burn=16, batch=128, lr=1e
 @torch.no_grad()
 def choose_acts(aff, z, age, rng, beta0=0.5, age_scale=LIFE / 2, eps0=0.2, eps1=0.02, k=(1, 2, 3)):
     """Each factor's option with the lowest forecast drive, averaged over horizons HORIZONS[k] (10, 50 and 250 steps:
-    food from success comes slowly, so 10 steps alone see the cost of thinking but not its use; OBS 5.121), minus
-    optimism beta(age) x the heads' disagreement (a young MU tries its mental acts; a grown one knows them), with a
-    little exploration."""
+    food from success comes slowly, so 10 steps alone see the cost of thinking but not its use; OBS 5.121).
+    A young MU acts on one of its beliefs drawn at random, a grown one on their mean: with chance 2 beta0 x young(age),
+    the forecast is one ensemble head picked at random (posterior sampling; Osband et al. 2016). It explores where its
+    beliefs disagree, without the optimism bonus's pull toward the act it knows least, which made newborns call
+    whenever a call's worth was uncertain (OBS 5.123). Plus a little chance. beta0 = 0: the mean always (tests)."""
     k = list(np.atleast_1d(k))
     _, gj = aff.contrib(z)
-    a = np.zeros((len(z), len(NOPT)), np.int64)
+    E = len(z); a = np.zeros((E, len(NOPT)), np.int64)
     young = np.exp(-np.asarray(age, np.float32) / age_scale)
-    beta = torch.as_tensor(beta0 * young, device=z.device, dtype=torch.float32)[:, None]
+    draw = torch.as_tensor(rng.uniform(0, 1, E) < np.clip(2 * beta0 * young, 0, 1), device=z.device)[:, None]
+    head = torch.as_tensor(rng.integers(0, aff.heads, E), device=z.device); rows = torch.arange(E, device=z.device)
     eps = eps1 + (eps0 - eps1) * young
     for j, g in enumerate(gj):
         c = (g - g.mean(-2, keepdim=True))[..., k].mean(-1)                      # (heads, E, n_opt), relative effects
-        score = c.mean(0) - beta * c.std(0)
+        score = torch.where(draw, c[head, rows], c.mean(0))
         a[:, j] = score.argmin(-1).cpu().numpy()
-        r = rng.uniform(0, 1, len(z)) < eps
+        r = rng.uniform(0, 1, E) < eps
         a[r, j] = rng.integers(0, NOPT[j], int(r.sum()))
     return a
 

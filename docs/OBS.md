@@ -5647,3 +5647,50 @@ W&B took the files. S2 started at 03:49 UTC.
 
 Round 1's data (`results/cw_life5_g0_carebias` on the box) is set aside. S2 restarts from the beginning with
 everything else unchanged.
+
+### 5.123 S2 stopped after round 4: relief still mismeasured, and optimism made newborns call (2026-10-12)
+
+The run after OBS 5.122 (`results/cw_life5_g0_reliefbias` on the box, rounds 1–4, set aside):
+
+| round | task | last fs (mean) | energy (needy) | deaths | think | calls | call rate needy / sated | fed |
+|---|---|---|---|---|---|---|---|---|
+| 1 | pushing | 0.627 (0.558) | 0.51 (8%) | 37 | 1.13 | 644 | 0.09 / 0.10 | 165 |
+| 1 | picking | 0.015 (0.023) | 0.11 (30%) | 170 | 0.94 | 545 | 0.10 / 0.10 | 0 (128 guided) |
+| 2 | pushing | 0.600 (0.493) | 0.50 (18%) | 38 | 0.96 | 541 | 0.06 / 0.14 | 225 |
+| 2 | picking | 0.041 (0.047) | 0.20 (29%) | 119 | 0.67 | 785 | 0.08 / 0.32 | 108 |
+| 3 | pushing | 0.706 (0.586) | 0.40 (12%) | 40 | 1.76 | 1,339 | 0.09 / 0.36 | 773 |
+| 3 | picking | 0.050 (0.050) | 0.20 (28%) | 140 | 0.81 | 555 | 0.09 / 0.18 | 0 |
+| 4 | pushing | 0.715 (0.603) | 0.36 (24%) | 94 | 0.71 | 2,414 | 0.33 / 0.67 | 1,282 |
+| 4 | picking | 0.067 (0.071) | 0.19 (34%) | 149 | 0.88 | 1,414 | 0.08 / 0.63 | 0 |
+
+**Tracking after round 3:**
+- **Pushing 0.761** (35% above 0.9) at **think 0.13**: the grown emotion chose the cheapest imagination and lost nothing.
+  The lost run's round-3 tracking was 0.737 at think 1.11.
+- Picking 0.002.
+
+**Two flaws.**
+1. **Relief, measured 50 steps later against the untended (OBS 5.122), still punished feeding the dying.**
+   - A fed picker that died anyway counted as drive 1. The untended average is not matched for need.
+   - So the caregiver stopped answering pickers: 1 of 555 calls in round 3, 0 of 1,414 in round 4. Pickers starved
+     at 120–170 deaths per round of 256.
+   - **Fixed:** relief is what the care itself did to the body. That is math/10 §2's immediate relief:
+     - a meal: the drive it removed at once;
+     - soothing: the drive its extra healing removed, counting only healing that happened;
+     - guiding: the drive the food eaten in the guided steps removed.
+   - New check: a meal relieves even children who then die (+0.015, with 6 deaths in the fake life).
+2. **The optimism bonus made newborns call.**
+   - Acts were chosen at the forecast minus β(age) × the heads' spread. For a fed newborn, a call's worth is a
+     near-tie with a wide spread (fed: +0.1 − 0.1; not fed: −0.1), so the bonus won.
+   - Deaths kept the population newborn, and the call rate when sated rose 0.10 → 0.14 → 0.36 → 0.67.
+   - Calls drained about 0.9 energy per pushing robot per round, and pushing deaths rose to 94.
+   - **Fixed:** exploration by posterior sampling (Osband et al. 2016). A young robot acts on one ensemble head drawn
+     at random, with chance e^(−age/750); a grown one acts on the heads' mean. It explores where its beliefs disagree,
+     with no bonus for the act it knows least. Tests and tracking use the mean, as before.
+
+**Checks:** life 13/13; MU v4 20/20 with the new act choice. Sanity: young robots explore (97% differ from the mean);
+a grown robot's choice is deterministic.
+
+**S2 restarted at 05:14 UTC** with everything else unchanged. What to watch:
+- picking deaths falling, and the caregiver feeding the pickers who call;
+- the call rate by need turning the right way (needy > sated);
+- tracking at the cheapest thinking holding up.

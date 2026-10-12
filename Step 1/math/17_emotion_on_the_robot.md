@@ -125,7 +125,8 @@ $m=(m_{\text{think}},m_{\text{risk}},m_{\text{plast}},m_{\text{commit}},m_{\text
 
 **The choice.**
 
-$$m_t=\arg\min_m\Big[\bar D(z_t,m)-\beta(a_t)\,\hat\sigma(z_t,m)\Big],\qquad
+$$m_t=\arg\min_m \bar D^{(h)}(z_t,m),\qquad h=\begin{cases}\text{one head drawn at random} & \text{with chance } \rho(a_t)\\
+\text{the heads' mean} & \text{otherwise}\end{cases},\qquad
 \bar D=\tfrac13\big(\hat D_{10}+\hat D_{50}+\hat D_{250}\big),\quad \hat D_h(z,m)=g_0(z)+\textstyle\sum_jg_j(z,m_j).$$
 
 - **Over the life's time scales (OBS 5.121; $\hat D_{10}$ alone until then).** Thinking costs energy at once, but the
@@ -134,7 +135,11 @@ $$m_t=\arg\min_m\Big[\bar D(z_t,m)-\beta(a_t)\,\hat\sigma(z_t,m)\Big],\qquad
 
 - The heads are fitted to what MU's own past mental acts did to its body ($\mathcal L_{\text{aff}}$ with $m_t$ the act
   taken). This is knowing itself, applied to its own mind.
-- $\beta$ (optimism under uncertainty) decays with age. A young MU tries its mental acts; a grown one knows them.
+- **Exploration by posterior sampling** (Osband et al. 2016; until OBS 5.123, an optimism bonus $-\beta(a)\hat\sigma$).
+  A young MU acts on one of its beliefs drawn at random, with $\rho(a)=e^{-a/750}$; a grown one acts on their mean.
+  It explores where its beliefs disagree. The optimism bonus had pulled every newborn toward the act it knew least:
+  calls, whose worth to a fed newborn is a near-tie with a wide spread. Deaths made the population ever newborn, so
+  fed robots called on 67% of decisions.
 - Thinking is chosen like a meal: worth its energy only where it pays. This is the expected value of control (Shenhav et
   al. 2013) and rational metareasoning (Lieder & Griffiths 2017), learned here rather than computed.
 - **Hold.** A drop costs the food the held cube would have brought and the effort already spent. If MU learns when
@@ -153,6 +158,13 @@ $$m_t=\arg\min_m\Big[\bar D(z_t,m)-\beta(a_t)\,\hat\sigma(z_t,m)\Big],\qquad
 - **When to tend.** The caregiver tends when the child's predicted relief exceeds the care cost, which rises with the
   child's age, $\lambda(a)=\lambda_0+(\lambda_1-\lambda_0)a$ (math/10 §2). Relief is predicted from its own record of
   past tending, with no policy gradient. Weaning is learned, not scheduled.
+  - **Relief is what the care itself did to the child's body** (math/10 §2's immediate relief; OBS 5.123):
+    - for a meal, the drive it removed at once;
+    - for soothing, the drive its extra healing removed;
+    - for guiding, the drive the food eaten in the guided steps removed.
+  - It is not the child's drive some steps later. That mixes in the child's own decline, and counts a death the care
+    could not prevent, so the caregiver learned that feeding starving pickers does not help and stopped answering
+    them (OBS 5.122–5.123).
 - **Honest calls (corrected in OBS 5.121).** A call costs $\kappa_c$ energy; a feed is a meal of which the child eats
   a share $f$ of its own hunger, $f(1-e)$. Its body, not the caregiver, sets the intake, so the narrow channel holds.
   Answered with a feed at probability $p$, a call pays in expectation when $p\,f(1-e)>\kappa_c$: below
