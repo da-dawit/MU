@@ -71,7 +71,7 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
         care.learn(np.array([k]), np.array([age]), np.array([r])); rel[0, k] += r; rel[1, k] += 1
     x_prev = None; D_prev = wi_prev = act_prev = None
     st = dict(calls=0, care=np.zeros(4, int), deaths=0, shifts=int((shift_t >= 0).sum()), think=[], energy=[], wear=[],
-              heard=0, needy=np.zeros(2), sated=np.zeros(2), alone=np.zeros(2), alive_steps=0, needy_steps=0,
+              heard=0, unsettled=[], needy=np.zeros(2), sated=np.zeros(2), alone=np.zeros(2), alive_steps=0, needy_steps=0,
               away=float(1 - present.mean()))
     for t in range(ep_len):
         sh = np.nonzero(shift_t == t)[0]                                        # the world shifts under it
@@ -123,6 +123,7 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
         O2, _, _, I, sense = pool.step(Ax, sense=True)
         fs = np.array([i["fractional_success"] for i in I], np.float32)
         felt = body.step(O, Ax, O2, sense, fs, mind.think, call=calls, fed=fed, soothe=np.where(soothe > 0, 3.0, 1.0))
+        mind.guided_now = guide > 0                                             # whose hand held the cube this step
         msg = None
         if parent is not None:                                                  # it watches; a look is answered
             msg = parent.message(parent.watch(O, Ax, O2, sense, mem_key(parent.mind, O2), mind), calls & present)
@@ -139,6 +140,7 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
         ev_prev[getattr(mind, "dropped_now", np.zeros(E, bool))] |= 2; ev_prev[c > 0] |= 4
         S.append(dyn_state(O)); A.append(Ax); S2.append(dyn_state(O2)); EFF.append(felt["effort"]); FRC.append(sense["tip_force"])
         F[:, t] = fs; st["think"].append(float(mind.think[body.alive].mean()) if body.alive.any() else 0.0)
+        st["unsettled"].append(float(mind.unsettled[body.alive].mean()) if body.alive.any() else 0.0)
         extra_w += ((soothe > 0)[:, None] * body.p.eta * 2.0 * (felt["force"] <= body.p.contact_on)
                     * (felt["dw"] < 0)).astype(np.float32)                      # only healing that happened
         g_food += np.where(guide > 0, body.p.k_f * fs, 0.0).astype(np.float32)
@@ -158,6 +160,7 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
     st["relief"] = (rel[0] / np.maximum(rel[1], 1)).round(4).tolist()                # what each kind of care did
     st["energy"] = float(body.e.mean()); st["wear"] = float(body.w.mean()); st["think"] = float(np.mean(st["think"]))
     st["F_last"] = float(F[:, -1].mean()); st["fs_mean"] = float(F.mean())        # food comes every step
+    st["unsettled"] = float(np.mean(st["unsettled"]))
     st["effort"] = float(np.concatenate(EFF).sum(1).mean())
     st["call_needy"] = float(st["needy"][0] / max(st["needy"][1], 1)); st["call_sated"] = float(st["sated"][0] /
                                                                                               max(st["sated"][1], 1))
@@ -323,7 +326,7 @@ def main():
                                                                       enumerate(M4.Caregiver.KINDS)})
             log(f"[life {r + 1}] {t:8s} last fs {st['F_last']:.3f} (mean {st['fs_mean']:.3f}) | energy {st['energy']:.2f} "
                 f"(needy {st['needy_frac']:.0%}) wear {st['wear']:.3f} deaths {st['deaths']} | effort {st['effort']:.2f} "
-                f"think {st['think']:.2f} | calls {st['calls']} (rate needy {st['call_needy']:.2f}, sated "
+                f"think {st['think']:.2f} (plan unsettled {st['unsettled']:.3f}) | calls {st['calls']} (rate needy {st['call_needy']:.2f}, sated "
                 f"{st['call_sated']:.2f}, alone {st['call_alone']:.2f}) care {st['care'].tolist()} | "
                 f"shifts {st['shifts']} | memory {len(memory.protos)} kinds, {memory.events} touches" +
                 (f" | heard the parent {st['heard']}" if par is not None else ""))

@@ -234,6 +234,17 @@ def main():
                 say("A4  acts at +2 / -2 SD along the valence direction: " + ", ".join(
                     f"{k} {rates[2][k]:.2f}/{rates[-2][k]:.2f}" for k in rates[2]) + f"  => "
                     f"{'PASS' if len(moved) >= 2 else 'FAIL'} ({', '.join(moved) or 'none moved'})")
+        # G4 metacognition (OBS 5.126): does MU think harder where its plan is still settling?
+        if segs and segs[0]["x"].shape[1] == M4.NX:
+            un_ = np.concatenate([s["x"][s["dec"] > 0, M4.X_UNSETTLED] for s in segs])
+            tk_ = np.concatenate([s["a"][s["dec"] > 0, 0] for s in segs])
+            if len(un_) > 40 and un_.std() > 0:
+                lo_, hi_ = np.quantile(un_, [0.25, 0.75])
+                th = np.asarray([M4.THINK[k][0] * M4.THINK[k][1] for k in range(len(M4.THINK))], float)
+                th = th / th[1]                                                  # thinking relative to the default
+                t_hi, t_lo = th[tk_[un_ >= hi_]].mean(), th[tk_[un_ <= lo_]].mean()
+                say(f"G4  thinking where the plan is unsettled (top quarter) {t_hi:.2f} vs settled (bottom quarter) "
+                    f"{t_lo:.2f}  => {'thinks where it pays' if t_hi > 1.2 * t_lo else 'not shown'}")
         # E the parent: calls by need and by age (decision moments)
         e_, call_, age_, pr_ = [], [], [], []
         for s in segs:

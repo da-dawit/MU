@@ -135,6 +135,12 @@ $$m_t=\arg\min_m \bar D^{(h)}(z_t,m),\qquad h=\begin{cases}\text{one head drawn 
 
 - The heads are fitted to what MU's own past mental acts did to its body ($\mathcal L_{\text{aff}}$ with $m_t$ the act
   taken). This is knowing itself, applied to its own mind.
+- **Feeling its own plan** (OBS 5.126). Emotion also hears how much the last round of imagination still improved the
+  plan, relative to its cost: the marginal value of thinking more, the quantity rational metareasoning estimates
+  (Lieder & Griffiths 2017), here felt rather than computed, like a metacognitive feeling of not yet knowing (Koriat
+  2007). Without it, emotion could only learn that thinking pays from the body's slow returns, and in the familiar
+  worlds of its life the default plan is nearly always settled. So it learned thrift, and kept it in unfamiliar worlds
+  where it fails (OBS 5.125).
 - **Exploration by posterior sampling** (Osband et al. 2016; until OBS 5.123, an optimism bonus $-\beta(a)\hat\sigma$).
   A young MU acts on one of its beliefs drawn at random, with $\rho(a)=e^{-a/750}$; a grown one acts on their mean.
   It explores where its beliefs disagree. The optimism bonus had pulled every newborn toward the act it knew least:
@@ -269,7 +275,9 @@ body; emotion holds what matters to the body now, and when what is remembered ma
 other (math/14; P1–P4 passed in MU-Bench, OBS 5.43). §1–§7 gave the robot the emotion half; this section gives it the
 memory half and the links.
 
-**What memory holds.** One-shot episodic records of touches, written once.
+**What memory holds.** One-shot episodic records of touches, written once. A touch held at any moment by a guiding hand
+teaches no grip (OBS 5.126): the grip memory would record is its own plan's, which was never executed. Its drop is still
+felt.
 - Each record holds:
   - the felt situation: the world half of the felt context (how heavy and slippery the cube felt), cube size, grip
     geometry;

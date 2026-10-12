@@ -185,5 +185,22 @@ for t in range(14):                                                             
 results.append(ok(x.shape == (6, M4.NX) and mind.memory.events >= 6 and mind.memory.pdrop[0] > 0.5,
                   f"mind: act and observe run; touches reach memory ({mind.memory.events} events, p_drop "
                   f"{mind.memory.pdrop[0]:.2f}); affect input {x.shape}"))
+u = mind.unsettled
+results.append(ok(np.isfinite(u).all() and (u >= 0).all() and (u <= 1).all() and
+                  np.allclose(x[:, M4.X_UNSETTLED], np.clip(u * 10, 0, 5)),
+                  f"mind: it feels how unsettled its plan still is ({np.round(u, 3)}), and emotion hears it"))
+mind_g = M4.Mind4(m, dev, 6, affect=M4.Affect(), bodysense=bs, memory=M4.TouchMemory(dk=5), doubt=M4.Doubt(64 + 8),
+                  synergy="grip", H=6, N=32, iters=2, elite=8, aim="grasp_low", approach_first=True, caution=0.0,
+                  feel_lr=0.01, feel_gain=0.0, k_plan=3)
+O = obs(6); b6 = M4.Body(6, p); drops = 0
+for t in range(14):                                                              # the same touches, in a guiding hand
+    lift = 0.03 if 3 <= t < 8 else 0.0
+    sense["tip_force_cube"][:] = 1.0 if t < 7 else 0.0
+    O2 = obs(6, lift=lift); A = mind_g.act(O, body=b6.state(), age=b6.age, touching=(sense["tip_force_cube"] > 0.2).sum(1) >= 2)
+    felt = b6.step(O, A, O2, sense, fs=np.zeros(6, np.float32), think=mind_g.think)
+    mind_g.guided_now = np.ones(6, bool)
+    mind_g.observe(O, A, O2, felt=felt, sense=sense, mem_key=key); O = O2; drops += int(mind_g.dropped_now.sum())
+results.append(ok(mind_g.memory.events == 0 and drops > 0, f"memory: a touch held by a guiding hand teaches no grip "
+                  f"({mind_g.memory.events} records), though its drop is still felt ({drops})"))
 print(f"\n{sum(results)} of {len(results)} checks pass")
 sys.exit(0 if all(results) else 1)

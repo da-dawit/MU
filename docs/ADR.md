@@ -1574,3 +1574,16 @@ scales.** The lost life (OBS 5.120) showed sated children calling on most steps,
   run above the 5–20% target).
 - The predictions stay as frozen.
 
+
+**ADR-E53 amendment (2026-10-12, after S2; OBS 5.125–5.126): a metacognitive feeling, and memory only from its own
+hand.**
+- S2 grew an emotion that forecasts the body (A2), moves every mental act (A4), and is used: lesions cost pushing
+  0.04–0.05. But it was thrifty, and the thrift cost score in unfamiliar worlds (C1 failed). It thought less where it
+  was failing: a scarcity trap.
+- **Decision:** emotion also feels how unsettled its own plan still is: what the last round of imagination still
+  gained, the marginal value of thinking more. Thinking where it pays can then be learned from the mind's own state,
+  which carries over to new worlds. The body's prices are unchanged.
+- **Decision:** a touch held by a guiding hand writes no grip into memory. Memory had learned grips that never held
+  anything, and hurt picking.
+- Alternatives set aside: cheaper thinking, or food worth more for novel success. Both change the body's prices to
+  favour the benchmark, rather than letting emotion see what it was missing.

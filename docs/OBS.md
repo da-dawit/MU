@@ -5825,3 +5825,49 @@ By space: A 0.899 against 0.909; B 0.693 against 0.736.
   - or emotion's exploration aimed at thinking where the world model is surprised.
 - **S3 (generation 1, and the invulnerable falsifier)** is not run yet. The falsifier is what tells whether A2, A4 and
   B1 come from vulnerability. It is the next box stage worth paying for once the thrift question is settled.
+
+### 5.126 Why emotion was thrifty where the world was new, and two fixes before the next run (2026-10-12)
+
+**The thrift is a scarcity trap.** Per protocol in S2 (OBS 5.125), emotion thought *less* in the unfamiliar worlds of
+space B (0.30–0.45 of the default) than in space A (0.47–0.56), and lost most where it thought least: P11 at think
+0.30 (−0.106), P6 at 0.45 (−0.102).
+- Failing brings less food, so energy falls (0.52–0.68 at the end of space-B episodes against 0.87–0.98 in space A).
+- Convex drive makes energy dearer when it is low, so thinking's immediate cost weighs more, and MU thinks less.
+- This resembles the scarcity effect on human cognition (Mullainathan & Shafir 2013).
+
+**Why it could not learn otherwise.** The life trains on P10/P10d: every factor varies, but only within space A. There
+the default plan settles quickly, and thinking harder seldom paid. Emotion learned that, correctly. It had no way to
+feel when its own plan was still unsettled, which is exactly when more imagination pays.
+
+**Fix 1: a metacognitive feeling.**
+- The planner reports, for every robot, how much its last round of imagination still improved the best plan, relative
+  to that plan's cost: the marginal value of thinking more (Lieder & Griffiths 2017).
+- It enters emotion's input (`cw_mu4.X_UNSETTLED`), so the forecast heads can learn that thinking pays where the plan
+  is unsettled. That is a property of the mind's own state, so it can carry over from familiar to unfamiliar worlds.
+  This is IDEA.md's "knowing itself" applied to its own thinking.
+
+**Fix 2: memory no longer learns grips from a guiding hand.**
+- In picking, memory switched off did better than with memory (0.074 against 0.048; M3 −0.025).
+- Touches held by the caregiver's scripted hand were written into memory with MU's own planned grip, which was never
+  executed. So memory set grip floors from grips that had not held anything.
+- Now a touch held, at any moment, by a guiding hand teaches no grip; its drop is still felt. In pushing, where no hand
+  guides, memory helped (+0.046), which is consistent with this.
+
+**Checks:** life 14/14, MU v4 22/22. New checks:
+- the plan's unsettledness is felt and reaches emotion's input;
+- a guided touch writes no record, though its drop is still felt (6 drops, 0 records).
+
+The per-round log now shows the mean unsettledness.
+
+**Predictions for the next generation 0** (registered now; math/17 §5's thresholds unchanged):
+- **G4:** at decisions, thinking where the plan is unsettled (top quarter) ≥ 1.2× thinking where it is settled (bottom
+  quarter).
+- **Thinking follows novelty:** emotion's mean think over space-B protocols ≥ its mean over space A (in S2: 0.40 against
+  0.51).
+- **C1 and C1′** retested as frozen. Expected: the space-B loss (−0.043) shrinks.
+- **B1 with z shuffled** should now cost: a feeling that tracks each robot's own plan cannot be swapped. In S2 the
+  shuffle cost nothing.
+- **M3 in picking:** emotion − memory off ≥ 0 (in S2, −0.025).
+
+**Box plan.** The new input changes emotion's input size, so S2's saved mind cannot raise generation 1. The next box
+runs S2 (about 2 h 15 min), then, judged on the spot, S3 (about 2 h).

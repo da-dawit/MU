@@ -44,7 +44,8 @@ THINK_REF = 400 * 4 * 24 * 3                                   # imagined member
 LIFE = 1500                                                    # steps a robot lives in learning (6 practice rounds x
                                                                # 250): every age scale is set from it (OBS 5.119)
 HORIZONS = (1, 10, 50, 250)
-NX = 1 + 3 + 3 + 3 + 1 + 2 + 1 + 4 + NM + 1 + 1 + 1            # affect inputs (see Mind4._affect_input)
+NX = 1 + 3 + 3 + 3 + 1 + 2 + 1 + 1 + 4 + NM + 1 + 1 + 1        # affect inputs (see Mind4._affect_input)
+X_UNSETTLED = 14                                               # the feeling that the plan is still settling
 
 
 def acts_onehot(acts):
@@ -538,7 +539,7 @@ class Imagine4(M.Imagine):
         mean = torch.cat([self.mean[pad][:, 1:], torch.zeros(size, 1, D, device=dev)], 1)
         std = self.std0.expand(size, H, D).clone()
         lo = None if floor is None else floor[pad]
-        best, best_err = None, None
+        best, best_err = None, None; bc = []
         for _ in range(iters):
             eps = (M.colored_noise((size, N, D, H), self.beta, dev).transpose(-1, -2) if self.beta > 0
                    else torch.randn(size, N, H, D, device=dev))
@@ -548,13 +549,18 @@ class Imagine4(M.Imagine):
             if lo is not None and self.grip:                                      # the grip held at least this firm
                 moves[..., 4] = torch.maximum(moves[..., 4], lo[:, None, None])
             cost, err = self._rollout4(S0, moves, GP, GQ_, Z, R, AIM, J, BODY)
+            bc.append(cost.min(1).values)
             el = cost.topk(min(elite, N), dim=1, largest=False).indices
             em = torch.gather(moves, 1, el[:, :, None, None].expand(-1, -1, H, D))
             mean = 0.2 * mean + 0.8 * em.mean(1); std = 0.2 * std + 0.8 * em.std(1).nan_to_num(0.0)
             best = em[:, 0]; best_err = torch.gather(err, 1, el[:, :1])[:, 0]
         self.mean[idx] = mean[:n]
         first = M.synergy_moves(S0[:n], best[:n, 0], self.grip, self.smax) if self.synergy else best[:n, 0]
-        return (S0[:n, D_TIP] + first).clamp(self.lo, self.hi), best_err[:n], best[:n]
+        # unsettled: what the last round of imagination still gained, relative to the plan's cost. The marginal value of
+        # thinking more, which the mind can feel (rational metareasoning; Lieder & Griffiths 2017; OBS 5.126)
+        uns = (((bc[-2] - bc[-1]) / (bc[-2].abs() + 1e-6)).clamp(0, 1) if len(bc) > 1
+               else torch.zeros_like(bc[-1]))
+        return (S0[:n, D_TIP] + first).clamp(self.lo, self.hi), best_err[:n], best[:n], uns[:n]
 
     def _rollout4(self, s0, moves, gp, gq, z, risk, aim, jumping, body):
         if not self.graph:
@@ -673,6 +679,9 @@ class Mind4(M.Mind):
         self.touch_hz = [None] * E; self.doubt_data = []
         self.x_last = np.zeros((E, NX), np.float32); self.age = np.zeros(E, np.float32)
         self.present = np.zeros(E, np.float32)        # is someone there to answer a call (set by the life; 0 alone)
+        self.unsettled = np.zeros(E, np.float32)      # how much the plan still improved in its last round of thought
+        self.guided_now = np.zeros(E, bool)           # this step's hand was the caregiver's (set by the life)
+        self.touch_guided = np.zeros(E, bool)         # a touch held, at any moment, by a guiding hand
         self.last_p = torch.zeros(E, self.imag.D, device=dev)                     # each robot's executed plan step
 
     def z_used(self):
@@ -732,7 +741,9 @@ class Mind4(M.Mind):
             if not len(idx):
                 continue
             it = torch.as_tensor(idx, device=self.dev)
-            tg, er, bp = self.imag.plan_subset(it, s0, gp, gq, z, risk, self.aim, jumping, N, iters, elite, fl, bt)
+            tg, er, bp, un = self.imag.plan_subset(it, s0, gp, gq, z, risk, self.aim, jumping, N, iters, elite, fl,
+                                                    bt)
+            self.unsettled[idx] = un.float().cpu().numpy()
             targets[it], err[it] = tg, er
             self.last_p[it] = bp[:, 0]
             self.think[idx] = N * iters * self.imag.H * (self.imag.k_plan or self.m.k) / THINK_REF
@@ -802,11 +813,11 @@ class Mind4(M.Mind):
             self.kind[new] = self.memory.kind_of(key[new])
             hz = np.concatenate([self.h.cpu().numpy(), self.zv.cpu().numpy()], 1) if self.h is not None else None
             for i in np.nonzero(new)[0]:
-                self.touch_t[i] = 0; self.touch_grip[i] = []; self.lifted[i] = False
+                self.touch_t[i] = 0; self.touch_grip[i] = []; self.lifted[i] = False; self.touch_guided[i] = False
                 self.touch_hz[i] = None if hz is None else hz[i]
         on = self.touch_t >= 0
         for i in np.nonzero(on)[0]:
-            self.touch_t[i] += 1
+            self.touch_t[i] += 1; self.touch_guided[i] |= bool(self.guided_now[i])
             if self.imag.grip:
                 self.touch_grip[i].append(float(self.last_p[i, 4]))                 # the grip actually commanded
             self.lifted[i] |= bottom[i] > 0.02
@@ -814,23 +825,25 @@ class Mind4(M.Mind):
         hzd = self.hazard()
         for i in np.nonzero(ended)[0]:
             self.pending[i] = (5, float(bottom[i]), self.kind[i], float(np.median(self.touch_grip[i])) if self.touch_grip[i]
-                               else 0.0, bool(self.lifted[i]), self.touch_hz[i], float(hzd[i]))
+                               else 0.0, bool(self.lifted[i]), self.touch_hz[i], float(hzd[i]), bool(self.touch_guided[i]))
             self.touch_t[i] = -1
         done = []
-        for i, (n, b0, k, gu, lifted, hz0, hz_now) in self.pending.items():
+        for i, (n, b0, k, gu, lifted, hz0, hz_now, gd) in self.pending.items():
             if n > 1:
-                self.pending[i] = (n - 1, b0, k, gu, lifted, hz0, hz_now); continue
+                self.pending[i] = (n - 1, b0, k, gu, lifted, hz0, hz_now, gd); continue
             gp = O2[i, GPOS]; at_goal = np.linalg.norm(O2[i, CPOS] - gp) < O2[i, CSIZE][0] / 2
             dropped = (b0 - bottom[i] > 0.01) and not at_goal
             held = (lifted and not dropped) or at_goal
+            if dropped:
+                self.dropped_now[i] = True                                         # a drop is felt either way
+            done.append(i)
+            if gd:                      # a guiding hand held it: the grip it remembers would be its own plan's, never
+                continue                # executed. So nothing about grips is learned (OBS 5.126: memory hurt picking)
             sal = 0.0 if felt is None else float(min(1.0, abs(felt["de"][i]) * 50 + 0.2 * abs(self.sur_w[i])))
             om = self.memory.write(k, gu, dropped, held, salience=sal, hazard=hz_now)
-            if dropped:
-                self.dropped_now[i] = True
             self.mem_om[i] = om
             if hz0 is not None:
                 self.doubt_data.append((hz0, float(om > 0.5)))
-            done.append(i)
         for i in done:
             del self.pending[i]
         p_drop, g_held, _, known = self.memory.recall(self.kind)
@@ -850,6 +863,8 @@ class Mind4(M.Mind):
         o += 1
         x[:, o], x[:, o + 1] = self.sur_b, self.sur_w; o += 2
         x[:, o] = np.clip(progress * 10, -5, 5); o += 1
+        assert o == X_UNSETTLED
+        x[:, o] = np.clip(self.unsettled * 10, 0, 5); o += 1                       # the plan is still settling
         x[:, o:o + 4] = mem; o += 4
         x[:, o:o + NM] = acts_onehot(self.acts); o += NM
         x[:, o] = 0 if parent_msg is None else parent_msg; o += 1
