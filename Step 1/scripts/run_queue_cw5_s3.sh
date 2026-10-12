@@ -9,6 +9,7 @@
 set -u
 cd "$(dirname "$0")/.."
 export PYTHONPATH=.
+[ -f ~/.wandb_env ] && . ~/.wandb_env                    # W&B's key, set on the box only (never in the repo)
 PY=/venv/main/bin/python
 R=results; G0=$R/cw_life5_g0; G1=$R/cw_life5_g1; INV=$R/cw_life5_inv
 log() { echo "$(date -u +%H:%M:%S) $*" >> $R/cw_queue5.log; }
