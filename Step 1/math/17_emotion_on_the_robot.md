@@ -165,17 +165,22 @@ $$m_t=\arg\min_m \bar D^{(h)}(z_t,m),\qquad h=\begin{cases}\text{one head drawn 
   - It is not the child's drive some steps later. That mixes in the child's own decline, and counts a death the care
     could not prevent, so the caregiver learned that feeding starving pickers does not help and stopped answering
     them (OBS 5.122–5.123).
-- **Honest calls (corrected in OBS 5.121).** A call costs $\kappa_c$ energy; a feed is a meal of which the child eats
-  a share $f$ of its own hunger, $f(1-e)$. Its body, not the caregiver, sets the intake, so the narrow channel holds.
-  Answered with a feed at probability $p$, a call pays in expectation when $p\,f(1-e)>\kappa_c$: below
-  $e^*=1-\kappa_c/(pf)$. The benefit grows with need and the cost does not: the single crossing of costly signalling.
-  With $f=0.5$ and $\kappa_c=0.10$, $e^*=0.8$ while the caregiver always feeds, 0.6 when it feeds half the calls, and
-  no one gains once it feeds fewer than one call in five. So weaning moves the line, and calls should fade with age.
-  - *Why the earlier window was wrong.* It (and math/10 §3, from which it came) priced the cost and the benefit
-    separately at the same $e$. With a fixed feed $\kappa_F$, both are paid in energy, so a fed call nets
-    $\kappa_F-\kappa_c$ to every robot, and the convexity of $D$ scales the gain and the cost alike. To first order the
-    sign is the same whatever the need. The code also charged 0.002 on every step of a held call, which made calls
-    nearly free. A sated child called on most steps (OBS 5.120).
+- **Honest calls (corrected in OBS 5.121; costs set in OBS 5.124).** A call costs $\kappa_c=0.03$ energy. A feed
+  is a meal of which the child eats a share $f=0.5$ of its own hunger, $f(1-e)$. Its body, not the caregiver, sets
+  the intake, so the narrow channel holds. Answered with a feed at probability $p$, a call pays in expectation when
+  $p\,f(1-e)>\kappa_c$: below $e^*=1-\kappa_c/(pf)$. The benefit grows with need and the cost does not: the single
+  crossing of costly signalling.
+  - As the caregiver weans, $p$ falls and the line moves. At $p=1$, almost every child gains ($e^*=0.94$); at $p=0.3$,
+    only $e<0.8$; at $p=0.1$, only $e<0.4$; below $p=0.06$, no one. So honesty grows with weaning, as math/10 meant.
+  - $\kappa_c=0.10$ (OBS 5.121) made one unanswered call deadly near starvation. After a generous first round, the
+    children called on about 90% of decisions, and 179 of 256 died in round 2 (OBS 5.124).
+  - *Why the first window was wrong.* It (and math/10 §3, from which it came) priced the cost and the benefit
+    separately at the same $e$. With a fixed feed both are energy, so convex drive alone cannot separate the needy
+    from the sated.
+- **Someone is there** (OBS 5.124). In learning, a child's caregiver is away in 30% of episodes, per robot. The child
+  sees whether someone is there (one input), and calls when away go unanswered. At test and in tracking, no one is
+  there. Without this, the child never learns what calling alone is worth, and a grown MU that still calls at test
+  starves itself while the fixed arm never calls.
 - **The caregiver's own exploration** fades as it hears children of an age: $\epsilon_b=\epsilon/(1+n_b/50)$, with
   $n_b$ the calls heard in age band $b$. Chance care is no free lunch for a grown child, and weaning stays learned.
 - **Social referencing** (generation ≥1). The parent's own forecast $\hat D_{10}$ of the child's scene reaches the

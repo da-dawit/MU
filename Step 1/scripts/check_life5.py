@@ -134,6 +134,18 @@ res.append(ok(st2["care"][1] > 0 and st2["deaths"] > 0 and fed_relief > 0 and st
               f"caregiver: a meal relieves even children who then die ({st2['deaths']} deaths; learned relief "
               f"{fed_relief:+.4f} over {st2['care'][1]} meals), and with no hand for pushing it never guides"))
 
+# a caregiver who is away never answers, and the child sees that no one is there
+mind3 = M4.Mind4(m, dev, E, affect=M4.Affect(), memory=M4.TouchMemory(dk=5), doubt=M4.Doubt(64 + 8), body_p=bp,
+                 synergy="grip", H=4, N=16, iters=1, elite=4, aim="grasp_low", approach_first=True, caution=0.0,
+                 feel_lr=0.01, feel_gain=0.0, k_plan=3)
+always_calling(mind3); rec3 = M4.LifeRecorder(E)
+_, _, _, st3 = L.live(FakePool(E), "picking", mind3, M4.Body(E, M4.BodyParams()), rec3,
+                      M4.Caregiver(eps=1.0, rng=np.random.default_rng(6)), rng, ["P0"] * E, list(range(E)), T, 0.0,
+                      log=lambda *x: None, away_p=1.0)
+x3 = np.concatenate([sg["x"] for sg in rec3.segments()])
+res.append(ok(st3["calls"] > 0 and st3["care"].sum() == 0 and (x3[:, M4.NX - 2] == 0).all() and st3["call_alone"] > 0,
+              f"caregiver away: {st3['calls']} calls, no answer, and the child's input says no one is there"))
+
 # generation 1: a grown MU (here an untrained one) watches, answers looks, and guides with its own hand, in pushing too
 MK1 = dict(synergy=True, H=4, N=16, iters=1, elite=4, aim="imagined", approach_first=True, caution=0.0, feel_lr=0.01,
            feel_gain=0.0, k_plan=3)
@@ -154,7 +166,7 @@ F1, _, _, st1 = L.live(pool1, "pushing", mind1, M4.Body(E, M4.BodyParams()), rec
                        M4.Caregiver(eps=1.0, rng=np.random.default_rng(2)), rng, ["P0"] * E, list(range(E)), T, 0.0,
                        log=lambda *x: None, parent=par)
 xs = np.concatenate([sg["x"] for sg in rec1.segments()])
-res.append(ok(st1["calls"] > 0 and st1["heard"] > 0 and (xs[:, M4.NX - 2] > 0).any() and (xs[:, M4.NX - 2] == 0).any(),
+res.append(ok(st1["calls"] > 0 and st1["heard"] > 0 and (xs[:, M4.NX - 3] > 0).any() and (xs[:, M4.NX - 3] == 0).any(),
               f"parent: looks are answered ({st1['calls']} calls, {st1['heard']} steps heard) and silence is 0"))
 res.append(ok(st1["care"][3] > 0 and n_guide[0] > 0 and pool1.scripted == 0,
               f"parent: its own hand guides in pushing ({st1['care'][3]} guides, {n_guide[0]} guided robot-steps, "

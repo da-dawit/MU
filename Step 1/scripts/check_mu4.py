@@ -139,14 +139,16 @@ old = cg.respond(np.array([True]), np.array([200_000.0]))[0]
 results.append(ok(young == 1 and old == 0, f"caregiver: feeds a calling infant (care {young}), weans an adult (care {old})"))
 results.append(ok(M4.Caregiver(never=True).respond(np.array([True, True]), np.zeros(2)).sum() == 0,
                   "caregiver: the never-answering control never answers"))
-hb = M4.Body(2, p); hb.e[:] = [0.3, 0.85]; hb2 = M4.Body(2, p); hb2.e[:] = [0.3, 0.85]  # math/17 §4: honest calls
+pw = 0.3                                                                           # a weaning caregiver feeds 3 calls in 10
 z2 = np.zeros(2, np.float32); s0 = {k: np.zeros((2,) + v.shape[1:], np.float32) for k, v in sense.items()}
-fc = hb.step(O[:2], O[:2, TIP], O[:2], s0, z2, z2, call=np.ones(2, bool),
-             fed=(M4.Caregiver().feed_amt * (1 - hb.e)).astype(np.float32))          # a meal to its hunger
-fn = hb2.step(O[:2], O[:2, TIP], O[:2], s0, z2, z2)
-gain = fn["D1"] - fc["D1"]                                                         # drive relieved by calling and being fed
-results.append(ok(gain[0] > 0 > gain[1], f"caregiver: a fed call pays the needy (dD {-gain[0]:+.4f}) and not the sated "
-                  f"(dD {-gain[1]:+.4f}): calls are honest"))
+Ds = {}
+for case in ("silent", "fed", "unfed"):                                           # math/17 §4: honest calls
+    hb = M4.Body(2, p); hb.e[:] = [0.3, 0.85]
+    fed = (M4.Caregiver().feed_amt * (1 - hb.e)).astype(np.float32) if case == "fed" else None
+    Ds[case] = hb.step(O[:2], O[:2, TIP], O[:2], s0, z2, z2, call=np.full(2, case != "silent"), fed=fed)["D1"]
+gain = Ds["silent"] - (pw * Ds["fed"] + (1 - pw) * Ds["unfed"])                  # expected drive a call removes
+results.append(ok(gain[0] > 0 > gain[1], f"caregiver: with 3 calls in 10 fed, a call pays the needy (dD {-gain[0]:+.4f}) "
+                  f"and costs the sated (dD {-gain[1]:+.4f}): weaning makes calls honest"))
 cg2 = M4.Caregiver(eps=0.5, rng=np.random.default_rng(3))
 care = np.array([cg2.respond(np.array([True]), np.array([1400.0]))[0] for _ in range(1000)])
 results.append(ok((care[:50] > 0).mean() > 0.2 and (care[-200:] > 0).mean() < 0.05,

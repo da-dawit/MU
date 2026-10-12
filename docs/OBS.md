@@ -5694,3 +5694,40 @@ a grown robot's choice is deterministic.
 - picking deaths falling, and the caregiver feeding the pickers who call;
 - the call rate by need turning the right way (needy > sated);
 - tracking at the cheapest thinking holding up.
+
+### 5.124 S2 stopped in round 2: a generous infancy taught calling, and a costly call killed (2026-10-12)
+
+The run after OBS 5.123 (`results/cw_life5_g0_overcall` on the box). In round 1 the fixes worked:
+
+| round | task | last fs (mean) | energy | deaths | calls (rate needy / sated) | care: fed / soothed / guided |
+|---|---|---|---|---|---|---|
+| 1 | pushing | 0.611 (0.548) | 0.71 | 7 | 653 (0.09 / 0.10) | 508 / 141 / 0 |
+| 1 | picking | 0.020 (0.029) | 0.41 | 21 | 608 (0.08 / 0.11) | 462 / 0 / 146 |
+| 2 | pushing | 0.714 (0.581) | 0.05 | **179** | **5,411 (0.94 / 0.87)** | 3,219 / 9 / 0 |
+
+The caregiver fed the pickers, and picking deaths fell from 170 to 21. But in round 1 a young caregiver fed 78% of
+calls, and emotion learned exactly that: calling pays.
+
+**Round 2: everyone called.**
+- Calls rose to about 90% of decisions, while the caregiver, weaning, fed only 59% of them.
+- At κ_c = 0.10, one unanswered call kills a robot below 0.1 energy, and runs of misses drained the rest.
+- 179 of 256 died.
+
+**A second problem would have spoiled every test.** At test no one is there, but the child had never seen a world
+without its caregiver. A grown MU that still calls on 90% of decisions would starve itself during the protocols,
+while the fixed arm never calls. C1 would then have measured calling, not emotion.
+
+**Fixed:**
+- **Someone is there:** a new affect input. In learning, each robot's caregiver is away in 30% of episodes; calls go
+  unanswered, and the child sees that no one is there. At test and in tracking, no one is there. So what calling
+  alone is worth is learned in life and is true at test.
+- **κ_c = 0.03.** A fed call pays when p · 0.5(1 − e) > 0.03: almost everyone at p = 1, only e < 0.8 at p = 0.3,
+  only e < 0.4 at p = 0.1. Honesty grows with weaning (math/17 §4), and one unanswered call no longer kills.
+- **The report** adds E0 (the call rate with someone there against alone), and computes E1 and E2 where someone can
+  answer.
+
+**Checks:**
+- life 14/14 (new: an away caregiver never answers, and the child's input says so);
+- MU v4 20/20 (the honest-call check now asks: with 3 calls in 10 fed, does a call pay the needy and cost the sated?).
+
+**S2 restarted at 05:45:55 UTC.**

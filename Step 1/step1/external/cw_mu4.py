@@ -44,7 +44,7 @@ THINK_REF = 400 * 4 * 24 * 3                                   # imagined member
 LIFE = 1500                                                    # steps a robot lives in learning (6 practice rounds x
                                                                # 250): every age scale is set from it (OBS 5.119)
 HORIZONS = (1, 10, 50, 250)
-NX = 1 + 3 + 3 + 3 + 1 + 2 + 1 + 4 + NM + 1 + 1                # affect inputs (see Mind4._affect_input)
+NX = 1 + 3 + 3 + 3 + 1 + 2 + 1 + 4 + NM + 1 + 1 + 1            # affect inputs (see Mind4._affect_input)
 
 
 def acts_onehot(acts):
@@ -65,8 +65,8 @@ class BodyParams:
     tau_ref: float = 0.36          # torque reference (N m), the actuators' scale
     k_t: float = 0.001             # thinking, per default amount of imagination
     k_f: float = 0.006             # food per step at full fractional success
-    k_c: float = 0.10              # a call (one per decision). Fed half its hunger, a call pays below e = 0.8 when
-                                   # always answered, and lower as answers grow rare (math/17 §4; OBS 5.121)
+    k_c: float = 0.03              # a call (one per decision). Fed half its hunger f(1-e) with chance p, a call pays
+                                   # below e = 1 - k_c / (0.5 p): weaning moves the line (math/17 §4; OBS 5.121, 5.124)
     k_w: float = 0.0008            # wear per step per unit of excess contact force
     phi_comfort: float = 2.0       # N; set in S1 to the reflex's median grip force
     phi_ref: float = 2.0           # N
@@ -672,6 +672,7 @@ class Mind4(M.Mind):
         self.lifted = np.zeros(E, bool); self.pending = {}; self.mem_om = np.zeros(E, np.float32)
         self.touch_hz = [None] * E; self.doubt_data = []
         self.x_last = np.zeros((E, NX), np.float32); self.age = np.zeros(E, np.float32)
+        self.present = np.zeros(E, np.float32)        # is someone there to answer a call (set by the life; 0 alone)
         self.last_p = torch.zeros(E, self.imag.D, device=dev)                     # each robot's executed plan step
 
     def z_used(self):
@@ -852,7 +853,8 @@ class Mind4(M.Mind):
         x[:, o:o + 4] = mem; o += 4
         x[:, o:o + NM] = acts_onehot(self.acts); o += NM
         x[:, o] = 0 if parent_msg is None else parent_msg; o += 1
-        x[:, o] = self.age / LIFE; o += 1
+        x[:, o] = self.present; o += 1                                            # someone is there (OBS 5.124)
+        x[:, o] = self.age / LIFE; o += 1                                         # (age stays last)
         assert o == NX
         return x
 

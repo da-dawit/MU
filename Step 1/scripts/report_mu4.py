@@ -235,11 +235,17 @@ def main():
                     f"{k} {rates[2][k]:.2f}/{rates[-2][k]:.2f}" for k in rates[2]) + f"  => "
                     f"{'PASS' if len(moved) >= 2 else 'FAIL'} ({', '.join(moved) or 'none moved'})")
         # E the parent: calls by need and by age (decision moments)
-        e_, call_, age_ = [], [], []
+        e_, call_, age_, pr_ = [], [], [], []
         for s in segs:
             d = s["dec"] > 0
             e_.append(s["x"][d, 0]); call_.append(s["a"][d, 4]); age_.append(s["x"][d, -1] * M4.LIFE)
-        e_, call_, age_ = (np.concatenate(v_) if len(v_) else np.zeros(0) for v_ in (e_, call_, age_))
+            pr_.append(s["x"][d, -2] if s["x"].shape[1] == M4.NX else np.ones(int(d.sum())))   # someone there
+        e_, call_, age_, pr_ = (np.concatenate(v_) if len(v_) else np.zeros(0) for v_ in (e_, call_, age_, pr_))
+        if (pr_ < 0.5).any() and (pr_ > 0.5).any():
+            say(f"E0  call rate with someone there {call_[pr_ > 0.5].mean():.3f} vs alone {call_[pr_ < 0.5].mean():.3f}"
+                f"  => {'calls follow an answerer' if call_[pr_ > 0.5].mean() > 2 * call_[pr_ < 0.5].mean() else 'not shown'}")
+        keep = pr_ > 0.5                                                         # E1, E2: where someone can answer
+        e_, call_, age_ = e_[keep], call_[keep], age_[keep]
         if len(e_):
             needy, sated = call_[e_ < 0.3].mean() if (e_ < 0.3).any() else np.nan, call_[e_ > 0.6].mean() if (e_ > 0.6).any() else np.nan
             say(f"E1  call rate when needy (energy < 0.3) {needy:.3f} vs sated (> 0.6) {sated:.3f}: ratio "

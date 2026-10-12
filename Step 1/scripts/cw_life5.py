@@ -43,10 +43,13 @@ def mem_key(mind, O):
     return np.concatenate([z, 5 * (O[:, CSIZE][:, :1] / 0.065)], 1).astype(np.float32)   # size weighs like a felt dim
 
 
-def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, guide_T=40, log=print, parent=None):
+def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, guide_T=40, log=print, parent=None,
+         away_p=0.0):
     """One episode of life for every robot of a pool. Returns fractional success (E, T), the experience for the world
     model, the senses for the body-sense model, and what happened. parent (M4.Parent, generation >= 1): a grown MU who
-    watches, answers the child's looks with its own forecast, and guides with its own hand in both tasks."""
+    watches, answers the child's looks with its own forecast, and guides with its own hand in both tasks.
+    away_p: the chance, per robot and episode, that its caregiver is away (no answer); the child sees whether someone
+    is there (OBS 5.124). With no caregiver at all (tests, tracking) no one is ever there."""
     E = len(pool); O = pool.protocol(task, names, seeds)
     S, A, S2, EFF, FRC = [], [], [], [], []
     F = np.zeros((E, ep_len), np.float32)
@@ -56,6 +59,8 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
     pend = []; touching = np.zeros(E, bool); ev_prev = np.zeros(E, np.int64)
     if care is not None:                         # the caregiver's own hands: CausalWorld's program guides picking only
         care.guide_ok = task == "picking" or parent is not None
+    present = ((rng.uniform(0, 1, E) >= away_p) if (care is not None or parent is not None) else np.zeros(E, bool))
+    mind.present = present.astype(np.float32)
 
     # a care's relief is what the care itself did to the child's body (math/10 §2; OBS 5.123): the drive a meal
     # removed at once, the drive soothing's extra healing removed, the drive the food eaten in the guided steps removed.
@@ -66,7 +71,8 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
         care.learn(np.array([k]), np.array([age]), np.array([r])); rel[0, k] += r; rel[1, k] += 1
     x_prev = None; D_prev = wi_prev = act_prev = None
     st = dict(calls=0, care=np.zeros(4, int), deaths=0, shifts=int((shift_t >= 0).sum()), think=[], energy=[], wear=[],
-              heard=0, needy=np.zeros(2), sated=np.zeros(2), alive_steps=0, needy_steps=0)
+              heard=0, needy=np.zeros(2), sated=np.zeros(2), alone=np.zeros(2), alive_steps=0, needy_steps=0,
+              away=float(1 - present.mean()))
     for t in range(ep_len):
         sh = np.nonzero(shift_t == t)[0]                                        # the world shifts under it
         if len(sh):
@@ -83,10 +89,12 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
         st["calls"] += int(calls.sum())
         if mind.decided[0]:                                                     # call rate by need, at decisions
             free = body.alive & (guide == 0)
+            st["alone"] += [int((calls & ~present).sum()), int((free & ~present).sum())]
+            free = free & present                                               # by need, where someone is there
             for k_, m_ in (("needy", body.e < 0.3), ("sated", body.e > 0.7)):
                 st[k_] += [int((calls & m_).sum()), int((free & m_).sum())]
         st["alive_steps"] += int(body.alive.sum()); st["needy_steps"] += int((body.alive & (body.e < 0.3)).sum())
-        c = care.respond(calls, body.age) if care is not None else np.zeros(E, np.int64)
+        c = care.respond(calls & present, body.age) if care is not None else np.zeros(E, np.int64)
         if task != "picking" and parent is None:
             c[c == 3] = 0                                                       # CausalWorld's program: picking only
         if care is not None:                                                    # a meal: it eats to its hunger
@@ -117,7 +125,7 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
         felt = body.step(O, Ax, O2, sense, fs, mind.think, call=calls, fed=fed, soothe=np.where(soothe > 0, 3.0, 1.0))
         msg = None
         if parent is not None:                                                  # it watches; a look is answered
-            msg = parent.message(parent.watch(O, Ax, O2, sense, mem_key(parent.mind, O2), mind), calls)
+            msg = parent.message(parent.watch(O, Ax, O2, sense, mem_key(parent.mind, O2), mind), calls & present)
             st["heard"] += int((msg > 0).sum())
         x = mind.observe(O, Ax, O2, felt=felt, sense=sense, mem_key=mem_key(mind, O2), parent_msg=msg)
         touching = (sense["tip_force_cube"] > 0.2).sum(1) >= 2
@@ -153,8 +161,9 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
     st["effort"] = float(np.concatenate(EFF).sum(1).mean())
     st["call_needy"] = float(st["needy"][0] / max(st["needy"][1], 1)); st["call_sated"] = float(st["sated"][0] /
                                                                                               max(st["sated"][1], 1))
+    st["call_alone"] = float(st["alone"][0] / max(st["alone"][1], 1))
     st["needy_frac"] = st["needy_steps"] / max(st["alive_steps"], 1)
-    for k_ in ("needy", "sated", "alive_steps", "needy_steps"):
+    for k_ in ("needy", "sated", "alone", "alive_steps", "needy_steps"):
         del st[k_]
     exp = tuple(np.stack(x, 1) for x in (S, A, S2))                            # (E, T, ...)
     return F, exp, (np.concatenate(S), np.concatenate(A), np.concatenate(EFF), np.concatenate(FRC)), st
@@ -184,6 +193,7 @@ def main():
     ap.add_argument("--invulnerable", action="store_true")
     ap.add_argument("--fixed", action="store_true", help="MU v2.4's default mental acts for every robot")
     ap.add_argument("--shift_p", type=float, default=0.3, help="chance per episode of a mid-episode shift of physics")
+    ap.add_argument("--away_p", type=float, default=0.3, help="chance per robot and episode that the caregiver is away")
     ap.add_argument("--body", default="{}", help="JSON: BodyParams overrides (the calibrated constants)")
     ap.add_argument("--body_task", default="{}", help="JSON: per-task overrides, e.g. each task's food rate k_f "
                     "(each task breaks even at its own success, OBS 5.118)")
@@ -295,7 +305,7 @@ def main():
             mind.h, mind.zs = carry[t]                                           # emotion carries across rounds
             n, s = names_seeds()
             F, d, sen, st = live(pools[t], t, mind, bodies[t], recs[t], care, rng, n, s, a.ep, a.shift_p, log=log,
-                                 parent=parent_for(t, r))
+                                 parent=parent_for(t, r), away_p=a.away_p if care is not None else 0.0)
             X.add(d)
             for k, v in zip(("S", "A", "EFF", "FRC"), sen):
                 SENSE[k].append(v)
@@ -309,12 +319,12 @@ def main():
             hist.append({k: (v.tolist() if isinstance(v, np.ndarray) else v) for k, v in st.items()})
             wb_log(wb, {f"{t}/{k}": float(st[k]) for k in ("F_last", "fs_mean", "energy", "needy_frac", "wear",
                                                          "deaths", "effort", "think", "calls", "call_needy",
-                                                         "call_sated", "heard")} | {f"{t}/care_{n}": int(st["care"][i]) for i, n in
+                                                         "call_sated", "call_alone", "away", "heard")} | {f"{t}/care_{n}": int(st["care"][i]) for i, n in
                                                                       enumerate(M4.Caregiver.KINDS)})
             log(f"[life {r + 1}] {t:8s} last fs {st['F_last']:.3f} (mean {st['fs_mean']:.3f}) | energy {st['energy']:.2f} "
                 f"(needy {st['needy_frac']:.0%}) wear {st['wear']:.3f} deaths {st['deaths']} | effort {st['effort']:.2f} "
                 f"think {st['think']:.2f} | calls {st['calls']} (rate needy {st['call_needy']:.2f}, sated "
-                f"{st['call_sated']:.2f}) care {st['care'].tolist()} | "
+                f"{st['call_sated']:.2f}, alone {st['call_alone']:.2f}) care {st['care'].tolist()} | "
                 f"shifts {st['shifts']} | memory {len(memory.protos)} kinds, {memory.events} touches" +
                 (f" | heard the parent {st['heard']}" if par is not None else ""))
             if doubt_all:                                                       # emotion -> memory, on all touches
