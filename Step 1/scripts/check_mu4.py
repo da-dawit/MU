@@ -79,17 +79,19 @@ def synth_lives(n_lives=48, T=320, cue_effect=True, act_effect=False):
 
 aff = M4.Affect(); segs = synth_lives(n_lives=160)                                 # anticipation needs ~160 lives
 l0 = M4.train_affect(aff, segs, dev, steps=20, L=48, burn=8, batch=64, log=lambda *x: None)
-l1 = M4.train_affect(aff, segs, dev, steps=500, L=48, burn=8, batch=64, log=lambda *x: None)
-results.append(ok(l1 < l0 * 0.8, f"affect: learns to forecast the body (loss {l0:.4f} -> {l1:.4f})"))
+l1 = M4.train_affect(aff, segs, dev, steps=1480, L=48, burn=8, batch=64, log=lambda *x: None)   # the life's budget:
+results.append(ok(l1 < l0 * 0.8, f"affect: learns to forecast the body (loss {l0:.4f} -> {l1:.4f})"))   # at 500 steps a
+diffs = []                                                        # delayed cue is learned all or not at all (OBS 5.124)
 with torch.no_grad():                                                            # after a cue, the 50-step forecast rises
-    s = segs[0] if segs[0]["x"][:, 12].any() else next(s for s in segs if s["x"][:, 12].any())
-    cue = int(np.nonzero(s["x"][:, 12])[0][0]); h, zs = aff.init_state(1, dev); preds = []
-    for t in range(cue + 10):
-        h, zs, z = aff.cell(torch.as_tensor(s["x"][t:t + 1]), h, zs)
-        preds.append(float(aff.predict(z, torch.as_tensor(s["a"][t:t + 1]), torch.zeros(1)).mean(0)[0, 2]))
-results.append(ok(preds[cue + 5] > preds[cue - 2] + 0.002,
-                  f"affect: a cue of danger raises the 50-step forecast before the danger ({preds[cue - 2]:.4f} -> "
-                  f"{preds[cue + 5]:.4f})"))
+    for s in [s for s in segs if s["x"][:, 12].any()][:40]:
+        cue = int(np.nonzero(s["x"][:, 12])[0][0]); h, zs = aff.init_state(1, dev); preds = []
+        for t in range(cue + 10):
+            h, zs, z = aff.cell(torch.as_tensor(s["x"][t:t + 1]), h, zs)
+            preds.append(float(aff.predict(z, torch.as_tensor(s["a"][t:t + 1]), torch.zeros(1)).mean(0)[0, 2]))
+        diffs.append(preds[cue + 5] - preds[cue - 2])
+diffs = np.array(diffs)
+results.append(ok((diffs > 0.002).mean() >= 0.8, f"affect: a cue of danger raises the 50-step forecast before the danger "
+                  f"(in {(diffs > 0.002).mean():.0%} of {len(diffs)} lives; mean rise {diffs.mean():+.4f})"))
 
 # ---------------------------------------------------------------- acts: the use of thinking is learned
 aff2 = M4.Affect(); segs2 = synth_lives(n_lives=96, act_effect=True, cue_effect=False)

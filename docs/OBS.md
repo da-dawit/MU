@@ -5728,6 +5728,13 @@ while the fixed arm never calls. C1 would then have measured calling, not emotio
 
 **Checks:**
 - life 14/14 (new: an away caregiver never answers, and the child's input says so);
-- MU v4 20/20 (the honest-call check now asks: with 3 calls in 10 fed, does a call pay the needy and cost the sated?).
+- MU v4 20/20. The honest-call check now asks: with 3 calls in 10 fed, does a call pay the needy (dD −0.037) and cost
+  the sated (+0.002)?
+- **A check fixed, not the design.** The anticipation check failed once after the new input changed the network's
+  random start, and it was committed as passing before the result was read (corrected here).
+  - Across seeds, at 500 training steps, a cue whose danger comes 30 steps later is learned all or not at all: one seed
+    in three, with the forecast rising in 100% of its cue lives and in 0% of the others.
+  - At the life's own budget of 1,500 steps per fit, both failing seeds learn it in 100% of 40 cue lives.
+  - The check now trains for the life's budget and judges 40 cue lives, not one.
 
 **S2 restarted at 05:45:55 UTC.**
