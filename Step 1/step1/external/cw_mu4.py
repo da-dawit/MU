@@ -1,5 +1,5 @@
 """MU v4 on CausalWorld: emotion grown, not coded (ADR-E53; Step 1/math/17_emotion_on_the_robot.md).
-MU is Dawit Chun's idea; Claude implements it.
+MU is Dawit Chun's idea.
 
 IDEA.md §0: emotions are not designed in; they emerge from (1) a body that can be lost, (2) a world that shifts, (3) a
 parent through a narrow channel, (4) limited time to think. They run in parallel with memory (IDEA.md's foundation).

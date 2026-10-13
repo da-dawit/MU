@@ -1,66 +1,121 @@
-# IGEN emergent-affect line
+# IGEN: a robot mind that learns its own body, feels, and is raised
 
-> **Whose idea this is.** MU — robots that understand the world as people do, through their own body, felt memory,
-> emotion, a parent across generations, and the stuck feeling that triggers a jump — is **Dawit Chun's idea**. Claude
-> (Anthropic) implemented and tested it under his direction: the code, the benchmark, the experiments and these notes.
+IGEN builds **MU**, a mind for robot manipulation. MU learns a model of its own body and of the world, and acts by
+imagining what its movements will do. In its latest version it also has a body it can lose, and grows an emotion from
+it. MU is tested on [CausalWorld](https://github.com/rr-learning/CausalWorld), a simulated TriFinger robot benchmark
+with standardized evaluation protocols, against published reinforcement-learning agents.
 
-The next line of IGEN work. Not a patch on the curriculum scheduler in `igen_ppo/`;
-a new child, a new world, the same parent-child dynasty.
+![MU pushing cubes to their goals](Step%201/figures/causalworld/mu_imagination_grid.gif)
 
-**Aim in one paragraph.** Build an agent that develops emotion-like internal
-states on its own because they help it act well in a world it can be hurt by,
-and use those states to understand that world better. Keep IGEN's parent-child
-cooperative dynasty. Replace the hand-computed affect signals with a learned,
-low-bandwidth message from child to parent. Put the child in a world with
-vulnerability, hidden regimes, and limited thinking time. Then test, against
-criteria written down before any run, whether the message becomes slow,
-valenced, and causally used, and whether removing the pressures makes it vanish.
+*An early version of MU pushing the cube onto its goal (the green silhouette) by imagination, on four fresh layouts.*
 
-    docs/ADR.md   decisions and why (E01..)
-    docs/REFERENCES.md  bibliography + what is new against the closest work (the paradigm statement)
-    docs/FDR.md   what the system must do, incl. pre-registered emergence criteria
-    docs/OBS.md   decision log, verification log, results (only from real runs)
-    docs/BENCHMARK.md  capability battery, baselines, scoring rules
-    IDEA.md        the whole idea to the technical detail; defers to Step 1/configs/step1.yaml
-    Step 1/        grid world milestone: README (go/no-go), math/ (proofs first), configs/
+## Results
 
-Keep these three current. They are the memory of the project.
+Predictions are written down before every run, and every result, pass or fail, is logged in
+[`docs/OBS.md`](docs/OBS.md).
 
-## Co-regulation results (ADR-E42, OBS 5.30)
+### Pushing: above the published agents, most of all in unfamiliar worlds
 
-| infancy: the child cries, the caregiver hears it (never sees the body) and tends | food turns poisonous, all learning off: ours vs plain PPO (**see OBS 5.38: the recovery shown is mostly a transient**) |
+![CausalWorld pushing on its 12 evaluation protocols](figures/causalworld_life/pushing_protocols.png)
+
+Mean final fractional success over CausalWorld's 12 pushing protocols, 100 episodes each:
+
+| agent | all 12 protocols | space B (values never seen in training) |
+|---|---|---|
+| **MU** | **0.892** (95% CI 0.881–0.902) | **0.792** |
+| best published agent, chosen separately for each protocol | 0.804 | 0.490 |
+| SAC, the best single published agent | 0.723 | 0.490 |
+
+- **Margins.** MU's largest margins over the best published agent come where the world is least familiar: +0.43,
+  +0.33, +0.28 and +0.18 on P6, P8, P9 and P11.
+- **Data.** MU learned from about 7.8 hours of simulated robot experience per task (704k transitions), in one life
+  spent learning both pushing and picking. The published SAC agents trained on 10M steps, and PPO on 100M.
+- **No policy trained on a reward.** MU learns how its body and the world move, and plans toward the goal in
+  imagination.
+
+### Picking: not solved
+
+MU averages 0.065 on picking, against 0.626 for the best published agent per protocol. Its model predicts what lifting
+does, but it cannot yet keep a cube in its grip while lifting. This is the main open problem.
+
+### Emotion grown from a body (latest version)
+
+**The body.** MU v4's body can be lost:
+- energy, spent by effort and by thinking, and restored by task success;
+- wear on the fingertips;
+- death.
+
+**The emotion.** A small recurrent network (a 64-unit GRU giving an 8-number feeling, with fast and slow parts). It
+is trained only to forecast the robot's own body: its drive 10, 50 and 250 steps ahead, wear, and death. It uses no
+reward and no emotion labels.
+
+**What the feeling does.** Every 10 steps it chooses MU's mental acts:
+- how deeply to imagine;
+- how cautiously to act;
+- whether to keep its grip;
+- whether to call its caregiver;
+- whether to let go and start again.
+
+**The caregiver** hears only a one-bit call and the robot's age. It feeds, soothes or guides, and weans the robot as
+care grows costlier with age.
+
+In the first full test (one generation, 256 robots per task, then CausalWorld's protocols):
+
+- **It forecasts.** The feeling predicts the body's future beyond its present state (partial correlation 0.41).
+- **It drives behaviour.**
+  - Moving the feeling toward "bad" makes MU call for help (78% of decisions, against 14%) and think hard more often.
+  - Moving it toward "good" makes MU cautious (71%, against 3%) and keep its grip (94%, against 21%).
+- **It is used.** On the five protocols tested, each of these lowers pushing success by 0.04–0.05, with 95% intervals
+  above zero:
+  - freezing the feeling at its average;
+  - switching memory off;
+  - cutting emotion's link to memory.
+- **It is thrifty, not yet better.** With emotion choosing how much to think, MU pushes 0.813 using 46% of the default
+  imagination, against 0.837 with fixed default settings. The loss is concentrated in unfamiliar worlds, where it
+  thought least. For the next run, MU also feels how settled its own plan is, so that it can learn to think harder
+  where thinking still pays.
+
+## How MU works
+
+- **Body-and-world model.** An ensemble of networks predicts how the fingers and the cube move. An 8-number felt
+  context adapts online to the physics of the moment.
+- **Imagination.** Plans are sampled and refined (the cross-entropy method) over hand-like motor synergies: move,
+  twist, squeeze, and grip. Each plan is scored by its predicted progress toward the goal and, in the latest version,
+  by what it would do to the body.
+- **Emotion and the body.** As above: a learned forecast of the body that sets the mind's own settings.
+- **Memory.** One-shot records of what each touch did, grouped into felt kinds of object. Emotion sets how far memory
+  is trusted after a surprise.
+- **Caregiver and generations.** A caregiver raises the first generation. In the next stage, a grown MU raises the
+  next, watching its child, answering its calls, and guiding its hand.
+
+## Earlier milestone: a grid world
+
+The same ideas were first tested in a grid world. There a child agent can starve, be hurt and die, and a caregiver
+hears only its cry, never its body.
+
+| infancy: the child cries, the caregiver tends | one child's life: the world, its learned affect and body |
 |---|---|
-| ![infancy](figures/e42/infancy_crying.gif) | ![poison](figures/e42/poison_side_by_side.gif) |
+| ![infancy](figures/e42/infancy_crying.gif) | ![a life](figures/rollout_env187.gif) |
 
-- `figures/e42/e42_1_deployed_alone.png`: every arm deployed alone. Blind care creates dependence.
-- `figures/e42/e42_2_distress_and_weaning.png`: honest crying appears in infancy only if someone answers; weaning emerges. **Note (OBS 5.38):** pooled over generations; in the persisting-caregiver arm it is a generation-0 effect (the caregiver stopped answering infants afterwards).
-- ~~`figures/e42/e42_3_poison_recovery.png`~~ **SUPERSEDED (OBS 5.38):** the within-life "recovery" is mostly a death/rebirth transient that also appears with no poison (sham).
-- ~~`figures/e42/e42_4_z_lesion.png`~~ **SUPERSEDED (OBS 5.38):** the lesion effect shrinks to a small, noisy difference after sham correction; re-tested in the foundation batch (F4).
+## Repository
 
-Regenerate: `python "Step 1/scripts/make_figures_e42.py"` and `python "Step 1/scripts/make_gifs_e42.py"`.
+- [`IDEA.md`](IDEA.md): the idea in full, down to the technical detail.
+- [`docs/`](docs/):
+  - `ADR.md`: decisions and why;
+  - `FDR.md`: requirements and pre-registered criteria;
+  - `OBS.md`: every run and result;
+  - `BENCHMARK.md` and `REFERENCES.md`.
+- [`Step 1/step1/external/`](Step%201/step1/external/): MU on CausalWorld.
+  - `cw_mu2.py`: the body-and-world model and imagination.
+  - `cw_mu4.py`: body, emotion, memory, caregiver and parent.
+  - `cw_server.py` and `cw_client.py`: hundreds of CausalWorld simulators in parallel.
+- [`Step 1/scripts/`](Step%201/scripts/): lives, protocol tests, reports, rollout videos and run queues.
+- [`Step 1/math/`](Step%201/math/): derivations written before the code.
 
-## Figures
+## Running
 
-![rollout](figures/rollout_env187.gif)
-
-One trained child (per-env parent, seed 0, env 187) living through 240 steps: the grid on the
-left, its learned affect `z` and body on the right, eating / hazard hits / deaths labelled.
-Dead time (20 blank steps per death) is shown as the last view dimmed with a countdown and cut to 4 frames.
-MP4: `figures/rollout_env187.mp4`. Render other agents with
-`python "Step 1/scripts/make_videos.py" --env N` (needs the local traces file).
-
-Regenerate with `python "Step 1/scripts/make_figures.py"` (reads `Step 1/results/`, writes `figures/`).
-Sweeps ran on different world versions (docs/OBS.md), so compare levels only within one panel.
-Checkpoints (`.pt`) and traces (`.npz`) are not in git; the affect-trace figure needs
-`Step 1/results/q1_remote/decisive/per_env/emergent_seed0_traces.npz`.
-
-| file | shows |
-|---|---|
-| fig1_levels_by_sweep | deployed child level per arm and seed, one panel per sweep |
-| fig2_per_generation | best perf per generation across the dynasty |
-| fig3_training_curves | eval perf vs env steps (validate + decisive sweeps) |
-| fig4_affect_trace | z over a life history with drive, body-model error, events, latent regime, deaths |
-| fig5_z_lesion | C5: hunger-dependent food approach with z intact / zeroed / shuffled |
-| fig6_isomorphic_transfer | B3: survival after object relabel, action relabel, mirror |
-| fig7_criteria | C1 slowness, C3 partial corr, B5 latent-regime belief |
-| fig8_parent_knobs | per-env parent's knob choices over the dynasty |
+- **Setup.** CausalWorld needs Python 3.8 (`Step 1/scripts/check_causalworld.sh` sets it up). MU itself runs on
+  PyTorch with a GPU.
+- **Experiments** run on a rented GPU machine. `bash "Step 1/scripts/launch_cw5.sh" <ip> <port>` copies the code,
+  runs a smoke test and the next stage, and streams results to Weights & Biases.
+- **Unit checks** run on a laptop in minutes: `cd "Step 1" && PYTHONPATH=. python scripts/check_mu4.py`.

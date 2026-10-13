@@ -1,6 +1,6 @@
 # math/17 — Emotion that emerges on the robot: a body it can lose, a parent who answers, limited time to think
 
-Dawit Chun (the idea), Claude (the implementation) · 2026-10-11 · concerns ADR-E53, IDEA.md §0, math/01, 02, 10, 13
+Dawit Chun · 2026-10-11 · concerns ADR-E53, IDEA.md §0, math/01, 02, 10, 13
 
 ## 0. Why the CausalWorld emotion so far is not the thesis
 

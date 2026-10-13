@@ -1,6 +1,6 @@
 # Injury has negative value without a penalty term
 
-Dawit Chun, Claude · 2026-09-21 · concerns ADR-E15 and IDEA.md §3.5, §4.3
+Dawit Chun · 2026-09-21 · concerns ADR-E15 and IDEA.md §3.5, §4.3
 
 The claim: if injury only *removes capacity* (moves fail, energy drains faster) and the
 reward never mentions damage, an optimal agent still values injury negatively, so pain

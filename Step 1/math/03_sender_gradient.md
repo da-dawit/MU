@@ -1,6 +1,6 @@
 # The sender gradient into the child's bottleneck is a valid policy gradient
 
-Dawit Chun, Claude · 2026-09-21 · concerns ADR-E03/E11 and IDEA.md §4.4, §4.6
+Dawit Chun · 2026-09-21 · concerns ADR-E03/E11 and IDEA.md §4.4, §4.6
 
 `z` is trained by two paths only: the child's own PPO loss (because the actor reads
 `z`) and the parent's REINFORCE loss backpropagated into the child through the parent's

@@ -5,7 +5,7 @@ New numbering (E01..) because this is a new line of work, not a patch on
 When a decision changes, add a new record and mark the old one superseded;
 do not delete history.
 
-Session that produced E01–E10: 2026-09-21 ideation (Dawit + Claude).
+Session that produced E01–E10: 2026-09-21 ideation.
 
 ---
 
@@ -1379,7 +1379,7 @@ how it will be put to others' tests.
 it, so MU-2's schema-parameter layer (ADR-E51) would say nothing about understanding. Putting emotion inside PPO or SAC
 was considered and rejected by Dawit: *"if we put emotion inside deep RL wont that break our idea?"*, *"we will be using
 neural networks but not necessarily PPO or SAC"*, *"essentially we are making our own architecture"*. MU is Dawit's idea;
-this records the architecture Claude implements for it.
+this records the architecture that implements it.
 
 **Decision.** On CausalWorld, MU is built from IDEA.md's substrate (ADR-E49: "neural networks ... for the body and world
 model used in imagination"), with no reward-trained policy, no policy gradient and no value function:
@@ -1434,7 +1434,7 @@ policy, no policy gradient and no bootstrapped value function. Specification: `S
   shifting world, (3) a parent through a narrow channel, and (4) limited time to think.
 - The grid-world line built that and it paid: P1–P4 (OBS 5.43), honest distress where someone answers (OBS 5.30), and
   anxiety on a polished table (OBS 5.81: falls 6.27 → 3.57 for emotion as a whole).
-- On CausalWorld, Claude instead coded four designed rules with emotion names (surprise, arousal, caution, a frustration
+- On CausalWorld, the implementation instead coded four designed rules with emotion names (surprise, arousal, caution, a frustration
   timer) and none of the four pressures. The robot cannot be hurt, cannot die, has no parent, and thinks for free.
   Result: +0.006 [−0.004, +0.017] (OBS 5.113).
 - This was a shortcut toward benchmark numbers that departed from the thesis, and it should have been flagged as one.

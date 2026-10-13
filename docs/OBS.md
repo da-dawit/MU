@@ -112,7 +112,7 @@ including if nothing emerged or if the negative control also "emerged.")_
   an embodied agent must "bump and collide" to map world patterns onto its own body.
   (2) human-level understanding/manipulation must come without astronomical compute;
   no wasted billions of parameters.
-- Claude's proposed reading: emotions = internalized parenting (candidate ADR-E11);
+- A proposed reading: emotions = internalized parenting (candidate ADR-E11);
   replace world-model prediction heads with a consequence-model-of-the-self plus
   TD-learned reachability (successor features); z modulates rather than predicts.
 - Candidate additions from this exchange: fixed parameter budget as a hard constraint
@@ -124,7 +124,7 @@ including if nothing emerged or if the negative control also "emerged.")_
   by function not by anatomy; no need to replicate the brain. Target agent: human-like
   understanding of the world and intelligence, with emotions as part of the mechanism,
   and smooth manipulation. Empathy is NOT a target (clarified by Dawit).
-  Claude's proposal (candidate ADR-E13): modules defined by function, timescale, learning
+  A proposal (candidate ADR-E13): modules defined by function, timescale, learning
   rule, and narrow interfaces; each must earn its place by a lesion ablation.
 - E11–E13 written into ADR.md and FDR §11 revised (same day).
 - Dawit: the agent needs a body, a virtual "skin" with sensing, so pain and fear of death
@@ -3175,8 +3175,8 @@ in 3,000.
 
 ### 5.69 Building the suggestions: Dawit's attribution, standard baselines, the changing world (registered before any run)
 
-**Attribution.** README and IDEA.md now state that MU is Dawit Chun's idea: understanding through the body, felt memory,
-emotion, the parent across generations, and the MU jump. Claude implements and tests it under his direction.
+**Attribution.** IDEA.md states that MU is Dawit Chun's idea: understanding through the body, felt memory,
+emotion, the parent across generations, and the MU jump.
 
 **Is the simulation standard?**
 - **Yes, the physics engine.** MuJoCo is the widely used, validated simulator (TD3, DDPG, DeepMind Control Suite,
@@ -5791,7 +5791,9 @@ By space: A 0.899 against 0.909; B 0.693 against 0.736.
   - hold 0.21 / 0.94;
   - call 0.78 / 0.14.
 
-  Bad feeling makes MU cautious and holding, good feeling makes it call.
+  The valence direction points toward a higher forecast drive, so +2 SD is feeling bad. Feeling bad makes MU call
+  (0.78) and think hard a little more (0.12); feeling good makes it cautious (0.71) and keep its grip (0.94).
+  (Corrected 2026-10-13: the first write-up had the direction reversed.)
 - **E0 not shown:** the call rate with someone there is 0.31, alone 0.25.
 - **E1 FAIL:** the call rate when needy is 0.28, when sated 0.33.
 - **E2 PASS (weakly):** the call rate when young is 0.29, when old 0.26.

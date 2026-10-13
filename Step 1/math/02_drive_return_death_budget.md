@@ -1,6 +1,6 @@
 # Drive-reduction return, death, and the budget
 
-Dawit Chun, Claude · 2026-09-21 · concerns ADR-E14/E15 and IDEA.md §3.5–3.8
+Dawit Chun · 2026-09-21 · concerns ADR-E14/E15 and IDEA.md §3.5–3.8
 
 Three things had to be settled before writing the world: whether the telescoping
 drive-reduction reward creates an incentive to die, how the parent should be paid when

@@ -5,7 +5,7 @@ tightness, stiffness, stuck-ness. Objects come in families. Their looks are visi
 families look identical yet need opposite things, some are never seen in training, and the world can change.
 
 MU-Bench was built for the MU project. MU is Dawit Chun's idea: robots that understand the world through their own
-body, felt memory, emotion, a parent across generations, and the MU jump. Claude (Anthropic) implemented the benchmark.
+body, felt memory, emotion, a parent across generations, and the MU jump.
 **Physics engine:** [MuJoCo](https://mujoco.org). **The tasks, objects, scoring and protocols are this project's own**;
 the simplifications are listed below so others can judge them.
 

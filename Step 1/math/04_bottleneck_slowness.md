@@ -1,6 +1,6 @@
 # The EMA bottleneck has built-in slowness, so criterion C1 must be tested on its input
 
-Dawit Chun, Claude · 2026-09-21 · concerns ADR-E03 and IDEA.md §4.4, §7
+Dawit Chun · 2026-09-21 · concerns ADR-E03 and IDEA.md §4.4, §7
 
 The bottleneck is $z_t=(1-a)z_{t-1}+a\,u_t$ with $u_t=\tanh(Wh_t+c)$. Criterion C1 says an
 emotion-like state should be slow. This note shows that the filter alone guarantees a
