@@ -5871,3 +5871,26 @@ The per-round log now shows the mean unsettledness.
 
 **Box plan.** The new input changes emotion's input size, so S2's saved mind cannot raise generation 1. The next box
 runs S2 (about 2 h 15 min), then, judged on the spot, S3 (about 2 h).
+
+### 5.127 Rollout videos: what exists, and MU v4's added to the next run (2026-10-13)
+
+**What exists** (all of MU v2; none yet of MU v4 or of the record life):
+- `Step 1/results/box_cw/cw_mu2/rollouts/`, from an early MU v2.1 model (2026-10-10):
+  - `mu_protocols_grid.gif`: P0 solved (1.00), P5 0.74, P6 0.16, P11 0.04;
+  - `before_after_P0.gif` and `before_after_P11.gif`: the random explorer MU started as, against MU.
+- `Step 1/figures/causalworld/`: the first pilot (imagination grid, before/after, 2026-10-09).
+- `figures/robot/` and `figures/robot_suite/`: the earlier MU-Bench robot suite (MU v2 against VariBAD).
+
+**Added** (checks 15/15 for the life, including the rollout hook against a fake simulator):
+- `scripts/cw_rollouts5.py`: MU v4 with the fixed default acts on the left and emotion on the right, on the same test
+  world.
+  - The worlds: either each protocol's first scored world (unselected), or the world where the two arms' scored
+    success differed most (`--pick gap`, said in the caption).
+  - The episode is run by `cw_life5.live` itself (a per-step hook watches), so it acts exactly as in the tests.
+  - Each frame shows fractional success, energy, and for emotion: how deeply it is thinking, the drive it forecasts
+    50 steps ahead (how it expects to feel), and its acts (cautious or curious, hold, call).
+- S2 now ends with these, for pushing (P0, P6, P11; both picks) and picking (P5, P7, the protocols where it scored
+  best). The smoke renders one, so a rendering bug shows up in minutes.
+- The record pushing life (0.892, OBS 5.112) goes up with the code (`launch_cw5.sh`), and the next box renders it with
+  `cw_rollouts2.py` (P0, P5, P6, P11).
+- The W&B stream now uploads GIFs and their last frames.

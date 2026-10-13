@@ -44,12 +44,13 @@ def mem_key(mind, O):
 
 
 def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, guide_T=40, log=print, parent=None,
-         away_p=0.0):
+         away_p=0.0, on_step=None):
     """One episode of life for every robot of a pool. Returns fractional success (E, T), the experience for the world
     model, the senses for the body-sense model, and what happened. parent (M4.Parent, generation >= 1): a grown MU who
     watches, answers the child's looks with its own forecast, and guides with its own hand in both tasks.
     away_p: the chance, per robot and episode, that its caregiver is away (no answer); the child sees whether someone
-    is there (OBS 5.124). With no caregiver at all (tests, tracking) no one is ever there."""
+    is there (OBS 5.124). With no caregiver at all (tests, tracking) no one is ever there.
+    on_step(t, fs, mind, body): called after every step (rollout videos watch through it; nothing else changes)."""
     E = len(pool); O = pool.protocol(task, names, seeds)
     S, A, S2, EFF, FRC = [], [], [], [], []
     F = np.zeros((E, ep_len), np.float32)
@@ -129,6 +130,8 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
             msg = parent.message(parent.watch(O, Ax, O2, sense, mem_key(parent.mind, O2), mind), calls & present)
             st["heard"] += int((msg > 0).sum())
         x = mind.observe(O, Ax, O2, felt=felt, sense=sense, mem_key=mem_key(mind, O2), parent_msg=msg)
+        if on_step is not None:
+            on_step(t, fs, mind, body)
         touching = (sense["tip_force_cube"] > 0.2).sum(1) >= 2
         died = np.nonzero(felt["died"])[0]
         if len(died):                                                           # a life ends: its last moment, drive 1

@@ -12,7 +12,8 @@ from __future__ import annotations
 import argparse, json, os, time
 from pathlib import Path
 
-SMALL = (".json", ".txt", ".log", ".pt", ".pkl", ".npz")      # the saved mind too: S3 can start on another box
+SMALL = (".json", ".txt", ".log", ".pt", ".pkl", ".npz",     # the saved mind too: S3 can start on another box
+         ".gif", ".png")                                       # and the rollout videos
 
 
 def main():

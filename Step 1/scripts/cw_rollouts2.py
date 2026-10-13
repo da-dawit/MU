@@ -48,8 +48,7 @@ def main():
     ap.add_argument("--task", default="pushing")
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    ck = torch.load(a.model, map_location=dev)
-    m = M2.BodyWorld(dz=ck.get("dz", M2.DZ), split=bool(ck.get("split", False))).to(dev); m.load_state_dict(ck["model"])
+    m = M2.load_model(a.model, dev)                                            # built to the sizes stored with it
     pool = CWPool(len(WORLDS), {"task_generator_id": a.task}, P.WORLD)
     if a.memory:
         from step1.external import cw_mu3 as M3

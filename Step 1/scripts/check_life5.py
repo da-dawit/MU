@@ -56,6 +56,8 @@ class FakePool:
                 self.reset_calls += 1; out.append("ok")
             elif a == "act":
                 self.scripted += 1; out.append(((self.O[i, TIP] + 0.001).tolist(), 2))
+            elif isinstance(a, list) and cmd == "render":                     # a grey camera frame
+                out.append((a[0], a[1], bytes(a[0] * a[1] * 3)))
             else:
                 out.append(None)
         return out
@@ -171,5 +173,19 @@ res.append(ok(st1["calls"] > 0 and st1["heard"] > 0 and (xs[:, M4.NX - 3] > 0).a
 res.append(ok(st1["care"][3] > 0 and n_guide[0] > 0 and pool1.scripted == 0,
               f"parent: its own hand guides in pushing ({st1['care'][3]} guides, {n_guide[0]} guided robot-steps, "
               f"{pool1.scripted} scripted)"))
+
+# rollout videos watch a life through its per-step hook, captioning emotion's state (cw_rollouts5)
+import tempfile, cw_rollouts5 as RO                                                   # noqa: E402
+per = [[] for _ in range(E)]; protos = [f"P{k}" for k in range(E)]
+picks = {p_: (0, None, None) for p_ in protos}
+mind5 = M4.Mind4(m, dev, E, affect=M4.Affect(), memory=M4.TouchMemory(dk=5), doubt=M4.Doubt(64 + 8), body_p=bp, **MK1)
+fp = FakePool(E)
+F5, _, _, _ = L.live(fp, "pushing", mind5, M4.Body(E, M4.BodyParams()), M4.LifeRecorder(E), None, rng,
+                     protos, list(range(E)), T, 0.0, log=lambda *x: None,
+                     on_step=RO.capture(fp, "emotion", per, protos, picks, mind5.affect, 10, T))
+with tempfile.TemporaryDirectory() as td:
+    RO.save_gif(RO.grid([per[0], per[1]], cols=2), os.path.join(td, "x.gif")); size = os.path.getsize(os.path.join(td, "x.gif"))
+res.append(ok(all(len(q) == 4 for q in per) and size > 0, f"rollouts: a frame every 10 steps and the last ({len(per[0])} "
+              f"per world), captioned with emotion's state, saved as a GIF ({size} bytes)"))
 print(f"\n{sum(res)} of {len(res)} checks pass")
 sys.exit(0 if all(res) else 1)

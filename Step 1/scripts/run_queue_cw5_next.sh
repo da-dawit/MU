@@ -27,11 +27,16 @@ S=$R/cw_life5_smoke5
       --body_task "$BT" --mind_pushing "$B" --mind_picking "$MK" > $R/smoke5_g1.txt 2>&1 && \
   $PY scripts/cw_test5.py --life $S --task pushing --mind "$B" --arms emotion,z_mean --protocols P0 --final 8 --ep 40 \
       > $R/smoke5_test.txt 2>&1 && \
-  $PY scripts/report_mu4.py --life ${S}_g1 --compare $S --min_len 10 --out ${S}_g1/report.txt > /dev/null 2>&1; } \
+  $PY scripts/report_mu4.py --life ${S}_g1 --compare $S --min_len 10 --out ${S}_g1/report.txt > /dev/null 2>&1 && \
+  $PY scripts/cw_rollouts5.py --life $S --task pushing --mind "$B" --protocols P0 --ep 40 > $R/smoke5_rollouts.txt 2>&1; } \
   && mark smoke5 || { log "smoke FAILED (results/smoke5_*.txt)"; mark NEXT; exit 1; }
 ( timeout 300 $PY scripts/wb_stream.py --name smoke5 --until $R/cw_stage_smoke5.done $S ${S}_g1 --every 5 \
     > $R/wb_stream_smoke5.txt 2>&1 ) &                     # does W&B take files from this box? (the stream ends at once)
 wait
 grep -q "streamed and uploaded" $R/wb_stream_smoke5.txt || log "W&B stream FAILED: results stay on the box (pull them)"
+if [ -f $R/cw_life_best/model.pt ]; then                   # the record pushing life (0.892, OBS 5.112) as GIFs
+  $PY scripts/cw_rollouts2.py --model $R/cw_life_best/model.pt --out $R/cw_life_best/rollouts --mind "$B" \
+      --task pushing > $R/cw_life_best/rollouts.txt 2>&1 && mark best_rollouts || log "best rollouts FAILED"
+fi
 bash scripts/run_queue_cw5_s2.sh
 mark NEXT

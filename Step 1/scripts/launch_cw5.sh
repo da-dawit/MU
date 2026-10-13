@@ -9,5 +9,7 @@ SSH="ssh -p $PORT -i $KEY -o StrictHostKeyChecking=no -o ConnectTimeout=20 -o Se
 $SSH root@"$IP" "mkdir -p ~/igen_q/'Step 1'/results"
 rsync -az --exclude results --exclude figures --exclude wandb --exclude '__pycache__' --exclude '*.pt' --exclude '*.npz' \
       -e "$SSH" ./ "root@$IP:~/igen_q/Step\ 1/"
+[ -f results/box_cw/cw_life/model.pt ] && $SSH root@"$IP" "mkdir -p ~/igen_q/'Step 1'/results/cw_life_best" && \
+  rsync -az -e "$SSH" results/box_cw/cw_life/model.pt "root@$IP:~/igen_q/Step\ 1/results/cw_life_best/"   # 0.892 life
 $SSH root@"$IP" "cd ~/igen_q/'Step 1' && (nohup bash scripts/$Q > results/cw_queue5_stdout.txt 2>&1 < /dev/null &) && sleep 5 && cat results/cw_queue5.log 2>/dev/null; nvidia-smi --query-gpu=name --format=csv,noheader; free -g | sed -n 2p"
 echo "$Q started on $IP:$PORT; now: bash \"Step 1/scripts/watch_cw2.sh\" $IP $PORT <final stage>"

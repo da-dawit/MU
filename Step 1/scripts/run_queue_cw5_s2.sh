@@ -35,4 +35,9 @@ T="$PY scripts/cw_test5.py --life $L"
 ( $T --task picking --mind "$MK" --arms memory_off --tag _memoff > $L/t_pick_memoff.txt 2>&1 && mark t_pick_memoff ) &
 wait
 $PY scripts/report_mu4.py --life $L --out $L/report.txt > /dev/null 2>&1 || log "report FAILED"
+RO="$PY scripts/cw_rollouts5.py --life $L"                 # rollout GIFs: fixed | emotion on the same worlds
+for pk in first gap; do
+  $RO --task pushing --mind "$B" --protocols P0,P6,P11 --pick $pk >> $L/rollouts.txt 2>&1 || log "rollouts pushing $pk FAILED"
+done
+$RO --task picking --mind "$MK" --protocols P5,P7 --pick gap >> $L/rollouts.txt 2>&1 || log "rollouts picking FAILED"
 mark S2
