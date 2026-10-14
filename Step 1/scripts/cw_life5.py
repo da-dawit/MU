@@ -114,8 +114,10 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
         soothe[c == 2] = 50
         start = c == 3; guide[start] = guide_T
         if x_prev is not None:                       # the input that chose these acts; an act under a guiding hand
-            rec.add(x_prev, mind.acts, D_prev, wi_prev, act_prev,      # did nothing, so it teaches no act effect
-                    mind.decided & (guide == 0), ev_prev)               # (OBS 5.129)
+            own = mind.decided & (guide == 0)            # did nothing, so it teaches no act effect (OBS 5.129);
+            ex = getattr(mind, "exp", None)              # and of its own acts, the experiments alone teach (OBS 5.137)
+            rec.add(x_prev, mind.acts, D_prev, wi_prev, act_prev, own, ev_prev,
+                    experiments=None if ex is None else ex & own[:, None])
         if (guide > 0).any() and parent is not None:                            # the grown MU's own hand guides
             Ag = parent.guide(O, guide > 0, touching)
             Am[guide > 0] = Ag[guide > 0]
@@ -376,7 +378,7 @@ def main():
     pickle.dump({"memory": memory, "caregiver": care}, open(os.path.join(a.out, "memory_caregiver.pkl"), "wb"))
     segs = [sg for t in tasks for sg in recs[t].segments()]
     np.savez_compressed(os.path.join(a.out, "lives.npz"), **{f"{k}_{i}": sg[k] for i, sg in enumerate(segs)
-                                                           for k in ("x", "a", "D", "wi", "dec", "ev")},
+                                                           for k in ("x", "a", "D", "wi", "dec", "ev", "xm")},
                         dead=np.array([sg["dead"] for sg in segs]))
     if a.calibrate:
         calibrate(SENSE, hist, bp, log)

@@ -245,11 +245,14 @@ class Affect(nn.Module):
         act does, given how MU feels, not what its effects already revealed (no leak through the inputs)."""
         g0, gj = self.contrib(z)
         out = g0
+        per_factor = decided is not None and decided.dim() == acts.dim()          # (..., factors): which acts were tried
         for j, g in enumerate(gj):
             g = g - g.mean(-2, keepdim=True)                                      # an act's effect relative to its options
             idx = acts[..., j][None, ..., None, None].expand(self.heads, *acts.shape[:-1], 1, self.NT)
             term = torch.gather(g, -2, idx).squeeze(-2)
-            out = out + (term if decided is None else term * decided[None, ..., None])
+            if decided is not None:
+                term = term * (decided[..., j] if per_factor else decided)[None, ..., None]
+            out = out + term
         return out
 
 
@@ -262,15 +265,16 @@ class LifeRecorder:
 
     @staticmethod
     def _new():
-        return dict(x=[], a=[], D=[], wi=[], dec=[], ev=[])
+        return dict(x=[], a=[], D=[], wi=[], dec=[], ev=[], xm=[])
 
-    def add(self, x, acts, D, wear_inc, active, decided, events=None):
+    def add(self, x, acts, D, wear_inc, active, decided, events=None, experiments=None):
         """x: the affect input at this step; acts: the acts in force for the next step; decided: acts chosen this step;
         events (E,) bitmask: 1 a shift of physics, 2 a held cube dropped (dated when the touch ended), 4 a care received,
         8 a shift first felt (the first touch of the cube after it) -- for the appraisal tests."""
         for i in np.nonzero(active)[0]:
             c = self.cur[i]; c["x"].append(x[i]); c["a"].append(acts[i]); c["D"].append(D[i]); c["wi"].append(wear_inc[i])
             c["dec"].append(float(decided[i])); c["ev"].append(0 if events is None else int(events[i]))
+            c["xm"].append(0 if experiments is None else int(sum(int(b) << j for j, b in enumerate(experiments[i]))))
 
     def mark_back(self, i, k, bit):
         """Set event `bit` on robot i's record k steps back (1 = the latest), where the event really happened."""
@@ -292,7 +296,7 @@ class LifeRecorder:
     def _arr(c, dead):
         return dict(x=np.asarray(c["x"], np.float32), a=np.asarray(c["a"], np.int64), D=np.asarray(c["D"], np.float32),
                     wi=np.asarray(c["wi"], np.float32), dec=np.asarray(c["dec"], np.float32),
-                    ev=np.asarray(c["ev"], np.int64), dead=dead)
+                    ev=np.asarray(c["ev"], np.int64), xm=np.asarray(c["xm"], np.int64), dead=dead)
 
     def segments(self):
         """Finished lives plus the open ones (an open life's distant targets are unknown and masked)."""
@@ -345,17 +349,21 @@ def train_affect(aff, segments, dev, steps=1500, L=64, burn=16, batch=128, lr=1e
         n = len(chunk)
         X = np.zeros((W, n, NX), np.float32); A = np.zeros((W, n, len(NOPT)), np.int64)
         Y = np.zeros((W, n, Affect.NT), np.float32); Mk = np.zeros((W, n, Affect.NT), np.float32)
-        Dc = np.zeros((W, n), np.float32)
+        Dc = np.zeros((W, n), np.float32); Xm = np.zeros((W, n, len(NOPT)), np.float32)
         for c, (i, t) in enumerate(chunk):
             s, (y, mk) = segs[i], tg[i]; e = min(t + W, len(s["D"])); m = e - t
             X[:m, c], A[:m, c], Y[:m, c], Mk[:m, c] = s["x"][t:e], s["a"][t:e], y[t:e], mk[t:e]
             Dc[:m, c] = s["dec"][t:e] if "dec" in s else 1.0
+            if "xm" in s and len(s["xm"]):                       # experiments: the acts drawn at random (OBS 5.137)
+                Xm[:m, c] = (s["xm"][t:e, None] >> np.arange(len(NOPT))) & 1
+            else:                                                # older lives: every decided act counts (as before)
+                Xm[:m, c] = 1.0
         Mk[:burn] = 0
-        X, A, Y, Mk, Dc = (torch.as_tensor(v, device=dev) for v in (X, A, Y, Mk, Dc))
+        X, A, Y, Mk, Dc, Xm = (torch.as_tensor(v, device=dev) for v in (X, A, Y, Mk, Dc, Xm))
         h, zs = aff.init_state(n, dev); Z = []
         for t in range(W):
             h, zs, z = aff.cell(X[t], h, zs); Z.append(z)
-        P = aff.predict(torch.stack(Z), A, Dc)                                   # (heads, W, n, NT)
+        P = aff.predict(torch.stack(Z), A, Dc[..., None] * Xm)                   # (heads, W, n, NT)
         nh = len(HORIZONS)
         reg = (P[..., :nh] - Y[None, ..., :nh]) ** 2
         cls = F.binary_cross_entropy_with_logits(P[..., nh:], Y[None, ..., nh:].expand_as(P[..., nh:]), reduction="none")
@@ -663,7 +671,7 @@ class Mind4(M.Mind):
 
     def __init__(self, m, dev, E, affect=None, bodysense=None, memory=None, doubt=None, body_p=None, fixed=False,
                  lesion=None, z_ref=None, lam_body=50.0, risk_scale=0.5, d_hold=0.008, grip_margin=0.002,
-                 decide_every=10, seed=0, explore=True, **kw):
+                 decide_every=10, seed=0, explore=True, q_exp=0.1, **kw):
         kw = dict(kw); kw["emotion"] = False
         imag_kw = {k: kw.pop(k) for k in ("w_tip", "w_goal", "w_rot", "w_move", "w_cur") if k in kw}
         super().__init__(m, dev, E, **kw)
@@ -679,6 +687,7 @@ class Mind4(M.Mind):
         self.fixed, self.lesion, self.z_ref = fixed, lesion, z_ref
         self.risk_scale, self.d_hold, self.grip_margin, self.decide_every = risk_scale, d_hold, grip_margin, decide_every
         self.explore = explore      # False (tests, tracking): a grown MU acts on what it knows, no optimism or chance
+        self.q_exp = q_exp          # in life: the chance that each mental act is an experiment (drawn at random)
         self.rng = np.random.default_rng(seed)
         self.reset4()
 
@@ -695,6 +704,7 @@ class Mind4(M.Mind):
         self.x_last = np.zeros((E, NX), np.float32); self.age = np.zeros(E, np.float32)
         self.present = np.zeros(E, np.float32)        # is someone there to answer a call (set by the life; 0 alone)
         self.unsettled = np.zeros(E, np.float32)      # how much the plan still improved in its last round of thought
+        self.exp = np.zeros((E, len(NOPT)), bool)     # which of this decision's acts were experiments
         self.guided_now = np.zeros(E, bool)           # this step's hand was the parent's (set by the life)
         self.touch_guided = np.zeros(E, bool)         # a touch held, at any moment, by a guiding hand
         self.n_obs = 0; self.drop_lag = np.zeros(E, int)   # steps since the dropped touch ended (dates the drop event)
@@ -710,15 +720,22 @@ class Mind4(M.Mind):
         return z
 
     def _decide(self, s0, gp, age):
+        """The mental acts for the next period. In life (explore), each act is also an experiment with chance q_exp: drawn
+        at random and flagged (self.exp), and only these teach emotion what an act does. Acts chosen by emotion itself
+        depend on how things are going, so their outcomes confound the act with the situation (OBS 5.137)."""
+        self.exp = np.zeros((self.E, len(NOPT)), bool)
         if self.fixed or self.affect is None or not self.affect.fitted:
-            new = np.tile(np.asarray(DEFAULT_ACTS), (self.E, 1))
-            if not self.fixed and self.affect is not None and self.explore:        # an unfitted mind still explores
-                r = self.rng.uniform(0, 1, new.shape) < 0.2
-                new[r] = (self.rng.integers(0, 1 << 30, new.shape) % np.asarray(NOPT))[r]
+            new = np.tile(np.asarray(DEFAULT_ACTS), (self.E, 1)); q = 0.2         # an unfitted mind experiments more
         else:
-            new = (choose_acts(self.affect, self.z_used(), age, self.rng) if self.explore else
-                   choose_acts(self.affect, self.z_used(), age, self.rng, beta0=0.0, eps0=0.0, eps1=0.0))
-        new[new[:, 3] == 1, 5] = 0                    # a hold does not let go in the same breath (OBS 5.129)
+            new = choose_acts(self.affect, self.z_used(), age, self.rng, beta0=0.5 if self.explore else 0.0,
+                              eps0=0.0, eps1=0.0); q = self.q_exp
+        if self.explore and not self.fixed and self.affect is not None:
+            r = self.rng.uniform(0, 1, new.shape) < q
+            new[r] = (self.rng.integers(0, 1 << 30, new.shape) % np.asarray(NOPT))[r]
+            self.exp = r
+        held = new[:, 3] == 1
+        new[held, 5] = 0                              # a hold does not let go in the same breath (OBS 5.129)
+        self.exp[held, 5] = False                     # (so letting go is no experiment while holding)
         go = np.nonzero(new[:, 5] == 1)[0]                                         # let go: approach anew
         if len(go):
             self.jump(torch.as_tensor(go, device=self.dev), s0, gp)

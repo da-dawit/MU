@@ -111,6 +111,10 @@ res.append(ok(nev[1] > 0 and nev[4] > 0 and nev[8] > 0, f"life: events recorded 
               f"{nev[1]}, first felt {nev[8]}, drops {nev[2]}, care {nev[4]})"))
 reborn = body.between_episodes()
 res.append(ok(reborn.sum() == st["deaths"] and body.alive.all(), f"life: {int(reborn.sum())} dead slots reborn"))
+res.append(ok(all("xm" in sg and len(sg["xm"]) == len(sg["D"]) for sg in segs) and
+              sum(int((sg["xm"] > 0).sum()) for sg in segs) > 0,
+              f"life: the acts that were experiments are recorded ({sum(int((sg['xm'] > 0).sum()) for sg in segs)} "
+              f"decisions with one)"))
 loss = M4.train_affect(affect, segs, dev, steps=5, L=16, burn=4, batch=8, log=lambda *x: None)
 r2 = M4.train_bodysense(bs, sen[0], sen[1], sen[2], sen[3], dev, steps=5, log=lambda *x: None)
 res.append(ok(np.isfinite(loss) and torch.isfinite(r2).all(), f"life: affect (loss {loss:.3f}) and body sense train "

@@ -6271,3 +6271,59 @@ So 3.8% is the average over 192 threads. The work is bound by one thread and the
 - `run_queue_cw5_s3.sh` now skips the control's life if it has lived, or waits for it if it is still living.
 
 Expected: S2's verdicts some 20–30 minutes later, and the whole S2+S3 about an hour sooner.
+
+### 5.137 Cheap thinking did not stop the thrift: emotion learned its acts' effects confounded; now it learns them from experiments (2026-10-15)
+
+**With thinking repriced** (OBS 5.135), generation 0's life on the same box, beside the control's:
+
+| round | pushing fs | think | energy | deaths | calls | picking fs | think | deaths |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 0.554 | 1.13 | 0.74 | 3 | 656 | 0.040 | 0.94 | 4 |
+| 2 | 0.448 | 0.47 | 0.49 | 47 | 5,300 | 0.016 | 0.54 | 155 |
+| 3 | 0.743 | 0.96 | 0.59 | 15 | 1,417 | 0.040 | 1.47 | 63 |
+
+Then tracking after round 3 (no exploration, the standard grown body): **pushing 0.628 at think 0.20.** The previous
+generation, with expensive thinking, tracked 0.616 at 0.12.
+
+**So price was not the cause, or not the main one.** With the default costing a tenth of the basal drain, light
+thinking saves almost nothing, yet the grown emotion (the mean of its heads) still chose it. Young robots, acting on
+one head drawn at random, thought near the default (0.96).
+
+**Diagnosis: confounding.** Emotion learned what each mental act does from the outcomes of acts it chose itself, and
+it chose them by how things were going:
+- light thinking where the plan had settled and the task was going well;
+- deep thinking where it struggled.
+
+So light thinking was followed by good outcomes and deep thinking by bad ones, whatever each did. The forecast heads
+see only z (8 numbers), which cannot hold all of the task's state, so conditioning on z does not remove the confound.
+
+This also fits:
+- OBS 5.135's oddest result: robots acting on *shuffled* feelings beat their own. Shuffling breaks the link between
+  situation and act.
+- G6 there: deep thinking was judged harmful everywhere.
+- The metacognitive input of OBS 5.126 may have sharpened the confound, since it lets the choice follow difficulty more
+  closely.
+- OBS 5.129 had cut the random share of acts (20% → 5%/1%), which left almost nothing unconfounded to learn from.
+
+**Fixed: the mind experiments on itself.**
+- In life, each act of each decision is, with chance q = 0.1 (0.2 before the first fit), drawn at random and flagged.
+- The act-effect heads g_j learn only from decisions where act j was such an experiment; the baseline g_0 learns from
+  every step. A randomized trial inside one life.
+- Tests and tracking run no experiments: the grown mind acts on what it learned.
+- Code:
+  - `Mind4._decide` (and `q_exp`);
+  - `LifeRecorder` (an `xm` bitmask per step);
+  - `Affect.predict` (masks per act);
+  - `train_affect`. Lives recorded before this count every decided act, as before.
+- Checks:
+  - life 19/19 (the experiments are recorded);
+  - MU v4: an act's effect counts only where it was an experiment; in life about 10% of acts are experiments, at
+    test none.
+
+**Predictions** (math/17 §5 unchanged), with these added:
+- G6 judges deep thinking helpful where the plan is unsettled.
+- The grown emotion's tracking thinks near the default or above.
+- z_shuffle no longer beats emotion.
+
+The running S2 (generation 0 at round 4, the control at round 2) is stopped and restarted with this. The new prices of
+OBS 5.135 stay.

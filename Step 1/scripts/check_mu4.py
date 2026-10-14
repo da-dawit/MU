@@ -218,5 +218,21 @@ try:
 finally:
     M4.choose_acts = real_choose
 results.append(ok(coherent, "mind: a hold does not let go in the same breath"))
+# experiments (OBS 5.137): an act's effect is counted only where that act was drawn at random
+affx = M4.Affect(); zx = torch.randn(4, 8); ax = torch.as_tensor(np.tile([2, 0, 1, 1, 0, 0], (4, 1)))
+only_think = torch.zeros(4, 6); only_think[:, 0] = 1
+with torch.no_grad():
+    g0x, gjx = affx.contrib(zx)
+    g = gjx[0] - gjx[0].mean(-2, keepdim=True)
+    manual = g0x + g[:, torch.arange(4), 2]                                       # baseline + the think term alone
+    got = affx.predict(zx, ax, only_think)
+results.append(ok(torch.allclose(got, manual, atol=1e-6), "affect: an act's effect counts only where it was an experiment"))
+mind.affect.fitted = True; mind.explore = True; mind.q_exp = 0.1
+s0 = M._T(dyn_state(obs(6)), dev); gp = M._T(obs(6)[:, GPOS], dev); flags = []
+for _ in range(60):
+    mind._decide(s0, gp, np.full(6, 1e6)); flags.append(mind.exp.mean())
+mind.explore = False; mind._decide(s0, gp, np.full(6, 1e6))
+results.append(ok(0.06 < np.mean(flags) < 0.14 and not mind.exp.any(),
+                  f"mind: in life {np.mean(flags):.0%} of acts are experiments, at test none"))
 print(f"\n{sum(results)} of {len(results)} checks pass")
 sys.exit(0 if all(results) else 1)

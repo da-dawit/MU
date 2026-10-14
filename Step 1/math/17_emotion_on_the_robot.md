@@ -138,8 +138,13 @@ $$m_t=\arg\min_m \bar D^{(h)}(z_t,m),\qquad h=\begin{cases}\text{one head drawn 
   food that better plans bring comes over tens to hundreds of steps. A 10-step forecast sees the cost of thinking and
   not its use. Allostasis is anticipation at every scale the body has.
 
-- The heads are fitted to what MU's own past mental acts did to its body ($\mathcal L_{\text{aff}}$ with $m_t$ the act
-  taken). This is knowing itself, applied to its own mind.
+- The heads are fitted to what MU's own past mental acts did to its body. **What an act does is learned only from
+  experiments** (OBS 5.137). In life, each act of each decision is, with chance $q=0.1$ (0.2 before the first fit),
+  drawn at random and flagged; $g_j$ learns from the decisions where act $j$ was such an experiment, and $g_0$ from
+  everything. Acts emotion chooses itself depend on how things are going, so their outcomes confound the act with the
+  situation: a robot thinks lightly when its plan has settled and deeply when it struggles, so light thinking looks
+  good and deep thinking bad, whatever they do. Drawn at random, an act's outcome is its own (a randomized trial inside
+  one life). This is knowing itself, applied to its own mind, done as a scientist would: by intervening.
 - **Feeling its own plan** (OBS 5.126). Emotion also hears how much the last round of imagination still improved the
   plan, relative to its cost: the marginal value of thinking more, the quantity rational metareasoning estimates
   (Lieder & Griffiths 2017), here felt rather than computed, like a metacognitive feeling of not yet knowing (Koriat
