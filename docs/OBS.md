@@ -6005,3 +6005,28 @@ before, guiding a child showed only the approach and the start of a grasp, never
 
 The S2+S3 run had started at 11:56 UTC. It was stopped at 11:58 (one minute of babbling, set aside in
 `results/stopped_guide40/`) and relaunched at 11:59 with the 90-step hand (`run_queue_cw5_all.sh`).
+
+### 5.131 The workload is GPU-bound: overlapping lives saves no time, so S2 then S3 (2026-10-14)
+
+**What happened.** On box 38.247.78.11 (RTX PRO 5000 Blackwell, 48 GB; EPYC 7B13, 128 cores), generation 0 and the
+invulnerable control ran side by side. The GPU sat at 100% while the CPU load average was 2.6 of 128.
+- Babbling and play took 23 minutes, against about 10 on the RTX PRO 6000 box with one life.
+- **Imagination's many small batched passes bound the work, so lives running together only share the GPU.**
+- Life round 1 (12:34 UTC):
+  - generation 0: pushing 0.676, energy 0.78, 15 deaths;
+  - the control: 0.689, no deaths.
+
+**Decided:**
+- `run_queue_cw5_next.sh` now runs S2, then S3 (`run_queue_cw5_all.sh` is kept, not the default). In sequence the
+  total is the same, S2's verdicts come hours sooner, and S3 can be stopped if S2 shows a problem.
+- **Box choice:** the fastest GPU (H100, H200 or RTX PRO 6000), with at least 64 modern cores and 256 GB.
+- **Noted for later:** the control repeats generation 0's babbling and play exactly (same seed), about 25 GPU-minutes
+  that a shared checkpoint would save.
+
+The record life's GIFs were rendered on this box (`results/box_cw/cw_life_best/rollouts/`):
+
+| P0 | P5 | P6 | P11 |
+|---|---|---|---|
+| 0.97, solved | 1.00, solved | 0.87 | 0.85 |
+
+The grid is now the project page's lead image.

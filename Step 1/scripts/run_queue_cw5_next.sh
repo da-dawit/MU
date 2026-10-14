@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# The next box (OBS 5.121, 5.128): set up, smoke every changed path in minutes, then S2 and S3 together on a big box
-# (run_queue_cw5_all.sh), or S2 alone on a smaller one.
+# The next box (OBS 5.121, 5.128, 5.131): set up, smoke every changed path in minutes, then S2, then S3.
 #   smoke: a generation-0 life (8 robots, short episodes), a generation-1 life raised by it (the parent's watching,
 #   answers and guiding hand), and the protocol test on its result (never yet run with MU v4 on a box)
 #   bash scripts/run_queue_cw5_next.sh            (on the box, from "Step 1"; started by scripts/launch_cw5.sh)
@@ -41,10 +40,12 @@ if [ -f $R/cw_life_best/model.pt ]; then                   # the record pushing 
   $PY scripts/cw_rollouts2.py --model $R/cw_life_best/model.pt --out $R/cw_life_best/rollouts --mind "$B" \
       --task pushing > $R/cw_life_best/rollouts.txt 2>&1 && mark best_rollouts || log "best rollouts FAILED"
 fi
-CORES=$(nproc); MEM=$(free -g | awk '/^Mem:/ {print $2}')
-if [ "$CORES" -ge 128 ] && [ "$MEM" -ge 250 ]; then        # enough for three overlapping lives (OBS 5.128)
-  log "box of $CORES cores and $MEM GB: S2 and S3 together"; bash scripts/run_queue_cw5_all.sh
+# S2, then S3. Imagination makes the work GPU-bound, so overlapping the lives (run_queue_cw5_all.sh) saves no time
+# (OBS 5.131); in sequence, S2's verdicts come hours sooner and S3 can be stopped if S2 shows a problem.
+bash scripts/run_queue_cw5_s2.sh
+if [ -f $R/cw_life5_g0/mind4.pt ]; then
+  bash scripts/run_queue_cw5_s3.sh
 else
-  log "box of $CORES cores and $MEM GB: S2 alone (S3 after it is judged)"; bash scripts/run_queue_cw5_s2.sh
+  log "S3 skipped: generation 0 did not finish its life"
 fi
 mark NEXT

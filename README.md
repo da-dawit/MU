@@ -5,9 +5,11 @@ imagining what its movements will do. In its latest version it also has a body i
 it. MU is tested on [CausalWorld](https://github.com/rr-learning/CausalWorld), a simulated TriFinger robot benchmark
 with standardized evaluation protocols, against published reinforcement-learning agents.
 
-![MU pushing cubes to their goals](Step%201/figures/causalworld/mu_imagination_grid.gif)
+![MU on four of CausalWorld's evaluation protocols](figures/causalworld_life/mu_record_protocols_grid.gif)
 
-*An early version of MU pushing the cube onto its goal (the green silhouette) by imagination, on four fresh layouts.*
+*MU pushing the cube onto its goal (the green silhouette) by imagination, on four of CausalWorld's evaluation
+protocols: the default task (P0), a new goal (P5), and two kinds of world never seen in training (P6, unseen
+positions; P11, everything unseen). One episode of each, the first of its protocol's test.*
 
 ## Results
 
