@@ -6193,3 +6193,64 @@ the model believes about MU's own lifts, as found before (OBS 5.101–5.114: MU 
 
 **Picking remains the open problem of this line.** It needs MU's own experience of successful lifts with commands
 like the program's, or a different way to learn the grasp. It is a project for after this experiment, not a setting.
+
+### 5.135 Generation 0's full tests: emotion's thrift became a scarcity trap at test; thinking is repriced (2026-10-15)
+
+**S2 on this generation 0** (OBS 5.133's life; tests 16:49–18:05 UTC; `results/box_cw/s2_thrift_g0/`):
+
+| arm | pushing, 12 protocols | think | picking, 12 protocols | think |
+|---|---|---|---|---|
+| emotion | 0.745 | 0.53 | 0.057 | 0.39 |
+| fixed | 0.799 | 1.00 | 0.071 | 0.83 |
+| memory off | | | 0.054 | 0.49 |
+
+On P0, P6, P8, P9 and P11, emotion scored about 0.568. Its lesions on the same five:
+
+| lesion | score | think |
+|---|---|---|
+| z clamped to its mean | 0.591 | 0.12 |
+| z shuffled across robots | 0.627 | 0.47 |
+| memory off | 0.581 | 0.55 |
+| link off | 0.566 | 0.44 |
+
+**Verdicts:**
+- **C1 FAIL:** −0.054 [−0.074, −0.035]; space B −0.086 [−0.122, −0.051].
+- **C1′ FAIL:** 53% of the compute, but not the same score.
+- **C2 FAIL:** picking 0.057; emotion − fixed −0.013 [−0.021, −0.006].
+- **B1 not shown, and inverted:**
+  - emotion − z_mean −0.023 [−0.060, +0.015];
+  - **emotion − z_shuffle −0.059 [−0.095, −0.023]**: a robot acting on another robot's feelings did better than on its
+    own.
+- **M3, M4 not shown:** −0.012 and +0.002, both with intervals across 0.
+
+The small diagnostic test (32 episodes on P0, P6, P11) had been too kind.
+
+**Why: a scarcity trap at test.**
+- In hard worlds the robot fails, eats little, and its energy falls.
+- When needy, light thinking saves energy now. The learned worth of light thinking (G6) was −0.013 when needy against
+  −0.003 when sated, so it chose light 64% of the time when needy.
+- So it failed more. Shuffling in other robots' calmer feelings breaks the trap.
+
+Underneath is the price: thinking at the default cost as much as a push, about a third of the drain. The food that
+better plans earn (Δ mean fs ≈ 0.12 × k_f 0.00484 ≈ 0.0006 a step) barely paid for it (0.875 × k_t 0.00106 ≈ 0.0009
+a step). The body was indifferent at the margin, and hunger tipped it to thrift.
+
+**Decided (Dawit: "make it the best, fix it to be the best and go on"):**
+- **Thinking is repriced:** κ_t = 0.0001, a tenth of the basal drain at the default imagination, about a third for the
+  deepest. Effortful thought costs an animal a small share of its metabolism (math/17 §1, item 3).
+- **Food is recalibrated** so that each task still breaks even at its default success (item 4):
+  - pushing k_f = (0.001 + 0.000665 × 1.613 + 0.0001) / 0.648 = 0.00335;
+  - picking k_f = (0.001 + 0.000665 × 1.397 + 0.0001) / 0.03 = 0.0676.
+
+  The other constants are unchanged.
+- **At the margin:**
+  - Light thinking saves 0.00009 a step and loses about 0.0004 in food, so it is never worth it, needy or not. No
+    scarcity trap.
+  - Deep thinking costs 0.00028 more than the default, so it pays only where it adds about 8 points of mean success:
+    in hard worlds.
+- **Predictions unchanged.** C1 and C1′ are retested as frozen. Expected:
+  - thinking near the default in easy worlds and deeper in hard ones;
+  - the space-B loss gone;
+  - z_shuffle no longer better than emotion.
+- S2 is rerun from the start on the same box (`run_queue_cw5_s2s3.sh`: S2, then S3). The stopped S3 and this
+  generation are kept (`results/s2_thrift_g0`, `results/stopped_s3_thrift`).

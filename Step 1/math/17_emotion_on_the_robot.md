@@ -58,7 +58,12 @@ $$e_{t+1}=\operatorname{clip}\big(e_t-\delta_0-\kappa_m E_t-\kappa_t\Theta_t+\ka
 before any test:
 1. A robot thinking at the default every step and succeeding at the life's average rate breaks even, $\mathbb E\Delta e\approx0$.
 2. A robot that neither moves nor thinks starves in about 4 episodes ($\delta_0$).
-3. Default thinking costs about as much energy as a typical push: $\kappa_t\approx\kappa_m\,\mathbb E[E\mid\text{push}]$.
+3. ~~Default thinking costs about as much energy as a typical push: $\kappa_t\approx\kappa_m\,\mathbb E[E\mid\text{push}]$.~~
+   **Default thinking costs a tenth of the basal drain, $\kappa_t=0.1\,\delta_0$** (OBS 5.135), as effortful thought
+   costs an animal a small share of its metabolism. Priced like a push, thinking made the body indifferent at the
+   margin (the food a better plan earns barely paid for it), and in hard worlds a hungry MU saved energy by thinking
+   lightly and failed more: a scarcity trap. Food is recalibrated with it, so each task still breaks even at its
+   default success (item 4).
 4. $\phi_{\text{comfort}}$ is the reflex's median grip force, so a whole episode of hard holding costs about 0.1 wear on
    the gripping fingers.
 5. 5–20% of lives end in death during learning: enough to matter, not a massacre.

@@ -15,8 +15,8 @@ log() { echo "$(date -u +%H:%M:%S) $*" >> $R/cw_queue5.log; }
 mark() { touch "$R/cw_stage_$1.done"; log "stage $1 done"; }
 B='{"synergy": true, "H": 24, "N": 400, "aim": "imagined", "approach_first": true, "tip_near": 0.02, "caution": 0.0, "feel_lr": 0.01, "feel_gain": 0.0, "k_plan": 3}'
 MK='{"synergy": "grip", "H": 20, "aim": "grasp_low", "approach_first": true, "caution": 0.0, "feel_lr": 0.01, "feel_gain": 0.0, "k_plan": 3}'
-BODY='{"delta0": 0.001, "k_m": 0.000665, "k_t": 0.00106, "phi_comfort": 1.67, "phi_ref": 1.67, "k_w": 0.0008}'
-BT='{"pushing": {"k_f": 0.00484}, "picking": {"k_f": 0.10}}'      # picking breaks even at success 0.03 (OBS 5.121)
+BODY='{"delta0": 0.001, "k_m": 0.000665, "k_t": 0.0001, "phi_comfort": 1.67, "phi_ref": 1.67, "k_w": 0.0008}'
+BT='{"pushing": {"k_f": 0.00335}, "picking": {"k_f": 0.0676}}'      # picking breaks even at success 0.03 (OBS 5.121)
 log "S2: generation 0 started"
 ( $PY scripts/wb_stream.py --name S2 --until $R/cw_stage_S2.done $L > $R/wb_stream_S2.txt 2>&1 & )   # results leave the box
 $PY scripts/cw_life5.py --tasks pushing,picking --out $L --caregiver answer --body "$BODY" --body_task "$BT" \

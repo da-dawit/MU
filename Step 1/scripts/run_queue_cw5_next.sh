@@ -18,8 +18,8 @@ nproc >> $R/cw_setup.log; lscpu | grep -E "Model name|MHz" >> $R/cw_setup.log   
 mark setup
 B='{"synergy": true, "H": 24, "N": 400, "aim": "imagined", "approach_first": true, "tip_near": 0.02, "caution": 0.0, "feel_lr": 0.01, "feel_gain": 0.0, "k_plan": 3}'
 MK='{"synergy": "grip", "H": 20, "aim": "grasp_low", "approach_first": true, "caution": 0.0, "feel_lr": 0.01, "feel_gain": 0.0, "k_plan": 3}'
-BODY='{"delta0": 0.001, "k_m": 0.000665, "k_t": 0.00106, "phi_comfort": 1.67, "phi_ref": 1.67, "k_w": 0.0008}'
-BT='{"pushing": {"k_f": 0.00484}, "picking": {"k_f": 0.10}}'
+BODY='{"delta0": 0.001, "k_m": 0.000665, "k_t": 0.0001, "phi_comfort": 1.67, "phi_ref": 1.67, "k_w": 0.0008}'
+BT='{"pushing": {"k_f": 0.00335}, "picking": {"k_f": 0.0676}}'
 S=$R/cw_life5_smoke5
 { $PY scripts/cw_life5.py --smoke --tasks pushing,picking --out $S --body "$BODY" --body_task "$BT" \
       --mind_pushing "$B" --mind_picking "$MK" > $R/smoke5_g0.txt 2>&1 && \
