@@ -64,6 +64,7 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
     unfelt = np.zeros(E, bool)                   # a shift of physics not yet felt (it is felt at the next contact)
     if care is not None:                         # the caregiver's own hands: CausalWorld's program guides picking only
         care.guide_ok = task == "picking" or parent is not None
+        care.context(task)                       # it knows the scene it is in, never the child's body (OBS 5.132)
     present = ((rng.uniform(0, 1, E) >= away_p) if (care is not None or parent is not None) else np.zeros(E, bool))
     mind.present = present.astype(np.float32)
 

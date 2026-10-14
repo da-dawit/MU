@@ -167,6 +167,9 @@ $$m_t=\arg\min_m \bar D^{(h)}(z_t,m),\qquad h=\begin{cases}\text{one head drawn 
 - **When to tend.** The caregiver tends when the child's predicted relief exceeds the care cost, which rises with the
   child's age, $\lambda(a)=\lambda_0+(\lambda_1-\lambda_0)a$ (math/10 §2). Relief is predicted from its own record of
   past tending, with no policy gradient. Weaning is learned, not scheduled.
+  - **The record is kept per scene** (OBS 5.132). The caregiver never sees the child's body, but it is in the scene
+    (it guides the hand there), so it knows where the child is: a meal saves a starving picker and barely matters to
+    a fed pusher. With one record for both tasks, it learned meals from fed pushers and only guided starving pickers.
   - **Relief is what the care itself did to the child's body** (math/10 §2's immediate relief; OBS 5.123):
     - for a meal, the drive it removed at once;
     - for soothing, the drive its extra healing removed;

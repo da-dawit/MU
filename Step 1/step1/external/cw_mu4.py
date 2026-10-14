@@ -485,7 +485,9 @@ class Caregiver:
     minus a care cost that rises with the child's age. never=True: a caregiver who never answers (the control).
     feed: a meal, of which the child eats this share of its own hunger, feed x (1 - e): its body, not the caregiver,
     sets the intake. So a fed call's worth grows with need while its cost does not (OBS 5.121), the single crossing
-    that makes calls honest."""
+    that makes calls honest.
+    It knows where the child is, though never its body: it keeps a record of what helped for each scene (context(),
+    the task), since a meal saves a starving picker and barely matters to a fed pusher (OBS 5.132)."""
 
     KINDS = ("none", "feed", "soothe", "guide")
 
@@ -494,9 +496,14 @@ class Caregiver:
         self.cost, self.lam0, self.lam1, self.age_scale, self.feed_amt = cost, lam0, lam1, age_scale, feed
         self.eps, self.never, self.guide_ok = eps, never, guide_ok
         self.rng = rng or np.random.default_rng(0)
-        self.sum = np.zeros((4, 4)); self.cnt = np.ones((4, 4)) * 1e-3              # relief by kind and age band
         self.prior = np.array([0.0, 0.05, 0.02, 0.05])
-        self.heard = np.zeros(4)                                                    # calls heard, by age band
+        self.tables = {}; self.context(None)
+
+    def context(self, ctx):
+        """Where the child is (the scene): relief by kind and age band, and calls heard by age band, are kept per scene."""
+        if ctx not in self.tables:
+            self.tables[ctx] = dict(sum=np.zeros((4, 4)), cnt=np.ones((4, 4)) * 1e-3, heard=np.zeros(4))
+        t = self.tables[ctx]; self.sum, self.cnt, self.heard, self.ctx = t["sum"], t["cnt"], t["heard"], ctx
 
     def band(self, age):
         return np.clip((np.asarray(age) / self.age_scale * 4).astype(int), 0, 3)

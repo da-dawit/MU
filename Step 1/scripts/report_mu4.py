@@ -312,8 +312,11 @@ def main():
                 f"{np.mean(after['next_drop']):.2f} (n {len(after['dg'])})")
         if mc.get("caregiver") is not None:
             cg = mc["caregiver"]
-            say("caregiver's learned relief by care (rows none/feed/soothe/guide) x age band:\n" +
-                np.array2string(np.where(cg.cnt > 1, cg.sum / cg.cnt, np.nan), precision=3))
+            tables = getattr(cg, "tables", {None: dict(sum=cg.sum, cnt=cg.cnt)})
+            for ctx, tb in tables.items():
+                if (tb["cnt"] > 1).any():
+                    say(f"caregiver's learned relief in {ctx or 'its scene'} by care (rows none/feed/soothe/guide) x "
+                        f"age band:\n" + np.array2string(np.where(tb["cnt"] > 1, tb["sum"] / tb["cnt"], np.nan), precision=3))
     if a.out:
         open(a.out, "w").write("\n".join(lines) + "\n")
 

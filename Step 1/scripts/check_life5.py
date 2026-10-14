@@ -188,6 +188,15 @@ with tempfile.TemporaryDirectory() as td:
 res.append(ok(all(len(q) == 4 for q in per) and size > 0, f"rollouts: a frame every 10 steps and the last ({len(per[0])} "
               f"per world), captioned with emotion's state, saved as a GIF ({size} bytes)"))
 
+# the caregiver keeps its record per scene: what it learned feeding in pushing does not decide picking (OBS 5.132)
+cg8 = M4.Caregiver(eps=0.0, rng=np.random.default_rng(9))
+cg8.context("pushing"); cg8.learn(np.array([1] * 30), np.zeros(30), np.full(30, -0.05))   # meals did not help there
+cg8.context("picking"); pick_first = cg8.respond(np.array([True]), np.zeros(1))[0]
+cg8.context("pushing"); push_now = cg8.respond(np.array([True]), np.zeros(1))[0]
+res.append(ok(pick_first == 1 and push_now != 1 and set(cg8.tables) >= {"pushing", "picking"},
+              f"caregiver: a record per scene (feeds in picking {pick_first == 1}, not in pushing where meals did not "
+              f"help: care {push_now})"))
+
 # an act under a guiding hand did nothing, so it teaches no act effect (OBS 5.129)
 mind7 = M4.Mind4(m, dev, E, affect=M4.Affect(), memory=M4.TouchMemory(dk=5), doubt=M4.Doubt(64 + 8), body_p=bp,
                  **{**MK1, "synergy": "grip", "aim": "grasp_low"})

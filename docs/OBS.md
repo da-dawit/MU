@@ -6030,3 +6030,41 @@ The record life's GIFs were rendered on this box (`results/box_cw/cw_life_best/r
 | 0.97, solved | 1.00, solved | 0.87 | 0.85 |
 
 The grid is now the project page's lead image.
+
+### 5.132 The caregiver learned meals from fed pushers and let starving pickers die; it now keeps a record per scene (2026-10-14)
+
+**Seen on box 38.247.78.11, with the 90-step hand.** Generation 0's picking:
+
+| round | food eaten per step | energy | deaths | care |
+|---|---|---|---|---|
+| 1 | 0.047 | 0.34 | 59 | 257 guides, 0 meals |
+| 2 | 0.034 | 0.27 | 107 | 360 guides, 0 meals |
+
+Round 1 ate more than in any earlier picking life (0.025–0.029), because the guided hand now lifts. But the caregiver
+never fed a picker.
+
+**Why.** Its record of what helped was one table for both tasks:
+- In pushing, it fed calls from well-fed robots, where a meal barely lowers drive. So meals looked nearly worthless
+  everywhere.
+- In picking, guiding's untested prior then won every time.
+- A starving picker (energy about 0.2) would have been relieved by a meal by about 0.24 in drive: the most valuable
+  care there is.
+
+The caregiver hears one bit and the child's age, never its body. But it is in the scene (it guides the hand there),
+so it knows where the child is.
+
+**Fixed:**
+- The caregiver keeps its relief record, and its count of calls heard, per scene (`Caregiver.context(task)`, set by
+  the life for each task).
+- Check (life 18/18): with meals recorded as useless in pushing, it still feeds the first call in picking, and not in
+  pushing.
+- The report prints the learned relief per scene.
+
+The run on this box (S2+S3 overlapped) is being replaced by a run on a faster box, which starts with this fix.
+
+**Also seen there, pushing round 2:**
+- 0.700, energy 0.64, 5 deaths, at think 0.65.
+- 4,802 calls: rate needy 0.34, sated 0.82, alone 0.63. Calling while someone is there pays at this age (25% of calls
+  fed, meal worth more than the call's 0.03).
+- **Calling alone, 63%, never pays**: emotion has not yet learned to feel whether someone is there. This is E0, now
+  measured with E′ as well.
