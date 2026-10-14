@@ -213,6 +213,10 @@ def main():
             return (np.mean(ev_d) - np.mean(base_d)) / pooled, len(ev_d)
         ds = {"shift": dz_after(lambda s: (s["ev"] & 1) > 0), "drop": dz_after(lambda s: (s["ev"] & 2) > 0),
               "wear onset": dz_after(lambda s: s["wi"] > 0.005)}
+        felt = dz_after(lambda s: (s["ev"] & 8) > 0)            # A3' (secondary, OBS 5.129): a shift dated when first felt
+        if felt[1]:
+            say(f"A3' a shift dated at the first touch after it: Cohen's d "
+                f"{('%.2f' % felt[0]) if felt[0] is not None else 'n/a'} (n {felt[1]})")
         big = sum(1 for d_, _ in ds.values() if d_ is not None and d_ >= 0.8)
         say("A3  Cohen's d of |dz| after events: " + ", ".join(f"{k} {('%.2f' % d_) if d_ is not None else 'n/a'} (n {n_})"
                                                            for k, (d_, n_) in ds.items())
@@ -245,6 +249,32 @@ def main():
                 t_hi, t_lo = th[tk_[un_ >= hi_]].mean(), th[tk_[un_ <= lo_]].mean()
                 say(f"G4  thinking where the plan is unsettled (top quarter) {t_hi:.2f} vs settled (bottom quarter) "
                     f"{t_lo:.2f}  => {'thinks where it pays' if t_hi > 1.2 * t_lo else 'not shown'}")
+        # G5 (OBS 5.129): does MU hold when it is gripping? (decisions; its own acts, not exploration-free)
+        cube_f = np.concatenate([s["x"][s["dec"] > 0, 7:10] for s in segs]) * 2.0      # x holds force / 2
+        hold_ = np.concatenate([s["a"][s["dec"] > 0, 3] for s in segs])
+        grip_ = (cube_f > 0.2).sum(1) >= 2
+        if grip_.any() and (~grip_).any():
+            say(f"G5  hold chosen while gripping {hold_[grip_].mean():.2f} vs not gripping {hold_[~grip_].mean():.2f}")
+        # E0', E1' (secondary, OBS 5.129): the call MU's emotion itself prefers, without exploration, by need and
+        # presence; and the call's learned worth (forecast drive 50 steps on, call minus silent; < 0 = calling helps)
+        if segs and segs[0]["x"].shape[1] == M4.NX:
+            zd = np.concatenate([z[s["dec"] > 0] for s, z in zip(segs, Z)])
+            xd = np.concatenate([s["x"][s["dec"] > 0] for s in segs])
+            if len(zd) > 40:
+                zt = torch.as_tensor(zd, device=dev, dtype=torch.float32)
+                det = M4.choose_acts(aff, zt, age=xd[:, -1] * M4.LIFE, rng=np.random.default_rng(0), beta0=0.0,
+                                     eps0=0.0, eps1=0.0)[:, 4]
+                with torch.no_grad():
+                    _, gj = aff.contrib(zt)
+                    gs = gj[4][..., M4.HORIZONS.index(50)].mean(0).cpu().numpy()       # (n, 2): silent, call
+                worth = gs[:, 1] - gs[:, 0]
+                en, pr = xd[:, 0], xd[:, -2] > 0.5
+                cells = {"needy, someone there": (en < 0.3) & pr, "sated, someone there": (en > 0.6) & pr,
+                         "needy, alone": (en < 0.3) & ~pr, "sated, alone": (en > 0.6) & ~pr}
+                say("E'  the call emotion prefers (no exploration) and its learned worth (drive 50 on, call - silent):")
+                for name, mk in cells.items():
+                    if mk.sum() > 10:
+                        say(f"      {name:22s} n {int(mk.sum()):6d} | calls {det[mk].mean():.2f} | worth {worth[mk].mean():+.4f}")
         # E the parent: calls by need and by age (decision moments)
         e_, call_, age_, pr_ = [], [], [], []
         for s in segs:

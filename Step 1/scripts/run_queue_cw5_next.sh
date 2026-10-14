@@ -30,7 +30,7 @@ S=$R/cw_life5_smoke5
       > $R/smoke5_test.txt 2>&1 && \
   $PY scripts/report_mu4.py --life ${S}_g1 --compare $S --min_len 10 --out ${S}_g1/report.txt > /dev/null 2>&1 && \
   $PY scripts/cw_rollouts5.py --life $S --task pushing --mind "$B" --protocols P0 --ep 40 > $R/smoke5_rollouts.txt 2>&1 && \
-  $PY scripts/cw_pick_diag5.py --life $S --mind "$MK" --n 4 --ep 60 --arms reflex,hold --out $R/smoke5_pickdiag.json \
+  $PY scripts/cw_pick_diag5.py --life $S --mind "$MK" --n 4 --ep 60 --arms reflex,fixed,hold_nobody --out $R/smoke5_pickdiag.json \
       > $R/smoke5_pickdiag.txt 2>&1; } \
   && mark smoke5 || { log "smoke FAILED (results/smoke5_*.txt)"; mark NEXT; exit 1; }
 ( timeout 300 $PY scripts/wb_stream.py --name smoke5 --until $R/cw_stage_smoke5.done $S ${S}_g1 --every 5 \

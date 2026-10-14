@@ -58,6 +58,7 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
     lo = max(1, ep_len // 5); hi = max(lo + 1, ep_len - ep_len // 5)            # a shift in the middle fifths
     shift_t = np.where(rng.uniform(size=E) < shift_p, rng.integers(lo, hi, E), -1)
     pend = []; touching = np.zeros(E, bool); ev_prev = np.zeros(E, np.int64)
+    unfelt = np.zeros(E, bool)                   # a shift of physics not yet felt (it is felt at the next contact)
     if care is not None:                         # the caregiver's own hands: CausalWorld's program guides picking only
         care.guide_ok = task == "picking" or parent is not None
     present = ((rng.uniform(0, 1, E) >= away_p) if (care is not None or parent is not None) else np.zeros(E, bool))
@@ -84,8 +85,6 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
             except Exception as e:                                              # a refused intervention is not fatal
                 log(f"shift refused: {e}")
         Am = mind.act(O, body.state(), body.age, touching)
-        if x_prev is not None:                                                  # the input that chose these acts
-            rec.add(x_prev, mind.acts, D_prev, wi_prev, act_prev, mind.decided, ev_prev)
         calls = mind.call & body.alive & (guide == 0)
         st["calls"] += int(calls.sum())
         if mind.decided[0]:                                                     # call rate by need, at decisions
@@ -110,6 +109,9 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
                 pend.append((i, k, float(body.age[i]), t, 50 if k == 2 else guide_T))
         soothe[c == 2] = 50
         start = c == 3; guide[start] = guide_T
+        if x_prev is not None:                       # the input that chose these acts; an act under a guiding hand
+            rec.add(x_prev, mind.acts, D_prev, wi_prev, act_prev,      # did nothing, so it teaches no act effect
+                    mind.decided & (guide == 0), ev_prev)               # (OBS 5.129)
         if (guide > 0).any() and parent is not None:                            # the grown MU's own hand guides
             Ag = parent.guide(O, guide > 0, touching)
             Am[guide > 0] = Ag[guide > 0]
@@ -140,7 +142,16 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
             rec.death(died); st["deaths"] += len(died)
         x_prev, D_prev, wi_prev, act_prev = x, felt["D1"], felt["dw"].sum(1), body.alive.copy()
         ev_prev = np.zeros(E, np.int64); ev_prev[sh] |= 1                       # what happened this step
-        ev_prev[getattr(mind, "dropped_now", np.zeros(E, bool))] |= 2; ev_prev[c > 0] |= 4
+        unfelt[sh] = True
+        felt_now = unfelt & (sense["tip_force_cube"] > 0.2).any(1)              # a changed world is felt on touch
+        ev_prev[felt_now] |= 8; unfelt[felt_now] = False                        # (A3', OBS 5.129)
+        for i in np.nonzero(getattr(mind, "dropped_now", np.zeros(E, bool)))[0]:   # a drop, dated when the touch ended
+            lag = int(mind.drop_lag[i]) if hasattr(mind, "drop_lag") else 0
+            if lag >= 1:
+                rec.mark_back(i, lag, 2)
+            else:
+                ev_prev[i] |= 2
+        ev_prev[c > 0] |= 4
         S.append(dyn_state(O)); A.append(Ax); S2.append(dyn_state(O2)); EFF.append(felt["effort"]); FRC.append(sense["tip_force"])
         F[:, t] = fs; st["think"].append(float(mind.think[body.alive].mean()) if body.alive.any() else 0.0)
         st["unsettled"].append(float(mind.unsettled[body.alive].mean()) if body.alive.any() else 0.0)

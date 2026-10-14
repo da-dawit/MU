@@ -5929,3 +5929,49 @@ The smoke now also runs the diagnostic (4 robots, reflex and hold).
 2. the smoke (generation 0 and 1 lives, tests, report, rollouts, the diagnostic, W&B);
 3. the record 0.892 life's GIFs;
 4. S2 and S3 together (or S2 alone).
+
+### 5.129 Fixing what was still open before the next box: credit, chance, a coherent hold, dated drops (2026-10-14)
+
+Asked to fix as much as possible before the next box. Each fix answers an open problem from S2 (OBS 5.125). None of
+them changes a frozen prediction or threshold.
+
+1. **An act under a guiding hand taught act effects (a credit bug).** While the caregiver's program guided a picker
+   (300–430 guides a round), the robot's own decisions went on being recorded as decisions. Emotion learned what its
+   mental acts did from outcomes the program's hand had produced: say, "deep thinking lifts cubes".
+   - Fixed: decisions made under a guiding hand count as no decision for learning act effects. The forecast still
+     learns from those steps.
+   - Check: in a fake life where every caller is guided, the guided robots' decisions credited are 0, against 2 each
+     for robots using their own hand.
+2. **Chance acting drowned the learned acts.**
+   - On top of posterior sampling (OBS 5.123), a newborn still chose each mental act at random 20% of the time, so
+     74% of a newborn's decisions had at least one random act.
+   - Random letting-go dropped held cubes, and random calls diluted calling by need (E1 failed with needy 0.28
+     against sated 0.33).
+   - Posterior sampling already explores where beliefs disagree, so chance is now a floor: 5% per factor when
+     newborn, 1% grown. The first round, before any fit, still explores at 20%.
+3. **A hold could let go.** "Hold" (the persistent grip intention) and "let go" are separate factors, so both could
+   be chosen at once, dropping the cube. Now a hold never lets go in the same decision (check passes).
+4. **Drops were dated late.** A drop is resolved 4 steps after the touch ends, and was recorded at the resolution.
+   A3's window ("|Δz| in the 10 steps after a drop") therefore started after much of the fall. Now the drop is dated
+   to the step the touch ended (check passes). A3's drop effect in S2 (d 0.12) was measured with the late dates.
+5. **The picking diagnostic** (OBS 5.128) gets two more arms:
+   - `fixed`: the default acts;
+   - `hold_nobody`: hold, with imagination not valued by the body. Does a squeeze's imagined effort talk MU out of
+     gripping?
+
+   With `hold_deep`, one run tells whether picking needs a better choice, more imagination, or a body-free grip plan.
+6. **Measurements added to the report** (secondary, beside the frozen E0–E2):
+   - E′: the call emotion itself prefers (no exploration) by need and presence, with the call's learned worth (the
+     forecast drive 50 steps on, call minus silent);
+   - G5: how often MU holds while gripping, against not.
+
+   E1's failure can then be split into "it learned no need-dependence" and "exploration hid it". The report ran end
+   to end on a fake life.
+
+7. **A change of physics is felt only on contact.** A heavier cube or a slicker floor cannot be felt until the
+   fingers touch the cube. Yet A3 measured |Δz| in the 10 steps after the shift itself (in S2, d −0.15: z changed
+   *less* than usual). Each shift is now also dated at the first touch after it (event bit 8). The report adds A3′
+   with that dating, beside the frozen A3.
+
+**Checks:** life 17/17 (the guided-credit check; shifts first felt recorded); MU v4 24/24 (a drop dated back; a hold
+never lets go). The report ran on a fake life, A3′ included.

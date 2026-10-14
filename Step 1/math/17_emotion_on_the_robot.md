@@ -143,6 +143,8 @@ $$m_t=\arg\min_m \bar D^{(h)}(z_t,m),\qquad h=\begin{cases}\text{one head drawn 
   where it fails (OBS 5.125).
 - **Exploration by posterior sampling** (Osband et al. 2016; until OBS 5.123, an optimism bonus $-\beta(a)\hat\sigma$).
   A young MU acts on one of its beliefs drawn at random, with $\rho(a)=e^{-a/750}$; a grown one acts on their mean.
+  Pure chance is only a floor: 5% per factor when newborn, 1% grown (20% until OBS 5.129, which made newborns let
+  go of held cubes and call at random). A hold never lets go in the same decision.
   It explores where its beliefs disagree. The optimism bonus had pulled every newborn toward the act it knew least:
   calls, whose worth to a fed newborn is a near-tie with a wide spread. Deaths made the population ever newborn, so
   fed robots called on 67% of decisions.

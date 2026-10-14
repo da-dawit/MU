@@ -266,10 +266,17 @@ class LifeRecorder:
 
     def add(self, x, acts, D, wear_inc, active, decided, events=None):
         """x: the affect input at this step; acts: the acts in force for the next step; decided: acts chosen this step;
-        events (E,) bitmask: 1 a shift of physics, 2 a held cube dropped, 4 a care received (for the appraisal tests)."""
+        events (E,) bitmask: 1 a shift of physics, 2 a held cube dropped (dated when the touch ended), 4 a care received,
+        8 a shift first felt (the first touch of the cube after it) -- for the appraisal tests."""
         for i in np.nonzero(active)[0]:
             c = self.cur[i]; c["x"].append(x[i]); c["a"].append(acts[i]); c["D"].append(D[i]); c["wi"].append(wear_inc[i])
             c["dec"].append(float(decided[i])); c["ev"].append(0 if events is None else int(events[i]))
+
+    def mark_back(self, i, k, bit):
+        """Set event `bit` on robot i's record k steps back (1 = the latest), where the event really happened."""
+        c = self.cur[i]["ev"]
+        if 1 <= k <= len(c):
+            c[-k] |= bit
 
     def death(self, idx):
         for i in idx:
@@ -361,13 +368,14 @@ def train_affect(aff, segments, dev, steps=1500, L=64, burn=16, batch=128, lr=1e
 
 
 @torch.no_grad()
-def choose_acts(aff, z, age, rng, beta0=0.5, age_scale=LIFE / 2, eps0=0.2, eps1=0.02, k=(1, 2, 3)):
+def choose_acts(aff, z, age, rng, beta0=0.5, age_scale=LIFE / 2, eps0=0.05, eps1=0.01, k=(1, 2, 3)):
     """Each factor's option with the lowest forecast drive, averaged over horizons HORIZONS[k] (10, 50 and 250 steps:
     food from success comes slowly, so 10 steps alone see the cost of thinking but not its use; OBS 5.121).
     A young MU acts on one of its beliefs drawn at random, a grown one on their mean: with chance 2 beta0 x young(age),
     the forecast is one ensemble head picked at random (posterior sampling; Osband et al. 2016). It explores where its
     beliefs disagree, without the optimism bonus's pull toward the act it knows least, which made newborns call
-    whenever a call's worth was uncertain (OBS 5.123). Plus a little chance. beta0 = 0: the mean always (tests)."""
+    whenever a call's worth was uncertain (OBS 5.123). Plus a little chance (5% per factor when newborn, 1% grown;
+    20% until OBS 5.129, which made a newborn let go of a held cube or call at random). beta0 = 0: the mean (tests)."""
     k = list(np.atleast_1d(k))
     _, gj = aff.contrib(z)
     E = len(z); a = np.zeros((E, len(NOPT)), np.int64)
@@ -682,6 +690,7 @@ class Mind4(M.Mind):
         self.unsettled = np.zeros(E, np.float32)      # how much the plan still improved in its last round of thought
         self.guided_now = np.zeros(E, bool)           # this step's hand was the caregiver's (set by the life)
         self.touch_guided = np.zeros(E, bool)         # a touch held, at any moment, by a guiding hand
+        self.n_obs = 0; self.drop_lag = np.zeros(E, int)   # steps since the dropped touch ended (dates the drop event)
         self.last_p = torch.zeros(E, self.imag.D, device=dev)                     # each robot's executed plan step
 
     def z_used(self):
@@ -702,6 +711,7 @@ class Mind4(M.Mind):
         else:
             new = (choose_acts(self.affect, self.z_used(), age, self.rng) if self.explore else
                    choose_acts(self.affect, self.z_used(), age, self.rng, beta0=0.0, eps0=0.0, eps1=0.0))
+        new[new[:, 3] == 1, 5] = 0                    # a hold does not let go in the same breath (OBS 5.129)
         go = np.nonzero(new[:, 5] == 1)[0]                                         # let go: approach anew
         if len(go):
             self.jump(torch.as_tensor(go, device=self.dev), s0, gp)
@@ -803,6 +813,7 @@ class Mind4(M.Mind):
         Its outcome is resolved 5 steps later: dropped (fell 1 cm or more, not at the goal), held (lifted 2 cm or kept
         at the goal)."""
         E = self.E; out = np.zeros((E, 4), np.float32); self.mem_om *= 0.9; self.dropped_now = np.zeros(E, bool)
+        self.n_obs += 1
         if self.memory is None or self.lesion == "memory_off" or sense is None or key is None:
             return out
         cube_f = sense["tip_force_cube"] > 0.2
@@ -825,17 +836,19 @@ class Mind4(M.Mind):
         hzd = self.hazard()
         for i in np.nonzero(ended)[0]:
             self.pending[i] = (5, float(bottom[i]), self.kind[i], float(np.median(self.touch_grip[i])) if self.touch_grip[i]
-                               else 0.0, bool(self.lifted[i]), self.touch_hz[i], float(hzd[i]), bool(self.touch_guided[i]))
+                               else 0.0, bool(self.lifted[i]), self.touch_hz[i], float(hzd[i]), bool(self.touch_guided[i]),
+                               self.n_obs)
             self.touch_t[i] = -1
         done = []
-        for i, (n, b0, k, gu, lifted, hz0, hz_now, gd) in self.pending.items():
+        for i, (n, b0, k, gu, lifted, hz0, hz_now, gd, t_end) in self.pending.items():
             if n > 1:
-                self.pending[i] = (n - 1, b0, k, gu, lifted, hz0, hz_now, gd); continue
+                self.pending[i] = (n - 1, b0, k, gu, lifted, hz0, hz_now, gd, t_end); continue
             gp = O2[i, GPOS]; at_goal = np.linalg.norm(O2[i, CPOS] - gp) < O2[i, CSIZE][0] / 2
             dropped = (b0 - bottom[i] > 0.01) and not at_goal
             held = (lifted and not dropped) or at_goal
             if dropped:
                 self.dropped_now[i] = True                                         # a drop is felt either way
+                self.drop_lag[i] = self.n_obs - t_end                              # it happened when the touch ended
             done.append(i)
             if gd:                      # a guiding hand held it: the grip it remembers would be its own plan's, never
                 continue                # executed. So nothing about grips is learned (OBS 5.126: memory hurt picking)

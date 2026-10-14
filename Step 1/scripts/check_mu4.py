@@ -18,7 +18,7 @@ import torch
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from step1.external import cw_mu2 as M                                         # noqa: E402
 from step1.external import cw_mu4 as M4                                        # noqa: E402
-from step1.external.cw_mu import TIP, CPOS, CSIZE, CQ, GPOS, GQ                # noqa: E402
+from step1.external.cw_mu import TIP, CPOS, CSIZE, CQ, GPOS, GQ, dyn_state     # noqa: E402
 
 torch.manual_seed(0); rng = np.random.default_rng(0); dev = torch.device("cpu")
 ok = lambda c, msg: print(("PASS " if c else "FAIL ") + msg) or c
@@ -202,5 +202,21 @@ for t in range(14):                                                             
     mind_g.observe(O, A, O2, felt=felt, sense=sense, mem_key=key); O = O2; drops += int(mind_g.dropped_now.sum())
 results.append(ok(mind_g.memory.events == 0 and drops > 0, f"memory: a touch held by a guiding hand teaches no grip "
                   f"({mind_g.memory.events} records), though its drop is still felt ({drops})"))
+rr = M4.LifeRecorder(1)
+for t in range(6):
+    rr.add(np.zeros((1, M4.NX), np.float32), np.zeros((1, 6), np.int64), np.zeros(1), np.zeros(1), np.ones(1, bool),
+           np.zeros(1))
+rr.mark_back(0, 4, 2)
+results.append(ok(rr.cur[0]["ev"] == [0, 0, 2, 0, 0, 0], "recorder: a drop is dated back to when the touch ended"))
+real_choose, mind.affect.fitted = M4.choose_acts, True
+M4.choose_acts = lambda *x, **k: np.ones((6, 6), np.int64)                         # every factor's second option
+mind.explore = False
+try:
+    s0 = M._T(dyn_state(obs(6)), dev); gp = M._T(obs(6)[:, GPOS], dev)
+    mind._decide(s0, gp, np.full(6, 1e6))
+    coherent = (mind.acts[:, 3] == 1).all() and (mind.acts[:, 5] == 0).all()
+finally:
+    M4.choose_acts = real_choose
+results.append(ok(coherent, "mind: a hold does not let go in the same breath"))
 print(f"\n{sum(results)} of {len(results)} checks pass")
 sys.exit(0 if all(results) else 1)

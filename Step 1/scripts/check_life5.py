@@ -106,9 +106,9 @@ res.append(ok(len(dead_segs) == st["deaths"] and all(s["D"][-1] == 1.0 for s in 
               f"life: each death closes a life with drive 1 ({len(dead_segs)} closed)"))
 res.append(ok(all(len(s["x"]) == len(s["a"]) == len(s["D"]) == len(s["dec"]) for s in segs) and
               sum(float(s["dec"].sum()) for s in segs) > 0, "life: records aligned, decision moments marked"))
-nev = {b: int(sum(((sg["ev"] & b) > 0).sum() for sg in segs)) for b in (1, 2, 4)}
-res.append(ok(nev[1] > 0 and nev[4] > 0, f"life: events recorded for the appraisal tests (shifts {nev[1]}, drops "
-              f"{nev[2]}, care {nev[4]})"))
+nev = {b: int(sum(((sg["ev"] & b) > 0).sum() for sg in segs)) for b in (1, 2, 4, 8)}
+res.append(ok(nev[1] > 0 and nev[4] > 0 and nev[8] > 0, f"life: events recorded for the appraisal tests (shifts "
+              f"{nev[1]}, first felt {nev[8]}, drops {nev[2]}, care {nev[4]})"))
 reborn = body.between_episodes()
 res.append(ok(reborn.sum() == st["deaths"] and body.alive.all(), f"life: {int(reborn.sum())} dead slots reborn"))
 loss = M4.train_affect(affect, segs, dev, steps=5, L=16, burn=4, batch=8, log=lambda *x: None)
@@ -187,6 +187,28 @@ with tempfile.TemporaryDirectory() as td:
     RO.save_gif(RO.grid([per[0], per[1]], cols=2), os.path.join(td, "x.gif")); size = os.path.getsize(os.path.join(td, "x.gif"))
 res.append(ok(all(len(q) == 4 for q in per) and size > 0, f"rollouts: a frame every 10 steps and the last ({len(per[0])} "
               f"per world), captioned with emotion's state, saved as a GIF ({size} bytes)"))
+
+# an act under a guiding hand did nothing, so it teaches no act effect (OBS 5.129)
+mind7 = M4.Mind4(m, dev, E, affect=M4.Affect(), memory=M4.TouchMemory(dk=5), doubt=M4.Doubt(64 + 8), body_p=bp,
+                 **{**MK1, "synergy": "grip", "aim": "grasp_low"})
+dec7 = mind7._decide
+
+
+def half_calling7(*x):
+    dec7(*x); mind7.acts[:, 4] = np.arange(E) % 2                      # odd robots call at every decision
+
+
+mind7._decide = half_calling7
+care7 = M4.Caregiver(rng=np.random.default_rng(8)); care7.respond = lambda call, age: np.where(call, 3, 0)  # all guided
+rec7 = M4.LifeRecorder(E)
+L.live(FakePool(E), "picking", mind7, M4.Body(E, M4.BodyParams()), rec7, care7, rng, ["P10"] * E, list(range(E)), T,
+       0.0, log=lambda *x: None)
+dec_by = np.zeros(E)
+for i in range(E):
+    dec_by[i] = sum(rec7.cur[i]["dec"])
+res.append(ok(dec_by[1::2].sum() == 0 and dec_by[0::2].min() > 0,
+              f"credit: a guided robot's decisions teach no act effect (decisions credited: guided {dec_by[1::2]}, "
+              f"own hand {dec_by[0::2]})"))
 
 # the picking handover diagnostic (cw_pick_diag5): the program's hand, then MU's, with hold forced on
 import cw_pick_diag5 as PD                                                            # noqa: E402
