@@ -55,10 +55,10 @@ reward and no emotion labels.
 - how deeply to imagine;
 - how cautiously to act;
 - whether to keep its grip;
-- whether to call its caregiver;
+- whether to call its parent;
 - whether to let go and start again.
 
-**The caregiver** hears only a one-bit call and the robot's age. It feeds, soothes or guides, and weans the robot as
+**The parent** hears only a one-bit call and the robot's age. It feeds, soothes or guides, and weans the robot as
 care grows costlier with age.
 
 In the first full test (one generation, 256 robots per task, then CausalWorld's protocols):
@@ -87,15 +87,15 @@ In the first full test (one generation, 256 robots per task, then CausalWorld's 
 - **Emotion and the body.** As above: a learned forecast of the body that sets the mind's own settings.
 - **Memory.** One-shot records of what each touch did, grouped into felt kinds of object. Emotion sets how far memory
   is trusted after a surprise.
-- **Caregiver and generations.** A caregiver raises the first generation. In the next stage, a grown MU raises the
-  next, watching its child, answering its calls, and guiding its hand.
+- **Parent and generations.** A first parent raises generation 0. In the next stage, a grown MU becomes the parent
+  of the next generation, watching its child, answering its calls, and guiding its hand.
 
 ## Earlier milestone: a grid world
 
-The same ideas were first tested in a grid world. There a child agent can starve, be hurt and die, and a caregiver
+The same ideas were first tested in a grid world. There a child agent can starve, be hurt and die, and a parent
 hears only its cry, never its body.
 
-| infancy: the child cries, the caregiver tends | one child's life: the world, its learned affect and body |
+| infancy: the child cries, the parent tends | one child's life: the world, its learned affect and body |
 |---|---|
 | ![infancy](figures/e42/infancy_crying.gif) | ![a life](figures/rollout_env187.gif) |
 
@@ -109,7 +109,7 @@ hears only its cry, never its body.
   - `BENCHMARK.md` and `REFERENCES.md`.
 - [`Step 1/step1/external/`](Step%201/step1/external/): MU on CausalWorld.
   - `cw_mu2.py`: the body-and-world model and imagination.
-  - `cw_mu4.py`: body, emotion, memory, caregiver and parent.
+  - `cw_mu4.py`: body, emotion, memory, and the parent.
   - `cw_server.py` and `cw_client.py`: hundreds of CausalWorld simulators in parallel.
 - [`Step 1/scripts/`](Step%201/scripts/): lives, protocol tests, reports, rollout videos and run queues.
 - [`Step 1/math/`](Step%201/math/): derivations written before the code.

@@ -6068,3 +6068,11 @@ The run on this box (S2+S3 overlapped) is being replaced by a run on a faster bo
   fed, meal worth more than the call's 0.03).
 - **Calling alone, 63%, never pays**: emotion has not yet learned to feel whether someone is there. This is E0, now
   measured with E′ as well.
+
+**Terminology (2026-10-14).** Dawit: *"stop calling caregiver -- say parent."* From here on, the one who answers the
+child's call is **the parent**: in generation 0 a designed one (it learns when and how to tend, but is not an MU), and
+from generation 1 the grown MU of the generation before.
+- Changed in the project page, IDEA.md, math/17, and everything the code says or prints.
+- Unchanged so that saved runs still load: the code's `Caregiver` class, the `--caregiver` flag and
+  `memory_caregiver.pkl`.
+- Earlier OBS and ADR entries keep their wording as written.

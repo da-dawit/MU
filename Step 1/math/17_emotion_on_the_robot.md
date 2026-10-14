@@ -7,7 +7,7 @@ Dawit Chun · 2026-10-11 · concerns ADR-E53, IDEA.md §0, math/01, 02, 10, 13
 IDEA.md §0: emotions *"are not designed in. They emerge when an agent (1) has a body it can lose, (2) lives in a world
 that shifts under it, (3) must talk to a parent through a narrow channel, and later (4) has limited time to think."*
 
-The grid-world line built exactly that. The child had energy, damage and death, a caregiver who answers its call, and an
+The grid-world line built exactly that. The child had energy, damage and death, a parent who answers its call, and an
 affect bottleneck z shaped only by its use. It passed P1–P4 (OBS 5.43), honest distress (OBS 5.30), and anxiety that pays
 on a polished table (OBS 5.81).
 
@@ -155,19 +155,22 @@ $$m_t=\arg\min_m \bar D^{(h)}(z_t,m),\qquad h=\begin{cases}\text{one head drawn 
 
 ## 4. The parent (math/10 carried to the robot)
 
-- **The call** is one bit, sent at a decision, and costs the child $\kappa_c$ energy. The caregiver receives the bit and
+Generation 0's parent is a designed one: it learns when and how to tend, but it is not an MU. From generation 1 on,
+the parent is the grown MU of the generation before.
+
+- **The call** is one bit, sent at a decision, and costs the child $\kappa_c$ energy. The parent receives the bit and
   the child's age, and never sees the child's body: the narrow channel.
-- **Tending.** The caregiver chooses one of three:
+- **Tending.** The parent chooses one of three:
   - *feed:* a meal; the child eats $f(1-e)$ of it, half its hunger ($f=0.5$; a fixed $+0.15$ until OBS 5.121);
   - *soothe:* wear heals 3× faster for 50 steps;
   - *guide:* take the child's hand for $T_g=90$ steps through a skill (approach, grasp, lift: the grasp program,
     started at rest, lifts at step 67; with 40 steps until OBS 5.130 the guided hand never lifted). Generation 0 guides with CausalWorld's grasp
     program for picking and with a grown pushing MU's plans for pushing; generation ≥1 is guided by the grown MU parent.
     Guidance happens only in learning, never at test.
-- **When to tend.** The caregiver tends when the child's predicted relief exceeds the care cost, which rises with the
+- **When to tend.** The parent tends when the child's predicted relief exceeds the care cost, which rises with the
   child's age, $\lambda(a)=\lambda_0+(\lambda_1-\lambda_0)a$ (math/10 §2). Relief is predicted from its own record of
   past tending, with no policy gradient. Weaning is learned, not scheduled.
-  - **The record is kept per scene** (OBS 5.132). The caregiver never sees the child's body, but it is in the scene
+  - **The record is kept per scene** (OBS 5.132). The parent never sees the child's body, but it is in the scene
     (it guides the hand there), so it knows where the child is: a meal saves a starving picker and barely matters to
     a fed pusher. With one record for both tasks, it learned meals from fed pushers and only guided starving pickers.
   - **Relief is what the care itself did to the child's body** (math/10 §2's immediate relief; OBS 5.123):
@@ -175,25 +178,25 @@ $$m_t=\arg\min_m \bar D^{(h)}(z_t,m),\qquad h=\begin{cases}\text{one head drawn 
     - for soothing, the drive its extra healing removed;
     - for guiding, the drive the food eaten in the guided steps removed.
   - It is not the child's drive some steps later. That mixes in the child's own decline, and counts a death the care
-    could not prevent, so the caregiver learned that feeding starving pickers does not help and stopped answering
+    could not prevent, so the parent learned that feeding starving pickers does not help and stopped answering
     them (OBS 5.122–5.123).
 - **Honest calls (corrected in OBS 5.121; costs set in OBS 5.124).** A call costs $\kappa_c=0.03$ energy. A feed
-  is a meal of which the child eats a share $f=0.5$ of its own hunger, $f(1-e)$. Its body, not the caregiver, sets
+  is a meal of which the child eats a share $f=0.5$ of its own hunger, $f(1-e)$. Its body, not the parent, sets
   the intake, so the narrow channel holds. Answered with a feed at probability $p$, a call pays in expectation when
   $p\,f(1-e)>\kappa_c$: below $e^*=1-\kappa_c/(pf)$. The benefit grows with need and the cost does not: the single
   crossing of costly signalling.
-  - As the caregiver weans, $p$ falls and the line moves. At $p=1$, almost every child gains ($e^*=0.94$); at $p=0.3$,
+  - As the parent weans, $p$ falls and the line moves. At $p=1$, almost every child gains ($e^*=0.94$); at $p=0.3$,
     only $e<0.8$; at $p=0.1$, only $e<0.4$; below $p=0.06$, no one. So honesty grows with weaning, as math/10 meant.
   - $\kappa_c=0.10$ (OBS 5.121) made one unanswered call deadly near starvation. After a generous first round, the
     children called on about 90% of decisions, and 179 of 256 died in round 2 (OBS 5.124).
   - *Why the first window was wrong.* It (and math/10 §3, from which it came) priced the cost and the benefit
     separately at the same $e$. With a fixed feed both are energy, so convex drive alone cannot separate the needy
     from the sated.
-- **Someone is there** (OBS 5.124). In learning, a child's caregiver is away in 30% of episodes, per robot. The child
+- **Someone is there** (OBS 5.124). In learning, a child's parent is away in 30% of episodes, per robot. The child
   sees whether someone is there (one input), and calls when away go unanswered. At test and in tracking, no one is
   there. Without this, the child never learns what calling alone is worth, and a grown MU that still calls at test
   starves itself while the fixed arm never calls.
-- **The caregiver's own exploration** fades as it hears children of an age: $\epsilon_b=\epsilon/(1+n_b/50)$, with
+- **The parent's own exploration** fades as it hears children of an age: $\epsilon_b=\epsilon/(1+n_b/50)$, with
   $n_b$ the calls heard in age band $b$. Chance care is no free lunch for a grown child, and weaning stays learned.
 - **Social referencing** (generation ≥1). The parent's own forecast $\hat D_{10}$ of the child's scene reaches the
   child's $x_t$ as one number. ADR-E43 showed no effect in the grid world; here the parent has something to know that
@@ -233,7 +236,7 @@ the tests. Paired 95% bootstrap intervals over robots × episodes.
 pass equally, vulnerability is not what makes emotion here.
 
 **E. The parent:**
-- **E1:** calls emerge only where someone answers. With a caregiver who answers, the call rate when needy ($e<0.3$) is ≥
+- **E1:** calls emerge only where someone answers. With a parent who answers, the call rate when needy ($e<0.3$) is ≥
   3× the rate when sated; with one who never answers, there is no such difference.
 - **E2:** the call rate falls with age (weaning).
 - **E3:** with the guided hand, children lift on their own: ≥ 5 cm in ≥ 20% of picking tracking episodes by the end of
@@ -251,9 +254,9 @@ experience.
 
 | stage | where | what | time |
 |---|---|---|---|
-| S0 | Mac, unit tests in seconds | the body layer; the affect GRU and its forecasts; mental acts with per-robot thinking tiers (three planning groups per step, each its own recorded graph); the caregiver; `cw_server` reads joint torques and fingertip contact forces | no box |
+| S0 | Mac, unit tests in seconds | the body layer; the affect GRU and its forecasts; mental acts with per-robot thinking tiers (three planning groups per step, each its own recorded graph); the parent; `cw_server` reads joint torques and fingertip contact forces | no box |
 | S1 | box | calibration life with fixed mental settings; κ's frozen in OBS | ~45 min |
-| S2 | box | generation 0 with a caregiver: learning, then protocols with emotion and lesioned, emergence analyses, parent tests (A, B, C, E) | ~3 h |
+| S2 | box | generation 0 with a parent: learning, then protocols with emotion and lesioned, emergence analyses, parent tests (A, B, C, E) | ~3 h |
 | S3 | box | generation 1 (F, G) and the invulnerable control (D) | ~3 h |
 
 Each stage is judged before the next is paid for.

@@ -150,7 +150,7 @@ change each other. Neither is designed: memory holds only the child's own contac
 feeling means.
 
 **The two pillars.**
-1. *Parent and child, across generations.* Each child is born fresh; nothing is copied. A caregiver tends the child's
+1. *Parent and child, across generations.* Each child is born fresh; nothing is copied. A parent tends the child's
    body when it calls, at a cost that grows as the child grows (co-regulation, ADR-E42): honest distress emerges only
    where someone answers (OBS 5.30; M2 in OBS 5.40). Social referencing — the parent's own feeling about the child's
    scene reaching the child's emotion system — was tried (ADR-E43) and has shown no effect yet.
@@ -158,7 +158,7 @@ feeling means.
    damage taken, the touch, whether it blocked (ADR-E23). Memory stores exactly this.
 
 ```
-        pillar 1: the parent (a caregiver across generations; children born fresh; nothing copied)
+        pillar 1: the parent (across generations; children born fresh; nothing copied)
              | tends the body when the child calls                 | its own feeling about the child's scene
              v                                                     v
    body -- interoception (energy, damage) ----------------->  EMOTION E   GRU state h, affect z (feelings -> moods)

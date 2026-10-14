@@ -10,7 +10,7 @@ Arms:
   z_shuffle   emotion shuffled across robots
   memory_off  no recall, no anticipatory grip, no memory input to emotion
   link_off    emotion no longer sets memory's doubt
-Every episode starts from the standard body (math/17 §1); no caregiver, no shifts at test. Seeds 10,000 i + j as
+Every episode starts from the standard body (math/17 §1); no parent, no shifts at test. Seeds 10,000 i + j as
 before, so every arm and every earlier MU is paired. Per protocol and arm: last fractional success per episode, the
 imagination spent (think, relative to the default), energy and wear at the end. Results: <life>/test5_<task>.json.
 """

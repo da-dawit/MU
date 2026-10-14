@@ -1,5 +1,5 @@
 """MU v4's life (ADR-E53; Step 1/math/17_emotion_on_the_robot.md): a body it can lose, emotion grown from it, memory in
-parallel, a caregiver who answers, and a world that shifts. MU is Dawit Chun's idea.
+parallel, a parent who answers, and a world that shifts. MU is Dawit Chun's idea.
 
   PYTHONPATH=. /venv/main/bin/python scripts/cw_life5.py --tasks pushing,picking --out results/cw_life5 \\
       --mind_pushing '{...}' --mind_picking '{...}' [--caregiver answer|never|none] [--invulnerable] [--fixed]
@@ -10,10 +10,10 @@ Stages:
   2. curious play (pre-life motor development, as cw_life.py);
   3. practice: the LIFE. Every robot lives with a body (energy, wear, death; it carries over from round to round, and a
      dead robot's slot is reborn), emotion (Mind4's affect state, carried across rounds), memory of touches, the
-     caregiver (feeds, soothes, or guides the hand through CausalWorld's grasp program, in learning only), and shifts
+     parent (feeds, soothes, or guides the hand through CausalWorld's grasp program, in learning only), and shifts
      of mass and friction in the middle of episodes. After each round: the world model, the body-sense model, the
      affect system (by gradient steps) and memory's doubt learn from everything so far;
-  4. consolidation; everything is saved (model, affect, body sense, doubt, memory, caregiver, the lives' records).
+  4. consolidation; everything is saved (model, affect, body sense, doubt, memory, the parent, the lives' records).
 --fixed: every robot acts with MU v2.4's default mental acts (the comparison arm; also the calibration life).
 --calibrate: report the body's statistics and the constants that meet math/17 §1's targets.
 --smoke: 8 robots, short episodes, one round of each stage: a check that the life runs, before paying for it.
@@ -48,8 +48,8 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
     """One episode of life for every robot of a pool. Returns fractional success (E, T), the experience for the world
     model, the senses for the body-sense model, and what happened. parent (M4.Parent, generation >= 1): a grown MU who
     watches, answers the child's looks with its own forecast, and guides with its own hand in both tasks.
-    away_p: the chance, per robot and episode, that its caregiver is away (no answer); the child sees whether someone
-    is there (OBS 5.124). With no caregiver at all (tests, tracking) no one is ever there.
+    away_p: the chance, per robot and episode, that its parent is away (no answer); the child sees whether someone
+    is there (OBS 5.124). With no parent at all (tests, tracking) no one is ever there.
     on_step(t, fs, mind, body): called after every step (rollout videos watch through it; nothing else changes).
     guide_T: how long a guided hand holds the child's. CausalWorld's grasp program, started at rest, grasps at step 37
     and lifts at step 67 (8-13 cm), so 90 steps take the hand through approach, grasp and lift (40 until OBS 5.130:
@@ -62,7 +62,7 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
     shift_t = np.where(rng.uniform(size=E) < shift_p, rng.integers(lo, hi, E), -1)
     pend = []; touching = np.zeros(E, bool); ev_prev = np.zeros(E, np.int64)
     unfelt = np.zeros(E, bool)                   # a shift of physics not yet felt (it is felt at the next contact)
-    if care is not None:                         # the caregiver's own hands: CausalWorld's program guides picking only
+    if care is not None:                         # the parent's own hands: CausalWorld's program guides picking only
         care.guide_ok = task == "picking" or parent is not None
         care.context(task)                       # it knows the scene it is in, never the child's body (OBS 5.132)
     present = ((rng.uniform(0, 1, E) >= away_p) if (care is not None or parent is not None) else np.zeros(E, bool))
@@ -119,7 +119,7 @@ def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, 
         if (guide > 0).any() and parent is not None:                            # the grown MU's own hand guides
             Ag = parent.guide(O, guide > 0, touching)
             Am[guide > 0] = Ag[guide > 0]
-        elif (guide > 0).any():                                                 # the caregiver's hand guides
+        elif (guide > 0).any():                                                 # the parent's hand guides
             if start.any():
                 pool.call_all("scripted", ["reset" if s else None for s in start])
             out = pool.call_all("scripted", ["act" if g > 0 else None for g in guide])
@@ -214,7 +214,7 @@ def main():
     ap.add_argument("--invulnerable", action="store_true")
     ap.add_argument("--fixed", action="store_true", help="MU v2.4's default mental acts for every robot")
     ap.add_argument("--shift_p", type=float, default=0.3, help="chance per episode of a mid-episode shift of physics")
-    ap.add_argument("--away_p", type=float, default=0.3, help="chance per robot and episode that the caregiver is away")
+    ap.add_argument("--away_p", type=float, default=0.3, help="chance per robot and episode that the parent is away")
     ap.add_argument("--body", default="{}", help="JSON: BodyParams overrides (the calibrated constants)")
     ap.add_argument("--body_task", default="{}", help="JSON: per-task overrides, e.g. each task's food rate k_f "
                     "(each task breaks even at its own success, OBS 5.118)")
@@ -255,7 +255,7 @@ def main():
     ntr = min(len(TRACK), W) if a.smoke else len(TRACK)
     tracks = {t: CWPool(ntr, {"task_generator_id": t}, P.WORLD) for t in tasks}
     seed_ctr = [TRAIN_SEED0 + 5_000_000]
-    log(f"MU v4 life: tasks {tasks}, {W} robots each, caregiver {a.caregiver}, invulnerable {a.invulnerable}, fixed "
+    log(f"MU v4 life: tasks {tasks}, {W} robots each, parent {a.caregiver}, invulnerable {a.invulnerable}, fixed "
         f"{a.fixed}, bodies " + "; ".join(f"{t} {bps[t]}" for t in tasks))
 
     def names_seeds():
@@ -306,7 +306,7 @@ def main():
         return M4.Parent(pm, pbp)
 
     def track(stage):
-        """Progress: MU v4 on the tracking worlds, a standard body, no learning, no caregiver, no shifts."""
+        """Progress: MU v4 on the tracking worlds, a standard body, no learning, no parent, no shifts."""
         for t in tasks:
             tb = M4.Body(ntr, bps[t], invulnerable=a.invulnerable); tb.standard()
             mi = M4.Mind4(m, dev, ntr, affect=affect, bodysense=bsense, memory=memory, doubt=doubt, body_p=bps[t],

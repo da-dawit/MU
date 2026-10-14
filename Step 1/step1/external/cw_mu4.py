@@ -15,7 +15,7 @@ parent through a narrow channel, (4) limited time to think. They run in parallel
   MEMORY      one-shot records of what each touch did to the body, written as strongly as it was felt, grouped into felt
               kinds (change-point learning, math/14). It sets the grip before a lift, feeds emotion (anticipation), and
               emotion sets its doubt.
-  CAREGIVER   hears one bit (a call) and the child's age; feeds, soothes or guides its hand; care costs more as the child
+  PARENT      hears one bit (a call) and the child's age; feeds, soothes or guides its hand; care costs more as the child
               grows, so weaning is learned (math/10).
 """
 from __future__ import annotations
@@ -121,7 +121,7 @@ class Body:
 
     def step(self, O, A, O2, sense, fs, think, call=None, fed=None, soothe=None):
         """One control step. fs (E,) fractional success (food); think (E,) imagination / THINK_REF; call (E,) bool; fed
-        (E,) energy given by the caregiver; soothe (E,) healing multiplier. Returns what the body felt."""
+        (E,) energy given by the parent; soothe (E,) healing multiplier. Returns what the body felt."""
         p, E = self.p, self.E
         call = np.zeros(E, bool) if call is None else call
         fed = np.zeros(E, np.float32) if fed is None else fed
@@ -478,12 +478,12 @@ def fit_doubt(doubt, HZ, changed, epochs=200, lr=0.05):
         opt.zero_grad(); loss.backward(); opt.step()
 
 
-# ------------------------------------------------------------------ the caregiver (math/10 on the robot)
+# ------------------------------------------------------------------ the parent of generation 0 (math/10 on the robot)
 class Caregiver:
     """Hears one bit (the call) and the child's age; never the child's body. Chooses none / feed / soothe / guide by the
     child's relief it has learned to expect (mean drive reduction over the next 50 steps, by kind of care and age band),
-    minus a care cost that rises with the child's age. never=True: a caregiver who never answers (the control).
-    feed: a meal, of which the child eats this share of its own hunger, feed x (1 - e): its body, not the caregiver,
+    minus a care cost that rises with the child's age. never=True: a parent who never answers (the control).
+    feed: a meal, of which the child eats this share of its own hunger, feed x (1 - e): its body, not the parent,
     sets the intake. So a fed call's worth grows with need while its cost does not (OBS 5.121), the single crossing
     that makes calls honest.
     It knows where the child is, though never its body: it keeps a record of what helped for each scene (context(),
@@ -695,7 +695,7 @@ class Mind4(M.Mind):
         self.x_last = np.zeros((E, NX), np.float32); self.age = np.zeros(E, np.float32)
         self.present = np.zeros(E, np.float32)        # is someone there to answer a call (set by the life; 0 alone)
         self.unsettled = np.zeros(E, np.float32)      # how much the plan still improved in its last round of thought
-        self.guided_now = np.zeros(E, bool)           # this step's hand was the caregiver's (set by the life)
+        self.guided_now = np.zeros(E, bool)           # this step's hand was the parent's (set by the life)
         self.touch_guided = np.zeros(E, bool)         # a touch held, at any moment, by a guiding hand
         self.n_obs = 0; self.drop_lag = np.zeros(E, int)   # steps since the dropped touch ended (dates the drop event)
         self.last_p = torch.zeros(E, self.imag.D, device=dev)                     # each robot's executed plan step
@@ -900,7 +900,7 @@ class Parent:
     own world model, felt context, memory and emotion, and its own body, sated and whole (it never feels the child's):
       - social referencing: when the child calls (looks to it), its forecast of its own drive 10 steps ahead in that
         scene reaches the child as one number, held for one decision period;
-      - guide: when the caregiver guides, the parent's own hand plans for that child, with the mental acts its emotion
+      - guide: when it guides, its own hand plans for that child, with the mental acts its emotion
         chooses.
     Watching, it sees what the child's hand visibly does: the grip it commands, the progress it is heading for, and how
     unsettled its movement still is (its plan's unsettledness, OBS 5.126). Nothing
