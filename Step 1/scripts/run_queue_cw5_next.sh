@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The next box (OBS 5.121): set up, smoke every changed path in seconds-to-minutes, then stage S2.
+# The next box (OBS 5.121, 5.128): set up, smoke every changed path in minutes, then S2 and S3 together on a big box
+# (run_queue_cw5_all.sh), or S2 alone on a smaller one.
 #   smoke: a generation-0 life (8 robots, short episodes), a generation-1 life raised by it (the parent's watching,
 #   answers and guiding hand), and the protocol test on its result (never yet run with MU v4 on a box)
 #   bash scripts/run_queue_cw5_next.sh            (on the box, from "Step 1"; started by scripts/launch_cw5.sh)
@@ -28,7 +29,9 @@ S=$R/cw_life5_smoke5
   $PY scripts/cw_test5.py --life $S --task pushing --mind "$B" --arms emotion,z_mean --protocols P0 --final 8 --ep 40 \
       > $R/smoke5_test.txt 2>&1 && \
   $PY scripts/report_mu4.py --life ${S}_g1 --compare $S --min_len 10 --out ${S}_g1/report.txt > /dev/null 2>&1 && \
-  $PY scripts/cw_rollouts5.py --life $S --task pushing --mind "$B" --protocols P0 --ep 40 > $R/smoke5_rollouts.txt 2>&1; } \
+  $PY scripts/cw_rollouts5.py --life $S --task pushing --mind "$B" --protocols P0 --ep 40 > $R/smoke5_rollouts.txt 2>&1 && \
+  $PY scripts/cw_pick_diag5.py --life $S --mind "$MK" --n 4 --ep 60 --arms reflex,hold --out $R/smoke5_pickdiag.json \
+      > $R/smoke5_pickdiag.txt 2>&1; } \
   && mark smoke5 || { log "smoke FAILED (results/smoke5_*.txt)"; mark NEXT; exit 1; }
 ( timeout 300 $PY scripts/wb_stream.py --name smoke5 --until $R/cw_stage_smoke5.done $S ${S}_g1 --every 5 \
     > $R/wb_stream_smoke5.txt 2>&1 ) &                     # does W&B take files from this box? (the stream ends at once)
@@ -38,5 +41,10 @@ if [ -f $R/cw_life_best/model.pt ]; then                   # the record pushing 
   $PY scripts/cw_rollouts2.py --model $R/cw_life_best/model.pt --out $R/cw_life_best/rollouts --mind "$B" \
       --task pushing > $R/cw_life_best/rollouts.txt 2>&1 && mark best_rollouts || log "best rollouts FAILED"
 fi
-bash scripts/run_queue_cw5_s2.sh
+CORES=$(nproc); MEM=$(free -g | awk '/^Mem:/ {print $2}')
+if [ "$CORES" -ge 128 ] && [ "$MEM" -ge 250 ]; then        # enough for three overlapping lives (OBS 5.128)
+  log "box of $CORES cores and $MEM GB: S2 and S3 together"; bash scripts/run_queue_cw5_all.sh
+else
+  log "box of $CORES cores and $MEM GB: S2 alone (S3 after it is judged)"; bash scripts/run_queue_cw5_s2.sh
+fi
 mark NEXT

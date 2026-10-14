@@ -33,6 +33,7 @@ T="$PY scripts/cw_test5.py --life $L"
 ( $T --task picking --mind "$MK" --arms emotion --tag _emotion > $L/t_pick_emotion.txt 2>&1 && mark t_pick_emotion ) &
 ( $T --task picking --mind "$MK" --arms fixed --tag _fixed > $L/t_pick_fixed.txt 2>&1 && mark t_pick_fixed ) &
 ( $T --task picking --mind "$MK" --arms memory_off --tag _memoff > $L/t_pick_memoff.txt 2>&1 && mark t_pick_memoff ) &
+( $PY scripts/cw_pick_diag5.py --life $L --mind "$MK" > $L/pick_diag5.txt 2>&1 && mark pick_diag5 ) &   # OBS 5.128
 wait
 $PY scripts/report_mu4.py --life $L --out $L/report.txt > /dev/null 2>&1 || log "report FAILED"
 RO="$PY scripts/cw_rollouts5.py --life $L"                 # rollout GIFs: fixed | emotion on the same worlds

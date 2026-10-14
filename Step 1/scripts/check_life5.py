@@ -187,5 +187,17 @@ with tempfile.TemporaryDirectory() as td:
     RO.save_gif(RO.grid([per[0], per[1]], cols=2), os.path.join(td, "x.gif")); size = os.path.getsize(os.path.join(td, "x.gif"))
 res.append(ok(all(len(q) == 4 for q in per) and size > 0, f"rollouts: a frame every 10 steps and the last ({len(per[0])} "
               f"per world), captioned with emotion's state, saved as a GIF ({size} bytes)"))
+
+# the picking handover diagnostic (cw_pick_diag5): the program's hand, then MU's, with hold forced on
+import cw_pick_diag5 as PD                                                            # noqa: E402
+r_ref = PD.handover(FakePool(E), "reflex", ["P10d"] * E, list(range(E)), None, M4.Body(E, M4.BodyParams()), T)
+mind6 = M4.Mind4(m, dev, E, affect=M4.Affect(), memory=M4.TouchMemory(dk=5), doubt=M4.Doubt(64 + 8), body_p=bp,
+                 explore=False, **{**MK1, "synergy": "grip", "aim": "grasp_low"})              # picking's own hand
+PD.force(mind6, hold=True, deep=False)
+r_hold = PD.handover(FakePool(E), "hold", ["P10d"] * E, list(range(E)), mind6, M4.Body(E, M4.BodyParams()), T)
+res.append(ok(r_ref["handed_over"] == E and r_hold["handed_over"] == E and r_hold.get("chose_hold") == 1.0 and
+              "kept" in r_hold and r_hold.get("grip_mm_after", 0) >= mind6.d_hold * 1000 - 1e-3,
+              f"pick handover: all {E} handed over; with hold forced, every decision holds (grip after "
+              f"{r_hold.get('grip_mm_after', float('nan')):.1f} mm)"))
 print(f"\n{sum(res)} of {len(res)} checks pass")
 sys.exit(0 if all(res) else 1)

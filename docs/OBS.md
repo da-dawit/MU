@@ -5896,3 +5896,36 @@ runs S2 (about 2 h 15 min), then, judged on the spot, S3 (about 2 h).
 - The record pushing life (0.892, OBS 5.112) goes up with the code (`launch_cw5.sh`), and the next box renders it with
   `cw_rollouts2.py` (P0, P5, P6, P11).
 - The W&B stream now uploads GIFs and their last frames.
+
+### 5.128 Ready for the next box: a picking handover diagnostic, and S2 with S3 in one schedule (2026-10-14)
+
+**Why picking still fails, to be measured** (`scripts/cw_pick_diag5.py`, a few minutes, alongside generation 0's
+tests). CausalWorld's grasp program grasps and lifts. Three steps into its lift, MU v4 takes over on 64 picking worlds,
+with the episode's goal in the air. Four arms:
+- **reflex:** the program keeps going (what holding on can achieve);
+- **free:** emotion chooses MU's acts, as at test;
+- **hold:** the 8 mm hold forced on;
+- **hold_deep:** the hold, with the deepest imagination.
+
+Each arm reports kept, highest and final height, fractional success, and how often MU itself chose to hold.
+- If *hold* keeps the cube and *free* does not, MU can hold but does not choose to, so the fix is in emotion's choice.
+- If *hold* loses it too, the motor plan loses the cube, so the fix is in imagination or the grip.
+
+In S2, emotion's picking was 0.048 with a hold that existed but was not enough. Checked on the fake simulator: every
+robot is handed over, and with hold forced the grip after the handover is 11.6 mm (≥ 8).
+
+**One schedule for S2 and S3** (`scripts/run_queue_cw5_all.sh`). The invulnerable control needs nothing, so its life
+runs alongside generation 0's. Generation 1 needs only generation 0's saved mind, so its life runs while generation 0
+is tested:
+- generation 0's tests, the diagnostic, the report and the rollouts mark S2;
+- generation 1's and the control's reports against generation 0 mark S3, then ALL.
+
+This takes about 5.5 h, against about 6.5 h stage by stage. Up to about 1,400 simulators run at once, so
+`run_queue_cw5_next.sh` uses it only on a box with at least 128 cores and 250 GB of memory, and otherwise runs S2 alone.
+The smoke now also runs the diagnostic (4 robots, reflex and hold).
+
+**Order on the next box:**
+1. setup;
+2. the smoke (generation 0 and 1 lives, tests, report, rollouts, the diagnostic, W&B);
+3. the record 0.892 life's GIFs;
+4. S2 and S3 together (or S2 alone).
