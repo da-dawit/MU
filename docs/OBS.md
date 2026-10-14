@@ -6254,3 +6254,20 @@ a step). The body was indifferent at the margin, and hunger tipped it to thrift.
   - z_shuffle no longer better than emotion.
 - S2 is rerun from the start on the same box (`run_queue_cw5_s2s3.sh`: S2, then S3). The stopped S3 and this
   generation are kept (`results/s2_thrift_g0`, `results/stopped_s3_thrift`).
+
+### 5.136 One learner thread drives the GPU, so the control's life now runs beside generation 0's (2026-10-15)
+
+Dawit saw 3.8% CPU on the box. On the RTX PRO 6000 box (Threadripper 7995WX, 192 threads), during generation 0's life:
+- the GPU was 83% busy;
+- the learner's one Python thread sat at 100% of a core (the launch-bound loop of OBS 5.110);
+- each of the 640 simulators idled at about 9%, waiting for it.
+
+So 3.8% is the average over 192 threads. The work is bound by one thread and the GPU, not by the CPU.
+
+**Used:**
+- The invulnerable control's life (S3's chain D) needs nothing from generation 0. With an energy that never changes,
+  even the new prices do not touch it.
+- So it was started at 18:28 UTC beside generation 0's life (`scripts/run_inv_life.sh`).
+- `run_queue_cw5_s3.sh` now skips the control's life if it has lived, or waits for it if it is still living.
+
+Expected: S2's verdicts some 20–30 minutes later, and the whole S2+S3 about an hour sooner.

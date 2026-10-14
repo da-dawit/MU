@@ -30,9 +30,16 @@ log "S3: generation 1 and the invulnerable control started"
     ( $T --task pushing --mind "$B" --arms emotion --tag _emotion > $G1/t_push_emotion.txt 2>&1 && mark t1_push ) &
     ( $T --task picking --mind "$MK" --arms emotion --tag _emotion > $G1/t_pick_emotion.txt 2>&1 && mark t1_pick ) &
     wait; } ) &
-( $PY scripts/cw_life5.py --tasks pushing,picking --out $INV --caregiver answer --body "$BODY" --body_task "$BT" \
-      --invulnerable --mind_pushing "$B" --mind_picking "$MK" > $R/cw_life5_inv_stdout.txt 2>&1 \
-  && mark inv_life || log "inv life FAILED"
+inv_life() {                         # the control needs nothing from generation 0: it may already have lived, or be
+  [ -f $INV/mind4.pt ] && return 0   # living now beside it (OBS 5.136): then wait for it rather than live it twice
+  if pgrep -f -- "--out $INV " > /dev/null; then
+    while pgrep -f -- "--out $INV " > /dev/null; do sleep 30; done
+    [ -f $INV/mind4.pt ]; return
+  fi
+  $PY scripts/cw_life5.py --tasks pushing,picking --out $INV --caregiver answer --body "$BODY" --body_task "$BT" \
+      --invulnerable --mind_pushing "$B" --mind_picking "$MK" > $R/cw_life5_inv_stdout.txt 2>&1
+}
+( inv_life && mark inv_life || log "inv life FAILED"
   T="$PY scripts/cw_test5.py --life $INV"
   [ -f $INV/mind4.pt ] && {
     ( $T --task pushing --mind "$B" --arms emotion --tag _emotion > $INV/t_push_emotion.txt 2>&1 && \
