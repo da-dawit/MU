@@ -671,7 +671,7 @@ class Mind4(M.Mind):
 
     def __init__(self, m, dev, E, affect=None, bodysense=None, memory=None, doubt=None, body_p=None, fixed=False,
                  lesion=None, z_ref=None, lam_body=50.0, risk_scale=0.5, d_hold=0.008, grip_margin=0.002,
-                 decide_every=10, seed=0, explore=True, q_exp=0.1, **kw):
+                 decide_every=10, seed=0, explore=True, q_exp=0.1, fixed_acts=None, **kw):
         kw = dict(kw); kw["emotion"] = False
         imag_kw = {k: kw.pop(k) for k in ("w_tip", "w_goal", "w_rot", "w_move", "w_cur") if k in kw}
         super().__init__(m, dev, E, **kw)
@@ -688,6 +688,7 @@ class Mind4(M.Mind):
         self.risk_scale, self.d_hold, self.grip_margin, self.decide_every = risk_scale, d_hold, grip_margin, decide_every
         self.explore = explore      # False (tests, tracking): a grown MU acts on what it knows, no optimism or chance
         self.q_exp = q_exp          # in life: the chance that each mental act is an experiment (drawn at random)
+        self.fixed_acts = DEFAULT_ACTS if fixed_acts is None else list(fixed_acts)   # what a fixed mind always does
         self.rng = np.random.default_rng(seed)
         self.reset4()
 
@@ -725,7 +726,7 @@ class Mind4(M.Mind):
         depend on how things are going, so their outcomes confound the act with the situation (OBS 5.137)."""
         self.exp = np.zeros((self.E, len(NOPT)), bool)
         if self.fixed or self.affect is None or not self.affect.fitted:
-            new = np.tile(np.asarray(DEFAULT_ACTS), (self.E, 1)); q = 0.2         # an unfitted mind experiments more
+            new = np.tile(np.asarray(self.fixed_acts if self.fixed else DEFAULT_ACTS), (self.E, 1)); q = 0.2
         else:
             new = choose_acts(self.affect, self.z_used(), age, self.rng, beta0=0.5 if self.explore else 0.0,
                               eps0=0.0, eps1=0.0); q = self.q_exp

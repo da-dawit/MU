@@ -107,6 +107,11 @@ def main():
                 pm = np.mean([np.mean(T["emotion"][p]["last"]) for p in ps])
                 say(f"C2  picking with emotion >= 0.15: {pm:.3f}  => {'PASS' if pm >= 0.15 else 'FAIL'}; emotion - "
                     f"fixed {c[0]:+.3f} [{c[1]:+.3f}, {c[2]:+.3f}]")
+        if "emotion" in T and "fixed_deep" in T:          # C1d (OBS 5.138): against always thinking deepest
+            c, ps = paired(T["emotion"], T["fixed_deep"], PROTOCOLS)
+            th_e = np.mean([T["emotion"][p]["think"] for p in ps]); th_d = np.mean([T["fixed_deep"][p]["think"] for p in ps])
+            say(f"C1d emotion - fixed at the deepest thinking: {c[0]:+.3f} [{c[1]:+.3f}, {c[2]:+.3f}] over {', '.join(ps)}; "
+                f"think {th_e:.2f} vs {th_d:.2f}")
         for les in ("z_mean", "z_shuffle", "memory_off", "link_off"):
             if "emotion" in T and les in T:
                 c, ps = paired(T["emotion"], T[les], PROTOCOLS)

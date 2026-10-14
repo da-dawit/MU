@@ -6,6 +6,7 @@
 Arms:
   emotion     MU v4 as it grew: mental acts chosen by its emotion, memory in parallel
   fixed       the same mind and body acting with MU v2.4's default mental acts (the comparison at equal body)
+  fixed_deep  the same, but always imagining at the deepest tier: equal or more compute than emotion (OBS 5.138)
   z_mean      emotion clamped to its mean (from the emotion arm's own run)       -- lesions (B; M3, M4)
   z_shuffle   emotion shuffled across robots
   memory_off  no recall, no anticipatory grip, no memory input to emotion
@@ -70,8 +71,10 @@ def main():
                 continue
             t0 = time.time(); body = M4.Body(a.final, bp); body.standard()
             mind = M4.Mind4(m, dev, a.final, affect=affect, bodysense=bsense, memory=copy.deepcopy(mc["memory"]),
-                            doubt=doubt, body_p=bp, fixed=(arm == "fixed"), lam_body=ck.get("lam_body", 50.0),
-                            lesion=(None if arm in ("emotion", "fixed") else arm), z_ref=z_ref,
+                            doubt=doubt, body_p=bp, fixed=arm in ("fixed", "fixed_deep"),
+                            fixed_acts=[len(M4.THINK) - 1] + M4.DEFAULT_ACTS[1:] if arm == "fixed_deep" else None,
+                            lam_body=ck.get("lam_body", 50.0),
+                            lesion=(None if arm in ("emotion", "fixed", "fixed_deep") else arm), z_ref=z_ref,
                             compile=a.compile or None, seed=1000 + i, explore=False, **MK)
             F, _, _, st = live(pool, a.task, mind, body, M4.LifeRecorder(a.final), None, rng, [pr] * a.final,
                                [10_000 * PROTOCOLS.index(pr) + j for j in range(a.final)], a.ep, 0.0, log=log)

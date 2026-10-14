@@ -6327,3 +6327,29 @@ This also fits:
 
 The running S2 (generation 0 at round 4, the control at round 2) is stopped and restarted with this. The new prices of
 OBS 5.135 stay.
+
+### 5.138 With causal learning, the grown emotion thinks deep: tracking 0.786 at 3.3× the default; a fairer comparison arm added (2026-10-15)
+
+**Generation 0 with self-experiments** (OBS 5.137; started 19:40 UTC beside the control):
+
+| round | pushing fs | think | deaths | calls (needy / sated) | picking fs | think | deaths |
+|---|---|---|---|---|---|---|---|
+| 1 | 0.554 | 1.13 | 3 | 656 (0.12 / 0.10) | 0.040 | 0.94 | 4 |
+| 2 | 0.540 | 0.54 | 31 | 2,998 (**0.84 / 0.41**) | 0.014 | 0.69 | 143 |
+| 3 | 0.628 | 1.13 | 41 | 1,990 (0.27 / 0.44) | 0.027 | 1.41 | **18** |
+
+- **Tracking after round 3** (no experiments, the grown standard body): **pushing 0.786 (47% solved) at think 3.30.**
+  The grown emotion now chooses deep thinking. The two generations before chose light, tracking 0.616 at 0.12 and
+  0.628 at 0.20.
+- In round 2, calls followed need for the first time: needy 0.84 against sated 0.41.
+- Training fs runs lower than before, since one act in ten is a random experiment (letting go included). Tests have
+  none.
+
+**A fairer comparison.** Emotion now thinks at about 3.3× the default, so beating the fixed arm at the default would
+not be "at equal compute". A new test arm, `fixed_deep`, runs the default acts always at the deepest tier (3.75×),
+on P0, P6, P8, P9 and P11. Its result is the report's C1d.
+- If emotion matches or beats it while thinking less, the gain is emotion's judgement, not the amount of thinking.
+- It runs as its own process once the life has lived (`scripts/run_fixeddeep.sh`), so the running queue script is not
+  edited mid-run.
+
+Code: `Mind4(fixed_acts=...)`; `cw_test5.py` arm `fixed_deep`; `report_mu4.py` C1d. Life checks 19/19.
