@@ -6076,3 +6076,94 @@ from generation 1 the grown MU of the generation before.
 - Unchanged so that saved runs still load: the code's `Caregiver` class, the `--caregiver` flag and
   `memory_caregiver.pkl`.
 - Earlier OBS and ADR entries keep their wording as written.
+
+### 5.133 Stopped after generation 0's life to diagnose before the tests; the diagnosis says go on (2026-10-15, box 81.166.173.12:11318)
+
+Dawit: *"why not stop and check whats wrong and try again?"* The queue was stopped after generation 0's life (life and
+consolidation kept), and only cheap diagnostics were run (`scripts/run_diag_g0.sh`, 7 minutes) instead of the 80-minute
+tests and S3. Then: *"make it the best, fix it to be the best and go on."*
+
+**The life** (the RTX PRO 6000 box with the Threadripper, all fixes through OBS 5.132):
+
+| round | pushing fs | energy | deaths | think | calls | picking fs (mean) | energy | deaths | care in picking (meals / guides) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 0.611 | 0.73 | 14 | 1.13 | 653 | 0.031 (0.038) | 0.27 | 82 | 16 / 250 |
+| 2 | 0.641 | 0.67 | 22 | 1.01 | 2,916 | 0.020 (0.035) | 0.31 | 126 | 104 / 333 |
+| 3 | 0.726 | 0.41 | 32 | 2.54 | 454 | 0.047 (0.053) | 0.31 | 58 | 108 / 198 |
+| 4 | 0.657 | 0.35 | 52 | 0.68 | 3,784 | 0.045 (0.045) | 0.30 | 118 | 512 / 233 |
+| 5 | 0.673 | 0.57 | 42 | 0.71 | 383 | 0.054 (0.059) | 0.35 | 57 | 28 / 209 |
+| 6 | 0.691 | 0.70 | 14 | 0.25 | 1,512 | 0.032 (0.032) | 0.29 | 113 | 70 / 122 |
+
+Tracking:
+- after round 3: pushing 0.616 at think 0.12;
+- after round 6: 0.686 at think 0.16;
+- **consolidated: 0.866 (60% solved) at think 0.57**, the best MU v4 tracking yet;
+- picking: 0.003.
+
+**Emotion against the fixed acts, small test** (P0, P6, P11; 32 episodes each):
+
+| arm | P0 | P6 | P11 | mean | think |
+|---|---|---|---|---|---|
+| emotion | 0.924 | 0.560 | 0.556 | 0.680 | 0.47 |
+| fixed | 0.910 | 0.502 | 0.653 | 0.688 | 1.00 |
+
+That is the shape of C1′: the same score within 0.01, at 47% of the compute. Thirty-two episodes per protocol is
+noisy; the full test decides.
+
+**What emotion believes thinking is worth** (G6: forecast drive at 50 / 250 steps, relative to the default; < 0 means
+it helps):
+- Deep thinking: about +0.006 / +0.012 everywhere. It is not worth its price.
+- Light thinking: −0.007 / +0.003. It saves energy over 50 steps and costs food over 250.
+  - When needy: −0.013 / 0.000. Light is chosen 64% of the time (the scarcity trap, now as belief).
+  - When sated: −0.003 / +0.011. Light 30%.
+
+The thrift is a reasoned trade, and in this generation it costs little success, so **the price of thinking stays as it
+is** (the change considered in passing is not made).
+
+**Emergence, on the life's record:**
+- **A2 PASS:** partial r = +0.51 (S2: 0.41).
+- **A4 PASS:** clamping z at ±2 SD along valence moves all four acts. The +2 SD side (feeling bad) against −2 SD:
+  - thinking hard 0.06 / 0.23;
+  - caution 0.14 / 0.02;
+  - hold 0.55 / 0.89;
+  - call 0.49 / 0.24.
+- **A3 FAIL**, but dating helped:
+  - a drop now moves z at d = 0.43 (S2: 0.12);
+  - a wear onset at d = 0.80;
+  - a shift at d = −0.19, or 0.26 when dated at the first touch after it (A3′).
+- **A1 FAIL:** slow z 0.65, act scores 0.49.
+- **G4 not shown:** thinking 1.02 where the plan is unsettled, against 0.91 where settled.
+- **G5:** hold 0.26 while gripping, against 0.27 when not.
+
+**Picking handover** (64 worlds; the program grasps and lifts, MU takes over 3 steps into the lift):
+
+| arm | kept | max height | final height | fs | grip after | rise after | chose hold |
+|---|---|---|---|---|---|---|---|
+| reflex (the program goes on) | 0.27 | 9.6 cm | 2.9 cm | 0.117 | | | |
+| free (emotion) | 0.05 | 4.8 | 0.4 | 0.046 | 12.4 mm | 5.2 mm | 0.07 |
+| fixed | 0.09 | 5.5 | 1.0 | 0.083 | 12.1 | 5.7 | 0 |
+| hold | 0.05 | 4.5 | 0.5 | 0.049 | 12.8 | 2.5 | 1 |
+| hold_deep | 0.09 | 6.4 | 0.9 | 0.089 | 11.9 | 5.0 | 1 |
+| hold_nobody | 0.08 | 4.5 | 0.7 | 0.061 | 12.3 | 3.1 | 1 |
+
+**Reading: picking fails in the motor plan, not in the choice.**
+- A forced hold keeps the cube no better than free (5%), with a firm 12 mm grip.
+- More imagination helps a little (9%). Imagination unweighed by the body hardly helps (8%).
+- CausalWorld's own program keeps only 27% on these worlds.
+
+Holding a cube while carrying it here needs a better grip skill, a project of its own. It is not a setting.
+
+**Calls.** The call's learned worth is about zero or positive (it does not help) in every cell:
+- needy with someone there: +0.011;
+- sated with someone there: 0.000;
+- needy alone: +0.018.
+
+In picking the parent answers a hungry caller by guiding, which is worth 0.06–0.10 in its record against meals'
+0.02–0.04. A 90-step guided hand does not feed a starving robot, so hungry robots learned that calling does not pay
+(E1: needy 0.10 against sated 0.32). It is a pooling equilibrium: the parent judges guiding by the robots it helped, who
+were mostly not starving. Noted for the design: a graded call (how loud), or the parent's choice conditioned on the
+call's context. Not changed now.
+
+**Decided:**
+1. Run S2's full tests on this generation 0 (`run_queue_cw5_s2tests.sh`, started 16:49 UTC), then S3 on it.
+2. The small test's files are set aside in `cw_life5_g0/diag/`, so the 100-episode verdicts are not mixed with them.

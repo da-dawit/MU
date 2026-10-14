@@ -262,8 +262,9 @@ def main():
             xd = np.concatenate([s["x"][s["dec"] > 0] for s in segs])
             if len(zd) > 40:
                 zt = torch.as_tensor(zd, device=dev, dtype=torch.float32)
-                det = M4.choose_acts(aff, zt, age=xd[:, -1] * M4.LIFE, rng=np.random.default_rng(0), beta0=0.0,
-                                     eps0=0.0, eps1=0.0)[:, 4]
+                det_all = M4.choose_acts(aff, zt, age=xd[:, -1] * M4.LIFE, rng=np.random.default_rng(0), beta0=0.0,
+                                         eps0=0.0, eps1=0.0)
+                det, det_t = det_all[:, 4], det_all[:, 0]
                 with torch.no_grad():
                     _, gj = aff.contrib(zt)
                     gs = gj[4][..., M4.HORIZONS.index(50)].mean(0).cpu().numpy()       # (n, 2): silent, call
@@ -271,6 +272,19 @@ def main():
                 en, pr = xd[:, 0], xd[:, -2] > 0.5
                 cells = {"needy, someone there": (en < 0.3) & pr, "sated, someone there": (en > 0.6) & pr,
                          "needy, alone": (en < 0.3) & ~pr, "sated, alone": (en > 0.6) & ~pr}
+                with torch.no_grad():                    # G6 (OBS 5.133): what thinking is worth, as emotion believes
+                    gt = gj[0].mean(0).cpu().numpy()                                  # (n, 3 tiers, NT)
+                hz = [M4.HORIZONS.index(h_) for h_ in (50, 250)]
+                un = xd[:, M4.X_UNSETTLED]; un_hi = un >= np.quantile(un, 0.75); un_lo = un <= np.quantile(un, 0.25)
+                say("G6  thinking's learned worth (forecast drive at 50 / 250 steps, deep or light minus the default; "
+                    "< 0 = it helps):")
+                for name, mk in {"plan unsettled": un_hi, "plan settled": un_lo, "needy": en < 0.3, "sated": en > 0.6}.items():
+                    if mk.sum() > 10:
+                        d_deep = [float((gt[mk, 2, h_] - gt[mk, 1, h_]).mean()) for h_ in hz]
+                        d_light = [float((gt[mk, 0, h_] - gt[mk, 1, h_]).mean()) for h_ in hz]
+                        say(f"      {name:15s} n {int(mk.sum()):6d} | deep {d_deep[0]:+.4f} / {d_deep[1]:+.4f} | light "
+                            f"{d_light[0]:+.4f} / {d_light[1]:+.4f} | chooses deep {(det_t[mk] == 2).mean():.2f}, light "
+                            f"{(det_t[mk] == 0).mean():.2f}")
                 say("E'  the call emotion prefers (no exploration) and its learned worth (drive 50 on, call - silent):")
                 for name, mk in cells.items():
                     if mk.sum() > 10:
