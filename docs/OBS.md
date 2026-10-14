@@ -6167,3 +6167,29 @@ call's context. Not changed now.
 **Decided:**
 1. Run S2's full tests on this generation 0 (`run_queue_cw5_s2tests.sh`, started 16:49 UTC), then S3 on it.
 2. The small test's files are set aside in `cw_life5_g0/diag/`, so the 100-episode verdicts are not mixed with them.
+
+### 5.134 Neither a stronger lift nor a hand that moves as one keeps the cube (2026-10-15)
+
+The handover diagnostic (OBS 5.133) said picking fails in the motor plan. Two hypotheses were tested on the same 64
+worlds. Each arm has the 8 mm hold forced on; `--arms hold,hold_strong,hold_unit,hold_strong_unit`, during S2's tests.
+1. **Too weak a lift.** Under position control the command is the force, and CausalWorld's program lifts with a
+   median 3.6 cm command, while MU's are capped at 2 cm. Arm `hold_strong` allows 4 cm.
+2. **Fingers that drift apart.** Per-finger moves can pull one finger off the cube. Arm `hold_unit` makes the fingers
+   move together (per-finger spread × 0.1).
+
+   This needed a fix: MU v4 had rebuilt its planner without passing on `finger_scale`, so the setting was silently
+   ignored in v4. It is passed on now (the default is unchanged).
+
+| arm | kept | max height | final height | fs | rise chosen after handover |
+|---|---|---|---|---|---|
+| hold | 0.047 | 4.5 cm | 0.3 cm | 0.030 | 3.0 mm |
+| hold_strong (4 cm allowed) | 0.000 | 2.1 | 0.0 | 0.003 | 2.6 |
+| hold_unit (fingers together) | 0.016 | 4.9 | 0.1 | 0.014 | 2.3 |
+| hold_strong_unit | 0.000 | 4.0 | 0.0 | 0.001 | 2.9 |
+
+**Neither helps; both hurt.** Allowed four times the command, MU still chooses a rise of about 3 mm a step. Its world
+model does not predict that a strong, steady lift keeps the cube, so the planner never chooses one. The limit is what
+the model believes about MU's own lifts, as found before (OBS 5.101–5.114: MU understands lifting but cannot hold).
+
+**Picking remains the open problem of this line.** It needs MU's own experience of successful lifts with commands
+like the program's, or a different way to learn the grasp. It is a project for after this experiment, not a setting.
