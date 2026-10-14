@@ -672,8 +672,8 @@ class Mind4(M.Mind):
                              iters=old.iters, elite=old.elite, synergy=("grip" if old.grip else old.synergy),
                              tip_near=old.tip_near, fine_near=old.fine_near, fine_min=old.fine_min,
                              rot_near=old.rot_near, w_rot_near=old.w_rot_near, k_plan=old.k_plan, beta=old.beta,
-                             step_max=old.smax, **imag_kw)
-        self.imag.stepf = old.stepf
+                             step_max=old.smax, finger_scale=kw.get("finger_scale", 1.0), **imag_kw)   # (passed on
+        self.imag.stepf = old.stepf                                                    # since OBS 5.134)
         self.imag.caution_mode = "motion"
         self.affect, self.memory, self.doubt = affect, memory, doubt
         self.fixed, self.lesion, self.z_ref = fixed, lesion, z_ref

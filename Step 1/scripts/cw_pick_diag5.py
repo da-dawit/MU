@@ -12,6 +12,11 @@ takes over with the episode's own goal in the air, the standard body, and no one
   hold_deep   hold, and the deepest imagination: does thinking more keep it?
   hold_nobody hold, with imagination not valued by the body (lam_body 0): does the effort a squeeze costs in
               imagination talk MU out of gripping?
+  hold_strong hold, with fingertip commands up to 4 cm a step (not 2): under position control the command is the
+              force, and CausalWorld's program lifts with a median 3.6 cm command (OBS 5.112, 5.134)
+  hold_unit   hold, with the fingers moving together (per-finger moves at 0.1 of their spread): a hand, not three
+              fingers, carries the cube
+  hold_strong_unit   both
 Per arm, over the robots handed over: the cube's highest and final height, the goal's height, kept (the cube still 2
 cm up at the end, or at the goal), final fractional success; for MU, how often its own choice was to hold, and its
 plans' grip and rise just after the handover.
@@ -34,7 +39,9 @@ from step1.external.cw_mu import CPOS, CSIZE, GPOS, TIP                        #
 import cw_pilot as P                                                           # noqa: E402
 from cw_life5 import mem_key                                                   # noqa: E402
 
-ARMS = ("reflex", "free", "fixed", "hold", "hold_deep", "hold_nobody")
+ARMS = ("reflex", "free", "fixed", "hold", "hold_deep", "hold_nobody", "hold_strong", "hold_unit", "hold_strong_unit")
+ARM_KW = {"hold_strong": {"step_max": 0.04}, "hold_unit": {"finger_scale": 0.1},
+          "hold_strong_unit": {"step_max": 0.04, "finger_scale": 0.1}}
 
 
 def force(mind, hold, deep):
@@ -130,7 +137,8 @@ def main():
             mind = M4.Mind4(m, dev, a.n, affect=affect, bodysense=bsense, memory=copy.deepcopy(mc["memory"]),
                             doubt=doubt, body_p=bp, fixed=(arm == "fixed"),
                             lam_body=0.0 if arm == "hold_nobody" else ck.get("lam_body", 50.0),
-                            compile=a.compile or None, seed=7, explore=False, **json.loads(a.mind))
+                            compile=a.compile or None, seed=7, explore=False,
+                            **{**json.loads(a.mind), **ARM_KW.get(arm, {})})
             force(mind, hold=arm.startswith("hold"), deep=arm == "hold_deep")
         res[arm] = handover(pool, arm, names, seeds, mind, body, a.ep)
         print(arm, json.dumps(res[arm]), flush=True)
