@@ -160,7 +160,8 @@ $$m_t=\arg\min_m \bar D^{(h)}(z_t,m),\qquad h=\begin{cases}\text{one head drawn 
 - **Tending.** The caregiver chooses one of three:
   - *feed:* a meal; the child eats $f(1-e)$ of it, half its hunger ($f=0.5$; a fixed $+0.15$ until OBS 5.121);
   - *soothe:* wear heals 3× faster for 50 steps;
-  - *guide:* take the child's hand for $T_g=40$ steps through a skill. Generation 0 guides with CausalWorld's grasp
+  - *guide:* take the child's hand for $T_g=90$ steps through a skill (approach, grasp, lift: the grasp program,
+    started at rest, lifts at step 67; with 40 steps until OBS 5.130 the guided hand never lifted). Generation 0 guides with CausalWorld's grasp
     program for picking and with a grown pushing MU's plans for pushing; generation ≥1 is guided by the grown MU parent.
     Guidance happens only in learning, never at test.
 - **When to tend.** The caregiver tends when the child's predicted relief exceeds the care cost, which rises with the

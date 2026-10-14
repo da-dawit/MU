@@ -43,14 +43,17 @@ def mem_key(mind, O):
     return np.concatenate([z, 5 * (O[:, CSIZE][:, :1] / 0.065)], 1).astype(np.float32)   # size weighs like a felt dim
 
 
-def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, guide_T=40, log=print, parent=None,
+def live(pool, task, mind, body, rec, care, rng, names, seeds, ep_len, shift_p, guide_T=90, log=print, parent=None,
          away_p=0.0, on_step=None):
     """One episode of life for every robot of a pool. Returns fractional success (E, T), the experience for the world
     model, the senses for the body-sense model, and what happened. parent (M4.Parent, generation >= 1): a grown MU who
     watches, answers the child's looks with its own forecast, and guides with its own hand in both tasks.
     away_p: the chance, per robot and episode, that its caregiver is away (no answer); the child sees whether someone
     is there (OBS 5.124). With no caregiver at all (tests, tracking) no one is ever there.
-    on_step(t, fs, mind, body): called after every step (rollout videos watch through it; nothing else changes)."""
+    on_step(t, fs, mind, body): called after every step (rollout videos watch through it; nothing else changes).
+    guide_T: how long a guided hand holds the child's. CausalWorld's grasp program, started at rest, grasps at step 37
+    and lifts at step 67 (8-13 cm), so 90 steps take the hand through approach, grasp and lift (40 until OBS 5.130:
+    the guided hand never lifted)."""
     E = len(pool); O = pool.protocol(task, names, seeds)
     S, A, S2, EFF, FRC = [], [], [], [], []
     F = np.zeros((E, ep_len), np.float32)

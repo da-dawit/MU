@@ -5975,3 +5975,33 @@ them changes a frozen prediction or threshold.
 
 **Checks:** life 17/17 (the guided-credit check; shifts first felt recorded); MU v4 24/24 (a drop dated back; a hold
 never lets go). The report ran on a fake life, A3′ included.
+
+### 5.130 The guided hand never lifted: CausalWorld's grasp program needs 67 steps, the guide lasted 40 (2026-10-14, box 38.247.78.11)
+
+**Box:** 128 cores (EPYC 7B13), 503 GB, RTX PRO 5000 Blackwell (48 GB). Setup took 1 minute and the smoke 6. The smoke
+passed:
+- the lives log the plan's unsettledness;
+- the report prints G4 (in the tiny smoke life, thinking 1.28× where unsettled against 1.05× where settled), G5,
+  E′, A3′ and F;
+- the rollout GIFs render;
+- W&B took the files.
+
+**Found by the smoke.** The picking diagnostic handed over no robot in its 60-step smoke episodes, so the grasp
+program's timing was measured directly on the box (8 picking worlds, P10d, the program alone from rest):
+
+| phase | 1 (grasp) | 2 (lift) | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| first step | 37 | 67 | 82 | 142 | 202 | 232 |
+
+The cube's bottom rose 7.6–13.1 cm.
+
+**So the caregiver's guided hand, which lasted 40 steps, never lifted.** In S2, and in every gen-0 picking life
+before, guiding a child showed only the approach and the start of a grasp, never a lift. This accounts for:
+- guiding's small learned relief (about 0.05 in the youngest band; there was little food to eat while guided);
+- E3 ("children lift after the guided hand") never having had a chance.
+
+**Fixed:** the guided hand now lasts 90 steps: approach, grasp, lift, and the start of carrying (`cw_life5.live`,
+`guide_T=90`; math/17 §4). Life checks 17/17.
+
+The S2+S3 run had started at 11:56 UTC. It was stopped at 11:58 (one minute of babbling, set aside in
+`results/stopped_guide40/`) and relaunched at 11:59 with the 90-step hand (`run_queue_cw5_all.sh`).
