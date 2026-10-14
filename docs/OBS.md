@@ -6353,3 +6353,21 @@ on P0, P6, P8, P9 and P11. Its result is the report's C1d.
   edited mid-run.
 
 Code: `Mind4(fixed_acts=...)`; `cw_test5.py` arm `fixed_deep`; `report_mu4.py` C1d. Life checks 19/19.
+
+### 5.139 The invulnerable control's life: in life it thinks; grown, alone, it thinks lightly (2026-10-15)
+
+The control (S3's chain D; the same life as generation 0 but with an invulnerable body) ran beside generation 0 from
+19:40 to 23:05 UTC.
+
+| | after round 3 | after round 6 | consolidated |
+|---|---|---|---|
+| control, pushing tracking | 0.668 at think 0.12 | 0.742 at 0.12 | **0.834 (50% solved) at 0.12** |
+| generation 0, pushing tracking | **0.786 at 3.30** | | |
+
+- **In life,** with exploration, the control thought at 2.9–1.0× and pushed 0.57–0.81.
+- **Grown and alone,** its emotion always chose light thinking. With an energy that never changes, no act does anything
+  to its body, so the forecast has nothing to weigh.
+- **Its picking life was the best of any** (training fs up to 0.068, eating 0.086 a step), because no picker died and
+  every one kept learning.
+
+The control's tests were started at 23:06, as soon as its life was done (`scripts/run_inv_tests.sh`). S3 finds them done.
