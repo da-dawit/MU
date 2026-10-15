@@ -70,11 +70,12 @@ def main():
     rng = np.random.default_rng(0); z_ref = res.get("z_ref"); zsum, zn = 0.0, 0
     log = lambda *x: print(time.strftime("%H:%M:%S"), *x, flush=True)
     wb = wandb_init(a, f"cw_mu4_test_{os.path.basename(a.life.rstrip('/'))}_{a.task}{a.tag}", [], log)
-    for arm in a.arms.split(","):
+    protocols = [p_ for p_ in a.protocols.split(",") if not (a.task == "stacking2" and p_ == "P3")]   # stacking2's
+    for arm in a.arms.split(","):                                     # benchmark has no P3 (11 protocols)
         res.setdefault(arm, {})
         if arm == "z_mean" and z_ref is None:
             print("z_mean needs the emotion arm first (its average feeling)"); continue
-        for i, pr in enumerate(a.protocols.split(",")):
+        for i, pr in enumerate(protocols):
             if pr in res[arm]:
                 continue
             t0 = time.time(); body = M4.Body(a.final, bp); body.standard()
@@ -96,7 +97,7 @@ def main():
             wb_log(wb, {f"{arm}/{pr}/last": float(F[:, -1].mean()), f"{arm}/{pr}/think": float(st["think"])})
             log(f"{a.task} {arm:10s} {pr:4s}: last fs {F[:, -1].mean():.3f} | think {st['think']:.2f} | energy "
                 f"{body.e.mean():.2f} | {time.time() - t0:.0f}s")
-        done = [p_ for p_ in a.protocols.split(",") if p_ in res[arm]]
+        done = [p_ for p_ in protocols if p_ in res[arm]]
         if not done:
             continue
         log(f"{a.task} {arm}: mean last fs {np.mean([np.mean(res[arm][p_]['last']) for p_ in done]):.3f}, mean think "
