@@ -6576,3 +6576,34 @@ tests):
   - every capture (`cw_mu2.train`, `Imagine._rollout`, `Imagine4._rollout4`) now records with the collector paused
     (`cw_mu2.no_gc`). `torch.cuda.graph` collects just before it starts.
 - The tests never had the cycle. Checks: 30/30 and 20/20.
+
+### 5.143 Prepared while S2 runs, not yet run: a face-normal grip, stacking2 seen as pushing, bootstrapped heads (2026-10-16)
+
+Dawit (2026-10-16): *"after getting results, pull it right away to local, then analyze the results, tell me what we
+could improve, ask me first, then try that experiment on the same box."* So these wait for his yes. All three are
+opt-in: nothing running changes.
+
+**1. A face-normal grip** (`synergy: "grip_face"`; `cw_pick_diag5` arms `hold_face`, `free_face`, `--protocol`).
+- Picking is about 0 for every arm, against the published 0.626; the published best is 1.00 on P0.
+- In the handover test MU drops a cube it was handed (kept 5–9%), with a firm 12 mm grip (OBS 5.140). The fault is in
+  the grip's geometry, not its strength.
+- The present squeeze aims each fingertip toward the cube's vertical axis. That is normal to a face only at the face's
+  centre; off it, it pushes the fingertip toward a corner.
+- The new grip centres each fingertip on its nearest side face and squeezes along that face's normal. Check: an
+  off-centre fingertip ends centred, 12 mm in; the radial one ends at (18.7, 8.3) mm.
+- **Proposed test:** handover on P0 and P10d, 64 worlds each, with hold, hold_face and free_face, against the
+  program. About 20 minutes of one slot.
+
+**2. stacking2 seen as pushing** (`CWPool(view="stacking2")`; `cw_test5 --task stacking2`).
+- MU sees the block nearer the bottom goal as its cube, and that goal as its goal. The other block is unseen.
+- It uses pushing's body. The score is CausalWorld's own.
+- One block home is worth 0.5. No published agent stacks: best P0 0.50, best-of-9 mean 0.330.
+- **Proposed test:** zero-shot (no new life), with emotion and fixed, P0–P11, 50 episodes.
+  - First, a 10-second check of the observation layout on the box (84 dims; blocks at 28/45, goals at 62/73).
+  - About 2 hours of slot time.
+
+**3. Bootstrapped affect heads** (`train_affect(boot=True)`, `refit_heads5 --boot`). Measured now by
+`run_queue_cw5_robust.sh`: three refit seeds with and without, each checked on 16 robots. If they steady the policy
+across refits, propose a bootstrapped refit of generation 0 and bootstrapped lives in S3.
+
+Checks: `check_mu4` 32/32, `check_life5` 21/21.
