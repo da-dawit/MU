@@ -7,6 +7,8 @@ Arms:
   emotion     MU v4 as it grew: mental acts chosen by its emotion, memory in parallel
   fixed       the same mind and body acting with MU v2.4's default mental acts (the comparison at equal body)
   fixed_deep  the same, but always imagining at the deepest tier: equal or more compute than emotion (OBS 5.138)
+  safe        emotion that leaves an act's default only when its heads agree another is better beyond their spread
+              (--safe_kappa; OBS 5.149): safe policy improvement, for a committee of fits
   rule        the same, its mental acts set by a plain rule of thumb on the same body signals: deep thinking while
               energy >= 0.5, a call only when hungry and someone is there, a hold while touching (OBS 5.142)
   z_mean      emotion clamped to its mean (from the emotion arm's own run)       -- lesions (B; M3, M4)
@@ -47,6 +49,7 @@ def main():
     ap.add_argument("--compile", default="default")
     ap.add_argument("--tag", default="", help="suffix of the results file, so arms can run as parallel processes")
     ap.add_argument("--zref_from", default="", help="a results file whose emotion arm gives the average feeling")
+    ap.add_argument("--safe_kappa", type=float, default=1.0, help="the safe arm's confidence (OBS 5.149)")
     ap.add_argument("--seed_from", type=int, default=0, help="episodes j = seed_from .. seed_from + final - 1 (seeds "
                     "10,000 i + j): more episodes of a protocol, paired with every arm that ran the same j")
     ap.add_argument("--shift_p", type=float, default=0.0, help="chance per episode of a mid-episode shift of physics "
@@ -85,7 +88,8 @@ def main():
                             doubt=doubt, body_p=bp, fixed=arm in ("fixed", "fixed_deep"),
                             fixed_acts=[len(M4.THINK) - 1] + M4.DEFAULT_ACTS[1:] if arm == "fixed_deep" else None,
                             lam_body=ck.get("lam_body", 50.0), rule=arm == "rule",
-                            lesion=(None if arm in ("emotion", "fixed", "fixed_deep", "rule") else arm), z_ref=z_ref,
+                            safe=a.safe_kappa if arm == "safe" else None,
+                            lesion=(None if arm in ("emotion", "fixed", "fixed_deep", "rule", "safe") else arm), z_ref=z_ref,
                             compile=a.compile or None, seed=1000 + i, explore=False, **MK)
             F, _, _, st = live(pool, a.task, mind, body, M4.LifeRecorder(a.final), None, rng, [pr] * a.final,
                                [10_000 * PROTOCOLS.index(pr) + j for j in range(a.seed_from, a.seed_from + a.final)],

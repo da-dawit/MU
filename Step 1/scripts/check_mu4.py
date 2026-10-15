@@ -380,6 +380,21 @@ results.append(ok(pool_.heads == 10 and torch.allclose(mean_pool, mean_two, atol
                   and torch.equal(pool_.gru.weight_ih, ra.gru.weight_ih),
                   "committee: two refits pooled into 10 heads; its mean forecast is the mean of theirs; the feeling kept"))
 
+# safe policy improvement (OBS 5.149): a departure better only on average stays at the default; a sure one is taken
+aff_s = M4.Affect()
+with torch.no_grad():
+    g0s_, gjs_ = aff_s.contrib(torch.zeros(3, 8))
+fk = [torch.zeros_like(g) for g in gjs_]
+fk[0][:, :, 2, :] = torch.tensor([-0.05, 0.03, -0.03, 0.01, -0.01])[:, None, None]  # deep thinking: better on average, unsure
+fk[1][:, :, 2, :] = torch.tensor([-0.010, -0.011, -0.009, -0.010, -0.012])[:, None, None]  # caution: better, sure
+aff_s.contrib = lambda z, c=None: (g0s_, fk)
+kw_ = dict(age=np.full(3, 1e6), rng=np.random.default_rng(0), beta0=0.0, eps0=0, eps1=0)
+a_mean = M4.choose_acts(aff_s, torch.zeros(3, 8), **kw_)
+a_safe = M4.choose_acts(aff_s, torch.zeros(3, 8), safe=1.0, **kw_)
+results.append(ok((a_mean[:, 0] == 2).all() and (a_safe[:, 0] == M4.DEFAULT_ACTS[0]).all() and (a_safe[:, 1] == 2).all()
+                  and (a_safe[:, 2:] == np.asarray(M4.DEFAULT_ACTS)[2:]).all(),
+                  "safe acts: an unsure departure (deep thinking) stays at the default, a sure one (caution) is taken"))
+
 # ---------------------------------------------------------------- the rule competitor (OBS 5.142)
 ra = M4.rule_acts(np.array([0.9, 0.3, 0.3, 0.9]), np.array([True, False, False, False]), np.array([1, 1, 0, 0]))
 results.append(ok(list(ra[:, 0]) == [2, 1, 1, 2] and list(ra[:, 4]) == [0, 1, 0, 0] and list(ra[:, 3]) == [1, 0, 0, 0]

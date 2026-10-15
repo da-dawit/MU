@@ -470,7 +470,8 @@ def train_affect(aff, segments, dev, steps=1500, L=64, burn=16, batch=128, lr=1e
 
 
 @torch.no_grad()
-def choose_acts(aff, z, age, rng, beta0=0.5, age_scale=LIFE / 2, eps0=0.05, eps1=0.01, k=(1, 2, 3), c=None, e=None):
+def choose_acts(aff, z, age, rng, beta0=0.5, age_scale=LIFE / 2, eps0=0.05, eps1=0.01, k=(1, 2, 3), c=None, e=None,
+                safe=None):
     """Each factor's option with the lowest forecast drive, averaged over horizons HORIZONS[k] (10, 50 and 250 steps:
     food from success comes slowly, so 10 steps alone see the cost of thinking but not its use; OBS 5.121).
     A young MU acts on one of its beliefs drawn at random, a grown one on their mean: with chance 2 beta0 x young(age),
@@ -480,7 +481,11 @@ def choose_acts(aff, z, age, rng, beta0=0.5, age_scale=LIFE / 2, eps0=0.05, eps1
     20% until OBS 5.129, which made a newborn let go of a held cube or call at random). beta0 = 0: the mean (tests).
     c (E, nc): the context, for heads that read one (OBS 5.142).
     e (E,): energy, for an affect that counts a call's certain cost exactly (aff.eff_kc > 0, OBS 5.145): the call is
-    judged at 10 steps (its answer comes within the decision), and its cost (1 - e) k_c in drive is added to it."""
+    judged at 10 steps (its answer comes within the decision), and its cost (1 - e) k_c in drive is added to it.
+    safe (kappa, OBS 5.149): acting on its beliefs' mean, MU leaves an act's default only for an option its heads agree
+    is better beyond their spread (mean + kappa sd of the difference < 0; safe policy improvement, Laroche et al. 2019).
+    Its heads then should be a committee of fits (pool_affects), whose spread is how much the evidence decides; it can
+    lose to its default only by chance, and keeps the gains the evidence is sure of."""
     k = list(np.atleast_1d(k))
     eff = float(getattr(aff, "eff_kc", 0.0) or 0.0)
     if eff and e is None:
@@ -496,7 +501,14 @@ def choose_acts(aff, z, age, rng, beta0=0.5, age_scale=LIFE / 2, eps0=0.05, eps1
         if eff and j == 4:                                                      # silent 0, call 1: the call's cost
             dD = (1 - torch.as_tensor(np.asarray(e, np.float32), device=z.device)) * eff
             cj = cj + dD[None, :, None] * torch.tensor([-0.5, 0.5], device=z.device)
-        score = torch.where(draw, cj[head, rows], cj.mean(0))
+        mean_score = cj.mean(0)
+        if safe is not None and cj.shape[0] > 1:                                # only confident departures
+            dflt = DEFAULT_ACTS[j]
+            d = cj - cj[..., dflt:dflt + 1]                                       # (heads, E, n_opt): < 0 = better
+            sure = (d.mean(0) + safe * d.std(0)) < 0
+            sure[:, dflt] = True
+            mean_score = torch.where(sure, d.mean(0), torch.full_like(mean_score, float("inf")))
+        score = torch.where(draw, cj[head, rows], mean_score)
         a[:, j] = score.argmin(-1).cpu().numpy()
         r = rng.uniform(0, 1, E) < eps
         a[r, j] = rng.integers(0, NOPT[j], int(r.sum()))
@@ -813,7 +825,7 @@ class Mind4(M.Mind):
     def __init__(self, m, dev, E, affect=None, bodysense=None, memory=None, doubt=None, body_p=None, fixed=False,
                  lesion=None, z_ref=None, lam_body=50.0, risk_scale=0.5, d_hold=0.008, grip_margin=0.002,
                  decide_every=10, seed=0, explore=True, q_exp=0.1, fixed_acts=None, rule=False, slip_reflex=False,
-                 **kw):
+                 safe=None, **kw):
         kw = dict(kw); kw["emotion"] = False
         imag_kw = {k: kw.pop(k) for k in ("w_tip", "w_goal", "w_rot", "w_move", "w_cur") if k in kw}
         super().__init__(m, dev, E, **kw)
@@ -833,6 +845,7 @@ class Mind4(M.Mind):
         self.fixed_acts = DEFAULT_ACTS if fixed_acts is None else list(fixed_acts)   # what a fixed mind always does
         self.rule = rule
         self.slip_reflex = slip_reflex  # OBS 5.147: the grip tightens while a held cube slips (slip_update)
+        self.safe = safe                # OBS 5.149: leave a default act only on confident evidence (choose_acts)
         self.rng = np.random.default_rng(seed)
         self.reset4()
 
@@ -883,7 +896,7 @@ class Mind4(M.Mind):
             new = np.tile(np.asarray(self.fixed_acts if self.fixed else DEFAULT_ACTS), (self.E, 1)); q = 0.2
         else:
             new = choose_acts(self.affect, self.z_used(), age, self.rng, beta0=0.5 if self.explore else 0.0,
-                              eps0=0.0, eps1=0.0, c=self.context(), e=self.e_now); q = self.q_exp
+                              eps0=0.0, eps1=0.0, c=self.context(), e=self.e_now, safe=self.safe); q = self.q_exp
         if self.explore and not self.fixed and not self.rule and self.affect is not None:
             r = self.rng.uniform(0, 1, new.shape) < q
             new[r] = (self.rng.integers(0, 1 << 30, new.shape) % np.asarray(NOPT))[r]
