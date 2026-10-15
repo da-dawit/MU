@@ -1,0 +1,87 @@
+"""Unit checks for the object-centric world model (ADR-E54; seconds on a CPU): PYTHONPATH=. python scripts/check_objworld.py
+
+A small synthetic world: two blocks and a fixed wall at x = 0; a hand (three fingertips together) moves by a command
+and drags whichever block it touches; no block passes the wall. Claims checked:
+  learned   a touched block moves with the hand, an untouched one does not
+  wall      a block against the wall cannot go through it, but can move away from it
+  order     the predictions for a set of objects do not depend on their order (by construction)
+  quaternion  the step keeps orientations unit-length
+"""
+from __future__ import annotations
+
+import os, sys
+import numpy as np
+import torch
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from step1.external import cw_objworld as OW                                    # noqa: E402
+
+torch.manual_seed(0); rng = np.random.default_rng(0)
+ok = lambda c, msg: print(("PASS " if c else "FAIL ") + msg) or c
+res = []
+H, WX, R, DT = 0.0325, 0.0, 0.05, 0.04                    # half a block; the wall's plane; touch radius; step (s)
+LIM = WX - 0.0075 - H                                     # a block's centre can come no nearer the wall than this
+
+
+def scene(n):
+    mov = np.zeros((n, 2, 16), np.float32); mov[..., 0:3] = 2 * H; mov[..., 5] = H; mov[..., 9] = 1.0
+    mov[..., 3] = rng.uniform(-0.16, LIM, (n, 2)); mov[..., 4] = rng.uniform(-0.12, 0.12, (n, 2))
+    mov[..., 3] = np.where(rng.uniform(size=(n, 2)) < 0.3, LIM, mov[..., 3])            # often against the wall
+    fix = np.zeros((n, 1, 10), np.float32); fix[..., 0:3] = [0.015, 0.5, 0.065]; fix[..., 5] = H; fix[..., 9] = 1.0
+    who = rng.integers(0, 3, n)                                                          # touching A, B, or neither
+    hand = np.where(who[:, None] < 2, mov[np.arange(n), np.minimum(who, 1), 3:5], rng.uniform(-0.15, 0.0, (n, 2)))
+    hand = hand + rng.normal(0, 0.01, (n, 2))
+    tips = np.zeros((n, 3, 3), np.float32); tips[..., 0:2] = hand[:, None, :]; tips[..., 2] = H
+    cmd2 = rng.uniform(-0.02, 0.02, (n, 2)).astype(np.float32)
+    cmd = np.tile(np.concatenate([cmd2, np.zeros((n, 1), np.float32)], 1), (1, 3))
+    return mov, fix, tips, cmd
+
+
+def physics(mov, tips, cmd):
+    d = np.zeros(mov.shape[:2] + (12,), np.float32)
+    touch = np.linalg.norm(mov[..., 3:5] - tips[:, None, 0, 0:2], axis=-1) < R
+    new_x = np.minimum(mov[..., 3] + touch * cmd[:, None, 0], LIM)
+    d[..., 0] = new_x - mov[..., 3]; d[..., 1] = touch * cmd[:, None, 1]
+    d[..., 6:8] = d[..., 0:2] / DT - mov[..., 10:12]
+    return d
+
+
+T = lambda *a: [torch.as_tensor(x) for x in a]
+mov, fix, tips, cmd = scene(8000)
+d = physics(mov, tips, cmd)
+mov_t, fix_t, tips_t, cmd_t, d_t = T(mov, fix, tips, cmd, d)
+wm = OW.ObjectWorld(K=2, h=64, m=32)
+wm.fit_norm(mov_t[:2000], fix_t[:2000], tips_t[:2000], cmd_t[:2000], d_t)
+opt = torch.optim.Adam(wm.parameters(), lr=3e-3)
+for step in range(2500):
+    i = torch.as_tensor(rng.integers(0, len(mov), 256))
+    loss = wm.loss(mov_t[i], fix_t[i], tips_t[i], cmd_t[i], d_t[i]); opt.zero_grad(); loss.backward(); opt.step()
+
+# learned: hand on A, moving along y (away from nothing), B far away
+mA, fA, tA, cA = scene(200)
+mA[:, 0, 3] = -0.10; mA[:, 1, 3] = -0.15; mA[:, 1, 4] = 0.10; mA[:, 0, 4] = -0.05
+tA[..., 0] = -0.10; tA[..., 1] = -0.05; cA[:] = np.tile([0.0, 0.015, 0.0], 3)
+with torch.no_grad():
+    pA = wm(*T(mA, fA, tA, cA)).mean(0).numpy()
+res.append(ok(abs(pA[:, 0, 1].mean() - 0.015) < 0.004 and abs(pA[:, 1, 1]).mean() < 0.003,
+              f"learned: the touched block moves with the hand ({pA[:, 0, 1].mean() * 1000:.1f} of 15 mm), the other does "
+              f"not ({abs(pA[:, 1, 1]).mean() * 1000:.1f} mm)"))
+# wall: A against the wall, pushed into it, and away from it
+mW, fW, tW, cW = scene(200)
+mW[:, 0, 3] = LIM; mW[:, 0, 4] = 0.0; mW[:, 1, 3] = -0.15; mW[:, 1, 4] = 0.10
+tW[..., 0] = LIM; tW[..., 1] = 0.0
+into, away = cW.copy(), cW.copy(); into[:] = np.tile([0.015, 0.0, 0.0], 3); away[:] = np.tile([-0.015, 0.0, 0.0], 3)
+with torch.no_grad():
+    p_in = wm(*T(mW, fW, tW, into)).mean(0).numpy(); p_out = wm(*T(mW, fW, tW, away)).mean(0).numpy()
+res.append(ok(abs(p_in[:, 0, 0].mean()) < 0.004 and abs(p_out[:, 0, 0].mean() + 0.015) < 0.004,
+              f"wall: pushed into the wall the block stays ({p_in[:, 0, 0].mean() * 1000:+.1f} mm), pushed away it moves "
+              f"({p_out[:, 0, 0].mean() * 1000:+.1f} of -15 mm)"))
+# order: swapping the two blocks swaps their predictions
+with torch.no_grad():
+    p12 = wm(*T(mA, fA, tA, cA)); p21 = wm(*T(mA[:, ::-1].copy(), fA, tA, cA))
+res.append(ok(torch.allclose(p12, p21.flip(2), atol=1e-5), "order: the predictions do not depend on the objects' order"))
+# quaternion: a step keeps orientations unit-length
+q = OW.step_objects(torch.as_tensor(mA), torch.as_tensor(rng.normal(0, 0.1, (200, 2, 12)).astype(np.float32)))[..., 6:10]
+res.append(ok(torch.allclose(q.norm(dim=-1), torch.ones(200, 2), atol=1e-5), "quaternion: a step keeps orientations unit"))
+print(f"\n{sum(res)} of {len(res)} checks pass")
+sys.exit(0 if all(res) else 1)
