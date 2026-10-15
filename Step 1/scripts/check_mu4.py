@@ -365,6 +365,21 @@ results.append(ok(list(sl) == [True, False, False] and np.allclose(ex, [0.002, 0
                   "slip reflex: a sinking held cube tightens the grip by 2 mm, a hand sinking with it or no hold does not; "
                   "the squeeze moves each fingertip 2 mm in"))
 
+# the committee (OBS 5.148): pooled refits keep the feeling; their mean forecast is the mean of the refits' means
+base_a = M4.Affect(nc=1, eff_kc=0.03); base_a.fitted = True
+ra, rb = M4.with_context(M4.Affect(), 1), M4.with_context(M4.Affect(), 1)
+for r_ in (ra, rb):
+    r_.load_state_dict({**r_.state_dict(), **{k: v for k, v in base_a.state_dict().items() if not k.startswith(("g0.", "gj."))}})
+    r_.eff_kc = 0.03
+pool_ = M4.pool_affects([ra, rb])
+with torch.no_grad():
+    zp, ap_, cp = torch.randn(6, 8), torch.as_tensor(rng.integers(0, 2, (6, 6))), torch.ones(6, 1)
+    mean_pool = pool_.predict(zp, ap_, c=cp).mean(0)
+    mean_two = (ra.predict(zp, ap_, c=cp).mean(0) + rb.predict(zp, ap_, c=cp).mean(0)) / 2
+results.append(ok(pool_.heads == 10 and torch.allclose(mean_pool, mean_two, atol=1e-5)
+                  and torch.equal(pool_.gru.weight_ih, ra.gru.weight_ih),
+                  "committee: two refits pooled into 10 heads; its mean forecast is the mean of theirs; the feeling kept"))
+
 # ---------------------------------------------------------------- the rule competitor (OBS 5.142)
 ra = M4.rule_acts(np.array([0.9, 0.3, 0.3, 0.9]), np.array([True, False, False, False]), np.array([1, 1, 0, 0]))
 results.append(ok(list(ra[:, 0]) == [2, 1, 1, 2] and list(ra[:, 4]) == [0, 1, 0, 0] and list(ra[:, 3]) == [1, 0, 0, 0]

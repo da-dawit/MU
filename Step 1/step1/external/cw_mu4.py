@@ -295,10 +295,37 @@ def with_context(old, nc=1):
 
 
 def load_affect(ck, dev):
-    """The affect saved in a mind checkpoint, with or without the heads' context (OBS 5.142)."""
-    aff = Affect(nc=ck.get("affect_nc", 0), eff_kc=ck.get("affect_eff_kc", 0.0)).to(dev)
+    """The affect saved in a mind checkpoint, with or without the heads' context (OBS 5.142), with its number of
+    heads (a pooled committee has more, OBS 5.148)."""
+    aff = Affect(nc=ck.get("affect_nc", 0), eff_kc=ck.get("affect_eff_kc", 0.0), heads=ck.get("affect_heads", 5)).to(dev)
     aff.load_state_dict(ck["affect"]); aff.fitted = ck["fitted"]
     return aff
+
+
+def pool_affects(affs):
+    """A committee (OBS 5.148): refits of the same life share its feeling (GRU, z); their heads, all of them, become one
+    affect's ensemble, so a choice is the mean over every refit's beliefs instead of one refit's luck."""
+    a0 = affs[0]
+    for a in affs[1:]:
+        same = all(torch.equal(x, y) for (k, x), (_, y) in zip(a.state_dict().items(), a0.state_dict().items())
+                   if not k.startswith(("g0.", "gj.")))
+        assert same and a.nc == a0.nc and a.eff_kc == a0.eff_kc, "a committee needs refits of the same feeling"
+    new = Affect(nx=a0.gru.input_size, dh=a0.dh, nf=a0.nf, ns=a0.ns, alpha=a0.alpha, heads=sum(a.heads for a in affs),
+                 hh=a0.g0[0][0].out_features, nc=a0.nc, eff_kc=a0.eff_kc).to(a0.mu_x.device)
+    dst = new.state_dict()
+    for k, v in a0.state_dict().items():
+        if not k.startswith(("g0.", "gj.")):
+            dst[k] = v.clone()
+    new.load_state_dict(dst)
+    new.g0 = nn.ModuleList([copy_module(h) for a in affs for h in a.g0])
+    new.gj = nn.ModuleList([copy_module(h) for a in affs for h in a.gj])
+    new.fitted = True
+    return new
+
+
+def copy_module(m):
+    import copy as _copy
+    return _copy.deepcopy(m)
 
 
 class LifeRecorder:
