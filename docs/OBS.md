@@ -6433,3 +6433,146 @@ Also, from this run:
 - **Diagnose cheaply before paying for full runs.** A few rounds plus a small test told the most each time.
 - **Estimate the test cost of a design change before launching it.** Emotion thinking 3× made the tests about 4×
   slower.
+
+### 5.142 Alone at test, emotion called a parent who was not there and starved; its act values now read whether someone is there (2026-10-16)
+
+The resume (OBS 5.140) ran on a new box, 14.136.19.62 (RTX PRO 6000, EPYC 9654, 192 threads), from 04:19 UTC. Its
+results were small but strange: emotion ended the default protocol with energy 0.37, the always-deepest arm with 0.87,
+though the latter thinks more. The shuffled-emotion lesion lost 25, 34 and 40 robots of 100 on P6, P8 and P9.
+
+**A cheap diagnostic** (`scripts/diag_test5.py`) ran 16 robots on the test's own seeds, pushing P0. It recorded every
+energy term and every mental act:
+
+| per robot and episode | basal | effort | thinking | **calls** | food | end energy |
+|---|---|---|---|---|---|---|
+| emotion | −0.250 | −0.161 | −0.077 | **−0.553** | +0.729 | 0.39 |
+| always deepest | −0.250 | −0.216 | −0.094 | 0.000 | +0.497 | — |
+
+- **Emotion's acts:** deep thinking 0.80, hold 0.96, **call 0.74**: 0.84 of its decisions below energy 0.5, 0.67
+  above.
+- No parent exists at test. Every call was paid for and none was heard.
+- Calls cost more than twice the basal metabolism. Food covers it where the task goes well; on the hard protocols it
+  starves robots.
+
+**Why.** The grown affect was run along its own life, at its own decisions in the last round. The call it prefers
+(pushing; energy below 0.4 / 0.4–0.7 / above 0.7):
+
+| | low | middle | high |
+|---|---|---|---|
+| someone there | 0.49 | 0.56 | 0.64 |
+| alone | 0.44 | 0.63 | 0.75 |
+
+- It called more when sated and more when alone: the opposite of an honest call.
+- The forecast differences behind these choices are about ±0.005: a call's learned worth was close to nothing.
+- The heads read only z, and z, trained to forecast drive, did not carry presence. So a call's worth was averaged over
+  the two cases: answered with a meal 70% of the time in life, futile 30%.
+- Life already showed it: in rounds 4–5 it called 58–75% of the time when alone.
+
+**Also from the record, for the rule competitor:**
+- Emotion's deep thinking follows energy: AUC 0.75 in pushing, 0.83 in picking.
+- It barely follows the plan's unsettledness: 0.60 and 0.56.
+- Its last round: pushing 52% deep and 36% light; picking 62% deep.
+
+**Decision (ADR-E53 amendment, 2026-10-16):**
+- **The heads also read whether someone is there** (`Affect(nc=1)`; `with_context`, `load_affect`,
+  `train_affect(heads_only=True)`).
+- **Generation 0 refit** (`scripts/refit_heads5.py`):
+  - its heads start exactly where they were (the new input weighs 0);
+  - they learn on its own life record (3,000 steps, act effects from the self-experiments as in life);
+  - its feeling is unchanged, so the fixed and always-deepest results stay valid and are carried over.
+- **New lives** grow with the context from birth (`cw_life5 --affect_nc 1`, the default).
+- **The rule competitor** (`rule_acts`; the `rule` arm in `cw_test5`; report line R1):
+  - deep thinking while energy ≥ 0.5;
+  - a call only when hungry and someone is there;
+  - a hold while two or more fingertips touch;
+  - the rest default; thresholds set in advance.
+
+**Unit checks:**
+- `check_mu4` 30/30. New:
+  - a context copy starts where it was;
+  - a heads-only refit learns that a call is worth something only with someone there (calls: hungry with someone 0.73,
+    hungry alone 0.00, sated alone 0.00);
+  - the rule;
+  - the mind's rule arm.
+- `check_life5` 20/20. New: a newborn with the context lives and learns; a refit moves only the heads; the rule arm
+  never calls when no one is there.
+- A first version of the synthetic check failed. The parent fed every call, so hungry lives with someone there were
+  too rare to learn from. Random energy jumps fixed the test, not the code.
+
+**On the box:**
+- The resume's emotion and lesion tests were stopped, because they measured the flaw.
+- Kept from the stopped tests:
+  - emotion P0–P3 (the flawed mind; kept for the record);
+  - fixed, all 12 protocols, at 0.784;
+  - the always-deepest arm, which finished P9 (0.615; fixed 0.525) and P11.
+- The new queue (`run_queue_cw5_social.sh`):
+  1. refit;
+  2. the diagnostic on the refit mind, a gate that stops the queue if calls still cost more than 0.1 per episode;
+  3. S2's tests on the refit mind, at most four processes: emotion → z_mean; the rule (12 protocols); the lesions;
+     picking at 50 episodes (emotion, fixed, rule);
+  4. report and rollouts;
+  5. S3, raised by the refit mind (`G0=` in `run_queue_cw5_s3.sh`).
+
+**Predictions, registered before the refit mind's tests:**
+- **P1.** Its calls cost less than 0.1 energy per episode at test (was 0.553). This is the gate.
+- **P2.** Its end energy on P0 is within 0.15 of the fixed arm's (was 0.37 against 0.93).
+- **P3.** On space B, its deaths are no more than the always-deepest arm's plus 5 per 100.
+- **P4 (R1).** Emotion − rule over the 12 protocols, with its CI. "Emotion ahead" only if the lower bound is above 0.
+- **C1 and C1d,** as registered before.
+
+**Update, the same morning: two refits, and what each did at test.**
+
+**The full refit** (every head, `cw_life5_g0s`, 3,000 steps, 83 s). In the life record, its own choices changed far
+beyond the call:
+
+| decisions in the record | call, alone (sated) | deep thinking | hold |
+|---|---|---|---|
+| before | 0.57 | 0.28–0.85 | 0.39–0.98 |
+| after | 0.23 | 0.10–0.20 | 0.01–0.75 |
+
+I stopped the queue on that. The 16-robot gate at test, read a minute later, showed I was wrong to (same seeds as the
+tests):
+
+| | P0 | P8 | end energy (P0 / P8) | deaths (P8) | think | hold | calls | calls' energy (P0 / P8) |
+|---|---|---|---|---|---|---|---|---|
+| fixed | 0.875 | 0.731 | | | 1.0 | | 0 | |
+| always deepest | 0.940 | 0.720 | | | 3.75 | | 0 | |
+| emotion as grown | 0.965 | 0.732 | 0.39 / 0.24 | 3 of 16 | 3.1 | 0.96 | 0.74 | 0.553 / 0.488 |
+| full refit | **0.971** | 0.703 | **0.95 / 0.67** | **0** | 1.9 / 2.0 | 0.00 | 0.04 | **0.032 / 0.019** |
+| call-only refit | 0.915 | 0.690 | 0.71 / 0.46 | 3 of 16 | 3.3 / 3.0 | 0.95 | 0.22–0.34 | 0.165 / 0.244 |
+
+- **The call-only refit** (`--factors social`, `cw_life5_g0c`) kept the grown thinking and holding exactly. Its calls
+  barely moved, it failed the gate, and it still starved robots.
+- **Why so little moved:** the parent weans. A grown MU's call is close to worthless even when someone is there. What
+  is left is the call's small, certain cost (about 0.009 in drive at energy 0.7), inside the noise of the learned
+  forecasts.
+- **The full refit passed the gate:**
+  - calls honest at test;
+  - energy healthy, no deaths;
+  - the best P0 score at half the deepest arm's thinking.
+- **S2's emotion tests now run on the full refit** (`run_queue_cw5_s2refit.sh results/cw_life5_g0s`), into free slots
+  beside the rule and fixed arms. Then S3, raised by it.
+- **The predictions above apply to it.**
+
+**A robustness finding to fix next (not in S2):**
+- The same life record, refit, gives a different thinking policy: deep 0.80 → 0.36–0.43 at test.
+- Yet within each fit, all five heads agree on the sign of the change for 69–94% of decisions.
+- So the ensemble is overconfident. Its heads share z and see the same batches, so their spread does not measure what
+  the data cannot decide.
+- **Candidates:**
+  - **Bootstrapped heads** (each on its own resample of lives): posterior sampling becomes true Thompson sampling, and
+    confident choices become possible.
+  - **An efference copy:** the known bodily cost of each act counted exactly; the heads learn only what acts bring.
+  - **Each act judged on its own timescale.**
+  - **Several refits averaged.**
+- **Measure first:** the spread of test behaviour over three refit seeds, about 20 minutes of box time.
+
+**A crash, and its fix:**
+- The first diagnostic died at its fourth run with "operation failed due to a previous error during capture".
+- Cause: its wrappers held each finished mind in a reference cycle. The cycle collector freed one, with its recorded
+  CUDA graphs, while a new graph was recording.
+- **Fixes:**
+  - the diagnostic breaks the cycle after each run;
+  - every capture (`cw_mu2.train`, `Imagine._rollout`, `Imagine4._rollout4`) now records with the collector paused
+    (`cw_mu2.no_gc`). `torch.cuda.graph` collects just before it starts.
+- The tests never had the cycle. Checks: 30/30 and 20/20.

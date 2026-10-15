@@ -11,7 +11,7 @@ cd "$(dirname "$0")/.."
 export PYTHONPATH=.
 [ -f ~/.wandb_env ] && . ~/.wandb_env                    # W&B's key, set on the box only (never in the repo)
 PY=/venv/main/bin/python
-R=results; G0=$R/cw_life5_g0; G1=$R/cw_life5_g1; INV=$R/cw_life5_inv
+R=results; G0=${G0:-$R/cw_life5_g0}; G1=$R/cw_life5_g1; INV=$R/cw_life5_inv   # G0: the parent (OBS 5.142: the refit one)
 log() { echo "$(date -u +%H:%M:%S) $*" >> $R/cw_queue5.log; }
 mark() { touch "$R/cw_stage_$1.done"; log "stage $1 done"; }
 B='{"synergy": true, "H": 24, "N": 400, "aim": "imagined", "approach_first": true, "tip_near": 0.02, "caution": 0.0, "feel_lr": 0.01, "feel_gain": 0.0, "k_plan": 3}'

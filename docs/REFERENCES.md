@@ -170,6 +170,22 @@ hidden-property inference, help-seeking robots or affect-modulated learning.
     training curves: `causalworld_fig4_training_curves.json`.
   - Released PPO actors: `causal_world/assets/baseline_actors` (pushing_ppo_curr1, picking_ppo_curr1,
     pick_and_place_ppo_curr0, stacking2_ppo_curr1).
+  - The four benchmark tasks, from the CSV (mean over P0–P11 of the best of the 9 agents per protocol / the best single
+    agent): pushing 0.804 / SAC(2) 0.723; picking 0.626 / PPO(1) 0.614; pick_and_place 0.400 / SAC(0) 0.376;
+    stacking2 0.330 / PPO(1) 0.329 (11 protocols).
+  - Scoring, read from the source (2026-10-15, `base_task.py` `_goal_reward`): fractional success is the sum, over every
+    goal box and every movable block, of their bounding-box overlap, divided by the total goal volume. Blocks are not
+    matched to goals. Success is > 0.9.
+  - stacking2: two goal boxes, the top one a block's height above the bottom one. One block pushed onto the bottom goal
+    scores 0.5. The best published P0 is exactly 0.50, so no published agent stacks.
+    - Observation: block 1 at 28–44, block 2 at 45–61, goal 1 at 62–72, goal 2 at 73–83.
+    - MU's fixed slots (`GPOS` 49:52) would read block 2, not the goal.
+  - pick_and_place: a static wall (0.5 × 0.015 m) splits the arena at y = 0.
+    - The block starts at y −0.09; the goal is at +0.09.
+    - Only the wall's height is intervened: 6.5 cm by default, 2–6.5 cm in space A, 6.5–10 cm in space B.
+    - The wall is fixed, so it never scores.
+    - Observation: pushing's layout, plus the wall at 56–66.
+    - On P0, SAC(0) scores 0.985, PPO(0) 0.794 and TD3(0) 0.724, so the published agents really lift the block over the wall.
 - **Kang et al., multi-objective curricula (MOC), CoRL 2022 (arXiv 2110.03032).**
   - PPO, 10M steps, their own goal families (not P0–P11); 3 seeds.
   - Fractional success, read from vector Fig. 2/11 data (MOC / GoalGAN / ALP-GMM):

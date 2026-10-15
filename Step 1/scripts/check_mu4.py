@@ -234,5 +234,67 @@ for _ in range(60):
 mind.explore = False; mind._decide(s0, gp, np.full(6, 1e6))
 results.append(ok(0.06 < np.mean(flags) < 0.14 and not mind.exp.any(),
                   f"mind: in life {np.mean(flags):.0%} of acts are experiments, at test none"))
+
+# ---------------------------------------------------------------- the act values' context (OBS 5.142)
+old_c = M4.Affect(); new_c = M4.with_context(old_c, 1)
+with torch.no_grad():
+    zc = torch.randn(8, 8); ac = torch.as_tensor(rng.integers(0, 2, (8, 6)))
+    same = all(torch.allclose(new_c.predict(zc, ac, c=torch.full((8, 1), v)), old_c.predict(zc, ac), atol=1e-6)
+               for v in (0.0, 1.0))
+results.append(ok(same and new_c.nc == 1, "affect: heads given a context start exactly where they were"))
+
+
+def call_lives(n_lives=64, T=320):
+    """A call is answered with a meal (half the hunger) only when someone is there; it always costs 0.03."""
+    segs = []
+    for i in range(n_lives):
+        x = np.zeros((T, M4.NX), np.float32); a = np.tile(np.asarray(M4.DEFAULT_ACTS), (T, 1)); D = []
+        dec = np.zeros(T, np.float32); xm = np.zeros(T, np.int64); there = i % 2; e = rng.uniform(0.2, 0.9)
+        for t in range(T):
+            if t % 10 == 0 and rng.uniform() < 0.3:
+                e = rng.uniform(0.1, 0.9)                         # the world moves the body about (every need is met)
+            de = 0.002 * (0.55 - e)
+            if t % 10 == 0:
+                dec[t] = 1.0; a[t:t + 10, 4] = rng.integers(0, 2); xm[t] = 1 << 4      # every call an experiment
+                if a[t, 4] == 1:
+                    de += (0.5 * (1 - e) if there else 0.0) - 0.03
+            x[t, 0] = e; x[t, M4.X_PRESENT] = there
+            e = float(np.clip(e + de, 0, 1)); D.append(0.5 * (1 - e) ** 2)
+        segs.append(dict(x=x, a=a, D=np.asarray(D, np.float32), wi=np.zeros(T, np.float32), dec=dec,
+                         ev=np.zeros(T, np.int64), xm=xm, dead=False))
+    return segs
+
+
+aff_c = M4.Affect(nc=1)
+M4.train_affect(aff_c, call_lives(), dev, steps=600, L=48, burn=8, batch=64, lr=3e-3, log=lambda *x: None,
+                heads_only=True)
+calls = {(1, True): [], (0, True): [], (0, False): []}
+with torch.no_grad():
+    for sg in call_lives(n_lives=24):
+        there = int(sg["x"][0, M4.X_PRESENT]); h, zs = aff_c.init_state(1, dev)
+        for t in range(len(sg["D"])):
+            h, zs, z = aff_c.cell(torch.as_tensor(sg["x"][t:t + 1]), h, zs)
+            if sg["dec"][t] and (there, sg["x"][t, 0] < 0.5) in calls:
+                a = M4.choose_acts(aff_c, z, age=np.full(1, 1e6), rng=np.random.default_rng(1), eps0=0, eps1=0,
+                                   c=torch.full((1, 1), float(there)))
+                calls[(there, sg["x"][t, 0] < 0.5)].append(a[0, 4])
+r_c = {k: float(np.mean(v)) if v else float("nan") for k, v in calls.items()}
+results.append(ok(r_c[(1, True)] > 0.7 and r_c[(0, True)] < 0.3 and r_c[(0, False)] < 0.2,
+                  f"affect: a refit of the heads learns that a call is worth something only when someone is there "
+                  f"(calls: hungry with someone {r_c[(1, True)]:.2f}, hungry alone {r_c[(0, True)]:.2f}, "
+                  f"sated alone {r_c[(0, False)]:.2f})"))
+
+# ---------------------------------------------------------------- the rule competitor (OBS 5.142)
+ra = M4.rule_acts(np.array([0.9, 0.3, 0.3, 0.9]), np.array([True, False, False, False]), np.array([1, 1, 0, 0]))
+results.append(ok(list(ra[:, 0]) == [2, 1, 1, 2] and list(ra[:, 4]) == [0, 1, 0, 0] and list(ra[:, 3]) == [1, 0, 0, 0]
+                  and (ra[:, [1, 2, 5]] == np.asarray(M4.DEFAULT_ACTS)[[1, 2, 5]]).all(),
+                  "rule: deep thinking while energy allows, a call only when hungry with someone there, a hold while "
+                  "touching"))
+mind.rule = True; mind.e_now = np.linspace(0.1, 0.9, 6).astype(np.float32); mind.touch_now = np.zeros(6, bool)
+mind.present = np.ones(6, np.float32)
+mind._decide(s0, gp, np.full(6, 1e6))
+results.append(ok((mind.acts == M4.rule_acts(mind.e_now, mind.touch_now, mind.present)).all() and not mind.exp.any(),
+                  "mind: the rule arm acts by the rule, with no experiments"))
+mind.rule = False
 print(f"\n{sum(results)} of {len(results)} checks pass")
 sys.exit(0 if all(results) else 1)

@@ -13,14 +13,15 @@ pull() {
         --include='lives.npz' --include='*.done' --exclude='*' \
         "root@$IP:~/igen_q/Step\ 1/results/" "$DEST/" 2>/dev/null
 }
-seen=""; fails=0
+seen=""; fails=0; n=0
 while true; do
   st=$($SSH root@"$IP" "ls ~/igen_q/'Step 1'/results/" 2>/dev/null | grep -o 'cw_stage_[A-Za-z0-9_]*\.done' | sort | tr '\n' ' ')
   if [ -z "$st" ]; then                    # unreachable, or no stage finished yet (setup takes a few minutes)
     fails=$((fails + 1)); [ $fails -ge 30 ] && { echo "$(date +%H:%M:%S) no stage marker for 30 polls: check the box"; exit 1; }
   else
-    fails=0
-    if [ "$st" != "$seen" ]; then pull; echo "$(date +%H:%M:%S) stages done: $st -> pulled to $DEST"; seen=$st; fi
+    fails=0; n=$((n + 1))
+    if [ "$st" != "$seen" ]; then pull; echo "$(date +%H:%M:%S) stages done: $st -> pulled to $DEST"; seen=$st; n=0
+    elif [ $((n % 10)) -eq 0 ]; then pull; fi    # every 10 minutes too: per-protocol results leave the box as they come
     case "$st" in *cw_stage_${FINAL}.done*) pull; echo "$(date +%H:%M:%S) $FINAL DONE, results pulled: SAFE TO RELEASE"; exit 0;; esac
   fi
   sleep 60

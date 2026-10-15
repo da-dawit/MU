@@ -22,6 +22,8 @@ by imagining.
 """
 from __future__ import annotations
 
+import contextlib
+import gc
 import itertools
 import math
 import os
@@ -33,6 +35,20 @@ import torch.nn.functional as F
 
 from step1.external.cw_mu import (GPOS, GQ, LOW, HIGH, STEP_MAX, dyn_state, D_JP, D_JV, D_TIP, D_CPOS, D_CQ,  # noqa
                                   D_CV, D_CW, D_SIZE, NS)
+
+
+@contextlib.contextmanager
+def no_gc():
+    """Python's cycle collector paused while a CUDA graph records. A collection during the capture could free another
+    graph (one held in a reference cycle, e.g. an old mind), which is not permitted then and invalidates the capture
+    (OBS 5.142). torch.cuda.graph collects just before it starts, so nothing is left waiting."""
+    on = gc.isenabled(); gc.disable()
+    try:
+        yield
+    finally:
+        if on:
+            gc.enable()
+
 
 DZ = 8                                            # size of the felt context
 NB_IN, NB_OUT = 46, 27                            # body: features, targets
@@ -365,7 +381,7 @@ def train(m, Z, D, dev, epochs=20, batch=1024, lr=1e-3, lr_z=3e-3, lam_z=1e-2, v
                 continue
             if g is None:
                 g = torch.cuda.CUDAGraph(); opt.zero_grad(set_to_none=True)
-                with torch.cuda.graph(g):
+                with no_gc(), torch.cuda.graph(g):
                     loss_of(bi_buf, st_buf).backward(); opt.step()
             g.replay()
     if graph:
@@ -609,7 +625,7 @@ class Imagine:
                     self.rollout(*bufs, play)
             torch.cuda.current_stream().wait_stream(side)
             g = torch.cuda.CUDAGraph()
-            with torch.cuda.graph(g):
+            with no_gc(), torch.cuda.graph(g):
                 out = self.rollout(*bufs, play)
             self.graphs[key] = (g, bufs, out)
         g, bufs, out = self.graphs[key]

@@ -232,6 +232,8 @@ def main():
     ap.add_argument("--unroll", type=int, default=4)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--compile", default="default")
+    ap.add_argument("--affect_nc", type=int, default=1,
+                    help="context inputs of emotion's act values: 1 = whether someone is there (OBS 5.142); 0 = before")
     for t in ("pushing", "picking"):
         ap.add_argument(f"--mind_{t}", default="{}")
     a = ap.parse_args()
@@ -287,7 +289,7 @@ def main():
         learn_world(a.seed + 1 + r)
 
     # 3. the life
-    affect = M4.Affect().to(dev); bsense = M4.BodySense().to(dev); doubt = M4.Doubt(affect.dh + 8).to(dev)
+    affect = M4.Affect(nc=a.affect_nc).to(dev); bsense = M4.BodySense().to(dev); doubt = M4.Doubt(affect.dh + 8).to(dev)
     memory = M4.TouchMemory(dk=5, radius=2.0)        # broad felt kinds (OBS 5.119: keys spread ~1 per dim)
     care = None if a.caregiver == "none" else M4.Caregiver(never=(a.caregiver == "never"), rng=rng)
     bodies = {t: M4.Body(W, bps[t], invulnerable=a.invulnerable) for t in tasks}
@@ -372,7 +374,7 @@ def main():
         wb_save(wb, [os.path.join(a.out, "history.json")])
     torch.save({"model": m.state_dict(), "dz": M.DZ, "split": True, "world_h": 512, "world_layers": 4,
                 "Z": X.Z.detach().cpu()[:X.n_ep]}, os.path.join(a.out, "model.pt"))
-    torch.save({"affect": affect.state_dict(), "fitted": affect.fitted, "bodysense": bsense.state_dict(),
+    torch.save({"affect": affect.state_dict(), "fitted": affect.fitted, "affect_nc": affect.nc, "bodysense": bsense.state_dict(),
                 "doubt": doubt.state_dict(), "body": vars(bp), "body_task": {t: vars(bps[t]) for t in tasks},
                 "lam_body": a.lam_body, "parent": a.parent}, os.path.join(a.out, "mind4.pt"))
     pickle.dump({"memory": memory, "caregiver": care}, open(os.path.join(a.out, "memory_caregiver.pkl"), "wb"))
@@ -428,7 +430,7 @@ def wb_save(wb, files):
 def load_parent(life, dev):
     """A grown MU from its life directory: world model, emotion, body sense, doubt and memory (its own copy)."""
     ck = torch.load(os.path.join(life, "mind4.pt"), map_location=dev)
-    affect = M4.Affect().to(dev); affect.load_state_dict(ck["affect"]); affect.fitted = ck["fitted"]
+    affect = M4.load_affect(ck, dev)
     bsense = M4.BodySense().to(dev); bsense.load_state_dict(ck["bodysense"])
     doubt = M4.Doubt(affect.dh + 8).to(dev); doubt.load_state_dict(ck["doubt"])
     memory = pickle.load(open(os.path.join(life, "memory_caregiver.pkl"), "rb"))["memory"]

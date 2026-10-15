@@ -38,7 +38,7 @@ def main():
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu"); torch.backends.cuda.matmul.allow_tf32 = True
     m = M.load_model(os.path.join(a.life, "model.pt"), dev)
     ck = torch.load(os.path.join(a.life, "mind4.pt"), map_location=dev)
-    affect = M4.Affect().to(dev); affect.load_state_dict(ck["affect"]); affect.fitted = ck["fitted"]
+    affect = M4.load_affect(ck, dev)
     bp = M4.BodyParams(**ck["body"]); rng = np.random.default_rng(7); stats = {}
     for t in ("pushing", "picking"):
         pool = CWPool(a.n, {"task_generator_id": t}, P.WORLD)

@@ -46,6 +46,8 @@ LIFE = 1500                                                    # steps a robot l
 HORIZONS = (1, 10, 50, 250)
 NX = 1 + 3 + 3 + 3 + 1 + 2 + 1 + 1 + 4 + NM + 1 + 1 + 1        # affect inputs (see Mind4._affect_input)
 X_UNSETTLED = 14                                               # the feeling that the plan is still settling
+X_PRESENT = NX - 2                                             # someone is there to answer a call (the act values'
+                                                               # context, OBS 5.142)
 
 
 def acts_onehot(acts):
@@ -207,22 +209,34 @@ def _mlp(i, h, o):
 
 
 class Affect(nn.Module):
-    """h_t = GRU(h, x_t); z = [z_fast (2), z_slow (6)], z_slow a leaky mood (alpha). Heads read ONLY z and a mental act
-    and forecast the body: D at HORIZONS, a wear onset within 10 steps, death within 250. The forecast is factorized over
-    the act's factors, g0(z) + sum_j g_j(z)[m_j], and comes from an ensemble of heads (their spread is its
-    uncertainty)."""
+    """h_t = GRU(h, x_t); z = [z_fast (2), z_slow (6)], z_slow a leaky mood (alpha). Heads read z (and nc context inputs)
+    and a mental act and forecast the body: D at HORIZONS, a wear onset within 10 steps, death within 250. The forecast
+    is factorized over the act's factors, g0(z, c) + sum_j g_j(z, c)[m_j], and comes from an ensemble of heads (their
+    spread is its uncertainty).
+
+    nc = 1 (OBS 5.142): the heads also read whether someone is there to answer a call. A call's worth hangs on it, and
+    through z alone the act values averaged a call with the parent there and a call alone: grown, MU called a parent
+    who was not there on 74% of its test decisions and spent 0.55 energy an episode on it. nc = 0: older minds."""
 
     NT = len(HORIZONS) + 2
 
-    def __init__(self, nx=NX, dh=64, nf=2, ns=6, alpha=0.05, heads=5, hh=64):
+    def __init__(self, nx=NX, dh=64, nf=2, ns=6, alpha=0.05, heads=5, hh=64, nc=0):
         super().__init__()
-        self.dh, self.nf, self.ns, self.alpha, self.heads = dh, nf, ns, alpha, heads
+        self.dh, self.nf, self.ns, self.alpha, self.heads, self.nc = dh, nf, ns, alpha, heads, nc
         self.gru = nn.GRUCell(nx, dh); self.wf = nn.Linear(dh, nf); self.ws = nn.Linear(dh, ns)
         nz = nf + ns
-        self.g0 = nn.ModuleList([_mlp(nz, hh, self.NT) for _ in range(heads)])
-        self.gj = nn.ModuleList([nn.ModuleList([_mlp(nz, hh, n * self.NT) for n in NOPT]) for _ in range(heads)])
+        self.g0 = nn.ModuleList([_mlp(nz + nc, hh, self.NT) for _ in range(heads)])
+        self.gj = nn.ModuleList([nn.ModuleList([_mlp(nz + nc, hh, n * self.NT) for n in NOPT]) for _ in range(heads)])
         self.register_buffer("mu_x", torch.zeros(nx)); self.register_buffer("sd_x", torch.ones(nx))
         self.fitted = False
+
+    def _inp(self, z, c):
+        """What the heads read: z, and the context c (..., nc) when they have one (None: no one there)."""
+        if not self.nc:
+            return z
+        if c is None:
+            c = torch.zeros(*z.shape[:-1], self.nc, device=z.device, dtype=z.dtype)
+        return torch.cat([z, c.to(device=z.device, dtype=z.dtype).expand(*z.shape[:-1], self.nc)], -1)
 
     def init_state(self, E, dev):
         return torch.zeros(E, self.dh, device=dev), torch.zeros(E, self.ns, device=dev)
@@ -232,18 +246,20 @@ class Affect(nn.Module):
         zs = (1 - self.alpha) * zs + self.alpha * torch.tanh(self.ws(h))
         return h, zs, torch.cat([torch.tanh(self.wf(h)), zs], -1)
 
-    def contrib(self, z):
-        """g0: (heads, E, NT); gj: list over factors of (heads, E, n_opt, NT)."""
-        g0 = torch.stack([g(z) for g in self.g0])
-        gj = [torch.stack([self.gj[k][j](z).unflatten(-1, (n, self.NT)) for k in range(self.heads)])
+    def contrib(self, z, c=None):
+        """g0: (heads, E, NT); gj: list over factors of (heads, E, n_opt, NT). c (E, nc): the context (None: alone)."""
+        u = self._inp(z, c)
+        g0 = torch.stack([g(u) for g in self.g0])
+        gj = [torch.stack([self.gj[k][j](u).unflatten(-1, (n, self.NT)) for k in range(self.heads)])
               for j, n in enumerate(NOPT)]
         return g0, gj
 
-    def predict(self, z, acts, decided=None):
+    def predict(self, z, acts, decided=None, c=None):
         """z (..., 8), acts (..., 6) long -> (heads, ..., NT). The acts' terms count only where an act was just chosen
         (decided (...,) 0/1; None: everywhere): there z was formed before the act took effect, so g_j learns what the
-        act does, given how MU feels, not what its effects already revealed (no leak through the inputs)."""
-        g0, gj = self.contrib(z)
+        act does, given how MU feels, not what its effects already revealed (no leak through the inputs). c (..., nc):
+        the context, for heads that read one."""
+        g0, gj = self.contrib(z, c)
         out = g0
         per_factor = decided is not None and decided.dim() == acts.dim()          # (..., factors): which acts were tried
         for j, g in enumerate(gj):
@@ -254,6 +270,27 @@ class Affect(nn.Module):
                 term = term * (decided[..., j] if per_factor else decided)[None, ..., None]
             out = out + term
         return out
+
+
+def with_context(old, nc=1):
+    """A copy of affect `old` whose heads also read nc context inputs, starting exactly where `old` was (the new inputs
+    weigh 0): the same feeling (GRU, z), the same act values until a refit teaches them the context (OBS 5.142)."""
+    new = Affect(nx=old.gru.input_size, dh=old.dh, nf=old.nf, ns=old.ns, alpha=old.alpha, heads=old.heads,
+                 hh=old.g0[0][0].out_features, nc=old.nc + nc).to(old.mu_x.device)
+    src, dst = old.state_dict(), new.state_dict()
+    for k, v in src.items():
+        if dst[k].shape == v.shape:
+            dst[k] = v.clone()
+        else:                                                    # a head's first layer: (hh, nz + nc_old) -> + nc
+            w = torch.zeros_like(dst[k]); w[:, :v.shape[1]] = v; dst[k] = w
+    new.load_state_dict(dst); new.fitted = old.fitted
+    return new
+
+
+def load_affect(ck, dev):
+    """The affect saved in a mind checkpoint, with or without the heads' context (OBS 5.142)."""
+    aff = Affect(nc=ck.get("affect_nc", 0)).to(dev); aff.load_state_dict(ck["affect"]); aff.fitted = ck["fitted"]
+    return aff
 
 
 class LifeRecorder:
@@ -326,11 +363,14 @@ def affect_targets(seg):
     return Y, Mk
 
 
-def train_affect(aff, segments, dev, steps=1500, L=64, burn=16, batch=128, lr=1e-3, seed=0, log=print, dec_weight=10.0):
+def train_affect(aff, segments, dev, steps=1500, L=64, burn=16, batch=128, lr=1e-3, seed=0, log=print, dec_weight=10.0,
+                 heads_only=False, factors=None):
     """Self-supervised: the affect system learns to forecast its body. `steps` gradient steps on windows of burn + L
     steps drawn at random from the lives (BPTT; the first `burn` steps only warm the state). Counted in steps, not
     epochs: what each mental act does, given how MU feels, is an interaction that needs ~1,000+ steps to learn, however
-    little data a young MU has (checked in scripts/check_mu4.py). Returns the mean loss of the last 100 steps."""
+    little data a young MU has (checked in scripts/check_mu4.py). Returns the mean loss of the last 100 steps.
+    heads_only: the feeling (GRU, z) stays as it grew; only the forecast heads learn (a refit, OBS 5.142).
+    factors: with heads_only, only these acts' heads learn (e.g. [4], the call); every other head stays as it was."""
     rng = np.random.default_rng(seed)
     segs = [s for s in segments if len(s["D"]) > burn + 4]
     if not segs:
@@ -341,7 +381,13 @@ def train_affect(aff, segments, dev, steps=1500, L=64, burn=16, batch=128, lr=1e
         aff.fitted = True
     tg = [affect_targets(s) for s in segs]
     lens = np.array([len(s["D"]) for s in segs]); pw = lens / lens.sum()
-    opt = torch.optim.Adam(aff.parameters(), lr=lr); W = burn + L; last = []
+    if not heads_only:
+        params = list(aff.parameters())
+    elif factors is None:
+        params = [p for k, p in aff.named_parameters() if k.startswith(("g0.", "gj."))]
+    else:                                                       # gj.<head>.<factor>.<layer>...: one act's heads only
+        params = [p for k, p in aff.named_parameters() if k.startswith("gj.") and int(k.split(".")[2]) in set(factors)]
+    opt = torch.optim.Adam(params, lr=lr); W = burn + L; last = []
     for step in range(steps):
         chunk = []
         for i in rng.choice(len(segs), batch, p=pw):
@@ -361,31 +407,34 @@ def train_affect(aff, segments, dev, steps=1500, L=64, burn=16, batch=128, lr=1e
         Mk[:burn] = 0
         X, A, Y, Mk, Dc, Xm = (torch.as_tensor(v, device=dev) for v in (X, A, Y, Mk, Dc, Xm))
         h, zs = aff.init_state(n, dev); Z = []
-        for t in range(W):
-            h, zs, z = aff.cell(X[t], h, zs); Z.append(z)
-        P = aff.predict(torch.stack(Z), A, Dc[..., None] * Xm)                   # (heads, W, n, NT)
+        with torch.set_grad_enabled(not heads_only):
+            for t in range(W):
+                h, zs, z = aff.cell(X[t], h, zs); Z.append(z)
+        C = X[..., X_PRESENT:X_PRESENT + 1] if aff.nc else None                 # someone there (the heads' context)
+        P = aff.predict(torch.stack(Z), A, Dc[..., None] * Xm, c=C)              # (heads, W, n, NT)
         nh = len(HORIZONS)
         reg = (P[..., :nh] - Y[None, ..., :nh]) ** 2
         cls = F.binary_cross_entropy_with_logits(P[..., nh:], Y[None, ..., nh:].expand_as(P[..., nh:]), reduction="none")
         wt = Mk * (1 + (dec_weight - 1) * Dc[..., None])                          # decisions are a tenth of the steps:
         loss = ((torch.cat([reg, cls], -1) * wt[None]).sum() / wt.sum().clamp_min(1) / aff.heads)   # weigh them up
-        opt.zero_grad(set_to_none=True); loss.backward(); nn.utils.clip_grad_norm_(aff.parameters(), 1.0); opt.step()
+        opt.zero_grad(set_to_none=True); loss.backward(); nn.utils.clip_grad_norm_(params, 1.0); opt.step()
         last.append(float(loss.detach())); last = last[-100:]
     log(f"affect fit on {len(segs)} lives ({int(lens.sum())} steps), {steps} steps: loss {np.mean(last):.5f}")
     return float(np.mean(last))
 
 
 @torch.no_grad()
-def choose_acts(aff, z, age, rng, beta0=0.5, age_scale=LIFE / 2, eps0=0.05, eps1=0.01, k=(1, 2, 3)):
+def choose_acts(aff, z, age, rng, beta0=0.5, age_scale=LIFE / 2, eps0=0.05, eps1=0.01, k=(1, 2, 3), c=None):
     """Each factor's option with the lowest forecast drive, averaged over horizons HORIZONS[k] (10, 50 and 250 steps:
     food from success comes slowly, so 10 steps alone see the cost of thinking but not its use; OBS 5.121).
     A young MU acts on one of its beliefs drawn at random, a grown one on their mean: with chance 2 beta0 x young(age),
     the forecast is one ensemble head picked at random (posterior sampling; Osband et al. 2016). It explores where its
     beliefs disagree, without the optimism bonus's pull toward the act it knows least, which made newborns call
     whenever a call's worth was uncertain (OBS 5.123). Plus a little chance (5% per factor when newborn, 1% grown;
-    20% until OBS 5.129, which made a newborn let go of a held cube or call at random). beta0 = 0: the mean (tests)."""
+    20% until OBS 5.129, which made a newborn let go of a held cube or call at random). beta0 = 0: the mean (tests).
+    c (E, nc): the context, for heads that read one (OBS 5.142)."""
     k = list(np.atleast_1d(k))
-    _, gj = aff.contrib(z)
+    _, gj = aff.contrib(z, c)
     E = len(z); a = np.zeros((E, len(NOPT)), np.int64)
     young = np.exp(-np.asarray(age, np.float32) / age_scale)
     draw = torch.as_tensor(rng.uniform(0, 1, E) < np.clip(2 * beta0 * young, 0, 1), device=z.device)[:, None]
@@ -397,6 +446,20 @@ def choose_acts(aff, z, age, rng, beta0=0.5, age_scale=LIFE / 2, eps0=0.05, eps1
         a[:, j] = score.argmin(-1).cpu().numpy()
         r = rng.uniform(0, 1, E) < eps
         a[r, j] = rng.integers(0, NOPT[j], int(r.sum()))
+    return a
+
+
+def rule_acts(energy, touching, present, e_deep=0.5, e_call=0.5):
+    """The mental acts by a plain rule of thumb on the same body signals, instead of emotion (the competitor that asks
+    whether emotion is more than a sensible rule; OBS 5.142). Imagine at the deepest tier while energy allows
+    (e >= e_deep), at the default below; call only when hungry (e < e_call) and someone is there; hold the cube while two
+    or more fingertips touch it; every other act at its default. The thresholds are set in advance (the middle of the
+    energy range), never tuned on a test."""
+    e = np.asarray(energy, np.float32)
+    a = np.tile(np.asarray(DEFAULT_ACTS), (len(e), 1))
+    a[:, 0] = np.where(e >= e_deep, len(THINK) - 1, 1)
+    a[:, 3] = np.asarray(touching, bool).astype(np.int64)
+    a[:, 4] = ((e < e_call) & (np.asarray(present, np.float32) > 0.5)).astype(np.int64)
     return a
 
 
@@ -598,7 +661,7 @@ class Imagine4(M.Imagine):
                     self.rollout4(*bufs)
             torch.cuda.current_stream().wait_stream(side)
             g = torch.cuda.CUDAGraph()
-            with torch.cuda.graph(g):
+            with M.no_gc(), torch.cuda.graph(g):
                 out = self.rollout4(*bufs)
             self.graphs[key] = (g, bufs, out)
         g, bufs, out = self.graphs[key]
@@ -666,12 +729,13 @@ class Mind4(M.Mind):
     approach and the jump (now a mental act) from M.Mind; its designed caution and frustration timer are gone.
 
     fixed: act always with DEFAULT_ACTS (MU v2.4 under the same body: the comparison arm).
+    rule: the mental acts by rule_acts, a plain rule of thumb on the same body signals (the competitor, OBS 5.142).
     lesion: None | "z_mean" (z clamped to `z_ref`) | "z_shuffle" (z permuted across robots) | "memory_off" | "link_off"
     (emotion no longer sets memory's doubt)."""
 
     def __init__(self, m, dev, E, affect=None, bodysense=None, memory=None, doubt=None, body_p=None, fixed=False,
                  lesion=None, z_ref=None, lam_body=50.0, risk_scale=0.5, d_hold=0.008, grip_margin=0.002,
-                 decide_every=10, seed=0, explore=True, q_exp=0.1, fixed_acts=None, **kw):
+                 decide_every=10, seed=0, explore=True, q_exp=0.1, fixed_acts=None, rule=False, **kw):
         kw = dict(kw); kw["emotion"] = False
         imag_kw = {k: kw.pop(k) for k in ("w_tip", "w_goal", "w_rot", "w_move", "w_cur") if k in kw}
         super().__init__(m, dev, E, **kw)
@@ -689,6 +753,7 @@ class Mind4(M.Mind):
         self.explore = explore      # False (tests, tracking): a grown MU acts on what it knows, no optimism or chance
         self.q_exp = q_exp          # in life: the chance that each mental act is an experiment (drawn at random)
         self.fixed_acts = DEFAULT_ACTS if fixed_acts is None else list(fixed_acts)   # what a fixed mind always does
+        self.rule = rule
         self.rng = np.random.default_rng(seed)
         self.reset4()
 
@@ -710,6 +775,7 @@ class Mind4(M.Mind):
         self.touch_guided = np.zeros(E, bool)         # a touch held, at any moment, by a guiding hand
         self.n_obs = 0; self.drop_lag = np.zeros(E, int)   # steps since the dropped touch ended (dates the drop event)
         self.last_p = torch.zeros(E, self.imag.D, device=dev)                     # each robot's executed plan step
+        self.e_now = np.ones(E, np.float32); self.touch_now = np.zeros(E, bool)  # what the rule arm reads
 
     def z_used(self):
         """z as the acts and memory see it, under a lesion."""
@@ -720,17 +786,25 @@ class Mind4(M.Mind):
             return z[torch.as_tensor(self.rng.permutation(len(z)), device=self.dev)]
         return z
 
+    def context(self):
+        """What the act values read besides the feeling, for heads that read it: is someone there (OBS 5.142)."""
+        if self.affect is None or not getattr(self.affect, "nc", 0):
+            return None
+        return torch.as_tensor(self.present, device=self.dev, dtype=torch.float32)[:, None]
+
     def _decide(self, s0, gp, age):
         """The mental acts for the next period. In life (explore), each act is also an experiment with chance q_exp: drawn
         at random and flagged (self.exp), and only these teach emotion what an act does. Acts chosen by emotion itself
         depend on how things are going, so their outcomes confound the act with the situation (OBS 5.137)."""
         self.exp = np.zeros((self.E, len(NOPT)), bool)
-        if self.fixed or self.affect is None or not self.affect.fitted:
+        if self.rule:
+            new = rule_acts(self.e_now, self.touch_now, self.present); q = 0.0
+        elif self.fixed or self.affect is None or not self.affect.fitted:
             new = np.tile(np.asarray(self.fixed_acts if self.fixed else DEFAULT_ACTS), (self.E, 1)); q = 0.2
         else:
             new = choose_acts(self.affect, self.z_used(), age, self.rng, beta0=0.5 if self.explore else 0.0,
-                              eps0=0.0, eps1=0.0); q = self.q_exp
-        if self.explore and not self.fixed and self.affect is not None:
+                              eps0=0.0, eps1=0.0, c=self.context()); q = self.q_exp
+        if self.explore and not self.fixed and not self.rule and self.affect is not None:
             r = self.rng.uniform(0, 1, new.shape) < q
             new[r] = (self.rng.integers(0, 1 << 30, new.shape) % np.asarray(NOPT))[r]
             self.exp = r
@@ -750,6 +824,9 @@ class Mind4(M.Mind):
         s0 = M._T(dyn_state(O), self.dev)
         gp, gq = M._T(O[:, GPOS], self.dev), M._T(O[:, GQ], self.dev)
         self.age = np.zeros(self.E, np.float32) if age is None else np.asarray(age, np.float32)
+        if body is not None:
+            self.e_now = np.asarray(body, np.float32)[:, 0]
+        self.touch_now = np.zeros(self.E, bool) if touching is None else np.asarray(touching, bool)
         self.decided = np.full(self.E, self.t % self.decide_every == 0)          # acts chosen now, from z before them
         if self.decided[0]:
             self._decide(s0, gp, self.age)
@@ -949,7 +1026,7 @@ class Parent:
         m.observe(O, A, O2, felt=self.felt, sense=sense, mem_key=key)
         self.guided[:] = False
         with torch.no_grad():
-            d = m.affect.predict(m.zv, self.acts0).mean(0)[:, self.k10]
+            d = m.affect.predict(m.zv, self.acts0, c=m.context()).mean(0)[:, self.k10]
         return d.cpu().numpy().astype(np.float32)
 
     def message(self, d10, call):

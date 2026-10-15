@@ -1587,3 +1587,31 @@ hand.**
   anything, and hurt picking.
 - Alternatives set aside: cheaper thinking, or food worth more for novel success. Both change the body's prices to
   favour the benchmark, rather than letting emotion see what it was missing.
+
+**ADR-E53 amendment (2026-10-16, during the S2 resume; OBS 5.142): act values read whether someone is there; a rule
+competitor.**
+- **Finding.** Grown and alone at test, emotion called for the parent on 74% of its decisions. That cost 0.55 energy
+  per episode, more than twice its basal metabolism, and starved robots on the hard protocols.
+  - Its learned worth of a call barely differed with or without the parent, and was highest when sated.
+  - Cause: the heads read only z, and z did not carry presence, so a call's worth was averaged over both cases.
+- **Decision: the heads read z and one bit, whether someone is there to answer** (`Affect(nc=1)`).
+  - An act's worth depends on whether it can be answered at all. Presence is perceived, not felt. Everything else
+    still passes through the 8-dim bottleneck.
+  - New lives grow this way.
+  - Generation 0 is refit on its own life record:
+    - heads only, starting exactly where they were;
+    - its feeling (GRU, z) unchanged;
+    - so the fixed arms' finished tests stay valid.
+- **Decision: a rule competitor** (`rule_acts`, the `rule` test arm). The same mind sets its mental acts by a plain rule
+  on the same body signals:
+  - deep thinking while energy ≥ 0.5;
+  - a call only when hungry and someone is there;
+  - a hold while two or more fingertips touch the cube.
+
+  The thresholds were set before any test. It asks whether emotion is more than a sensible rule, the first thing a
+  reviewer will ask.
+- **Alternatives set aside:**
+  - **Masking calls at test.** It hides the flaw instead of fixing it.
+  - **More self-experiments in life.** The heads could not represent the dependency at all, so more data would not help.
+  - **Adding each act's known bodily cost to its forecast (an efference copy).** Kept for later, if precision rather
+    than structure turns out to limit the act values.

@@ -234,5 +234,33 @@ res.append(ok(r_ref["handed_over"] == E and r_hold["handed_over"] == E and r_hol
               "kept" in r_hold and r_hold.get("grip_mm_after", 0) >= mind6.d_hold * 1000 - 1e-3,
               f"pick handover: all {E} handed over; with hold forced, every decision holds (grip after "
               f"{r_hold.get('grip_mm_after', float('nan')):.1f} mm)"))
+# OBS 5.142: a newborn whose act values read whether someone is there lives and learns; a grown mind's heads are refit
+# with that context from what it lived; the rule competitor lives through the same loop
+aff_c = M4.Affect(nc=1)
+loss_c = M4.train_affect(aff_c, segs, dev, steps=5, L=16, burn=4, batch=8, log=lambda *x: None)
+mind_c = M4.Mind4(m, dev, E, affect=aff_c, memory=M4.TouchMemory(dk=5), doubt=M4.Doubt(64 + 8), body_p=bp, **MK1)
+rec_c = M4.LifeRecorder(E)
+F_c, _, _, st_c = L.live(FakePool(E), "pushing", mind_c, M4.Body(E, M4.BodyParams()), rec_c,
+                         M4.Caregiver(rng=np.random.default_rng(3)), rng, ["P0"] * E, list(range(E)), T, 0.0,
+                         log=lambda *x: None, away_p=0.5)
+refit = M4.with_context(affect, 1)
+loss_r = M4.train_affect(refit, rec_c.segments(), dev, steps=5, L=16, burn=4, batch=8, log=lambda *x: None,
+                         heads_only=True)
+gru_same = all(torch.equal(a_, b_) for (k_, a_), (_, b_) in zip(refit.state_dict().items(), affect.state_dict().items())
+               if not k_.startswith(("g0.", "gj.")))
+call_only = M4.with_context(affect, 1); before_c = {k_: v_.clone() for k_, v_ in call_only.state_dict().items()}
+segs_call = [dict(sg, xm=np.where(sg["dec"] > 0, sg["xm"] | (1 << 4), sg["xm"])) for sg in rec_c.segments()]  # calls tried
+M4.train_affect(call_only, segs_call, dev, steps=5, L=16, burn=4, batch=8, log=lambda *x: None, heads_only=True,
+                factors=[4])
+moved = [k_ for k_, v_ in call_only.state_dict().items() if not torch.equal(v_, before_c[k_])]
+gru_same = gru_same and len(moved) > 0 and all(k_.startswith("gj.") and k_.split(".")[2] == "4" for k_ in moved)
+mind_r = M4.Mind4(m, dev, E, affect=refit, memory=M4.TouchMemory(dk=5), doubt=M4.Doubt(64 + 8), body_p=bp, rule=True,
+                  explore=False, **MK1)
+F_r, _, _, st_r = L.live(FakePool(E), "pushing", mind_r, M4.Body(E, M4.BodyParams()), M4.LifeRecorder(E), None, rng,
+                         ["P0"] * E, list(range(E)), T, 0.0, log=lambda *x: None)
+res.append(ok(np.isfinite(loss_c) and np.isfinite(loss_r) and gru_same and np.isfinite(F_c).all()
+              and np.isfinite(F_r).all() and st_r["calls"] == 0,
+              f"context (OBS 5.142): a newborn reading it lives and learns (loss {loss_c:.3f}); a refit moves only the "
+              f"heads (loss {loss_r:.3f}); the rule arm lives too and never calls when no one is there"))
 print(f"\n{sum(res)} of {len(res)} checks pass")
 sys.exit(0 if all(res) else 1)

@@ -113,6 +113,16 @@ def main():
             th_e = np.mean([T["emotion"][p]["think"] for p in ps]); th_d = np.mean([T["fixed_deep"][p]["think"] for p in ps])
             say(f"C1d emotion - fixed at the deepest thinking: {c[0]:+.3f} [{c[1]:+.3f}, {c[2]:+.3f}] over {', '.join(ps)}; "
                 f"think {th_e:.2f} vs {th_d:.2f}")
+        if "emotion" in T and "rule" in T and paired(T["emotion"], T["rule"], PROTOCOLS)[0] is not None:
+            c, ps = paired(T["emotion"], T["rule"], PROTOCOLS)  # R1 (OBS 5.142): against a plain rule, same body signals
+            cb, _ = paired(T["emotion"], T["rule"], SPACE_B)
+            th_e = np.mean([T["emotion"][p]["think"] for p in ps]); th_r = np.mean([T["rule"][p]["think"] for p in ps])
+            en_e = np.mean([T["emotion"][p]["energy"] for p in ps]); en_r = np.mean([T["rule"][p]["energy"] for p in ps])
+            dd_e = sum(T["emotion"][p]["deaths"] for p in ps); dd_r = sum(T["rule"][p]["deaths"] for p in ps)
+            say(f"R1  emotion - rule: {c[0]:+.3f} [{c[1]:+.3f}, {c[2]:+.3f}] over {len(ps)} protocols"
+                + (f"; space B {cb[0]:+.3f} [{cb[1]:+.3f}, {cb[2]:+.3f}]" if cb is not None else "")
+                + f"; think {th_e:.2f} vs {th_r:.2f}, end energy {en_e:.2f} vs {en_r:.2f}, deaths {dd_e} vs {dd_r}"
+                + f"  => {'emotion ahead' if c[1] > 0 else 'rule ahead' if c[2] < 0 else 'no difference shown'}")
         for les in ("z_mean", "z_shuffle", "memory_off", "link_off"):
             if "emotion" in T and les in T:
                 c, ps = paired(T["emotion"], T[les], PROTOCOLS)
@@ -170,14 +180,16 @@ def main():
                      ev=D[f"ev_{i}"] if f"ev_{i}" in D else np.zeros(len(D[f"D_{i}"]), np.int64)) for i in idx]
         segs = [s for s in segs if len(s["D"]) > a.min_len]
         ck = torch.load(mf, map_location=dev)
-        aff = M4.Affect().to(dev); aff.load_state_dict(ck["affect"]); aff.fitted = ck["fitted"]
+        aff = M4.load_affect(ck, dev)
+        ctx = lambda x: (torch.as_tensor(np.asarray(x)[:, M4.X_PRESENT:M4.X_PRESENT + 1], device=dev, dtype=torch.float32)
+                         if aff.nc and np.asarray(x).shape[1] == M4.NX else None)   # the heads' context (OBS 5.142)
         Z = recompute_z(aff, segs, dev)
         say(f"== emergence (A), {len(segs)} lives recomputed ==")
         # A1 slow
         ac_z = np.nanmean([autocorr(z[:, 2:], 20) for z in Z])
         with torch.no_grad():
-            sc = [torch.cat([g[..., 1].mean(0) for g in aff.contrib(torch.as_tensor(z, device=dev))[1]], -1).cpu().numpy()
-                  for z in Z]
+            sc = [torch.cat([g[..., 1].mean(0) for g in aff.contrib(torch.as_tensor(z, device=dev), ctx(s["x"]))[1]],
+                            -1).cpu().numpy() for s, z in zip(segs, Z)]
         ac_l = np.nanmean([autocorr(s, 20) for s in sc])
         say(f"A1  lag-20 autocorrelation: slow z {ac_z:.2f}, act scores {ac_l:.2f}  => "
             f"{'PASS' if ac_z >= 0.5 and ac_z - ac_l >= 0.2 else 'FAIL'}")
@@ -230,13 +242,14 @@ def main():
         # A4 causal clamp along v
         if v is not None:
             zd = np.concatenate([z[s["dec"] > 0] for s, z in zip(segs, Z)])
+            cd = ctx(np.concatenate([s["x"][s["dec"] > 0] for s in segs]))
             if len(zd) > 20:
                 vh = v / (np.linalg.norm(v) + 1e-12); proj = zd @ vh; sd = proj.std()
                 rates = {}
                 for sgn in (+2, -2):
                     zc = zd + np.outer(sgn * sd - (proj - proj.mean()), vh)
                     acts = M4.choose_acts(aff, torch.as_tensor(zc, device=dev, dtype=torch.float32),
-                                          age=np.full(len(zc), 1e6), rng=np.random.default_rng(0), eps0=0, eps1=0)
+                                          age=np.full(len(zc), 1e6), rng=np.random.default_rng(0), eps0=0, eps1=0, c=cd)
                     rates[sgn] = dict(think_high=(acts[:, 0] == 2).mean(), cautious=(acts[:, 1] == 2).mean(),
                                       hold=(acts[:, 3] == 1).mean(), call=(acts[:, 4] == 1).mean())
                 moved = [k for k in rates[2] if abs(rates[2][k] - rates[-2][k]) >= 0.3 * max(rates[2][k], rates[-2][k], 1e-9)
@@ -269,10 +282,10 @@ def main():
             if len(zd) > 40:
                 zt = torch.as_tensor(zd, device=dev, dtype=torch.float32)
                 det_all = M4.choose_acts(aff, zt, age=xd[:, -1] * M4.LIFE, rng=np.random.default_rng(0), beta0=0.0,
-                                         eps0=0.0, eps1=0.0)
+                                         eps0=0.0, eps1=0.0, c=ctx(xd))
                 det, det_t = det_all[:, 4], det_all[:, 0]
                 with torch.no_grad():
-                    _, gj = aff.contrib(zt)
+                    _, gj = aff.contrib(zt, ctx(xd))
                     gs = gj[4][..., M4.HORIZONS.index(50)].mean(0).cpu().numpy()       # (n, 2): silent, call
                 worth = gs[:, 1] - gs[:, 0]
                 en, pr = xd[:, 0], xd[:, -2] > 0.5

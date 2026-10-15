@@ -123,7 +123,7 @@ def main():
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu"); torch.backends.cuda.matmul.allow_tf32 = True
     m = M.load_model(os.path.join(a.life, "model.pt"), dev)
     ck = torch.load(os.path.join(a.life, "mind4.pt"), map_location=dev)
-    affect = M4.Affect().to(dev); affect.load_state_dict(ck["affect"]); affect.fitted = ck["fitted"]
+    affect = M4.load_affect(ck, dev)
     bsense = M4.BodySense().to(dev); bsense.load_state_dict(ck["bodysense"])
     doubt = M4.Doubt(affect.dh + 8).to(dev); doubt.load_state_dict(ck["doubt"])
     bp = M4.BodyParams(**ck.get("body_task", {}).get("picking", ck["body"]))
