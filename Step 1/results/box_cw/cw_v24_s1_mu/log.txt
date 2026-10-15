@@ -1,0 +1,2 @@
+02:29:28 wandb off: UsageError No API key configured. Use `wandb login` to log in.
+02:29:32 evaluating the saved model results/cw_v24_s1_mu/model.pt

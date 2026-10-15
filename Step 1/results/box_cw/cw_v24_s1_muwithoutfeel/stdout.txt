@@ -1,0 +1,3 @@
+02:29:28 wandb off: UsageError No API key configured. Use `wandb login` to log in.
+02:29:31 evaluating the saved model results/cw_v24_s1_muwithoutfeel/model.pt
+02:45:45 MU without feel      P0  : last fs 0.872 ± 0.237 | full 0.825 | last-int 0.831 | >0.9 0.69 | jumps 5 | 974s

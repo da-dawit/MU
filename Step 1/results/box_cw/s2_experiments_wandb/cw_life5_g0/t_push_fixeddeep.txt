@@ -1,0 +1,3 @@
+00:46:32 pushing fixed_deep P0  : last fs 0.913 | think 3.75 | energy 0.87 | 2531s
+01:13:49 pushing fixed_deep P6  : last fs 0.737 | think 3.75 | energy 0.63 | 1637s
+01:38:26 pushing fixed_deep P8  : last fs 0.571 | think 3.75 | energy 0.55 | 1477s

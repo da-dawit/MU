@@ -1,0 +1,11 @@
+10:16:51 pushing emotion    P0  : last fs 0.968 | think 1.92 | energy 0.97 | 262s
+W1015 10:20:36.729000 38624 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] torch._dynamo hit config.recompile_limit (8)
+W1015 10:20:36.729000 38624 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8]    function: 'step' (/root/igen_q/Step 1/scripts/../step1/external/cw_mu2.py:236)
+W1015 10:20:36.729000 38624 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8]    last reason: 0/7: tensor 'a' size mismatch at index 1. expected 32000, actual 1600
+W1015 10:20:36.729000 38624 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] To log all recompilation reasons, use TORCH_LOGS="recompiles".
+W1015 10:20:36.729000 38624 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] To diagnose recompilation issues, see https://docs.pytorch.org/docs/main/user_guide/torch_compiler/compile/programming_model.recompilation.html
+10:22:04 pushing emotion    P6  : last fs 0.804 | think 2.07 | energy 0.74 | 312s
+10:27:03 pushing emotion    P8  : last fs 0.645 | think 1.99 | energy 0.65 | 299s
+10:32:54 pushing emotion    P9  : last fs 0.628 | think 2.19 | energy 0.59 | 351s
+10:38:49 pushing emotion    P11 : last fs 0.783 | think 2.21 | energy 0.75 | 355s
+10:38:49 pushing emotion: mean last fs 0.765, mean think 2.07

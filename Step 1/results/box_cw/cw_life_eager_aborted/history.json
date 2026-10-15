@@ -1,0 +1,18 @@
+[
+ {
+  "stage": "babble",
+  "task": "pushing",
+  "data": 256000,
+  "track_last": 0.25275593996047974,
+  "track_solved": 0.078125,
+  "p0_last": 0.12244389206171036
+ },
+ {
+  "stage": "babble",
+  "task": "picking",
+  "data": 256000,
+  "track_last": 0.0,
+  "track_solved": 0.0,
+  "p0_last": 0.0
+ }
+]

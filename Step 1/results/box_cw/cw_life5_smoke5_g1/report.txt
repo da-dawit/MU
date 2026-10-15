@@ -1,0 +1,44 @@
+pushing: no test results
+picking: no test results
+== the life ==
+  life 1 pushing  fs 0.164 energy 0.70 wear 0.017 deaths 0 think 0.95 calls 2 care [0, 1, 0, 0] memory 2 kinds / 10 touches
+  life 1 picking  fs 0.126 energy 0.80 wear 0.016 deaths 0 think 0.79 calls 2 care [0, 0, 0, 0] memory 3 kinds / 15 touches
+  [life 1] pushing  tracking 0.155 think 0.78
+  [life 1] picking  tracking 0.000 think 0.65
+  life 2 pushing  fs 0.113 energy 0.52 wear 0.019 deaths 0 think 1.42 calls 11 care [0, 0, 1, 6] memory 3 kinds / 36 touches
+  life 2 picking  fs 0.000 energy 0.63 wear 0.033 deaths 0 think 1.47 calls 11 care [0, 2, 0, 5] memory 3 kinds / 44 touches
+  [life 2] pushing  tracking 0.180 think 1.00
+  [life 2] picking  tracking 0.000 think 0.83
+  [consolidated] pushing  tracking 0.165 think 1.00
+  [consolidated] picking  tracking 0.016 think 0.83
+
+== against results/cw_life5_smoke5 ==
+F   pushing: tracking life 1 0.155, life 2 0.180, consolidated 0.165 | the other's final 0.194 | reached at never  => FAIL (needs <= 75%)
+F   picking: tracking life 1 0.000, life 2 0.000, consolidated 0.016 | the other's final 0.000 | reached at life 1 (50% of the practice)  => PASS (needs <= 75%)
+
+== emergence (A), 16 lives recomputed ==
+A1  lag-20 autocorrelation: slow z -0.11, act scores -0.16  => FAIL
+A2  partial correlation of z . v with future drive (beyond current energy and wear): -0.20  => FAIL
+A3' a shift dated at the first touch after it: Cohen's d 1.12 (n 7)
+A3  Cohen's d of |dz| after events: shift 0.39 (n 11), drop n/a (n 4), wear onset -0.16 (n 84)  => FAIL
+A4  acts at +2 / -2 SD along the valence direction: think_high 0.00/0.03, cautious 0.00/0.00, hold 0.91/0.88, call 0.18/0.69  => PASS (think_high, call)
+G4  thinking where the plan is unsettled (top quarter) 1.60 vs settled (bottom quarter) 1.14  => thinks where it pays
+G5  hold chosen while gripping 0.50 vs not gripping 0.22
+E'  the call emotion prefers (no exploration) and its learned worth (drive 50 on, call - silent):
+      sated, someone there   n     21 | calls 0.48 | worth -0.0357
+      sated, alone           n     42 | calls 0.40 | worth -0.0338
+E0  call rate with someone there 0.045 vs alone 0.244  => not shown
+E1  call rate when needy (energy < 0.3) nan vs sated (> 0.6) 0.048: ratio nan  => FAIL
+E2  call rate young (age <= 12) 0.000 vs old (>= 30) 0.000  => FAIL
+== memory: 3 kinds, 72 touches ==
+M1  after a drop, the next grip on that kind: +1.58 mm; next touch dropped 0.00 (n 11)
+caregiver's learned relief in pushing by care (rows none/feed/soothe/guide) x age band:
+[[  nan   nan   nan   nan]
+ [0.03    nan   nan   nan]
+ [0.      nan   nan   nan]
+ [0.013   nan   nan   nan]]
+caregiver's learned relief in picking by care (rows none/feed/soothe/guide) x age band:
+[[  nan   nan   nan   nan]
+ [0.042   nan   nan   nan]
+ [  nan   nan   nan   nan]
+ [0.      nan   nan   nan]]

@@ -1,0 +1,13 @@
+23:08:35 picking emotion    P0  : last fs 0.000 | think 0.15 | energy 0.19 | 105s
+23:10:10 picking emotion    P1  : last fs 0.000 | think 0.15 | energy 0.19 | 95s
+23:11:03 picking emotion    P2  : last fs 0.000 | think 0.10 | energy 0.14 | 53s
+23:12:39 picking emotion    P3  : last fs 0.000 | think 0.16 | energy 0.22 | 96s
+23:14:39 picking emotion    P4  : last fs 0.000 | think 0.17 | energy 0.16 | 121s
+23:17:38 picking emotion    P5  : last fs 0.132 | think 0.53 | energy 0.51 | 179s
+23:19:50 picking emotion    P6  : last fs 0.071 | think 0.24 | energy 0.35 | 132s
+23:22:30 picking emotion    P7  : last fs 0.129 | think 0.41 | energy 0.49 | 160s
+23:24:31 picking emotion    P8  : last fs 0.027 | think 0.16 | energy 0.26 | 122s
+23:25:58 picking emotion    P9  : last fs 0.021 | think 0.17 | energy 0.25 | 86s
+23:27:48 picking emotion    P10 : last fs 0.090 | think 0.37 | energy 0.38 | 111s
+23:29:13 picking emotion    P11 : last fs 0.025 | think 0.20 | energy 0.28 | 85s
+23:29:13 picking emotion: mean last fs 0.041, mean think 0.24

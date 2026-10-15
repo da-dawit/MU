@@ -1,0 +1,16 @@
+19:07:14 wandb off: UsageError No API key configured. Use `wandb login` to log in.
+19:07:17 evaluating the saved model results/cw_v22_muwithoutimaginedapproach/model.pt
+19:22:02 MU without imagined approach P0  : last fs 0.643 ± 0.375 | full 0.618 | last-int 0.601 | >0.9 0.44 | jumps 6 | 882s
+19:34:57 MU without imagined approach P1  : last fs 0.626 ± 0.383 | full 0.611 | last-int 0.595 | >0.9 0.43 | jumps 10 | 775s
+19:47:55 MU without imagined approach P2  : last fs 0.646 ± 0.323 | full 0.604 | last-int 0.614 | >0.9 0.30 | jumps 10 | 778s
+20:01:14 MU without imagined approach P3  : last fs 0.686 ± 0.333 | full 0.639 | last-int 0.649 | >0.9 0.41 | jumps 2 | 799s
+20:13:44 MU without imagined approach P4  : last fs 0.710 ± 0.321 | full 0.686 | last-int 0.680 | >0.9 0.39 | jumps 6 | 750s
+20:27:00 MU without imagined approach P5  : last fs 0.779 ± 0.264 | full 0.739 | last-int 0.741 | >0.9 0.47 | jumps 4 | 796s
+20:40:07 MU without imagined approach P6  : last fs 0.377 ± 0.414 | full 0.348 | last-int 0.362 | >0.9 0.22 | jumps 10 | 787s
+20:52:40 MU without imagined approach P7  : last fs 0.771 ± 0.298 | full 0.746 | last-int 0.739 | >0.9 0.57 | jumps 10 | 753s
+21:06:28 MU without imagined approach P8  : last fs 0.408 ± 0.400 | full 0.365 | last-int 0.391 | >0.9 0.19 | jumps 12 | 828s
+21:20:20 MU without imagined approach P9  : last fs 0.297 ± 0.377 | full 0.274 | last-int 0.286 | >0.9 0.15 | jumps 24 | 833s
+21:33:36 MU without imagined approach P10 : last fs 0.625 ± 0.336 | full 0.590 | last-int 0.601 | >0.9 0.24 | jumps 18 | 795s
+21:45:28 MU without imagined approach P11 : last fs 0.403 ± 0.375 | full 0.388 | last-int 0.385 | >0.9 0.13 | jumps 12 | 712s
+21:45:29 summary (mean last fractional success): MU without imagined approach: P0 0.64 P1 0.63 P2 0.65 P3 0.69 P4 0.71 P5 0.78 P6 0.38 P7 0.77 P8 0.41 P9 0.30 P10 0.63 P11 0.40
+21:45:29 done

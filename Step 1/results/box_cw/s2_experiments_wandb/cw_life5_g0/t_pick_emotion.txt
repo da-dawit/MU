@@ -1,0 +1,1 @@
+00:40:06 picking emotion    P0  : last fs 0.000 | think 2.38 | energy 0.16 | 2170s

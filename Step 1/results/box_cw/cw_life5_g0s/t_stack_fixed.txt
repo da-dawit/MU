@@ -1,0 +1,30 @@
+09:20:36 stacking2 fixed      P0  : last fs 0.435 | think 1.00 | energy 0.57 | 161s
+09:23:12 stacking2 fixed      P1  : last fs 0.444 | think 1.00 | energy 0.59 | 156s
+09:25:52 stacking2 fixed      P2  : last fs 0.441 | think 1.00 | energy 0.56 | 159s
+Traceback (most recent call last):
+  File "/root/igen_q/Step 1/scripts/cw_test5.py", line 110, in <module>
+    main()
+  File "/root/igen_q/Step 1/scripts/cw_test5.py", line 87, in main
+    F, _, _, st = live(pool, a.task, mind, body, M4.LifeRecorder(a.final), None, rng, [pr] * a.final,
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/igen_q/Step 1/scripts/cw_life5.py", line 57, in live
+    E = len(pool); O = pool.protocol(task, names, seeds)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/igen_q/Step 1/scripts/../step1/external/cw_client.py", line 158, in protocol
+    out = self._all("protocol", [{"bench": bench, "name": n, "seed": int(s)} for n, s in zip(names, seeds)])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/igen_q/Step 1/scripts/../step1/external/cw_client.py", line 115, in _all
+    return [w.recv() for w in self.w]
+            ^^^^^^^^
+  File "/root/igen_q/Step 1/scripts/../step1/external/cw_client.py", line 45, in recv
+    raise CWError(r[1])
+step1.external.cw_client.CWError: IndexError: list index out of range
+09:31:19 stacking2 fixed      P4  : last fs 0.438 | think 1.00 | energy 0.56 | 160s
+09:33:47 stacking2 fixed      P5  : last fs 0.463 | think 1.00 | energy 0.62 | 148s
+09:36:01 stacking2 fixed      P6  : last fs 0.327 | think 1.00 | energy 0.42 | 134s
+09:38:33 stacking2 fixed      P7  : last fs 0.449 | think 1.00 | energy 0.57 | 152s
+09:40:58 stacking2 fixed      P8  : last fs 0.302 | think 1.00 | energy 0.43 | 145s
+09:42:42 stacking2 fixed      P9  : last fs 0.231 | think 1.00 | energy 0.31 | 104s
+09:44:22 stacking2 fixed      P10 : last fs 0.427 | think 1.00 | energy 0.49 | 99s
+09:46:13 stacking2 fixed      P11 : last fs 0.327 | think 1.00 | energy 0.37 | 112s
+09:46:13 stacking2 fixed: mean last fs 0.389, mean think 1.00

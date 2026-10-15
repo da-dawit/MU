@@ -1,0 +1,3 @@
+no training {'joints (felt)': 0.33, 'tips (felt)': 0.063, 'cube pos (felt)': 28.028, 'cube rot (felt)': 27.406, 'cube vel (felt)': 91.702}
+1 epoch graph {'joints (felt)': 0.211, 'tips (felt)': 0.048, 'cube pos (felt)': 0.187, 'cube rot (felt)': 0.367, 'cube vel (felt)': 0.801}
+1 epoch eager {'joints (felt)': 0.212, 'tips (felt)': 0.049, 'cube pos (felt)': 0.218, 'cube rot (felt)': 0.375, 'cube vel (felt)': 0.601}

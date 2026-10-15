@@ -1,0 +1,18 @@
+08:10:56 tasks ['pushing']: 256 learning + 80 tracking simulators each; device cuda
+08:11:39 babbled 128000 transitions in 43s
+08:11:55 model fit, normalized val MSE: joints (felt) 0.171, tips (felt) 0.090, cube pos (felt) 0.153, cube rot (felt) 0.320, cube vel (felt) 0.455, joints (unfelt) 0.175, tips (unfelt) 0.093, cube pos (unfelt) 0.152, cube rot (unfelt) 0.320, cube vel (unfelt) 0.455
+08:13:42 [babble] pushing  data 128000 | tracking (64 space-A worlds): last fs 0.228 (>0.9: 0.05) | P0 last 0.283
+08:18:57 model fit, normalized val MSE: joints (felt) 0.401, tips (felt) 0.187, cube pos (felt) 0.091, cube rot (felt) 0.205, cube vel (felt) 0.277, joints (unfelt) 0.418, tips (unfelt) 0.197, cube pos (unfelt) 0.092, cube rot (unfelt) 0.205, cube vel (unfelt) 0.278
+08:25:17 model fit, normalized val MSE: joints (felt) 0.446, tips (felt) 0.181, cube pos (felt) 0.097, cube rot (felt) 0.182, cube vel (felt) 0.258, joints (unfelt) 0.478, tips (unfelt) 0.199, cube pos (unfelt) 0.100, cube rot (unfelt) 0.185, cube vel (unfelt) 0.261
+08:31:34 model fit, normalized val MSE: joints (felt) 0.419, tips (felt) 0.144, cube pos (felt) 0.094, cube rot (felt) 0.165, cube vel (felt) 0.245, joints (unfelt) 0.485, tips (unfelt) 0.173, cube pos (unfelt) 0.098, cube rot (unfelt) 0.168, cube vel (unfelt) 0.248
+08:34:08 [play 3] pushing  data 320000 | tracking (64 space-A worlds): last fs 0.377 (>0.9: 0.14) | P0 last 0.434
+08:41:32 model fit, normalized val MSE: joints (felt) 0.364, tips (felt) 0.124, cube pos (felt) 0.105, cube rot (felt) 0.165, cube vel (felt) 0.270, joints (unfelt) 0.446, tips (unfelt) 0.154, cube pos (unfelt) 0.108, cube rot (unfelt) 0.166, cube vel (unfelt) 0.273
+08:48:26 model fit, normalized val MSE: joints (felt) 0.314, tips (felt) 0.106, cube pos (felt) 0.108, cube rot (felt) 0.174, cube vel (felt) 0.266, joints (unfelt) 0.400, tips (unfelt) 0.137, cube pos (unfelt) 0.113, cube rot (unfelt) 0.176, cube vel (unfelt) 0.271
+08:51:32 model fit, normalized val MSE: joints (felt) 0.272, tips (felt) 0.095, cube pos (felt) 0.116, cube rot (felt) 0.173, cube vel (felt) 0.280, joints (unfelt) 0.367, tips (unfelt) 0.125, cube pos (unfelt) 0.121, cube rot (unfelt) 0.177, cube vel (unfelt) 0.283
+08:52:43 [practice 3] pushing  data 512000 | tracking (64 space-A worlds): last fs 0.790 (>0.9: 0.45) | P0 last 0.877
+08:58:07 model fit, normalized val MSE: joints (felt) 0.250, tips (felt) 0.085, cube pos (felt) 0.112, cube rot (felt) 0.175, cube vel (felt) 0.270, joints (unfelt) 0.352, tips (unfelt) 0.116, cube pos (unfelt) 0.115, cube rot (unfelt) 0.180, cube vel (unfelt) 0.271
+09:03:36 model fit, normalized val MSE: joints (felt) 0.238, tips (felt) 0.076, cube pos (felt) 0.122, cube rot (felt) 0.176, cube vel (felt) 0.277, joints (unfelt) 0.346, tips (unfelt) 0.108, cube pos (unfelt) 0.124, cube rot (unfelt) 0.180, cube vel (unfelt) 0.278
+09:08:17 model fit, normalized val MSE: joints (felt) 0.215, tips (felt) 0.067, cube pos (felt) 0.122, cube rot (felt) 0.180, cube vel (felt) 0.272, joints (unfelt) 0.323, tips (unfelt) 0.100, cube pos (unfelt) 0.128, cube rot (unfelt) 0.185, cube vel (unfelt) 0.277
+09:15:39 model fit, normalized val MSE: joints (felt) 0.217, tips (felt) 0.061, cube pos (felt) 0.113, cube rot (felt) 0.171, cube vel (felt) 0.258, joints (unfelt) 0.344, tips (unfelt) 0.101, cube pos (unfelt) 0.120, cube rot (unfelt) 0.176, cube vel (unfelt) 0.262
+09:18:24 [consolidated] pushing  data 704000 | tracking (64 space-A worlds): last fs 0.884 (>0.9: 0.62) | P0 last 0.965
+09:18:41 learned; model saved

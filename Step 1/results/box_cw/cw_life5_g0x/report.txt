@@ -1,0 +1,69 @@
+== pushing: mean last fractional success and imagination per arm (P0-P11 where run) ==
+  fixed      n_protocols 12 | mean 0.784 | think 1.00 | energy at end 0.79
+  fixed_deep n_protocols  5 | mean 0.700 | think 3.75 | energy at end 0.64
+  rule       n_protocols 12 | mean 0.808 | think 3.48 | energy at end 0.78
+  emotion    n_protocols 12 | mean 0.804 | think 3.46 | energy at end 0.76
+  z_mean     n_protocols  5 | mean 0.700 | think 3.75 | energy at end 0.64
+C1  emotion - fixed: +0.014 [-0.015, +0.042] over 12 protocols; space B +0.017 [-0.036, +0.070]  => FAIL
+C1' the same score at <= 60% of the imagination: think 3.46 vs 1.00 (346%)  => FAIL
+C1d emotion - fixed at the deepest thinking: -0.005 [-0.057, +0.046] over P0, P6, P8, P9, P11; think 3.40 vs 3.75
+R1  emotion - rule: -0.008 [-0.034, +0.017] over 12 protocols; space B +0.003 [-0.048, +0.054]; think 3.46 vs 3.48, end energy 0.76 vs 0.78, deaths 7 vs 5  => no difference shown
+B1  emotion - z_mean: -0.012 [-0.067, +0.041] over P0, P6, P8, P9, P11  => not shown
+
+== picking: mean last fractional success and imagination per arm (P0-P11 where run) ==
+  fixed      n_protocols 12 | mean 0.008 | think 0.83 | energy at end 0.33
+  rule       n_protocols 12 | mean 0.055 | think 2.05 | energy at end 0.39
+
+== the life ==
+  life 1 pushing  fs 0.554 energy 0.74 wear 0.027 deaths 3 think 1.13 calls 656 care [0, 359, 101, 0] memory 16 kinds / 1089 touches
+  life 1 picking  fs 0.040 energy 0.41 wear 0.013 deaths 4 think 0.94 calls 494 care [0, 16, 2, 251] memory 21 kinds / 2142 touches
+  life 2 pushing  fs 0.540 energy 0.57 wear 0.039 deaths 31 think 0.54 calls 2998 care [0, 990, 9, 0] memory 30 kinds / 3689 touches
+  life 2 picking  fs 0.014 energy 0.33 wear 0.010 deaths 143 think 0.69 calls 1056 care [0, 177, 3, 308] memory 32 kinds / 4223 touches
+  life 3 pushing  fs 0.628 energy 0.45 wear 0.027 deaths 41 think 1.13 calls 1990 care [0, 298, 1, 0] memory 50 kinds / 5203 touches
+  life 3 picking  fs 0.027 energy 0.36 wear 0.010 deaths 18 think 1.41 calls 1538 care [0, 181, 0, 273] memory 59 kinds / 6705 touches
+  [life 3] pushing  tracking 0.786 think 3.30
+  [life 3] picking  tracking 0.002 think 2.25
+  life 4 pushing  fs 0.745 energy 0.43 wear 0.013 deaths 47 think 2.49 calls 4395 care [0, 727, 5, 0] memory 64 kinds / 7941 touches
+  life 4 picking  fs 0.038 energy 0.40 wear 0.009 deaths 97 think 2.11 calls 1996 care [0, 589, 5, 212] memory 64 kinds / 8682 touches
+  life 5 pushing  fs 0.735 energy 0.46 wear 0.014 deaths 28 think 2.03 calls 4136 care [0, 778, 4, 0] memory 64 kinds / 9345 touches
+  life 5 picking  fs 0.043 energy 0.25 wear 0.011 deaths 89 think 1.85 calls 2625 care [0, 11, 6, 182] memory 64 kinds / 10497 touches
+  life 6 pushing  fs 0.796 energy 0.62 wear 0.011 deaths 18 think 2.11 calls 771 care [0, 140, 0, 0] memory 64 kinds / 11087 touches
+  life 6 picking  fs 0.046 energy 0.36 wear 0.007 deaths 76 think 1.77 calls 692 care [0, 117, 1, 247] memory 64 kinds / 11920 touches
+  [life 6] pushing  tracking 0.882 think 1.10
+  [life 6] picking  tracking 0.003 think 1.41
+  [consolidated] pushing  tracking 0.847 think 2.98
+  [consolidated] picking  tracking 0.011 think 2.38
+
+== emergence (A), 400 lives recomputed ==
+A1  lag-20 autocorrelation: slow z 0.69, act scores 0.56  => FAIL
+A2  partial correlation of z . v with future drive (beyond current energy and wear): +0.35  => PASS
+A3' a shift dated at the first touch after it: Cohen's d 0.28 (n 270)
+A3  Cohen's d of |dz| after events: shift -0.11 (n 327), drop 0.52 (n 505), wear onset 1.01 (n 6550)  => FAIL
+A4  acts at +2 / -2 SD along the valence direction: think_high 0.69/0.85, cautious 0.69/0.05, hold 0.98/0.47, call 0.08/0.10  => PASS (cautious, hold)
+G4  thinking where the plan is unsettled (top quarter) 1.39 vs settled (bottom quarter) 1.42  => not shown
+G5  hold chosen while gripping 0.42 vs not gripping 0.49
+G6  thinking's learned worth (forecast drive at 50 / 250 steps, deep or light minus the default; < 0 = it helps):
+      plan unsettled  n   5353 | deep +0.0004 / -0.0299 | light +0.0117 / -0.0117 | chooses deep 0.62, light 0.12
+      plan settled    n   7979 | deep -0.0025 / -0.0293 | light +0.0028 / -0.0142 | chooses deep 0.63, light 0.16
+      needy           n   3625 | deep -0.0066 / +0.0111 | light -0.0073 / +0.0032 | chooses deep 0.45, light 0.26
+      sated           n  12344 | deep +0.0024 / -0.0433 | light +0.0087 / -0.0209 | chooses deep 0.69, light 0.10
+E'  the call emotion prefers (no exploration) and its learned worth (drive 50 on, call - silent):
+      needy, someone there   n   1797 | calls 0.26 | worth -0.0158
+      sated, someone there   n   9787 | calls 0.57 | worth +0.0083
+      needy, alone           n   1828 | calls 0.00 | worth +0.0000
+      sated, alone           n   2557 | calls 0.00 | worth +0.0000
+E0  call rate with someone there 0.394 vs alone 0.378  => not shown
+E1  call rate when needy (energy < 0.3) 0.317 vs sated (> 0.6) 0.407: ratio 0.8  => FAIL
+E2  call rate young (age <= 200) 0.188 vs old (>= 780) 0.592  => FAIL
+== memory: 64 kinds, 13422 touches ==
+M1  after a drop, the next grip on that kind: +0.13 mm; next touch dropped 0.33 (n 596)
+the parent's learned relief in pushing by care (rows none/feed/soothe/guide) x age band:
+[[  nan   nan   nan   nan]
+ [0.014 0.026 0.059 0.077]
+ [0.001 0.001 0.001 0.   ]
+ [  nan   nan   nan   nan]]
+the parent's learned relief in picking by care (rows none/feed/soothe/guide) x age band:
+[[  nan   nan   nan   nan]
+ [0.014 0.034 0.066 0.038]
+ [0.001 0.001 0.001 0.001]
+ [0.061 0.029 0.071 0.   ]]

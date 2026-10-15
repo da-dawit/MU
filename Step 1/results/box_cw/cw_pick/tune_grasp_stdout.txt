@@ -1,0 +1,4 @@
+{"variant": {"synergy": true, "H": 20}, "last": 0.009098566137254238, "solved": 0.0, "full": 0.009658926166594028, "jumps": 0, "seconds": 617}
+{"variant": {"synergy": true, "H": 20, "aim": "grasp", "approach_first": true}, "last": 0.0075560156255960464, "solved": 0.0, "full": 0.008349318988621235, "jumps": 0, "seconds": 544}
+{"variant": {"synergy": true, "H": 20, "aim": "grasp", "approach_first": true, "stuck": "any"}, "last": 0.008937114849686623, "solved": 0.0, "full": 0.009254289790987968, "jumps": 256, "seconds": 549}
+{"variant": {"synergy": true, "H": 20, "aim": "grasp", "approach_first": true, "jump_len": 20}, "last": 0.009959354996681213, "solved": 0.0, "full": 0.010372034274041653, "jumps": 1, "seconds": 544}

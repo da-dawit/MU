@@ -1,0 +1,13 @@
+05:20:23 picking rule       P0  : last fs 0.000 | think 1.69 | energy 0.25 | 283s
+05:24:36 picking rule       P1  : last fs 0.000 | think 1.66 | energy 0.27 | 253s
+05:28:41 picking rule       P2  : last fs 0.000 | think 1.70 | energy 0.27 | 245s
+05:32:56 picking rule       P3  : last fs 0.000 | think 1.88 | energy 0.29 | 255s
+05:38:55 picking rule       P4  : last fs 0.000 | think 2.14 | energy 0.40 | 359s
+05:45:12 picking rule       P5  : last fs 0.153 | think 2.46 | energy 0.57 | 377s
+05:50:54 picking rule       P6  : last fs 0.086 | think 2.03 | energy 0.41 | 342s
+05:57:42 picking rule       P7  : last fs 0.241 | think 2.58 | energy 0.66 | 408s
+06:03:24 picking rule       P8  : last fs 0.047 | think 1.95 | energy 0.37 | 342s
+06:08:48 picking rule       P9  : last fs 0.040 | think 1.88 | energy 0.35 | 324s
+06:15:02 picking rule       P10 : last fs 0.070 | think 2.49 | energy 0.51 | 374s
+06:20:57 picking rule       P11 : last fs 0.027 | think 2.19 | energy 0.36 | 355s
+06:20:57 picking rule: mean last fs 0.055, mean think 2.05

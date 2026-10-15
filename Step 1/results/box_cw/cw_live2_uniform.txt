@@ -1,0 +1,13 @@
+uniform  episode 1: last fs 0.796 | 198s
+uniform  episode 2: last fs 0.738 | 397s
+uniform  episode 3: last fs 0.749 | 571s
+uniform  episode 4: last fs 0.735 | 740s
+uniform  episode 5: last fs 0.709 | 907s
+uniform  episode 6: last fs 0.701 | 1065s
+uniform  episode 7: last fs 0.755 | 1201s
+uniform  episode 8: last fs 0.700 | 1354s
+uniform  episode 9: last fs 0.690 | 1521s
+uniform  episode 10: last fs 0.684 | 1665s
+uniform  episode 11: last fs 0.591 | 1803s
+uniform  episode 12: last fs 0.595 | 1944s
+uniform  life mean 0.704 | space A after 0.798

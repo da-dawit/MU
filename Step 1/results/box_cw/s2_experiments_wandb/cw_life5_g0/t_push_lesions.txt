@@ -1,0 +1,4 @@
+00:39:19 pushing z_shuffle  P0  : last fs 0.933 | think 2.82 | energy 0.38 | 2122s
+01:08:28 pushing z_shuffle  P6  : last fs 0.726 | think 3.00 | energy 0.29 | 1749s
+01:32:09 pushing z_shuffle  P8  : last fs 0.619 | think 2.95 | energy 0.25 | 1421s
+01:47:31 pushing z_shuffle  P9  : last fs 0.548 | think 2.88 | energy 0.21 | 923s

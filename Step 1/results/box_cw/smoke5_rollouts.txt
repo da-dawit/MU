@@ -1,0 +1,1 @@
+{"task": "pushing", "pick": "first", "worlds": {"P0": 0}, "final": {"fixed": {"P0": 0.737}, "emotion": {"P0": 0.0}}, "scored": {"P0": {"emotion": null, "fixed": null}}}

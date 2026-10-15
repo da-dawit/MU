@@ -1,0 +1,178 @@
+[
+ {
+  "calls": 2,
+  "care": [
+   0,
+   1,
+   0,
+   0
+  ],
+  "deaths": 0,
+  "shifts": 4,
+  "think": 0.94921875,
+  "energy": 0.6978061199188232,
+  "wear": 0.017136838287115097,
+  "heard": 10,
+  "unsettled": 0.004922682991309557,
+  "away": 0.5,
+  "relief": [
+   0.0,
+   0.0299,
+   0.0,
+   0.0
+  ],
+  "F_last": 0.1640339344739914,
+  "fs_mean": 0.12411417067050934,
+  "effort": 2.1098320484161377,
+  "call_needy": 0.0,
+  "call_sated": 0.0625,
+  "call_alone": 0.0625,
+  "needy_frac": 0.0,
+  "task": "pushing",
+  "round": 1,
+  "lives": 0,
+  "mem_kinds": 2,
+  "mem_events": 10
+ },
+ {
+  "calls": 2,
+  "care": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "deaths": 0,
+  "shifts": 4,
+  "think": 0.791015625,
+  "energy": 0.7996270656585693,
+  "wear": 0.01620269939303398,
+  "heard": 0,
+  "unsettled": 0.004427051557286177,
+  "away": 0.75,
+  "relief": [
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "F_last": 0.1259685605764389,
+  "fs_mean": 0.13803458213806152,
+  "effort": 1.728126883506775,
+  "call_needy": 0.0,
+  "call_sated": 0.0,
+  "call_alone": 0.08333333333333333,
+  "needy_frac": 0.0,
+  "task": "picking",
+  "round": 1,
+  "lives": 0,
+  "mem_kinds": 3,
+  "mem_events": 15
+ },
+ {
+  "stage": "life 1",
+  "task": "pushing",
+  "track_last": 0.15464965999126434,
+  "think": 0.78125
+ },
+ {
+  "stage": "life 1",
+  "task": "picking",
+  "track_last": 0.0,
+  "think": 0.6510416511446238
+ },
+ {
+  "calls": 11,
+  "care": [
+   0,
+   0,
+   1,
+   6
+  ],
+  "deaths": 0,
+  "shifts": 2,
+  "think": 1.421875,
+  "energy": 0.5213074684143066,
+  "wear": 0.01853168196976185,
+  "heard": 70,
+  "unsettled": 0.007603754062438383,
+  "away": 0.25,
+  "relief": [
+   0.0,
+   0.0,
+   0.0001,
+   0.0129
+  ],
+  "F_last": 0.11254052817821503,
+  "fs_mean": 0.11040455102920532,
+  "effort": 2.1178746223449707,
+  "call_needy": 0.0,
+  "call_sated": 0.5,
+  "call_alone": 0.5,
+  "needy_frac": 0.0,
+  "task": "pushing",
+  "round": 2,
+  "lives": 0,
+  "mem_kinds": 3,
+  "mem_events": 36
+ },
+ {
+  "calls": 11,
+  "care": [
+   0,
+   2,
+   0,
+   5
+  ],
+  "deaths": 0,
+  "shifts": 1,
+  "think": 1.4680989980697632,
+  "energy": 0.6274905800819397,
+  "wear": 0.033133093267679214,
+  "heard": 70,
+  "unsettled": 0.005975591229798738,
+  "away": 0.375,
+  "relief": [
+   0.0,
+   0.0419,
+   0.0,
+   0.0
+  ],
+  "F_last": 0.0,
+  "fs_mean": 0.0021315638441592455,
+  "effort": 2.965170383453369,
+  "call_needy": 0.0,
+  "call_sated": 0.5,
+  "call_alone": 0.3333333333333333,
+  "needy_frac": 0.0,
+  "task": "picking",
+  "round": 2,
+  "lives": 0,
+  "mem_kinds": 3,
+  "mem_events": 44
+ },
+ {
+  "stage": "life 2",
+  "task": "pushing",
+  "track_last": 0.1802377998828888,
+  "think": 1.0
+ },
+ {
+  "stage": "life 2",
+  "task": "picking",
+  "track_last": 0.0,
+  "think": 0.8333333134651184
+ },
+ {
+  "stage": "consolidated",
+  "task": "pushing",
+  "track_last": 0.1650899052619934,
+  "think": 1.0
+ },
+ {
+  "stage": "consolidated",
+  "task": "picking",
+  "track_last": 0.01553361490368843,
+  "think": 0.8333333134651184
+ }
+]

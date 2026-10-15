@@ -1,0 +1,1 @@
+scripts/run_queue_cw.sh: line 45:  2604 Killed                  $PY scripts/cw_run2.py --out $R/cw_v23 --split 1 --practice 8 --final 200 --ablate 0 --mind "$MIND22" > $R/cw_v23_stdout.txt 2>&1

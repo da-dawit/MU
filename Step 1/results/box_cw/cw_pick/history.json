@@ -1,0 +1,98 @@
+[
+ {
+  "stage": "explore",
+  "data": 128000,
+  "episodes": 512,
+  "track_last": 0.0001734816760290414,
+  "track_solved": 0.0,
+  "track_full": 0.0015853091608732939,
+  "random_body": 0.0,
+  "own_body": 0.0003469633520580828,
+  "p0_last": 0.0,
+  "jumps": 43
+ },
+ {
+  "stage": "play 1",
+  "data": 192000,
+  "episodes": 768,
+  "track_last": 0.0012381096603348851,
+  "track_solved": 0.0,
+  "track_full": 0.0016751921502873302,
+  "random_body": 0.0,
+  "own_body": 0.0024762193206697702,
+  "p0_last": 0.0,
+  "jumps": 29
+ },
+ {
+  "stage": "play 2",
+  "data": 256000,
+  "episodes": 1024,
+  "track_last": 0.0009695119224488735,
+  "track_solved": 0.0,
+  "track_full": 0.0020027095451951027,
+  "random_body": 0.0,
+  "own_body": 0.001939023844897747,
+  "p0_last": 0.0,
+  "jumps": 18
+ },
+ {
+  "stage": "play 3",
+  "data": 320000,
+  "episodes": 1280,
+  "track_last": 0.0,
+  "track_solved": 0.0,
+  "track_full": 0.0008271945989690721,
+  "random_body": 0.0,
+  "own_body": 0.0,
+  "p0_last": 0.0,
+  "jumps": 32
+ },
+ {
+  "stage": "practice 1",
+  "data": 384000,
+  "episodes": 1536,
+  "track_last": 0.0010864463401958346,
+  "track_solved": 0.0,
+  "track_full": 0.0028582417871803045,
+  "random_body": 0.0,
+  "own_body": 0.0021728926803916693,
+  "p0_last": 0.0,
+  "jumps": 14
+ },
+ {
+  "stage": "practice 2",
+  "data": 448000,
+  "episodes": 1792,
+  "track_last": 0.0032196305692195892,
+  "track_solved": 0.0,
+  "track_full": 0.003250707872211933,
+  "random_body": 0.0,
+  "own_body": 0.0064392611384391785,
+  "p0_last": 0.0,
+  "jumps": 7
+ },
+ {
+  "stage": "practice 3",
+  "data": 512000,
+  "episodes": 2048,
+  "track_last": 0.003993431571871042,
+  "track_solved": 0.0,
+  "track_full": 0.004914671648293734,
+  "random_body": 0.0,
+  "own_body": 0.007986863143742085,
+  "p0_last": 0.0,
+  "jumps": 0
+ },
+ {
+  "stage": "practice 4",
+  "data": 576000,
+  "episodes": 2304,
+  "track_last": 0.0038542465772479773,
+  "track_solved": 0.0,
+  "track_full": 0.004160616546869278,
+  "random_body": 0.0,
+  "own_body": 0.0077084931544959545,
+  "p0_last": 0.0,
+  "jumps": 1
+ }
+]

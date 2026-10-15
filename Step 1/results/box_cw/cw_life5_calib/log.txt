@@ -1,0 +1,17 @@
+08:03:47 MU v4 life: tasks ['pushing', 'picking'], 256 robots each, caregiver answer, invulnerable False, fixed True, body BodyParams(delta0=0.001, k_m=0.001, tau_ref=0.36, k_t=0.001, k_f=0.006, k_c=0.002, k_w=0.0008, phi_comfort=2.0, phi_ref=2.0, k_i=0.02, v_imp=0.3, eta=0.0005, rest_heal=0.05, c_w=0.5, e_born=0.8, e_test=0.7, dt=0.04, contact_on=0.2)
+08:03:59 babbled 128000 transitions in 12s
+08:04:09 model fit, normalized val MSE: joints (felt) 0.172, tips (felt) 0.087, cube pos (felt) 0.152, cube rot (felt) 0.317, cube vel (felt) 0.438, joints (unfelt) 0.175, tips (unfelt) 0.090, cube pos (unfelt) 0.153, cube rot (unfelt) 0.318, cube vel (unfelt) 0.439
+08:06:21 model fit, normalized val MSE: joints (felt) 0.578, tips (felt) 0.265, cube pos (felt) 0.105, cube rot (felt) 0.186, cube vel (felt) 0.271, joints (unfelt) 0.593, tips (unfelt) 0.277, cube pos (unfelt) 0.111, cube rot (unfelt) 0.189, cube vel (unfelt) 0.276
+08:09:00 [life 1] pushing  last fs 0.178 | energy 0.22 wear 0.016 deaths 152 | think 1.00 | calls 0 care [0, 0, 0, 0] | shifts 68 | memory 42 kinds, 367 touches
+08:11:11 [life 1] picking  last fs 0.014 | energy 0.07 wear 0.011 deaths 106 | think 0.83 | calls 0 care [0, 0, 0, 0] | shifts 86 | memory 57 kinds, 1161 touches
+08:12:08 model fit, normalized val MSE: joints (felt) 0.370, tips (felt) 0.141, cube pos (felt) 0.116, cube rot (felt) 0.196, cube vel (felt) 0.286, joints (unfelt) 0.414, tips (unfelt) 0.160, cube pos (unfelt) 0.119, cube rot (unfelt) 0.199, cube vel (unfelt) 0.289
+08:12:08 body sense fit, R^2 effort 0.84 0.84 0.80 | force 0.32 0.44 0.60
+08:12:57 affect fit on 512 lives (115884 steps), 1500 steps: loss 0.05522
+08:15:46 [life 2] pushing  last fs 0.469 | energy 0.50 wear 0.028 deaths 67 | think 1.00 | calls 0 care [0, 0, 0, 0] | shifts 76 | memory 64 kinds, 1949 touches
+08:18:11 [life 2] picking  last fs 0.029 | energy 0.01 wear 0.018 deaths 227 | think 0.83 | calls 0 care [0, 0, 0, 0] | shifts 80 | memory 64 kinds, 2805 touches
+08:19:26 model fit, normalized val MSE: joints (felt) 0.278, tips (felt) 0.090, cube pos (felt) 0.117, cube rot (felt) 0.196, cube vel (felt) 0.288, joints (unfelt) 0.340, tips (unfelt) 0.112, cube pos (unfelt) 0.118, cube rot (unfelt) 0.198, cube vel (unfelt) 0.290
+08:19:27 body sense fit, R^2 effort 0.84 0.85 0.81 | force 0.35 0.50 0.63
+08:20:16 affect fit on 770 lives (200544 steps), 1500 steps: loss 0.06465
+08:20:16 CALIBRATION: effort mean 1.878, while touching 2.076; fractional success 0.173; grip force median 1.57 N; deaths 552
+08:20:16 CALIBRATION suggested --body '{"delta0": 0.001, "k_m": 0.0005324, "k_t": 0.0011054, "k_f": 0.0179888, "phi_comfort": 1.57398, "phi_ref": 1.57398, "k_w": 0.0008}'
+08:20:20 life lived; everything saved

@@ -1,0 +1,18 @@
+06:25:24 picking emotion    P0  : last fs 0.000 | think 0.82 | energy 0.28 | 254s
+06:29:40 picking emotion    P1  : last fs 0.000 | think 0.96 | energy 0.22 | 256s
+06:33:33 picking emotion    P2  : last fs 0.000 | think 0.71 | energy 0.19 | 233s
+06:37:47 picking emotion    P3  : last fs 0.000 | think 0.88 | energy 0.25 | 254s
+06:41:55 picking emotion    P4  : last fs 0.000 | think 0.83 | energy 0.26 | 247s
+06:46:28 picking emotion    P5  : last fs 0.165 | think 1.13 | energy 0.53 | 273s
+06:50:53 picking emotion    P6  : last fs 0.084 | think 1.02 | energy 0.37 | 266s
+06:55:03 picking emotion    P7  : last fs 0.220 | think 0.89 | energy 0.61 | 249s
+W1015 06:55:08.386000 15582 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] torch._dynamo hit config.recompile_limit (8)
+W1015 06:55:08.386000 15582 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8]    function: 'step' (/root/igen_q/Step 1/scripts/../step1/external/cw_mu2.py:236)
+W1015 06:55:08.386000 15582 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8]    last reason: 0/1: tensor 'a' size mismatch at index 1. expected 3200, actual 64000
+W1015 06:55:08.386000 15582 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] To log all recompilation reasons, use TORCH_LOGS="recompiles".
+W1015 06:55:08.386000 15582 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] To diagnose recompilation issues, see https://docs.pytorch.org/docs/main/user_guide/torch_compiler/compile/programming_model.recompilation.html
+06:59:33 picking emotion    P8  : last fs 0.036 | think 0.98 | energy 0.30 | 270s
+07:04:01 picking emotion    P9  : last fs 0.039 | think 1.12 | energy 0.31 | 268s
+07:08:58 picking emotion    P10 : last fs 0.072 | think 1.16 | energy 0.45 | 297s
+07:15:12 picking emotion    P11 : last fs 0.009 | think 1.87 | energy 0.21 | 374s
+07:15:12 picking emotion: mean last fs 0.052, mean think 1.03

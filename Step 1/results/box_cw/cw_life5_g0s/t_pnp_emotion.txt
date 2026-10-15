@@ -1,0 +1,18 @@
+W1015 10:29:09.513000 40765 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] torch._dynamo hit config.recompile_limit (8)
+W1015 10:29:09.513000 40765 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8]    function: 'step' (/root/igen_q/Step 1/scripts/../step1/external/cw_mu2.py:236)
+W1015 10:29:09.513000 40765 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8]    last reason: 0/7: tensor 'a' size mismatch at index 1. expected 32000, actual 3200
+W1015 10:29:09.513000 40765 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] To log all recompilation reasons, use TORCH_LOGS="recompiles".
+W1015 10:29:09.513000 40765 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] To diagnose recompilation issues, see https://docs.pytorch.org/docs/main/user_guide/torch_compiler/compile/programming_model.recompilation.html
+10:33:42 pick_and_place emotion    P0  : last fs 0.020 | think 1.67 | energy 0.06 | 362s
+10:38:36 pick_and_place emotion    P1  : last fs 0.000 | think 1.52 | energy 0.08 | 293s
+10:45:18 pick_and_place emotion    P2  : last fs 0.000 | think 1.92 | energy 0.06 | 402s
+10:49:17 pick_and_place emotion    P3  : last fs 0.000 | think 1.55 | energy 0.07 | 240s
+10:53:28 pick_and_place emotion    P4  : last fs 0.020 | think 1.79 | energy 0.07 | 251s
+10:57:31 pick_and_place emotion    P5  : last fs 0.000 | think 1.55 | energy 0.07 | 243s
+11:01:50 pick_and_place emotion    P6  : last fs 0.000 | think 1.75 | energy 0.07 | 259s
+11:04:39 pick_and_place emotion    P7  : last fs 0.000 | think 1.74 | energy 0.06 | 168s
+11:07:15 pick_and_place emotion    P8  : last fs 0.000 | think 1.61 | energy 0.09 | 157s
+11:09:58 pick_and_place emotion    P9  : last fs 0.000 | think 1.71 | energy 0.09 | 163s
+11:13:10 pick_and_place emotion    P10 : last fs 0.000 | think 1.84 | energy 0.05 | 192s
+11:17:09 pick_and_place emotion    P11 : last fs 0.000 | think 2.17 | energy 0.03 | 239s
+11:17:09 pick_and_place emotion: mean last fs 0.003, mean think 1.74

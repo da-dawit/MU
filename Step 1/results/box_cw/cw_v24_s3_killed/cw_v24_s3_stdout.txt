@@ -1,0 +1,18 @@
+23:35:27 wandb off: UsageError No API key configured. Use `wandb login` to log in.
+23:35:34 256 + 80 simulators; device cuda
+23:35:55 explored 128000 transitions in 22s
+23:37:24 model fit, normalized val MSE: joints (felt) 0.239, tips (felt) 0.120, cube pos (felt) 0.417, cube rot (felt) 0.571, cube vel (felt) 0.732, joints (unfelt) 0.322, tips (unfelt) 0.144, cube pos (unfelt) 0.425, cube rot (unfelt) 0.580, cube vel (unfelt) 0.738
+23:37:24 trained 89s
+23:47:54 [explore] data 128000 | tracking (64 space-A worlds): last fs 0.487 (>0.9: 0.14; random body 0.501, own body 0.473), full 0.474 | P0 last 0.640 | jumps 41
+00:02:28 model fit, normalized val MSE: joints (felt) 0.218, tips (felt) 0.094, cube pos (felt) 0.340, cube rot (felt) 0.472, cube vel (felt) 0.581, joints (unfelt) 0.303, tips (unfelt) 0.121, cube pos (unfelt) 0.344, cube rot (unfelt) 0.471, cube vel (unfelt) 0.581
+00:13:03 [play 1] data 192000 | tracking (64 space-A worlds): last fs 0.652 (>0.9: 0.31; random body 0.596, own body 0.707), full 0.618 | P0 last 0.670 | jumps 10
+00:27:59 model fit, normalized val MSE: joints (felt) 0.189, tips (felt) 0.077, cube pos (felt) 0.403, cube rot (felt) 0.560, cube vel (felt) 0.695, joints (unfelt) 0.282, tips (unfelt) 0.108, cube pos (unfelt) 0.401, cube rot (unfelt) 0.556, cube vel (unfelt) 0.694
+00:37:05 [play 2] data 256000 | tracking (64 space-A worlds): last fs 0.732 (>0.9: 0.39; random body 0.743, own body 0.722), full 0.664 | P0 last 0.734 | jumps 5
+00:50:10 model fit, normalized val MSE: joints (felt) 0.182, tips (felt) 0.072, cube pos (felt) 0.398, cube rot (felt) 0.564, cube vel (felt) 0.711, joints (unfelt) 0.283, tips (unfelt) 0.106, cube pos (unfelt) 0.398, cube rot (unfelt) 0.564, cube vel (unfelt) 0.714
+00:59:01 [play 3] data 320000 | tracking (64 space-A worlds): last fs 0.795 (>0.9: 0.42; random body 0.803, own body 0.786), full 0.717 | P0 last 0.903 | jumps 4
+01:15:03 model fit, normalized val MSE: joints (felt) 0.153, tips (felt) 0.058, cube pos (felt) 0.391, cube rot (felt) 0.503, cube vel (felt) 0.662, joints (unfelt) 0.251, tips (unfelt) 0.091, cube pos (unfelt) 0.389, cube rot (unfelt) 0.500, cube vel (unfelt) 0.664
+01:24:02 [practice 1] data 384000 | tracking (64 space-A worlds): last fs 0.813 (>0.9: 0.48; random body 0.839, own body 0.787), full 0.725 | P0 last 0.694 | jumps 4
+01:40:13 model fit, normalized val MSE: joints (felt) 0.137, tips (felt) 0.047, cube pos (felt) 0.368, cube rot (felt) 0.484, cube vel (felt) 0.613, joints (unfelt) 0.235, tips (unfelt) 0.078, cube pos (unfelt) 0.372, cube rot (unfelt) 0.489, cube vel (unfelt) 0.617
+01:49:06 [practice 2] data 448000 | tracking (64 space-A worlds): last fs 0.816 (>0.9: 0.52; random body 0.750, own body 0.882), full 0.753 | P0 last 0.956 | jumps 4
+02:05:24 model fit, normalized val MSE: joints (felt) 0.121, tips (felt) 0.042, cube pos (felt) 0.359, cube rot (felt) 0.468, cube vel (felt) 0.608, joints (unfelt) 0.219, tips (unfelt) 0.072, cube pos (unfelt) 0.362, cube rot (unfelt) 0.472, cube vel (unfelt) 0.613
+02:14:19 [practice 3] data 512000 | tracking (64 space-A worlds): last fs 0.777 (>0.9: 0.42; random body 0.780, own body 0.774), full 0.726 | P0 last 0.853 | jumps 6

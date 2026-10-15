@@ -1,0 +1,13 @@
+10:41:26 pick_and_place fixed      P0  : last fs 0.000 | think 0.83 | energy 0.12 | 150s
+10:43:41 pick_and_place fixed      P1  : last fs 0.016 | think 0.83 | energy 0.11 | 135s
+10:45:34 pick_and_place fixed      P2  : last fs 0.000 | think 0.83 | energy 0.13 | 113s
+10:47:23 pick_and_place fixed      P3  : last fs 0.000 | think 0.83 | energy 0.12 | 109s
+10:49:14 pick_and_place fixed      P4  : last fs 0.018 | think 0.83 | energy 0.13 | 111s
+10:51:03 pick_and_place fixed      P5  : last fs 0.018 | think 0.83 | energy 0.14 | 109s
+10:52:54 pick_and_place fixed      P6  : last fs 0.000 | think 0.83 | energy 0.14 | 110s
+10:54:43 pick_and_place fixed      P7  : last fs 0.018 | think 0.83 | energy 0.13 | 109s
+10:56:33 pick_and_place fixed      P8  : last fs 0.000 | think 0.83 | energy 0.18 | 110s
+10:58:25 pick_and_place fixed      P9  : last fs 0.000 | think 0.83 | energy 0.16 | 112s
+11:00:13 pick_and_place fixed      P10 : last fs 0.000 | think 0.83 | energy 0.07 | 109s
+11:02:05 pick_and_place fixed      P11 : last fs 0.003 | think 0.83 | energy 0.08 | 112s
+11:02:05 pick_and_place fixed: mean last fs 0.006, mean think 0.83

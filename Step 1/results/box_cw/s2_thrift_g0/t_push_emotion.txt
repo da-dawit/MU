@@ -1,0 +1,13 @@
+16:55:09 pushing emotion    P0  : last fs 0.922 | think 0.58 | energy 0.93 | 323s
+17:01:26 pushing emotion    P1  : last fs 0.930 | think 0.60 | energy 0.94 | 377s
+17:06:58 pushing emotion    P2  : last fs 0.928 | think 0.57 | energy 0.95 | 332s
+17:12:06 pushing emotion    P3  : last fs 0.851 | think 0.56 | energy 0.89 | 308s
+17:17:20 pushing emotion    P4  : last fs 0.882 | think 0.58 | energy 0.90 | 315s
+17:23:06 pushing emotion    P5  : last fs 0.914 | think 0.61 | energy 0.97 | 345s
+17:28:02 pushing emotion    P6  : last fs 0.462 | think 0.42 | energy 0.46 | 297s
+17:32:55 pushing emotion    P7  : last fs 0.827 | think 0.57 | energy 0.90 | 293s
+17:38:01 pushing emotion    P8  : last fs 0.483 | think 0.44 | energy 0.49 | 306s
+17:42:56 pushing emotion    P9  : last fs 0.426 | think 0.44 | energy 0.44 | 295s
+17:48:06 pushing emotion    P10 : last fs 0.773 | think 0.55 | energy 0.79 | 310s
+17:52:47 pushing emotion    P11 : last fs 0.549 | think 0.37 | energy 0.49 | 281s
+17:52:47 pushing emotion: mean last fs 0.745, mean think 0.53

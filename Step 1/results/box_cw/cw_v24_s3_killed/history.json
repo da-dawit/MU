@@ -1,0 +1,86 @@
+[
+ {
+  "stage": "explore",
+  "data": 128000,
+  "episodes": 512,
+  "track_last": 0.48734962940216064,
+  "track_solved": 0.140625,
+  "track_full": 0.47390374541282654,
+  "random_body": 0.5012760162353516,
+  "own_body": 0.4734233617782593,
+  "p0_last": 0.6397842168807983,
+  "jumps": 41
+ },
+ {
+  "stage": "play 1",
+  "data": 192000,
+  "episodes": 768,
+  "track_last": 0.6515767574310303,
+  "track_solved": 0.3125,
+  "track_full": 0.6177192330360413,
+  "random_body": 0.5960637331008911,
+  "own_body": 0.7070897817611694,
+  "p0_last": 0.6696696281433105,
+  "jumps": 10
+ },
+ {
+  "stage": "play 2",
+  "data": 256000,
+  "episodes": 1024,
+  "track_last": 0.7323552966117859,
+  "track_solved": 0.390625,
+  "track_full": 0.6637011766433716,
+  "random_body": 0.7426537275314331,
+  "own_body": 0.7220568060874939,
+  "p0_last": 0.7336552143096924,
+  "jumps": 5
+ },
+ {
+  "stage": "play 3",
+  "data": 320000,
+  "episodes": 1280,
+  "track_last": 0.7945395708084106,
+  "track_solved": 0.421875,
+  "track_full": 0.7166526317596436,
+  "random_body": 0.8033091425895691,
+  "own_body": 0.7857699990272522,
+  "p0_last": 0.9030454158782959,
+  "jumps": 4
+ },
+ {
+  "stage": "practice 1",
+  "data": 384000,
+  "episodes": 1536,
+  "track_last": 0.8131916522979736,
+  "track_solved": 0.484375,
+  "track_full": 0.725479006767273,
+  "random_body": 0.8394674062728882,
+  "own_body": 0.7869160175323486,
+  "p0_last": 0.6944056749343872,
+  "jumps": 4
+ },
+ {
+  "stage": "practice 2",
+  "data": 448000,
+  "episodes": 1792,
+  "track_last": 0.8160442113876343,
+  "track_solved": 0.515625,
+  "track_full": 0.7533318996429443,
+  "random_body": 0.7499346733093262,
+  "own_body": 0.8821538686752319,
+  "p0_last": 0.9559010863304138,
+  "jumps": 4
+ },
+ {
+  "stage": "practice 3",
+  "data": 512000,
+  "episodes": 2048,
+  "track_last": 0.7767245769500732,
+  "track_solved": 0.421875,
+  "track_full": 0.7256796956062317,
+  "random_body": 0.7799321413040161,
+  "own_body": 0.7735170125961304,
+  "p0_last": 0.8534750938415527,
+  "jumps": 6
+ }
+]

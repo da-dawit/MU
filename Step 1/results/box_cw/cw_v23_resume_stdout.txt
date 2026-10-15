@@ -1,0 +1,10 @@
+23:38:20 wandb off: UsageError No API key configured. Use `wandb login` to log in.
+23:38:21 evaluating the saved model results/cw_v23/model.pt
+23:38:21 resuming: {'MU': ['P0', 'P1', 'P2', 'P3']}
+00:05:01 MU                   P4  : last fs 0.932 ± 0.144 | full 0.856 | last-int 0.888 | >0.9 0.80 | jumps 4 | 1597s
+00:31:17 MU                   P5  : last fs 0.929 ± 0.169 | full 0.868 | last-int 0.887 | >0.9 0.81 | jumps 4 | 1576s
+00:54:00 MU                   P6  : last fs 0.688 ± 0.385 | full 0.583 | last-int 0.658 | >0.9 0.52 | jumps 11 | 1364s
+01:16:54 MU                   P7  : last fs 0.892 ± 0.180 | full 0.842 | last-int 0.855 | >0.9 0.69 | jumps 1 | 1373s
+01:39:46 MU                   P8  : last fs 0.573 ± 0.414 | full 0.494 | last-int 0.546 | >0.9 0.41 | jumps 19 | 1373s
+02:02:21 MU                   P9  : last fs 0.438 ± 0.418 | full 0.381 | last-int 0.419 | >0.9 0.25 | jumps 11 | 1354s
+02:25:22 MU                   P10 : last fs 0.779 ± 0.252 | full 0.730 | last-int 0.747 | >0.9 0.43 | jumps 6 | 1381s

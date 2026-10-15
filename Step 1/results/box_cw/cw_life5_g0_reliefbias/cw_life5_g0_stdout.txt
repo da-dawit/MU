@@ -1,0 +1,33 @@
+04:10:29 MU v4 life: tasks ['pushing', 'picking'], 256 robots each, caregiver answer, invulnerable False, fixed False, bodies pushing BodyParams(delta0=0.001, k_m=0.000665, tau_ref=0.36, k_t=0.00106, k_f=0.00484, k_c=0.1, k_w=0.0008, phi_comfort=1.67, phi_ref=1.67, k_i=0.02, v_imp=0.3, eta=0.0005, rest_heal=0.05, c_w=0.5, e_born=0.8, e_test=0.7, dt=0.04, contact_on=0.2); picking BodyParams(delta0=0.001, k_m=0.000665, tau_ref=0.36, k_t=0.00106, k_f=0.1, k_c=0.1, k_w=0.0008, phi_comfort=1.67, phi_ref=1.67, k_i=0.02, v_imp=0.3, eta=0.0005, rest_heal=0.05, c_w=0.5, e_born=0.8, e_test=0.7, dt=0.04, contact_on=0.2)
+04:11:04 babbled 256000 transitions in 35s
+04:11:21 model fit, normalized val MSE: joints (felt) 0.165, tips (felt) 0.070, cube pos (felt) 0.135, cube rot (felt) 0.299, cube vel (felt) 0.420, joints (unfelt) 0.171, tips (unfelt) 0.075, cube pos (unfelt) 0.135, cube rot (unfelt) 0.299, cube vel (unfelt) 0.420
+04:14:06 model fit, normalized val MSE: joints (felt) 0.463, tips (felt) 0.180, cube pos (felt) 0.112, cube rot (felt) 0.231, cube vel (felt) 0.339, joints (unfelt) 0.479, tips (unfelt) 0.189, cube pos (unfelt) 0.116, cube rot (unfelt) 0.234, cube vel (unfelt) 0.343
+04:17:05 model fit, normalized val MSE: joints (felt) 0.447, tips (felt) 0.152, cube pos (felt) 0.160, cube rot (felt) 0.265, cube vel (felt) 0.406, joints (unfelt) 0.508, tips (unfelt) 0.174, cube pos (unfelt) 0.164, cube rot (unfelt) 0.267, cube vel (unfelt) 0.412
+04:20:19 model fit, normalized val MSE: joints (felt) 0.438, tips (felt) 0.142, cube pos (felt) 0.181, cube rot (felt) 0.277, cube vel (felt) 0.446, joints (unfelt) 0.541, tips (unfelt) 0.171, cube pos (unfelt) 0.236, cube rot (unfelt) 0.289, cube vel (unfelt) 0.470
+04:24:17 [life 1] pushing  last fs 0.627 (mean 0.558) | energy 0.51 (needy 8%) wear 0.020 deaths 37 | effort 1.58 think 1.13 | calls 644 (rate needy 0.09, sated 0.10) care [0, 165, 58, 0] | shifts 62 | memory 15 kinds, 888 touches
+04:27:36 [life 1] picking  last fs 0.015 (mean 0.023) | energy 0.11 (needy 30%) wear 0.009 deaths 170 | effort 1.36 think 0.94 | calls 545 (rate needy 0.10, sated 0.10) care [0, 0, 0, 128] | shifts 74 | memory 22 kinds, 2182 touches
+04:29:14 model fit, normalized val MSE: joints (felt) 0.367, tips (felt) 0.114, cube pos (felt) 0.168, cube rot (felt) 0.259, cube vel (felt) 0.407, joints (unfelt) 0.474, tips (unfelt) 0.143, cube pos (unfelt) 0.175, cube rot (unfelt) 0.265, cube vel (unfelt) 0.412
+04:29:17 body sense fit, R^2 effort 0.79 0.76 0.78 | force 0.46 0.45 0.52
+04:31:35 affect fit on 512 lives (118644 steps), 1500 steps: loss 0.02539
+W1012 04:31:46.615000 6885 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] torch._dynamo hit config.recompile_limit (8)
+W1012 04:31:46.615000 6885 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8]    function: 'step' (/root/igen_q/Step 1/scripts/../step1/external/cw_mu2.py:220)
+W1012 04:31:46.615000 6885 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8]    last reason: 0/7: tensor 'a' size mismatch at index 1. expected 25600, actual 6400
+W1012 04:31:46.615000 6885 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] To log all recompilation reasons, use TORCH_LOGS="recompiles".
+W1012 04:31:46.615000 6885 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] To diagnose recompilation issues, see https://docs.pytorch.org/docs/main/user_guide/torch_compiler/compile/programming_model.recompilation.html
+04:35:41 [life 2] pushing  last fs 0.600 (mean 0.493) | energy 0.50 (needy 18%) wear 0.021 deaths 38 | effort 1.45 think 0.96 | calls 541 (rate needy 0.06, sated 0.14) care [0, 225, 2, 0] | shifts 76 | memory 38 kinds, 3236 touches
+04:38:10 [life 2] picking  last fs 0.041 (mean 0.047) | energy 0.20 (needy 29%) wear 0.018 deaths 119 | effort 1.86 think 0.67 | calls 785 (rate needy 0.08, sated 0.32) care [0, 108, 0, 0] | shifts 73 | memory 46 kinds, 5173 touches
+04:40:06 model fit, normalized val MSE: joints (felt) 0.313, tips (felt) 0.093, cube pos (felt) 0.161, cube rot (felt) 0.253, cube vel (felt) 0.393, joints (unfelt) 0.429, tips (unfelt) 0.123, cube pos (unfelt) 0.166, cube rot (unfelt) 0.258, cube vel (unfelt) 0.397
+04:40:08 body sense fit, R^2 effort 0.80 0.77 0.78 | force 0.48 0.49 0.56
+04:42:27 affect fit on 719 lives (227036 steps), 1500 steps: loss 0.07173
+04:50:18 [life 3] pushing  last fs 0.706 (mean 0.586) | energy 0.40 (needy 12%) wear 0.017 deaths 40 | effort 1.35 think 1.76 | calls 1339 (rate needy 0.09, sated 0.36) care [0, 773, 4, 0] | shifts 83 | memory 47 kinds, 6197 touches
+04:53:27 [life 3] picking  last fs 0.050 (mean 0.050) | energy 0.20 (needy 28%) wear 0.014 deaths 140 | effort 1.65 think 0.81 | calls 555 (rate needy 0.09, sated 0.18) care [0, 0, 0, 1] | shifts 65 | memory 51 kinds, 8151 touches
+04:55:40 model fit, normalized val MSE: joints (felt) 0.255, tips (felt) 0.077, cube pos (felt) 0.153, cube rot (felt) 0.253, cube vel (felt) 0.385, joints (unfelt) 0.376, tips (unfelt) 0.109, cube pos (unfelt) 0.158, cube rot (unfelt) 0.256, cube vel (unfelt) 0.390
+04:55:42 body sense fit, R^2 effort 0.80 0.78 0.79 | force 0.50 0.52 0.58
+04:58:03 affect fit on 876 lives (331629 steps), 1500 steps: loss 0.08229
+04:58:40 [life 3] pushing  tracking: last fs 0.761 (>0.9: 0.35) | think 0.13
+04:59:18 [life 3] picking  tracking: last fs 0.002 (>0.9: 0.00) | think 0.11
+05:02:48 [life 4] pushing  last fs 0.715 (mean 0.603) | energy 0.36 (needy 24%) wear 0.011 deaths 94 | effort 1.20 think 0.71 | calls 2414 (rate needy 0.33, sated 0.67) care [0, 1282, 5, 0] | shifts 85 | memory 61 kinds, 9878 touches
+05:06:23 [life 4] picking  last fs 0.067 (mean 0.071) | energy 0.19 (needy 34%) wear 0.016 deaths 149 | effort 1.54 think 0.88 | calls 1414 (rate needy 0.08, sated 0.63) care [0, 0, 0, 0] | shifts 81 | memory 61 kinds, 11692 touches
+05:08:53 model fit, normalized val MSE: joints (felt) 0.234, tips (felt) 0.067, cube pos (felt) 0.143, cube rot (felt) 0.231, cube vel (felt) 0.352, joints (unfelt) 0.359, tips (unfelt) 0.101, cube pos (unfelt) 0.148, cube rot (unfelt) 0.235, cube vel (unfelt) 0.356
+05:08:55 body sense fit, R^2 effort 0.81 0.78 0.79 | force 0.52 0.54 0.59
+05:11:17 affect fit on 1056 lives (428571 steps), 1500 steps: loss 0.10082

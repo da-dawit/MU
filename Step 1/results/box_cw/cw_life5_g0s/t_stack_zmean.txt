@@ -1,0 +1,12 @@
+10:15:17 stacking2 z_mean     P0  : last fs 0.353 | think 0.12 | energy 0.53 | 76s
+10:16:29 stacking2 z_mean     P1  : last fs 0.397 | think 0.12 | energy 0.54 | 72s
+10:17:43 stacking2 z_mean     P2  : last fs 0.410 | think 0.12 | energy 0.53 | 73s
+10:18:56 stacking2 z_mean     P4  : last fs 0.356 | think 0.12 | energy 0.53 | 73s
+10:20:09 stacking2 z_mean     P5  : last fs 0.462 | think 0.12 | energy 0.62 | 73s
+10:21:22 stacking2 z_mean     P6  : last fs 0.233 | think 0.12 | energy 0.38 | 73s
+10:22:34 stacking2 z_mean     P7  : last fs 0.448 | think 0.12 | energy 0.60 | 72s
+10:23:48 stacking2 z_mean     P8  : last fs 0.211 | think 0.12 | energy 0.38 | 74s
+10:25:01 stacking2 z_mean     P9  : last fs 0.190 | think 0.12 | energy 0.36 | 73s
+10:26:10 stacking2 z_mean     P10 : last fs 0.423 | think 0.12 | energy 0.48 | 68s
+10:27:21 stacking2 z_mean     P11 : last fs 0.298 | think 0.12 | energy 0.38 | 72s
+10:27:21 stacking2 z_mean: mean last fs 0.344, mean think 0.12

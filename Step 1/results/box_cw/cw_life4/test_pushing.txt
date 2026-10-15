@@ -1,0 +1,15 @@
+11:09:49 testing the saved model results/cw_life4/model.pt
+11:13:53 pushing  MU P0  : last fs 0.978 | full 0.903 | >0.9 0.94 | 236s
+11:16:18 pushing  MU P1  : last fs 0.967 | full 0.902 | >0.9 0.91 | 145s
+11:18:08 pushing  MU P2  : last fs 0.967 | full 0.904 | >0.9 0.91 | 110s
+11:19:42 pushing  MU P3  : last fs 0.940 | full 0.863 | >0.9 0.73 | 94s
+11:21:18 pushing  MU P4  : last fs 0.952 | full 0.896 | >0.9 0.85 | 96s
+11:22:54 pushing  MU P5  : last fs 0.913 | full 0.859 | >0.9 0.73 | 96s
+11:24:30 pushing  MU P6  : last fs 0.841 | full 0.709 | >0.9 0.63 | 96s
+11:26:04 pushing  MU P7  : last fs 0.905 | full 0.851 | >0.9 0.67 | 94s
+11:27:40 pushing  MU P8  : last fs 0.763 | full 0.622 | >0.9 0.49 | 96s
+11:29:16 pushing  MU P9  : last fs 0.704 | full 0.535 | >0.9 0.42 | 96s
+11:30:51 pushing  MU P10 : last fs 0.857 | full 0.803 | >0.9 0.53 | 96s
+11:32:28 pushing  MU P11 : last fs 0.744 | full 0.636 | >0.9 0.35 | 97s
+11:32:30 pushing: mean last fs 0.878
+11:32:30 done

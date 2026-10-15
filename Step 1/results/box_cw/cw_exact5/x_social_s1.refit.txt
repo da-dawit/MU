@@ -1,0 +1,17 @@
+09:58:45 before: emotion's own choices at its decisions in the last 250 steps of each life (n 19428)
+09:58:45   someone there energy 0.0-0.3 (n  3143): call 0.20 | deep thinking 0.40 | hold 0.98
+09:58:45   someone there energy 0.3-0.6 (n  3477): call 0.32 | deep thinking 0.52 | hold 0.70
+09:58:45   someone there energy 0.6-1.0 (n  4349): call 0.53 | deep thinking 0.85 | hold 0.60
+09:58:45   alone         energy 0.0-0.3 (n  3455): call 0.09 | deep thinking 0.28 | hold 0.91
+09:58:45   alone         energy 0.3-0.6 (n  3027): call 0.20 | deep thinking 0.32 | hold 0.39
+09:58:45   alone         energy 0.6-1.0 (n  1977): call 0.57 | deep thinking 0.79 | hold 0.42
+10:00:10 affect fit on 1013 lives (684322 steps), 3000 steps: loss 0.08666
+10:00:10 heads refit in 85s
+10:00:11 after: emotion's own choices at its decisions in the last 250 steps of each life (n 19428)
+10:00:11   someone there energy 0.0-0.3 (n  3143): call 0.28 | deep thinking 0.40 | hold 0.98
+10:00:11   someone there energy 0.3-0.6 (n  3477): call 0.61 | deep thinking 0.52 | hold 0.70
+10:00:11   someone there energy 0.6-1.0 (n  4349): call 0.50 | deep thinking 0.85 | hold 0.60
+10:00:11   alone         energy 0.0-0.3 (n  3455): call 0.00 | deep thinking 0.28 | hold 0.91
+10:00:11   alone         energy 0.3-0.6 (n  3027): call 0.00 | deep thinking 0.32 | hold 0.39
+10:00:11   alone         energy 0.6-1.0 (n  1977): call 0.00 | deep thinking 0.79 | hold 0.42
+10:00:11 saved results/cw_exact5/x_social_s1/mind4.pt (affect_nc 1); copied model.pt, memory_caregiver.pkl, lives.npz, history.json, log.txt, test5_pushing_fixed.json, test5_pushing_fixeddeep.json, test5_picking_fixed.json

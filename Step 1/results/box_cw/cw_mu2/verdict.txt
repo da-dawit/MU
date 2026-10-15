@@ -1,0 +1,26 @@
+== MU on CausalWorld pushing: mean last fractional success per protocol (CausalWorld's own protocols) ==
+arm                      P0    P1    P2    P3    P4    P5    P6    P7    P8    P9   P10   P11   mean
+MU                     0.65  0.68  0.73  0.64  0.71  0.82  0.39  0.78  0.38  0.33  0.64  0.42  0.599
+MU without emotion     0.72  0.67  0.70  0.67  0.69  0.83  0.45  0.80  0.50  0.34  0.61  0.46  0.620
+MU without feel        0.72  0.79  0.76  0.66  0.86  0.87  0.68  0.91  0.71  0.46  0.74  0.63  0.732
+MU without imagined approach 0.64  0.63  0.65  0.69  0.71  0.78  0.38  0.77  0.41  0.30  0.63  0.40  0.581
+
+C1 learning: tracking 0.292 (explore) -> 0.610 (practice 4); P0 0.177 -> 0.716  => FAIL
+C2 space A >= 0.65 each: P0 0.65, P1 0.68, P3 0.64, P4 0.71, P5 0.82, P7 0.78, P10 0.64  => FAIL
+C3 space B / space A = 0.381 / 0.738 = 0.52 (>= 0.80)  => FAIL
+C4 feel (physics protocols): MU - no feel = -0.140 [-0.171, -0.109]  => FAIL
+   (all protocols: -0.128 [-0.151, -0.105])
+C5 emotion (all protocols): MU - no emotion = -0.016 [-0.040, +0.007]  => FAIL
+     P0: -0.030 [-0.121, +0.063]
+     P1: +0.008 [-0.093, +0.106]
+     P2: +0.050 [-0.028, +0.128]
+     P3: -0.010 [-0.099, +0.078]
+     P4: +0.035 [-0.042, +0.113]
+     P5: -0.034 [-0.095, +0.026]
+     P6: -0.087 [-0.170, -0.003]
+     P7: -0.032 [-0.100, +0.041]
+     P8: -0.115 [-0.201, -0.030]
+     P9: +0.007 [-0.061, +0.076]
+     P10: +0.047 [-0.029, +0.125]
+     P11: -0.032 [-0.118, +0.058]
+C6 published baselines: see OBS (the paper's per-protocol numbers)

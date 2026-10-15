@@ -1,0 +1,3 @@
+obs size 84 | z of block 1, block 2, bottom goal, top goal: [0.0325 0.0325 0.0325 0.0975]
+protocol P0 reset: (2, 84) -> seen as pushing: (2, 56) | chosen blocks [0 0]
+LAYOUT OK

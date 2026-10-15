@@ -1,0 +1,7 @@
+W1015 10:28:10.598000 40274 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] torch._dynamo hit config.recompile_limit (8)
+W1015 10:28:10.598000 40274 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8]    function: 'step' (/root/igen_q/Step 1/scripts/../step1/external/cw_mu2.py:236)
+W1015 10:28:10.598000 40274 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8]    last reason: 0/7: tensor 'a' size mismatch at index 1. expected 16000, actual 8000
+W1015 10:28:10.598000 40274 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] To log all recompilation reasons, use TORCH_LOGS="recompiles".
+W1015 10:28:10.598000 40274 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] To diagnose recompilation issues, see https://docs.pytorch.org/docs/main/user_guide/torch_compiler/compile/programming_model.recompilation.html
+hold_slip {"handed_over": 64, "max_height_cm": 7.727702119154856, "final_height_cm": 0.09466730058193207, "goal_height_cm": 11.750000953674316, "kept": 0.015625, "fs": 0.0021237567998468876, "grip_mm_after": 10.365508529503131, "rise_mm_after": 1.2290570901285491, "chose_hold": 1.0, "slips": 1436, "grip_extra_mm_end": 0.375}
+free_slip {"handed_over": 64, "max_height_cm": 8.455904957372695, "final_height_cm": 0.031228523701429367, "goal_height_cm": 11.750000953674316, "kept": 0.0, "fs": 0.0, "grip_mm_after": 10.520228886889527, "rise_mm_after": 1.3395357005308028, "chose_hold": 0.2222222222222222, "slips": 1454, "grip_extra_mm_end": 0.1875}

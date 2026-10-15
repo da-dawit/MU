@@ -1,0 +1,4 @@
+16:41:19 pushing emotion    P0  : last fs 0.924 | think 0.59 | energy 0.93 | 87s
+16:42:40 pushing emotion    P6  : last fs 0.560 | think 0.45 | energy 0.55 | 81s
+16:44:00 pushing emotion    P11 : last fs 0.556 | think 0.39 | energy 0.49 | 80s
+16:44:00 pushing emotion: mean last fs 0.680, mean think 0.47

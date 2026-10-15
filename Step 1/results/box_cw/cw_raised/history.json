@@ -1,0 +1,74 @@
+[
+ {
+  "stage": "explore",
+  "data": 128000,
+  "episodes": 512,
+  "track_last": 0.5401480197906494,
+  "track_solved": 0.265625,
+  "track_full": 0.5254977941513062,
+  "random_body": 0.5237361192703247,
+  "own_body": 0.5565599203109741,
+  "p0_last": 0.7664898633956909,
+  "jumps": 48
+ },
+ {
+  "stage": "play 1",
+  "data": 192000,
+  "episodes": 768,
+  "track_last": 0.6263257265090942,
+  "track_solved": 0.359375,
+  "track_full": 0.5747933387756348,
+  "random_body": 0.7101926207542419,
+  "own_body": 0.5424588322639465,
+  "p0_last": 0.6793891191482544,
+  "jumps": 27
+ },
+ {
+  "stage": "play 2",
+  "data": 256000,
+  "episodes": 1024,
+  "track_last": 0.6457803249359131,
+  "track_solved": 0.390625,
+  "track_full": 0.5899900197982788,
+  "random_body": 0.6292332410812378,
+  "own_body": 0.6623273491859436,
+  "p0_last": 0.6719499826431274,
+  "jumps": 8
+ },
+ {
+  "stage": "play 3",
+  "data": 320000,
+  "episodes": 1280,
+  "track_last": 0.7302639484405518,
+  "track_solved": 0.3125,
+  "track_full": 0.6865112781524658,
+  "random_body": 0.6919907927513123,
+  "own_body": 0.768537163734436,
+  "p0_last": 0.9228008985519409,
+  "jumps": 4
+ },
+ {
+  "stage": "practice 1",
+  "data": 384000,
+  "episodes": 1536,
+  "track_last": 0.7719809412956238,
+  "track_solved": 0.40625,
+  "track_full": 0.7127461433410645,
+  "random_body": 0.6897138357162476,
+  "own_body": 0.854248046875,
+  "p0_last": 0.9740958213806152,
+  "jumps": 3
+ },
+ {
+  "stage": "practice 2",
+  "data": 448000,
+  "episodes": 1792,
+  "track_last": 0.7850096225738525,
+  "track_solved": 0.4375,
+  "track_full": 0.7215946316719055,
+  "random_body": 0.7902015447616577,
+  "own_body": 0.7798177003860474,
+  "p0_last": 0.885676383972168,
+  "jumps": 1
+ }
+]

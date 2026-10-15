@@ -1,0 +1,15 @@
+11:09:49 testing the saved model results/cw_life4/model.pt
+11:14:01 picking  MU P0  : last fs 0.000 | full 0.012 | >0.9 0.00 | 245s
+11:16:29 picking  MU P1  : last fs 0.000 | full 0.007 | >0.9 0.00 | 147s
+11:18:17 picking  MU P2  : last fs 0.000 | full 0.001 | >0.9 0.00 | 109s
+11:19:53 picking  MU P3  : last fs 0.000 | full 0.012 | >0.9 0.00 | 96s
+11:21:31 picking  MU P4  : last fs 0.000 | full 0.010 | >0.9 0.00 | 99s
+11:23:10 picking  MU P5  : last fs 0.185 | full 0.192 | >0.9 0.05 | 98s
+11:24:47 picking  MU P6  : last fs 0.122 | full 0.097 | >0.9 0.05 | 97s
+11:26:21 picking  MU P7  : last fs 0.177 | full 0.181 | >0.9 0.03 | 94s
+11:27:58 picking  MU P8  : last fs 0.040 | full 0.036 | >0.9 0.00 | 97s
+11:29:33 picking  MU P9  : last fs 0.047 | full 0.038 | >0.9 0.00 | 95s
+11:31:11 picking  MU P10 : last fs 0.121 | full 0.124 | >0.9 0.01 | 97s
+11:32:40 picking  MU P11 : last fs 0.026 | full 0.036 | >0.9 0.00 | 89s
+11:32:43 picking: mean last fs 0.060
+11:32:43 done

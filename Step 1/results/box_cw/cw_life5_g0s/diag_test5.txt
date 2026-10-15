@@ -1,0 +1,93 @@
+05:14:53 pushing emotion    P0  : last fs 0.971 | energy 0.95 | deaths 0 | think 1.90 | 67s
+05:14:53    energy per robot: basal -0.250 effort -0.126 thinking -0.047 calls -0.032 food +0.723 meals +0.000
+05:14:53    acts: think 0.10/0.54/0.36 | risk 0.04/0.51/0.45 | plast 0.87/0.13 | commit 1.00/0.00 | social 0.96/0.04 | jump 0.00/1.00
+05:14:53    calls: 0.00 of decisions below energy 0.5 (0.00 of all), 0.04 above
+05:16:12 pushing emotion    P8  : last fs 0.703 | energy 0.67 | deaths 0 | think 2.04 | 79s
+05:16:12    energy per robot: basal -0.250 effort -0.173 thinking -0.051 calls -0.019 food +0.476 meals +0.000
+05:16:12    acts: think 0.16/0.41/0.43 | risk 0.06/0.33/0.61 | plast 0.91/0.09 | commit 0.97/0.03 | social 0.97/0.03 | jump 0.03/0.97
+05:16:12    calls: 0.02 of decisions below energy 0.5 (0.20 of all), 0.03 above
+05:19:34 pushing rule       P0  : last fs 0.899 | energy 0.86 | deaths 0 | think 3.65 | 202s
+05:19:34    energy per robot: basal -0.250 effort -0.184 thinking -0.091 calls -0.000 food +0.688 meals +0.000
+05:19:34    acts: think 0.00/0.04/0.96 | risk 0.00/1.00/0.00 | plast 1.00/0.00 | commit 0.97/0.03 | social 1.00/0.00 | jump 1.00/0.00
+05:19:34    calls: 0.00 of decisions below energy 0.5 (0.04 of all), 0.00 above
+[W1015 05:19:34.345781336 CUDAGraph.cpp:275] Warning: CUDA warning: operation not permitted when stream is capturing (function reset)
+[W1015 05:19:34.345840615 CUDAGraph.cpp:275] Warning: CUDA warning: operation not permitted when stream is capturing (function reset)
+Traceback (most recent call last):
+  File "/root/igen_q/Step 1/scripts/../step1/external/cw_mu4.py", line 659, in _rollout4
+    out = self.rollout4(*bufs)
+          ^^^^^^^^^^^^^^^^^^^^
+  File "/root/igen_q/Step 1/scripts/../step1/external/cw_mu4.py", line 690, in rollout4
+    s = self.stepf(s, tgt, zz)
+        ^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1024, in compile_wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/root/igen_q/Step 1/scripts/../step1/external/cw_mu2.py", line 220, in step
+    def step(self, s, a, z):
+  File "/venv/main/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1263, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/_functorch/aot_autograd.py", line 1200, in forward
+    return compiled_fn(full_args)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 2298, in __call__
+    return self.compiled_fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 580, in runtime_wrapper
+    all_outs = call_func_at_runtime_with_args(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/_functorch/_aot_autograd/utils.py", line 138, in call_func_at_runtime_with_args
+    out = normalize_as_list(f(args))
+                            ^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 783, in wrapper
+    return compiled_fn(runtime_args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/_inductor/output_code.py", line 656, in __call__
+    return self.current_callable(inputs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/_inductor/utils.py", line 3401, in run
+    out = model(new_inputs)
+          ^^^^^^^^^^^^^^^^^
+  File "/tmp/torchinductor_root/pr/cpren6oduz4sw4phbssmd7uqyrzwcfstqjqjbrf2abtvuw3glyw7.py", line 4456, in call
+    triton_poi_fused_add_mul_slice_stack_sub_unbind_21.run(buf50, arg0_1, buf59, 192000, stream=stream0)
+  File "/venv/main/lib/python3.12/site-packages/torch/_inductor/runtime/triton_heuristics.py", line 1495, in run
+    result = launcher(
+             ^^^^^^^^^
+  File "<string>", line 5, in launcher
+  File "/venv/main/lib/python3.12/site-packages/torch/_inductor/runtime/static_triton_launcher.py", line 291, in run
+    self.C_impl._launch_kernel(
+RuntimeError: CUDA driver error: operation failed due to a previous error during capture
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/root/igen_q/Step 1/scripts/diag_test5.py", line 117, in <module>
+    main()
+  File "/root/igen_q/Step 1/scripts/diag_test5.py", line 91, in main
+    F, _, _, st = live(pool, a.task, mind, body, M4.LifeRecorder(a.final), None, rng, [pr] * a.final,
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/igen_q/Step 1/scripts/cw_life5.py", line 91, in live
+    Am = mind.act(O, body.state(), body.age, touching)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/igen_q/Step 1/scripts/../step1/external/cw_mu4.py", line 850, in act
+    tg, er, bp, un = self.imag.plan_subset(it, s0, gp, gq, z, risk, self.aim, jumping, N, iters, elite, fl,
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/igen_q/Step 1/scripts/../step1/external/cw_mu4.py", line 631, in plan_subset
+    cost, err = self._rollout4(S0, moves, GP, GQ_, Z, R, AIM, J, BODY)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/igen_q/Step 1/scripts/../step1/external/cw_mu4.py", line 658, in _rollout4
+    with torch.cuda.graph(g):
+         ^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/torch/cuda/graphs.py", line 265, in __exit__
+    self.cuda_graph.capture_end()
+  File "/venv/main/lib/python3.12/site-packages/torch/cuda/graphs.py", line 126, in capture_end
+    super().capture_end()
+torch.AcceleratorError: CUDA error: operation failed due to a previous error during capture
+Search for `cudaErrorStreamCaptureInvalidated' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+

@@ -1,0 +1,68 @@
+[
+ {
+  "variant": {
+   "synergy": true,
+   "H": 24,
+   "N": 400,
+   "aim": "imagined",
+   "approach_first": true,
+   "tip_near": 0.02,
+   "caution_mode": "outcome"
+  },
+  "last": 0.6467013359069824,
+  "solved": 0.28125,
+  "full": 0.6172677874565125,
+  "jumps": 8,
+  "seconds": 522
+ },
+ {
+  "variant": {
+   "synergy": true,
+   "H": 24,
+   "N": 400,
+   "aim": "imagined",
+   "approach_first": true,
+   "tip_near": 0.02,
+   "insight": 0.01
+  },
+  "last": 0.6918199062347412,
+  "solved": 0.328125,
+  "full": 0.637840986251831,
+  "jumps": 0,
+  "seconds": 552
+ },
+ {
+  "variant": {
+   "synergy": true,
+   "H": 24,
+   "N": 400,
+   "aim": "imagined",
+   "approach_first": true,
+   "tip_near": 0.02,
+   "caution_mode": "outcome",
+   "insight": 0.01
+  },
+  "last": 0.6559464931488037,
+  "solved": 0.34375,
+  "full": 0.6118817329406738,
+  "jumps": 3,
+  "seconds": 556
+ },
+ {
+  "variant": {
+   "synergy": true,
+   "H": 24,
+   "N": 400,
+   "aim": "imagined",
+   "approach_first": true,
+   "tip_near": 0.02,
+   "caution": 0.0,
+   "insight": 0.01
+  },
+  "last": 0.645717203617096,
+  "solved": 0.359375,
+  "full": 0.6054030656814575,
+  "jumps": 0,
+  "seconds": 541
+ }
+]

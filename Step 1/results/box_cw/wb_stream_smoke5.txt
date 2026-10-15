@@ -1,0 +1,64 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from WANDB_API_KEY.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: setting up run sjmxzk6w
+wandb: Tracking run with wandb version 0.30.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261014_150523-sjmxzk6w
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run cw_mu4_smoke5_1014_1505
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/sjmxzk6w
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: updating run metadata; uploading artifact cw_mu4_smoke5
+wandb: uploading artifact cw_mu4_smoke5
+wandb: uploading requirements.txt; uploading cw_life5_smoke5/history.json; uploading cw_life5_smoke5/mind4.pt; uploading cw_life5_smoke5/rollouts/pushing_first_emotion_grid.gif; uploading cw_life5_smoke5_g1/log.txt (+ 17 more)
+wandb: uploading cw_life5_smoke5/mind4.pt; uploading cw_life5_smoke5/rollouts/pushing_first_emotion_grid.gif; uploading cw_life5_smoke5/model.pt; uploading cw_life5_smoke5/rollouts/pushing_P0_first_fixed_vs_emotion_end.png; uploading cw_life5_smoke5_g1/model.pt (+ 4 more)
+wandb: uploading cw_life5_smoke5/model.pt; uploading cw_life5_smoke5_g1/model.pt
+wandb: 
+wandb: Run history:
+wandb:     cw_life5_smoke5/picking/F_last █▁
+wandb: cw_life5_smoke5/picking/call_needy ▁▁
+wandb: cw_life5_smoke5/picking/call_sated ▁█
+wandb:      cw_life5_smoke5/picking/calls ▁█
+wandb:     cw_life5_smoke5/picking/deaths ▁▁
+wandb:     cw_life5_smoke5/picking/effort ▁█
+wandb:     cw_life5_smoke5/picking/energy █▁
+wandb:    cw_life5_smoke5/picking/fs_mean █▁
+wandb:      cw_life5_smoke5/picking/heard ▁▁
+wandb: cw_life5_smoke5/picking/needy_frac ▁▁
+wandb:                                +46 ...
+wandb: 
+wandb: Run summary:
+wandb:     cw_life5_smoke5/picking/F_last 0
+wandb: cw_life5_smoke5/picking/call_needy 0
+wandb: cw_life5_smoke5/picking/call_sated 0.42857
+wandb:      cw_life5_smoke5/picking/calls 10
+wandb:     cw_life5_smoke5/picking/deaths 0
+wandb:     cw_life5_smoke5/picking/effort 2.44829
+wandb:     cw_life5_smoke5/picking/energy 0.65745
+wandb:    cw_life5_smoke5/picking/fs_mean 0.01021
+wandb:      cw_life5_smoke5/picking/heard 0
+wandb: cw_life5_smoke5/picking/needy_frac 0
+wandb:                                +46 ...
+wandb: 
+wandb: 🚀 View run cw_mu4_smoke5_1014_1505 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/sjmxzk6w
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 5 W&B file(s), 0 media file(s), 19 artifact file(s) and 18 other file(s)
+wandb: Find logs at: ./wandb/run-20261014_150523-sjmxzk6w/logs
+streamed and uploaded smoke5

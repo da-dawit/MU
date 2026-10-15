@@ -1,0 +1,46 @@
+{
+ "hold": {
+  "handed_over": 64,
+  "max_height_cm": 4.503183823544532,
+  "final_height_cm": 0.31334391236305237,
+  "goal_height_cm": 10.923589706420898,
+  "kept": 0.046875,
+  "fs": 0.030425798147916794,
+  "grip_mm_after": 12.799416643247241,
+  "rise_mm_after": 2.9765660199529975,
+  "chose_hold": 1.0
+ },
+ "hold_strong": {
+  "handed_over": 64,
+  "max_height_cm": 2.0819085533730686,
+  "final_height_cm": -0.0003074383130297065,
+  "goal_height_cm": 10.923589706420898,
+  "kept": 0.0,
+  "fs": 0.0025666323490440845,
+  "grip_mm_after": 12.797183237125864,
+  "rise_mm_after": 2.6212610958964433,
+  "chose_hold": 1.0
+ },
+ "hold_unit": {
+  "handed_over": 64,
+  "max_height_cm": 4.850849314243533,
+  "final_height_cm": 0.053194381296634674,
+  "goal_height_cm": 10.923589706420898,
+  "kept": 0.015625,
+  "fs": 0.01354468148201704,
+  "grip_mm_after": 12.87041889372631,
+  "rise_mm_after": 2.3497332429656126,
+  "chose_hold": 1.0
+ },
+ "hold_strong_unit": {
+  "handed_over": 64,
+  "max_height_cm": 3.9639754279050976,
+  "final_height_cm": 0.011119432747364044,
+  "goal_height_cm": 10.923589706420898,
+  "kept": 0.0,
+  "fs": 0.0007917624898254871,
+  "grip_mm_after": 12.452998300432228,
+  "rise_mm_after": 2.899635750679863,
+  "chose_hold": 1.0
+ }
+}

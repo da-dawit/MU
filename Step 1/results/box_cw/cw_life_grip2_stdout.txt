@@ -1,0 +1,5 @@
+09:41:20 results/cw_life/experience.npz: 1408000 of 1408000 transitions kept (0 episodes dropped: cube left the arena)
+09:41:21 results/cw_grip_play/play.npz: 126250 of 128000 transitions kept (7 episodes dropped: cube left the arena)
+09:47:14 model fit, normalized val MSE: joints (felt) 0.543, tips (felt) 0.486, cube pos (felt) 8.557, cube rot (felt) 3.321, cube vel (felt) 3.613, joints (unfelt) 0.592, tips (unfelt) 0.479, cube pos (unfelt) 7.519, cube rot (unfelt) 2.205, cube vel (unfelt) 1.808
+09:47:14 consolidated 1534250 transitions in 353s
+09:47:14 saved results/cw_life_grip2/model.pt

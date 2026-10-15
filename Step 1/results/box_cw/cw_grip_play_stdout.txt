@@ -1,0 +1,3 @@
+round 1: 254 of 256 robots played with a held cube; 7708 robot-steps with the cube 1 cm or more up so far; 22s
+round 2: 256 of 256 robots played with a held cube; 15169 robot-steps with the cube 1 cm or more up so far; 47s
+saved results/cw_grip_play/play.npz

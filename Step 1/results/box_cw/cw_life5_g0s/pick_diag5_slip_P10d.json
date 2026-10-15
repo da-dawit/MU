@@ -1,0 +1,28 @@
+{
+ "hold_slip": {
+  "handed_over": 64,
+  "max_height_cm": 3.699979596422054,
+  "final_height_cm": -0.06193419173359871,
+  "goal_height_cm": 10.923589706420898,
+  "kept": 0.0,
+  "fs": 0.003352074883878231,
+  "grip_mm_after": 10.395184141088976,
+  "rise_mm_after": -0.08306339219643633,
+  "chose_hold": 1.0,
+  "slips": 799,
+  "grip_extra_mm_end": 0.0
+ },
+ "free_slip": {
+  "handed_over": 64,
+  "max_height_cm": 3.7732394033810124,
+  "final_height_cm": -0.018622100353240967,
+  "goal_height_cm": 10.923589706420898,
+  "kept": 0.0,
+  "fs": 0.0035506119020283222,
+  "grip_mm_after": 7.012954615674971,
+  "rise_mm_after": -0.5895694914102023,
+  "chose_hold": 0.265625,
+  "slips": 766,
+  "grip_extra_mm_end": 0.0
+ }
+}

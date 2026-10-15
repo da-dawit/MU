@@ -1,0 +1,4 @@
+00:45:56 pushing emotion    P0  : last fs 0.915 | think 3.08 | energy 0.37 | 2521s
+01:10:07 pushing emotion    P1  : last fs 0.936 | think 3.01 | energy 0.37 | 1451s
+01:30:41 pushing emotion    P2  : last fs 0.947 | think 2.78 | energy 0.38 | 1235s
+01:47:29 pushing emotion    P3  : last fs 0.902 | think 3.06 | energy 0.36 | 1008s

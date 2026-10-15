@@ -1,0 +1,13 @@
+static   episode 1: last fs 0.757 | 158s
+static   episode 2: last fs 0.756 | 269s
+static   episode 3: last fs 0.742 | 379s
+static   episode 4: last fs 0.715 | 547s
+static   episode 5: last fs 0.725 | 727s
+static   episode 6: last fs 0.685 | 840s
+static   episode 7: last fs 0.689 | 981s
+static   episode 8: last fs 0.724 | 1149s
+static   episode 9: last fs 0.723 | 1277s
+static   episode 10: last fs 0.689 | 1408s
+static   episode 11: last fs 0.657 | 1538s
+static   episode 12: last fs 0.713 | 1646s
+static   life mean 0.714 | space A after 0.822

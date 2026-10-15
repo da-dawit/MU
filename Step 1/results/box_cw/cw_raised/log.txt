@@ -1,0 +1,19 @@
+23:35:27 wandb off: UsageError No API key configured. Use `wandb login` to log in.
+23:35:34 256 + 80 simulators; device cuda
+23:35:55 explored 128000 transitions in 21s
+23:37:24 model fit, normalized val MSE: joints (felt) 0.243, tips (felt) 0.120, cube pos (felt) 0.449, cube rot (felt) 0.665, cube vel (felt) 0.740, joints (unfelt) 0.327, tips (unfelt) 0.145, cube pos (unfelt) 0.456, cube rot (unfelt) 0.675, cube vel (unfelt) 0.746
+23:37:24 trained 89s
+23:47:54 [explore] data 128000 | tracking (64 space-A worlds): last fs 0.540 (>0.9: 0.27; random body 0.524, own body 0.557), full 0.525 | P0 last 0.766 | jumps 48
+00:02:28 model fit, normalized val MSE: joints (felt) 0.240, tips (felt) 0.105, cube pos (felt) 0.327, cube rot (felt) 0.478, cube vel (felt) 0.581, joints (unfelt) 0.321, tips (unfelt) 0.132, cube pos (unfelt) 0.332, cube rot (unfelt) 0.481, cube vel (unfelt) 0.584
+00:13:06 [play 1] data 192000 | tracking (64 space-A worlds): last fs 0.626 (>0.9: 0.36; random body 0.710, own body 0.542), full 0.575 | P0 last 0.679 | jumps 27
+00:28:00 model fit, normalized val MSE: joints (felt) 0.218, tips (felt) 0.086, cube pos (felt) 0.335, cube rot (felt) 0.461, cube vel (felt) 0.586, joints (unfelt) 0.303, tips (unfelt) 0.115, cube pos (unfelt) 0.341, cube rot (unfelt) 0.465, cube vel (unfelt) 0.589
+00:37:10 [play 2] data 256000 | tracking (64 space-A worlds): last fs 0.646 (>0.9: 0.39; random body 0.629, own body 0.662), full 0.590 | P0 last 0.672 | jumps 8
+00:50:13 model fit, normalized val MSE: joints (felt) 0.198, tips (felt) 0.077, cube pos (felt) 0.353, cube rot (felt) 0.465, cube vel (felt) 0.619, joints (unfelt) 0.291, tips (unfelt) 0.107, cube pos (unfelt) 0.356, cube rot (unfelt) 0.474, cube vel (unfelt) 0.623
+00:59:05 [play 3] data 320000 | tracking (64 space-A worlds): last fs 0.730 (>0.9: 0.31; random body 0.692, own body 0.769), full 0.687 | P0 last 0.923 | jumps 4
+01:31:04 the parent lived 256 worlds (last fs 0.747); its sense of difficulty: travel -0.35, height +0.00, turn +0.17, size +0.12, own body +0.23, bias +1.96
+01:45:05    the parent sees the child at 0.718 (frustration 0.10)
+01:46:49 model fit, normalized val MSE: joints (felt) 0.169, tips (felt) 0.061, cube pos (felt) 0.347, cube rot (felt) 0.482, cube vel (felt) 0.591, joints (unfelt) 0.261, tips (unfelt) 0.092, cube pos (unfelt) 0.350, cube rot (unfelt) 0.490, cube vel (unfelt) 0.596
+01:55:47 [practice 1] data 384000 | tracking (64 space-A worlds): last fs 0.772 (>0.9: 0.41; random body 0.690, own body 0.854), full 0.713 | P0 last 0.974 | jumps 3
+02:09:42    the parent sees the child at 0.736 (frustration 0.02)
+02:11:44 model fit, normalized val MSE: joints (felt) 0.148, tips (felt) 0.050, cube pos (felt) 0.328, cube rot (felt) 0.446, cube vel (felt) 0.553, joints (unfelt) 0.240, tips (unfelt) 0.080, cube pos (unfelt) 0.334, cube rot (unfelt) 0.452, cube vel (unfelt) 0.558
+02:20:40 [practice 2] data 448000 | tracking (64 space-A worlds): last fs 0.785 (>0.9: 0.44; random body 0.790, own body 0.780), full 0.722 | P0 last 0.886 | jumps 1

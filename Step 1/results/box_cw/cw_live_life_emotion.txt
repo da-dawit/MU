@@ -1,0 +1,13 @@
+emotion  episode 1: last fs 0.730 | 159s
+emotion  episode 2: last fs 0.788 | 272s
+emotion  episode 3: last fs 0.759 | 383s
+emotion  episode 4: last fs 0.683 | 558s
+emotion  episode 5: last fs 0.665 | 737s
+emotion  episode 6: last fs 0.711 | 849s
+emotion  episode 7: last fs 0.676 | 999s
+emotion  episode 8: last fs 0.712 | 1164s
+emotion  episode 9: last fs 0.697 | 1290s
+emotion  episode 10: last fs 0.628 | 1430s
+emotion  episode 11: last fs 0.629 | 1557s
+emotion  episode 12: last fs 0.586 | 1668s
+emotion  life mean 0.689 | space A after 0.778

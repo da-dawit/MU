@@ -1,0 +1,1 @@
+{"variant": {"synergy": "grip", "H": 20, "aim": "grasp_low", "approach_first": true, "caution": 0.0, "feel_lr": 0.01, "feel_gain": 0.0, "k_plan": 3}, "last": 0.007323198486119509, "solved": 0.0, "full": 0.010952677577733994, "jumps": 26, "seconds": 106}

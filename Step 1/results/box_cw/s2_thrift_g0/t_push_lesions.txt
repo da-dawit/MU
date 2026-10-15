@@ -1,0 +1,18 @@
+16:54:49 pushing z_shuffle  P0  : last fs 0.913 | think 0.55 | energy 0.94 | 303s
+17:00:30 pushing z_shuffle  P6  : last fs 0.594 | think 0.47 | energy 0.57 | 341s
+17:06:27 pushing z_shuffle  P8  : last fs 0.600 | think 0.47 | energy 0.59 | 356s
+17:11:36 pushing z_shuffle  P9  : last fs 0.477 | think 0.45 | energy 0.49 | 309s
+17:17:04 pushing z_shuffle  P11 : last fs 0.552 | think 0.39 | energy 0.49 | 328s
+17:17:04 pushing z_shuffle: mean last fs 0.627, mean think 0.47
+17:23:45 pushing memory_off P0  : last fs 0.917 | think 0.70 | energy 0.94 | 400s
+17:28:34 pushing memory_off P6  : last fs 0.494 | think 0.54 | energy 0.51 | 290s
+17:33:54 pushing memory_off P8  : last fs 0.494 | think 0.53 | energy 0.48 | 320s
+17:38:57 pushing memory_off P9  : last fs 0.427 | think 0.51 | energy 0.42 | 303s
+17:43:59 pushing memory_off P11 : last fs 0.571 | think 0.47 | energy 0.54 | 302s
+17:43:59 pushing memory_off: mean last fs 0.581, mean think 0.55
+17:49:53 pushing link_off   P0  : last fs 0.921 | think 0.60 | energy 0.95 | 354s
+17:54:29 pushing link_off   P6  : last fs 0.467 | think 0.42 | energy 0.46 | 276s
+17:57:54 pushing link_off   P8  : last fs 0.482 | think 0.40 | energy 0.52 | 205s
+18:00:06 pushing link_off   P9  : last fs 0.396 | think 0.42 | energy 0.41 | 132s
+18:01:39 pushing link_off   P11 : last fs 0.564 | think 0.36 | energy 0.54 | 93s
+18:01:39 pushing link_off: mean last fs 0.566, mean think 0.44

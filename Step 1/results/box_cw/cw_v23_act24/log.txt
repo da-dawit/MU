@@ -1,0 +1,16 @@
+22:08:47 wandb off: UsageError No API key configured. Use `wandb login` to log in.
+22:08:48 evaluating the saved model results/cw_v23_act24/model.pt
+22:28:12 MU                   P0  : last fs 0.924 ± 0.173 | full 0.842 | last-int 0.877 | >0.9 0.83 | jumps 1 | 1163s
+22:47:30 MU                   P1  : last fs 0.923 ± 0.159 | full 0.843 | last-int 0.877 | >0.9 0.79 | jumps 2 | 1158s
+23:06:44 MU                   P2  : last fs 0.921 ± 0.169 | full 0.836 | last-int 0.876 | >0.9 0.78 | jumps 5 | 1155s
+23:25:59 MU                   P3  : last fs 0.862 ± 0.246 | full 0.793 | last-int 0.820 | >0.9 0.67 | jumps 5 | 1155s
+23:47:40 MU                   P4  : last fs 0.938 ± 0.126 | full 0.878 | last-int 0.894 | >0.9 0.83 | jumps 2 | 1302s
+00:14:14 MU                   P5  : last fs 0.904 ± 0.109 | full 0.849 | last-int 0.863 | >0.9 0.71 | jumps 0 | 1594s
+00:39:01 MU                   P6  : last fs 0.788 ± 0.301 | full 0.665 | last-int 0.750 | >0.9 0.58 | jumps 4 | 1487s
+01:01:36 MU                   P7  : last fs 0.887 ± 0.151 | full 0.848 | last-int 0.852 | >0.9 0.70 | jumps 3 | 1355s
+01:24:34 MU                   P8  : last fs 0.731 ± 0.318 | full 0.607 | last-int 0.696 | >0.9 0.47 | jumps 8 | 1378s
+01:47:20 MU                   P9  : last fs 0.584 ± 0.392 | full 0.473 | last-int 0.554 | >0.9 0.36 | jumps 9 | 1366s
+02:09:54 MU                   P10 : last fs 0.775 ± 0.241 | full 0.733 | last-int 0.743 | >0.9 0.39 | jumps 10 | 1354s
+02:35:17 MU                   P11 : last fs 0.506 ± 0.354 | full 0.446 | last-int 0.482 | >0.9 0.14 | jumps 37 | 1523s
+02:35:18 summary (mean last fractional success): MU: P0 0.92 P1 0.92 P2 0.92 P3 0.86 P4 0.94 P5 0.90 P6 0.79 P7 0.89 P8 0.73 P9 0.58 P10 0.78 P11 0.51
+02:35:18 done

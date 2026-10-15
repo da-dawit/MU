@@ -1,0 +1,98 @@
+[
+ {
+  "stage": "explore",
+  "data": 128000,
+  "episodes": 512,
+  "track_last": 0.292369544506073,
+  "track_solved": 0.046875,
+  "track_full": 0.2958228886127472,
+  "random_body": 0.3356189727783203,
+  "own_body": 0.24912011623382568,
+  "p0_last": 0.17685295641422272,
+  "jumps": 19
+ },
+ {
+  "stage": "play 1",
+  "data": 192000,
+  "episodes": 768,
+  "track_last": 0.34443265199661255,
+  "track_solved": 0.015625,
+  "track_full": 0.34376418590545654,
+  "random_body": 0.3357420563697815,
+  "own_body": 0.35312318801879883,
+  "p0_last": 0.3717854619026184,
+  "jumps": 32
+ },
+ {
+  "stage": "play 2",
+  "data": 256000,
+  "episodes": 1024,
+  "track_last": 0.48912835121154785,
+  "track_solved": 0.140625,
+  "track_full": 0.4716072976589203,
+  "random_body": 0.46978646516799927,
+  "own_body": 0.5084701776504517,
+  "p0_last": 0.6295876502990723,
+  "jumps": 9
+ },
+ {
+  "stage": "play 3",
+  "data": 320000,
+  "episodes": 1280,
+  "track_last": 0.5358289480209351,
+  "track_solved": 0.171875,
+  "track_full": 0.50390625,
+  "random_body": 0.5810383558273315,
+  "own_body": 0.49061959981918335,
+  "p0_last": 0.6929165124893188,
+  "jumps": 2
+ },
+ {
+  "stage": "practice 1",
+  "data": 384000,
+  "episodes": 1536,
+  "track_last": 0.5529112219810486,
+  "track_solved": 0.078125,
+  "track_full": 0.528501570224762,
+  "random_body": 0.5410962104797363,
+  "own_body": 0.5647261142730713,
+  "p0_last": 0.708318829536438,
+  "jumps": 4
+ },
+ {
+  "stage": "practice 2",
+  "data": 448000,
+  "episodes": 1792,
+  "track_last": 0.5357851982116699,
+  "track_solved": 0.140625,
+  "track_full": 0.5203980207443237,
+  "random_body": 0.5236179828643799,
+  "own_body": 0.5479522943496704,
+  "p0_last": 0.7727583646774292,
+  "jumps": 6
+ },
+ {
+  "stage": "practice 3",
+  "data": 512000,
+  "episodes": 2048,
+  "track_last": 0.596660315990448,
+  "track_solved": 0.125,
+  "track_full": 0.5788846015930176,
+  "random_body": 0.5889490246772766,
+  "own_body": 0.6043716073036194,
+  "p0_last": 0.7957895398139954,
+  "jumps": 3
+ },
+ {
+  "stage": "practice 4",
+  "data": 576000,
+  "episodes": 2304,
+  "track_last": 0.6100645065307617,
+  "track_solved": 0.1875,
+  "track_full": 0.5918002724647522,
+  "random_body": 0.564773440361023,
+  "own_body": 0.6553555727005005,
+  "p0_last": 0.715771496295929,
+  "jumps": 0
+ }
+]

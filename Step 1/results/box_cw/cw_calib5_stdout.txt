@@ -1,0 +1,3 @@
+pushing {"effort": 1.613, "effort_touch": 1.5299, "fs_mean": 0.6478, "fs_last": 0.7402, "grip": 1.6991}
+picking {"effort": 1.3967, "effort_touch": 1.67, "fs_mean": 0.0083, "fs_last": 0.002, "grip": 1.6499}
+PER-TASK BODY {"pushing": {"delta0": 0.001, "k_m": 0.00066451, "k_t": 0.00106319, "phi_comfort": 1.67454, "phi_ref": 1.67454, "k_w": 0.0008, "k_f": 0.00483984}, "picking": {"delta0": 0.001, "k_m": 0.00066451, "k_t": 0.00106319, "phi_comfort": 1.67454, "phi_ref": 1.67454, "k_w": 0.0008, "k_f": 0.358428}}

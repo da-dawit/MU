@@ -1,6 +1,0 @@
-08:54:54 pushing z_mean     P0  : last fs 0.919 | think 0.12 | energy 0.95 | 95s
-08:56:26 pushing z_mean     P6  : last fs 0.655 | think 0.12 | energy 0.64 | 92s
-08:57:55 pushing z_mean     P8  : last fs 0.671 | think 0.12 | energy 0.68 | 89s
-08:59:11 pushing z_mean     P9  : last fs 0.423 | think 0.12 | energy 0.47 | 75s
-09:00:03 pushing z_mean     P11 : last fs 0.571 | think 0.12 | energy 0.58 | 52s
-09:00:03 pushing z_mean: mean last fs 0.648, mean think 0.12

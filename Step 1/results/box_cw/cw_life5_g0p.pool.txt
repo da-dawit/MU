@@ -1,0 +1,9 @@
+12:47:09 pooled 5 refits: 25 heads, context 1, exact call cost 0.03
+12:47:12 the committee: emotion's own choices at its decisions in the last 250 steps of each life (n 19428)
+12:47:12   someone there energy 0.0-0.3 (n  3143): call 0.09 | deep thinking 0.29 | hold 0.68
+12:47:12   someone there energy 0.3-0.6 (n  3477): call 0.36 | deep thinking 0.40 | hold 0.31
+12:47:12   someone there energy 0.6-1.0 (n  4349): call 0.34 | deep thinking 0.64 | hold 0.19
+12:47:12   alone         energy 0.0-0.3 (n  3455): call 0.00 | deep thinking 0.31 | hold 0.63
+12:47:12   alone         energy 0.3-0.6 (n  3027): call 0.00 | deep thinking 0.31 | hold 0.20
+12:47:12   alone         energy 0.6-1.0 (n  1977): call 0.00 | deep thinking 0.60 | hold 0.12
+12:47:12 saved results/cw_life5_g0p/mind4.pt

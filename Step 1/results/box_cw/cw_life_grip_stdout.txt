@@ -1,0 +1,5 @@
+09:33:42 results/cw_life/experience.npz: 1408000 transitions
+09:33:42 results/cw_grip_play/play.npz: 128000 transitions
+09:38:00 model fit, normalized val MSE: joints (felt) 1.983, tips (felt) 8.866, cube pos (felt) 67.169, cube rot (felt) 227.175, cube vel (felt) 42.512, joints (unfelt) 2.196, tips (unfelt) 10.068, cube pos (unfelt) 64.313, cube rot (unfelt) 221.507, cube vel (unfelt) 41.659
+09:38:00 consolidated 1536000 transitions in 258s
+09:38:00 saved results/cw_life_grip/model.pt

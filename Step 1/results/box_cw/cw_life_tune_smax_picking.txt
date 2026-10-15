@@ -1,0 +1,2 @@
+{"variant": {"synergy": "grip", "H": 20, "aim": "grasp_low", "approach_first": true, "caution": 0.0, "feel_lr": 0.01, "feel_gain": 0.0, "k_plan": 3, "step_max": 0.04}, "last": 0.0075278873555362225, "solved": 0.0, "full": 0.008195146918296814, "jumps": 0, "seconds": 181}
+{"variant": {"synergy": "grip", "H": 20, "aim": "grasp_low", "approach_first": true, "caution": 0.0, "feel_lr": 0.01, "feel_gain": 0.0, "k_plan": 3, "step_max": 0.06}, "last": 0.004845623858273029, "solved": 0.0, "full": 0.00784933939576149, "jumps": 6, "seconds": 144}

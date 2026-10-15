@@ -1,0 +1,1 @@
+00:41:42 picking memory_off P0  : last fs 0.000 | think 2.71 | energy 0.16 | 2263s

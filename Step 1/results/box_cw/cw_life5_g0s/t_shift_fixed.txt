@@ -1,0 +1,6 @@
+09:07:29 pushing fixed      P0  : last fs 0.929 | think 1.00 | energy 0.92 | 128s
+09:10:05 pushing fixed      P6  : last fs 0.668 | think 1.00 | energy 0.67 | 156s
+09:12:38 pushing fixed      P8  : last fs 0.692 | think 1.00 | energy 0.70 | 153s
+09:15:15 pushing fixed      P9  : last fs 0.545 | think 1.00 | energy 0.54 | 157s
+09:17:47 pushing fixed      P11 : last fs 0.633 | think 1.00 | energy 0.61 | 151s
+09:17:47 pushing fixed: mean last fs 0.693, mean think 1.00

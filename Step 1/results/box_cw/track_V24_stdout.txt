@@ -1,0 +1,3 @@
+results/track_V24.sh: line 6: 21588 Killed                  $PY scripts/cw_run2.py --out results/cw_v24_s$1 --split 1 --seed $1 --practice 8 --learn_only 1 --mind "$M24" > results/cw_v24_s$1_stdout.txt 2>&1
+results/track_V24.sh: line 6: 31778 Killed                  $PY scripts/cw_run2.py --out results/cw_v24_s$1 --split 1 --seed $1 --practice 8 --learn_only 1 --mind "$M24" > results/cw_v24_s$1_stdout.txt 2>&1
+results/track_V24.sh: line 11: 31779 Killed                  $PY scripts/cw_run2.py --out results/cw_raised --split 1 --seed 1 --practice 8 --final 200 --ablate 0 --mind "$M24" --parent results/cw_mu2/model.pt --parent_mind "$M24" > results/cw_raised_stdout.txt 2>&1

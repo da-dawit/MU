@@ -1,0 +1,118 @@
+[
+ {
+  "calls": 20,
+  "care": [
+   0,
+   20,
+   0,
+   0
+  ],
+  "deaths": 0,
+  "shifts": 4,
+  "think": 0.94921875,
+  "energy": 0.8238553404808044,
+  "wear": 0.0,
+  "F_last": 0.28189417719841003,
+  "task": "pushing",
+  "round": 1,
+  "lives": 0,
+  "mem_kinds": 0,
+  "mem_events": 0
+ },
+ {
+  "calls": 2,
+  "care": [
+   0,
+   0,
+   0,
+   2
+  ],
+  "deaths": 0,
+  "shifts": 6,
+  "think": 0.791015625,
+  "energy": 0.7687602639198303,
+  "wear": 0.0,
+  "F_last": 0.183905690908432,
+  "task": "picking",
+  "round": 1,
+  "lives": 0,
+  "mem_kinds": 0,
+  "mem_events": 0
+ },
+ {
+  "stage": "life 1",
+  "task": "pushing",
+  "track_last": 0.24571514129638672,
+  "think": 3.63671875
+ },
+ {
+  "stage": "life 1",
+  "task": "picking",
+  "track_last": 0.0,
+  "think": 3.030598998069763
+ },
+ {
+  "calls": 260,
+  "care": [
+   0,
+   5,
+   240,
+   0
+  ],
+  "deaths": 0,
+  "shifts": 2,
+  "think": 3.01171875,
+  "energy": 0.7121553421020508,
+  "wear": 0.0,
+  "F_last": 0.17752346396446228,
+  "task": "pushing",
+  "round": 2,
+  "lives": 0,
+  "mem_kinds": 0,
+  "mem_events": 0
+ },
+ {
+  "calls": 193,
+  "care": [
+   0,
+   179,
+   3,
+   5
+  ],
+  "deaths": 0,
+  "shifts": 3,
+  "think": 2.509765625,
+  "energy": 0.951896071434021,
+  "wear": 0.0,
+  "F_last": 0.0,
+  "task": "picking",
+  "round": 2,
+  "lives": 0,
+  "mem_kinds": 0,
+  "mem_events": 0
+ },
+ {
+  "stage": "life 2",
+  "task": "pushing",
+  "track_last": 0.2743108868598938,
+  "think": 0.23828125
+ },
+ {
+  "stage": "life 2",
+  "task": "picking",
+  "track_last": 0.0,
+  "think": 0.19856770895421505
+ },
+ {
+  "stage": "consolidated",
+  "task": "pushing",
+  "track_last": 0.16044116020202637,
+  "think": 0.6484375
+ },
+ {
+  "stage": "consolidated",
+  "task": "picking",
+  "track_last": 0.0,
+  "think": 0.5403645802289248
+ }
+]

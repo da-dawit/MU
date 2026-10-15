@@ -1,0 +1,11 @@
+{
+ "lift transitions": 1097,
+ "predicted / actual rise per step (slope)": -2.9820821285247803,
+ "mean actual rise mm (lifts)": 8.302127838134766,
+ "mean predicted rise mm (lifts)": -28.821598052978516,
+ "lift starts": 128,
+ "actual rise after 4 steps cm": 0.004601058084517717,
+ "predicted rise after 4 steps cm": -2.710602045059204,
+ "actual rise after 12 steps cm": 3.1973559856414795,
+ "predicted rise after 12 steps cm": -23.27204132080078
+}

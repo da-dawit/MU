@@ -1,0 +1,41 @@
+W1015 09:18:51.191000 31575 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] torch._dynamo hit config.recompile_limit (8)
+W1015 09:18:51.191000 31575 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8]    function: 'step' (/root/igen_q/Step 1/scripts/../step1/external/cw_mu2.py:236)
+W1015 09:18:51.191000 31575 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8]    last reason: 0/7: tensor 'a' size mismatch at index 1. expected 32000, actual 1600
+W1015 09:18:51.191000 31575 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] To log all recompilation reasons, use TORCH_LOGS="recompiles".
+W1015 09:18:51.191000 31575 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] To diagnose recompilation issues, see https://docs.pytorch.org/docs/main/user_guide/torch_compiler/compile/programming_model.recompilation.html
+09:22:18 stacking2 emotion    P0  : last fs 0.450 | think 1.67 | energy 0.58 | 307s
+09:27:14 stacking2 emotion    P1  : last fs 0.451 | think 1.55 | energy 0.59 | 296s
+09:31:59 stacking2 emotion    P2  : last fs 0.426 | think 1.63 | energy 0.57 | 285s
+Traceback (most recent call last):
+  File "/root/igen_q/Step 1/scripts/cw_test5.py", line 110, in <module>
+    if __name__ == "__main__":
+        ^^^^^^
+  File "/root/igen_q/Step 1/scripts/cw_test5.py", line 87, in main
+    compile=a.compile or None, seed=1000 + i, explore=False, **MK)
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/igen_q/Step 1/scripts/cw_life5.py", line 57, in live
+    E = len(pool); O = pool.protocol(task, names, seeds)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/igen_q/Step 1/scripts/../step1/external/cw_client.py", line 158, in protocol
+    out = self._all("protocol", [{"bench": bench, "name": n, "seed": int(s)} for n, s in zip(names, seeds)])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/igen_q/Step 1/scripts/../step1/external/cw_client.py", line 115, in _all
+    return [w.recv() for w in self.w]
+            ^^^^^^^^
+  File "/root/igen_q/Step 1/scripts/../step1/external/cw_client.py", line 45, in recv
+    raise CWError(r[1])
+step1.external.cw_client.CWError: IndexError: list index out of range
+W1015 09:34:04.594000 34472 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] torch._dynamo hit config.recompile_limit (8)
+W1015 09:34:04.594000 34472 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8]    function: 'step' (/root/igen_q/Step 1/scripts/../step1/external/cw_mu2.py:236)
+W1015 09:34:04.594000 34472 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8]    last reason: 0/7: tensor 'a' size mismatch at index 1. expected 25600, actual 8000
+W1015 09:34:04.594000 34472 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] To log all recompilation reasons, use TORCH_LOGS="recompiles".
+W1015 09:34:04.594000 34472 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] To diagnose recompilation issues, see https://docs.pytorch.org/docs/main/user_guide/torch_compiler/compile/programming_model.recompilation.html
+09:37:03 stacking2 emotion    P4  : last fs 0.479 | think 1.50 | energy 0.61 | 284s
+09:41:46 stacking2 emotion    P5  : last fs 0.473 | think 1.50 | energy 0.64 | 283s
+09:45:05 stacking2 emotion    P6  : last fs 0.398 | think 1.94 | energy 0.44 | 199s
+09:48:05 stacking2 emotion    P7  : last fs 0.464 | think 1.48 | energy 0.64 | 181s
+09:50:06 stacking2 emotion    P8  : last fs 0.362 | think 1.95 | energy 0.43 | 121s
+09:52:38 stacking2 emotion    P9  : last fs 0.308 | think 2.21 | energy 0.36 | 152s
+09:54:47 stacking2 emotion    P10 : last fs 0.438 | think 1.58 | energy 0.50 | 129s
+09:56:49 stacking2 emotion    P11 : last fs 0.379 | think 2.26 | energy 0.42 | 122s
+09:56:49 stacking2 emotion: mean last fs 0.421, mean think 1.75

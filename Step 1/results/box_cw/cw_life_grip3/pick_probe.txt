@@ -1,0 +1,10 @@
+handed over and followed: 250 of 250
+rise of the cube's centre after T steps, cm: real (imagined); max real rise in brackets
+grip \ lift                0mm                3mm                6mm               12mm               24mm
+/root/igen_q/Step 1/scripts/cw_pick_probe.py:98: RuntimeWarning: Mean of empty slice
+  real, im, mx = (np.nanmean(x[sel] - h0[sel]) * 100 for x in (hT, imag, hmax))
+   0mm        0.0 (  nan) [ 0.0]   0.0 (  nan) [ 2.2]   0.0 (  nan) [ 2.4]  -0.0 (  nan) [ 3.3]   0.0 (  nan) [ 2.2]
+   2mm        2.2 (  nan) [ 2.4]   5.1 (  nan) [ 5.3]   5.0 (  nan) [ 5.2]   5.0 (  nan) [ 7.8]   3.2 (  nan) [13.9]
+   4mm        2.4 (  nan) [ 2.6]   2.4 (  nan) [ 2.5]   7.4 (  nan) [ 8.1]   5.8 (  nan) [ 7.8]   2.4 (  nan) [ 9.7]
+   8mm        2.7 (  nan) [ 3.1]   4.4 (  nan) [ 4.7]  10.1 (  nan) [11.7]   8.1 (  nan) [12.4]   2.4 (  nan) [ 9.2]
+  12mm        9.3 (  nan) [ 9.3]   6.4 (  nan) [ 7.6]   8.8 (  nan) [10.0]   6.6 (  nan) [ 9.7]   4.1 (  nan) [13.2]

@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/root/igen_q/Step 1/scripts/cw_run3.py", line 85, in <module>
+    main()
+  File "/root/igen_q/Step 1/scripts/cw_run3.py", line 56, in main
+    F, _ = episode(pool, names, seeds, lambda O: mind.act(O, noise=0.003, rng=rng), mind.observe)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/igen_q/Step 1/scripts/cw_run2.py", line 44, in episode
+    observe(O, act, O2)
+  File "/root/igen_q/Step 1/scripts/../step1/external/cw_mu3.py", line 219, in observe
+    self.mem.write(self.hk[j], to_frame(moves, self.hs[j]), gain)
+  File "/root/igen_q/Step 1/scripts/../step1/external/cw_mu3.py", line 71, in write
+    self.K[i], self.V[i], self.G[i] = keys, moves, gain
+               ~~~~~~^^^
+RuntimeError: shape mismatch: value tensor of shape [256, 24, 9] cannot be broadcast to indexing result of shape [256, 12, 9]

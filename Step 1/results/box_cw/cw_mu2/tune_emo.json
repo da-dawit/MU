@@ -1,0 +1,50 @@
+[
+ {
+  "variant": {
+   "synergy": true,
+   "H": 24,
+   "N": 400,
+   "aim": "imagined",
+   "approach_first": true,
+   "tip_near": 0.02,
+   "caution": 0.0
+  },
+  "last": 0.7117795944213867,
+  "solved": 0.421875,
+  "full": 0.6498017311096191,
+  "jumps": 6,
+  "seconds": 545
+ },
+ {
+  "variant": {
+   "synergy": true,
+   "H": 24,
+   "N": 400,
+   "aim": "imagined",
+   "approach_first": true,
+   "tip_near": 0.02,
+   "jump_after": 100000
+  },
+  "last": 0.6852262020111084,
+  "solved": 0.359375,
+  "full": 0.6431748867034912,
+  "jumps": 0,
+  "seconds": 554
+ },
+ {
+  "variant": {
+   "synergy": true,
+   "H": 24,
+   "N": 400,
+   "aim": "imagined",
+   "approach_first": true,
+   "tip_near": 0.02,
+   "emotion": false
+  },
+  "last": 0.6858437657356262,
+  "solved": 0.359375,
+  "full": 0.6399078369140625,
+  "jumps": 0,
+  "seconds": 538
+ }
+]

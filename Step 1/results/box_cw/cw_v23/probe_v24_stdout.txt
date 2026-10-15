@@ -1,0 +1,36 @@
+A {
+ "fs last": 0.7582493066885029,
+ "failures": {
+  "failed": 12,
+  "share": 0.125,
+  "far >3cm": 11,
+  "tipped >20deg": 0,
+  "near wall r>16cm": 6,
+  "close but turned >15deg": 0,
+  "median final err mm (failed)": 121.89888763427734,
+  "median final err mm (all)": 5.07940149307251,
+  "median rot err deg (all)": 12.696048736572266
+ },
+ "R2 z body -> cube mass": -0.043818610858412654,
+ "R2 z body -> floor friction": -0.05823070140420361,
+ "R2 z body -> finger mass": 0.07410066664837622,
+ "R2 z world -> cube mass": -0.06993448807036828,
+ "R2 z world -> floor friction": 0.11128144278330987,
+ "R2 z world -> finger mass": -0.09324598001341333,
+ "open loop": {
+  "k=1": {
+   "pos mm": 0.6433112025260925,
+   "rot deg": 0.7806820869445801
+  },
+  "k=4": {
+   "pos mm": 2.1852641105651855,
+   "rot deg": 2.162534475326538
+  },
+  "k=12": {
+   "pos mm": 4.828446865081787,
+   "rot deg": 3.382410764694214
+  }
+ },
+ "self: rho(imagined err, final err)": 0.7858790016277808,
+ "self: rho(imagined err, -fs)": 0.7177292457948996
+}

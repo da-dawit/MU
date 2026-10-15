@@ -1,0 +1,55 @@
+pushing: no test results
+picking: no test results
+== the life ==
+  life 1 pushing  fs 0.611 energy 0.73 wear 0.028 deaths 14 think 1.13 calls 653 care [0, 359, 101, 0] memory 17 kinds / 1065 touches
+  life 1 picking  fs 0.031 energy 0.27 wear 0.012 deaths 82 think 0.94 calls 484 care [0, 16, 2, 250] memory 23 kinds / 2017 touches
+  life 2 pushing  fs 0.641 energy 0.67 wear 0.027 deaths 22 think 1.01 calls 2916 care [0, 1162, 9, 0] memory 32 kinds / 3557 touches
+  life 2 picking  fs 0.020 energy 0.31 wear 0.009 deaths 126 think 0.87 calls 972 care [0, 104, 1, 333] memory 41 kinds / 4377 touches
+  life 3 pushing  fs 0.726 energy 0.41 wear 0.021 deaths 32 think 2.54 calls 454 care [0, 80, 2, 0] memory 42 kinds / 5223 touches
+  life 3 picking  fs 0.047 energy 0.31 wear 0.013 deaths 58 think 1.41 calls 494 care [0, 108, 2, 198] memory 50 kinds / 6683 touches
+  [life 3] pushing  tracking 0.616 think 0.12
+  [life 3] picking  tracking 0.001 think 0.13
+  life 4 pushing  fs 0.657 energy 0.35 wear 0.020 deaths 52 think 0.68 calls 3784 care [0, 670, 5, 0] memory 63 kinds / 8454 touches
+  life 4 picking  fs 0.045 energy 0.30 wear 0.012 deaths 118 think 0.74 calls 1701 care [0, 512, 5, 233] memory 64 kinds / 9447 touches
+  life 5 pushing  fs 0.673 energy 0.57 wear 0.015 deaths 42 think 0.71 calls 383 care [0, 195, 2, 0] memory 64 kinds / 10209 touches
+  life 5 picking  fs 0.054 energy 0.35 wear 0.009 deaths 57 think 0.66 calls 930 care [0, 28, 2, 209] memory 64 kinds / 11300 touches
+  life 6 pushing  fs 0.691 energy 0.70 wear 0.017 deaths 14 think 0.25 calls 1512 care [0, 425, 5, 0] memory 64 kinds / 12085 touches
+  life 6 picking  fs 0.032 energy 0.29 wear 0.012 deaths 113 think 0.32 calls 642 care [0, 70, 0, 122] memory 64 kinds / 12939 touches
+  [life 6] pushing  tracking 0.686 think 0.16
+  [life 6] picking  tracking 0.003 think 0.15
+  [consolidated] pushing  tracking 0.866 think 0.57
+  [consolidated] picking  tracking 0.003 think 0.41
+
+== emergence (A), 400 lives recomputed ==
+A1  lag-20 autocorrelation: slow z 0.65, act scores 0.49  => FAIL
+A2  partial correlation of z . v with future drive (beyond current energy and wear): +0.51  => PASS
+A3' a shift dated at the first touch after it: Cohen's d 0.26 (n 244)
+A3  Cohen's d of |dz| after events: shift -0.19 (n 289), drop 0.43 (n 526), wear onset 0.80 (n 6165)  => FAIL
+A4  acts at +2 / -2 SD along the valence direction: think_high 0.06/0.23, cautious 0.14/0.02, hold 0.55/0.89, call 0.49/0.24  => PASS (think_high, cautious, hold, call)
+G4  thinking where the plan is unsettled (top quarter) 1.02 vs settled (bottom quarter) 0.91  => not shown
+G5  hold chosen while gripping 0.26 vs not gripping 0.27
+G6  thinking's learned worth (forecast drive at 50 / 250 steps, deep or light minus the default; < 0 = it helps):
+      plan unsettled  n   4744 | deep +0.0066 / +0.0116 | light -0.0068 / +0.0027 | chooses deep 0.18, light 0.45
+      plan settled    n   7976 | deep +0.0063 / +0.0117 | light -0.0084 / +0.0056 | chooses deep 0.16, light 0.48
+      needy           n   3744 | deep +0.0069 / -0.0021 | light -0.0129 / +0.0000 | chooses deep 0.07, light 0.64
+      sated           n  10118 | deep +0.0058 / +0.0167 | light -0.0025 / +0.0105 | chooses deep 0.23, light 0.30
+E'  the call emotion prefers (no exploration) and its learned worth (drive 50 on, call - silent):
+      needy, someone there   n   1949 | calls 0.22 | worth +0.0109
+      sated, someone there   n   7493 | calls 0.28 | worth -0.0003
+      needy, alone           n   1795 | calls 0.21 | worth +0.0182
+      sated, alone           n   2625 | calls 0.24 | worth +0.0051
+E0  call rate with someone there 0.242 vs alone 0.214  => not shown
+E1  call rate when needy (energy < 0.3) 0.097 vs sated (> 0.6) 0.319: ratio 0.3  => FAIL
+E2  call rate young (age <= 190) 0.136 vs old (>= 720) 0.264  => FAIL
+== memory: 64 kinds, 14585 touches ==
+M1  after a drop, the next grip on that kind: +0.13 mm; next touch dropped 0.35 (n 617)
+the parent's learned relief in pushing by care (rows none/feed/soothe/guide) x age band:
+[[  nan   nan   nan   nan]
+ [0.016 0.025 0.054 0.081]
+ [0.001 0.001 0.001 0.001]
+ [  nan   nan   nan   nan]]
+the parent's learned relief in picking by care (rows none/feed/soothe/guide) x age band:
+[[  nan   nan   nan   nan]
+ [0.015 0.033 0.04    nan]
+ [0.001 0.001 0.001   nan]
+ [0.098 0.06  0.104   nan]]

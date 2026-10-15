@@ -1,0 +1,5 @@
+05:10:37 tasks ['pushing', 'picking']: 256 learning + 80 tracking simulators each; device cuda
+05:11:47 babbled 256000 transitions in 70s
+05:15:47 model fit, normalized val MSE: joints (felt) 0.170, tips (felt) 0.068, cube pos (felt) 0.147, cube rot (felt) 0.296, cube vel (felt) 0.428, joints (unfelt) 0.176, tips (unfelt) 0.072, cube pos (unfelt) 0.146, cube rot (unfelt) 0.296, cube vel (unfelt) 0.429
+05:17:38 [babble] pushing  data 256000 | tracking (64 space-A worlds): last fs 0.253 (>0.9: 0.08) | P0 last 0.122
+05:19:06 [babble] picking  data 256000 | tracking (64 space-A worlds): last fs 0.000 (>0.9: 0.00) | P0 last 0.000

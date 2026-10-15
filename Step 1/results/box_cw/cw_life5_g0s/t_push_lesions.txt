@@ -1,0 +1,23 @@
+W1015 05:39:06.062000 13404 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] torch._dynamo hit config.recompile_limit (8)
+W1015 05:39:06.062000 13404 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8]    function: 'step' (/root/igen_q/Step 1/scripts/../step1/external/cw_mu2.py:236)
+W1015 05:39:06.062000 13404 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8]    last reason: 0/7: tensor 'a' size mismatch at index 1. expected 64000, actual 1600
+W1015 05:39:06.062000 13404 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] To log all recompilation reasons, use TORCH_LOGS="recompiles".
+W1015 05:39:06.062000 13404 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] To diagnose recompilation issues, see https://docs.pytorch.org/docs/main/user_guide/torch_compiler/compile/programming_model.recompilation.html
+05:45:20 pushing z_shuffle  P0  : last fs 0.983 | think 1.86 | energy 0.98 | 627s
+05:56:41 pushing z_shuffle  P6  : last fs 0.758 | think 1.93 | energy 0.69 | 681s
+06:08:29 pushing z_shuffle  P8  : last fs 0.673 | think 2.02 | energy 0.64 | 707s
+06:21:02 pushing z_shuffle  P9  : last fs 0.612 | think 2.21 | energy 0.55 | 754s
+06:31:57 pushing z_shuffle  P11 : last fs 0.727 | think 2.32 | energy 0.66 | 655s
+06:31:57 pushing z_shuffle: mean last fs 0.750, mean think 2.07
+06:51:26 pushing memory_off P0  : last fs 0.973 | think 3.25 | energy 0.97 | 1169s
+07:09:20 pushing memory_off P6  : last fs 0.705 | think 2.77 | energy 0.67 | 1074s
+07:26:22 pushing memory_off P8  : last fs 0.662 | think 2.75 | energy 0.63 | 1022s
+07:41:48 pushing memory_off P9  : last fs 0.589 | think 2.68 | energy 0.52 | 925s
+08:00:05 pushing memory_off P11 : last fs 0.738 | think 2.80 | energy 0.64 | 1098s
+08:00:05 pushing memory_off: mean last fs 0.733, mean think 2.85
+08:08:59 pushing link_off   P0  : last fs 0.972 | think 1.88 | energy 0.97 | 534s
+08:15:59 pushing link_off   P6  : last fs 0.712 | think 1.98 | energy 0.67 | 420s
+08:22:04 pushing link_off   P8  : last fs 0.650 | think 2.06 | energy 0.60 | 365s
+08:27:55 pushing link_off   P9  : last fs 0.566 | think 2.22 | energy 0.54 | 351s
+08:34:59 pushing link_off   P11 : last fs 0.687 | think 2.57 | energy 0.62 | 424s
+08:34:59 pushing link_off: mean last fs 0.717, mean think 2.14

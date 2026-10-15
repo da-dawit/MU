@@ -1,0 +1,16 @@
+19:07:14 wandb off: UsageError No API key configured. Use `wandb login` to log in.
+19:07:17 evaluating the saved model results/cw_v22_muwithoutemotion/model.pt
+19:21:42 MU without emotion   P0  : last fs 0.724 ± 0.321 | full 0.691 | last-int 0.689 | >0.9 0.45 | jumps 0 | 864s
+19:34:24 MU without emotion   P1  : last fs 0.667 ± 0.365 | full 0.628 | last-int 0.636 | >0.9 0.47 | jumps 0 | 761s
+19:47:01 MU without emotion   P2  : last fs 0.696 ± 0.296 | full 0.641 | last-int 0.662 | >0.9 0.31 | jumps 0 | 757s
+20:00:04 MU without emotion   P3  : last fs 0.666 ± 0.352 | full 0.627 | last-int 0.634 | >0.9 0.42 | jumps 0 | 783s
+20:12:20 MU without emotion   P4  : last fs 0.687 ± 0.336 | full 0.665 | last-int 0.656 | >0.9 0.36 | jumps 0 | 735s
+20:25:16 MU without emotion   P5  : last fs 0.831 ± 0.242 | full 0.792 | last-int 0.792 | >0.9 0.59 | jumps 0 | 777s
+20:38:19 MU without emotion   P6  : last fs 0.452 ± 0.410 | full 0.415 | last-int 0.436 | >0.9 0.27 | jumps 0 | 783s
+20:50:22 MU without emotion   P7  : last fs 0.797 ± 0.256 | full 0.757 | last-int 0.762 | >0.9 0.51 | jumps 0 | 723s
+21:03:32 MU without emotion   P8  : last fs 0.505 ± 0.431 | full 0.446 | last-int 0.483 | >0.9 0.38 | jumps 0 | 790s
+21:17:32 MU without emotion   P9  : last fs 0.344 ± 0.402 | full 0.320 | last-int 0.334 | >0.9 0.19 | jumps 0 | 840s
+21:30:24 MU without emotion   P10 : last fs 0.611 ± 0.349 | full 0.584 | last-int 0.586 | >0.9 0.30 | jumps 0 | 771s
+21:43:00 MU without emotion   P11 : last fs 0.463 ± 0.383 | full 0.446 | last-int 0.442 | >0.9 0.18 | jumps 0 | 756s
+21:43:01 summary (mean last fractional success): MU without emotion: P0 0.72 P1 0.67 P2 0.70 P3 0.67 P4 0.69 P5 0.83 P6 0.45 P7 0.80 P8 0.50 P9 0.34 P10 0.61 P11 0.46
+21:43:01 done

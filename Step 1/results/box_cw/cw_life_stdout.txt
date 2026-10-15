@@ -1,0 +1,27 @@
+05:23:26 tasks ['pushing', 'picking']: 256 learning + 80 tracking simulators each; device cuda
+05:24:36 babbled 256000 transitions in 70s
+05:24:53 model fit, normalized val MSE: joints (felt) 0.170, tips (felt) 0.068, cube pos (felt) 0.156, cube rot (felt) 0.322, cube vel (felt) 0.454, joints (unfelt) 0.176, tips (unfelt) 0.072, cube pos (unfelt) 0.155, cube rot (unfelt) 0.321, cube vel (unfelt) 0.452
+05:26:35 [babble] pushing  data 256000 | tracking (64 space-A worlds): last fs 0.207 (>0.9: 0.05) | P0 last 0.167
+05:27:55 [babble] picking  data 256000 | tracking (64 space-A worlds): last fs 0.000 (>0.9: 0.00) | P0 last 0.000
+05:31:11 model fit, normalized val MSE: joints (felt) 0.417, tips (felt) 0.154, cube pos (felt) 0.098, cube rot (felt) 0.223, cube vel (felt) 0.304, joints (unfelt) 0.432, tips (unfelt) 0.163, cube pos (unfelt) 0.105, cube rot (unfelt) 0.225, cube vel (unfelt) 0.308
+05:34:42 model fit, normalized val MSE: joints (felt) 0.445, tips (felt) 0.137, cube pos (felt) 0.143, cube rot (felt) 0.248, cube vel (felt) 0.378, joints (unfelt) 0.513, tips (unfelt) 0.160, cube pos (unfelt) 0.147, cube rot (unfelt) 0.252, cube vel (unfelt) 0.383
+05:38:29 model fit, normalized val MSE: joints (felt) 0.430, tips (felt) 0.125, cube pos (felt) 0.177, cube rot (felt) 0.271, cube vel (felt) 0.439, joints (unfelt) 0.558, tips (unfelt) 0.159, cube pos (unfelt) 0.180, cube rot (unfelt) 0.275, cube vel (unfelt) 0.442
+05:40:02 [play 3] pushing  data 640000 | tracking (64 space-A worlds): last fs 0.529 (>0.9: 0.23) | P0 last 0.542
+05:41:21 [play 3] picking  data 640000 | tracking (64 space-A worlds): last fs 0.001 (>0.9: 0.00) | P0 last 0.000
+05:45:26 model fit, normalized val MSE: joints (felt) 0.364, tips (felt) 0.105, cube pos (felt) 0.169, cube rot (felt) 0.257, cube vel (felt) 0.410, joints (unfelt) 0.506, tips (unfelt) 0.142, cube pos (unfelt) 0.175, cube rot (unfelt) 0.264, cube vel (unfelt) 0.415
+05:49:44 model fit, normalized val MSE: joints (felt) 0.312, tips (felt) 0.087, cube pos (felt) 0.167, cube rot (felt) 0.258, cube vel (felt) 0.401, joints (unfelt) 0.471, tips (unfelt) 0.128, cube pos (unfelt) 0.175, cube rot (unfelt) 0.267, cube vel (unfelt) 0.408
+05:54:18 model fit, normalized val MSE: joints (felt) 0.276, tips (felt) 0.072, cube pos (felt) 0.156, cube rot (felt) 0.235, cube vel (felt) 0.374, joints (unfelt) 0.440, tips (unfelt) 0.121, cube pos (unfelt) 0.166, cube rot (unfelt) 0.244, cube vel (unfelt) 0.381
+05:55:51 [practice 3] pushing  data 1024000 | tracking (64 space-A worlds): last fs 0.839 (>0.9: 0.45) | P0 last 0.942
+05:57:12 [practice 3] picking  data 1024000 | tracking (64 space-A worlds): last fs 0.004 (>0.9: 0.00) | P0 last 0.000
+06:02:03 model fit, normalized val MSE: joints (felt) 0.253, tips (felt) 0.063, cube pos (felt) 0.147, cube rot (felt) 0.221, cube vel (felt) 0.345, joints (unfelt) 0.420, tips (unfelt) 0.114, cube pos (unfelt) 0.163, cube rot (unfelt) 0.232, cube vel (unfelt) 0.356
+06:07:11 model fit, normalized val MSE: joints (felt) 0.232, tips (felt) 0.055, cube pos (felt) 0.132, cube rot (felt) 0.210, cube vel (felt) 0.325, joints (unfelt) 0.406, tips (unfelt) 0.109, cube pos (unfelt) 0.164, cube rot (unfelt) 0.230, cube vel (unfelt) 0.364
+06:12:35 model fit, normalized val MSE: joints (felt) 0.215, tips (felt) 0.050, cube pos (felt) 0.125, cube rot (felt) 0.193, cube vel (felt) 0.310, joints (unfelt) 0.388, tips (unfelt) 0.104, cube pos (unfelt) 0.172, cube rot (unfelt) 0.261, cube vel (unfelt) 0.389
+06:19:50 model fit, normalized val MSE: joints (felt) 0.209, tips (felt) 0.047, cube pos (felt) 0.112, cube rot (felt) 0.181, cube vel (felt) 0.287, joints (unfelt) 0.397, tips (unfelt) 0.099, cube pos (unfelt) 9.642, cube rot (unfelt) 6.916, cube vel (unfelt) 59.683
+06:21:23 [consolidated] pushing  data 1408000 | tracking (64 space-A worlds): last fs 0.897 (>0.9: 0.69) | P0 last 0.990
+06:22:43 [consolidated] picking  data 1408000 | tracking (64 space-A worlds): last fs 0.004 (>0.9: 0.00) | P0 last 0.000
+06:24:17    pushing candidate 0.917: {"synergy": true, "H": 24, "N": 400, "aim": "imagined", "approach_first": true, "tip_near": 0.02, "caution": 0.0, "feel_lr": 0.01, "feel_gain": 0.0, "k_plan": 3}
+06:25:51    pushing candidate 0.850: {"synergy": true, "H": 24, "N": 400, "aim": "imagined", "approach_first": true, "tip_near": 0.02, "caution": 0.0, "feel_lr": 0.01, "feel_gain": 0.0, "k_plan": 3, "rot_near": 0.03, "w_rot_near": 1.0}
+06:27:28    pushing candidate 0.832: {"synergy": "grip", "H": 24, "N": 400, "aim": "imagined", "approach_first": true, "tip_near": 0.02, "caution": 0.0, "feel_lr": 0.01, "feel_gain": 0.0, "k_plan": 3, "rot_near": 0.03, "w_rot_near": 1.0}
+06:29:05    pushing candidate 0.856: {"synergy": "grip", "H": 24, "N": 400, "aim": "adaptive", "approach_first": true, "tip_near": 0.02, "caution": 0.0, "feel_lr": 0.01, "feel_gain": 0.0, "k_plan": 3, "rot_near": 0.03, "w_rot_near": 1.0}
+06:29:05 pushing will act as: {"synergy": true, "H": 24, "N": 400, "aim": "imagined", "approach_first": true, "tip_near": 0.02, "caution": 0.0, "feel_lr": 0.01, "feel_gain": 0.0, "k_plan": 3}
+06:29:43 learned; model saved

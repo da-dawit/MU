@@ -1,0 +1,13 @@
+16:55:29 picking fixed      P0  : last fs 0.006 | think 0.83 | energy 0.51 | 345s
+17:01:45 picking fixed      P1  : last fs 0.000 | think 0.83 | energy 0.47 | 375s
+17:07:54 picking fixed      P2  : last fs 0.000 | think 0.83 | energy 0.24 | 369s
+17:13:33 picking fixed      P3  : last fs 0.000 | think 0.83 | energy 0.39 | 340s
+17:19:23 picking fixed      P4  : last fs 0.010 | think 0.83 | energy 0.40 | 349s
+17:25:09 picking fixed      P5  : last fs 0.274 | think 0.83 | energy 0.70 | 347s
+17:30:53 picking fixed      P6  : last fs 0.121 | think 0.83 | energy 0.30 | 343s
+17:36:34 picking fixed      P7  : last fs 0.201 | think 0.83 | energy 0.64 | 341s
+17:42:10 picking fixed      P8  : last fs 0.038 | think 0.83 | energy 0.19 | 336s
+17:47:53 picking fixed      P9  : last fs 0.051 | think 0.83 | energy 0.24 | 343s
+17:53:30 picking fixed      P10 : last fs 0.109 | think 0.83 | energy 0.48 | 337s
+17:57:49 picking fixed      P11 : last fs 0.039 | think 0.83 | energy 0.32 | 259s
+17:57:49 picking fixed: mean last fs 0.071, mean think 0.83

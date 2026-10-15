@@ -1,0 +1,78 @@
+{
+ "A": {
+  "fs last": 0.6838831475486279,
+  "failures": {
+   "failed": 29,
+   "share": 0.2265625,
+   "far >3cm": 29,
+   "tipped >20deg": 0,
+   "near wall r>16cm": 11,
+   "close but turned >15deg": 0,
+   "median final err mm (failed)": 78.93924713134766,
+   "median final err mm (all)": 7.765969753265381,
+   "median rot err deg (all)": 14.088197708129883
+  },
+  "R2 z body -> cube mass": -0.05783367985499899,
+  "R2 z body -> floor friction": -0.03293084630417287,
+  "R2 z body -> finger mass": -0.08235399053672632,
+  "R2 z world -> cube mass": 0.07205017558360638,
+  "R2 z world -> floor friction": -0.04761657475470171,
+  "R2 z world -> finger mass": -0.0844046860696821,
+  "open loop": {
+   "k=1": {
+    "pos mm": 0.9130117297172546,
+    "rot deg": 1.0834754705429077
+   },
+   "k=4": {
+    "pos mm": 3.110625743865967,
+    "rot deg": 2.4593474864959717
+   },
+   "k=12": {
+    "pos mm": 6.893330097198486,
+    "rot deg": 3.815185070037842
+   }
+  },
+  "self: rho(imagined err, final err)": 0.8726652627723861,
+  "self: rho(imagined err, -fs)": 0.7490386376121589
+ },
+ "B": {
+  "fs last": 0.4299193761433105,
+  "failures": {
+   "failed": 70,
+   "share": 0.546875,
+   "far >3cm": 70,
+   "tipped >20deg": 0,
+   "near wall r>16cm": 18,
+   "close but turned >15deg": 0,
+   "median final err mm (failed)": 122.5766830444336,
+   "median final err mm (all)": 50.70792007446289,
+   "median rot err deg (all)": 17.902023315429688
+  },
+  "R2 z body -> cube mass": -0.03890583176558837,
+  "R2 z body -> floor friction": -0.12815785436831328,
+  "R2 z body -> finger mass": 0.013774883468498755,
+  "R2 z world -> cube mass": -0.03279301226595588,
+  "R2 z world -> floor friction": -0.0961260430509785,
+  "R2 z world -> finger mass": -0.0801460472051998,
+  "open loop": {
+   "k=1": {
+    "pos mm": 1.0340052843093872,
+    "rot deg": 1.0402648448944092
+   },
+   "k=4": {
+    "pos mm": 4.161341190338135,
+    "rot deg": 3.4861552715301514
+   },
+   "k=12": {
+    "pos mm": 8.503039360046387,
+    "rot deg": 5.954650402069092
+   }
+  },
+  "self: rho(imagined err, final err)": 0.9893792345724225,
+  "self: rho(imagined err, -fs)": 0.9309135231642557
+ },
+ "own vs light body": {
+  "z body": 0.9453125,
+  "z world": 0.34375
+ }
+}

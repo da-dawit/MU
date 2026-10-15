@@ -1,0 +1,4 @@
+15:04:50 pushing emotion    P0  : last fs 0.256 | think 1.00 | energy 0.59 | 5s
+15:04:50 pushing emotion: mean last fs 0.256, mean think 1.00
+15:04:53 pushing z_mean     P0  : last fs 0.116 | think 1.00 | energy 0.58 | 3s
+15:04:53 pushing z_mean: mean last fs 0.116, mean think 1.00

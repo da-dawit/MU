@@ -1,0 +1,4 @@
+00:12:27 picking fixed      P0  : last fs 0.000 | think 0.83 | energy 0.28 | 509s
+00:21:08 picking fixed      P1  : last fs 0.000 | think 0.83 | energy 0.27 | 522s
+00:29:47 picking fixed      P2  : last fs 0.000 | think 0.83 | energy 0.28 | 518s
+00:38:31 picking fixed      P3  : last fs 0.000 | think 0.83 | energy 0.29 | 524s

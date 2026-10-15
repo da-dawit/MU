@@ -1,0 +1,3 @@
+04:34:29 pushing fixed_deep P9  : last fs 0.615 | think 3.75 | energy 0.53 | 903s
+04:40:37 pushing fixed_deep P11 : last fs 0.662 | think 3.75 | energy 0.58 | 368s
+04:40:37 pushing fixed_deep: mean last fs 0.700, mean think 3.75
