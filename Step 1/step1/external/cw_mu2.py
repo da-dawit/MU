@@ -500,7 +500,10 @@ def synergy_moves(s, p, grip=False, smax=STEP_MAX):
     grip=True: the fifth synergy is a grip set-point instead of a squeeze (OBS 5.101): how far past the cube's surface
     the fingertips aim (m; 0 or less = no grip). A steady setting keeps a steady force, so holding and lifting is two
     constant numbers (grip, rise), as in a human grip. Position commands are relative to where the fingertips are, so a
-    squeeze must be re-issued every step or the grip lets go."""
+    squeeze must be re-issued every step or the grip lets go.
+    grip="face" (OBS 5.143): each fingertip aims at the centre of its nearest side face, the set-point deep along that
+    face's normal. The radial squeeze (toward the cube's axis) is normal to a face only at the face's centre; off it, it
+    pushes the fingertip toward a corner."""
     rel = s[..., D_TIP].unflatten(-1, (3, 3)) - s[..., D_CPOS].unsqueeze(-2)
     flat = torch.cat([rel[..., :2], torch.zeros_like(rel[..., 2:])], -1)
     u = flat / flat.norm(dim=-1, keepdim=True).clamp_min(1e-3)
@@ -508,7 +511,15 @@ def synergy_moves(s, p, grip=False, smax=STEP_MAX):
     if grip:
         d = p[..., 4:5].unsqueeze(-2); h = (s[..., D_SIZE][..., :1] / 2).unsqueeze(-2)
         on = (d / 0.004).clamp(0.0, 1.0)                           # a grip fades in over its first 4 mm
-        squeeze = on * (u * (h - d) - flat)                         # toward the set-point inside the side faces
+        if grip == "face":                                          # along the nearest face's normal, centred on it
+            yaw = canon_yaw(s[..., D_CQ])[..., None, None]
+            ax = torch.cat([torch.cos(yaw), torch.sin(yaw), torch.zeros_like(yaw)], -1)
+            ay = torch.cat([-torch.sin(yaw), torch.cos(yaw), torch.zeros_like(yaw)], -1)
+            px, py = (flat * ax).sum(-1, keepdim=True), (flat * ay).sum(-1, keepdim=True)
+            n = torch.where(px.abs() >= py.abs(), torch.sign(px) * ax, torch.sign(py) * ay)
+            squeeze = on * (n * (h - d) - flat)
+        else:
+            squeeze = on * (u * (h - d) - flat)                     # toward the set-point inside the side faces
     else:
         squeeze = -u * p[..., 4:5].unsqueeze(-2)
     mv = p[..., None, 0:3] + twist + squeeze + p[..., 5:14].unflatten(-1, (3, 3))
@@ -524,7 +535,8 @@ class Imagine:
         self.m, self.dev, self.H, self.N, self.iters, self.elite = m, dev, H, N, iters, elite
         self.beta = beta            # > 0: plans sampled with colored noise (1/f^beta over the horizon): steady
                                     # intentions, such as a grip held while rising (OBS 5.112; iCEM)
-        self.synergy = bool(synergy); self.grip = synergy == "grip"; self.D = 14 if synergy else 9
+        self.synergy = bool(synergy); self.grip = "face" if synergy == "grip_face" else synergy == "grip"
+        self.D = 14 if synergy else 9
         self.caution_mode = "motion"   # "motion": caution about how uncertain the cube's motion is (OBS 5.85; it makes an
                                        # aroused MU shy of touching the cube); "outcome": about how uncertain the result is
         self.tip_near = tip_near    # > 0: the pull of the fingertips to the cube fades as the cube nears its goal (m):

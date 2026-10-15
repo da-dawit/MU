@@ -306,6 +306,17 @@ results.append(ok(spread[False] < 1e-6 < spread[True],
                   f"affect: identical heads stay identical on shared batches ({spread[False]:.1e}) and part on their own "
                   f"resamples ({spread[True]:.1e})"))
 
+# the face grip (OBS 5.143): an off-centre fingertip goes to its face's centre, along the normal; the radial one does not
+st_ = torch.zeros(1, M4.NS); st_[0, M4.D_CQ] = torch.tensor([0.0, 0.0, 0.0, 1.0]); st_[0, M4.D_SIZE] = 0.065
+tips_ = torch.tensor([[0.045, 0.02, 0.0, -0.02, 0.045, 0.0, -0.045, -0.01, 0.0]]); st_[0, M4.D_TIP] = tips_
+pp = torch.zeros(1, 14); pp[0, 4] = 0.012                                          # a 12 mm grip, nothing else
+end_face = (tips_ + M.synergy_moves(st_, pp, "face", 1.0)).view(3, 3)
+end_rad = (tips_ + M.synergy_moves(st_, pp, True, 1.0)).view(3, 3)
+want = torch.tensor([[0.0205, 0.0, 0.0], [0.0, 0.0205, 0.0], [-0.0205, 0.0, 0.0]])
+results.append(ok(torch.allclose(end_face, want, atol=1e-6) and not torch.allclose(end_rad, want, atol=1e-3),
+                  "imagine: the face grip centres each fingertip on its face, 12 mm in along the normal; the radial one "
+                  f"does not (radial ends {end_rad[0, :2].numpy().round(4)} for the first fingertip)"))
+
 # ---------------------------------------------------------------- the rule competitor (OBS 5.142)
 ra = M4.rule_acts(np.array([0.9, 0.3, 0.3, 0.9]), np.array([True, False, False, False]), np.array([1, 1, 0, 0]))
 results.append(ok(list(ra[:, 0]) == [2, 1, 1, 2] and list(ra[:, 4]) == [0, 1, 0, 0] and list(ra[:, 3]) == [1, 0, 0, 0]

@@ -749,7 +749,7 @@ class Mind4(M.Mind):
         super().__init__(m, dev, E, **kw)
         old = self.imag
         self.imag = Imagine4(m, dev, bodysense=bodysense, body_p=body_p, lam_body=lam_body, H=old.H, N=old.N,
-                             iters=old.iters, elite=old.elite, synergy=("grip" if old.grip else old.synergy),
+                             iters=old.iters, elite=old.elite, synergy=("grip_face" if old.grip == "face" else "grip" if old.grip else old.synergy),
                              tip_near=old.tip_near, fine_near=old.fine_near, fine_min=old.fine_min,
                              rot_near=old.rot_near, w_rot_near=old.w_rot_near, k_plan=old.k_plan, beta=old.beta,
                              step_max=old.smax, finger_scale=kw.get("finger_scale", 1.0), **imag_kw)   # (passed on

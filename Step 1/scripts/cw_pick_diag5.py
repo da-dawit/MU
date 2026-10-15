@@ -17,6 +17,9 @@ takes over with the episode's own goal in the air, the standard body, and no one
   hold_unit   hold, with the fingers moving together (per-finger moves at 0.1 of their spread): a hand, not three
               fingers, carries the cube
   hold_strong_unit   both
+  hold_face   hold, each fingertip aimed at the centre of its nearest side face and squeezing along that face's
+              normal, not toward the cube's axis (OBS 5.143)
+  free_face   emotion's own choices, with that grip
 Per arm, over the robots handed over: the cube's highest and final height, the goal's height, kept (the cube still 2
 cm up at the end, or at the goal), final fractional success; for MU, how often its own choice was to hold, and its
 plans' grip and rise just after the handover.
@@ -39,9 +42,11 @@ from step1.external.cw_mu import CPOS, CSIZE, GPOS, TIP                        #
 import cw_pilot as P                                                           # noqa: E402
 from cw_life5 import mem_key                                                   # noqa: E402
 
-ARMS = ("reflex", "free", "fixed", "hold", "hold_deep", "hold_nobody", "hold_strong", "hold_unit", "hold_strong_unit")
+ARMS = ("reflex", "free", "fixed", "hold", "hold_deep", "hold_nobody", "hold_strong", "hold_unit", "hold_strong_unit",
+        "hold_face", "free_face")
 ARM_KW = {"hold_strong": {"step_max": 0.04}, "hold_unit": {"finger_scale": 0.1},
-          "hold_strong_unit": {"step_max": 0.04, "finger_scale": 0.1}}
+          "hold_strong_unit": {"step_max": 0.04, "finger_scale": 0.1},
+          "hold_face": {"synergy": "grip_face"}, "free_face": {"synergy": "grip_face"}}   # OBS 5.143
 
 
 def force(mind, hold, deep):
@@ -119,6 +124,7 @@ def main():
     ap.add_argument("--arms", default=",".join(ARMS))
     ap.add_argument("--compile", default="default")
     ap.add_argument("--out", default="")
+    ap.add_argument("--protocol", default="P10d", help="the picking worlds (P10d: space A's every intervention; P0: default)")
     a = ap.parse_args()
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu"); torch.backends.cuda.matmul.allow_tf32 = True
     m = M.load_model(os.path.join(a.life, "model.pt"), dev)
@@ -128,7 +134,7 @@ def main():
     doubt = M4.Doubt(affect.dh + 8).to(dev); doubt.load_state_dict(ck["doubt"])
     bp = M4.BodyParams(**ck.get("body_task", {}).get("picking", ck["body"]))
     mc = pickle.load(open(os.path.join(a.life, "memory_caregiver.pkl"), "rb"))
-    names, seeds = ["P10d"] * a.n, list(range(980_000, 980_000 + a.n))
+    names, seeds = [a.protocol] * a.n, list(range(980_000, 980_000 + a.n))
     pool = CWPool(a.n, {"task_generator_id": "picking"}, P.WORLD); res = {}
     for arm in a.arms.split(","):
         body = M4.Body(a.n, bp); body.standard()

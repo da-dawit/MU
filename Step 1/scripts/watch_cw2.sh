@@ -21,7 +21,7 @@ while true; do
   else
     fails=0; n=$((n + 1))
     if [ "$st" != "$seen" ]; then pull; echo "$(date +%H:%M:%S) stages done: $st -> pulled to $DEST"; seen=$st; n=0
-    elif [ $((n % 10)) -eq 0 ]; then pull; fi    # every 10 minutes too: per-protocol results leave the box as they come
+    elif [ $((n % 3)) -eq 0 ]; then pull; fi     # every 3 minutes too: per-protocol results leave the box as they come
     case "$st" in *cw_stage_${FINAL}.done*) pull; echo "$(date +%H:%M:%S) $FINAL DONE, results pulled: SAFE TO RELEASE"; exit 0;; esac
   fi
   sleep 60
