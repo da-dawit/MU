@@ -94,7 +94,8 @@ class CWPool:
     """N simulators stepped in parallel: every command is sent to all workers first, then every reply is collected."""
 
     def __init__(self, n: int, task: dict, world: dict, log=None, view=None):
-        """view="stacking2": every observation returned as pushing's (stack2_as_push), the block chosen at each reset."""
+        """view="stacking2": every observation returned as pushing's (stack2_as_push), the block chosen at each reset;
+        view="pick_and_place": the first 56 numbers (the wall unseen)."""
         self.view, self.blk = view, np.zeros(n, np.int64)
         self.w = []
         for _ in range(n):                                      # start all processes, then make all envs
@@ -115,7 +116,11 @@ class CWPool:
         return [w.recv() for w in self.w]
 
     def _seen(self, O, idx, new=False):
-        """What MU is shown of the observations of workers idx (a new episode: the block is chosen again)."""
+        """What MU is shown of the observations of workers idx (a new episode: the block is chosen again).
+        view="pick_and_place" (OBS 5.147): pushing's layout is its first 56 numbers (robot, block, goal); the wall
+        (56:67, its height intervened in space A/B) stays unseen, as MU's world model has none."""
+        if self.view == "pick_and_place":
+            return np.ascontiguousarray(O[:, :56])
         if self.view != "stacking2":
             return O
         idx = np.asarray(list(idx), np.int64)

@@ -59,7 +59,7 @@ def main():
     affect = M4.load_affect(ck, dev)
     bsense = M4.BodySense().to(dev); bsense.load_state_dict(ck["bodysense"])
     doubt = M4.Doubt(affect.dh + 8).to(dev); doubt.load_state_dict(ck["doubt"])
-    body_of = "pushing" if a.task == "stacking2" else a.task                    # stacking2 is played as pushing
+    body_of = {"stacking2": "pushing", "pick_and_place": "picking"}.get(a.task, a.task)   # played as pushing / picking
     bp = M4.BodyParams(**ck.get("body_task", {}).get(body_of, ck["body"]))      # this task's own body
     mc = pickle.load(open(os.path.join(a.life, "memory_caregiver.pkl"), "rb"))
     MK = json.loads(a.mind)
@@ -68,7 +68,7 @@ def main():
     if a.zref_from and "z_ref" not in res and os.path.exists(a.zref_from):
         res["z_ref"] = json.load(open(a.zref_from)).get("z_ref")
     pool = CWPool(a.final, {"task_generator_id": a.task}, P.WORLD,                # stacking2: seen as pushing, the
-                  view="stacking2" if a.task == "stacking2" else None)          # nearer block (OBS 5.143)
+                  view=a.task if a.task in ("stacking2", "pick_and_place") else None)   # (OBS 5.143, 5.147)
     rng = np.random.default_rng(0); z_ref = res.get("z_ref"); zsum, zn = 0.0, 0
     log = lambda *x: print(time.strftime("%H:%M:%S"), *x, flush=True)
     wb = wandb_init(a, f"cw_mu4_test_{os.path.basename(a.life.rstrip('/'))}_{a.task}{a.tag}", [], log)

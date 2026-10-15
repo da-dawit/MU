@@ -274,5 +274,10 @@ res.append(ok(list(b2) == [1, 0] and V2.shape == (2, 56) and (V2[:, :28] == 7).a
               and np.allclose(V2[0, 28:45], O2[0, 45:62]) and np.allclose(V2[1, 28:45], O2[1, 28:45])
               and np.allclose(V2[:, 45:56], O2[:, 62:73]),
               "stacking2 view: the block nearer the bottom goal is the cube, the bottom goal the goal, the robot as is"))
+# pick_and_place seen as pushing (OBS 5.147): its first 56 numbers, the wall unseen
+from step1.external.cw_client import CWPool                                          # noqa: E402
+pv = object.__new__(CWPool); pv.view = "pick_and_place"; pv.blk = np.zeros(2, np.int64)
+O3 = np.arange(2 * 67, dtype=np.float32).reshape(2, 67)
+res.append(ok(np.array_equal(pv._seen(O3, [0, 1]), O3[:, :56]), "pick_and_place view: pushing's 56 numbers, the wall unseen"))
 print(f"\n{sum(res)} of {len(res)} checks pass")
 sys.exit(0 if all(res) else 1)
