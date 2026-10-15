@@ -351,6 +351,20 @@ results.append(ok(r_k[(1, True)] > 0.7 and r_k[(0, True)] < 0.1 and r_k[(0, Fals
                   f"affect: with the call's cost exact, a refit calls when hungry with someone there "
                   f"({r_k[(1, True)]:.2f}) and not alone (hungry {r_k[(0, True)]:.2f}, sated {r_k[(0, False)]:.2f})"))
 
+# the slip reflex (OBS 5.147): a held, lifted cube sinking against the fingertips tightens the grip; nothing else does
+Oa, Ob = obs(3, lift=0.03), obs(3, lift=0.03)
+Ob[0, CPOS.start + 2] -= 0.002                                                   # robot 0: the cube sinks 2 mm
+Ob[1, CPOS.start + 2] -= 0.002; Ob[1, TIP] = Oa[1, TIP] - np.tile([0, 0, 0.002], 3)  # robot 1: cube and hand sink as one
+ftc = np.array([[1.0, 1.0, 0.0], [1.0, 1.0, 1.0], [0.0, 0.0, 0.0]])             # robot 2 holds nothing
+ex, sl = M4.slip_update(Oa, Ob, ftc, np.array([0.0, 0.0, 0.004], np.float32))
+tg = M4.slip_squeeze(Oa[:, TIP], Oa, np.array([0.002, 0.0, 0.0], np.float32))
+d0 = np.linalg.norm(Oa[0, TIP].reshape(3, 3)[:, :2] - Oa[0, CPOS][:2], axis=1)
+d1 = np.linalg.norm(tg[0].reshape(3, 3)[:, :2] - Oa[0, CPOS][:2], axis=1)
+results.append(ok(list(sl) == [True, False, False] and np.allclose(ex, [0.002, 0.0, 0.0]) and np.allclose(d0 - d1, 0.002)
+                  and np.allclose(tg[1:], Oa[1:, TIP]),
+                  "slip reflex: a sinking held cube tightens the grip by 2 mm, a hand sinking with it or no hold does not; "
+                  "the squeeze moves each fingertip 2 mm in"))
+
 # ---------------------------------------------------------------- the rule competitor (OBS 5.142)
 ra = M4.rule_acts(np.array([0.9, 0.3, 0.3, 0.9]), np.array([True, False, False, False]), np.array([1, 1, 0, 0]))
 results.append(ok(list(ra[:, 0]) == [2, 1, 1, 2] and list(ra[:, 4]) == [0, 1, 0, 0] and list(ra[:, 3]) == [1, 0, 0, 0]

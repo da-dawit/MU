@@ -20,6 +20,9 @@ takes over with the episode's own goal in the air, the standard body, and no one
   hold_face   hold, each fingertip aimed at the centre of its nearest side face and squeezing along that face's
               normal, not toward the cube's axis (OBS 5.143)
   free_face   emotion's own choices, with that grip
+  hold_slip   hold, with the slip reflex: the grip tightens 2 mm a step while the held cube sinks against the
+              fingertips, up to 12 mm (grip-load coupling, Johansson & Westling 1984; OBS 5.147)
+  free_slip   emotion's own choices, with the slip reflex
 Per arm, over the robots handed over: the cube's highest and final height, the goal's height, kept (the cube still 2
 cm up at the end, or at the goal), final fractional success; for MU, how often its own choice was to hold, and its
 plans' grip and rise just after the handover.
@@ -43,10 +46,11 @@ import cw_pilot as P                                                           #
 from cw_life5 import mem_key                                                   # noqa: E402
 
 ARMS = ("reflex", "free", "fixed", "hold", "hold_deep", "hold_nobody", "hold_strong", "hold_unit", "hold_strong_unit",
-        "hold_face", "free_face")
+        "hold_face", "free_face", "hold_slip", "free_slip")
 ARM_KW = {"hold_strong": {"step_max": 0.04}, "hold_unit": {"finger_scale": 0.1},
           "hold_strong_unit": {"step_max": 0.04, "finger_scale": 0.1},
-          "hold_face": {"synergy": "grip_face"}, "free_face": {"synergy": "grip_face"}}   # OBS 5.143
+          "hold_face": {"synergy": "grip_face"}, "free_face": {"synergy": "grip_face"},   # OBS 5.143
+          "hold_slip": {"slip_reflex": True}, "free_slip": {"slip_reflex": True}}        # OBS 5.147
 
 
 def force(mind, hold, deep):
@@ -112,6 +116,8 @@ def handover(pool, arm, names, seeds, mind, body, ep, after=3):
         res.update(grip_mm_after=float(np.mean(grip) * 1000), rise_mm_after=float(np.mean(rise) * 1000))
     if chose_hold:
         res.update(chose_hold=float(np.mean(chose_hold)))
+    if mind is not None and getattr(mind, "slip_reflex", False):
+        res.update(slips=int(mind.slips), grip_extra_mm_end=float(mind.grip_extra[k].mean() * 1000) if k.any() else 0.0)
     return res
 
 

@@ -476,6 +476,29 @@ def choose_acts(aff, z, age, rng, beta0=0.5, age_scale=LIFE / 2, eps0=0.05, eps1
     return a
 
 
+def slip_update(O, O2, tip_force_cube, extra, gain=0.002, cap=0.012, drop=0.001):
+    """The slip reflex's state (OBS 5.147; grip-load coupling, Johansson & Westling 1984): while two or more fingertips
+    hold the cube off the floor and it sinks against them (more than `drop` m in a step), the grip tightens by `gain`
+    (m), up to `cap`; letting go resets it. Returns (extra (E,), slipped (E,) bool)."""
+    hold = (np.asarray(tip_force_cube) > 0.2).sum(1) >= 2
+    lifted = (O2[:, CPOS][:, 2] - O2[:, CSIZE][:, 0] / 2) > 0.005
+    dz_cube = O2[:, CPOS][:, 2] - O[:, CPOS][:, 2]
+    dz_tips = (O2[:, TIP].reshape(-1, 3, 3)[..., 2] - O[:, TIP].reshape(-1, 3, 3)[..., 2]).mean(1)
+    slipped = hold & lifted & (dz_cube - dz_tips < -drop)
+    extra = np.where(hold, np.minimum(np.asarray(extra, np.float32) + gain * slipped, cap), 0.0).astype(np.float32)
+    return extra, slipped
+
+
+def slip_squeeze(targets, O, extra):
+    """Each fingertip target moved `extra` (E,) further in, toward the cube's vertical axis (the grip's own direction):
+    the reflex acts beneath the plan, which still sets the grip."""
+    t3 = np.array(targets, np.float32).reshape(-1, 3, 3)
+    rel = t3[..., :2] - O[:, CPOS][:, None, :2]
+    u = rel / np.maximum(np.linalg.norm(rel, axis=-1, keepdims=True), 1e-3)
+    t3[..., :2] -= u * np.asarray(extra, np.float32)[:, None, None]
+    return np.clip(t3.reshape(-1, 9), LOW, HIGH).astype(np.float32)
+
+
 def rule_acts(energy, touching, present, e_deep=0.5, e_call=0.5):
     """The mental acts by a plain rule of thumb on the same body signals, instead of emotion (the competitor that asks
     whether emotion is more than a sensible rule; OBS 5.142). Imagine at the deepest tier while energy allows
@@ -762,7 +785,8 @@ class Mind4(M.Mind):
 
     def __init__(self, m, dev, E, affect=None, bodysense=None, memory=None, doubt=None, body_p=None, fixed=False,
                  lesion=None, z_ref=None, lam_body=50.0, risk_scale=0.5, d_hold=0.008, grip_margin=0.002,
-                 decide_every=10, seed=0, explore=True, q_exp=0.1, fixed_acts=None, rule=False, **kw):
+                 decide_every=10, seed=0, explore=True, q_exp=0.1, fixed_acts=None, rule=False, slip_reflex=False,
+                 **kw):
         kw = dict(kw); kw["emotion"] = False
         imag_kw = {k: kw.pop(k) for k in ("w_tip", "w_goal", "w_rot", "w_move", "w_cur") if k in kw}
         super().__init__(m, dev, E, **kw)
@@ -781,6 +805,7 @@ class Mind4(M.Mind):
         self.q_exp = q_exp          # in life: the chance that each mental act is an experiment (drawn at random)
         self.fixed_acts = DEFAULT_ACTS if fixed_acts is None else list(fixed_acts)   # what a fixed mind always does
         self.rule = rule
+        self.slip_reflex = slip_reflex  # OBS 5.147: the grip tightens while a held cube slips (slip_update)
         self.rng = np.random.default_rng(seed)
         self.reset4()
 
@@ -803,6 +828,7 @@ class Mind4(M.Mind):
         self.n_obs = 0; self.drop_lag = np.zeros(E, int)   # steps since the dropped touch ended (dates the drop event)
         self.last_p = torch.zeros(E, self.imag.D, device=dev)                     # each robot's executed plan step
         self.e_now = np.ones(E, np.float32); self.touch_now = np.zeros(E, bool)  # what the rule arm reads
+        self.grip_extra = np.zeros(E, np.float32); self.slips = 0                  # the slip reflex (OBS 5.147)
 
     def z_used(self):
         """z as the acts and memory see it, under a lesion."""
@@ -888,7 +914,11 @@ class Mind4(M.Mind):
             self.think[idx] = N * iters * self.imag.H * (self.imag.k_plan or self.m.k) / THINK_REF
         self.expect = err
         self.call = (self.acts[:, 4] == 1) & self.decided                         # one call per decision: one bit
-        return targets.cpu().numpy().astype(np.float32)
+        out = targets.cpu().numpy().astype(np.float32)
+        if self.slip_reflex and (self.grip_extra > 0).any():                     # beneath the plan: the slip reflex
+            on = (self.grip_extra > 0) & (True if only is None else np.asarray(only, bool))
+            out[on] = slip_squeeze(out[on], np.asarray(O, np.float32)[on], self.grip_extra[on])
+        return out
 
     def _trust(self):
         """Memory trusted unless emotion signals a change (q > 0.5); link_off: the fixed prior hazard."""
@@ -916,6 +946,9 @@ class Mind4(M.Mind):
                 var = lv.exp().mean(0) + mu.var(0)
                 sur.append(torch.log((((mu.mean(0) - y[0]) ** 2) / var).mean(-1) + 1e-6))
         self.sur_b, self.sur_w = sur[0].cpu().numpy(), sur[1].cpu().numpy()
+        if self.slip_reflex and sense is not None:
+            self.grip_extra, slipped = slip_update(np.asarray(O), np.asarray(O2), sense["tip_force_cube"], self.grip_extra)
+            self.slips += int(slipped.sum())
         if self.feel_on:
             self.feel.observe(s, a, s2)
             self.feel.update(torch.as_tensor(np.asarray(PLAST)[self.acts[:, 2]], device=self.dev, dtype=torch.float32))
