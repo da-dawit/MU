@@ -71,10 +71,31 @@ class CWWorker:
         self.p.kill(); self.p.wait()
 
 
+def stack2_choose(O):
+    """stacking2 (OBS 5.143): the block nearer the bottom goal (0 or 1). Layout: robot 0:28, blocks 28:45 and 45:62
+    (type, size 3, position 3, orientation 4, velocity 3, spin 3), goals 62:73 (bottom) and 73:84 (type, size,
+    position, orientation)."""
+    d0 = np.linalg.norm(O[:, 32:35] - O[:, 66:69], axis=1); d1 = np.linalg.norm(O[:, 49:52] - O[:, 66:69], axis=1)
+    return (d1 < d0).astype(np.int64)
+
+
+def stack2_as_push(O, blk):
+    """stacking2 seen as pushing (n, 84) -> (n, 56): the robot, block `blk` as the cube, the bottom goal as the goal.
+    CausalWorld scores any block in any goal box, so one block pushed onto the bottom goal is worth 0.5; the score
+    itself (info) is the task's own."""
+    n = len(O); out = np.zeros((n, 56), np.float32)
+    out[:, :28] = O[:, :28]
+    out[:, 28:45] = O[np.arange(n)[:, None], 28 + 17 * np.asarray(blk)[:, None] + np.arange(17)]
+    out[:, 45:56] = O[:, 62:73]
+    return out
+
+
 class CWPool:
     """N simulators stepped in parallel: every command is sent to all workers first, then every reply is collected."""
 
-    def __init__(self, n: int, task: dict, world: dict, log=None):
+    def __init__(self, n: int, task: dict, world: dict, log=None, view=None):
+        """view="stacking2": every observation returned as pushing's (stack2_as_push), the block chosen at each reset."""
+        self.view, self.blk = view, np.zeros(n, np.int64)
         self.w = []
         for _ in range(n):                                      # start all processes, then make all envs
             self.w.append(object.__new__(CWWorker))
@@ -93,17 +114,26 @@ class CWPool:
             w.send(cmd, a)
         return [w.recv() for w in self.w]
 
+    def _seen(self, O, idx, new=False):
+        """What MU is shown of the observations of workers idx (a new episode: the block is chosen again)."""
+        if self.view != "stacking2":
+            return O
+        idx = np.asarray(list(idx), np.int64)
+        if new:
+            self.blk[idx] = stack2_choose(O)
+        return stack2_as_push(O, self.blk[idx])
+
     def reset(self, idx=None):
         idx = range(len(self.w)) if idx is None else idx
         for i in idx:
             self.w[i].send("reset")
-        return np.stack([np.asarray(self.w[i].recv(), np.float32) for i in idx])
+        return self._seen(np.stack([np.asarray(self.w[i].recv(), np.float32) for i in idx]), idx, new=True)
 
     def step(self, A, sense=False):
         """sense=True (ADR-E53): also the body's senses, as arrays (n, 9) torques, (n, 3) fingertip contact force, (n, 3)
         the part from the cube, returned as a fifth element."""
         out = self._all("step_sense" if sense else "step", [[float(x) for x in a] for a in A])
-        O = np.stack([np.asarray(o[0], np.float32) for o in out])
+        O = self._seen(np.stack([np.asarray(o[0], np.float32) for o in out]), range(len(self.w)))
         res = (O, np.array([o[1] for o in out]), np.array([o[2] for o in out]), [o[3] for o in out])
         if not sense:
             return res
@@ -112,19 +142,21 @@ class CWPool:
 
     def intervene(self, dicts):
         out = self._all("intervene", dicts)
-        return np.array([o[0] for o in out]), np.stack([np.asarray(o[1], np.float32) for o in out])
+        return np.array([o[0] for o in out]), self._seen(np.stack([np.asarray(o[1], np.float32) for o in out]),
+                                                         range(len(self.w)))
 
     def intervene_subset(self, idx, dicts):
         """do_intervention on some workers only (a mid-life shift of physics, ADR-E53): returns their (ok, obs)."""
         for i, d in zip(idx, dicts):
             self.w[i].send("intervene", d)
         out = [self.w[i].recv() for i in idx]
-        return np.array([o[0] for o in out]), (np.stack([np.asarray(o[1], np.float32) for o in out]) if out else None)
+        return np.array([o[0] for o in out]), (self._seen(np.stack([np.asarray(o[1], np.float32) for o in out]), idx)
+                                                if out else None)
 
     def protocol(self, bench, names, seeds):
         """Reset every simulator under a CausalWorld evaluation protocol (names[i], numpy seed seeds[i])."""
         out = self._all("protocol", [{"bench": bench, "name": n, "seed": int(s)} for n, s in zip(names, seeds)])
-        return np.stack([np.asarray(o, np.float32) for o in out])
+        return self._seen(np.stack([np.asarray(o, np.float32) for o in out]), range(len(self.w)), new=True)
 
     def call_all(self, cmd, args=None):
         return self._all(cmd, args if args is not None else [None] * len(self.w))

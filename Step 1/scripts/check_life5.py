@@ -262,5 +262,17 @@ res.append(ok(np.isfinite(loss_c) and np.isfinite(loss_r) and gru_same and np.is
               and np.isfinite(F_r).all() and st_r["calls"] == 0,
               f"context (OBS 5.142): a newborn reading it lives and learns (loss {loss_c:.3f}); a refit moves only the "
               f"heads (loss {loss_r:.3f}); the rule arm lives too and never calls when no one is there"))
+# stacking2 seen as pushing (OBS 5.143): the block nearer the bottom goal becomes the cube, that goal the goal
+from step1.external.cw_client import stack2_as_push, stack2_choose                    # noqa: E402
+O2 = np.zeros((2, 84), np.float32); O2[:, :28] = 7.0
+O2[:, 28:45] = np.arange(17) + 100; O2[:, 45:62] = np.arange(17) + 200; O2[:, 62:73] = np.arange(11) + 300
+O2[:, 73:84] = np.arange(11) + 400
+O2[:, 32:35] = [0.0, 0.0, 0.03]; O2[:, 49:52] = [0.1, 0.1, 0.03]
+O2[0, 66:69] = [0.09, 0.1, 0.03]; O2[1, 66:69] = [0.01, 0.0, 0.03]               # robot 0: block 2 nearer; 1: block 1
+b2 = stack2_choose(O2); V2 = stack2_as_push(O2, b2)
+res.append(ok(list(b2) == [1, 0] and V2.shape == (2, 56) and (V2[:, :28] == 7).all()
+              and np.allclose(V2[0, 28:45], O2[0, 45:62]) and np.allclose(V2[1, 28:45], O2[1, 28:45])
+              and np.allclose(V2[:, 45:56], O2[:, 62:73]),
+              "stacking2 view: the block nearer the bottom goal is the cube, the bottom goal the goal, the robot as is"))
 print(f"\n{sum(res)} of {len(res)} checks pass")
 sys.exit(0 if all(res) else 1)

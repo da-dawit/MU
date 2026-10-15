@@ -13,6 +13,8 @@ Arms:
   z_shuffle   emotion shuffled across robots
   memory_off  no recall, no anticipatory grip, no memory input to emotion
   link_off    emotion no longer sets memory's doubt
+--task stacking2 (OBS 5.143): MU sees the block nearer the bottom goal as its cube and that goal as its goal (the
+other block unseen), with pushing's body; CausalWorld scores the task itself (one block home = 0.5).
 Every episode starts from the standard body (math/17 §1); no parent, no shifts at test. Seeds 10,000 i + j as
 before, so every arm and every earlier MU is paired. Per protocol and arm: last fractional success per episode, the
 imagination spent (think, relative to the default), energy and wear at the end. Results: <life>/test5_<task>.json.
@@ -53,14 +55,16 @@ def main():
     affect = M4.load_affect(ck, dev)
     bsense = M4.BodySense().to(dev); bsense.load_state_dict(ck["bodysense"])
     doubt = M4.Doubt(affect.dh + 8).to(dev); doubt.load_state_dict(ck["doubt"])
-    bp = M4.BodyParams(**ck.get("body_task", {}).get(a.task, ck["body"]))         # this task's own body
+    body_of = "pushing" if a.task == "stacking2" else a.task                    # stacking2 is played as pushing
+    bp = M4.BodyParams(**ck.get("body_task", {}).get(body_of, ck["body"]))      # this task's own body
     mc = pickle.load(open(os.path.join(a.life, "memory_caregiver.pkl"), "rb"))
     MK = json.loads(a.mind)
     out_f = os.path.join(a.life, f"test5_{a.task}{a.tag}.json")
     res = json.load(open(out_f)) if os.path.exists(out_f) else {}
     if a.zref_from and "z_ref" not in res and os.path.exists(a.zref_from):
         res["z_ref"] = json.load(open(a.zref_from)).get("z_ref")
-    pool = CWPool(a.final, {"task_generator_id": a.task}, P.WORLD)
+    pool = CWPool(a.final, {"task_generator_id": a.task}, P.WORLD,                # stacking2: seen as pushing, the
+                  view="stacking2" if a.task == "stacking2" else None)          # nearer block (OBS 5.143)
     rng = np.random.default_rng(0); z_ref = res.get("z_ref"); zsum, zn = 0.0, 0
     log = lambda *x: print(time.strftime("%H:%M:%S"), *x, flush=True)
     wb = wandb_init(a, f"cw_mu4_test_{os.path.basename(a.life.rstrip('/'))}_{a.task}{a.tag}", [], log)
