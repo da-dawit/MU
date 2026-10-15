@@ -13,6 +13,8 @@ Commands:
                                            the part from the cube}
   ("intervene", dict)                   -> (ok, obs)          do_intervention (lost on the next reset)
   ("start_state", dict)                 -> (ok, obs)          set_starting_state (kept across resets)
+  ("describe", None)                    -> [robot observation keys, stage observation keys]: the flat observation's
+                                           layout, robot first, then each object's fields (cw_objects.layout; ADR-E54)
   ("space", "a" | "b")                  -> the task's intervention space as nested lists
   ("state", None)                       -> the current state variables (nested lists; the cube's true mass etc.)
   ("tips", None)                        -> the fingertip positions (9, metres)
@@ -128,6 +130,9 @@ def main():
                 ok, obs = env.do_intervention(toarray(arg)); last_obs = obs; reply((bool(ok), tolist(obs)))
             elif cmd == "start_state":
                 ok, obs = env.set_starting_state(toarray(arg)); reply((bool(ok), tolist(obs)))
+            elif cmd == "describe":                       # the task's own observation keys (ADR-E54): which objects,
+                reply([list(task._task_robot_observation_keys),   # movable, fixed or goal (step1/external/cw_objects.py)
+                       list(task._task_stage_observation_keys)])
             elif cmd == "space":
                 reply(tolist(env.get_intervention_space_a() if arg == "a" else env.get_intervention_space_b()))
             elif cmd == "state":

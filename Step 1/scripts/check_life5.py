@@ -279,5 +279,23 @@ from step1.external.cw_client import CWPool                                     
 pv = object.__new__(CWPool); pv.view = "pick_and_place"; pv.blk = np.zeros(2, np.int64)
 O3 = np.arange(2 * 67, dtype=np.float32).reshape(2, 67)
 res.append(ok(np.array_equal(pv._seen(O3, [0, 1]), O3[:, :56]), "pick_and_place view: pushing's 56 numbers, the wall unseen"))
+# object-centric perception (ADR-E54): any task's objects from its own keys; the hand-verified layouts reproduced
+from step1.external import cw_objects as CO                                           # noqa: E402
+RK = ["time_left_for_task", "joint_positions", "joint_velocities", "end_effector_positions"]
+blk = lambda n: [f"{n}_{f}" for f in ("type", "size", "cartesian_position", "orientation", "linear_velocity", "angular_velocity")]
+still = lambda n: [f"{n}_{f}" for f in ("type", "size", "cartesian_position", "orientation")]
+L_push = CO.layout(RK, blk("tool_block") + still("goal_block"))
+L_stack = CO.layout(RK, blk("tool_block_1") + blk("tool_block_2") + still("goal_block_1") + still("goal_block_2"))
+L_pnp = CO.layout(RK, blk("tool_block") + still("goal_block") + still("obstacle"))
+O5 = np.random.default_rng(0).normal(size=(2, 84)).astype(np.float32)
+ob5 = CO.objects(O5, L_stack)
+res.append(ok(L_push.size == 56 and L_push.objects["tool_block"]["cartesian_position"] == slice(32, 35)
+              and L_push.objects["goal_block"]["cartesian_position"] == slice(49, 52)
+              and L_stack.size == 84 and L_stack.objects["tool_block_2"]["cartesian_position"] == slice(49, 52)
+              and L_stack.objects["goal_block_1"]["cartesian_position"] == slice(66, 69)
+              and L_pnp.size == 67 and L_pnp.kind("obstacle") == "fixed" and L_pnp.objects["obstacle"]["cartesian_position"] == slice(60, 63)
+              and ob5["movable"].shape == (2, 2, 16) and ob5["goal"].shape == (2, 2, 10) and ob5["fixed"].shape == (2, 0, 10)
+              and np.allclose(ob5["movable"][:, 1, 3:6], O5[:, 49:52]) and np.allclose(ob5["tips"].reshape(2, 9), O5[:, 19:28]),
+              "object-centric perception: pushing, stacking2 and pick_and_place laid out from their own keys (the wall fixed)"))
 print(f"\n{sum(res)} of {len(res)} checks pass")
 sys.exit(0 if all(res) else 1)

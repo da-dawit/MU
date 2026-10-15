@@ -163,6 +163,13 @@ class CWPool:
         out = self._all("protocol", [{"bench": bench, "name": n, "seed": int(s)} for n, s in zip(names, seeds)])
         return self._seen(np.stack([np.asarray(o, np.float32) for o in out]), range(len(self.w)), new=True)
 
+    def describe(self):
+        """The task's observation layout from its own keys (ADR-E54): cw_objects.layout, asked of the first worker."""
+        from step1.external.cw_objects import layout
+        self.w[0].send("describe", None)
+        robot_keys, stage_keys = self.w[0].recv()
+        return layout(robot_keys, stage_keys)
+
     def call_all(self, cmd, args=None):
         return self._all(cmd, args if args is not None else [None] * len(self.w))
 
