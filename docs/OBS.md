@@ -6678,3 +6678,45 @@ Checks: `check_mu4` 32/32, `check_life5` 21/21.
 - **A fixed arm at the average feeling's acts** (cautious and approach anew, all 12 protocols).
 - **A test with mid-episode shifts:** emotion, z_mean and fixed on space B.
 - **Hold S3** until these answer what emotion adds.
+
+### 5.145 A call's certain cost counted exactly, what it brings gated by someone being there (2026-10-16, prepared)
+
+- Calls are a noise-level act value: 4–55% of decisions across refits, and bootstrapping made it worse (OBS 5.144).
+- Counting the cost exactly does not by itself make the learned part less noisy. In the synthetic check, a refit with
+  the exact cost alone still called 11–19% of the time when alone.
+- **The structural fact that fixes it:** what a call brings can come only through someone who hears it.
+- **`Affect(eff_kc > 0)`:**
+  - the call's learned effect (call minus silent) is multiplied by the presence context;
+  - training removes the call's known cost, (1 − e)·k_c in drive, from the targets at call decisions;
+  - choosing adds the cost back exactly, and judges the call at 10 steps, where its answer comes.
+- **Alone, a call is worth exactly its cost, in every fit.** With someone there, emotion still learns whether an answer
+  is worth it; weaning, for one, can make it worthless.
+- Checks:
+  - a call the heads believe helps by 0.004 is made without the exact cost, and with it only where (1 − e)·0.03 is
+    smaller;
+  - a refit calls when hungry with someone there 1.00, alone 0.00 / 0.00.
+  - `check_mu4` 34/34, `check_life5` 21/21.
+- Options: `refit_heads5 --eff_kc 0.03`; `cw_life5 --affect_eff_kc`, off by default.
+
+### 5.146 Six hours of box: S3 stopped; what a short box can answer (2026-10-16, registered before the results)
+
+- Dawit has about 6 hours of box left; S3 needs 10–12 (two lives side by side on one GPU, then their tests).
+- **S3 was stopped 20 minutes after it started** (09:03 UTC). It waits for a box of its own, and its lives should then
+  carry the exact call cost from birth.
+- **`run_queue_cw5_six.sh`**, at most four heavy processes:
+  - **B, shift test.** Emotion, z_mean and fixed on space B, 50 episodes.
+    - Every episode's physics shifts midway (`--shift_p 1.0`): mass, floor and stage friction redrawn.
+    - The draws are the same for every arm, so the arms are paired.
+  - **C, the exact, gated call cost.** Six refits (call heads only; all heads; three seeds each), each checked on
+    16 robots.
+  - **D, the face-normal grip.** Handover on P0 and P10d: reflex, hold, hold_face, free, free_face.
+  - **E, stacking2 seen as pushing, zero-shot.** After a layout gate: emotion and fixed, P0–P11, 50 episodes.
+
+**Predictions:**
+- **B:** if the moment's feeling matters when the world changes, emotion − z_mean under shifts is at least +0.02 with
+  its CI above 0. Without shifts it was −0.015 (not shown). Otherwise: not shown, and the gain stays a constant setting.
+- **C:** every refit spends less than 0.05 energy per episode on calls at test (before: 0.02–0.41), whatever else its
+  fit does.
+- **D:** hold_face keeps more cubes than hold, on both world sets. The program keeps 27% on P10d.
+- **E:** emotion's stacking2 mean is at least 0.33, the published best-of-9 mean; pushing one block home is worth 0.5.
+  Fixed is reported beside it.
