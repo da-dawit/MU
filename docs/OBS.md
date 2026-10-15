@@ -6847,3 +6847,42 @@ specific tasks. it should be genrealizable to any task, any robot no?"*
   every refit's beliefs, not one refit's luck;
 - the one-configuration test (pushing with picking's settings).
 - `run_queue_cw5_committee.sh`; checks 36/36.
+
+### 5.148 The committee: without a lucky fit, emotion is barely ahead of fixed in pushing; one configuration costs 0.1 (2026-10-16)
+
+Dawit: *"go"*. 12:36–13:40 UTC.
+
+**The committee** (`cw_life5_g0p`):
+- Five refits of generation 0's act values (seeds 11–15; every head; the call's cost exact and gated), pooled into one
+  emotion: 25 heads, the life's feeling kept.
+- Its own choices in the life record:
+  - never a call when alone;
+  - deep thinking rising with energy (0.31 → 0.60);
+  - hold falling with it (0.63 → 0.12).
+- Gate: no calls (P0 0.954, P8 0.690, no deaths).
+- 12 protocols, 50 episodes: **mean 0.815** at think 2.91.
+- Paired on the same 50 seeds:
+
+| committee − | 12 protocols | space B |
+|---|---|---|
+| fixed | +0.025 (−0.002, +0.053) | +0.013 |
+| rule | +0.003 | +0.010 |
+| always deepest | | −0.001 |
+| the corrected generation 0 | +0.011 | +0.004 |
+| **S2's mind** | **−0.033 (−0.058, −0.007)** | **−0.061** |
+
+**Reading (the main finding of the day):**
+- Averaged over refits, so with no one fit's luck, emotion's act values do about as well as a fixed setting, a plain
+  rule or the deepest thinking. The S2 mind's +0.068 over fixed came from one favourable fit.
+- Emotion learns, never calls an empty room, plans, and carries over to stacking2. But how it learns which mental
+  acts pay is too weakly fixed by one life's record to buy pushing performance reliably.
+- **This is what to improve next.** It needs new lives, not refits:
+  - more self-experiments, or longer lives;
+  - a less noisy signal of what an act brings;
+  - forecasts of the body judged at the act's own timescale.
+
+**One configuration** (pushing with picking's settings on the S2 mind, 50 episodes):
+- emotion **0.709**, fixed **0.687**; with its own settings, 0.852 and 0.784;
+- emotion's lead shrinks from +0.068 to +0.022.
+- Picking's settings cost pushing about 0.1. A configuration for every task has to be designed or learned
+  (MU-must-generalize), not borrowed from one task.
