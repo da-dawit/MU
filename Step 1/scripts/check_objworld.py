@@ -83,5 +83,24 @@ res.append(ok(torch.allclose(p12, p21.flip(2), atol=1e-5), "order: the predictio
 # quaternion: a step keeps orientations unit-length
 q = OW.step_objects(torch.as_tensor(mA), torch.as_tensor(rng.normal(0, 0.1, (200, 2, 12)).astype(np.float32)))[..., 6:10]
 res.append(ok(torch.allclose(q.norm(dim=-1), torch.ones(200, 2), atol=1e-5), "quaternion: a step keeps orientations unit"))
+# planning (cw_objplan): goals matched to blocks as CausalWorld scores them; push toward a goal; reach a far block
+from step1.external import cw_objplan as OP                                    # noqa: E402
+pos2 = torch.tensor([[[0.0, 0.1, 0.0], [0.1, 0.0, 0.0]]]); gl2 = torch.tensor([[[0.1, 0.0, 0.0], [0.0, 0.1, 0.0]]])
+res.append(ok(float(OP.goal_cost(pos2, gl2)) < 1e-6 and abs(float(OP.goal_cost(pos2, gl2[:, :1])) ) < 1e-6,
+              "goal cost: two blocks on two goals in swapped order cost nothing; one goal takes its nearest block"))
+mP, fP, tP, _ = scene(4)
+mP[:, 0, 3:5] = [-0.10, 0.0]; mP[:, 1, 3:5] = [-0.15, -0.10]; mP[:, :, 10:16] = 0
+goals_ = torch.tensor([[[-0.10, 0.08, H]]] * 4)
+tP[..., 0:2] = [-0.10, -0.01]                                                          # the hand on block A
+first, _ = OP.plan(wm, *T(mP, fP, tP), goals_, rng=np.random.default_rng(1))
+tF = tP.copy(); tF[..., 0:2] = [-0.02, -0.10]                                          # the hand far from A
+first_far, _ = OP.plan(wm, *T(mP, fP, tF), goals_, rng=np.random.default_rng(2))
+toward = np.array([-0.10, 0.0]) - np.array([-0.02, -0.10]); toward /= np.linalg.norm(toward)
+push_y = float(first.view(4, 3, 3)[..., 1].mean()); push_x = float(first.view(4, 3, 3)[..., 0].mean())
+far_xy = first_far.view(4, 3, 3)[..., :2].mean(1).numpy()
+reach_dot = float((far_xy @ toward).mean()); reach_cos = float(((far_xy @ toward) / np.linalg.norm(far_xy, axis=1)).mean())
+res.append(ok(push_y > 0.002 and push_y > 2 * abs(push_x) and reach_dot > 0.002 and reach_cos > 0.7,
+              f"planning: a hand on the block pushes it toward its goal ({push_y * 1000:+.1f} mm in y, {push_x * 1000:+.1f} "
+              f"sideways), a far hand reaches for it first ({reach_dot * 1000:+.1f} mm toward it, cosine {reach_cos:.2f})"))
 print(f"\n{sum(res)} of {len(res)} checks pass")
 sys.exit(0 if all(res) else 1)
