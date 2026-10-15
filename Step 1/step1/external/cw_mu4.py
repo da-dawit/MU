@@ -825,7 +825,7 @@ class Mind4(M.Mind):
     def __init__(self, m, dev, E, affect=None, bodysense=None, memory=None, doubt=None, body_p=None, fixed=False,
                  lesion=None, z_ref=None, lam_body=50.0, risk_scale=0.5, d_hold=0.008, grip_margin=0.002,
                  decide_every=10, seed=0, explore=True, q_exp=0.1, fixed_acts=None, rule=False, slip_reflex=False,
-                 safe=None, **kw):
+                 safe=None, q_exp_young=None, **kw):
         kw = dict(kw); kw["emotion"] = False
         imag_kw = {k: kw.pop(k) for k in ("w_tip", "w_goal", "w_rot", "w_move", "w_cur") if k in kw}
         super().__init__(m, dev, E, **kw)
@@ -842,6 +842,7 @@ class Mind4(M.Mind):
         self.risk_scale, self.d_hold, self.grip_margin, self.decide_every = risk_scale, d_hold, grip_margin, decide_every
         self.explore = explore      # False (tests, tracking): a grown MU acts on what it knows, no optimism or chance
         self.q_exp = q_exp          # in life: the chance that each mental act is an experiment (drawn at random)
+        self.q_exp_young = q_exp_young  # OBS 5.149: a newborn's chance, decaying to q_exp with age (more evidence early)
         self.fixed_acts = DEFAULT_ACTS if fixed_acts is None else list(fixed_acts)   # what a fixed mind always does
         self.rule = rule
         self.slip_reflex = slip_reflex  # OBS 5.147: the grip tightens while a held cube slips (slip_update)
@@ -897,6 +898,9 @@ class Mind4(M.Mind):
         else:
             new = choose_acts(self.affect, self.z_used(), age, self.rng, beta0=0.5 if self.explore else 0.0,
                               eps0=0.0, eps1=0.0, c=self.context(), e=self.e_now, safe=self.safe); q = self.q_exp
+            if self.q_exp_young is not None:                                    # young: more acts are experiments
+                young = np.exp(-np.asarray(age, np.float32) / (LIFE / 2))[:, None]
+                q = self.q_exp + (self.q_exp_young - self.q_exp) * young
         if self.explore and not self.fixed and not self.rule and self.affect is not None:
             r = self.rng.uniform(0, 1, new.shape) < q
             new[r] = (self.rng.integers(0, 1 << 30, new.shape) % np.asarray(NOPT))[r]

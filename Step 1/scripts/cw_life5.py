@@ -232,6 +232,8 @@ def main():
     ap.add_argument("--unroll", type=int, default=4)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--compile", default="default")
+    ap.add_argument("--q_exp_young", type=float, default=None,
+                    help="a newborn's chance that a mental act is an experiment, decaying to 0.1 with age (OBS 5.149)")
     ap.add_argument("--affect_eff_kc", type=float, default=0.0,
                     help="> 0: a call's certain cost counted exactly in emotion's act values (OBS 5.145)")
     ap.add_argument("--affect_nc", type=int, default=1,
@@ -328,6 +330,7 @@ def main():
         for t in tasks:
             mind = M4.Mind4(m, dev, W, affect=affect, bodysense=bsense if r > 0 else None, memory=memory, doubt=doubt,
                             body_p=bps[t], fixed=a.fixed, lam_body=a.lam_body, compile=a.compile or None, seed=a.seed + r,
+                            q_exp_young=a.q_exp_young,
                             **{**MK[t], "N": 250, "iters": 3, "elite": 25})
             mind.h, mind.zs = carry[t]                                           # emotion carries across rounds
             n, s = names_seeds()

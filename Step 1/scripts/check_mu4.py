@@ -395,6 +395,18 @@ results.append(ok((a_mean[:, 0] == 2).all() and (a_safe[:, 0] == M4.DEFAULT_ACTS
                   and (a_safe[:, 2:] == np.asarray(M4.DEFAULT_ACTS)[2:]).all(),
                   "safe acts: an unsure departure (deep thinking) stays at the default, a sure one (caution) is taken"))
 
+# more evidence early (OBS 5.149): a newborn's acts are experiments more often, a grown mind's at q_exp
+mind.affect.fitted = True; mind.explore = True; mind.q_exp = 0.1; mind.q_exp_young = 0.5
+rates = {}
+for age_ in (0.0, 1e6):
+    fl_ = []
+    for _ in range(60):
+        mind._decide(s0, gp, np.full(6, age_)); fl_.append(mind.exp.mean())
+    rates[age_] = float(np.mean(fl_))
+mind.q_exp_young = None; mind.explore = False
+results.append(ok(0.38 < rates[0.0] < 0.62 and 0.06 < rates[1e6] < 0.14,
+                  f"mind: a newborn experiments with {rates[0.0]:.0%} of its acts, a grown one {rates[1e6]:.0%}"))
+
 # ---------------------------------------------------------------- the rule competitor (OBS 5.142)
 ra = M4.rule_acts(np.array([0.9, 0.3, 0.3, 0.9]), np.array([True, False, False, False]), np.array([1, 1, 0, 0]))
 results.append(ok(list(ra[:, 0]) == [2, 1, 1, 2] and list(ra[:, 4]) == [0, 1, 0, 0] and list(ra[:, 3]) == [1, 0, 0, 0]
