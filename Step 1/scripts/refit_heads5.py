@@ -74,6 +74,7 @@ def main():
     ap.add_argument("--out", default="results/cw_life5_g0s")
     ap.add_argument("--steps", type=int, default=3000, help="as the life's last (consolidating) fit")
     ap.add_argument("--seed", type=int, default=5142)
+    ap.add_argument("--boot", type=int, default=0, help="1: each head learns from its own resample of the lives")
     ap.add_argument("--factors", default="social", help="the acts whose heads learn: 'social' (the call: the only act "
                     "whose worth hangs on someone being there; every other head stays as it grew) or 'all'")
     a = ap.parse_args()
@@ -95,12 +96,12 @@ def main():
             assert gap < 1e-5, f"the copy is not the old affect ({gap})"
     before = table(*own_choices(old, segs, dev), "before", log)
     t0 = time.time()
-    loss = M4.train_affect(new, segs, dev, steps=a.steps, seed=a.seed, log=log, heads_only=True, factors=factors)
+    loss = M4.train_affect(new, segs, dev, steps=a.steps, seed=a.seed, log=log, heads_only=True, factors=factors, boot=bool(a.boot))
     log(f"heads refit in {time.time() - t0:.0f}s")
     after = table(*own_choices(new, segs, dev), "after", log)
     os.makedirs(a.out, exist_ok=True)
     ck2 = dict(ck); ck2["affect"] = new.state_dict(); ck2["affect_nc"] = new.nc
-    ck2["refit"] = dict(life=a.life, steps=a.steps, seed=a.seed, loss=loss, factors=a.factors, obs="5.142")
+    ck2["refit"] = dict(life=a.life, steps=a.steps, seed=a.seed, loss=loss, factors=a.factors, boot=a.boot, obs="5.142")
     torch.save(ck2, os.path.join(a.out, "mind4.pt"))
     for f in LIFE_FILES + FIXED_TESTS:
         if os.path.exists(os.path.join(a.life, f)):

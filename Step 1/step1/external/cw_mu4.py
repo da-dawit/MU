@@ -364,17 +364,21 @@ def affect_targets(seg):
 
 
 def train_affect(aff, segments, dev, steps=1500, L=64, burn=16, batch=128, lr=1e-3, seed=0, log=print, dec_weight=10.0,
-                 heads_only=False, factors=None):
+                 heads_only=False, factors=None, boot=False):
     """Self-supervised: the affect system learns to forecast its body. `steps` gradient steps on windows of burn + L
     steps drawn at random from the lives (BPTT; the first `burn` steps only warm the state). Counted in steps, not
     epochs: what each mental act does, given how MU feels, is an interaction that needs ~1,000+ steps to learn, however
     little data a young MU has (checked in scripts/check_mu4.py). Returns the mean loss of the last 100 steps.
     heads_only: the feeling (GRU, z) stays as it grew; only the forecast heads learn (a refit, OBS 5.142).
-    factors: with heads_only, only these acts' heads learn (e.g. [4], the call); every other head stays as it was."""
+    factors: with heads_only, only these acts' heads learn (e.g. [4], the call); every other head stays as it was.
+    boot: each head learns from its own resample of the lives (Poisson(1) weights per life; Osband et al. 2016), so
+    their spread is what the data cannot decide and their mean a bagged estimate. Without it the heads see the same
+    batches and agree even where refits disagree (OBS 5.142)."""
     rng = np.random.default_rng(seed)
     segs = [s for s in segments if len(s["D"]) > burn + 4]
     if not segs:
         return float("nan")
+    bw = rng.poisson(1.0, (aff.heads, len(segs))).astype(np.float32) if boot else None
     if not aff.fitted:
         X = np.concatenate([s["x"] for s in segs])
         aff.mu_x.copy_(torch.as_tensor(X.mean(0))); aff.sd_x.copy_(torch.as_tensor(X.std(0).clip(1e-3)))
@@ -416,7 +420,11 @@ def train_affect(aff, segments, dev, steps=1500, L=64, burn=16, batch=128, lr=1e
         reg = (P[..., :nh] - Y[None, ..., :nh]) ** 2
         cls = F.binary_cross_entropy_with_logits(P[..., nh:], Y[None, ..., nh:].expand_as(P[..., nh:]), reduction="none")
         wt = Mk * (1 + (dec_weight - 1) * Dc[..., None])                          # decisions are a tenth of the steps:
-        loss = ((torch.cat([reg, cls], -1) * wt[None]).sum() / wt.sum().clamp_min(1) / aff.heads)   # weigh them up
+        if bw is None:                                                            # weigh them up
+            loss = ((torch.cat([reg, cls], -1) * wt[None]).sum() / wt.sum().clamp_min(1) / aff.heads)
+        else:                                                                     # each head its own resample
+            wb = wt[None] * torch.as_tensor(bw[:, [i for i, _ in chunk]], device=dev)[:, None, :, None]
+            loss = ((torch.cat([reg, cls], -1) * wb).sum((1, 2, 3)) / wb.sum((1, 2, 3)).clamp_min(1)).mean()
         opt.zero_grad(set_to_none=True); loss.backward(); nn.utils.clip_grad_norm_(params, 1.0); opt.step()
         last.append(float(loss.detach())); last = last[-100:]
     log(f"affect fit on {len(segs)} lives ({int(lens.sum())} steps), {steps} steps: loss {np.mean(last):.5f}")

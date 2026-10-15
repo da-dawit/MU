@@ -284,6 +284,28 @@ results.append(ok(r_c[(1, True)] > 0.7 and r_c[(0, True)] < 0.3 and r_c[(0, Fals
                   f"(calls: hungry with someone {r_c[(1, True)]:.2f}, hungry alone {r_c[(0, True)]:.2f}, "
                   f"sated alone {r_c[(0, False)]:.2f})"))
 
+# bootstrapped heads (OBS 5.142): identical heads stay identical on shared batches, and part on their own resamples
+def twin_heads():
+    a_ = M4.Affect(nc=1); a_.fitted = True
+    for k in range(1, a_.heads):
+        a_.g0[k].load_state_dict(a_.g0[0].state_dict())
+        for j in range(len(M4.NOPT)):
+            a_.gj[k][j].load_state_dict(a_.gj[0][j].state_dict())
+    return a_
+
+
+spread = {}
+for boot in (False, True):
+    a_ = twin_heads()
+    M4.train_affect(a_, call_lives(n_lives=16), dev, steps=30, L=32, burn=8, batch=32, log=lambda *x: None,
+                    heads_only=True, boot=boot)
+    with torch.no_grad():
+        spread[boot] = float(a_.predict(torch.randn(16, 8), torch.zeros(16, 6, dtype=torch.long),
+                                        c=torch.ones(16, 1)).std(0).mean())
+results.append(ok(spread[False] < 1e-6 < spread[True],
+                  f"affect: identical heads stay identical on shared batches ({spread[False]:.1e}) and part on their own "
+                  f"resamples ({spread[True]:.1e})"))
+
 # ---------------------------------------------------------------- the rule competitor (OBS 5.142)
 ra = M4.rule_acts(np.array([0.9, 0.3, 0.3, 0.9]), np.array([True, False, False, False]), np.array([1, 1, 0, 0]))
 results.append(ok(list(ra[:, 0]) == [2, 1, 1, 2] and list(ra[:, 4]) == [0, 1, 0, 0] and list(ra[:, 3]) == [1, 0, 0, 0]
