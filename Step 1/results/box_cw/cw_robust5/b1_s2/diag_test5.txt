@@ -1,0 +1,8 @@
+08:02:20 pushing emotion    P0  : last fs 0.976 | energy 0.38 | deaths 0 | think 2.42 | 225s
+08:02:20    energy per robot: basal -0.250 effort -0.154 thinking -0.061 calls -0.587 food +0.730 meals +0.000
+08:02:20    acts: think 0.07/0.39/0.54 | risk 0.42/0.26/0.32 | plast 0.87/0.13 | commit 0.45/0.55 | social 0.22/0.78 | jump 0.72/0.28
+08:02:20    calls: 0.88 of decisions below energy 0.5 (0.45 of all), 0.70 above
+08:05:55 pushing emotion    P8  : last fs 0.673 | energy 0.16 | deaths 8 | think 2.25 | 215s
+08:05:55    energy per robot: basal -0.217 effort -0.154 thinking -0.051 calls -0.538 food +0.420 meals +0.000
+08:05:55    acts: think 0.11/0.36/0.53 | risk 0.31/0.25/0.44 | plast 0.80/0.20 | commit 0.25/0.75 | social 0.19/0.81 | jump 0.83/0.17
+08:05:55    calls: 0.85 of decisions below energy 0.5 (0.62 of all), 0.75 above

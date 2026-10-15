@@ -6607,3 +6607,56 @@ opt-in: nothing running changes.
 across refits, propose a bootstrapped refit of generation 0 and bootstrapped lives in S3.
 
 Checks: `check_mu4` 32/32, `check_life5` 21/21.
+
+### 5.144 S2 on the refit mind: emotion beats fixed, always-deepest and the rule; but its gain is mostly a constant setting, and its act values depend on the fit (2026-10-16)
+
+**S2's tests on the refit generation 0** (`cw_life5_g0s`, 100 episodes; `report_mu4`):
+
+| | value | 95% CI | verdict |
+|---|---|---|---|
+| C1 emotion − fixed, 12 protocols | **+0.068** | [+0.050, +0.086] | **PASS** |
+| C1 emotion − fixed, space B | +0.107 | [+0.073, +0.141] | |
+| C1′ the same score at ≤ 60% of the thinking | think 1.93 vs 1.00 | | FAIL |
+| C1d emotion − always deepest, space B | +0.060 | [+0.024, +0.096] | at 2.10 vs 3.75 thinking |
+| R1 emotion − rule, 7 protocols | +0.041 | [+0.023, +0.061] | emotion ahead, at 1.86 vs 3.61 thinking |
+| B1 emotion − z_shuffle, space B | +0.009 | [−0.021, +0.040] | not shown |
+| M3 emotion − memory_off, space B | +0.031 | [−0.003, +0.067] | not shown |
+| C2 picking ≥ 0.15 | 0.052 | | FAIL (emotion − fixed +0.044) |
+
+- **Against the published agents:**
+  - mean 0.852, against the best-of-9 0.804 and the best single agent (SAC) 0.723;
+  - at or above the best published on 5 of 12 protocols: P4, and all of space B but P0;
+  - P6 0.750 vs 0.453; P8 0.707 vs 0.502; P9 0.626 vs 0.456; P11 0.746 vs 0.547.
+  - The published agents lead on the easy protocols (about 1.00 vs 0.96).
+- **The emotion arm itself:** energy at the end 0.92–0.97; no deaths in pushing. Its picking lost 41 robots of 600.
+
+**Finding 1: the gain is mostly a constant setting.**
+- Emotion clamped to its average feeling (z_mean) scores **0.774 on space B at think 1.00**, against emotion's 0.759 at about 2.0.
+  - It is at or above emotion on P8 (0.743 vs 0.707), P9 (0.661 vs 0.626) and P11 (0.768 vs 0.746).
+  - Shuffling feelings across robots costs nothing shown either (B1).
+- At the average feeling, emotion picks the default acts except two: **cautious risk, and letting go to approach anew at
+  every decision.**
+- So in these tests emotion's advantage over fixed is largely a better constant setting, learned from the body's
+  forecasts. The feeling's moment-to-moment changes add nothing visible.
+- At test the world never shifts, so a test with shifts is where they should matter.
+
+**Finding 2: the act values depend on the fit.** Seven more refits of the same life record, each checked on 16 robots
+(`cw_robust5`, `report_robust5.py`):
+
+| | calls, mean (range) | deep thinking | energy at the end, P8 | score spread, P8 |
+|---|---|---|---|---|
+| refit, 4 seeds (S2's included) | 0.21 (0.04–0.55) | 0.70 (0.36–0.99) | 0.60 | 0.030 |
+| bootstrapped, 3 seeds | **0.48** | 0.47 | **0.37** | 0.087; 8 of 16 dead in one |
+
+- S2's refit was the one that passed the calls gate, so its result is selected.
+- Bootstrapping makes it worse: it calls more and dies more. It is not adopted.
+- The scores move less than the policies (spread about 0.03): many policies do about as well.
+
+**Next, proposed (waiting for Dawit's yes):**
+- **An exact bodily cost (an efference copy).**
+  - Each act's certain cost (a call 0.03 energy; thinking k_t × its amount) counts exactly in the act's forecast.
+  - The heads learn only what an act brings.
+  - Then a call that brings nothing cannot look worth it through noise, in any fit.
+- **A fixed arm at the average feeling's acts** (cautious and approach anew, all 12 protocols).
+- **A test with mid-episode shifts:** emotion, z_mean and fixed on space B.
+- **Hold S3** until these answer what emotion adds.
