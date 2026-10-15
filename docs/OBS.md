@@ -6720,3 +6720,58 @@ Checks: `check_mu4` 32/32, `check_life5` 21/21.
 - **D:** hold_face keeps more cubes than hold, on both world sets. The program keeps 27% on P10d.
 - **E:** emotion's stacking2 mean is at least 0.33, the published best-of-9 mean; pushing one block home is worth 0.5.
   Fixed is reported beside it.
+
+**Results (09:03–10:00 UTC):**
+
+**B, shift test** (space B, 50 episodes, the same shifts for every arm; paired over 250 episodes):
+
+| | with shifts | without (same seeds) |
+|---|---|---|
+| emotion | 0.784 | |
+| z_mean | 0.759 | |
+| fixed | 0.693 | |
+| emotion − z_mean | +0.025 (−0.017, +0.069) | −0.028 (−0.073, +0.015) |
+| emotion − fixed | +0.091 (+0.042, +0.141) | +0.074 (+0.026, +0.120) |
+| z_mean − fixed | +0.065 (+0.017, +0.113) | +0.102 (+0.057, +0.147) |
+
+- **What shifts do to emotion − z_mean: +0.054 (−0.009, +0.119).** Borderline.
+- When the world shifts, emotion keeps (and widens) its lead over fixed, while the constant setting loses part of its
+  own.
+- Prediction B is **not shown**: its CI includes 0. The direction is the one predicted, and 50 more episodes per
+  protocol would settle it.
+- Emotion lost 3 robots; the others none.
+
+**C, the exact, gated call cost:** every refit makes **no calls** at test (0.000 in 5 of 5; the sixth is re-running
+after a script-order fix). Prediction C **PASS**.
+
+| refit | P0 | P8 | deep | hold | think | energy at the end, P8 |
+|---|---|---|---|---|---|---|
+| call heads only (2 seeds) | 0.95 | 0.74 | 0.91–0.95 | 0.90–0.93 | 3.4–3.6 | 0.69–0.71 |
+| all heads (3 seeds) | 0.90 | 0.76 | 0.57–0.99 | 0.11–0.43 | 2.2–3.7 | 0.69–0.76 |
+
+- Refitting only the call's heads is steady across seeds. The rest of emotion stays exactly as it grew, and only the
+  call changes, to honest.
+- This is the minimal correct fix, and the candidate for generation 0's mind (refit seed 2, the first clean one,
+  named before its tests).
+
+**D, the face-normal grip:** **refuted.**
+
+| kept (64 handovers) | P0 | P10d |
+|---|---|---|
+| program | 0.00 | 0.27 |
+| hold | **0.20** | 0.03 |
+| hold_face | 0.02 | 0.00 |
+| free | 0.16 | 0.05 |
+| free_face | 0.02 | 0.00 |
+
+- On default worlds MU's own grip keeps more than the program, and lifts to the goal's height (11.9 cm).
+- On P10d (space A's masses and frictions) it keeps 3–5%.
+- So the grip fails at adapting to the cube's physics, not at geometry. That is a project of its own.
+
+**E, stacking2 seen as pushing, zero-shot** (11 protocols; the benchmark has no code P3, so paper P3–P10 are code
+P4–P11):
+- **emotion 0.421**, fixed 0.389; **emotion − fixed +0.031 (+0.017, +0.047)**.
+- The published best-of-9 mean is 0.330.
+- Emotion is at or above the best published agent on **8 of 11** protocols (all but the three easiest).
+- **Prediction E PASS**, with a mind that never lived in stacking2.
+- Deaths: emotion 6, fixed 1, over 550 episodes each.
