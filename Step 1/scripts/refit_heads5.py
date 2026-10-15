@@ -48,7 +48,7 @@ def own_choices(aff, segs, dev, last=250):
     zd, xd = torch.cat(zd), np.concatenate(xd)
     c = torch.as_tensor(xd[:, M4.X_PRESENT:M4.X_PRESENT + 1], device=dev) if aff.nc else None
     acts = M4.choose_acts(aff, zd, age=np.full(len(zd), 1e6), rng=np.random.default_rng(0), beta0=0.0, eps0=0.0,
-                          eps1=0.0, c=c)
+                          eps1=0.0, c=c, e=xd[:, 0])
     return acts, xd[:, 0], xd[:, M4.X_PRESENT] > 0.5
 
 
@@ -75,6 +75,8 @@ def main():
     ap.add_argument("--steps", type=int, default=3000, help="as the life's last (consolidating) fit")
     ap.add_argument("--seed", type=int, default=5142)
     ap.add_argument("--boot", type=int, default=0, help="1: each head learns from its own resample of the lives")
+    ap.add_argument("--eff_kc", type=float, default=0.0, help="> 0: a call's certain cost (the body's k_c) counted "
+                    "exactly; the heads learn only what a call brings, judged at 10 steps (OBS 5.145)")
     ap.add_argument("--factors", default="social", help="the acts whose heads learn: 'social' (the call: the only act "
                     "whose worth hangs on someone being there; every other head stays as it grew) or 'all'")
     a = ap.parse_args()
@@ -87,7 +89,7 @@ def main():
     if old.nc:
         log(f"{a.life}: its act values already read their context (affect_nc {old.nc}); nothing to refit"); return
     segs = load_lives(os.path.join(a.life, "lives.npz"))
-    new = M4.with_context(old, 1)
+    new = M4.with_context(old, 1); new.eff_kc = a.eff_kc
     with torch.no_grad():                                        # the copy starts exactly where the old heads were
         z = torch.randn(64, 8, device=dev); acts = torch.as_tensor(np.random.default_rng(0).integers(0, 2, (64, 6)),
                                                                    device=dev)
@@ -100,8 +102,9 @@ def main():
     log(f"heads refit in {time.time() - t0:.0f}s")
     after = table(*own_choices(new, segs, dev), "after", log)
     os.makedirs(a.out, exist_ok=True)
-    ck2 = dict(ck); ck2["affect"] = new.state_dict(); ck2["affect_nc"] = new.nc
-    ck2["refit"] = dict(life=a.life, steps=a.steps, seed=a.seed, loss=loss, factors=a.factors, boot=a.boot, obs="5.142")
+    ck2 = dict(ck); ck2["affect"] = new.state_dict(); ck2["affect_nc"] = new.nc; ck2["affect_eff_kc"] = new.eff_kc
+    ck2["refit"] = dict(life=a.life, steps=a.steps, seed=a.seed, loss=loss, factors=a.factors, boot=a.boot,
+                        eff_kc=a.eff_kc, obs="5.142")
     torch.save(ck2, os.path.join(a.out, "mind4.pt"))
     for f in LIFE_FILES + FIXED_TESTS:
         if os.path.exists(os.path.join(a.life, f)):

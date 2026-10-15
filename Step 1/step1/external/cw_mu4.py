@@ -220,9 +220,12 @@ class Affect(nn.Module):
 
     NT = len(HORIZONS) + 2
 
-    def __init__(self, nx=NX, dh=64, nf=2, ns=6, alpha=0.05, heads=5, hh=64, nc=0):
+    def __init__(self, nx=NX, dh=64, nf=2, ns=6, alpha=0.05, heads=5, hh=64, nc=0, eff_kc=0.0):
         super().__init__()
         self.dh, self.nf, self.ns, self.alpha, self.heads, self.nc = dh, nf, ns, alpha, heads, nc
+        self.eff_kc = eff_kc        # > 0 (OBS 5.145): a call's certain cost (energy) counted exactly; the heads learn
+                                    # only what it brings, which comes only through someone who hears it (gated by
+                                    # the context), and a call is judged where its answer comes (10 steps)
         self.gru = nn.GRUCell(nx, dh); self.wf = nn.Linear(dh, nf); self.ws = nn.Linear(dh, ns)
         nz = nf + ns
         self.g0 = nn.ModuleList([_mlp(nz + nc, hh, self.NT) for _ in range(heads)])
@@ -252,6 +255,10 @@ class Affect(nn.Module):
         g0 = torch.stack([g(u) for g in self.g0])
         gj = [torch.stack([self.gj[k][j](u).unflatten(-1, (n, self.NT)) for k in range(self.heads)])
               for j, n in enumerate(NOPT)]
+        if self.eff_kc and self.nc:       # OBS 5.145: what a call brings comes only through someone who hears it
+            there = (torch.zeros(*z.shape[:-1], 1, device=z.device) if c is None else c[..., :1]).to(z.dtype)
+            d = (gj[4][..., 1, :] - gj[4][..., 0, :]) * there[None]              # (heads, ..., NT): call - silent
+            gj[4] = torch.stack([-d / 2, d / 2], -2)                              # alone: exactly nothing
         return g0, gj
 
     def predict(self, z, acts, decided=None, c=None):
@@ -283,13 +290,14 @@ def with_context(old, nc=1):
             dst[k] = v.clone()
         else:                                                    # a head's first layer: (hh, nz + nc_old) -> + nc
             w = torch.zeros_like(dst[k]); w[:, :v.shape[1]] = v; dst[k] = w
-    new.load_state_dict(dst); new.fitted = old.fitted
+    new.load_state_dict(dst); new.fitted = old.fitted; new.eff_kc = old.eff_kc
     return new
 
 
 def load_affect(ck, dev):
     """The affect saved in a mind checkpoint, with or without the heads' context (OBS 5.142)."""
-    aff = Affect(nc=ck.get("affect_nc", 0)).to(dev); aff.load_state_dict(ck["affect"]); aff.fitted = ck["fitted"]
+    aff = Affect(nc=ck.get("affect_nc", 0), eff_kc=ck.get("affect_eff_kc", 0.0)).to(dev)
+    aff.load_state_dict(ck["affect"]); aff.fitted = ck["fitted"]
     return aff
 
 
@@ -415,6 +423,9 @@ def train_affect(aff, segments, dev, steps=1500, L=64, burn=16, batch=128, lr=1e
             for t in range(W):
                 h, zs, z = aff.cell(X[t], h, zs); Z.append(z)
         C = X[..., X_PRESENT:X_PRESENT + 1] if aff.nc else None                 # someone there (the heads' context)
+        if aff.eff_kc:                    # a call's certain cost is known, not learned: the heads see D without it
+            Y = Y.clone(); called = ((A[..., 4] == 1) & (Dc > 0)).float()
+            Y[..., :len(HORIZONS)] -= ((1 - X[..., 0]) * aff.eff_kc * called)[..., None]   # dD = (1 - e) de
         P = aff.predict(torch.stack(Z), A, Dc[..., None] * Xm, c=C)              # (heads, W, n, NT)
         nh = len(HORIZONS)
         reg = (P[..., :nh] - Y[None, ..., :nh]) ** 2
@@ -432,7 +443,7 @@ def train_affect(aff, segments, dev, steps=1500, L=64, burn=16, batch=128, lr=1e
 
 
 @torch.no_grad()
-def choose_acts(aff, z, age, rng, beta0=0.5, age_scale=LIFE / 2, eps0=0.05, eps1=0.01, k=(1, 2, 3), c=None):
+def choose_acts(aff, z, age, rng, beta0=0.5, age_scale=LIFE / 2, eps0=0.05, eps1=0.01, k=(1, 2, 3), c=None, e=None):
     """Each factor's option with the lowest forecast drive, averaged over horizons HORIZONS[k] (10, 50 and 250 steps:
     food from success comes slowly, so 10 steps alone see the cost of thinking but not its use; OBS 5.121).
     A young MU acts on one of its beliefs drawn at random, a grown one on their mean: with chance 2 beta0 x young(age),
@@ -440,8 +451,13 @@ def choose_acts(aff, z, age, rng, beta0=0.5, age_scale=LIFE / 2, eps0=0.05, eps1
     beliefs disagree, without the optimism bonus's pull toward the act it knows least, which made newborns call
     whenever a call's worth was uncertain (OBS 5.123). Plus a little chance (5% per factor when newborn, 1% grown;
     20% until OBS 5.129, which made a newborn let go of a held cube or call at random). beta0 = 0: the mean (tests).
-    c (E, nc): the context, for heads that read one (OBS 5.142)."""
+    c (E, nc): the context, for heads that read one (OBS 5.142).
+    e (E,): energy, for an affect that counts a call's certain cost exactly (aff.eff_kc > 0, OBS 5.145): the call is
+    judged at 10 steps (its answer comes within the decision), and its cost (1 - e) k_c in drive is added to it."""
     k = list(np.atleast_1d(k))
+    eff = float(getattr(aff, "eff_kc", 0.0) or 0.0)
+    if eff and e is None:
+        raise ValueError("an affect with an exact call cost needs the energy (e) to choose")
     _, gj = aff.contrib(z, c)
     E = len(z); a = np.zeros((E, len(NOPT)), np.int64)
     young = np.exp(-np.asarray(age, np.float32) / age_scale)
@@ -449,8 +465,11 @@ def choose_acts(aff, z, age, rng, beta0=0.5, age_scale=LIFE / 2, eps0=0.05, eps1
     head = torch.as_tensor(rng.integers(0, aff.heads, E), device=z.device); rows = torch.arange(E, device=z.device)
     eps = eps1 + (eps0 - eps1) * young
     for j, g in enumerate(gj):
-        c = (g - g.mean(-2, keepdim=True))[..., k].mean(-1)                      # (heads, E, n_opt), relative effects
-        score = torch.where(draw, c[head, rows], c.mean(0))
+        cj = (g - g.mean(-2, keepdim=True))[..., [1] if (eff and j == 4) else k].mean(-1)   # (heads, E, n_opt)
+        if eff and j == 4:                                                      # silent 0, call 1: the call's cost
+            dD = (1 - torch.as_tensor(np.asarray(e, np.float32), device=z.device)) * eff
+            cj = cj + dD[None, :, None] * torch.tensor([-0.5, 0.5], device=z.device)
+        score = torch.where(draw, cj[head, rows], cj.mean(0))
         a[:, j] = score.argmin(-1).cpu().numpy()
         r = rng.uniform(0, 1, E) < eps
         a[r, j] = rng.integers(0, NOPT[j], int(r.sum()))
@@ -811,7 +830,7 @@ class Mind4(M.Mind):
             new = np.tile(np.asarray(self.fixed_acts if self.fixed else DEFAULT_ACTS), (self.E, 1)); q = 0.2
         else:
             new = choose_acts(self.affect, self.z_used(), age, self.rng, beta0=0.5 if self.explore else 0.0,
-                              eps0=0.0, eps1=0.0, c=self.context()); q = self.q_exp
+                              eps0=0.0, eps1=0.0, c=self.context(), e=self.e_now); q = self.q_exp
         if self.explore and not self.fixed and not self.rule and self.affect is not None:
             r = self.rng.uniform(0, 1, new.shape) < q
             new[r] = (self.rng.integers(0, 1 << 30, new.shape) % np.asarray(NOPT))[r]

@@ -232,6 +232,8 @@ def main():
     ap.add_argument("--unroll", type=int, default=4)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--compile", default="default")
+    ap.add_argument("--affect_eff_kc", type=float, default=0.0,
+                    help="> 0: a call's certain cost counted exactly in emotion's act values (OBS 5.145)")
     ap.add_argument("--affect_nc", type=int, default=1,
                     help="context inputs of emotion's act values: 1 = whether someone is there (OBS 5.142); 0 = before")
     for t in ("pushing", "picking"):
@@ -289,7 +291,7 @@ def main():
         learn_world(a.seed + 1 + r)
 
     # 3. the life
-    affect = M4.Affect(nc=a.affect_nc).to(dev); bsense = M4.BodySense().to(dev); doubt = M4.Doubt(affect.dh + 8).to(dev)
+    affect = M4.Affect(nc=a.affect_nc, eff_kc=a.affect_eff_kc).to(dev); bsense = M4.BodySense().to(dev); doubt = M4.Doubt(affect.dh + 8).to(dev)
     memory = M4.TouchMemory(dk=5, radius=2.0)        # broad felt kinds (OBS 5.119: keys spread ~1 per dim)
     care = None if a.caregiver == "none" else M4.Caregiver(never=(a.caregiver == "never"), rng=rng)
     bodies = {t: M4.Body(W, bps[t], invulnerable=a.invulnerable) for t in tasks}
@@ -374,7 +376,8 @@ def main():
         wb_save(wb, [os.path.join(a.out, "history.json")])
     torch.save({"model": m.state_dict(), "dz": M.DZ, "split": True, "world_h": 512, "world_layers": 4,
                 "Z": X.Z.detach().cpu()[:X.n_ep]}, os.path.join(a.out, "model.pt"))
-    torch.save({"affect": affect.state_dict(), "fitted": affect.fitted, "affect_nc": affect.nc, "bodysense": bsense.state_dict(),
+    torch.save({"affect": affect.state_dict(), "fitted": affect.fitted, "affect_nc": affect.nc, "affect_eff_kc": affect.eff_kc,
+                "bodysense": bsense.state_dict(),
                 "doubt": doubt.state_dict(), "body": vars(bp), "body_task": {t: vars(bps[t]) for t in tasks},
                 "lam_body": a.lam_body, "parent": a.parent}, os.path.join(a.out, "mind4.pt"))
     pickle.dump({"memory": memory, "caregiver": care}, open(os.path.join(a.out, "memory_caregiver.pkl"), "wb"))

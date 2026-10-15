@@ -317,6 +317,40 @@ results.append(ok(torch.allclose(end_face, want, atol=1e-6) and not torch.allclo
                   "imagine: the face grip centres each fingertip on its face, 12 mm in along the normal; the radial one "
                   f"does not (radial ends {end_rad[0, :2].numpy().round(4)} for the first fingertip)"))
 
+# the exact call cost (OBS 5.145): a call that the heads believe helps a little loses to its certain cost
+aff_e = M4.Affect(nc=1)
+with torch.no_grad():
+    g0e, gje = aff_e.contrib(torch.zeros(4, 8))
+fake = [torch.zeros_like(g) for g in gje]
+fake[4][..., 1, :] = -0.004                                                        # "calling lowers drive by 0.004"
+aff_e.contrib = lambda z, c=None: (g0e, fake)
+e4 = np.array([0.2, 0.5, 0.7, 0.95])
+a_off = M4.choose_acts(aff_e, torch.zeros(4, 8), age=np.full(4, 1e6), rng=np.random.default_rng(0), beta0=0.0,
+                       eps0=0, eps1=0)
+aff_e.eff_kc = 0.03
+a_on = M4.choose_acts(aff_e, torch.zeros(4, 8), age=np.full(4, 1e6), rng=np.random.default_rng(0), beta0=0.0,
+                      eps0=0, eps1=0, e=e4)
+results.append(ok((a_off[:, 4] == 1).all() and list(a_on[:, 4]) == [0, 0, 0, 1],
+                  f"acts: a call believed to help by 0.004 is made without its exact cost {a_off[:, 4]}, and with it only "
+                  f"where the cost (1 - e) 0.03 is smaller {a_on[:, 4]}"))
+aff_k = M4.Affect(nc=1, eff_kc=0.03)
+M4.train_affect(aff_k, call_lives(), dev, steps=600, L=48, burn=8, batch=64, lr=3e-3, log=lambda *x: None,
+                heads_only=True)
+calls_k = {(1, True): [], (0, True): [], (0, False): []}
+with torch.no_grad():
+    for sg in call_lives(n_lives=24):
+        there = int(sg["x"][0, M4.X_PRESENT]); h, zs = aff_k.init_state(1, dev)
+        for t in range(len(sg["D"])):
+            h, zs, z = aff_k.cell(torch.as_tensor(sg["x"][t:t + 1]), h, zs)
+            if sg["dec"][t] and (there, sg["x"][t, 0] < 0.5) in calls_k:
+                a = M4.choose_acts(aff_k, z, age=np.full(1, 1e6), rng=np.random.default_rng(1), eps0=0, eps1=0,
+                                   c=torch.full((1, 1), float(there)), e=sg["x"][t:t + 1, 0])
+                calls_k[(there, sg["x"][t, 0] < 0.5)].append(a[0, 4])
+r_k = {k_: float(np.mean(v)) if v else float("nan") for k_, v in calls_k.items()}
+results.append(ok(r_k[(1, True)] > 0.7 and r_k[(0, True)] < 0.1 and r_k[(0, False)] < 0.1,
+                  f"affect: with the call's cost exact, a refit calls when hungry with someone there "
+                  f"({r_k[(1, True)]:.2f}) and not alone (hungry {r_k[(0, True)]:.2f}, sated {r_k[(0, False)]:.2f})"))
+
 # ---------------------------------------------------------------- the rule competitor (OBS 5.142)
 ra = M4.rule_acts(np.array([0.9, 0.3, 0.3, 0.9]), np.array([True, False, False, False]), np.array([1, 1, 0, 0]))
 results.append(ok(list(ra[:, 0]) == [2, 1, 1, 2] and list(ra[:, 4]) == [0, 1, 0, 0] and list(ra[:, 3]) == [1, 0, 0, 0]

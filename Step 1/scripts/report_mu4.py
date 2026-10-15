@@ -242,14 +242,15 @@ def main():
         # A4 causal clamp along v
         if v is not None:
             zd = np.concatenate([z[s["dec"] > 0] for s, z in zip(segs, Z)])
-            cd = ctx(np.concatenate([s["x"][s["dec"] > 0] for s in segs]))
+            xdec = np.concatenate([s["x"][s["dec"] > 0] for s in segs]); cd = ctx(xdec)
             if len(zd) > 20:
                 vh = v / (np.linalg.norm(v) + 1e-12); proj = zd @ vh; sd = proj.std()
                 rates = {}
                 for sgn in (+2, -2):
                     zc = zd + np.outer(sgn * sd - (proj - proj.mean()), vh)
                     acts = M4.choose_acts(aff, torch.as_tensor(zc, device=dev, dtype=torch.float32),
-                                          age=np.full(len(zc), 1e6), rng=np.random.default_rng(0), eps0=0, eps1=0, c=cd)
+                                          age=np.full(len(zc), 1e6), rng=np.random.default_rng(0), eps0=0, eps1=0, c=cd,
+                                          e=xdec[:, 0])
                     rates[sgn] = dict(think_high=(acts[:, 0] == 2).mean(), cautious=(acts[:, 1] == 2).mean(),
                                       hold=(acts[:, 3] == 1).mean(), call=(acts[:, 4] == 1).mean())
                 moved = [k for k in rates[2] if abs(rates[2][k] - rates[-2][k]) >= 0.3 * max(rates[2][k], rates[-2][k], 1e-9)
@@ -282,7 +283,7 @@ def main():
             if len(zd) > 40:
                 zt = torch.as_tensor(zd, device=dev, dtype=torch.float32)
                 det_all = M4.choose_acts(aff, zt, age=xd[:, -1] * M4.LIFE, rng=np.random.default_rng(0), beta0=0.0,
-                                         eps0=0.0, eps1=0.0, c=ctx(xd))
+                                         eps0=0.0, eps1=0.0, c=ctx(xd), e=xd[:, 0])
                 det, det_t = det_all[:, 4], det_all[:, 0]
                 with torch.no_grad():
                     _, gj = aff.contrib(zt, ctx(xd))

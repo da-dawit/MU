@@ -27,7 +27,7 @@ def main():
     ap.add_argument("--ref", default="results/box_cw/cw_life5_g0s", help="the refit S2 tests (seed 5142, no bootstrap)")
     a = ap.parse_args()
     runs = {}
-    for f in sorted(glob.glob(os.path.join(a.dir, "b*_s*", "diag_test5_pushing.json"))):
+    for f in sorted(glob.glob(os.path.join(a.dir, "*_s*", "diag_test5_pushing.json"))):
         name = os.path.basename(os.path.dirname(f))
         runs[name] = json.load(open(f)).get("emotion", {})
     ref = os.path.join(a.ref, "diag_test5_pushing.json")
@@ -43,15 +43,16 @@ def main():
                                                    ("last", "deep", "light", "hold", "call", "calls_e", "energy",
                                                     "deaths", "think")))
     print("\nspread over seeds (std; mean in brackets), per variant and protocol:")
-    for b in ("b0", "b1"):
-        group = {n: r for n, r in runs.items() if n.startswith(b + "_")}
+    names = {"b0": "refit", "b1": "bootstrapped", "x_social": "exact call cost, call heads", "x_all": "exact call cost, all heads"}
+    for b in sorted({n.split(" ")[0].rsplit("_s", 1)[0] for n in runs}):
+        group = {n: r for n, r in runs.items() if n.split(" ")[0].rsplit("_s", 1)[0] == b}
         if len(group) < 2:
             continue
         for p in ("P0", "P8"):
             vals = [row(r[p]) for r in group.values() if p in r]
             if len(vals) < 2:
                 continue
-            print(f"  {'no bootstrap' if b == 'b0' else 'bootstrapped'} {p} (n {len(vals)}): " + ", ".join(
+            print(f"  {names.get(b, b)} {p} (n {len(vals)}): " + ", ".join(
                 f"{k} {np.std([v[k] for v in vals]):.3f} [{np.mean([v[k] for v in vals]):.3f}]"
                 for k in ("last", "deep", "hold", "call", "energy", "think")))
 
