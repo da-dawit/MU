@@ -1615,3 +1615,69 @@ competitor.**
   - **More self-experiments in life.** The heads could not represent the dependency at all, so more data would not help.
   - **Adding each act's known bodily cost to its forecast (an efference copy).** Kept for later, if precision rather
     than structure turns out to limit the act values.
+
+**ADR-E53 amendment (2026-10-16, after the box; OBS 5.145-5.149): a call works only through someone who hears it;
+emotion acts on confident evidence; more evidence early.**
+- **A call's certain cost is counted exactly, and what it brings is gated by someone being there** (`Affect(eff_kc)`).
+  - In six refits, no call to an empty room.
+  - A structural fact about social acts, not a task rule.
+- **Safe policy improvement** (`safe`). A grown MU leaves an act's default only when its heads, a committee of fits,
+  agree another option is better beyond their spread.
+  - Why: a committee of five refits beat fixed by only +0.025, and a single refit by up to +0.068, depending on the fit.
+    Emotion should lose to its default only by chance, and keep the gains the evidence is sure of.
+- **More self-experiments early** (`q_exp_young`). A newborn's acts are randomized trials more often, decaying with
+  age, because act values were too weakly fixed by one life.
+- The **face-normal grip** and the **slip reflex** were tested and refuted; they are not adopted.
+
+## ADR-E54 — One mind for any task and any robot (2026-10-16, proposed)
+
+**Dawit:** *"i dont want to fine tune or restrict my algorithm so much that it works on specific tasks. it should be
+genrealizable to any task, any robot no?"* (also: *"make MU the best ... where are the other benchmarks like PnP and
+other complex manipulation? how can we do that?"*).
+
+**Context:**
+- MU v4 works on pushing and transfers zero-shot to stacking2 (0.421 vs the published 0.330), but it is tuned per task:
+  two mind configurations, one-cube perception, a designed grip synergy and approach-anew, per-task food rates, and the
+  parent's scripted grasp.
+- Picking's configuration costs pushing 0.1 (OBS 5.148).
+- Picking is 0.05 and pick-and-place 0.003: the grip fails under load, and the world model knows no wall.
+- Emotion's act values are too weakly fixed by one life (OBS 5.147-5.148).
+
+**Decision, in order:**
+1. **Object-centric perception and world model.**
+   - MU sees any number of objects from the task's own description of its observation, each movable or fixed. A wall
+     is a fixed object; stacking is two blocks and two goals. No per-task adapter.
+   - The world model is shared across objects: each object's next state from its own, the hand's relative to it, and
+     the others' (an interaction network).
+   - The planner's goal cost matches goals to objects as CausalWorld scores them (any block in any goal box).
+2. **A grip learned, not designed.**
+   - A play phase with randomized masses and frictions, so the world model learns how held objects slip under load.
+   - Imagination then finds grips that hold.
+   - The designed grip synergy, approach-anew and the slip reflex give way to what is learned.
+3. **One configuration for every task.** Planning settings chosen once, on a development set of tasks, and frozen.
+4. **A general food rule.**
+   - Food scaled from the agent's own running success, so it breaks even at its typical success in any task.
+   - No per-task constant.
+5. **Development with the parent.**
+   - One life grows through a curriculum of tasks (reach, push, pick, pick-and-place, stack) as it masters each.
+   - The parent's guiding hand is a grown MU's own plan, not a scripted program.
+6. **Reliable act values.**
+   - A committee across lives (several generation-0 lives pooled), safe improvement on top.
+   - Each act judged at the timescale its effect arrives.
+7. **Any robot.** After CausalWorld's four tasks, Meta-World (MT10, then ML45; a Sawyer arm) with the same
+   configuration. TD-MPC2 and DreamerV3 report there.
+
+**Consequences:**
+- The claims become "one mind, one configuration, many tasks and robots", and emotion's role is tested where change
+  and novelty are.
+- That is where it showed: stacking2's lesion +0.077, the shift interaction +0.038 not shown.
+- Cost:
+  - roughly a week of engineering, items 1-5;
+  - 1-2 box-days for the lives;
+  - Meta-World 2-3 days and about 1 box-day.
+- Order for ICML (about Jan 22, 2027): items 1-6 on CausalWorld's four tasks. Meta-World for NeurIPS.
+
+**Alternatives set aside:**
+- Per-task adapters and designed motor skills, including the face grip and the slip reflex, both refuted: they patch
+  benchmarks and violate the principle.
+- A reward-trained policy in place of emotion: it would no longer test emotion.
