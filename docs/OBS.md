@@ -6886,3 +6886,47 @@ Dawit: *"go"*. 12:36–13:40 UTC.
 - emotion's lead shrinks from +0.068 to +0.022.
 - Picking's settings cost pushing about 0.1. A configuration for every task has to be designed or learned
   (MU-must-generalize), not borrowed from one task.
+
+### 5.149 After the box: safe improvement, more evidence early, object-centric perception and world model (2026-10-16)
+
+Dawit: *"try making our idea the best as possible."* All local (code and unit checks; no runs on the Mac). Design:
+ADR-E53 amendment and ADR-E54.
+
+**1. Safe policy improvement** (`choose_acts(safe=kappa)`; `Mind4(safe=)`; the `safe` test arm, `--safe_kappa`).
+- A grown MU leaves an act's default only when its heads agree another option is better beyond their spread
+  (mean + kappa sd < 0).
+- With a committee of fits (`pool_affects`), the spread is how much the evidence decides. Emotion should then lose
+  to its default only by chance and keep the gains the evidence is sure of; this is the answer to *"sometimes emotion
+  MU is worse than fixed"*.
+- Check: an unsure departure stays at the default, a sure one is taken.
+- **To test on the next box:** the committee (`cw_life5_g0p`) with safe kappa 1 and 2 against fixed, 12 protocols.
+  About 2 box-hours.
+
+**2. More evidence early** (`q_exp_young`; `cw_life5 --q_exp_young`). A newborn's acts are randomized trials more often,
+decaying with age to q_exp. Check: newborn 46%, grown 9% (q 0.5 → 0.1).
+
+**3. Object-centric perception** (`cw_objects`; the server's `describe`; `CWPool.describe`).
+- Any CausalWorld task's objects come from its own observation keys: robot first, then each object's fields.
+- Each object is movable (it has velocities), fixed (a wall) or a goal.
+- Check: pushing, stacking2 and pick-and-place laid out from their keys, reproducing the hand-checked slices; the wall
+  is fixed.
+
+**4. An object-centric world model** (`cw_objworld.ObjectWorld`). One interaction network for every movable object:
+- its own state (height only, no absolute position);
+- the fingertips relative to it, and their commands;
+- a summed message from every other object, movable or fixed.
+
+Order-free and translation-free; an ensemble. Checks (`check_objworld`, synthetic world with two blocks, a wall and a
+hand, 6 s on a CPU):
+- a touched block moves with the hand, 15.4 of 15 mm; the other 0.0;
+- pushed into the wall a block stays (−0.6 mm), pushed away it moves (−15.2 of −15 mm);
+- the order of objects does not matter;
+- orientations stay unit.
+
+Without input normalization it learned a third of the motion: the contact boundary needs scaled inputs.
+
+**Next (ADR-E54):**
+- the planner on the object world model: CEM over fingertip commands, a goal cost matching goals to blocks as
+  CausalWorld scores them;
+- babbling and play in every task through `describe`, with randomized masses and frictions for the grip;
+- one configuration; a general food rule; the developmental curriculum with the parent.
