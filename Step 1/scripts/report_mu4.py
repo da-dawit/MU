@@ -45,7 +45,8 @@ def paired(a, b, protos):
     ps = [p for p in protos if p in a and p in b]
     if not ps:
         return None, []
-    d = np.concatenate([np.asarray(a[p]["last"]) - np.asarray(b[p]["last"])[:len(a[p]["last"])] for p in ps])
+    d = np.concatenate([np.asarray(a[p]["last"])[:n] - np.asarray(b[p]["last"])[:n]       # paired on the seeds both ran
+                        for p in ps for n in [min(len(a[p]["last"]), len(b[p]["last"]))]])
     return boot(d), ps
 
 

@@ -25,7 +25,7 @@ log "S3: generation 1 and the invulnerable control started"
 ( $PY scripts/cw_life5.py --tasks pushing,picking --out $G1 --caregiver answer --body "$BODY" --body_task "$BT" \
       --parent $G0 --track_every 1 --mind_pushing "$B" --mind_picking "$MK" > $R/cw_life5_g1_stdout.txt 2>&1 \
   && mark g1_life || log "g1 life FAILED"
-  T="$PY scripts/cw_test5.py --life $G1"
+  T="$PY scripts/cw_test5.py --life $G1 --final 50"         # 50 episodes: deep thinking is slow to test (OBS 5.140)
   [ -f $G1/mind4.pt ] && {
     ( $T --task pushing --mind "$B" --arms emotion --tag _emotion > $G1/t_push_emotion.txt 2>&1 && mark t1_push ) &
     ( $T --task picking --mind "$MK" --arms emotion --tag _emotion > $G1/t_pick_emotion.txt 2>&1 && mark t1_pick ) &
