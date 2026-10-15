@@ -4,6 +4,8 @@
 set -eu
 IP=$1; PORT=$2; KEY="$HOME/.ssh/vast_ed25519"
 cd "$(dirname "$0")/.."
+BAD_HOSTS="81.166.173.12"            # lost SSH under test load twice (2026-10-11, 2026-10-16): OBS 5.140-5.141
+case " $BAD_HOSTS " in *" $IP "*) [ "${FORCE:-0}" = 1 ] || { echo "refusing $IP: a host that failed before (FORCE=1 overrides)"; exit 1; };; esac
 G0=${3:-results/box_cw/s2_experiments_wandb/cw_life5_g0}
 SSH="ssh -p $PORT -i $KEY -o StrictHostKeyChecking=no -o ConnectTimeout=20 -o ServerAliveInterval=10"
 $SSH root@"$IP" "mkdir -p ~/igen_q/'Step 1'/results/cw_life5_g0"

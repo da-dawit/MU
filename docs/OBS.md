@@ -6412,3 +6412,24 @@ and every finished protocol had already been streamed to W&B (run `cw_mu4_S2_101
 - optionally picking at 50 episodes.
 
 Then S3 (generation 1, raised by this generation 0). This host is to be avoided (memory note).
+
+### 5.141 Safeguards after the lost box (2026-10-16)
+
+Dawit: *"if youre sorry, dont make these mistakes."* What went wrong on 81.166.173.12:11318, and what now prevents
+each:
+1. **A host that had already failed was used for the heavy test phase.**
+   - `launch_cw5.sh` and `launch_resume.sh` now refuse a host on their bad-hosts list (81.166.173.12) unless
+     `FORCE=1`.
+   - A memory note records it.
+2. **Up to eight heavy processes at once** (six test arms, the diagnostic, the fixed-deepest arm).
+   - S2's test block now runs at most four: emotion → z_mean; fixed → fixed_deep; the lesions; the diagnostic → picking
+     (all three picking arms in one process, 50 episodes).
+   - S3 and the resume queue already stay at four or fewer.
+3. **The control's life record and trained mind were never pulled**: the watcher took only json/txt/log/png/gif and
+   `model.pt`. It now also pulls `mind4.pt`, `memory_caregiver.pkl` and `lives.npz`. The control's life now runs
+   inside S3, under S3's W&B stream.
+
+Also, from this run:
+- **Diagnose cheaply before paying for full runs.** A few rounds plus a small test told the most each time.
+- **Estimate the test cost of a design change before launching it.** Emotion thinking 3× made the tests about 4×
+  slower.

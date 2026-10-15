@@ -9,7 +9,8 @@ DEST=results/box_cw; mkdir -p "$DEST"
 SSH="ssh -p $PORT -i $KEY -o StrictHostKeyChecking=no -o ConnectTimeout=20 -o ServerAliveInterval=10 -o ServerAliveCountMax=3"
 pull() {
   rsync -az -e "$SSH" --include='*/' --include='*.json' --include='*.txt' --include='*.log' --include='*.png' \
-        --include='*.gif' --include='model.pt' --include='*.done' --exclude='*' \
+        --include='*.gif' --include='model.pt' --include='mind4.pt' --include='memory_caregiver.pkl' \
+        --include='lives.npz' --include='*.done' --exclude='*' \
         "root@$IP:~/igen_q/Step\ 1/results/" "$DEST/" 2>/dev/null
 }
 seen=""; fails=0

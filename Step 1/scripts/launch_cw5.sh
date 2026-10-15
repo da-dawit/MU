@@ -5,6 +5,8 @@
 set -eu
 IP=$1; PORT=$2; Q=${3:-run_queue_cw5_next.sh}; KEY="$HOME/.ssh/vast_ed25519"
 cd "$(dirname "$0")/.."
+BAD_HOSTS="81.166.173.12"            # lost SSH under test load twice (2026-10-11, 2026-10-16): OBS 5.140-5.141
+case " $BAD_HOSTS " in *" $IP "*) [ "${FORCE:-0}" = 1 ] || { echo "refusing $IP: a host that failed before (FORCE=1 overrides)"; exit 1; };; esac
 SSH="ssh -p $PORT -i $KEY -o StrictHostKeyChecking=no -o ConnectTimeout=20 -o ServerAliveInterval=10"
 $SSH root@"$IP" "mkdir -p ~/igen_q/'Step 1'/results"
 rsync -az --exclude results --exclude figures --exclude wandb --exclude '__pycache__' --exclude '*.pt' --exclude '*.npz' \
