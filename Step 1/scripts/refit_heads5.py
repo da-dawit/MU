@@ -89,13 +89,14 @@ def main():
     if old.nc:
         log(f"{a.life}: its act values already read their context (affect_nc {old.nc}); nothing to refit"); return
     segs = load_lives(os.path.join(a.life, "lives.npz"))
-    new = M4.with_context(old, 1); new.eff_kc = a.eff_kc
+    new = M4.with_context(old, 1)
     with torch.no_grad():                                        # the copy starts exactly where the old heads were
         z = torch.randn(64, 8, device=dev); acts = torch.as_tensor(np.random.default_rng(0).integers(0, 2, (64, 6)),
                                                                    device=dev)
         for c in (torch.zeros(64, 1, device=dev), torch.ones(64, 1, device=dev)):
             gap = (new.predict(z, acts, c=c) - old.predict(z, acts)).abs().max().item()
             assert gap < 1e-5, f"the copy is not the old affect ({gap})"
+    new.eff_kc = a.eff_kc                       # then the call's exact, gated cost (OBS 5.145), which changes the call
     before = table(*own_choices(old, segs, dev), "before", log)
     t0 = time.time()
     loss = M4.train_affect(new, segs, dev, steps=a.steps, seed=a.seed, log=log, heads_only=True, factors=factors, boot=bool(a.boot))
