@@ -47,6 +47,8 @@ def main():
     ap.add_argument("--compile", default="default")
     ap.add_argument("--tag", default="", help="suffix of the results file, so arms can run as parallel processes")
     ap.add_argument("--zref_from", default="", help="a results file whose emotion arm gives the average feeling")
+    ap.add_argument("--seed_from", type=int, default=0, help="episodes j = seed_from .. seed_from + final - 1 (seeds "
+                    "10,000 i + j): more episodes of a protocol, paired with every arm that ran the same j")
     ap.add_argument("--shift_p", type=float, default=0.0, help="chance per episode of a mid-episode shift of physics "
                     "(OBS 5.146: where the moment's feeling should matter); its draws are the same for every arm")
     ap.add_argument("--wandb", type=int, default=0, help="a W&B run of its own (opt-in: wb_stream.py streams results)")
@@ -86,7 +88,8 @@ def main():
                             lesion=(None if arm in ("emotion", "fixed", "fixed_deep", "rule") else arm), z_ref=z_ref,
                             compile=a.compile or None, seed=1000 + i, explore=False, **MK)
             F, _, _, st = live(pool, a.task, mind, body, M4.LifeRecorder(a.final), None, rng, [pr] * a.final,
-                               [10_000 * PROTOCOLS.index(pr) + j for j in range(a.final)], a.ep, a.shift_p, log=log)
+                               [10_000 * PROTOCOLS.index(pr) + j for j in range(a.seed_from, a.seed_from + a.final)],
+                               a.ep, a.shift_p, log=log)
             if arm == "emotion" and getattr(mind, "z_n", 0):                    # the average feeling over every step
                 zsum, zn = zsum + mind.z_sum.cpu().numpy(), zn + mind.z_n
                 z_ref = (zsum / zn).tolist(); res["z_ref"] = z_ref
