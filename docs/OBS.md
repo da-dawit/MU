@@ -6371,3 +6371,44 @@ The control (S3's chain D; the same life as generation 0 but with an invulnerabl
   every one kept learning.
 
 The control's tests were started at 23:06, as soon as its life was done (`scripts/run_inv_tests.sh`). S3 finds them done.
+
+### 5.140 Generation 0 with self-experiments: emotion ahead of the fixed arm where tested, then the box went dark (2026-10-16)
+
+**The life** (OBS 5.137–5.139; 19:40–00:04 UTC):
+- tracking after round 3: 0.786 at think 3.30;
+- **after round 6: 0.882 (68% solved) at think 1.10**, the best MU v4 tracking;
+- consolidated: 0.847 (55%) at 2.98;
+- picking tracking 0.011.
+
+**The tests** (from 00:04; the picking tests stopped at 00:44 to give the GPU to pushing). At about 02:00 UTC the box
+stopped answering SSH: the port stayed open but the handshake dropped. This host did the same on 2026-10-11. The life
+and every finished protocol had already been streamed to W&B (run `cw_mu4_S2_1014_1940`) and are in
+`results/box_cw/s2_experiments_wandb/cw_life5_g0/`.
+
+| arm | P0 | P1 | P2 | P3 | P6 | P8 | P9 | 12-protocol mean | think |
+|---|---|---|---|---|---|---|---|---|---|
+| emotion | 0.915 | 0.936 | 0.947 | 0.902 | | | | | 2.98 |
+| fixed (default) | 0.939 | 0.917 | 0.885 | 0.886 | 0.638 | 0.533 | 0.525 | **0.784** | 1.00 |
+| fixed_deep | 0.913 | | | | 0.737 | 0.571 | | | 3.75 |
+| z_shuffle | 0.933 | | | | 0.726 | 0.619 | 0.548 | | 2.91 |
+
+- **Emotion − fixed on P0–P3: +0.018 [−0.008, +0.045].** For the first time emotion is ahead of the fixed arm rather
+  than behind (S2: −0.024, then −0.054), on familiar worlds.
+- **Deep thinking helps most in space B:** on P6, deepest 0.737 against the default 0.638. Emotion's own space-B
+  protocols did not finish.
+- **The control (invulnerable), already tested:**
+  - pushing **0.756 at think 0.13** over all 12 protocols;
+  - its z clamped to the mean on the five lesion protocols: 0.542;
+  - picking 0.041.
+- **Picking handover:** emotion now holds a handed cube by its own choice (chose_hold 0.87; the generation before,
+  0.07). But it keeps the cube 3% of the time (hold_deep 9%; the program 27%). Emotion learned that holding matters;
+  the grip skill still cannot hold.
+
+**To finish without living again:** upload `model.pt`, `mind4.pt`, `memory_caregiver.pkl` and the partial
+`test5_*.json` to a new box and run the remaining tests (`cw_test5` skips finished protocols):
+- emotion P4–P11, then z_mean;
+- fixed_deep P8, P9, P11;
+- the lesions;
+- optionally picking at 50 episodes.
+
+Then S3 (generation 1, raised by this generation 0). This host is to be avoided (memory note).
