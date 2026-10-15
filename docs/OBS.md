@@ -6775,3 +6775,75 @@ P4–P11):
 - Emotion is at or above the best published agent on **8 of 11** protocols (all but the three easiest).
 - **Prediction E PASS**, with a mind that never lived in stacking2.
 - Deaths: emotion 6, fixed 1, over 550 episodes each.
+
+### 5.147 More shifted episodes, the corrected generation 0, stacking2's lesion, pick-and-place, the slip reflex (2026-10-16)
+
+Approved by Dawit (*"good go on"*, *"ok both"*); 10:11–11:28 UTC.
+
+**The shift effect, pooled over 500 paired episodes** (seeds 0–99, space B):
+
+| emotion − z_mean | value | 95% CI |
+|---|---|---|
+| with shifts | +0.023 | (−0.007, +0.053) |
+| without shifts | −0.015 | (−0.044, +0.016) |
+| what shifts do to it | +0.038 | (−0.007, +0.082) |
+
+- **Not shown.** The direction holds on P6 (+0.082 vs +0.008) and P8 (+0.048 vs −0.035), but the effect is modest.
+
+**stacking2's lesion** (z_mean at stacking2's own average feeling, 11 protocols, 50 episodes):
+- **emotion − z_mean +0.077 (+0.060, +0.094); z_mean − fixed −0.046 (−0.064, −0.027).**
+- In a task it never lived in, the average feeling sets light thinking (0.12), worse than fixed.
+- The moment's feeling, thinking hard where it matters (mean 1.75), is what makes emotion better there.
+- **The clearest evidence yet that the feeling itself, not a constant setting, buys performance: in novel situations.**
+
+**The corrected generation 0** (`cw_life5_g0x`: only the call's heads refit, its cost exact and gated; refit seed 2, named
+before its tests; 50 episodes):
+- Mean 0.804 at think 3.46 (the S2 mind: 0.852 at 1.93; fixed 0.784).
+- Paired on the same 50 seeds:
+  - corrected − S2 mind **−0.044 (−0.070, −0.019)**; space B −0.064;
+  - corrected − fixed **+0.014 (−0.015, +0.042), not shown**.
+- Its z_mean on space B is 0.700 at think 3.75, against its emotion's 0.689.
+- **Reading:**
+  - The act values from the life itself, with the call made honest, do not beat fixed. Holding about 90% of the time
+    in pushing, and the deepest thinking, cost them on the hard protocols.
+  - The act values refit on the whole life record afterwards (S2's mind) do beat fixed (+0.068), but refits vary
+    by seed.
+  - So emotion's way of learning which acts pay is too noisy to rest a claim on one fit.
+
+**Pick-and-place, zero-shot** (12 protocols, 50 episodes): **emotion 0.003, fixed 0.006** (published best-of-9 0.400).
+Expected. MU's world model has never seen the wall (and is not shown it), its grip fails under load, and with no
+success the robots starve (energy 0.03–0.18).
+
+**The slip reflex is refuted** (handover, the same 64 worlds as before):
+
+| kept | P0 | P10d |
+|---|---|---|
+| hold / hold + slip reflex | 0.20 / 0.02 | 0.03 / 0.00 |
+| free / free + slip reflex | 0.16 / 0.00 | 0.05 / 0.00 |
+
+- It fired 800–1,450 times. Squeezing harder at every sign of slip, under position control, broke more grips than it
+  saved.
+- With the face-normal grip (OBS 5.146), the simple designed fixes are exhausted: geometry, strength, depth of
+  thought, a stronger lift, moving as one hand, a reflex.
+- On P10d MU lifts 3–4 cm before losing the cube (the program 9.6 cm). The world model likely does not capture heavy
+  or slippery cubes in a grip. That is a learning problem.
+
+**Dawit's principle** (2026-10-16): *"i dont want to fine tune or restrict my algorithm so much that it works on
+specific tasks. it should be genrealizable to any task, any robot no?"*
+- Task-specific parts to remove:
+  - two mind configurations;
+  - one-cube perception (the stacking2 / pick-and-place views are evaluation adapters only);
+  - the designed grip synergy and approach-anew;
+  - per-task food rates;
+  - the parent's scripted grasp.
+- Target:
+  - one configuration;
+  - object-centric perception (walls as fixed objects);
+  - motor skills learned from the world model;
+  - a general food rule.
+
+**Prepared, waiting for his yes:**
+- a committee of five refits pooled into one emotion (`pool_affects`, `pool_refits5.py`): a choice is the mean over
+  every refit's beliefs, not one refit's luck;
+- the one-configuration test (pushing with picking's settings).
+- `run_queue_cw5_committee.sh`; checks 36/36.
