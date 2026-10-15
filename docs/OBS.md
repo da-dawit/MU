@@ -6652,6 +6652,24 @@ Checks: `check_mu4` 32/32, `check_life5` 21/21.
 - Bootstrapping makes it worse: it calls more and dies more. It is not adopted.
 - The scores move less than the policies (spread about 0.03): many policies do about as well.
 
+**S2 complete (08:38 UTC), final verdicts (`report_mu4`):**
+
+| verdict | value (95% CI) | over |
+|---|---|---|
+| R1 emotion − rule | +0.044 (+0.027, +0.061); space B +0.071 | 12 protocols; think 1.93 vs 3.48, deaths 13 vs 5 of 1,200 |
+| B1 emotion − z_mean | −0.015 (−0.044, +0.016), not shown | space B |
+| M3 emotion − memory_off | +0.026 (−0.005, +0.058), not shown | space B |
+| **M4 emotion − link_off** | **+0.042 (+0.009, +0.074): used** | space B |
+
+- The rule's mean is 0.808. The rule is ahead only on P10 (0.847 against 0.807).
+- **Emergence, on the life record with the refit heads:**
+  - A2 PASS (r = +0.35);
+  - A4 PASS (think, caution, hold and call all move along valence);
+  - A1, A3 FAIL;
+  - G4 not shown;
+  - E0–E2 FAIL. Calls are about as frequent with someone there as alone, more when sated, more when old: the refit's
+    calls, at life states.
+
 **Next, proposed (waiting for Dawit's yes):**
 - **An exact bodily cost (an efference copy).**
   - Each act's certain cost (a call 0.03 energy; thinking k_t × its amount) counts exactly in the act's forecast.
