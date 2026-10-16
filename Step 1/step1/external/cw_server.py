@@ -13,6 +13,7 @@ Commands:
                                            the part from the cube}
   ("intervene", dict)                   -> (ok, obs)          do_intervention (lost on the next reset)
   ("start_state", dict)                 -> (ok, obs)          set_starting_state (kept across resets)
+  ("new_goal", seed)                    -> [ok, obs]: env.sample_new_goal() under numpy seed `seed`, applied (do_intervention)
   ("describe", None)                    -> [robot observation keys, stage observation keys]: the flat observation's
                                            layout, robot first, then each object's fields (cw_objects.layout; ADR-E54)
   ("space", "a" | "b")                  -> the task's intervention space as nested lists
@@ -130,6 +131,11 @@ def main():
                 ok, obs = env.do_intervention(toarray(arg)); last_obs = obs; reply((bool(ok), tolist(obs)))
             elif cmd == "start_state":
                 ok, obs = env.set_starting_state(toarray(arg)); reply((bool(ok), tolist(obs)))
+            elif cmd == "new_goal":                       # a new goal from the task's own sampler (ADR-E54; for tasks
+                np.random.seed(int(arg))                     # with no benchmark protocols), seeded for pairing
+                d = env.sample_new_goal()
+                ok, obs = env.do_intervention(d)
+                reply([bool(ok), tolist(obs)])
             elif cmd == "describe":                       # the task's own observation keys (ADR-E54): which objects,
                 reply([list(task._task_robot_observation_keys),   # movable, fixed or goal (step1/external/cw_objects.py)
                        list(task._task_stage_observation_keys)])

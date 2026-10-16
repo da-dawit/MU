@@ -175,5 +175,12 @@ fs_ = PT.run(FakeObjPool(4), FakeObjPool(4).describe(), wm_f, "stacking2", "P0",
              np.random.default_rng(0), plan_kw=dict(N=32, iters=2, elite=8))
 res.append(ok(e_all > 0.5 and fs_.shape == (4,),
               f"train and test: the model explains {e_all:.0%} of held-out play's motion; the planner test runs end to end"))
+# many blocks (towers, creative stacks): beyond 720 matches the goal cost matches greedily, and still finds blocks
+# sitting on their goals in any order
+pos7 = torch.rand(3, 7, 3); perm = torch.randperm(7)
+gl7 = pos7[:, perm]
+c7, m7, _ = OP.goal_cost(pos7, gl7, return_match=True)
+res.append(ok(float(c7.max()) < 1e-6 and torch.equal(m7[0], perm), "many blocks: seven blocks on seven goals, matched "
+              "greedily, cost nothing"))
 print(f"\n{sum(res)} of {len(res)} checks pass")
 sys.exit(0 if all(res) else 1)

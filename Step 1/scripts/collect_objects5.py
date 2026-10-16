@@ -21,6 +21,7 @@ from step1.external.cw_objects import objects                                   
 
 SPACE = {"A": ((0.015, 0.045), (0.3, 0.6)), "B": ((0.045, 0.1), (0.6, 0.8))}   # CausalWorld's mass, friction ranges
 WORLD_SPACE = {"P10": "A", "P11": "B"}                     # a protocol's world allows only its own space's values
+BENCH = {"pushing", "picking", "pick_and_place", "stacking2"}   # tasks with CausalWorld's benchmark protocols
 LOW = np.array([-0.5, -0.5, 0.0] * 3, np.float32); HIGH = np.array([0.5, 0.5, 0.5] * 3, np.float32)
 STEP = 0.02                                               # the largest fingertip move per control step (m)
 
@@ -84,12 +85,14 @@ def collect(pool, lay, rng, episodes, ep_len, log=print, task=None, worlds=None)
     n = len(pool); babble = ObjectBabble(n, rng); rec = {k: [] for k in ("mov", "fix", "tips", "cmd", "mov2", "tips2")}
     refused = 0
     for ep in range(episodes):
-        names = [str(w) for w in rng.choice(worlds, n)] if worlds else None   # plain str: the simulator's numpy 1
-        if names:                                                               # cannot unpickle numpy 2's str_
-            O = pool.protocol(task, names, [2_000_000 + ep * n + i for i in range(n)])
-        else:
-            O = pool.reset()
-        spaces = [WORLD_SPACE.get(w, "A") for w in names] if names else None
+        seeds = [2_000_000 + ep * n + i for i in range(n)]
+        names = [str(w) for w in rng.choice(worlds, n)] if (worlds and task in BENCH) else None   # plain str: the
+        if names:                                                               # simulator's numpy 1 cannot unpickle
+            O = pool.protocol(task, names, seeds)                               # numpy 2's str_
+            spaces = [WORLD_SPACE.get(w, "A") for w in names]
+        else:                                                                   # no protocols (towers, general, ...):
+            _, O = pool.new_goals(seeds)                                        # the task's own goals, drawn anew
+            spaces = list(rng.choice(["A", "B"], n))
         ok, O2 = pool.intervene_subset(list(range(n)), physics_draws(lay, n, rng, spaces))
         refused += int((~np.asarray(ok, bool)).sum())
         O = np.where(np.asarray(ok, bool)[:, None], O2, O) if O2 is not None else O

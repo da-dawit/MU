@@ -22,6 +22,8 @@ from step1.external import cw_objplan as OP                                     
 from step1.external.cw_objects import objects                                   # noqa: E402
 
 PROTOCOLS = [f"P{i}" for i in range(12)]
+BENCH = {"pushing", "picking", "pick_and_place", "stacking2"}   # tasks with CausalWorld's benchmark protocols
+GOALS = [f"G{i}" for i in range(5)]                             # elsewhere: five draws of the task's own goals
 LOW = np.array([-0.5, -0.5, 0.0] * 3, np.float32); HIGH = np.array([0.5, 0.5, 0.5] * 3, np.float32)
 
 
@@ -31,15 +33,23 @@ def load_model(path, dev):
     return wm
 
 
-def run(pool, lay, wm, task, pr, seeds, ep, dev, rng, plan_kw=None):
-    """One protocol's episodes in every world of the pool: the last fractional success per world."""
-    O = pool.protocol(task, [pr] * len(pool), seeds); fs = np.zeros(len(pool))
+def run(pool, lay, wm, task, pr, seeds, ep, dev, rng, plan_kw=None, null=False):
+    """One protocol's episodes in every world of the pool (or, for a task without protocols, worlds with new goals
+    from its own sampler, pr = 'G<k>'): the last fractional success per world."""
+    if pr.startswith("G"):
+        _, O = pool.new_goals(seeds)
+    else:
+        O = pool.protocol(task, [pr] * len(pool), seeds)
+    fs = np.zeros(len(pool))
     T = lambda x: torch.as_tensor(x, device=dev)
     for t in range(ep):
         ob = objects(O, lay)
-        first, _ = OP.plan(wm, T(ob["movable"]), T(ob["fixed"]), T(ob["tips"]), T(ob["goal"][..., 3:6]), rng=rng,
-                           **(plan_kw or {}))
-        A = np.clip(ob["tips"].reshape(len(O), 9) + first.cpu().numpy(), LOW, HIGH).astype(np.float32)
+        if null:                                           # the floor: a hand that holds still
+            A = ob["tips"].reshape(len(O), 9).astype(np.float32)
+        else:
+            first, _ = OP.plan(wm, T(ob["movable"]), T(ob["fixed"]), T(ob["tips"]), T(ob["goal"][..., 3:6]), rng=rng,
+                               **(plan_kw or {}))
+            A = np.clip(ob["tips"].reshape(len(O), 9) + first.cpu().numpy(), LOW, HIGH).astype(np.float32)
         O, _, _, I = pool.step(A)
         fs = np.array([i_.get("fractional_success", 0.0) for i_ in I], float)
     return fs
@@ -53,6 +63,9 @@ def main():
     ap.add_argument("--final", type=int, default=50)
     ap.add_argument("--ep", type=int, default=250)
     ap.add_argument("--out", default="results/cw_objects5")
+    ap.add_argument("--samples", type=int, default=256, help="CEM's imagined plans per step (fewer for many objects)")
+    ap.add_argument("--iters", type=int, default=4)
+    ap.add_argument("--null", type=int, default=0, help="1: a hand that holds still (the task's floor)")
     a = ap.parse_args()
     from step1.external.cw_client import CWPool
     import cw_pilot as P
@@ -60,18 +73,23 @@ def main():
     log = lambda *x: print(time.strftime("%H:%M:%S"), *x, flush=True)
     wm = load_model(a.model, dev)
     pool = CWPool(a.final, {"task_generator_id": a.task}, P.WORLD); lay = pool.describe()
-    out_f = os.path.join(a.out, f"objplan_{a.task}.json")
+    out_f = os.path.join(a.out, f"{'null' if a.null else 'objplan'}_{a.task}.json")
     res = json.load(open(out_f)) if os.path.exists(out_f) else {}
     rng = np.random.default_rng(0)
-    for pr in [p for p in a.protocols.split(",") if not (a.task == "stacking2" and p == "P3")]:
+    worlds = ([p for p in a.protocols.split(",") if not (a.task == "stacking2" and p == "P3")] if a.task in BENCH
+              else GOALS)
+    for pr in worlds:
         if pr in res:
             continue
         t0 = time.time()
-        fs = run(pool, lay, wm, a.task, pr, [10_000 * PROTOCOLS.index(pr) + j for j in range(a.final)], a.ep, dev, rng)
+        seeds = ([10_000 * PROTOCOLS.index(pr) + j for j in range(a.final)] if pr in PROTOCOLS
+                 else [3_000_000 + 1_000 * GOALS.index(pr) + j for j in range(a.final)])
+        fs = run(pool, lay, wm, a.task, pr, seeds, a.ep, dev, rng,
+                 plan_kw=dict(N=a.samples, iters=a.iters, elite=max(8, a.samples // 10)), null=bool(a.null))
         res[pr] = dict(last=[float(x) for x in fs]); json.dump(res, open(out_f, "w"))
-        log(f"{a.task} objplan {pr:4s}: last fs {fs.mean():.3f} | {time.time() - t0:.0f}s")
+        log(f"{a.task} {'null' if a.null else 'objplan'} {pr:4s}: last fs {fs.mean():.3f} | {time.time() - t0:.0f}s")
     pool.close()
-    done = [p for p in res if p in PROTOCOLS]
+    done = [p for p in res if p in PROTOCOLS or p in GOALS]
     log(f"{a.task} objplan: mean last fs {np.mean([np.mean(res[p]['last']) for p in done]):.3f} over {len(done)} protocols")
 
 

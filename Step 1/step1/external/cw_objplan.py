@@ -12,6 +12,7 @@ is kinematic here (the fingertips go where commanded, at most step_max a step); 
 from __future__ import annotations
 
 import itertools
+import math
 
 import numpy as np
 import torch
@@ -23,15 +24,30 @@ def _assignments(N, G):
     return torch.as_tensor(list(itertools.permutations(range(N), G)), dtype=torch.long)    # (A, G)
 
 
-def goal_cost(pos, goals, return_match=False):
-    """pos (B, N, 3) movable objects, goals (B, G, 3), G <= N: the least summed distance over one-to-one matches."""
+def _greedy(dist):
+    """A one-to-one match by repeatedly taking the closest free (goal, object) pair: dist (B, G, N) -> (B, G)."""
+    B, G, N = dist.shape
+    d = dist.clone(); match = torch.zeros(B, G, dtype=torch.long, device=dist.device); rows = torch.arange(B, device=dist.device)
+    for _ in range(G):
+        k = d.flatten(1).argmin(1); g, o = k // N, k % N
+        match[rows, g] = o
+        d[rows, g, :] = float("inf"); d[rows, :, o] = float("inf")
+    return match
+
+
+def goal_cost(pos, goals, return_match=False, exact_max=720):
+    """pos (B, N, 3) movable objects, goals (B, G, 3), G <= N: the least summed distance over one-to-one matches
+    (exact over every match while there are at most exact_max of them; greedy beyond: towers, creative stacks)."""
     B, N, _ = pos.shape; G = goals.shape[1]
     dist = (pos[:, None, :, :] - goals[:, :, None, :]).norm(dim=-1)                          # (B, G, N)
-    A = _assignments(N, G).to(pos.device)                                                   # (A, G)
-    tot = dist[:, torch.arange(G, device=pos.device)[None, :], A].sum(-1)                    # (B, A)
-    best, k = tot.min(-1)
+    if math.perm(N, G) <= exact_max:
+        A = _assignments(N, G).to(pos.device)                                               # (A, G)
+        tot = dist[:, torch.arange(G, device=pos.device)[None, :], A].sum(-1)                # (B, A)
+        best, k = tot.min(-1); match = A[k]
+    else:
+        match = _greedy(dist); best = dist.gather(-1, match[..., None]).squeeze(-1).sum(-1)
     if return_match:
-        return best, A[k], dist                                                              # (B,), (B, G), (B, G, N)
+        return best, match, dist                                                             # (B,), (B, G), (B, G, N)
     return best
 
 

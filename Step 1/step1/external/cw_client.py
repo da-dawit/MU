@@ -163,6 +163,13 @@ class CWPool:
         out = self._all("protocol", [{"bench": bench, "name": n, "seed": int(s)} for n, s in zip(names, seeds)])
         return self._seen(np.stack([np.asarray(o, np.float32) for o in out]), range(len(self.w)), new=True)
 
+    def new_goals(self, seeds):
+        """Reset every simulator, then a new goal from its task's own sampler (seeds[i]); returns (ok, obs)."""
+        self._all("reset", [None] * len(self.w))
+        out = self._all("new_goal", [int(s) for s in seeds])
+        return np.array([o[0] for o in out]), self._seen(np.stack([np.asarray(o[1], np.float32) for o in out]),
+                                                         range(len(self.w)), new=True)
+
     def describe(self):
         """The task's observation layout from its own keys (ADR-E54): cw_objects.layout, asked of the first worker."""
         from step1.external.cw_objects import layout
