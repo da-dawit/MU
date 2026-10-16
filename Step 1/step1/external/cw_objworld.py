@@ -42,6 +42,24 @@ def _q_from_rotvec(r):
     return torch.cat([r / ang * torch.sin(ang / 2), torch.cos(ang / 2)], -1)
 
 
+def _rotvec_from_q(q):
+    q = torch.where(q[..., 3:4] < 0, -q, q)
+    s = q[..., 0:3].norm(dim=-1, keepdim=True)
+    ang = 2 * torch.atan2(s, q[..., 3:4])
+    return q[..., 0:3] / s.clamp_min(1e-8) * ang
+
+
+def _qconj(q):
+    return torch.cat([-q[..., 0:3], q[..., 3:4]], -1)
+
+
+def delta_objects(mov, mov2):
+    """The change (..., N, 12) that takes movable objects mov to mov2: step_objects(mov, delta_objects(mov, mov2))
+    gives mov2 back (the rotation as a rotation vector)."""
+    return torch.cat([mov2[..., POS] - mov[..., POS], _rotvec_from_q(_qmul(mov2[..., Q], _qconj(mov[..., Q]))),
+                      mov2[..., VEL] - mov[..., VEL], mov2[..., SPIN] - mov[..., SPIN]], -1)
+
+
 def step_objects(mov, d):
     """The movable objects after a change d (..., N, 12): positions, velocities and spins add; orientations rotate."""
     q = _qmul(_q_from_rotvec(d[..., 3:6]), mov[..., Q])
@@ -65,13 +83,21 @@ class ObjectWorld(nn.Module):
 
     @torch.no_grad()
     def fit_norm(self, mov, fix, tips, cmd, d=None):
-        """Input normalizers (and the change's scale) from a sample of transitions."""
-        own, hand, pair, mask = self.features(mov, fix, tips, cmd, raw=True)
-        pr = pair[mask.expand_as(pair) > 0].view(-1, self.D_PAIR)
-        for name, x in (("own", own.flatten(0, -2)), ("hand", hand.flatten(0, -2)), ("pair", pr)):
-            getattr(self, f"mu_{name}").copy_(x.mean(0)); getattr(self, f"sd_{name}").copy_(x.std(0).clamp_min(1e-4))
+        """Input normalizers (and the change's scale) from a sample of transitions; each argument may be a list, one
+        entry per task (their object counts differ)."""
+        L = (lambda x: x if isinstance(x, (list, tuple)) else [x])
+        own, hand, pr = [], [], []
+        for mv, fx, tp, cm in zip(L(mov), L(fix), L(tips), L(cmd)):
+            o, h, p, mk = self.features(mv, fx, tp, cm, raw=True)
+            own.append(o.flatten(0, -2)); hand.append(h.flatten(0, -2))
+            if p.shape[-2]:
+                pr.append(p[mk.expand_as(p) > 0].view(-1, self.D_PAIR))
+        for name, x in (("own", torch.cat(own)), ("hand", torch.cat(hand)), ("pair", torch.cat(pr) if pr else None)):
+            if x is not None and len(x) > 1:
+                getattr(self, f"mu_{name}").copy_(x.mean(0)); getattr(self, f"sd_{name}").copy_(x.std(0).clamp_min(1e-4))
         if d is not None:
-            self.scale.copy_(d.flatten(0, -2).std(0).clamp_min(1e-4))
+            dd = torch.cat([x.flatten(0, -2) for x in L(d)])
+            self.scale.copy_(dd.std(0).clamp_min(1e-4))
 
     def features(self, mov, fix, tips, cmd, raw=False):
         """Per movable object: self (B, N, 14), hand (B, N, 18), pairs (B, N, N + M, 13), normalized unless raw, and

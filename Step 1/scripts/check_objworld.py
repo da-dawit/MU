@@ -157,5 +157,23 @@ res.append(ok(recP["mov"].shape == (2 * 60 * 8, 2, 16) and recP["cmd"].shape == 
               and all(0.015 <= d["tool_block_1"]["mass"] <= 0.1 for d in fp.masses),
               f"play: two blocks recorded through the layout; the hand moved a block in {(movedP > 0).mean():.0%} of steps; "
               f"each episode drew every block's mass (15-100 g) and the frictions"))
+# the change between two states inverts the step; the trainer learns play; the planner test runs end to end
+mv1 = torch.as_tensor(mA); dd = torch.as_tensor(rng.normal(0, 0.05, (200, 2, 12)).astype(np.float32))
+mv2 = OW.step_objects(mv1, dd)
+back = OW.step_objects(mv1, OW.delta_objects(mv1, mv2))
+res.append(ok(torch.allclose(back[..., :6], mv2[..., :6], atol=1e-5) and torch.allclose(back[..., 10:], mv2[..., 10:], atol=1e-5)
+              and torch.allclose((back[..., 6:10] * mv2[..., 6:10]).sum(-1).abs(), torch.ones(200, 2), atol=1e-4),
+              "change: the change between two states, stepped, gives the second state back"))
+import train_objworld5 as TR                                                    # noqa: E402
+import cw_objplan_test5 as PT                                                   # noqa: E402
+fake = {k: torch.as_tensor(v) for k, v in recP.items() if k in ("mov", "fix", "tips", "cmd", "mov2")}
+fake["d"] = OW.delta_objects(fake["mov"], fake["mov2"])
+tr_, va_ = TR.split(fake)
+wm_f = TR.train({"stacking2": tr_}, steps=800, dev="cpu", K=2, h=64, m=32, log=lambda *x: None)
+e_all, _ = TR.explained(wm_f, va_)
+fs_ = PT.run(FakeObjPool(4), FakeObjPool(4).describe(), wm_f, "stacking2", "P0", [0, 1, 2, 3], 3, "cpu",
+             np.random.default_rng(0), plan_kw=dict(N=32, iters=2, elite=8))
+res.append(ok(e_all > 0.5 and fs_.shape == (4,),
+              f"train and test: the model explains {e_all:.0%} of held-out play's motion; the planner test runs end to end"))
 print(f"\n{sum(res)} of {len(res)} checks pass")
 sys.exit(0 if all(res) else 1)
