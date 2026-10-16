@@ -2,7 +2,7 @@
 side by side, on the same world.
 
   PYTHONPATH=. /venv/main/bin/python scripts/cw_rollouts5.py --life results/cw_life5_g0 --task pushing --mind '{...}' \\
-      [--protocols P0,P6,P11] [--pick first|gap] [--out <life>/rollouts]
+      [--protocols P0,P6,P11] [--pick first|gap] [--safe_kappa 2] [--out <life>/rollouts]
 
 Each protocol shows one of its test worlds (seed 10,000 i + j, as scored): j = 0 (--pick first, unselected), or the
 episode where the two arms' scored final success differed most (--pick gap, said in the caption). The episode is run by
@@ -10,6 +10,9 @@ cw_life5.live itself, exactly as in the tests: the standard body, no one there, 
 rerun of the same world can end differently from the scored episode; both are printed.
 Each frame: CausalWorld's fractional success and the body's energy; for emotion, also how deeply it is thinking (x the
 default), the drive it forecasts 50 steps ahead (how it expects to feel), and its acts (cautious or curious, hold, call).
+--safe_kappa: emotion leaves the default acts only on sure evidence (OBS 5.151: kappa 2, +0.046 over fixed in pushing).
+stacking2 and pick_and_place are played as in the tests (cw_test5): seen as pushing (one chosen block) and as picking
+(the wall unseen), with that task's body.
 """
 from __future__ import annotations
 
@@ -51,7 +54,7 @@ def panel(img, title, fs, energy, emo=None, scored=None):
     return im
 
 
-def capture(pool, arm, per, protos, picks, affect, every, ep):
+def capture(pool, arm, per, protos, picks, affect, every, ep, label="MU v4 emotion"):
     """The per-step hook for cw_life5.live: a captioned frame of every world, every `every` steps and the last."""
     acts0 = None
 
@@ -71,7 +74,7 @@ def capture(pool, arm, per, protos, picks, affect, every, ep):
                 words = [w for w in (RISK_WORD[int(ac[1])], "hold" if ac[3] else "", "call" if ac[4] else "") if w]
                 emo = dict(think=THINK_X[int(ac[0])], mood=float(mood[k]), acts=" ".join(words))
             j, se, sf = picks[protos[k]]
-            title = f"{'MU v4 emotion' if arm == 'emotion' else 'fixed acts'}: {protos[k]} world {j}, t {t * 0.04:.1f}s"
+            title = f"{label if arm == 'emotion' else 'fixed acts'}: {protos[k]} world {j}, t {t * 0.04:.1f}s"
             per[k].append(panel(fr, title, float(fs[k]), float(bd.e[k]), emo, se if arm == "emotion" else sf))
     return on_step
 
@@ -106,6 +109,7 @@ def main():
     ap.add_argument("--every", type=int, default=2, help="a frame every this many control steps")
     ap.add_argument("--out", default="")
     ap.add_argument("--compile", default="default")
+    ap.add_argument("--safe_kappa", type=float, default=0.0, help="> 0: the emotion arm is safe improvement (cw_test5)")
     a = ap.parse_args()
     out = a.out or os.path.join(a.life, "rollouts"); os.makedirs(out, exist_ok=True)
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu"); torch.backends.cuda.matmul.allow_tf32 = True
@@ -114,20 +118,24 @@ def main():
     affect = M4.load_affect(ck, dev)
     bsense = M4.BodySense().to(dev); bsense.load_state_dict(ck["bodysense"])
     doubt = M4.Doubt(affect.dh + 8).to(dev); doubt.load_state_dict(ck["doubt"])
-    bp = M4.BodyParams(**ck.get("body_task", {}).get(a.task, ck["body"]))
+    body_of = {"stacking2": "pushing", "pick_and_place": "picking"}.get(a.task, a.task)   # as in cw_test5
+    bp = M4.BodyParams(**ck.get("body_task", {}).get(body_of, ck["body"]))
     mc = pickle.load(open(os.path.join(a.life, "memory_caregiver.pkl"), "rb"))
     protos = a.protocols.split(","); picks = pick_episodes(a.life, a.task, protos, a.pick)
     names = protos; seeds = [10_000 * PROTOCOLS.index(p) + picks[p][0] for p in protos]
-    pool = CWPool(len(protos), {"task_generator_id": a.task}, P.WORLD)
+    pool = CWPool(len(protos), {"task_generator_id": a.task}, P.WORLD,
+                  view=a.task if a.task in ("stacking2", "pick_and_place") else None)
+    label = f"MU emotion (safe k{a.safe_kappa:g})" if a.safe_kappa > 0 else "MU v4 emotion"
     frames, final = {}, {}
     for arm in ("fixed", "emotion"):
         per = [[] for _ in protos]
         body = M4.Body(len(protos), bp); body.standard()
         mind = M4.Mind4(m, dev, len(protos), affect=affect, bodysense=bsense, memory=copy.deepcopy(mc["memory"]),
                         doubt=doubt, body_p=bp, fixed=(arm == "fixed"), lam_body=ck.get("lam_body", 50.0),
+                        safe=a.safe_kappa if (arm == "emotion" and a.safe_kappa > 0) else None,
                         compile=a.compile or None, seed=1000, explore=False, **json.loads(a.mind))
 
-        on_step = capture(pool, arm, per, protos, picks, affect, a.every, a.ep)
+        on_step = capture(pool, arm, per, protos, picks, affect, a.every, a.ep, label)
         F, _, _, st = live(pool, a.task, mind, body, M4.LifeRecorder(len(protos)), None, np.random.default_rng(0),
                            names, seeds, a.ep, 0.0, log=lambda *x: None, on_step=on_step)
         frames[arm], final[arm] = per, F[:, -1]

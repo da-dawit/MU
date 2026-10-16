@@ -182,5 +182,97 @@ gl7 = pos7[:, perm]
 c7, m7, _ = OP.goal_cost(pos7, gl7, return_match=True)
 res.append(ok(float(c7.max()) < 1e-6 and torch.equal(m7[0], perm), "many blocks: seven blocks on seven goals, matched "
               "greedily, cost nothing"))
+# core knowledge for the imagined hand (OBS 5.152): a box's signed distance, solid objects, reach to the surface, synergy
+cube = torch.tensor([[0.065, 0.065, 0.065, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]])
+rot45 = cube.clone(); rot45[0, 6:10] = torch.tensor([0.0, 0.0, np.sin(np.pi / 8), np.cos(np.pi / 8)])
+pts = torch.tensor([[0.1, 0.0, 0.0], [0.01, 0.0, 0.0], [0.0, 0.0, -0.05]])
+sdA, nA = OP.box_sdf(pts, cube.expand(3, -1)); sdR, _ = OP.box_sdf(pts[:1], rot45)
+res.append(ok(abs(float(sdA[0]) - 0.0675) < 1e-5 and abs(float(sdA[1]) + 0.0225) < 1e-5 and abs(float(sdA[2]) - 0.0175) < 1e-5
+              and torch.allclose(nA, torch.tensor([[1.0, 0, 0], [1.0, 0, 0], [0, 0, -1.0]]), atol=1e-5)
+              and abs(float(sdR[0]) - (0.1 - 0.0325 * np.sqrt(2))) < 1e-4,
+              f"box distance: outside {float(sdA[0]) * 1000:.1f} mm, inside {float(sdA[1]) * 1000:.1f} mm, below "
+              f"{float(sdA[2]) * 1000:.1f} mm, with the faces' normals; turned 45 degrees, {float(sdR[0]) * 1000:.1f} mm to its edge"))
+tin = torch.tensor([[[0.01, 0.0, 0.0], [0.0, 0.02, 0.01], [0.2, 0.2, 0.2]]])
+tout = OP.solid(tin, cube[None], 0.01); sd_after, _ = OP.box_sdf(tout, cube[None].expand(-1, 3, -1))
+res.append(ok(bool((sd_after[0, :2] > 0.01 - 1e-5).all()) and torch.equal(tout[0, 2], tin[0, 2]),
+              f"solid: fingertips inside a block are put back to their radius from its surface "
+              f"({(sd_after[0, :2] * 1000).round().tolist()} mm); one outside is untouched"))
+class FaceContact(torch.nn.Module):
+    """A world with faces (the synthetic one above drags a block from anywhere within 5 cm): a block moves only when a
+    fingertip at one of its faces (within its radius and 3 mm) pushes into it, by the part of the push into the face."""
+    def forward(self, mov, fix, tips, cmd):
+        B, N = mov.shape[:2]; c = cmd.view(B, 3, 3); d = torch.zeros(B, N, 12)
+        for k in range(N):
+            sd, n = OP.box_sdf(tips, mov[:, k:k + 1].expand(-1, 3, -1))                # (B, 3), (B, 3, 3)
+            into = (-(c * n).sum(-1)).clamp_min(0) * (sd < 0.013)                      # pushing into a touched face
+            d[:, k, 0:3] = (-n * into[..., None]).sum(1)
+        return d[None]
+
+
+fc = FaceContact()
+mS, fS, tS, _ = scene(4)
+mS[:, 0, 3:5] = [-0.10, 0.0]; mS[:, 1, 3:5] = [-0.15, -0.10]; mS[:, :, 10:16] = 0; mS[:, :, 5] = H
+tS[..., 0:2] = [-0.10, -0.0325 - 0.0105]; tS[..., 2] = H                                 # the hand at block A's -y face
+tS[:, 0, 0] -= 0.012; tS[:, 2, 0] += 0.012                                              # three tips side by side
+kw = dict(solid_tips=True, reach="surface", synergy=True, r_tip=0.01)
+firstS, _ = OP.plan(fc, *T(mS, fS, tS), goals_, rng=np.random.default_rng(1), **kw)
+tFS = tS.copy(); tFS[..., 0:2] = [-0.02, -0.10]; tFS[:, 0, 0] -= 0.012; tFS[:, 2, 0] += 0.012
+firstFS, _ = OP.plan(fc, *T(mS, fS, tFS), goals_, rng=np.random.default_rng(2), **kw)
+pyS = float(firstS.view(4, 3, 3)[..., 1].mean()); pxS = float(firstS.view(4, 3, 3)[..., 0].mean())
+fxy = firstFS.view(4, 3, 3)[..., :2].mean(1).numpy(); rdot = float((fxy @ toward).mean())
+res.append(ok(pyS > 0.002 and pyS > 2 * abs(pxS) and rdot > 0.002,
+              f"planning with solid tips, reach to the surface and the synergy (a world with faces): a hand at the "
+              f"block's face pushes it "
+              f"toward its goal ({pyS * 1000:+.1f} mm in y, {pxS * 1000:+.1f} sideways), a far hand reaches for it "
+              f"({rdot * 1000:+.1f} mm toward it)"))
+kwH = dict(solid_tips=True, reach="hand", synergy=True, r_tip=0.01)
+firstH, _ = OP.plan(fc, *T(mS, fS, tS), goals_, rng=np.random.default_rng(1), **kwH)
+firstFH, _ = OP.plan(fc, *T(mS, fS, tFS), goals_, rng=np.random.default_rng(2), **kwH)
+pyH = float(firstH.view(4, 3, 3)[..., 1].mean()); rdH = float((firstFH.view(4, 3, 3)[..., :2].mean(1).numpy() @ toward).mean())
+res.append(ok(pyH > 0.002 and rdH > 0.002, f"planning with the whole hand reaching: at the face it pushes toward the "
+              f"goal ({pyH * 1000:+.1f} mm in y), from afar it reaches ({rdH * 1000:+.1f} mm toward the block)"))
+sp = OP.beside(cube, torch.tensor([[[0.2, 0.0, 0.3], [0.0, -0.2, 0.0], [-0.1, 0.1, 0.05]]]), 0.01)
+dg = (0.0325 * np.sqrt(2) + 0.01) / np.sqrt(2)                                          # toward a corner
+want = torch.tensor([[[0.0425, 0.0, 0.0], [0.0, -0.0425, 0.0], [-dg, dg, 0.0]]], dtype=torch.float32)
+res.append(ok(torch.allclose(sp, want, atol=1e-5), "beside: each fingertip's spot is a radius off the face it faces, at "
+              "the block's height (a tip above the block is brought down to its side)"))
+# the body (HandWorld): a synthetic hand whose tips go where commanded, except that they stop at a block's faces
+nH = 6000
+mH = torch.zeros(nH, 1, 16); mH[..., 0:3] = 0.065; mH[..., 5] = 0.0325; mH[..., 9] = 1.0
+mH[..., 3:5] = torch.rand(nH, 1, 2) * 0.1 - 0.05
+tH = mH[:, :, 3:6].expand(-1, 3, -1) + torch.randn(nH, 3, 3) * 0.04; tH[..., 2] = tH[..., 2].clamp_min(0.01)
+tH = OP.solid(tH, mH, 0.01)
+cH = (torch.rand(nH, 9) * 0.04 - 0.02)
+dtH = OP.solid(tH + cH.view(-1, 3, 3), mH, 0.01) - tH
+hm = OW.HandWorld(K=1, h=64, m=32); hm.fit_norm(mH[:2000], torch.zeros(2000, 0, 10), tH[:2000], cH[:2000], dtH[:2000])
+optH = torch.optim.Adam(hm.parameters(), lr=3e-3)
+for _ in range(1500):
+    i = torch.as_tensor(rng.integers(0, 5000, 256))
+    lH = hm.loss(mH[i], torch.zeros(256, 0, 10), tH[i], cH[i], dtH[i]); optH.zero_grad(); lH.backward(); optH.step()
+with torch.no_grad():
+    pH = hm(mH[5000:], torch.zeros(1000, 0, 10), tH[5000:], cH[5000:]).mean(0)
+kinH = cH[5000:].view(-1, 3, 3); yH = dtH[5000:]
+hit = ((kinH - yH).norm(dim=-1) > 0.003)                                                 # moves the face stopped
+eH = 1 - float(((pH - yH) ** 2)[hit].sum() / ((kinH - yH) ** 2)[hit].sum())
+firstHM, _ = OP.plan(fc, *T(mS, fS, tS), goals_, rng=np.random.default_rng(1), solid_tips=True, reach="surface",
+                     synergy=True, hand=hm)
+res.append(ok(eH > 0.5 and bool(torch.isfinite(firstHM).all()), f"hand: a learned body explains {eH:.0%} of how faces "
+              f"stop the fingertips (beyond 'they go where commanded'); the planner runs with it"))
+def closed_loop(members, steps=10):
+    """The synthetic world run by the planner for a few steps (replanning each): how far block A gets toward its goal."""
+    mv, tp = mP.copy(), tP.copy(); y0 = mv[:, 0, 4].copy()
+    for k in range(steps):
+        fst, _ = OP.plan(wm, *T(mv, fP, tp), goals_, rng=np.random.default_rng(k), members=members)
+        cm = fst.numpy(); d = physics(mv, tp, cm)
+        mv[..., 3:6] += d[..., 0:3]; tp = tp + cm.reshape(-1, 3, 3)
+    return float((mv[:, 0, 4] - y0).mean()), float(np.abs(mv[:, 0, 3] - mP[:, 0, 3]).mean())
+with torch.no_grad():
+    one = wm.forward_each(*[x[None].expand(2, *x.shape) for x in T(mA, fA, tA, cA)])
+    same = torch.allclose(one, wm(*T(mA, fA, tA, cA)), atol=1e-5)
+gy_m, gx_m = closed_loop("mean"); gy_e, gx_e = closed_loop("each")
+res.append(ok(same and gy_e > 0.005 and gy_m > 0.02,                     # "each" is the more cautious planner here
+              f"members: each member on its own input equals the joint forward; planning with a trajectory per member, "
+              f"10 steps bring block A {gy_e * 1000:.0f} mm toward its goal ({gx_e * 1000:.0f} mm astray; with the "
+              f"members' mean: {gy_m * 1000:.0f} mm, {gx_m * 1000:.0f} astray)"))
 print(f"\n{sum(res)} of {len(res)} checks pass")
 sys.exit(0 if all(res) else 1)

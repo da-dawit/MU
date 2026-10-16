@@ -7019,3 +7019,105 @@ Lifts pass (≥ 50%) everywhere. Motion passes (≥ 80%) in three of four; pick-
 - Play in all seven tasks with the new rule (into `play2/`; the first model's record is kept).
 - One model from the seven tasks (`objworld7.pt`).
 - The object planner, and a still hand (the floor), on towers, general and creative_stacked_blocks: five physics draws × 20 worlds each (`run_queue_cw5_hard2.sh`).
+
+### 5.152 Emotion's gain holds on fresh worlds; the general mind needs core knowledge of objects and a body; it understands what it has seen (2026-10-16)
+
+Same box (183.89.209.74), after 5.151. Dawit: "make the best", GIF rollouts for every task, and "MU should really
+understand the world like it's intelligent, not like a brute force VLA".
+
+**1. Emotion confirmed on fresh worlds** (committee mind g0p, pushing, 12 protocols; κ 2 had been chosen from {1, 2}
+on worlds j = 0–49; here j = 50–99, which pair with the fixed arm's second half):
+
+| comparison | safe κ 2 − fixed [95% CI] | protocols worse |
+|---|---|---|
+| fresh worlds, j 50–99 (fixed 0.779 → 0.842) | **+0.063 [+0.036, +0.090]** | 1/12 (P10 −0.021) |
+| all 1,200 worlds | **+0.055 [+0.035, +0.074]** | **0/12** |
+| κ 3, j 0–49 (0.806) | +0.017 [−0.003, +0.038] | 5/12 |
+| κ 1, j 0–49 (0.804; 5.151) | +0.014 [−0.015, +0.043] | 4/12 |
+
+- κ 2 is an interior optimum: κ 2 − κ 3 = +0.029 [+0.002, +0.054].
+- The gain is largest where fixed acts fail most: P8 0.48 → 0.68, P9 0.51 → 0.66, P6 0.62 → 0.71 (fresh worlds).
+- It thinks 1.46× the default (unconstrained emotion: 2.91×).
+- MU's pushing, mean over 100 worlds a protocol: 0.839. Published best-of-9: 0.804; SAC(2): 0.723.
+- **The claim "emotion buys performance" now holds on data not used to tune it.**
+
+**2. Rollout GIFs.**
+- MU (safe κ 2) against fixed acts, P0/P6/P11, in `results/box_cw/cw_life5_g0p/rollouts_safe2/`:
+  - pushing: P0 solved, P11 solved (0.96), P6 0.75;
+  - stacking2: one block placed in each (0.50, 0.50, 0.27);
+  - picking: never lifts (0.00), and the feeling forecasts high drive (0.71–0.82) with "hold" and "cautious": it feels the failure.
+- The general mind (planner C below) on all seven tasks, in `results/box_cw/cw_objects5/rollouts/`:
+  - pushing: P0 0.58, the other two 8.6 and 12.8 cm short;
+  - towers: 0.20 (one block reached, none lifted);
+  - general: about 0.1;
+  - creative_stacked_blocks: 0.32, 0.29, 0.06.
+
+**3. Why the general mind hovered over blocks** (5.151's harder tasks; also pushing with the seven-task model):
+- The new model (play2) was not the problem. On the old model's real successful pushes, it foresees 6 steps ahead with 14.8 mm error and direction cosine 0.82; the old model, 23.8 mm and 0.76.
+- The old model also imagines 14 mm of motion where none happens (the new one 3.3 mm): it is optimistic.
+- The planner was the problem. Its reach term (the hand's centre to the block's centre) paid best for plunging the imagined hand, which went wherever commanded, into the block. Reality stopped the tips on top. The old model's optimism hid this.
+- Fixes (`cw_objplan`), all general:
+  - `solid_tips`: imagined fingertips cannot enter any object (oriented-box signed distance, `cw_objworld.box_sdf`).
+  - `reach="surface"`: reaching means getting the nearest fingertip to the object's surface.
+  - `synergy`: a common move, a closing one, and small moves of each tip's own.
+  - The fingertip radius (10 mm) is measured, not set: every contact that moved a block in play had the tip's centre 10.0–10.4 mm from the surface (1st to 50th percentile, all tasks).
+- Checks: `check_objworld` 17/17. New: box distance, solid, planning in a world with faces, beside, the learned hand, per-member planning.
+
+**4. The planner screen** (one world type per task, P0 or D0, 20 worlds; seven-task model; `scripts/report_screen5.py`):
+
+| planner | push | pick | stack2 | pnp | general | towers | creative |
+|---|---|---|---|---|---|---|---|
+| still hand | | | | | 0.099 | 0.200 | 0.000 |
+| A first (centre reach) | 0.012 | 0 | 0.021 | 0 | 0.101 | 0.200 | 0.147 |
+| B solid + surface | 0.000 | 0 | **0.324** | 0 | 0.099 | 0.200 | 0.171 |
+| **C B + synergy** | **0.766** | 0 | 0.305 | 0 | 0.106 | 0.200 | **0.311** |
+| D solid, whole hand, synergy | 0.275 | 0 | 0.024 | 0 | 0.099 | 0.200 | 0.209 |
+| C12 (C, 12 steps) | 0.562 | 0 | 0.003 | 0 | 0.117 | 0.200 | 0.232 |
+| H1-12 (C12, learned hand) | 0.400 | 0 | 0.018 | 0 | 0.099 | 0.200 | 0.150 |
+| H2-12 (beside, learned hand) | 0.000 | 0 | 0.228 | 0 | 0.099 | 0.199 | 0.192 |
+
+- C is the best general planner on every task where anything works. On pushing P0 the synergy alone moves B's 0.000 to 0.766: with an accurate, non-optimistic model, nine independent fingertip moves almost never sample a coordinated three-finger push.
+- The model from both plays (`objworld7b.pt`) planned pushing worse with every planner (0.000, 0.000, 0.315); dropped.
+
+**5. The body, learned** (`cw_objworld.HandWorld`, `train_hand5.py`, `hand7.pt`).
+- How one's own fingertips answer a command, learned from both plays' records. Every object sends a message to every tip.
+- It explains 97–99% of how the fingertips depart from their commands on held-out play, in all seven tasks (beyond "they go where commanded": lag, stops at faces, sticking, being carried).
+- With six steps of imagination the honest hand is myopic. It moves 1–10 mm a step, so it cannot imagine going round a block, and it scored 0 on pushing P0.
+- With twelve steps it scores 0.400. But longer blind search costs elsewhere (C12 below C on pushing, stacking2 and creative): more dimensions and compounded model error.
+- Per-member imagination (PETS, `members="each"`): the cautious planner it is in theory. On pushing P0 at six steps, 0.106.
+
+**6. Lifting fails everywhere** (picking, pick-and-place, towers: 0 with every planner). Two traces of picking P0:
+- `reach="hand"`: all three tips reach the cube in 10 steps, but on its top edges. Squeezing there, they slide up and off.
+- `reach="beside"` (each tip to its spot beside the cube at mid-height): the tips touch the faces about 3 cm too high and friction holds them there. Each step the plan says "lower the grip first, then lift"; reality never lets the lowering happen, so the lift never comes.
+
+**7. Does it understand?** (`loto_objworld5.py`). Each task held out of the object model's training in turn: how much of the held-out task's play it explains, against the seven-task model that saw it. Violation of expectation at real moments when a block moved under the hand, 2 × 2 (the hand there or 40 cm away, × the block moving or still). An untrained model scores push 0.54, contact 0.46, both 0.01, direction 0.56.
+
+| held out | never seen: motion (lifts) | seen: motion (lifts) | surprise (seen): push, contact, both, direction |
+|---|---|---|---|
+| pushing | 78% (81%) | 78% (82%) | 0.60, 0.78, 0.39, 0.97 |
+| picking | 85% (77%) | 86% (82%) | 0.61, 0.76, 0.38, 0.97 |
+| stacking2 | 84% (75%) | 86% (75%) | 0.61, 0.74, 0.36, 0.97 |
+| pick-and-place | fails (the only task with a wall) | 67% (71%) | 0.56, 0.82, 0.39, 0.97 |
+| towers | fails (3.5 cm blocks in a tight row; 36% of lifts) | 51% (29%) | 0.31, 0.82, 0.15, 0.84 |
+| general | 60% (27%) | 88% (94%) | 0.67, 0.65, 0.34, 0.97 |
+| creative | 4% (a 24-block collapsing stack) | 96% (69%) | 0.83, 0.31, 0.17, 0.97 |
+
+- **Transfer.** Among similar arrangements it is nearly perfect: pushing, picking and stacking2 never seen are predicted as well as seen.
+- **What it cannot predict.** Not a kind of object it never met: a wall, with no fixed object anywhere else in play. Not very different arrangements: towers.
+- **Surprise.** It is surprised by a pushed block moving back toward the hand at 97% of moments, and by a block moving with no hand near at 73–82%. It expects pushed blocks to move, but underestimates by how much (push 0.60).
+  - Creative's low contact score (0.31) is correct: there a block can move with no hand near, because the collapsing stack falls on its own.
+  - In towers the model has seen too few pushes of small blocks: push 0.31, and it explains 51% of the motion.
+  - Never seen, the direction surprise holds wherever the model works: 0.93–0.97 on pushing, picking, stacking2 and general.
+
+**8. Interpretation** (Dawit: understanding, not brute force).
+- What is not brute force:
+  - The object mind learned from about 3.5M steps of its own play over seven tasks, with no reward, labels or demonstrations. The published baselines use 10–100M rewarded steps per single task.
+  - It knows its body (97–99%) and its own finger size.
+  - Its physics transfers across tasks, and it shows infant-like surprise.
+  - Emotion decides when to leave habit.
+- What still is: the action choice. About 6,000 imagined random trajectories a step, kept by cost.
+- What the evidence shows. Every failure above (hovering, the push from the wrong side, lifting, towers, general) is a failure of search, not of prediction. The model predicts the physics; random search cannot turn it into a strategy.
+- **Next (proposed to Dawit): means-end reasoning from the model's own answers.** Ask the world model which contact on the object, pushed which way, moves it toward its goal; if the goal is above it, which contacts make it rise when the hand rises. That gives a subgoal ("a fingertip behind the block", "tips on opposite faces at mid-height"); the learned hand plans the short way there, then the push or the lift.
+  - A few dozen candidate contacts instead of thousands of blind trajectories, and every act explainable.
+  - Grasping discovered from the model, not designed: the developmental step of 8–12 months.
+  - Emotion keeps its role: when to think harder, when frustration should switch strategy, when to be careful.

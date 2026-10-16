@@ -33,28 +33,45 @@ def load_model(path, dev):
     return wm
 
 
-def run(pool, lay, wm, task, pr, seeds, ep, dev, rng, plan_kw=None, null=False):
-    """One protocol's episodes in every world of the pool (or, for a task without protocols, its default structure with
-    each world's physics drawn from its seed, pr = 'D<k>'): the last fractional success per world."""
-    if pr.startswith("D"):                                 # the default structure (a new goal is another structure,
+def load_hand(path, dev):
+    """A learned body (train_hand5.py), or None for the kinematic hand."""
+    if not path:
+        return None
+    ck = torch.load(path, map_location=dev)
+    hm = OW.HandWorld(K=ck["K"], h=ck["h"], m=ck["m"]).to(dev); hm.load_state_dict(ck["state"]); hm.eval()
+    return hm
+
+
+def start(pool, lay, task, worlds, seeds):
+    """Every world of the pool at its start: worlds[i] a benchmark protocol, or (a task without protocols) 'D<k>', its
+    default structure with its physics drawn from seeds[i]."""
+    if worlds[0].startswith("D"):                          # the default structure (a new goal is another structure,
         pool.reset(); O = pool.rest()                      # with another number of blocks), the robot at its rest pose
         import collect_objects5 as CL                      # as in the benchmark tasks, and every world its own masses
         draws = [CL.physics_draws(lay, 1, np.random.default_rng(s_), ["A" if s_ % 2 else "B"])[0] for s_ in seeds]
         ok, O2 = pool.physics_subset(list(range(len(pool))), draws)              # and frictions, drawn from its seed
-        O = np.where(np.asarray(ok, bool)[:, None], O2, O)                       # and set directly (OBS 5.151)
-    else:
-        O = pool.protocol(task, [pr] * len(pool), seeds)
-    fs = np.zeros(len(pool))
+        return np.where(np.asarray(ok, bool)[:, None], O2, O)                    # and set directly (OBS 5.151)
+    return pool.protocol(task, list(worlds), seeds)
+
+
+def act(wm, O, lay, dev, rng, plan_kw=None, null=False):
+    """The fingertip targets (E, 9) for observations O: the plan's first command, or a still hand."""
+    ob = objects(O, lay)
+    if null:                                               # the floor: a hand that holds still
+        return ob["tips"].reshape(len(O), 9).astype(np.float32)
     T = lambda x: torch.as_tensor(x, device=dev)
+    first, _ = OP.plan(wm, T(ob["movable"]), T(ob["fixed"]), T(ob["tips"]), T(ob["goal"][..., 3:6]), rng=rng,
+                       **(plan_kw or {}))
+    return np.clip(ob["tips"].reshape(len(O), 9) + first.cpu().numpy(), LOW, HIGH).astype(np.float32)
+
+
+def run(pool, lay, wm, task, pr, seeds, ep, dev, rng, plan_kw=None, null=False):
+    """One protocol's episodes in every world of the pool (or, for a task without protocols, its default structure with
+    each world's physics drawn from its seed, pr = 'D<k>'): the last fractional success per world."""
+    O = start(pool, lay, task, [pr] * len(pool), seeds)
+    fs = np.zeros(len(pool))
     for t in range(ep):
-        ob = objects(O, lay)
-        if null:                                           # the floor: a hand that holds still
-            A = ob["tips"].reshape(len(O), 9).astype(np.float32)
-        else:
-            first, _ = OP.plan(wm, T(ob["movable"]), T(ob["fixed"]), T(ob["tips"]), T(ob["goal"][..., 3:6]), rng=rng,
-                               **(plan_kw or {}))
-            A = np.clip(ob["tips"].reshape(len(O), 9) + first.cpu().numpy(), LOW, HIGH).astype(np.float32)
-        O, _, _, I = pool.step(A)
+        O, _, _, I = pool.step(act(wm, O, lay, dev, rng, plan_kw, null))
         fs = np.array([i_.get("fractional_success", 0.0) for i_ in I], float)
     return fs
 
@@ -70,6 +87,14 @@ def main():
     ap.add_argument("--samples", type=int, default=256, help="CEM's imagined plans per step (fewer for many objects)")
     ap.add_argument("--iters", type=int, default=4)
     ap.add_argument("--null", type=int, default=0, help="1: a hand that holds still (the task's floor)")
+    ap.add_argument("--solid", type=int, default=0, help="1: imagined fingertips cannot enter objects (OBS 5.152)")
+    ap.add_argument("--reach", default="centre", choices=["centre", "surface", "hand", "beside"])
+    ap.add_argument("--synergy", type=int, default=0, help="1: plan a common move, a closing one and small own ones")
+    ap.add_argument("--hand", default="", help="a learned body (train_hand5.py): imagined tips move as it predicts")
+    ap.add_argument("--members", default="mean", choices=["mean", "each"], help="each: a trajectory per model member (PETS)")
+    ap.add_argument("--r_tip", type=float, default=0.01, help="a fingertip's radius (m), as measured in play")
+    ap.add_argument("--H", type=int, default=6)
+    ap.add_argument("--tag", default="", help="suffix of the results file")
     a = ap.parse_args()
     from step1.external.cw_client import CWPool
     import cw_pilot as P
@@ -77,11 +102,12 @@ def main():
     log = lambda *x: print(time.strftime("%H:%M:%S"), *x, flush=True)
     wm = load_model(a.model, dev)
     pool = CWPool(a.final, {"task_generator_id": a.task}, P.WORLD); lay = pool.describe()
-    out_f = os.path.join(a.out, f"{'null' if a.null else 'objplan'}_{a.task}.json")
+    out_f = os.path.join(a.out, f"{'null' if a.null else 'objplan'}_{a.task}{a.tag}.json")
     res = json.load(open(out_f)) if os.path.exists(out_f) else {}
     rng = np.random.default_rng(0)
-    worlds = ([p for p in a.protocols.split(",") if not (a.task == "stacking2" and p == "P3")] if a.task in BENCH
-              else GOALS)
+    asked = a.protocols.split(",")                       # protocols for a benchmark task, D-worlds for the others
+    worlds = ([p for p in asked if p in PROTOCOLS and not (a.task == "stacking2" and p == "P3")] if a.task in BENCH
+              else [p for p in asked if p in GOALS] or GOALS)
     for pr in worlds:
         if pr in res:
             continue
@@ -89,7 +115,10 @@ def main():
         seeds = ([10_000 * PROTOCOLS.index(pr) + j for j in range(a.final)] if pr in PROTOCOLS
                  else [3_000_000 + 1_000 * GOALS.index(pr) + j for j in range(a.final)])
         fs = run(pool, lay, wm, a.task, pr, seeds, a.ep, dev, rng,
-                 plan_kw=dict(N=a.samples, iters=a.iters, elite=max(8, a.samples // 10)), null=bool(a.null))
+                 plan_kw=dict(N=a.samples, iters=a.iters, elite=max(8, a.samples // 10), H=a.H,
+                              solid_tips=bool(a.solid), reach=a.reach, synergy=bool(a.synergy), r_tip=a.r_tip,
+                              hand=load_hand(a.hand, dev), members=a.members),
+                 null=bool(a.null))
         res[pr] = dict(last=[float(x) for x in fs]); json.dump(res, open(out_f, "w"))
         log(f"{a.task} {'null' if a.null else 'objplan'} {pr:4s}: last fs {fs.mean():.3f} | {time.time() - t0:.0f}s")
     pool.close()

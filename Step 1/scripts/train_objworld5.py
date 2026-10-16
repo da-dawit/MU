@@ -3,7 +3,7 @@
   PYTHONPATH=. /venv/main/bin/python scripts/train_objworld5.py --data results/cw_objects5 \\
       --tasks pushing,picking,stacking2,pick_and_place --out results/cw_objects5/objworld.pt [--steps 20000]
 
-Every task's record (collect_objects5) trains the same model: batches alternate between tasks (their object counts
+Every task's record (collect_objects5; --data takes several folders, each a play) trains the same model: batches alternate between tasks (their object counts
 differ), in proportion to their size. Reported per task on held-out play (its last tenth): how much of the objects'
 motion the model explains (1 - its squared error over that of predicting no motion), for all steps and for the steps
 an object rose (a lift, which the grip has to learn).
@@ -77,10 +77,13 @@ def main():
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     log = lambda *x: print(time.strftime("%H:%M:%S"), *x, flush=True)
     tr, va = {}, {}
-    for task in a.tasks.split(","):
-        tr[task], va[task] = split(load(os.path.join(a.data, f"{task}.npz"), dev))
-        log(f"{task}: {len(tr[task]['mov'])} training transitions, {tr[task]['mov'].shape[1]} movable, "
-            f"{tr[task]['fix'].shape[1]} fixed objects")
+    for task in a.tasks.split(","):                       # --data a,b: every play of the task (OBS 5.152: two plays,
+        parts = [split(load(os.path.join(d_, f"{task}.npz"), dev))                # one approaching from one side, one
+                 for d_ in a.data.split(",") if os.path.exists(os.path.join(d_, f"{task}.npz"))]   # beside the object)
+        tr[task] = {k: torch.cat([p_[0][k] for p_ in parts]) for k in parts[0][0]}
+        va[task] = {k: torch.cat([p_[1][k] for p_ in parts]) for k in parts[0][1]}
+        log(f"{task}: {len(tr[task]['mov'])} training transitions from {len(parts)} plays, {tr[task]['mov'].shape[1]} "
+            f"movable, {tr[task]['fix'].shape[1]} fixed objects")
     wm = train(tr, a.steps, dev, K=a.K, log=log)
     for task in va:
         e_all, e_lift = explained(wm, va[task])

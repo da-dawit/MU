@@ -67,6 +67,30 @@ def step_objects(mov, d):
                       mov[..., VEL] + d[..., 6:9], mov[..., SPIN] + d[..., 9:12]], -1)
 
 
+def _rotate(q, v, inverse=False):
+    """v rotated by the unit quaternions q (x, y, z, w), or by their inverse."""
+    qv, w = q[..., 0:3], q[..., 3:4]
+    if inverse:
+        qv = -qv
+    t = 2 * torch.cross(qv, v, dim=-1)
+    return v + w * t + torch.cross(qv, t, dim=-1)
+
+
+def box_sdf(p, obj):
+    """Signed distance (...,) of points p (..., 3) from boxes obj (..., >= 10: size, position, quaternion), negative
+    inside, and the outward unit normal at the nearest face (..., 3), both in the world frame."""
+    half, c, q = obj[..., SZ] / 2, obj[..., POS], obj[..., Q]
+    q = q / q.norm(dim=-1, keepdim=True).clamp_min(1e-8)
+    pl = _rotate(q, p - c, inverse=True)
+    d = pl.abs() - half
+    out = d.clamp_min(0); d_out = out.norm(dim=-1)
+    sd = d_out + d.max(-1).values.clamp_max(0)
+    sgn = torch.where(pl >= 0, 1.0, -1.0)
+    n_out = sgn * out / d_out.clamp_min(1e-9)[..., None]
+    n_in = torch.zeros_like(pl).scatter(-1, d.argmax(-1, keepdim=True), 1.0) * sgn
+    return sd, _rotate(q, torch.where((d_out > 0)[..., None], n_out, n_in))
+
+
 class ObjectWorld(nn.Module):
     """K interaction networks over the objects (see the module's docstring)."""
 
@@ -129,7 +153,96 @@ class ObjectWorld(nn.Module):
             out.append(self.f[k](torch.cat([own, hand, msg], -1)) * self.scale)
         return torch.stack(out)                                                           # (K, B, N, 12)
 
+    def forward_each(self, mov, fix, tips, cmd):
+        """Member k on its own input k (each argument (K, B, ...)): (K, B, N, 12), for imagining one trajectory per
+        member at the cost of one forward (planning that averages costs over members, PETS-style)."""
+        out = []
+        for k in range(self.K):
+            own, hand, pair, mask = self.features(mov[k], fix[k], tips[k], cmd[k])
+            msg = (self.phi[k](pair) * mask).sum(-2)
+            out.append(self.f[k](torch.cat([own, hand, msg], -1)) * self.scale)
+        return torch.stack(out)
+
     def loss(self, mov, fix, tips, cmd, d_true):
         """Mean squared error of every member, in units of the change's own scale."""
         d = self.forward(mov, fix, tips, cmd)
         return (((d - d_true[None]) / self.scale) ** 2).mean()
+
+
+class HandWorld(nn.Module):
+    """The body (ADR-E54; OBS 5.152): how one's own fingertips answer a command, learned from play's record (tips,
+    command, next tips), K members. Per fingertip: its command, its height, the other tips relative to it and their
+    commands, and a summed message from every object (its position, size and orientation relative to the tip, the
+    tip's signed distance to it and that face's normal, its velocity, whether it moves). Output: the tip's change (3).
+    Imagined with it, the hand lags, stops at faces, sticks where it squeezes and is carried by what it holds, as the
+    real one does; imagined kinematic (the tip goes where commanded), a plan could keep "lowering its grip" against a
+    face that friction held (picking, OBS 5.152)."""
+
+    D_SELF, D_OBJ = 3 + 1 + 6 + 6, 3 + 3 + 4 + 1 + 3 + 3 + 1
+    OTHERS = ((1, 2), (2, 0), (0, 1))
+
+    def __init__(self, K=3, h=128, m=64):
+        super().__init__()
+        self.K = K
+        self.phi = nn.ModuleList([_mlp(self.D_OBJ, m, m) for _ in range(K)])
+        self.f = nn.ModuleList([_mlp(self.D_SELF + m, h, 3) for _ in range(K)])
+        self.register_buffer("scale", torch.ones(3))
+        for name, n in (("own", self.D_SELF), ("obj", self.D_OBJ)):
+            self.register_buffer(f"mu_{name}", torch.zeros(n)); self.register_buffer(f"sd_{name}", torch.ones(n))
+
+    def features(self, mov, fix, tips, cmd, raw=False):
+        """Per fingertip: self (B, 3, 16) and object messages' inputs (B, 3, N + M, 18), normalized unless raw."""
+        B = tips.shape[0]; c = cmd.view(B, 3, 3)
+        rel = torch.stack([torch.cat([tips[:, j] - tips[:, i] for j in o], -1) for i, o in enumerate(self.OTHERS)], 1)
+        oc = torch.stack([torch.cat([c[:, j] for j in o], -1) for o in self.OTHERS], 1)
+        own = torch.cat([c, tips[..., 2:3], rel, oc], -1)
+        objs = torch.cat([mov[..., :10], fix[..., :10]], 1)                                  # (B, T, 10)
+        vel = torch.cat([mov[..., VEL], torch.zeros_like(fix[..., POS])], 1)
+        moves = torch.cat([torch.ones_like(mov[..., :1]), torch.zeros_like(fix[..., :1])], 1)
+        T = objs.shape[1]
+        ob = objs[:, None].expand(B, 3, T, 10); tp = tips[:, :, None].expand(B, 3, T, 3)
+        sd, n = box_sdf(tp, ob)
+        pair = torch.cat([ob[..., POS] - tp, ob[..., SZ], ob[..., Q], sd[..., None], n,
+                          vel[:, None].expand(B, 3, T, 3), moves[:, None].expand(B, 3, T, 1)], -1)
+        if not raw:
+            own, pair = (own - self.mu_own) / self.sd_own, (pair - self.mu_obj) / self.sd_obj
+        return own, pair
+
+    @torch.no_grad()
+    def fit_norm(self, mov, fix, tips, cmd, dt=None):
+        """Input normalizers (and the change's scale) from samples; each argument may be a list, one entry per task."""
+        L = (lambda x: x if isinstance(x, (list, tuple)) else [x])
+        own, pr = [], []
+        for mv, fx, tp, cm in zip(L(mov), L(fix), L(tips), L(cmd)):
+            o, p = self.features(mv, fx, tp, cm, raw=True)
+            own.append(o.flatten(0, -2))
+            if p.shape[-2]:
+                pr.append(p.flatten(0, -2))
+        for name, x in (("own", torch.cat(own)), ("obj", torch.cat(pr) if pr else None)):
+            if x is not None and len(x) > 1:
+                getattr(self, f"mu_{name}").copy_(x.mean(0)); getattr(self, f"sd_{name}").copy_(x.std(0).clamp_min(1e-4))
+        if dt is not None:
+            self.scale.copy_(torch.cat([x.flatten(0, -2) for x in L(dt)]).std(0).clamp_min(1e-4))
+
+    def forward(self, mov, fix, tips, cmd):
+        own, pair = self.features(mov, fix, tips, cmd)
+        out = []
+        for k in range(self.K):
+            msg = self.phi[k](pair).sum(-2) if pair.shape[-2] else torch.zeros(*own.shape[:-1], self.phi[k][-1].out_features,
+                                                                               device=own.device)
+            out.append(self.f[k](torch.cat([own, msg], -1)) * self.scale)
+        return torch.stack(out)                                                           # (K, B, 3, 3)
+
+    def forward_each(self, mov, fix, tips, cmd, k_of=None):
+        """One trajectory per world-model member (inputs (K', B, ...)): hand member k_of(j) on input j: (K', B, 3, 3)."""
+        out = []
+        for j in range(mov.shape[0]):
+            k = j % self.K if k_of is None else k_of(j)
+            own, pair = self.features(mov[j], fix[j], tips[j], cmd[j])
+            msg = self.phi[k](pair).sum(-2) if pair.shape[-2] else torch.zeros(*own.shape[:-1], self.phi[k][-1].out_features,
+                                                                               device=own.device)
+            out.append(self.f[k](torch.cat([own, msg], -1)) * self.scale)
+        return torch.stack(out)
+
+    def loss(self, mov, fix, tips, cmd, dt_true):
+        return (((self.forward(mov, fix, tips, cmd) - dt_true[None]) / self.scale) ** 2).mean()
