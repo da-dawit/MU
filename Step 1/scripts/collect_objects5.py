@@ -78,7 +78,8 @@ def collect(pool, lay, rng, episodes, ep_len, log=print, task=None, worlds=None)
     refused = 0
     for ep in range(episodes):
         if worlds:
-            O = pool.protocol(task, list(rng.choice(worlds, n)), [2_000_000 + ep * n + i for i in range(n)])
+            O = pool.protocol(task, [str(w) for w in rng.choice(worlds, n)],    # plain str: the simulator's numpy 1
+                              [2_000_000 + ep * n + i for i in range(n)])          # cannot unpickle numpy 2's str_
         else:
             O = pool.reset()
         ok, O2 = pool.intervene_subset(list(range(n)), physics_draws(lay, n, rng))
