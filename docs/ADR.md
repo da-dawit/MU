@@ -1681,3 +1681,45 @@ other complex manipulation? how can we do that?"*).
 - Per-task adapters and designed motor skills, including the face grip and the slip reflex, both refuted: they patch
   benchmarks and violate the principle.
 - A reward-trained policy in place of emotion: it would no longer test emotion.
+
+## ADR-E55 — MU thinks: isomorphic thinking, felt memory and emotion choose the action (MU-3; 2026-10-17, proposed)
+
+**Dawit:** *"we need to make robots think, so any manipulation is possible ... intelligence is formed through isomorphic
+thinking, emotions, and memory — as in IDEA.md ... use standard benchmarks and compare with SOTA like 2026 algorithms ...
+very relevant to robotics"*; *"reviewers may ask, how do we measure it understands the world, it knows and emotions help
+it navigate?"*
+
+**Context (OBS 5.151–5.152):**
+- MU's world model predicts the physics, including of structurally similar tasks it never saw, and it knows its body. Emotion pays (+0.055 on fresh worlds).
+- But the general mind chooses actions by scoring about 6,000 random fingertip trajectories a step. It never lifted, because its play almost never lifted anything (0.9% of play episodes raised a block 5 cm).
+- The failures are of thinking, not prediction. IDEA.md's MU acts differently: it feels a few candidate movements by analogy to felt experience and chooses the one that feels best, and it jumps when stuck.
+
+**Decision (design: `Step 1/math/18_mu_thinks.md`, with references):**
+1. **Analogy proposes.**
+   - Scenes become relational graphs from core-knowledge relations.
+   - Episodes are written once into a felt memory, as sentences of action phases bounded by contact events.
+   - Retrieval is MAC/FAC; structure mapping with slippage turns recalled episodes into candidate plans.
+2. **Imagination tests.** Each candidate runs in the world and hand models and is refined locally (sample, simulate, update): about ten candidates instead of thousands of blind trajectories.
+3. **Emotion steers.**
+   - The gut feeling (recalled valence) prunes candidates; need weighs outcomes; confidence decides act, think, practise or call; safe deviation (κ 2) is kept.
+   - Frustration sets the temperature of analogy (Copycat × locus coeruleus adaptive gain); extreme frustration is the MU jump.
+   - Surprise sets learning rate and memory strength.
+4. **Memory keeps and grows concepts.**
+   - Schemas are induced by comparing two successes, so the motor vocabulary is learned, not designed (ADR-E54).
+   - Sleep replay is prioritized by surprise × need.
+5. **Acting by events.** Anticipatory parameters from memory (grip from felt weight); corrections at mismatched contact events.
+6. **Any robot.** Event sentences are body-free; each robot's learned hand model executes them (TriFinger → Sawyer → Franka).
+7. **Shown, not claimed.** Pre-registered tests:
+   - understanding (U5–U9: prediction across isomorphic tasks, counterfactuals, violation of expectation, hidden causes, never-seen tasks);
+   - knowing itself (K1–K4: meta-d′, knowing what it does not know, self vs world blame, faithful explanations);
+   - emotion's role (E1–E5: lesions, dose–response, appraisal signatures, somatic markers, where it matters);
+   - predictions T1–T8 and falsifiers.
+
+**Consequences:**
+- The paper's claim becomes **"a robot mind that thinks: under 1M parameters, learning manipulation from a handful of experiences by analogy, memory and emotion"**, tested on Meta-World (against SEAR 2026, SimbaV2, TD-MPC2, DreamerV3, SAC; ML45 against RL² and PEARL), on CausalWorld (against the published best of nine) and on MIKASA-Robo (memory).
+- About 14 weeks to ICML. Week 1 on CausalWorld; Meta-World from week 4.
+
+**Alternatives set aside:**
+- A goal-conditioned policy and value from play (TD-MPC2- or Dreamer-like). IDEA.md rules out "a policy plus a value function", and it would not test analogy.
+- More or longer random search: OBS 5.152 showed longer blind horizons do worse.
+- Designed motor skills (ADR-E54).

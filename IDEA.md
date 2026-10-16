@@ -82,6 +82,30 @@ network, which would bring back slow learning and lose the separable systems tha
 "Better than a smart human" is not a one-paper claim. The aim is understanding that is human-*like* in kind and shown
 step by step, and better where machines can be: a memory that is calibrated and does not forget.
 
+## MU-3: making robots think (Dawit, 2026-10-17)
+
+*"We need to make robots think, so any manipulation is possible. Human brains are extremely good. Intelligence is formed
+through isomorphic thinking, emotions, and memory."* The brain is not small (about 86 billion neurons); its advantage is
+structure: people learn manipulation from a handful of experiences by analogy, one-shot memory and feeling, not from
+internet-scale data.
+
+MU-3 (`Step 1/math/18_mu_thinks.md`, ADR-E55) makes that the way MU chooses what to do:
+- **Analogy proposes:** a scene's structure is mapped onto felt episodes, so the new is the same pattern as the known.
+- **Imagination tests:** the world and body models simulate a few mapped plans, not thousands of random ones.
+- **Emotion steers:** gut feeling from memory, need, confidence, and frustration as the temperature of thought (the MU jump when stuck).
+- **Memory keeps:** one-shot episodes; concepts of how to do things induced by comparing two successes.
+
+Manipulation is a sentence of contact events (touch, squeeze, lift-off, touch-down, release), the same sentence in
+picking, placing, stacking and towers, and for any robot body.
+
+**How it is shown:** pre-registered tests that it
+- understands (prediction across isomorphic tasks, counterfactuals, violation of expectation, hidden causes, never-seen tasks);
+- knows itself (metacognitive sensitivity, knowing what it does not know, blaming its body or the world correctly, faithful explanations);
+- is helped by emotion (lesions, dose–response, appraisal signatures, somatic markers).
+
+All on standard robotics benchmarks (Meta-World, CausalWorld, MIKASA-Robo) against 2026 methods, with under 1M learned
+parameters.
+
 ## MU-2 against this file (2026-10-08, after the MU-Bench suite) — what is built, what is missing
 
 MU-2 is the manipulation mind on MU-Bench (a MuJoCo gripper; objects whose mass, friction and fragility vision cannot
