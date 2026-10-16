@@ -266,7 +266,8 @@ def controller(phase, n_in, plan, blk, tips, home, rest_z):
     a = phase == APPROACH
     target = torch.where(a[:, None, None], torch.where(use[..., None], pre, free), target)
     near = torch.where(use, (tips - pre).norm(dim=-1), torch.zeros_like(sd)).max(-1).values
-    nxt = torch.where(a & (near < 0.012), torch.full_like(phase, CLOSE), nxt)
+    settled = (n_in >= 12) & (near < 0.04)                     # the real tips stop ~1 cm short of a target below
+    nxt = torch.where(a & ((near < 0.012) | settled), torch.full_like(phase, CLOSE), nxt)
     cl = phase == CLOSE
     target = torch.where(cl[:, None, None], torch.where(use[..., None], squeeze, free), target)
     gripped = (touching & use).sum(-1) >= torch.clamp(use.sum(-1), max=2)
