@@ -154,7 +154,7 @@ recP = CL.collect(fp, fp.describe(), np.random.default_rng(0), episodes=2, ep_le
 movedP = np.abs(recP["mov2"][..., 3:6] - recP["mov"][..., 3:6]).sum(-1)
 res.append(ok(recP["mov"].shape == (2 * 60 * 8, 2, 16) and recP["cmd"].shape == (960, 9) and (movedP > 0).mean() > 0.2
               and all(set(d) >= {"tool_block_1", "tool_block_2", "floor_friction"} for d in fp.masses)
-              and all(0.015 <= d["tool_block_1"]["mass"] <= 0.1 for d in fp.masses),
+              and all(0.015 <= d["tool_block_1"]["mass"] <= 0.045 for d in fp.masses),   # P10: space A
               f"play: two blocks recorded through the layout; the hand moved a block in {(movedP > 0).mean():.0%} of steps; "
               f"each episode drew every block's mass (15-100 g) and the frictions"))
 # the change between two states inverts the step; the trainer learns play; the planner test runs end to end

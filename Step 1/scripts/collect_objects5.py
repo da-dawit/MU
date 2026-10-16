@@ -3,8 +3,9 @@
   PYTHONPATH=. /venv/main/bin/python scripts/collect_objects5.py --tasks pushing,picking,stacking2,pick_and_place \\
       --out results/cw_objects5 [--n 64] [--episodes 20] [--ep 250]
 
-Each episode the world's physics is drawn anew (every movable object's mass 15-100 g, floor and stage friction 0.3-0.8:
-CausalWorld's spaces A and B), so the model meets light and heavy, sticky and slippery objects. The hand babbles around
+Each episode starts from a P10 or P11 world (every variable drawn in space A or B), and its physics is drawn anew
+within that space (every movable object's mass 15-45 g or 45-100 g, floor and stage friction 0.3-0.6 or 0.6-0.8), so
+the model meets light and heavy, sticky and slippery objects. The hand babbles around
 one movable object chosen per episode (ObjectBabble): it gathers the fingertips about it, wanders smoothly, and now and
 then a grasp reflex closes on it and rises, so held, lifted and slipping objects are all in the record.
 Writes <out>/<task>.npz: mov, fix, tips, cmd, mov2, tips2 (one row per step and world) and the objects' names.
@@ -18,7 +19,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from step1.external.cw_objects import objects                                   # noqa: E402
 
-MASS, FRICTION = (0.015, 0.1), (0.3, 0.8)
+SPACE = {"A": ((0.015, 0.045), (0.3, 0.6)), "B": ((0.045, 0.1), (0.6, 0.8))}   # CausalWorld's mass, friction ranges
+WORLD_SPACE = {"P10": "A", "P11": "B"}                     # a protocol's world allows only its own space's values
 LOW = np.array([-0.5, -0.5, 0.0] * 3, np.float32); HIGH = np.array([0.5, 0.5, 0.5] * 3, np.float32)
 STEP = 0.02                                               # the largest fingertip move per control step (m)
 
@@ -64,11 +66,16 @@ class ObjectBabble:
         return np.clip((tips + mv).reshape(E, 9), LOW, HIGH).astype(np.float32)
 
 
-def physics_draws(lay, n, rng):
-    """One episode's physics per world: each movable object's mass, the floor's and the stage's friction."""
-    return [{**{name: {"mass": float(rng.uniform(*MASS))} for name in lay.names("movable")},
-             "floor_friction": float(rng.uniform(*FRICTION)), "stage_friction": float(rng.uniform(*FRICTION))}
-            for _ in range(n)]
+def physics_draws(lay, n, rng, spaces=None):
+    """One episode's physics per world: each movable object's mass, the floor's and the stage's friction, drawn within
+    each world's own intervention space (spaces[i] 'A' or 'B'; a protocol's world refuses the other space's values:
+    1,129 of 1,280 draws across both were refused on 2026-10-16, OBS 5.151). None: space A for all."""
+    out = []
+    for i in range(n):
+        (m_lo, m_hi), (f_lo, f_hi) = SPACE[(spaces or ["A"] * n)[i]]
+        out.append({**{name: {"mass": float(rng.uniform(m_lo, m_hi))} for name in lay.names("movable")},
+                    "floor_friction": float(rng.uniform(f_lo, f_hi)), "stage_friction": float(rng.uniform(f_lo, f_hi))})
+    return out
 
 
 def collect(pool, lay, rng, episodes, ep_len, log=print, task=None, worlds=None):
@@ -77,12 +84,13 @@ def collect(pool, lay, rng, episodes, ep_len, log=print, task=None, worlds=None)
     n = len(pool); babble = ObjectBabble(n, rng); rec = {k: [] for k in ("mov", "fix", "tips", "cmd", "mov2", "tips2")}
     refused = 0
     for ep in range(episodes):
-        if worlds:
-            O = pool.protocol(task, [str(w) for w in rng.choice(worlds, n)],    # plain str: the simulator's numpy 1
-                              [2_000_000 + ep * n + i for i in range(n)])          # cannot unpickle numpy 2's str_
+        names = [str(w) for w in rng.choice(worlds, n)] if worlds else None   # plain str: the simulator's numpy 1
+        if names:                                                               # cannot unpickle numpy 2's str_
+            O = pool.protocol(task, names, [2_000_000 + ep * n + i for i in range(n)])
         else:
             O = pool.reset()
-        ok, O2 = pool.intervene_subset(list(range(n)), physics_draws(lay, n, rng))
+        spaces = [WORLD_SPACE.get(w, "A") for w in names] if names else None
+        ok, O2 = pool.intervene_subset(list(range(n)), physics_draws(lay, n, rng, spaces))
         refused += int((~np.asarray(ok, bool)).sum())
         O = np.where(np.asarray(ok, bool)[:, None], O2, O) if O2 is not None else O
         babble.reset(len(lay.names("movable")))
