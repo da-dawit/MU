@@ -6930,3 +6930,33 @@ Without input normalization it learned a third of the motion: the contact bounda
   CausalWorld scores them;
 - babbling and play in every task through `describe`, with randomized masses and frictions for the grip;
 - one configuration; a general food rule; the developmental curriculum with the parent.
+
+### 5.150 Ready for the next box: play, one object world model, the object planner, safe improvement (2026-10-16)
+
+Built and checked locally (`check_objworld` 9/9, `check_mu4` 38/38, `check_life5` 23/23).
+
+**Play** (`collect_objects5`): any task through `describe`.
+- Every episode draws each movable object's mass (15–100 g) and the floor's and stage's friction (0.3–0.8).
+- Episodes start from P10/P11 worlds (everything varies), with seeds 2,000,000+, apart from the tests'.
+- The hand (`ObjectBabble`) gathers about one object, wanders, and now and then closes on it and rises: held, lifted and
+  slipping objects are all in the record.
+
+**One world model from every task** (`train_objworld5`). Per task, on held-out play, it reports how much of the objects'
+motion it explains, and how much of the lifts. The lift number tells whether the grip is being learned.
+
+**The object planner on any task's own protocols** (`cw_objplan_test5`): CEM on that model, goals matched one-to-one
+to blocks, reach for what must move. No emotion, no body, no task settings. The first numbers for pick-and-place and
+stacking2 from a model that knows walls and second blocks.
+
+**The next box** (`launch_objects5.sh <ip> <port>`, then `run_queue_cw5_objects.sh`; about 2 hours):
+- **Safe improvement:** the committee mind, kappa 1 and 2, pushing's 12 protocols, 50 episodes.
+- **Play and the model:** play in four tasks, the model, then the planner on pushing, picking, stacking2 and
+  pick-and-place.
+
+**Predictions:**
+- **S1.** Safe (kappa 1) − fixed is at least 0 with its CI's lower bound above −0.01 (never worse), and at least the
+  committee's +0.025.
+- **O1.** The object model explains at least 80% of motion in every task, and at least 50% of lifts.
+- **O2.** The object planner, with no emotion, scores above 0.05 on pick-and-place's P0 (MU v4: 0.003), and at least
+  0.3 on stacking2. Otherwise the model or the planner is not yet enough, and the numbers say which.
+
