@@ -8,6 +8,9 @@ and goals, with no task-specific shaping.
 The cost of an imagined future: the goals' match at its end and along the way, plus reaching: the hand's distance to the
 object the match says must travel furthest ("reach for what must move"), which carries a far hand to contact. The hand
 is kinematic here (the fingertips go where commanded, at most step_max a step); MU's learned body model replaces it.
+w_reach 2 (OBS 5.151): at 0.5 the plan exploited the model where play never was (the hand far from every object) and
+moved away, scoring 0 on pushing's P0; at 2 the hand reaches first and the block gets home (4 worlds: 0.57; at 5: 0.64).
+Set once on pushing's P0 and kept for every task.
 """
 from __future__ import annotations
 
@@ -51,7 +54,7 @@ def goal_cost(pos, goals, return_match=False, exact_max=720):
     return best
 
 
-def plan(wm, mov, fix, tips, goals, H=6, N=256, iters=4, elite=25, step_max=0.02, w_path=0.3, w_reach=0.5,
+def plan(wm, mov, fix, tips, goals, H=6, N=256, iters=4, elite=25, step_max=0.02, w_path=0.3, w_reach=2.0,
          rng=None):
     """CEM over H fingertip commands (the three fingertips move together plus a little apart). Returns the first
     command (B, 9) and the best plan's cost (B,). mov (B, n, 16), fix (B, m, 10), tips (B, 3, 3), goals (B, G, 3)."""
