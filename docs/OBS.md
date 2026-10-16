@@ -7121,3 +7121,33 @@ on worlds j = 0–49; here j = 50–99, which pair with the fixed arm's second h
   - A few dozen candidate contacts instead of thousands of blind trajectories, and every act explainable.
   - Grasping discovered from the model, not designed: the developmental step of 8–12 months.
   - Emotion keeps its role: when to think harder, when frustration should switch strategy, when to be careful.
+
+### 5.153 MU-3 week 1 built: felt lifts, relational mapping, composition, acting by events (2026-10-17)
+
+`step1/external/cw_think.py` (math/18, ADR-E55), checked locally (`check_think` 5/5, `check_objworld` 17/17); no box yet.
+
+**What MU-3 does:**
+- **Felt lifts from its own play** (`lift_episodes`).
+  - Every block that rose 3 cm or more, pinched by two or more fingers, is written once.
+  - What is kept: which face of the block each finger touched (block frame), where on it, the squeeze, how fast it rose, how high it got.
+  - Pick-and-place's first play alone holds 43 such lifts (11 of 5 cm or more; the best 17 cm, two fingers on opposite faces, a 16 mm squeeze).
+- **Recall** by size and felt valence. Frustration (temperature) widens it.
+- **Mapping by structure** (`map_grip`). The grip's relations are kept (opposite faces stay opposite, adjacent adjacent), with each finger meeting its face from its own side. It is equivariant: rotating the scene keeps the same faces.
+- **Composition from core knowledge** (`subgoals`):
+  - goals matched to blocks;
+  - supporters first (a stack in order);
+  - a goal on the floor or on another goal is placed and let go, one in the air is held;
+  - anything in the way is carried over.
+- **Acting by events** (`controller`): approach, close, lift, carry, lower, release, each ended by a felt event. A slip squeezes harder; a drop starts again.
+- **Imagination** runs the same controller in the learned world and hand models over about 16 mapped candidates.
+- **Emotion:** surprise at slips and drops; frustration when the present phase stalls, which raises the temperature and re-thinks.
+
+**Three lessons from the toy pinch world** (a block moves only when pinched from opposite faces):
+1. **Frustration must track progress on the present phase.** Measured as the block's distance to its goal, lifting a block away from a floor goal looked like regress: MU felt stuck while doing the right thing, and started over.
+2. **A held thing is carried from where the fingers are.** Each gripping finger presses into the face it touches. The grip points matter only for getting the grasp: targets computed from them pulled the leading fingertips back by exactly the move commanded.
+3. **The essence of a grip is relational.** Mapped by each finger's bearing ("the face facing it"), a two-finger pinch landed on adjacent faces wherever the block stood, and nothing lifted. Mapped by structure (the felt opposite faces kept opposite: Gentner 1983), it lifts anywhere. With 3 and the earlier fixes, the toy carries a block over a wall onto its goal (0 mm) and holds another in the air at its goal (0 mm).
+
+**Next:** T1 and T2 on CausalWorld (`launch_think5.sh <ip> <port>`, then `run_queue_cw5_think.sh`, about 1–1.5 box-hours).
+- Play is recollected for MU's felt lifts; its seeds are stable.
+- MU-3 on pick-and-place, picking, stacking2 and pushing (P0, 20 worlds), and on towers (D0).
+- CausalWorld's own episode length per task is recorded, so MU never gets less time than the published agents.

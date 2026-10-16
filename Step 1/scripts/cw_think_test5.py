@@ -1,0 +1,105 @@
+"""MU-3, week 1 (math/18_mu_thinks.md, ADR-E55): predictions T1 (one-shot transfer by isomorphism) and T2 (towers by
+composition) on CausalWorld's own worlds.
+
+  PYTHONPATH=. /venv/main/bin/python scripts/cw_think_test5.py --task pick_and_place \\
+      --model results/cw_objects5/objworld7.pt --hand results/cw_objects5/hand7.pt \\
+      --plays results/cw_objects5,results/cw_objects5/play2 [--protocols P0] [--final 20] [--out results/cw_think5]
+
+MU's felt memory holds only its own lucky lifts from play (every play record in --plays: a block that rose 3 cm or
+more, pinched by two or more fingers). Facing a task, MU-3 composes subgoals from the goals (core knowledge: supporters
+first; supported goals placed, goals in the air held; carried over what stands in between), recalls felt lifts by
+size, maps each onto the block by its structure (opposite faces stay opposite), imagines the candidates in the learned
+world and hand models, and acts the best by events, steered by surprise and frustration.
+
+Reported per protocol (or D-world): CausalWorld's last fractional success per world; whether the first attempt met its
+subgoal (T1: at least 30% in pick-and-place and stacking2, where blind search scored 0); lift-offs; attempts; events.
+Results: <out>/think_<task><tag>.json.
+"""
+from __future__ import annotations
+
+import argparse, glob, json, os, sys, time
+from collections import Counter
+import numpy as np
+import torch
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from step1.external import cw_think as TK                                       # noqa: E402
+from step1.external.cw_objects import objects                                   # noqa: E402
+import cw_objplan_test5 as T                                                    # noqa: E402
+
+
+def felt_memory(dirs, log, min_rise=0.03):
+    """Every lucky lift in the play records under dirs (not their failed 'raised' play)."""
+    mem = TK.Memory()
+    for d in dirs.split(","):
+        for f in sorted(glob.glob(os.path.join(d, "*.npz"))):
+            z = np.load(f)
+            if "tips2" not in z.files:
+                continue
+            eps = TK.lift_episodes(z["mov"], z["tips"], z["cmd"], n=64, ep_len=250, min_rise=min_rise,
+                                   source=os.path.relpath(f))
+            mem.write_all(eps)
+            log(f"memory: {len(eps)} felt lifts from {os.path.relpath(f)}")
+    return mem
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--task", default="pick_and_place")
+    ap.add_argument("--model", default="results/cw_objects5/objworld7.pt")
+    ap.add_argument("--hand", default="results/cw_objects5/hand7.pt")
+    ap.add_argument("--plays", default="results/cw_objects5,results/cw_objects5/play2")
+    ap.add_argument("--protocols", default="P0")
+    ap.add_argument("--final", type=int, default=20)
+    ap.add_argument("--ep", type=int, default=250)
+    ap.add_argument("--imagine", type=int, default=1)
+    ap.add_argument("--H", type=int, default=60)
+    ap.add_argument("--out", default="results/cw_think5")
+    ap.add_argument("--tag", default="")
+    a = ap.parse_args()
+    from step1.external.cw_client import CWPool
+    import cw_pilot as P
+    os.makedirs(a.out, exist_ok=True)
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    log = lambda *x: print(time.strftime("%H:%M:%S"), *x, flush=True)
+    mem = felt_memory(a.plays, log)
+    log(f"memory: {len(mem)} felt lifts in all; best rose {max((e.rise for e in mem.episodes), default=0) * 100:.0f} cm")
+    wm = T.load_model(a.model, dev) if a.imagine else None
+    hand = T.load_hand(a.hand, dev) if a.imagine else None
+    pool = CWPool(a.final, {"task_generator_id": a.task}, P.WORLD); lay = pool.describe()
+    out_f = os.path.join(a.out, f"think_{a.task}{a.tag}.json")
+    res = json.load(open(out_f)) if os.path.exists(out_f) else {}
+    asked = a.protocols.split(",")
+    worlds = ([p for p in asked if p in T.PROTOCOLS and not (a.task == "stacking2" and p == "P3")] if a.task in T.BENCH
+              else [p for p in asked if p in T.GOALS] or T.GOALS[:1])
+    for pr in worlds:
+        if pr in res:
+            continue
+        t0 = time.time()
+        seeds = ([10_000 * T.PROTOCOLS.index(pr) + j for j in range(a.final)] if pr in T.PROTOCOLS
+                 else [3_000_000 + 1_000 * T.GOALS.index(pr) + j for j in range(a.final)])
+        O = T.start(pool, lay, a.task, [pr] * a.final, seeds)
+        ob = objects(O, lay)
+        mind = TK.Thinker(wm, hand, mem, a.final, device=dev, H=a.H, imagine_on=bool(a.imagine),
+                          rng=np.random.default_rng(0)); mind.reset(ob)
+        fs = np.zeros(a.final)
+        for t in range(a.ep):
+            O, _, _, I = pool.step(mind.act(ob)); ob = objects(O, lay)
+            fs = np.array([i_.get("fractional_success", 0.0) for i_ in I], float)
+        ev = Counter(e for w in range(a.final) for e in mind.events[w])
+        res[pr] = dict(last=[float(x) for x in fs], first_try=[float(x) for x in mind.first_try],
+                       lifted=[bool(x) for x in mind.lifted_once], attempts=[int(x) for x in mind.attempts],
+                       events={k: int(v) for k, v in ev.items()})
+        json.dump(res, open(out_f, "w"))
+        ft = mind.first_try[mind.first_try >= 0]
+        log(f"{a.task} think {pr:4s}: last fs {fs.mean():.3f} | lifted {mind.lifted_once.mean():.0%} | first try met "
+            f"{ft.mean() if len(ft) else float('nan'):.0%} of {len(ft)} | attempts {mind.attempts.mean():.1f} | {dict(ev)} | "
+            f"{time.time() - t0:.0f}s")
+    pool.close()
+    done = [p for p in res if p in T.PROTOCOLS or p in T.GOALS]
+    log(f"{a.task} think: mean last fs {np.mean([np.mean(res[p]['last']) for p in done]):.3f} over {len(done)}")
+
+
+if __name__ == "__main__":
+    main()

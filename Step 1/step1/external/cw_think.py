@@ -1,0 +1,462 @@
+"""MU-3, week 1 (math/18_mu_thinks.md, ADR-E55): MU thinks. Analogy proposes, imagination tests, emotion steers,
+memory keeps; on any CausalWorld task, from its objects (cw_objects) and goals, with no task names anywhere.
+
+  memory = Memory(); memory.write_all(lift_episodes(...))          # felt lifts from MU's own play (its lucky grasps)
+  mind = Thinker(wm, hand, memory, E); mind.reset(ob)              # ob = cw_objects.objects(O, layout)
+  targets = mind.act(ob)                                            # (E, 9) fingertip targets, every control step
+
+The pieces:
+- **Felt episodes** (`Episode`, `lift_episodes`). A lift MU once felt: where each finger touched the block, stored
+  relative to that finger's own home direction ("finger i on the face that faces it"), so it carries to any block,
+  position, orientation or size; how hard it squeezed; how fast the block rose; how high it got (the felt outcome).
+- **Isomorphic mapping** (`Memory.recall`, `grip_points`). The scene's structure picks the role (the block whose goal
+  needs it lifted, carried or placed), surface similarity (size) ranks the episodes, and the episode's grip is mapped
+  onto the present block.
+- **Composition from core knowledge** (`subgoals`): goals matched to blocks; a goal resting on the floor or on
+  another goal is supported (place and release), one in the air is held there; supporters first (stacks, towers); an
+  obstacle between is carried over.
+- **Acting by events** (`Phase`, `controller`): approach -> close -> lift -> carry -> lower -> release, each phase ended
+  by a felt event (touch, lift-off, arrival, touch-down); a slip squeezes harder, a drop starts again
+  (Johansson & Flanagan 2009).
+- **Imagination** (`imagine`): the same controller run in the learned world and hand models, for a handful of mapped
+  candidates (not thousands of blind trajectories); the best imagined outcome is acted.
+- **Emotion** (`Thinker`): surprise when an expected event does not come; frustration when progress stalls, which is
+  the temperature of thought (Copycat; adaptive gain): it widens the candidates and recalls further, and at its peak
+  re-thinks from scratch (the MU jump).
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+import numpy as np
+import torch
+
+from step1.external.cw_objworld import POS, Q, SZ, _rotate, box_sdf, step_objects
+
+TIP_R = 0.010          # a fingertip's radius, measured from every contact in play (OBS 5.152)
+TOUCH = 0.002          # a fingertip touches a surface when its gap is below this (m)
+LIFTOFF = 0.005        # a block has left its support when it is this far above where it rested (m)
+STEP = 0.02            # the largest fingertip move per control step, as in play (m)
+CLEAR = 0.02           # how far outside a face the fingertips gather before closing (m)
+APPROACH, CLOSE, LIFT, CARRY, LOWER, RELEASE, DONE = range(7)
+PHASES = ("approach", "close", "lift", "carry", "lower", "release", "done")
+
+
+def bearing(v):
+    """Horizontal angle of vectors (..., 3)."""
+    return torch.atan2(v[..., 1], v[..., 0])
+
+
+def wrap(a):
+    return (a + math.pi) % (2 * math.pi) - math.pi
+
+
+# ---------------------------------------------------------------------------------------------- felt episodes, memory
+SIDE = ((1, 0), (0, 1), (-1, 0), (0, -1))                       # the four side faces' outward normals, block frame
+
+
+@dataclass
+class Episode:
+    """One felt lift: which face of the block each finger touched (0 +x, 1 +y, 2 -x, 3 -y in the block's own frame;
+    -1 not touching), where on it (along the face, and up it, as fractions of the half-size), the squeeze, the rise,
+    and how it went. Its essence is relational: which touched faces were opposite (math/18 §2.4)."""
+    face: np.ndarray          # (3,) int
+    lat: np.ndarray           # (3,) position along the face / half its width
+    hfrac: np.ndarray         # (3,) height on the face / half the block's height
+    touching: np.ndarray      # (3,) bool
+    depth: float              # how far past the face the fingers were commanded (m): the squeeze
+    rate: float               # how fast the block rose at first (m a step)
+    size: np.ndarray          # (3,) the block's size (m)
+    rise: float               # how high it got (m): the felt outcome
+    held: int                 # how many steps it stayed 3 cm up
+    strength: float = 1.0     # how strongly it was written: surprise and arousal (McGaugh 2004)
+    source: str = ""
+
+    def valence(self):
+        """How the episode felt: higher and longer held is better (the gut feeling it brings when recalled)."""
+        return float(min(self.rise / 0.10, 1.0) * 0.5 + min(self.held / 60.0, 1.0) * 0.5)
+
+    def relations(self):
+        """The grip's structure: for each pair of touching fingers, 0 same face, 1 adjacent, 2 opposite."""
+        u = np.flatnonzero(self.touching)
+        return {(int(i), int(j)): int(min((self.face[i] - self.face[j]) % 4, (self.face[j] - self.face[i]) % 4))
+                for k, i in enumerate(u) for j in u[k + 1:]}
+
+
+def touched_faces(tips, blk):
+    """For each fingertip, the side face of the block nearest it (block frame) and where on it: face (3,), lat (3,),
+    hfrac (3,). tips (3, 3), blk (16,) tensors."""
+    c, half = blk[POS], blk[SZ] / 2; q = blk[Q] / blk[Q].norm().clamp_min(1e-8)
+    loc = _rotate(q[None].expand(3, -1), tips - c, inverse=True)                                # tips, block frame
+    rx, ry = loc[:, 0] / half[0], loc[:, 1] / half[1]
+    face = torch.where(rx.abs() >= ry.abs(), torch.where(rx >= 0, 0, 2), torch.where(ry >= 0, 1, 3))
+    lat = torch.where(rx.abs() >= ry.abs(), ry * torch.sign(rx), -rx * torch.sign(ry))
+    return face.numpy(), lat.clamp(-1, 1).numpy(), (loc[:, 2] / half[2]).clamp(-1, 1).numpy()
+
+
+def lift_episodes(mov, tips, cmd, n, ep_len, min_rise=0.03, source=""):
+    """MU's lucky lifts in a play record (collect_objects5's arrays, step-major: row (e * ep_len + t) * n + w):
+    every (episode, world, block) where a block rose min_rise above where it rested, two or more fingers touching it.
+    Each finger's contact is stored relative to where that finger started the episode (its home). Returns Episodes."""
+    N = mov.shape[1]; E = len(mov) // (ep_len * n)
+    M = mov[: E * ep_len * n].reshape(E, ep_len, n, N, 16); T_ = tips[: E * ep_len * n].reshape(E, ep_len, n, 3, 3)
+    C = cmd[: E * ep_len * n].reshape(E, ep_len, n, 3, 3)
+    out = []
+    z = M[..., 5]; rest = z[:, :3].mean(1, keepdims=True); rise = z - rest                       # (E, L, n, N)
+    for e, w, k in zip(*np.nonzero(rise.max(1) >= min_rise)):
+        r = rise[e, :, w, k]; up = np.nonzero(r > LIFTOFF)[0]
+        if not len(up) or up[0] < 1:
+            continue
+        t0 = int(up[0]); blk = torch.as_tensor(M[e, t0, w, k]); tp = torch.as_tensor(T_[e, t0, w])
+        c = blk[POS]; half = blk[SZ] / 2
+        sd, _ = box_sdf(tp, blk[None].expand(3, -1))
+        touching = (sd.numpy() - TIP_R) < 0.003
+        if touching.sum() < 2:                                       # a lift by a pinch needs two or more fingers
+            continue
+        face, lat, hfrac = touched_faces(tp, blk)
+        face = np.where(touching, face, -1)
+        lo, hi = max(t0 - 5, 0), min(t0 + 5, ep_len)
+        v = T_[e, lo:hi, w] - M[e, lo:hi, w, k, None, 3:6]; v[..., 2] = 0
+        u = v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-6)
+        inward = -(C[e, lo:hi, w] * u).sum(-1)                                                # (steps, 3)
+        depth = float(np.clip(inward[:, touching].mean(), 0.003, 0.03))
+        t5 = min(t0 + 5, ep_len - 1)
+        rate = float(max((z[e, t5, w, k] - z[e, t0, w, k]) / max(t5 - t0, 1), 0.0005))
+        out.append(Episode(face=face, lat=lat, hfrac=np.clip(hfrac, -1, 1), touching=touching, depth=depth,
+                           rate=min(rate, STEP), size=M[e, t0, w, k, 0:3].copy(), rise=float(r.max()),
+                           held=int((r > 0.03).sum()), source=f"{source} ep {e} world {w} block {k}"))
+    return out
+
+
+class Memory:
+    """Felt episodic memory: written once, recalled by structure, then by surface (MAC/FAC, Forbus et al. 1995)."""
+
+    def __init__(self):
+        self.episodes: list[Episode] = []
+
+    def __len__(self):
+        return len(self.episodes)
+
+    def write(self, ep: Episode):
+        self.episodes.append(ep)
+
+    def write_all(self, eps):
+        for ep in eps:
+            self.write(ep)
+
+    def recall(self, size, k=4, temperature=0.0):
+        """The k lift episodes most like a block of this size, by felt valence x similarity x write strength. At a
+        higher temperature (frustration), similarity matters less, so further analogies come up (Copycat)."""
+        if not self.episodes:
+            return []
+        s = np.asarray(size, float)
+        sim = np.array([math.exp(-np.abs(np.log(np.maximum(ep.size, 1e-3) / np.maximum(s, 1e-3))).sum()
+                                 / (0.15 * (1 + 4 * temperature))) for ep in self.episodes])
+        score = sim * np.array([0.25 + ep.valence() for ep in self.episodes]) * np.array([ep.strength for ep in self.episodes])
+        order = np.argsort(-score)[:k]
+        return [self.episodes[i] for i in order]
+
+
+# ------------------------------------------------------------- isomorphic mapping of a grip, and its geometry on a block
+def map_grip(ep: Episode, blk, home):
+    """Structure mapping of a felt grip onto a block: faces for the touching fingers that keep the grip's relations
+    (opposite stays opposite, adjacent adjacent: Gentner 1983), chosen so each finger meets its face from its own
+    side (the bearing from the block to the finger's home closest to the face's outward normal). blk (16,), home
+    (3, 3) numpy. Returns faces (3,) in the block's frame (-1 for fingers not in the grip) and the mapping's cost."""
+    u = np.flatnonzero(ep.touching)
+    if not len(u):
+        return np.full(3, -1), np.inf
+    q = blk[6:10] / max(np.linalg.norm(blk[6:10]), 1e-8)
+    yaw = math.atan2(2 * (q[3] * q[2] + q[0] * q[1]), 1 - 2 * (q[1] ** 2 + q[2] ** 2))
+    toward = np.arctan2(home[:, 1] - blk[4], home[:, 0] - blk[3])                               # each finger's side
+    want = ep.relations(); best, best_cost = None, np.inf
+    for faces in np.ndindex(*([4] * len(u))):
+        rel = {(int(i), int(j)): int(min((faces[a] - faces[b]) % 4, (faces[b] - faces[a]) % 4))
+               for a, i in enumerate(u) for b, j in enumerate(u) if b > a}
+        if rel != want:
+            continue
+        cost = sum(abs(wrap(yaw + f * math.pi / 2 - toward[i])) for f, i in zip(faces, u))
+        if cost < best_cost:
+            best, best_cost = faces, cost
+    out = np.full(3, -1)
+    if best is not None:
+        out[u] = best
+    return out, best_cost
+
+
+def grip_points(blk, face, lat, hfrac):
+    """The grip on blocks: each finger's point on its face and the face's outward normal, world frame.
+    blk (B, >= 10), face (B, 3) long in 0..3 (others are treated as face 0), lat / hfrac (B, 3) -> p, n (B, 3, 3)."""
+    c, half, q = blk[:, POS], blk[:, SZ] / 2, blk[:, Q] / blk[:, Q].norm(dim=-1, keepdim=True).clamp_min(1e-8)
+    side = torch.as_tensor(SIDE, dtype=blk.dtype, device=blk.device)[face.clamp(0, 3)]          # (B, 3, 2)
+    perp = torch.stack([-side[..., 1], side[..., 0]], -1)
+    hxy = torch.stack([half[:, None, 0], half[:, None, 1]], -1)
+    loc_xy = side * hxy + perp * hxy * lat[..., None]
+    loc = torch.cat([loc_xy, (hfrac * half[:, None, 2])[..., None]], -1)
+    nl = torch.cat([side, torch.zeros_like(side[..., :1])], -1)
+    qq = q[:, None].expand(-1, 3, -1)
+    return c[:, None] + _rotate(qq, loc), _rotate(qq, nl)
+
+
+# ------------------------------------------------------------------------------ composition from core knowledge
+def subgoals(mov, goals, fix, done_tol=0.01):
+    """What must happen, in order, for one world: goals matched to blocks one-to-one (nearest first), supporters
+    first (the lower goal), each with whether its goal is supported (place and let go) or in the air (hold it there),
+    and the height to carry over anything in the way. mov (N, >= 10), goals (G, >= 10), fix (M, >= 10) as numpy.
+    Returns a list of dicts: block, goal position, release, carry_z; goals already met are left out."""
+    N, G = len(mov), len(goals)
+    if not G or not N:
+        return []
+    d = np.linalg.norm(mov[None, :, 3:6] - goals[:, None, 3:6], axis=-1)                       # (G, N)
+    match, used = {}, set()
+    for g, k in sorted(((g, k) for g in range(G) for k in range(N)), key=lambda gk: d[gk]):
+        if g not in match and k not in used:
+            match[g] = k; used.add(k)
+    out = []
+    for g in sorted(match, key=lambda g: goals[g, 5]):                                          # the lowest goal first
+        k = match[g]; gp = goals[g, 3:6]; gh = goals[g, 2] / 2
+        below = [h for h in range(G) if h != g and abs(goals[h, 5] + goals[h, 2] / 2 - (gp[2] - gh)) < 0.01
+                 and np.linalg.norm(goals[h, 3:5] - gp[0:2]) < 0.5 * goals[h, 0]]
+        supported = gp[2] - gh < 0.01 or bool(below)                                            # on the floor, or on a goal
+        tops = [f[5] + f[2] / 2 for f in fix] + [mov[j, 5] + mov[j, 2] / 2 for j in range(N) if j != k]
+        carry_z = max([gp[2]] + [t + mov[k, 2] / 2 + 0.02 for t in tops])                       # over whatever stands
+        out.append(dict(block=k, goal=gp.copy(), release=supported, carry_z=float(carry_z),
+                        met=bool(np.linalg.norm(mov[k, 3:6] - gp) < done_tol)))
+    return [s for s in out if not s["met"]]
+
+
+# ------------------------------------------------------------------------------------------- acting by events
+@dataclass
+class Plan:
+    """A mapped grip and the subgoal it serves, as tensors over B worlds (or candidates)."""
+    face: torch.Tensor        # (B, 3) long: each finger's face, block frame (-1 not in the grip)
+    lat: torch.Tensor         # (B, 3)
+    hfrac: torch.Tensor       # (B, 3)
+    depth: torch.Tensor       # (B,)
+    rate: torch.Tensor        # (B,)
+    goal: torch.Tensor        # (B, 3)
+    carry_z: torch.Tensor     # (B,)
+    release: torch.Tensor     # (B,) bool
+    block: torch.Tensor       # (B,) long: which movable object
+    use: torch.Tensor         # (B, 3) bool: the fingers that grip (those that touched in the felt lift)
+
+
+def controller(phase, n_in, plan, blk, tips, home, rest_z):
+    """The fingertip targets (B, 9), the next phase (B,), which tips touch (B, 3) and progress on the phase (B,): the
+    same generic rule in reality and in imagination. blk (B, 16) the gripped block now; tips (B, 3, 3); home (B, 3, 3);
+    rest_z (B,) the block's resting height; n_in (B,) steps spent in the phase.
+
+    Getting the grasp, the gripping fingers (plan.use: those that touched in the felt lift) go to their spots beside
+    the block and close past its faces; fingers not in the grip move up out of the way. Holding, the hand moves from
+    where the fingers are while each gripping finger presses into the face it touches: the way a held thing is carried
+    (the grip points matter only for getting it)."""
+    p, nrm = grip_points(blk, plan.face, plan.lat, plan.hfrac)
+    pre = p + nrm * (TIP_R + CLEAR)                                                             # outside each face
+    squeeze = p + nrm * (TIP_R - plan.depth[:, None, None])                                     # past each face
+    c = blk[:, POS]
+    sd, cn = box_sdf(tips, blk[:, None].expand(-1, 3, -1))
+    touching = (sd - TIP_R) < TOUCH
+    use = plan.use
+    free = home + torch.tensor([0.0, 0.0, 0.05], device=tips.device)                           # out of the way
+    gap_goal = plan.goal - c
+    press = -cn * plan.depth[:, None, None] * use[..., None]                                    # into the touched face
+    zero = torch.zeros_like(c[:, 0])
+    target = tips.clone(); nxt = phase.clone()
+    a = phase == APPROACH
+    target = torch.where(a[:, None, None], torch.where(use[..., None], pre, free), target)
+    near = torch.where(use, (tips - pre).norm(dim=-1), torch.zeros_like(sd)).max(-1).values
+    nxt = torch.where(a & (near < 0.012), torch.full_like(phase, CLOSE), nxt)
+    cl = phase == CLOSE
+    target = torch.where(cl[:, None, None], torch.where(use[..., None], squeeze, free), target)
+    gripped = (touching & use).sum(-1) >= torch.clamp(use.sum(-1), max=2)
+    nxt = torch.where(cl & gripped & (n_in >= 3), torch.full_like(phase, LIFT), nxt)
+    li = phase == LIFT
+    lead = torch.clamp(plan.rate * (n_in + 1).float(), max=STEP)                                # the hand leads up
+    held = tips + press
+    move = lambda d: torch.where(use[..., None], held + d[:, None], free)
+    target = torch.where(li[:, None, None], move(torch.stack([zero, zero, lead], -1)), target)
+    hz = torch.where(plan.release, plan.carry_z, plan.goal[:, 2])
+    nxt = torch.where(li & (c[:, 2] >= hz - 0.005), torch.full_like(phase, CARRY), nxt)
+    ca = phase == CARRY
+    mv = torch.cat([torch.clamp(gap_goal[:, 0:2], -STEP / 2, STEP / 2), torch.clamp(hz - c[:, 2], -STEP / 2, STEP / 2)[:, None]], -1)
+    target = torch.where(ca[:, None, None], move(mv), target)
+    there = gap_goal[:, 0:2].norm(dim=-1) < 0.01
+    nxt = torch.where(ca & there & plan.release, torch.full_like(phase, LOWER), nxt)            # held goals stay here
+    lo = phase == LOWER
+    down = torch.stack([torch.clamp(gap_goal[:, 0], -STEP / 4, STEP / 4), torch.clamp(gap_goal[:, 1], -STEP / 4, STEP / 4),
+                        torch.clamp(plan.goal[:, 2] - c[:, 2], -STEP / 2, 0.0)], -1)
+    target = torch.where(lo[:, None, None], move(down), target)
+    nxt = torch.where(lo & (c[:, 2] <= plan.goal[:, 2] + 0.004), torch.full_like(phase, RELEASE), nxt)
+    re = phase == RELEASE
+    away = tips + cn * 0.02 + torch.tensor([0.0, 0.0, 0.02], device=tips.device)               # open, then up
+    target = torch.where(re[:, None, None], away, target)
+    nxt = torch.where(re & (n_in >= 8), torch.full_like(phase, DONE), nxt)
+    target = torch.where((phase == DONE)[:, None, None], tips, target)
+    step = torch.clamp(target - tips, -STEP, STEP)
+    metric = torch.where(a, -near,                                                              # progress on the phase:
+             torch.where(cl, (touching & use).float().sum(-1) * 0.01,                            # nearer the grip, more
+             torch.where(li, c[:, 2],                                                            # fingers on, higher,
+             torch.where(ca, -gap_goal.norm(dim=-1),                                             # nearer the goal,
+             torch.where(lo, -(plan.goal[:, 2] - c[:, 2]).abs(), zero)))))                      # lower
+    return (tips + step).reshape(-1, 9), nxt, touching, metric
+
+
+# ------------------------------------------------------------------------------------------------- imagination
+@torch.no_grad()
+def imagine(wm, hand, mov, fix, tips, home, plan, H=60):
+    """Run the controller in the learned world (and hand) models for H steps from the present, for B candidates.
+    Returns the gripped block's final distance to its goal (B,), whether it lifted (B,), and the last phase (B,)."""
+    B = mov.shape[0]; idx = torch.arange(B, device=mov.device)
+    m, t = mov.clone(), tips.clone()
+    phase = torch.zeros(B, dtype=torch.long, device=mov.device); n_in = torch.zeros_like(phase)
+    rest_z = m[idx, plan.block, 5].clone(); lifted = torch.zeros(B, dtype=torch.bool, device=mov.device)
+    for _ in range(H):
+        blk = m[idx, plan.block]
+        tgt, nxt, _, _ = controller(phase, n_in, plan, blk, t, home, rest_z)
+        cmd = tgt - t.reshape(B, 9)
+        dt = hand(m, fix, t, cmd).mean(0) if hand is not None else cmd.view(B, 3, 3)
+        m = step_objects(m, wm(m, fix, t, cmd).mean(0)); t = t + dt
+        n_in = torch.where(nxt == phase, n_in + 1, torch.zeros_like(n_in)); phase = nxt
+        lifted |= m[idx, plan.block, 5] > rest_z + LIFTOFF
+    return (m[idx, plan.block, 3:6] - plan.goal).norm(dim=-1), lifted, phase
+
+
+# ------------------------------------------------------------------------------------------------------ the mind
+class Thinker:
+    """MU-3 acting in E worlds: per world, the next subgoal from core knowledge, candidate grips recalled by analogy
+    and mapped, the best imagined one acted by events; surprise and frustration steer re-thinking."""
+
+    def __init__(self, wm, hand, memory: Memory, E, device="cpu", n_recall=4, n_vary=3, H=60, rng=None,
+                 patience=40, imagine_on=True):
+        self.wm, self.hand, self.memory, self.E, self.dev = wm, hand, memory, E, device
+        self.n_recall, self.n_vary, self.H, self.patience, self.imagine_on = n_recall, n_vary, H, patience, imagine_on
+        self.rng = rng or np.random.default_rng(0)
+        self.T = lambda x: torch.as_tensor(np.asarray(x), dtype=torch.float32, device=device)
+
+    def reset(self, ob):
+        E = self.E
+        self.home = self.T(ob["tips"]).clone()                                                  # the hand at rest
+        self.home_np = np.asarray(ob["tips"], np.float32).copy()
+        self.plan = None; self.phase = torch.zeros(E, dtype=torch.long, device=self.dev)
+        self.n_in = torch.zeros_like(self.phase); self.rest_z = torch.zeros(E, device=self.dev)
+        self.temperature = np.zeros(E); self.frustration = np.zeros(E); self.surprise = np.zeros(E)
+        self.best_dist = np.full(E, -np.inf); self.stall = np.zeros(E, int); self.attempts = np.zeros(E, int)
+        self.first_try = np.full(E, -1.0); self.lifted_once = np.zeros(E, bool); self.idle = np.zeros(E, bool)
+        self.rose = np.zeros(E, bool)                                    # this attempt's block has risen
+        self.events = [[] for _ in range(E)]
+
+    def think(self, ob, worlds):
+        """Choose a grip for each world in `worlds`: its next subgoal, recalled episodes mapped onto its block (varied
+        by the temperature), each imagined; the best acted. Worlds with nothing left to do go idle."""
+        mov, fix, gl, tips = ob["movable"], ob["fixed"], ob["goal"], ob["tips"]
+        rows = []
+        for w in worlds:
+            sg = subgoals(mov[w], gl[w], fix[w])
+            if not sg:
+                self.idle[w] = True; continue
+            s = sg[0]; eps = self.memory.recall(mov[w, s["block"], 0:3], k=self.n_recall, temperature=self.temperature[w])
+            if not eps:
+                self.idle[w] = True; continue
+            for ep in eps:
+                face, cost = map_grip(ep, mov[w, s["block"]], self.home_np[w])
+                if not np.isfinite(cost):
+                    continue
+                for v in range(self.n_vary + 1):
+                    tau = self.temperature[w] * (v > 0) + 0.15 * (v > 0)
+                    rows.append((w, s, dict(face=face, lat=np.clip(ep.lat + self.rng.normal(0, 0.3 * tau, 3), -0.7, 0.7),
+                                            hfrac=np.clip(ep.hfrac + self.rng.normal(0, 0.3 * tau, 3), -0.8, 0.9),
+                                            depth=float(np.clip(ep.depth * math.exp(self.rng.normal(0, 0.3 * tau)), 0.003, 0.03)),
+                                            rate=float(np.clip(ep.rate * math.exp(self.rng.normal(0, 0.3 * tau)), 0.001, STEP)),
+                                            use=ep.touching.astype(bool), valence=ep.valence())))
+        if not rows:
+            return
+        P = self._plan([r[2] for r in rows], [r[1] for r in rows])
+        ws = np.array([r[0] for r in rows])
+        if self.imagine_on and self.wm is not None:
+            T = self.T
+            dist, lifted, _ = imagine(self.wm, self.hand, T(ob["movable"][ws]), T(ob["fixed"][ws]), T(ob["tips"][ws]),
+                                      self.home[torch.as_tensor(ws, device=self.dev)], P, H=self.H)
+            gut = torch.as_tensor([r[2]["valence"] for r in rows], device=self.dev)
+            score = (dist + 0.05 * (~lifted).float() - 0.02 * gut).cpu().numpy()        # imagined progress + gut
+        else:
+            score = -np.array([r[2]["valence"] for r in rows]) + self.rng.uniform(0, 1e-3, len(rows))
+        for w in np.unique(ws):
+            i = int(np.flatnonzero(ws == w)[np.argmin(score[ws == w])])
+            self._adopt(w, P, i, ob)
+
+    def _plan(self, ps, sgs):
+        T = self.T
+        return Plan(face=torch.as_tensor(np.array([p["face"] for p in ps]), dtype=torch.long, device=self.dev),
+                    lat=T([p["lat"] for p in ps]), hfrac=T([p["hfrac"] for p in ps]),
+                    depth=T([p["depth"] for p in ps]), rate=T([p["rate"] for p in ps]),
+                    goal=T([s["goal"] for s in sgs]), carry_z=T([s["carry_z"] for s in sgs]),
+                    release=torch.as_tensor([s["release"] for s in sgs], device=self.dev),
+                    block=torch.as_tensor([s["block"] for s in sgs], dtype=torch.long, device=self.dev),
+                    use=torch.as_tensor(np.array([p["use"] for p in ps]), dtype=torch.bool, device=self.dev))
+
+    def _adopt(self, w, P, i, ob):
+        if self.plan is None:                                       # a plan for every world, filled as chosen
+            z = lambda x: x[:1].expand(self.E, *x.shape[1:]).clone()
+            self.plan = Plan(*[z(getattr(P, f)) for f in Plan.__dataclass_fields__])
+        for f in Plan.__dataclass_fields__:
+            getattr(self.plan, f)[w] = getattr(P, f)[i]
+        self.phase[w] = APPROACH; self.n_in[w] = 0
+        self.rest_z[w] = float(ob["movable"][w, int(P.block[i]), 5])
+        self.best_dist[w] = -np.inf; self.stall[w] = 0; self.attempts[w] += 1; self.idle[w] = False
+        self.rose[w] = False
+
+    def act(self, ob):
+        """Fingertip targets (E, 9) for this step; thinks first where there is no plan, where a subgoal was met, or
+        where frustration peaked."""
+        E = self.E
+        if self.plan is None:
+            self.think(ob, list(range(E)))
+        else:
+            again = [w for w in range(E) if not self.idle[w] and int(self.phase[w]) == DONE]
+            if again:
+                self.think(ob, again)
+        if self.plan is None:
+            return np.asarray(ob["tips"]).reshape(E, 9).astype(np.float32)
+        T = self.T; idx = torch.arange(E, device=self.dev)
+        blk = T(ob["movable"])[idx, self.plan.block]; tips = T(ob["tips"])
+        tgt, nxt, touching, metric = controller(self.phase, self.n_in, self.plan, blk, tips, self.home, self.rest_z)
+        self._feel(ob, blk, nxt, touching, metric)
+        tgt = tgt.cpu().numpy()
+        tgt[self.idle] = np.asarray(ob["tips"]).reshape(E, 9)[self.idle]
+        return tgt.astype(np.float32)
+
+    def _feel(self, ob, blk, nxt, touching, metric):
+        """Events and emotion: lift-off, slips and drops (squeeze harder, or start again), progress on the present
+        phase (a phase done is progress), frustration when it stalls."""
+        c = blk[:, POS].cpu().numpy(); goal = self.plan.goal.cpu().numpy(); ph = nxt.cpu().numpy()
+        mt = metric.cpu().numpy(); cur = self.phase.cpu().numpy()
+        dist = np.linalg.norm(c - goal, axis=-1); rest = self.rest_z.cpu().numpy()
+        for w in range(self.E):
+            if self.idle[w]:
+                continue
+            up = c[w, 2] > rest[w] + LIFTOFF
+            if up and not self.lifted_once[w]:
+                self.lifted_once[w] = True; self.events[w].append("lift-off")
+            p = int(ph[w])
+            if p in (LIFT, CARRY, LOWER) and int(touching[w].sum()) < 2 and self.n_in[w] > 3:
+                self.plan.depth[w] = min(float(self.plan.depth[w]) * 1.3 + 0.002, 0.03)       # a slip: squeeze harder
+                self.surprise[w] += 1; self.events[w].append("slip")
+            fell = (p == CARRY or (p == LIFT and self.rose[w])) and not up
+            if fell:                                                                             # dropped: start again
+                ph[w] = APPROACH; self.surprise[w] += 1; self.frustration[w] += 1; self.events[w].append("drop")
+                self.rose[w] = False
+            self.rose[w] |= bool(up and p in (LIFT, CARRY))
+            if int(ph[w]) != int(cur[w]) or mt[w] > self.best_dist[w] + 0.002:              # progress
+                self.best_dist[w] = -np.inf if int(ph[w]) != int(cur[w]) else mt[w]; self.stall[w] = 0
+                self.frustration[w] = max(self.frustration[w] - 0.05, 0)
+            else:
+                self.stall[w] += 1
+            if self.stall[w] >= self.patience:                                                  # no progress: frustration
+                self.frustration[w] += 1; self.stall[w] = 0; self.events[w].append("stuck")
+                self.temperature[w] = min(1.0, 0.25 * self.frustration[w])                     # the temperature of thought
+                ph[w] = DONE                                                                     # think again
+            if p == DONE and self.first_try[w] < 0:
+                self.first_try[w] = float(dist[w] < 0.02)
+        nxt = torch.as_tensor(ph, device=self.dev)
+        self.n_in = torch.where(nxt == self.phase, self.n_in + 1, torch.zeros_like(self.n_in)); self.phase = nxt
