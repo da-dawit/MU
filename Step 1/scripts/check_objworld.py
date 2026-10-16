@@ -14,6 +14,7 @@ import numpy as np
 import torch
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from step1.external import cw_objworld as OW                                    # noqa: E402
 
 torch.manual_seed(0); rng = np.random.default_rng(0)
@@ -102,5 +103,59 @@ reach_dot = float((far_xy @ toward).mean()); reach_cos = float(((far_xy @ toward
 res.append(ok(push_y > 0.002 and push_y > 2 * abs(push_x) and reach_dot > 0.002 and reach_cos > 0.7,
               f"planning: a hand on the block pushes it toward its goal ({push_y * 1000:+.1f} mm in y, {push_x * 1000:+.1f} "
               f"sideways), a far hand reaches for it first ({reach_dot * 1000:+.1f} mm toward it, cosine {reach_cos:.2f})"))
+# play (collect_objects5): any task through its layout; the hand gathers about the chosen object and moves it
+import collect_objects5 as CL                                                   # noqa: E402
+from step1.external import cw_objects as CO                                     # noqa: E402
+RK = ["time_left_for_task", "joint_positions", "joint_velocities", "end_effector_positions"]
+blk6 = lambda n: [f"{n}_{f}" for f in ("type", "size", "cartesian_position", "orientation", "linear_velocity", "angular_velocity")]
+blk4 = lambda n: [f"{n}_{f}" for f in ("type", "size", "cartesian_position", "orientation")]
+
+
+class FakeObjPool:
+    """Two blocks and two goals (stacking2's layout); the fingertips go where commanded; a block within 5 cm of the
+    hand moves with it."""
+    def __init__(self, n):
+        self.n, self.lay = n, CO.layout(RK, blk6("tool_block_1") + blk6("tool_block_2") + blk4("goal_block_1") + blk4("goal_block_2"))
+        self.masses = []
+
+    def __len__(self):
+        return self.n
+
+    def describe(self):
+        return self.lay
+
+    def reset(self):
+        O = np.zeros((self.n, self.lay.size), np.float32); L = self.lay.objects
+        for nm, xy in (("tool_block_1", (-0.1, 0.0)), ("tool_block_2", (0.1, 0.05)), ("goal_block_1", (0.0, -0.1)), ("goal_block_2", (0.0, -0.1))):
+            O[:, L[nm]["size"]] = 0.065; O[:, L[nm]["cartesian_position"]] = [*xy, 0.0325]; O[:, L[nm]["orientation"]] = [0, 0, 0, 1]
+        O[:, self.lay.robot["end_effector_positions"]] = np.tile([0.0, 0.1, 0.05], 3)
+        self.O = O; return O.copy()
+
+    def protocol(self, bench, names, seeds):
+        return self.reset()
+
+    def intervene_subset(self, idx, dicts):
+        self.masses += [d for d in dicts]; return np.ones(len(idx), bool), self.O[list(idx)]
+
+    def step(self, A):
+        tip = self.lay.robot["end_effector_positions"]; mv = (A - self.O[:, tip]).reshape(-1, 3, 3).mean(1)
+        hand = A.reshape(-1, 3, 3).mean(1)
+        for nm in ("tool_block_1", "tool_block_2"):
+            pos = self.lay.objects[nm]["cartesian_position"]
+            near = np.linalg.norm(self.O[:, pos][:, :2] - hand[:, :2], axis=1) < 0.05
+            self.O[near, pos] = self.O[near, pos] + mv[near]
+        self.O[:, tip] = A
+        return self.O.copy(), np.zeros(self.n), np.zeros(self.n, bool), [{} for _ in range(self.n)]
+
+
+fp = FakeObjPool(8)
+recP = CL.collect(fp, fp.describe(), np.random.default_rng(0), episodes=2, ep_len=60, log=lambda *x: None, task="stacking2",
+                  worlds=["P10"])
+movedP = np.abs(recP["mov2"][..., 3:6] - recP["mov"][..., 3:6]).sum(-1)
+res.append(ok(recP["mov"].shape == (2 * 60 * 8, 2, 16) and recP["cmd"].shape == (960, 9) and (movedP > 0).mean() > 0.2
+              and all(set(d) >= {"tool_block_1", "tool_block_2", "floor_friction"} for d in fp.masses)
+              and all(0.015 <= d["tool_block_1"]["mass"] <= 0.1 for d in fp.masses),
+              f"play: two blocks recorded through the layout; the hand moved a block in {(movedP > 0).mean():.0%} of steps; "
+              f"each episode drew every block's mass (15-100 g) and the frictions"))
 print(f"\n{sum(res)} of {len(res)} checks pass")
 sys.exit(0 if all(res) else 1)
