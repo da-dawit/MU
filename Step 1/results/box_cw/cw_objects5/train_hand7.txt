@@ -1,0 +1,28 @@
+15:02:02 pushing: 576000 training transitions from 2 plays
+15:02:02 picking: 576000 training transitions from 2 plays
+15:02:03 stacking2: 576000 training transitions from 2 plays
+15:02:03 pick_and_place: 576000 training transitions from 2 plays
+15:02:04 towers: 288000 training transitions from 1 plays
+15:02:04 general: 288000 training transitions from 1 plays
+15:02:06 creative_stacked_blocks: 288000 training transitions from 1 plays
+/root/igen_q/Step 1/scripts/train_hand5.py:62: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  step {step + 1}/{steps}: loss {float(loss):.4f} ({time.time() - t0:.0f}s)")
+15:02:19   step 2000/20000: loss 0.2680 (12s)
+15:02:32   step 4000/20000: loss 0.3038 (24s)
+15:02:44   step 6000/20000: loss 0.2766 (36s)
+15:02:55   step 8000/20000: loss 0.2668 (48s)
+15:03:06   step 10000/20000: loss 0.2680 (59s)
+15:03:16   step 12000/20000: loss 0.1681 (68s)
+15:03:26   step 14000/20000: loss 0.1326 (78s)
+15:03:34   step 16000/20000: loss 0.2710 (87s)
+15:03:42   step 18000/20000: loss 0.1436 (95s)
+15:03:51   step 20000/20000: loss 0.1631 (104s)
+15:03:51 pushing: the hand model explains 97% of how the fingertips depart from their commands on held-out play
+15:03:51 picking: the hand model explains 97% of how the fingertips depart from their commands on held-out play
+15:03:51 stacking2: the hand model explains 97% of how the fingertips depart from their commands on held-out play
+15:03:51 pick_and_place: the hand model explains 98% of how the fingertips depart from their commands on held-out play
+15:03:51 towers: the hand model explains 98% of how the fingertips depart from their commands on held-out play
+15:03:51 general: the hand model explains 99% of how the fingertips depart from their commands on held-out play
+15:03:51 creative_stacked_blocks: the hand model explains 99% of how the fingertips depart from their commands on held-out play
+15:03:51 saved results/cw_objects5/hand7.pt

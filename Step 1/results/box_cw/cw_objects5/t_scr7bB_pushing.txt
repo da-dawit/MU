@@ -1,0 +1,2 @@
+14:58:15 pushing objplan P0  : last fs 0.000 | 129s
+14:58:15 pushing objplan: mean last fs 0.000 over 1 protocols

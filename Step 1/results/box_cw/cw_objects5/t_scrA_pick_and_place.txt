@@ -1,0 +1,2 @@
+15:06:37 pick_and_place objplan P0  : last fs 0.000 | 13s
+15:06:37 pick_and_place objplan: mean last fs 0.000 over 1 protocols

@@ -1,0 +1,13 @@
+14:19:17 pushing safe       P0  : last fs 0.920 | think 1.08 | energy 0.92 | 240s
+14:22:12 pushing safe       P1  : last fs 0.926 | think 1.04 | energy 0.93 | 175s
+14:26:02 pushing safe       P2  : last fs 0.928 | think 1.15 | energy 0.92 | 231s
+14:30:12 pushing safe       P3  : last fs 0.927 | think 1.09 | energy 0.93 | 250s
+14:34:23 pushing safe       P4  : last fs 0.869 | think 1.24 | energy 0.87 | 251s
+14:38:36 pushing safe       P5  : last fs 0.871 | think 1.32 | energy 0.89 | 253s
+14:42:19 pushing safe       P6  : last fs 0.657 | think 1.47 | energy 0.64 | 223s
+14:45:54 pushing safe       P7  : last fs 0.876 | think 1.22 | energy 0.91 | 216s
+14:50:06 pushing safe       P8  : last fs 0.704 | think 1.56 | energy 0.66 | 252s
+14:54:53 pushing safe       P9  : last fs 0.574 | think 1.75 | energy 0.54 | 287s
+14:58:51 pushing safe       P10 : last fs 0.750 | think 1.28 | energy 0.70 | 238s
+15:02:53 pushing safe       P11 : last fs 0.671 | think 1.40 | energy 0.62 | 242s
+15:02:53 pushing safe: mean last fs 0.806, mean think 1.30

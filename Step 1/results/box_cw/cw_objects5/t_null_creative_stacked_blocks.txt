@@ -1,0 +1,6 @@
+14:08:56 creative_stacked_blocks null D0  : last fs 0.000 | 5s
+14:09:01 creative_stacked_blocks null D1  : last fs 0.000 | 6s
+14:09:06 creative_stacked_blocks null D2  : last fs 0.000 | 5s
+14:09:11 creative_stacked_blocks null D3  : last fs 0.006 | 5s
+14:09:15 creative_stacked_blocks null D4  : last fs 0.000 | 5s
+14:09:15 creative_stacked_blocks objplan: mean last fs 0.001 over 5 protocols

@@ -1,0 +1,2 @@
+15:25:25 towers: final fs {'D0': 0.2, 'D1': 0.2, 'D2': 0.2} -> results/cw_objects5/rollouts/towers_general_mind.gif (74s)
+15:26:42 general: final fs {'D0': 0.1, 'D1': 0.094, 'D2': 0.09} -> results/cw_objects5/rollouts/general_general_mind.gif (78s)

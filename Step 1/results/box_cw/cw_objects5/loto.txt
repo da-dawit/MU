@@ -1,0 +1,11 @@
+/root/igen_q/Step 1/scripts/train_objworld5.py:65: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  step {step + 1}/{steps}: loss {float(loss):.4f} ({time.time() - t0:.0f}s)")
+15:17:29 pushing: never seen, the model explains 78% of its motion (81% of lifts); having seen it, 78% (82%) | surprise at the impossible, unseen: push 0.59 contact 0.80 both 0.40 direction 0.97; seen: push 0.60 contact 0.78 both 0.39 direction 0.97 (5981 moments) | 193s
+15:20:20 picking: never seen, the model explains 85% of its motion (77% of lifts); having seen it, 86% (82%) | surprise at the impossible, unseen: push 0.60 contact 0.76 both 0.36 direction 0.97; seen: push 0.61 contact 0.76 both 0.38 direction 0.97 (7478 moments) | 171s
+15:23:24 stacking2: never seen, the model explains 84% of its motion (75% of lifts); having seen it, 86% (75%) | surprise at the impossible, unseen: push 0.64 contact 0.73 both 0.38 direction 0.96; seen: push 0.61 contact 0.74 both 0.36 direction 0.97 (8596 moments) | 184s
+15:26:51 pick_and_place: never seen, the model explains -900539% of its motion (-179127% of lifts); having seen it, 67% (71%) | surprise at the impossible, unseen: push 0.49 contact 0.51 both 0.00 direction 0.50; seen: push 0.56 contact 0.82 both 0.39 direction 0.97 (5883 moments) | 207s
+15:30:43 towers: never seen, the model explains -1066% of its motion (36% of lifts); having seen it, 51% (29%) | surprise at the impossible, unseen: push 0.34 contact 0.82 both 0.18 direction 0.80; seen: push 0.31 contact 0.82 both 0.15 direction 0.84 (2770 moments) | 232s
+15:35:46 general: never seen, the model explains 60% of its motion (27% of lifts); having seen it, 88% (94%) | surprise at the impossible, unseen: push 0.54 contact 0.65 both 0.23 direction 0.93; seen: push 0.67 contact 0.65 both 0.34 direction 0.97 (8629 moments) | 303s
+15:40:07 creative_stacked_blocks: never seen, the model explains 4% of its motion (-28% of lifts); having seen it, 96% (69%) | surprise at the impossible, unseen: push 0.26 contact 0.77 both 0.06 direction 0.75; seen: push 0.83 contact 0.31 both 0.17 direction 0.97 (20000 moments) | 261s
+15:40:07 mean over tasks: unseen -128756%, seen 79%

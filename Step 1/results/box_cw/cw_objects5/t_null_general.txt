@@ -1,0 +1,6 @@
+14:07:22 general null D0  : last fs 0.099 | 1s
+14:07:23 general null D1  : last fs 0.099 | 1s
+14:07:24 general null D2  : last fs 0.097 | 1s
+14:07:25 general null D3  : last fs 0.099 | 1s
+14:07:26 general null D4  : last fs 0.100 | 1s
+14:07:26 general objplan: mean last fs 0.099 over 5 protocols

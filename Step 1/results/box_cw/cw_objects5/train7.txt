@@ -1,18 +1,28 @@
-13:33:45 pushing: 288000 training transitions, 1 movable, 0 fixed objects
-13:33:45 picking: 288000 training transitions, 1 movable, 0 fixed objects
-13:33:46 stacking2: 288000 training transitions, 2 movable, 0 fixed objects
-13:33:46 pick_and_place: 288000 training transitions, 1 movable, 1 fixed objects
-13:33:46 towers: 288000 training transitions, 5 movable, 0 fixed objects
-13:33:47 general: 288000 training transitions, 5 movable, 0 fixed objects
-13:33:50 creative_stacked_blocks: 288000 training transitions, 24 movable, 0 fixed objects
+14:02:27 pushing: 288000 training transitions, 1 movable, 0 fixed objects
+14:02:27 picking: 288000 training transitions, 1 movable, 0 fixed objects
+14:02:27 stacking2: 288000 training transitions, 2 movable, 0 fixed objects
+14:02:27 pick_and_place: 288000 training transitions, 1 movable, 1 fixed objects
+14:02:28 towers: 288000 training transitions, 5 movable, 0 fixed objects
+14:02:29 general: 288000 training transitions, 5 movable, 0 fixed objects
+14:02:33 creative_stacked_blocks: 288000 training transitions, 24 movable, 0 fixed objects
 /root/igen_q/Step 1/scripts/train_objworld5.py:65: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
 Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
   log(f"  step {step + 1}/{steps}: loss {float(loss):.4f} ({time.time() - t0:.0f}s)")
-13:34:25   step 2000/20000: loss 0.9915 (34s)
-13:34:59   step 4000/20000: loss 0.0023 (68s)
-13:35:33   step 6000/20000: loss 0.3610 (102s)
-13:36:07   step 8000/20000: loss 0.0848 (136s)
-13:36:40   step 10000/20000: loss 0.0818 (169s)
-13:37:14   step 12000/20000: loss 0.0016 (203s)
-13:37:47   step 14000/20000: loss 0.6173 (236s)
-13:38:20   step 16000/20000: loss 0.3898 (269s)
+14:02:44   step 2000/20000: loss 0.8089 (11s)
+14:02:55   step 4000/20000: loss 0.0799 (22s)
+14:03:06   step 6000/20000: loss 0.5883 (33s)
+14:03:16   step 8000/20000: loss 0.2360 (43s)
+14:03:27   step 10000/20000: loss 0.2546 (53s)
+14:03:37   step 12000/20000: loss 0.0896 (63s)
+14:03:47   step 14000/20000: loss 0.7690 (74s)
+14:03:57   step 16000/20000: loss 0.5619 (84s)
+14:04:08   step 18000/20000: loss 0.1353 (94s)
+14:04:18   step 20000/20000: loss 0.7077 (105s)
+14:04:18 pushing: the model explains 78% of the objects' motion on held-out play, 82% of lifts
+14:04:18 picking: the model explains 86% of the objects' motion on held-out play, 82% of lifts
+14:04:18 stacking2: the model explains 86% of the objects' motion on held-out play, 75% of lifts
+14:04:18 pick_and_place: the model explains 67% of the objects' motion on held-out play, 71% of lifts
+14:04:18 towers: the model explains 51% of the objects' motion on held-out play, 29% of lifts
+14:04:18 general: the model explains 88% of the objects' motion on held-out play, 94% of lifts
+14:04:18 creative_stacked_blocks: the model explains 96% of the objects' motion on held-out play, 69% of lifts
+14:04:18 saved results/cw_objects5/objworld7.pt

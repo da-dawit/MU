@@ -1,0 +1,2 @@
+15:08:57 towers objplan D0  : last fs 0.200 | 53s
+15:08:57 towers objplan: mean last fs 0.200 over 1 protocols

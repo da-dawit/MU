@@ -1,0 +1,2 @@
+15:08:41 picking objplan P0  : last fs 0.000 | 47s
+15:08:41 picking objplan: mean last fs 0.000 over 1 protocols

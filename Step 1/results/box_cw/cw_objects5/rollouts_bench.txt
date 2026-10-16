@@ -1,0 +1,4 @@
+15:22:39 pushing: final fs {'P0': 0.576, 'P6': 0.0, 'P11': 0.0} -> results/cw_objects5/rollouts/pushing_general_mind.gif (64s)
+15:23:55 picking: final fs {'P0': 0.0, 'P6': 0.0, 'P11': 0.0} -> results/cw_objects5/rollouts/picking_general_mind.gif (76s)
+15:25:06 stacking2: final fs {'P0': 0.292, 'P6': 0.025, 'P11': 0.204} -> results/cw_objects5/rollouts/stacking2_general_mind.gif (71s)
+15:26:19 pick_and_place: final fs {'P0': 0.0, 'P6': 0.0, 'P11': 0.0} -> results/cw_objects5/rollouts/pick_and_place_general_mind.gif (73s)

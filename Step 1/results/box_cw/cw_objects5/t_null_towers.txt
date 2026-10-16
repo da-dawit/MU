@@ -1,0 +1,6 @@
+14:05:51 towers null D0  : last fs 0.200 | 1s
+14:05:52 towers null D1  : last fs 0.200 | 1s
+14:05:53 towers null D2  : last fs 0.200 | 1s
+14:05:53 towers null D3  : last fs 0.200 | 1s
+14:05:54 towers null D4  : last fs 0.200 | 1s
+14:05:54 towers objplan: mean last fs 0.200 over 5 protocols

@@ -1,0 +1,2 @@
+15:15:42 creative_stacked_blocks objplan D0  : last fs 0.209 | 277s
+15:15:42 creative_stacked_blocks objplan: mean last fs 0.209 over 1 protocols

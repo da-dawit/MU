@@ -1,0 +1,2 @@
+15:21:11 stacking2 objplan P0  : last fs 0.228 | 97s
+15:21:11 stacking2 objplan: mean last fs 0.228 over 1 protocols

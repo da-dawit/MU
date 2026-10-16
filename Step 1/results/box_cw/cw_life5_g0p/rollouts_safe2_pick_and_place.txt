@@ -1,0 +1,1 @@
+{"task": "pick_and_place", "pick": "first", "worlds": {"P0": 0, "P6": 0, "P11": 0}, "final": {"fixed": {"P0": 0.0, "P6": 0.0, "P11": 0.0}, "emotion": {"P0": 0.0, "P6": 0.0, "P11": 0.0}}, "scored": {"P0": {"emotion": null, "fixed": null}, "P6": {"emotion": null, "fixed": null}, "P11": {"emotion": null, "fixed": null}}}

@@ -1,0 +1,1 @@
+15:31:08 creative_stacked_blocks: final fs {'D0': 0.324, 'D1': 0.29, 'D2': 0.055} -> results/cw_objects5/rollouts/creative_stacked_blocks_general_mind.gif (262s)

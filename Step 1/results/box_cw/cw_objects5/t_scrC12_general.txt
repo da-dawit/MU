@@ -1,0 +1,2 @@
+15:24:05 general objplan D0  : last fs 0.117 | 116s
+15:24:05 general objplan: mean last fs 0.117 over 1 protocols
