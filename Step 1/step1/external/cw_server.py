@@ -132,9 +132,14 @@ def main():
             elif cmd == "start_state":
                 ok, obs = env.set_starting_state(toarray(arg)); reply((bool(ok), tolist(obs)))
             elif cmd == "new_goal":                       # a new goal from the task's own sampler (ADR-E54; for tasks
-                np.random.seed(int(arg))                     # with no benchmark protocols), seeded for pairing
-                d = env.sample_new_goal()
-                ok, obs = env.do_intervention(d)
+                ok, obs = False, None                        # with no benchmark protocols), seeded for pairing; a goal
+                for k in range(5):                           # it cannot place (towers) returns no observation: draw
+                    np.random.seed(int(arg) + 7919 * k)      # again, up to five times, then keep the reset world
+                    ok, obs = env.do_intervention(env.sample_new_goal())
+                    if ok and obs is not None:
+                        break
+                if obs is None:
+                    obs = env.reset()
                 reply([bool(ok), tolist(obs)])
             elif cmd == "describe":                       # the task's own observation keys (ADR-E54): which objects,
                 reply([list(task._task_robot_observation_keys),   # movable, fixed or goal (step1/external/cw_objects.py)

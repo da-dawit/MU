@@ -23,7 +23,7 @@ from step1.external.cw_objects import objects                                   
 
 PROTOCOLS = [f"P{i}" for i in range(12)]
 BENCH = {"pushing", "picking", "pick_and_place", "stacking2"}   # tasks with CausalWorld's benchmark protocols
-GOALS = [f"G{i}" for i in range(5)]                             # elsewhere: five draws of the task's own goals
+GOALS = [f"D{i}" for i in range(5)]                             # elsewhere: the default structure, five physics draws
 LOW = np.array([-0.5, -0.5, 0.0] * 3, np.float32); HIGH = np.array([0.5, 0.5, 0.5] * 3, np.float32)
 
 
@@ -34,10 +34,14 @@ def load_model(path, dev):
 
 
 def run(pool, lay, wm, task, pr, seeds, ep, dev, rng, plan_kw=None, null=False):
-    """One protocol's episodes in every world of the pool (or, for a task without protocols, worlds with new goals
-    from its own sampler, pr = 'G<k>'): the last fractional success per world."""
-    if pr.startswith("G"):
-        _, O = pool.new_goals(seeds)
+    """One protocol's episodes in every world of the pool (or, for a task without protocols, its default structure with
+    each world's physics drawn from its seed, pr = 'D<k>'): the last fractional success per world."""
+    if pr.startswith("D"):                                 # the default structure (a new goal is another structure,
+        O = pool.reset()                                   # with another number of blocks: OBS 5.151); every world
+        import collect_objects5 as CL                      # its own masses and frictions, drawn from its seed
+        draws = [CL.physics_draws(lay, 1, np.random.default_rng(s_), ["A" if s_ % 2 else "B"])[0] for s_ in seeds]
+        ok, O2 = pool.intervene_subset(list(range(len(pool))), draws)
+        O = np.where(np.asarray(ok, bool)[:, None], O2, O)
     else:
         O = pool.protocol(task, [pr] * len(pool), seeds)
     fs = np.zeros(len(pool))

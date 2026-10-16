@@ -91,8 +91,9 @@ def collect(pool, lay, rng, episodes, ep_len, log=print, task=None, worlds=None)
             O = pool.protocol(task, names, seeds)                               # numpy 2's str_
             spaces = [WORLD_SPACE.get(w, "A") for w in names]
         else:                                                                   # no protocols (towers, general, ...):
-            _, O = pool.new_goals(seeds)                                        # the task's own goals, drawn anew
-            spaces = list(rng.choice(["A", "B"], n))
+            O = pool.reset()                                                    # the default structure (a new goal is a
+            spaces = list(rng.choice(["A", "B"], n))                            # new structure with another number of
+                                                                                # blocks: OBS 5.151), physics drawn
         ok, O2 = pool.intervene_subset(list(range(n)), physics_draws(lay, n, rng, spaces))
         refused += int((~np.asarray(ok, bool)).sum())
         O = np.where(np.asarray(ok, bool)[:, None], O2, O) if O2 is not None else O
