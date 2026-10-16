@@ -13,6 +13,12 @@ Commands:
                                            the part from the cube}
   ("intervene", dict)                   -> (ok, obs)          do_intervention (lost on the next reset)
   ("start_state", dict)                 -> (ok, obs)          set_starting_state (kept across resets)
+  ("rest", None)                        -> obs: the robot at its rest pose, where the four benchmark tasks start (towers,
+                                           general and creative_stacked_blocks start it raised, its fingers straight up,
+                                           where the fingertips' inverse kinematics is singular: OBS 5.151)
+  ("physics", dict)                     -> (ok, obs): masses and frictions set on the stage directly. They change no
+                                           geometry, so CausalWorld's stage-feasibility check (which refuses every change
+                                           while drop-placed blocks touch: general, creative_stacked_blocks) is not run
   ("new_goal", seed)                    -> [ok, obs]: env.sample_new_goal() under numpy seed `seed`, applied (do_intervention)
   ("describe", None)                    -> [robot observation keys, stage observation keys]: the flat observation's
                                            layout, robot first, then each object's fields (cw_objects.layout; ADR-E54)
@@ -131,6 +137,16 @@ def main():
                 ok, obs = env.do_intervention(toarray(arg)); last_obs = obs; reply((bool(ok), tolist(obs)))
             elif cmd == "start_state":
                 ok, obs = env.set_starting_state(toarray(arg)); reply((bool(ok), tolist(obs)))
+            elif cmd == "rest":
+                rob = env.get_robot()
+                rob.reset_state(joint_positions=rob.get_rest_pose()[0], joint_velocities=np.zeros(9))
+                last_obs = env._task.filter_structured_observations(); reply(tolist(last_obs))
+            elif cmd == "physics":
+                try:
+                    env._task._stage.apply_interventions(toarray(arg)); ok = True
+                except Exception:
+                    ok = False
+                last_obs = env._task.filter_structured_observations(); reply((ok, tolist(last_obs)))
             elif cmd == "new_goal":                       # a new goal from the task's own sampler (ADR-E54; for tasks
                 ok, obs = False, None                        # with no benchmark protocols), seeded for pairing; a goal
                 for k in range(5):                           # it cannot place (towers) returns no observation: draw

@@ -6960,3 +6960,62 @@ stacking2 from a model that knows walls and second blocks.
 - **O2.** The object planner, with no emotion, scores above 0.05 on pick-and-place's P0 (MU v4: 0.003), and at least
   0.3 on stacking2. Otherwise the model or the planner is not yet enough, and the numbers say which.
 
+
+### 5.151 Safe improvement buys +0.046 at κ 2; the object planner alone is not enough; the harder tasks needed a body at rest (2026-10-16)
+
+Box 183.89.209.74 (RTX PRO 6000). The queue of 5.150, with failures fixed on the way.
+
+**Fixed during the run:**
+1. **numpy 2 strings.** Protocol names drawn by numpy 2 are `str_`, which the simulator's numpy 1 cannot unpickle (EOFError). They are now sent as plain `str`.
+2. **Refused physics.** 1,129 of 1,280 physics draws were refused. A protocol's world accepts only its own space's values (P10: A, P11: B). Draws now stay within each world's space.
+3. **Reach weight.** At w_reach 0.5 the planner exploited the model where play never was, moved the hand away, and scored 0 on pushing's P0. At 2 the hand reaches first: 4 worlds 0.57 (0.64 at 5). It was set once on pushing's P0 and kept for every task. The 0.5 tests are kept in `objplan_w05/`.
+4. **Variable structure.** In towers, general and creative_stacked_blocks, `sample_new_goal` builds another structure, with another number of blocks (towers' observation runs from 140 to 588 numbers). These tasks now keep their default structure, and each world draws its physics from its seed (D0–D4).
+5. **Raised start.** Towers and general start the robot raised (`joint_positions_raised`: fingers straight up, all three tips bunched 27 cm above the centre), where the fingertips' inverse kinematics is singular. Small downward commands barely move them, and some tips rise. In play the hand stayed 13 cm from every block, and towers' blocks moved 0.00 mm a step.
+   - Every episode of a task without protocols now starts at the robot's rest pose, where the four benchmark tasks start (server `rest`). Teleporting there hits no block: start-up motion is identical with and without it, since general's dropped blocks and creative's collapsing 8-level stack settle on their own.
+   - Masses and frictions are set directly (server `physics`). CausalWorld refused all 2,560 draws in general and creative: its feasibility check steps the simulation and fails while the drop-placed blocks touch. Mass and friction change no geometry, and the simulator reads back exactly the drawn values.
+6. **Play that never touched small blocks.** `ObjectBabble` pulled each fingertip a third of the way toward the object's centre each step. The fingertips stop about 1 cm short of a downward command, so they settled about 5 cm up. That is on a 6.5 cm cube's side, but above towers' 3.5 cm blocks: a block moved in 1.6% of towers' play steps, and the grasp reflex (which needs all three tips gathered) almost never fired.
+   - Now each tip gathers to a spot beside the object at the object's own height, 1 cm off its face, commanded straight there (gain 1).
+   - One rule for every task. A block moves in this share of play steps: towers 31% (was 1.6%), pushing 48% (26%), general 58% (15%). Lifts roughly double.
+7. **Seeds.** Play seeded each task by Python's `hash(task)`, which differs between processes. It now uses crc32.
+
+**S1, safe improvement** (committee mind `cw_life5_g0p`, pushing, 12 protocols × 50 worlds, paired with the fixed arm's j = 0–49):
+
+| arm | mean last fs | think | energy | − fixed [95% CI] | protocols worse |
+|---|---|---|---|---|---|
+| fixed | 0.789 | 1.00 | 0.79 | | |
+| emotion | 0.815 | 2.91 | 0.78 | +0.025 [−0.003, +0.053] | 3/12 |
+| rule | 0.812 | 3.48 | 0.78 | +0.022 [−0.003, +0.049] | 4/12 |
+| safe κ 1 | 0.804 | 2.51 | 0.80 | +0.014 [−0.015, +0.043] | 4/12 (P9 −0.071) |
+| **safe κ 2** | **0.835** | **1.46** | **0.83** | **+0.046 [+0.018, +0.073]** | **1/12 (P0 −0.015)** |
+
+- **Verdict:** κ 1 fails S1. κ 2 passes it: the first significant gain of the committee mind over fixed acts, worse on only one protocol, by 0.015.
+- It thinks half as much as unconstrained emotion (1.46 vs 2.91), and it beats κ 1 by +0.032 [+0.004, +0.059].
+- Against emotion it is +0.021 [−0.008, +0.048]; against the rule, +0.024 [−0.002, +0.050]; on the five hard protocols, 0.713 against fixed-deep's 0.693.
+- **Caveat:** κ was chosen from two values on these same seeds. It needs confirming on fresh seeds (j = 50–99, which pair with the fixed arm's second half).
+
+**O1, the object world model** (four tasks' play, held-out tenth):
+
+| | pushing | picking | stacking2 | pick-and-place |
+|---|---|---|---|---|
+| motion explained | 83% | 90% | 90% | 73% |
+| lifts explained | 85% | 84% | 79% | 75% |
+
+Lifts pass (≥ 50%) everywhere. Motion passes (≥ 80%) in three of four; pick-and-place, with its wall, misses at 73%.
+
+**O2, the object planner alone** (no emotion, an imagined hand that goes where it is commanded):
+
+| task | mean | per protocol |
+|---|---|---|
+| pushing | 0.423 | P0 0.646 … P6 0.189, P10 0.168 (MU: 0.852; published best: 0.804) |
+| picking | 0.032 | 0 on P0–P4; P5 0.128, P7 0.135 (MU: 0.052) |
+| stacking2 | 0.136 | P5 0.316, P7 0.274, P10 0.241 (MU zero-shot: 0.421; published: 0.330) |
+| pick-and-place | 0.000 | 0 on all 12 |
+
+- **Refuted.** The model predicts play well, but a planner that imagines a perfect hand cannot use it to lift.
+- The real fingertips lag and stop about 1 cm short of a downward command (fix 6), and six steps of CEM over nine numbers find no grasp.
+- What is missing is the body: a learned model of how one's own fingertips answer a command (in play's record: tips, command, next tips), and a grasp. MU's own learned body is the ADR-E54 item that supplies both.
+
+**Running:**
+- Play in all seven tasks with the new rule (into `play2/`; the first model's record is kept).
+- One model from the seven tasks (`objworld7.pt`).
+- The object planner, and a still hand (the floor), on towers, general and creative_stacked_blocks: five physics draws × 20 worlds each (`run_queue_cw5_hard2.sh`).

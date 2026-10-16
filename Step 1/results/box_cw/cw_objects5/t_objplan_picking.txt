@@ -1,0 +1,13 @@
+13:03:56 picking objplan P0  : last fs 0.000 | 124s
+13:06:02 picking objplan P1  : last fs 0.000 | 125s
+13:08:05 picking objplan P2  : last fs 0.000 | 123s
+13:10:09 picking objplan P3  : last fs 0.000 | 124s
+13:12:11 picking objplan P4  : last fs 0.000 | 122s
+13:14:16 picking objplan P5  : last fs 0.128 | 125s
+13:16:23 picking objplan P6  : last fs 0.032 | 127s
+13:18:27 picking objplan P7  : last fs 0.135 | 124s
+13:20:33 picking objplan P8  : last fs 0.037 | 126s
+13:22:38 picking objplan P9  : last fs 0.026 | 125s
+13:24:41 picking objplan P10 : last fs 0.025 | 123s
+13:26:44 picking objplan P11 : last fs 0.003 | 123s
+13:26:45 picking objplan: mean last fs 0.032 over 12 protocols

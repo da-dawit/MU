@@ -1,0 +1,12 @@
+13:29:33 stacking2 objplan P0  : last fs 0.078 | 144s
+13:31:29 stacking2 objplan P1  : last fs 0.076 | 116s
+13:32:55 stacking2 objplan P2  : last fs 0.038 | 87s
+13:34:09 stacking2 objplan P4  : last fs 0.190 | 74s
+13:35:40 stacking2 objplan P5  : last fs 0.316 | 91s
+13:37:11 stacking2 objplan P6  : last fs 0.077 | 91s
+13:38:36 stacking2 objplan P7  : last fs 0.274 | 85s
+13:39:49 stacking2 objplan P8  : last fs 0.063 | 73s
+13:41:02 stacking2 objplan P9  : last fs 0.062 | 73s
+13:42:02 stacking2 objplan P10 : last fs 0.241 | 59s
+13:42:24 stacking2 objplan P11 : last fs 0.075 | 22s
+13:42:24 stacking2 objplan: mean last fs 0.136 over 11 protocols

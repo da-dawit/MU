@@ -5,14 +5,17 @@
 
 Each episode starts from a P10 or P11 world (every variable drawn in space A or B), and its physics is drawn anew
 within that space (every movable object's mass 15-45 g or 45-100 g, floor and stage friction 0.3-0.6 or 0.6-0.8), so
-the model meets light and heavy, sticky and slippery objects. The hand babbles around
+the model meets light and heavy, sticky and slippery objects. A task without protocols (towers, general,
+creative_stacked_blocks) starts from its default structure with the robot at its rest pose, as the benchmark tasks do
+(their generators start it raised, where the fingertips' inverse kinematics is singular and play never reached a block),
+and its physics is set directly (OBS 5.151). The hand babbles around
 one movable object chosen per episode (ObjectBabble): it gathers the fingertips about it, wanders smoothly, and now and
 then a grasp reflex closes on it and rises, so held, lifted and slipping objects are all in the record.
 Writes <out>/<task>.npz: mov, fix, tips, cmd, mov2, tips2 (one row per step and world) and the objects' names.
 """
 from __future__ import annotations
 
-import argparse, os, sys, time
+import argparse, os, sys, time, zlib
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -29,10 +32,16 @@ STEP = 0.02                                               # the largest fingerti
 class ObjectBabble:
     """The hand's play with one object (chosen per episode): a smooth random walk of the fingertips, pulled to gather
     about the object when far from it, and a grasp reflex (closing past its side faces, then rising) that fires now and
-    then once gathered. Nothing in it is task-specific: it reads the objects, not the task."""
+    then once gathered. Nothing in it is task-specific: it reads the objects, not the task. Each fingertip gathers to a
+    spot beside the object at the object's own height, a centimetre off its face (within `margin` of it), commanded
+    straight there (gain 1, at most STEP a step). The first play (beside=False, gain=0.3) pulled the tips a third of the
+    way toward the object's centre each step; the fingertips stop about a centimetre short of a downward command, so
+    they settled some 5 cm up: on a 6.5 cm cube's side, but above towers' 3.5 cm blocks (a block moved in 1.6% of steps;
+    now 31%, and pushing 48%, general 58%): OBS 5.151."""
 
-    def __init__(self, E, rng, keep=0.9, sd=0.006, reflex=0.04):
-        self.E, self.rng, self.keep, self.sd, self.reflex = E, rng, keep, sd, reflex
+    def __init__(self, E, rng, keep=0.9, sd=0.006, reflex=0.04, margin=0.0275, beside=True, gain=1.0):
+        self.E, self.rng, self.keep, self.sd, self.reflex, self.margin = E, rng, keep, sd, reflex, margin
+        self.beside, self.gain = beside, gain
         self.reset(1)
 
     def reset(self, n_movable):
@@ -48,16 +57,21 @@ class ObjectBabble:
         if ob["movable"].shape[1]:
             o = ob["movable"][np.arange(E), self.target]                                    # (E, 16)
             c, h = o[:, 3:6], o[:, 0] / 2
-            far = np.linalg.norm(tips - c[:, None], axis=-1, keepdims=True) > 0.06
-            mv = np.where(far, np.clip((c[:, None] - tips) * 0.3, -STEP, STEP), mv)
+            rel = tips - c[:, None]; flat = rel.copy(); flat[..., 2] = 0
+            u = flat / np.maximum(np.linalg.norm(flat, axis=-1, keepdims=True), 1e-3)
+            if self.beside:                     # a spot beside the object at its own height, a centimetre off its face
+                spot = c[:, None] + u * (h + 0.01)[:, None, None]; spot[..., 2] = c[:, None, 2]
+                far = np.linalg.norm(tips - spot, axis=-1, keepdims=True) > self.margin
+            else:                               # the first play (2026-10-16, gain 0.3): toward the centre
+                spot = c[:, None]
+                far = np.linalg.norm(tips - c[:, None], axis=-1, keepdims=True) > (h + self.margin)[:, None, None]
+            mv = np.where(far, np.clip((spot - tips) * self.gain, -STEP, STEP), mv)
             fire = (self.phase == 0) & ~far[:, :, 0].any(1) & (self.rng.uniform(0, 1, E) < self.reflex)
             self.phase[fire] = 1; self.t[fire] = 0
             self.depth[fire] = self.rng.uniform(0.0, 0.014, int(fire.sum()))
             self.rise[fire] = self.rng.uniform(0.0, 0.01, int(fire.sum()))
             on = self.phase > 0
             if on.any():
-                rel = tips - c[:, None]; flat = rel.copy(); flat[..., 2] = 0
-                u = flat / np.maximum(np.linalg.norm(flat, axis=-1, keepdims=True), 1e-3)
                 side = c[:, None] + u * (h - self.depth)[:, None, None]; side[..., 2] = c[:, None, 2]
                 side[..., 2] += np.where(self.phase == 2, self.rise * np.maximum(self.t - 12, 0), 0)[:, None]
                 mv = np.where(on[:, None, None], np.clip(side - tips, -STEP, STEP), mv)
@@ -90,11 +104,12 @@ def collect(pool, lay, rng, episodes, ep_len, log=print, task=None, worlds=None)
         if names:                                                               # simulator's numpy 1 cannot unpickle
             O = pool.protocol(task, names, seeds)                               # numpy 2's str_
             spaces = [WORLD_SPACE.get(w, "A") for w in names]
+            ok, O2 = pool.intervene_subset(list(range(n)), physics_draws(lay, n, rng, spaces))
         else:                                                                   # no protocols (towers, general, ...):
-            O = pool.reset()                                                    # the default structure (a new goal is a
+            pool.reset(); O = pool.rest()                                       # the default structure (a new goal is a
             spaces = list(rng.choice(["A", "B"], n))                            # new structure with another number of
-                                                                                # blocks: OBS 5.151), physics drawn
-        ok, O2 = pool.intervene_subset(list(range(n)), physics_draws(lay, n, rng, spaces))
+            ok, O2 = pool.physics_subset(list(range(n)), physics_draws(lay, n, rng, spaces))   # blocks), the robot
+                                                                                # at rest, physics set directly: OBS 5.151
         refused += int((~np.asarray(ok, bool)).sum())
         O = np.where(np.asarray(ok, bool)[:, None], O2, O) if O2 is not None else O
         babble.reset(len(lay.names("movable")))
@@ -126,7 +141,7 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     log = lambda *x: print(time.strftime("%H:%M:%S"), *x, flush=True)
     for task in a.tasks.split(","):
-        rng = np.random.default_rng(a.seed + hash(task) % 1000)
+        rng = np.random.default_rng(a.seed + zlib.crc32(task.encode()) % 1000)   # str hash() differs per process
         pool = CWPool(a.n, {"task_generator_id": task}, P.WORLD)
         lay = pool.describe()
         log(f"{task}: movable {lay.names('movable')}, fixed {lay.names('fixed')}, goals {lay.names('goal')}")

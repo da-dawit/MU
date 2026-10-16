@@ -1,0 +1,22 @@
+12:45:46 pushing: 288000 training transitions, 1 movable, 0 fixed objects
+12:45:46 picking: 288000 training transitions, 1 movable, 0 fixed objects
+12:45:46 stacking2: 288000 training transitions, 2 movable, 0 fixed objects
+12:45:46 pick_and_place: 288000 training transitions, 1 movable, 1 fixed objects
+/root/igen_q/Step 1/scripts/train_objworld5.py:65: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  step {step + 1}/{steps}: loss {float(loss):.4f} ({time.time() - t0:.0f}s)")
+12:46:25   step 2000/20000: loss 0.2687 (37s)
+12:47:02   step 4000/20000: loss 0.5094 (74s)
+12:47:36   step 6000/20000: loss 0.2054 (108s)
+12:48:12   step 8000/20000: loss 0.4307 (144s)
+12:48:49   step 10000/20000: loss 0.3173 (181s)
+12:49:25   step 12000/20000: loss 0.4557 (218s)
+12:50:02   step 14000/20000: loss 0.5342 (254s)
+12:50:37   step 16000/20000: loss 0.3089 (289s)
+12:51:14   step 18000/20000: loss 0.2458 (326s)
+12:51:51   step 20000/20000: loss 0.5160 (363s)
+12:51:51 pushing: the model explains 83% of the objects' motion on held-out play, 85% of lifts
+12:51:51 picking: the model explains 90% of the objects' motion on held-out play, 84% of lifts
+12:51:51 stacking2: the model explains 90% of the objects' motion on held-out play, 79% of lifts
+12:51:51 pick_and_place: the model explains 73% of the objects' motion on held-out play, 75% of lifts
+12:51:51 saved results/cw_objects5/objworld.pt

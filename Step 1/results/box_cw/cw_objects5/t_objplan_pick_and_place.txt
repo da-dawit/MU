@@ -1,0 +1,13 @@
+13:32:30 pick_and_place objplan P0  : last fs 0.000 | 96s
+13:33:42 pick_and_place objplan P1  : last fs 0.000 | 72s
+13:35:10 pick_and_place objplan P2  : last fs 0.000 | 87s
+13:36:41 pick_and_place objplan P3  : last fs 0.000 | 91s
+13:38:13 pick_and_place objplan P4  : last fs 0.000 | 91s
+13:39:27 pick_and_place objplan P5  : last fs 0.000 | 75s
+13:40:41 pick_and_place objplan P6  : last fs 0.000 | 74s
+13:41:54 pick_and_place objplan P7  : last fs 0.000 | 73s
+13:42:18 pick_and_place objplan P8  : last fs 0.000 | 23s
+13:42:34 pick_and_place objplan P9  : last fs 0.000 | 16s
+13:42:48 pick_and_place objplan P10 : last fs 0.000 | 14s
+13:43:02 pick_and_place objplan P11 : last fs 0.000 | 14s
+13:43:02 pick_and_place objplan: mean last fs 0.000 over 12 protocols

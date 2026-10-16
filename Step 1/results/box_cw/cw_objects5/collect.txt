@@ -1,0 +1,8 @@
+12:42:33 pushing: movable ['tool_block'], fixed [], goals ['goal_block']
+12:43:19 pushing: 320000 transitions in 46s; objects moved 0.91 mm a step on average; physics refused 1129
+12:43:20 picking: movable ['tool_block'], fixed [], goals ['goal_block']
+12:44:06 picking: 320000 transitions in 46s; objects moved 1.21 mm a step on average; physics refused 1127
+12:44:07 stacking2: movable ['tool_block_1', 'tool_block_2'], fixed [], goals ['goal_block_1', 'goal_block_2']
+12:44:57 stacking2: 320000 transitions in 50s; objects moved 0.85 mm a step on average; physics refused 1224
+12:44:58 pick_and_place: movable ['tool_block'], fixed ['obstacle'], goals ['goal_block']
+12:45:44 pick_and_place: 320000 transitions in 46s; objects moved 0.70 mm a step on average; physics refused 1154

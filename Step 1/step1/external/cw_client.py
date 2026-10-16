@@ -158,6 +158,19 @@ class CWPool:
         return np.array([o[0] for o in out]), (self._seen(np.stack([np.asarray(o[1], np.float32) for o in out]), idx)
                                                 if out else None)
 
+    def rest(self):
+        """Every simulator's robot at its rest pose (where the four benchmark tasks start; cw_server "rest"): obs."""
+        out = self._all("rest", [None] * len(self.w))
+        return self._seen(np.stack([np.asarray(o, np.float32) for o in out]), range(len(self.w)))
+
+    def physics_subset(self, idx, dicts):
+        """Masses and frictions set directly on some workers (cw_server "physics": no feasibility check, as they change
+        no geometry): returns their (ok, obs)."""
+        for i, d in zip(idx, dicts):
+            self.w[i].send("physics", d)
+        out = [self.w[i].recv() for i in idx]
+        return np.array([o[0] for o in out]), self._seen(np.stack([np.asarray(o[1], np.float32) for o in out]), idx)
+
     def protocol(self, bench, names, seeds):
         """Reset every simulator under a CausalWorld evaluation protocol (names[i], numpy seed seeds[i])."""
         out = self._all("protocol", [{"bench": bench, "name": n, "seed": int(s)} for n, s in zip(names, seeds)])

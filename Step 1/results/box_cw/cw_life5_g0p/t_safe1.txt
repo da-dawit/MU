@@ -1,0 +1,18 @@
+W1016 12:41:48.822000 2200 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] torch._dynamo hit config.recompile_limit (8)
+W1016 12:41:48.822000 2200 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8]    function: 'step' (/root/igen_q/Step 1/scripts/../step1/external/cw_mu2.py:236)
+W1016 12:41:48.822000 2200 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8]    last reason: 0/7: tensor 'a' size mismatch at index 1. expected 6400, actual 1600
+W1016 12:41:48.822000 2200 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] To log all recompilation reasons, use TORCH_LOGS="recompiles".
+W1016 12:41:48.822000 2200 site-packages/torch/_dynamo/convert_frame.py:1743] [0/8] To diagnose recompilation issues, see https://docs.pytorch.org/docs/main/user_guide/torch_compiler/compile/programming_model.recompilation.html
+12:44:36 pushing safe       P0  : last fs 0.966 | think 2.24 | energy 0.97 | 317s
+12:50:06 pushing safe       P1  : last fs 0.956 | think 2.64 | energy 0.95 | 330s
+12:56:11 pushing safe       P2  : last fs 0.928 | think 2.74 | energy 0.95 | 365s
+13:01:58 pushing safe       P3  : last fs 0.897 | think 2.39 | energy 0.93 | 347s
+13:07:37 pushing safe       P4  : last fs 0.866 | think 2.38 | energy 0.90 | 339s
+13:12:58 pushing safe       P5  : last fs 0.909 | think 2.31 | energy 0.94 | 321s
+13:18:54 pushing safe       P6  : last fs 0.637 | think 2.57 | energy 0.63 | 356s
+13:24:55 pushing safe       P7  : last fs 0.874 | think 2.48 | energy 0.92 | 362s
+13:30:07 pushing safe       P8  : last fs 0.619 | think 2.53 | energy 0.62 | 312s
+13:33:42 pushing safe       P9  : last fs 0.469 | think 2.56 | energy 0.46 | 215s
+13:38:14 pushing safe       P10 : last fs 0.792 | think 2.60 | energy 0.74 | 272s
+13:41:56 pushing safe       P11 : last fs 0.733 | think 2.67 | energy 0.64 | 221s
+13:41:56 pushing safe: mean last fs 0.804, mean think 2.51

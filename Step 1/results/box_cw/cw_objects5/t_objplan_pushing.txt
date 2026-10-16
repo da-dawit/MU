@@ -1,0 +1,13 @@
+13:03:06 pushing objplan P0  : last fs 0.646 | 119s
+13:05:13 pushing objplan P1  : last fs 0.574 | 127s
+13:07:17 pushing objplan P2  : last fs 0.491 | 124s
+13:09:20 pushing objplan P3  : last fs 0.501 | 123s
+13:11:23 pushing objplan P4  : last fs 0.570 | 124s
+13:13:27 pushing objplan P5  : last fs 0.493 | 123s
+13:15:34 pushing objplan P6  : last fs 0.189 | 127s
+13:17:38 pushing objplan P7  : last fs 0.466 | 124s
+13:19:43 pushing objplan P8  : last fs 0.291 | 125s
+13:21:50 pushing objplan P9  : last fs 0.238 | 127s
+13:23:54 pushing objplan P10 : last fs 0.168 | 124s
+13:25:55 pushing objplan P11 : last fs 0.455 | 122s
+13:25:56 pushing objplan: mean last fs 0.423 over 12 protocols
