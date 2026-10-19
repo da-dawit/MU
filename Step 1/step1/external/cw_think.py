@@ -26,7 +26,7 @@ The pieces:
 """
 from __future__ import annotations
 
-import itertools, math
+import itertools, math, os
 from dataclasses import dataclass
 
 import numpy as np
@@ -39,6 +39,8 @@ TOUCH = 0.002          # a fingertip touches a surface when its gap is below thi
 LIFTOFF = 0.005        # a block has left its support when it is this far above where it rested (m)
 STEP = 0.02            # the largest fingertip move per control step, as in play (m)
 CLEAR = 0.02           # how far outside a face the fingertips gather before closing (m)
+VIGOR = float(os.environ.get("MU3_VIGOR", "0.15"))   # how fast the pull grows while a block will not rise
+COUPLE = float(os.environ.get("MU3_COUPLE", "0.5"))  # how much the squeeze grows with the pull (grip-load coupling)
 APPROACH, CLOSE, LIFT, CARRY, LOWER, RELEASE, DONE = range(7)
 PHASES = ("approach", "close", "lift", "carry", "lower", "release", "done")
 
@@ -349,9 +351,9 @@ def controller(phase, n_in, plan, blk, tips, home, rest_z, stall=None):
     gripped = (touching & use).sum(-1) >= torch.clamp(use.sum(-1), max=2)
     nxt = torch.where(cl & gripped & (n_in >= 3), torch.full_like(phase, LIFT), nxt)
     li = phase == LIFT
-    effort = 1.0 + 0.15 * (n_in if stall is None else stall).float()      # vigor grows while it does not come up
+    effort = 1.0 + VIGOR * (n_in if stall is None else stall).float()     # vigor grows while it does not come up
     lead = torch.clamp(plan.rate * 2 * effort, 0.002, STEP)
-    grip = 1.0 + 0.5 * (lead / 0.01)                                      # grip with the load (Johansson & Westling 1984)
+    grip = 1.0 + COUPLE * (lead / 0.01)                                   # grip with the load (Johansson & Westling 1984)
     press_xy = press_xy * torch.where(li, grip, torch.ones_like(grip))[:, None, None]
     target = torch.where(li[:, None, None], held(torch.zeros_like(c[:, 0:2]), lead), target)
     hz = torch.where(plan.release, plan.carry_z, plan.goal[:, 2])
@@ -444,6 +446,12 @@ class Thinker:
                 face, cost = map_grip(ep, mov[w, s["block"]], self.home_np[w], others, walls=others)
                 if not np.isfinite(cost):
                     continue
+                b_ = mov[w, s["block"]]; q_ = b_[6:10] / max(np.linalg.norm(b_[6:10]), 1e-8)
+                yaw_ = math.atan2(2 * (q_[3] * q_[2] + q_[0] * q_[1]), 1 - 2 * (q_[1] ** 2 + q_[2] ** 2))
+                direct = all(_reachable(tips[w, i], [b_[3] + math.cos(yaw_ + f * math.pi / 2) * (b_[0 + f % 2] / 2 + TIP_R + CLEAR),
+                                                     b_[4] + math.sin(yaw_ + f * math.pi / 2) * (b_[0 + f % 2] / 2 + TIP_R + CLEAR), b_[5]], others)
+                             for i, f in enumerate(face) if f >= 0)
+                safe = -1.0 if direct else s["safe_z"]                   # reach over only what is in the way
                 core = ep.essence()
                 h0 = float(np.clip(ep.hfrac[core].mean(), 0.2, 0.5))      # a pinched block hangs from the line
                 for v in range(self.n_vary + 1):                           # between the fingers: keep it level,
@@ -453,7 +461,7 @@ class Thinker:
                                             hfrac=np.full(3, hv),
                                             depth=float(np.clip(ep.depth * math.exp(self.rng.normal(0, 0.3 * tau)), 0.003, 0.03)),
                                             rate=float(np.clip(ep.rate * math.exp(self.rng.normal(0, 0.3 * tau)), 0.001, STEP)),
-                                            use=face >= 0, valence=ep.valence())))
+                                            use=face >= 0, valence=ep.valence(), safe_z=safe)))
         if not rows:
             return
         P = self._plan([r[2] for r in rows], [r[1] for r in rows])
@@ -478,7 +486,7 @@ class Thinker:
                     goal=T([s["goal"] for s in sgs]), carry_z=T([s["carry_z"] for s in sgs]),
                     release=torch.as_tensor([s["release"] for s in sgs], device=self.dev),
                     block=torch.as_tensor([s["block"] for s in sgs], dtype=torch.long, device=self.dev),
-                    safe_z=T([s["safe_z"] for s in sgs]),
+                    safe_z=T([p["safe_z"] for p in ps]),
                     use=torch.as_tensor(np.array([p["use"] for p in ps]), dtype=torch.bool, device=self.dev))
 
     def _adopt(self, w, P, i, ob):
