@@ -65,6 +65,8 @@ def main():
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     a.ep = a.ep or EPISODE.get(a.task, 250)
+    torch.set_num_threads(int(os.environ.get("MU3_THREADS", "2")))   # tiny CPU geometry: threads only contend (2026-10-19:
+                                                                     # 24 threads a process made hard protocols crawl)
     from step1.external.cw_client import CWPool
     import cw_pilot as P
     os.makedirs(a.out, exist_ok=True)
