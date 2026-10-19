@@ -7151,3 +7151,48 @@ on worlds j = 0–49; here j = 50–99, which pair with the fixed arm's second h
 - Play is recollected for MU's felt lifts; its seeds are stable.
 - MU-3 on pick-and-place, picking, stacking2 and pushing (P0, 20 worlds), and on towers (D0).
 - CausalWorld's own episode length per task is recorded, so MU never gets less time than the published agents.
+
+### 5.154 MU-3 on CausalWorld: from a felt lift to holding, carrying and placing (2026-10-19)
+
+Box 202.215.0.218 (RTX PRO 6000, 192 cores). Week 1 of math/18.
+- **Memory.** MU's felt memory holds only its own lucky lifts from play: 662 lifts of 3 cm or more (the best 28 cm), from the first play of pick-and-place and the recollected second play of all seven tasks.
+- **Time.** Each task runs for CausalWorld's own episode length: pushing and picking 10 s, pick-and-place and stacking2 20 s, towers 50 s. The tests before this gave every task 10 s, half of what the published agents had in pick-and-place and stacking2. MU v4's stacking2 0.421 was scored in that half time.
+
+**P0, 20 worlds each** (fractional success; blind search = OBS 5.152's planner C):
+
+| version | pushing | picking | pick-and-place | stacking2 | towers | what changed |
+|---|---|---|---|---|---|---|
+| blind search | 0.766 | 0.000 | 0.000 | 0.305 | 0.200 | |
+| v1 | 0.000 | 0.000 | 0.000 | 0.000 | 0.009 | lifts in 100% of picking and stacking2 worlds, then slips and drops |
+| v2 | 0.000 | 0.000 | 0.000 | 0.000 | 0.005 | fingers anchored at their felt height on the block (no runaway) |
+| v3 | 0.099 | 0.007 | 0.020 | 0.054 | 0.168 | only the opposite pair squeezes; a third finger only steadies |
+| v4 | 0.855 | 0.596 | 0.033 | 0.058 | 0.180 | **one level pinch above the middle, through the face's centre line** |
+| v5 | **1.000** | **0.762** | 0.030 | 0.152 | 0.200 | finger roles may slip; no grip reached through a wall |
+| v6 | 0.997 | 0.195 | **0.377** | 0.168 | 0.133 | always reach over; vigor; grip-load coupling |
+| v7 | **1.000** | **0.723** | 0.185 | 0.098 | — | reach over only what is in the way |
+
+**What each step taught (each a piece of physical understanding, not a tuned number):**
+1. **A grip's essence is relational.**
+   - Across MU's felt lifts the invariant is two fingers on opposite faces. A third finger is incidental, and squeezing with it twists the block about the pinch line.
+   - Keeping the essence and dropping the incidental (schema induction: Gick & Holyoak 1983) took picking from 3.7 cm, 3 steps held, 0.000, to 12.2 cm, 92 steps held, within 1.2 cm of the goal.
+2. **A pinched block hangs from the line between the fingers, like a pendulum.**
+   - Above its centre of mass the hang is stable; through it, nothing restores it, and v3's "grip nearer the middle" made it worse.
+   - The pinch must also be level: the felt lift's two fingers sat at different heights, which inclines the line and turns the block.
+   - One level pinch above the middle, through the face's centre line, took picking to 0.596.
+3. **Which fingers fill a role may slip** (Copycat). Any two fingers can pinch. Choosing the best-placed pair took picking to 0.762.
+4. **Nothing is reached through a solid** (Spelke).
+   - v4's pick-and-place mapped the finger beyond the wall onto the face against it.
+   - In towers, the way to a block's face ran through its neighbour. Reaching over then down opened towers (lifted 5% → 95%).
+   - But reaching over *always* changed picking's grasp (0.762 → 0.195). Reaching over only what is in the way restored it (0.723).
+5. **Vigor and grip-load coupling.**
+   - Pulling harder while a block will not rise, and squeezing in proportion (Johansson & Westling 1984), carried pick-and-place over its wall (0.030 → 0.377).
+   - The A/B (vigor without coupling; both gentler) was worse everywhere: the coupling matters.
+6. **The hand model corrects the fingertips' height** by its predicted shortfall (knowing itself). Contacts came down from 2 cm to 1.3 cm above the planned height.
+7. **The test.** With 20 worlds and mostly-0-or-1 scores, a single P0 run's noise is about ±0.1, so differences under 0.2 between versions are not trusted. The full 12 protocols (240 worlds a task) decide.
+
+**T1 so far (pre-registered: first-try success of at least 30% in pick-and-place and stacking2):**
+- Not yet judged on all protocols.
+- At P0 the first try met its subgoal in 100% of pushing's worlds (v5, v7) and in 20% of pick-and-place's (v6).
+- MU-3 lifts in 100% of worlds in every lifting task, where blind search never lifted.
+
+**Running:** v7 on all protocols (`run_queue_cw5_think_full.sh _full7`).
