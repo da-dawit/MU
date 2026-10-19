@@ -1723,3 +1723,30 @@ it navigate?"*
 - A goal-conditioned policy and value from play (TD-MPC2- or Dreamer-like). IDEA.md rules out "a policy plus a value function", and it would not test analogy.
 - More or longer random search: OBS 5.152 showed longer blind horizons do worse.
 - Designed motor skills (ADR-E54).
+
+## ADR-E56 — Validate MU as the learning-algorithm papers do, on as many standard simulators as possible (2026-10-19)
+
+**Dawit:** *"learning algorithms (TD3, SAC, DreamerV3, TD-MPC2, SimbaV2, and 2026's SEAR and WIMLE) — follow them, and use
+the standard simulators as many as we can to validate our super intelligent MU."*
+
+**Decision:**
+- **The practice.** MU follows the practice those papers share:
+  - one configuration for every task (DreamerV3, TD-MPC2);
+  - several seeds, five or more;
+  - learning curves at fixed step budgets;
+  - IQM with stratified bootstrap confidence intervals and performance profiles (rliable: Agarwal et al., NeurIPS 2021);
+  - the strongest published baselines on each benchmark (2026: SEAR, WIMLE, SimbaV2, TD-MPC2, DreamerV3; SAC and TD3 as classics).
+- **The simulators,** in order of how directly MU's claims apply:
+  1. CausalWorld (TriFinger; under way);
+  2. Meta-World (Sawyer, a 2-finger gripper; 50 tasks, ML45 for never-seen tasks);
+  3. ManiSkill3 (Franka);
+  4. OGBench manipulation (learning from reward-free play, then goals);
+  5. MyoSuite hands, then DMControl and HumanoidBench (any body: MU's core without grasping).
+- **Interfaces only.** Each simulator gets an adapter that reads the robot's own state and the objects from the simulator's observation (as `cw_objects` does for CausalWorld). No task-specific behaviour (ADR-E54).
+- **MU's own measures on top:**
+  - learned parameters (MU under 1M);
+  - tries to master a never-seen task;
+  - recovery when physics changes;
+  - lesions of memory, emotion and analogy (math/18 §3).
+
+**Order:** MU must first hold what it lifts on CausalWorld (OBS 5.154). Then Meta-World for ICML. ManiSkill3, OGBench and MyoSuite after, and DMControl/HumanoidBench for NeurIPS.
