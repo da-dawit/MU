@@ -17,11 +17,12 @@ import torch
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from step1.external import cw_think as TK                                        # noqa: E402
 from step1.external import cw_objworld as OW                                     # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from toy_pinch import HOME, Pinch, pinch_episode, cube_at, cube, gbox            # noqa: E402
 
 ok = lambda c, msg: print(("PASS " if c else "FAIL ") + msg) or c
 res = []
 torch.manual_seed(0); rng = np.random.default_rng(0)
-HOME = np.array([[-0.059, 0.159, 0.056], [0.167, -0.028, 0.056], [-0.108, -0.131, 0.056]], np.float32)   # at rest
 
 # episodes: the lucky lifts in a real play record (if the record is here)
 rec = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "box_cw", "cw_objects5", "pick_and_place.npz")
@@ -37,12 +38,7 @@ else:
     print("skip episodes: no play record here")
 
 # grip: a felt grip mapped onto any block by its structure (opposite faces stay opposite)
-pinch_ep = TK.Episode(face=np.array([-1, 0, 2]), lat=np.zeros(3), hfrac=np.array([0.0, 0.2, 0.2]),
-                      touching=np.array([False, True, True]), depth=0.01, rate=0.004, size=np.array([0.065] * 3),
-                      rise=0.12, held=80, source="toy")
-def cube_at(x, y, yaw_):
-    b = np.zeros(16, np.float32); b[0:3] = 0.065; b[3:6] = [x, y, 0.0325]
-    b[6:10] = [0, 0, math.sin(yaw_ / 2), math.cos(yaw_ / 2)]; return b
+pinch_ep = pinch_episode()
 ok_rel, ok_geo = True, True
 for (x, y, yw) in [(0.0, 0.0, 0.0), (0.0, -0.09, 0.4), (0.08, 0.05, -1.0), (-0.1, 0.0, 2.5)]:
     b = cube_at(x, y, yw); faces, cost = TK.map_grip(pinch_ep, b, HOME)
@@ -67,8 +63,6 @@ res.append(ok(np.isfinite(cw) and (fw >= 0).sum() == 2 and fw[0] == -1 and reach
               f"finger whose way to the block crosses the wall is not used"))
 
 # compose: subgoals from core knowledge
-cube = lambda x, y, z_, s=0.065: np.array([s, s, s, x, y, z_, 0, 0, 0, 1] + [0] * 6, np.float32)
-gbox = lambda x, y, z_, s=0.065: np.array([s, s, s, x, y, z_, 0, 0, 0, 1], np.float32)
 tower_goals = np.stack([gbox(0, 0, 0.0325 + 0.065 * i) for i in (2, 0, 1)])
 tower_blocks = np.stack([cube(-0.1 + 0.05 * i, -0.1, 0.0325) for i in range(3)])
 sg = TK.subgoals(tower_blocks, tower_goals, np.zeros((0, 10), np.float32))
@@ -81,37 +75,7 @@ res.append(ok(np.allclose([s_["goal"][2] for s_ in sg], [0.0325, 0.0975, 0.1625]
               f"and let go; a goal in the air is held; over a wall the block is carried at {pnp[0]['carry_z']:.3f} m"))
 
 
-# pinch: a toy world where a block moves only when pinched from opposite faces
-class Pinch:
-    """Kinematic tips (at most STEP a step, never inside the block); the block moves with the tips while two touching
-    tips press from roughly opposite faces, otherwise it rests on the floor."""
-    def __init__(self, B, start, size=0.065):
-        self.B, self.s = B, size
-        self.blk = torch.zeros(B, 16); self.blk[:, 0:3] = size; self.blk[:, 3:6] = torch.as_tensor(start); self.blk[:, 9] = 1
-        self.tips = torch.as_tensor(HOME)[None].repeat(B, 1, 1)
-
-    def step(self, targets):
-        tg = torch.as_tensor(targets).view(self.B, 3, 3)
-        want = self.tips + torch.clamp(tg - self.tips, -TK.STEP, TK.STEP)
-        sd, nrm = OW.box_sdf(self.tips, self.blk[:, None].expand(-1, 3, -1))
-        touch = (sd - TK.TIP_R) < 0.003
-        tsd, _ = OW.box_sdf(tg, self.blk[:, None].expand(-1, 3, -1))
-        press = touch & (tsd < TK.TIP_R)
-        opp = torch.zeros(self.B, dtype=torch.bool)
-        for i in range(3):
-            for j in range(i + 1, 3):
-                opp |= press[:, i] & press[:, j] & ((nrm[:, i] * nrm[:, j]).sum(-1) < -0.5)
-        mv = ((want - self.tips) * press[..., None]).sum(1) / press.sum(1, keepdim=True).clamp_min(1)
-        self.blk[:, 3:6] = torch.where(opp[:, None], self.blk[:, 3:6] + mv, self.blk[:, 3:6])
-        self.blk[:, 5] = torch.where(opp, self.blk[:, 5].clamp_min(self.s / 2), torch.full_like(self.blk[:, 5], self.s / 2))
-        from step1.external.cw_objplan import solid
-        self.tips = solid(want, self.blk[:, None], TK.TIP_R)
-
-    def ob(self, goal, fix):
-        return dict(movable=self.blk[:, None].numpy().copy(), fixed=np.repeat(fix[None], self.B, 0),
-                    goal=np.repeat(goal[None], self.B, 0), tips=self.tips.numpy().copy())
-
-
+# pinch: a toy world where a block moves only when pinched from opposite faces (toy_pinch)
 mem = TK.Memory(); mem.write(pinch_ep)
 w1 = Pinch(2, [0.0, -0.09, 0.0325]); goal1 = np.stack([gbox(0, 0.09, 0.0325)])
 mind = TK.Thinker(None, None, mem, 2, imagine_on=False); mind.reset(w1.ob(goal1, wall))

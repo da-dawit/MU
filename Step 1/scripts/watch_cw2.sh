@@ -10,7 +10,7 @@ SSH="ssh -p $PORT -i $KEY -o StrictHostKeyChecking=no -o ConnectTimeout=20 -o Se
 pull() {
   rsync -az -e "$SSH" --include='*/' --include='*.json' --include='*.txt' --include='*.log' --include='*.png' \
         --include='*.gif' --include='model.pt' --include='mind4.pt' --include='memory_caregiver.pkl' \
-        --include='lives.npz' --include='*.done' --exclude='*' \
+        --include='lives.npz' --include='mind3.pt' --include='felt_memory.pkl' --include='*.done' --exclude='*' \
         "root@$IP:~/igen_q/Step\ 1/results/" "$DEST/" 2>/dev/null
 }
 seen=""; fails=0; n=0

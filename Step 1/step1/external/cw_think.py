@@ -304,7 +304,12 @@ class Plan:
     use: torch.Tensor         # (B, 3) bool: the fingers that grip (those that touched in the felt lift)
 
 
-def controller(phase, n_in, plan, blk, tips, home, rest_z, stall=None):
+def _clip(x, b):
+    """x clamped to [-b, b]; b a number or a tensor broadcasting against x."""
+    return torch.clamp(x, -b, b) if not torch.is_tensor(b) else torch.maximum(torch.minimum(x, b), -b)
+
+
+def controller(phase, n_in, plan, blk, tips, home, rest_z, stall=None, speed=None, firm=None, load=None):
     """The fingertip targets (B, 9), the next phase (B,), which tips touch (B, 3) and progress on the phase (B,): the
     same generic rule in reality and in imagination. blk (B, 16) the gripped block now; tips (B, 3, 3); home (B, 3, 3);
     rest_z (B,) the block's resting height; n_in (B,) steps spent in the phase.
@@ -312,10 +317,24 @@ def controller(phase, n_in, plan, blk, tips, home, rest_z, stall=None):
     Getting the grasp, the gripping fingers (plan.use: those that touched in the felt lift) go to their spots beside
     the block and close past its faces; fingers not in the grip move up out of the way. Holding, the hand moves from
     where the fingers are while each gripping finger presses into the face it touches: the way a held thing is carried
-    (the grip points matter only for getting it)."""
+    (the grip points matter only for getting it).
+
+    The body's manner, set by emotion's risk act (cw_mind3; None: MU-3's habit): speed (B,) scales how fast it reaches,
+    lifts, carries and lowers (a move never exceeds STEP), firm (B,) the squeeze. load (B,): the felt weight's hold, an
+    upward lead (m) added while a block is borne (lifted, carried, held in the air, lowered): the hand's felt
+    shortfall under it, made up in advance, as the hand plans load force from the felt weight (Johansson & Westling
+    1984; Flanagan & Wing 1997)."""
+    depth = plan.depth if firm is None else plan.depth * firm
+    if speed is None:
+        c_s, l_xy, l_z, smax = STEP / 2, STEP / 4, STEP / 2, STEP
+    else:
+        sp = speed.to(tips.dtype)
+        c_s = (STEP / 2 * sp).clamp(max=STEP); l_z = c_s
+        l_xy = (STEP / 4 * sp).clamp(max=STEP / 2)[:, None]; smax = (STEP * sp.clamp(max=1.0))[:, None, None]
+    c_xy = c_s if speed is None else c_s[:, None]
     p, nrm = grip_points(blk, plan.face, plan.lat, plan.hfrac)
     pre = p + nrm * (TIP_R + CLEAR)                                                             # outside each face
-    squeeze = p + nrm * (TIP_R - plan.depth[:, None, None])                                     # past each face
+    squeeze = p + nrm * (TIP_R - depth[:, None, None])                                          # past each face
     c = blk[:, POS]
     sd, cn = box_sdf(tips, blk[:, None].expand(-1, 3, -1))
     touching = (sd - TIP_R) < TOUCH
@@ -327,8 +346,9 @@ def controller(phase, n_in, plan, blk, tips, home, rest_z, stall=None):
     f_ = plan.face
     opposite = ((((f_[:, :, None] - f_[:, None, :]) % 4) == 2) & use[:, :, None] & use[:, None, :]).any(-1)
     squeeze_w = torch.where(opposite, torch.ones_like(plan.hfrac), torch.full_like(plan.hfrac, 0.2))
-    press_xy = -nrm[..., 0:2] * (plan.depth[:, None] * squeeze_w)[..., None]   # an opposite pair squeezes; a finger
+    press_xy = -nrm[..., 0:2] * (depth[:, None] * squeeze_w)[..., None]        # an opposite pair squeezes; a finger
                                                                                  # on an adjacent face only steadies
+    hold = torch.zeros_like(c[:, 0]) if load is None else load.to(tips.dtype)  # the felt weight's lead, while borne
 
     def held(dxy, dz):
         """A held block is raised and carried with it, never outrun: each gripping finger keeps its felt height on
@@ -352,20 +372,22 @@ def controller(phase, n_in, plan, blk, tips, home, rest_z, stall=None):
     nxt = torch.where(cl & gripped & (n_in >= 3), torch.full_like(phase, LIFT), nxt)
     li = phase == LIFT
     effort = 1.0 + VIGOR * (n_in if stall is None else stall).float()     # vigor grows while it does not come up
-    lead = torch.clamp(plan.rate * 2 * effort, 0.002, STEP)
+    lead = torch.clamp(plan.rate * 2 * effort * (1.0 if speed is None else sp), 0.002, STEP)
     grip = 1.0 + COUPLE * (lead / 0.01)                                   # grip with the load (Johansson & Westling 1984)
     press_xy = press_xy * torch.where(li, grip, torch.ones_like(grip))[:, None, None]
-    target = torch.where(li[:, None, None], held(torch.zeros_like(c[:, 0:2]), lead), target)
+    target = torch.where(li[:, None, None], held(torch.zeros_like(c[:, 0:2]), lead + hold), target)
     hz = torch.where(plan.release, plan.carry_z, plan.goal[:, 2])
     nxt = torch.where(li & (c[:, 2] >= hz - 0.005), torch.full_like(phase, CARRY), nxt)
     ca = phase == CARRY
-    target = torch.where(ca[:, None, None], held(torch.clamp(gap_goal[:, 0:2], -STEP / 2, STEP / 2),
-                                                 torch.clamp(hz - c[:, 2], -STEP / 2, STEP / 2)), target)
+    target = torch.where(ca[:, None, None], held(_clip(gap_goal[:, 0:2], c_xy),
+                                                 torch.clamp(_clip(hz - c[:, 2], c_s) + hold, max=STEP)), target)
     there = (gap_goal[:, 0:2].norm(dim=-1) < 0.012) | ((gap_goal[:, 0:2].norm(dim=-1) < 0.03) & (n_in >= 25))
     nxt = torch.where(ca & there & plan.release, torch.full_like(phase, LOWER), nxt)            # held goals stay here
     lo = phase == LOWER
-    target = torch.where(lo[:, None, None], held(torch.clamp(gap_goal[:, 0:2], -STEP / 4, STEP / 4),
-                                                 torch.clamp(plan.goal[:, 2] - c[:, 2], -STEP / 2, 0.0)), target)
+    down = plan.goal[:, 2] - c[:, 2]
+    down = torch.clamp(down, -l_z, 0.0) if not torch.is_tensor(l_z) else torch.minimum(torch.maximum(down, -l_z),
+                                                                                         torch.zeros_like(down))
+    target = torch.where(lo[:, None, None], held(_clip(gap_goal[:, 0:2], l_xy), down + hold), target)
     at = gap_goal[:, 0:2].norm(dim=-1) < 0.02
     nxt = torch.where(lo & (c[:, 2] <= plan.goal[:, 2] + 0.004) & at, torch.full_like(phase, RELEASE), nxt)
     nxt = torch.where(lo & (c[:, 2] <= plan.goal[:, 2] + 0.004) & ~at, torch.full_like(phase, APPROACH), nxt)  # fell
@@ -374,7 +396,7 @@ def controller(phase, n_in, plan, blk, tips, home, rest_z, stall=None):
     target = torch.where(re[:, None, None], away, target)
     nxt = torch.where(re & (n_in >= 8), torch.full_like(phase, DONE), nxt)
     target = torch.where((phase == DONE)[:, None, None], tips, target)
-    step = torch.clamp(target - tips, -STEP, STEP)
+    step = _clip(target - tips, smax)
     metric = torch.where(a, -near,                                                              # progress on the phase:
              torch.where(cl, (touching & use).float().sum(-1) * 0.01,                            # nearer the grip, more
              torch.where(li, c[:, 2],                                                            # fingers on, higher,
@@ -385,22 +407,30 @@ def controller(phase, n_in, plan, blk, tips, home, rest_z, stall=None):
 
 # ------------------------------------------------------------------------------------------------- imagination
 @torch.no_grad()
-def imagine(wm, hand, mov, fix, tips, home, plan, H=60):
+def imagine(wm, hand, mov, fix, tips, home, plan, H=60, speed=None, firm=None, load=None, spread=False):
     """Run the controller in the learned world (and hand) models for H steps from the present, for B candidates.
-    Returns the gripped block's final distance to its goal (B,), whether it lifted (B,), and the last phase (B,)."""
+    Returns the gripped block's final distance to its goal (B,), whether it lifted (B,), and the last phase (B,); with
+    spread, also how much the world model's members disagree about where the block goes (B,; m): the root of the
+    summed variance of their predicted steps (emotion's risk act weighs it, cw_mind3). speed, firm, load: the body's
+    manner (controller)."""
     B = mov.shape[0]; idx = torch.arange(B, device=mov.device)
     m, t = mov.clone(), tips.clone()
     phase = torch.zeros(B, dtype=torch.long, device=mov.device); n_in = torch.zeros_like(phase)
     rest_z = m[idx, plan.block, 5].clone(); lifted = torch.zeros(B, dtype=torch.bool, device=mov.device)
+    var = torch.zeros(B, device=mov.device)
     for _ in range(H):
         blk = m[idx, plan.block]
-        tgt, nxt, _, _ = controller(phase, n_in, plan, blk, t, home, rest_z)
+        tgt, nxt, _, _ = controller(phase, n_in, plan, blk, t, home, rest_z, speed=speed, firm=firm, load=load)
         cmd = tgt - t.reshape(B, 9)
         dt = hand(m, fix, t, cmd).mean(0) if hand is not None else cmd.view(B, 3, 3)
-        m = step_objects(m, wm(m, fix, t, cmd).mean(0)); t = t + dt
+        d = wm(m, fix, t, cmd)
+        if spread and d.shape[0] > 1:
+            var += d[:, idx, plan.block, 0:3].var(0).sum(-1)
+        m = step_objects(m, d.mean(0)); t = t + dt
         n_in = torch.where(nxt == phase, n_in + 1, torch.zeros_like(n_in)); phase = nxt
         lifted |= m[idx, plan.block, 5] > rest_z + LIFTOFF
-    return (m[idx, plan.block, 3:6] - plan.goal).norm(dim=-1), lifted, phase
+    dist = (m[idx, plan.block, 3:6] - plan.goal).norm(dim=-1)
+    return (dist, lifted, phase, var.sqrt()) if spread else (dist, lifted, phase)
 
 
 # ------------------------------------------------------------------------------------------------------ the mind
@@ -409,11 +439,20 @@ class Thinker:
     and mapped, the best imagined one acted by events; surprise and frustration steer re-thinking."""
 
     def __init__(self, wm, hand, memory: Memory, E, device="cpu", n_recall=4, n_vary=3, H=60, rng=None,
-                 patience=40, imagine_on=True):
+                 patience=40, imagine_on=True, hold_i=None, tilt_grip=None):
         self.wm, self.hand, self.memory, self.E, self.dev = wm, hand, memory, E, device
         self.n_recall, self.n_vary, self.H, self.patience, self.imagine_on = n_recall, n_vary, H, patience, imagine_on
         self.rng = rng or np.random.default_rng(0)
         self.T = lambda x: torch.as_tensor(np.asarray(x), dtype=torch.float32, device=device)
+        # hold_i > 0: a borne block's weight is felt and made up for: how far the gripping fingertips fall short of
+        # their commands while they lift, carry or lower it, learned at rate hold_i (an online internal model of the
+        # load: Wolpert, Miall & Kawato 1998; OBS 5.156: heavier blocks rose 12 cm in picking but never neared their
+        # goal; vigor resets with every bit of progress and the carry's lead is capped at 1 cm). tilt_grip: a held
+        # block twisting in the grip squeezes it harder, as a slip does (grip force rises with tangential torque:
+        # Kinoshita et al. 1997). Both off: MU-3 v8. With hold_i, holding a block at a goal in the air is the task
+        # done, not a stall (v8 grew frustrated there, thought again, found nothing to do and stopped squeezing).
+        self.hold_i = float(os.environ.get("MU3_HOLD_I", "0")) if hold_i is None else float(hold_i)
+        self.tilt_grip = bool(int(os.environ.get("MU3_TILT_GRIP", "0"))) if tilt_grip is None else bool(tilt_grip)
 
     def reset(self, ob):
         E = self.E
@@ -427,9 +466,36 @@ class Thinker:
         self.rose = np.zeros(E, bool)                                    # this attempt's block has risen
         self.lost = np.zeros(E, int)                                     # steps a gripping finger has been off
         self.felt_depth = {}                                             # (world, block) -> the squeeze it needed
-        self.dropped = {}                                                # (world, block) -> grips (faces) that dropped it
+        self.gut = {}                                                    # (world, block) -> {grip (faces): how badly it
+                                                                         # went}: the drops it felt (Damasio)
+        self.load = np.zeros(E)                                          # the felt weight's lead while borne (hold_i)
+        self.felt_load = {}                                              # (world, block) -> the lead its weight needed
+        self.prev_dz = np.zeros((E, 3)); self.prev_tz = None              # last step's commanded rise and tip heights
+        self.tilted = np.zeros(E, bool)                                  # the held block is twisting in the grip now
+        self.tilt = np.zeros(E)                                          # how far it is from lying level (degrees)
+        self.expect = np.zeros(E); self.unc = np.zeros(E)                # the adopted plan's imagined end distance and
+                                                                         # its members' disagreement
+        self.imagined = np.zeros(E)                                      # imagined member-steps, all thought so far
         self.max_rise = np.zeros(E); self.held_steps = np.zeros(E, int); self.near_goal = np.full(E, np.inf)
         self.events = [[] for _ in range(E)]
+
+    # The knobs emotion turns (cw_mind3.Mind3); here, MU-3's habit.
+    def _tier(self, w):
+        """How widely and far world w thinks: analogs recalled, variants of each, steps imagined."""
+        return self.n_recall, self.n_vary, self.H
+
+    def _manner(self, ws):
+        """The body's manner for worlds ws (array): speed, firm (controller) and risk (the weight of the members'
+        disagreement in choosing), as arrays over ws, or None for the habit."""
+        return None, None, None
+
+    def _plast(self, w):
+        """How strongly world w writes what it feels now (a slip's squeeze, a drop's bad gut)."""
+        return 1.0
+
+    def _may_rethink(self, w):
+        """Whether frustration may make world w think again now (a mind that holds its plan may not)."""
+        return True
 
     def think(self, ob, worlds):
         """Choose a grip for each world in `worlds`: its next subgoal, recalled episodes mapped onto its block (varied
@@ -440,7 +506,8 @@ class Thinker:
             sg = subgoals(mov[w], gl[w], fix[w])
             if not sg:
                 self.idle[w] = True; continue
-            s = sg[0]; eps = self.memory.recall(mov[w, s["block"], 0:3], k=self.n_recall, temperature=self.temperature[w])
+            n_recall, n_vary, _ = self._tier(w)
+            s = sg[0]; eps = self.memory.recall(mov[w, s["block"], 0:3], k=n_recall, temperature=self.temperature[w])
             if not eps:
                 self.idle[w] = True; continue
             for ep in eps:
@@ -456,7 +523,7 @@ class Thinker:
                 safe = -1.0 if direct else s["safe_z"]                   # reach over only what is in the way
                 core = ep.essence()
                 h0 = float(np.clip(ep.hfrac[core].mean(), 0.2, 0.5))      # a pinched block hangs from the line
-                for v in range(self.n_vary + 1):                           # between the fingers: keep it level,
+                for v in range(n_vary + 1):                                # between the fingers: keep it level,
                     tau = self.temperature[w] * (v > 0) + 0.15 * (v > 0)  # above the middle, through the centre
                     hv = float(np.clip(h0 + self.rng.normal(0, 0.15 * tau), 0.15, 0.6))   # line (OBS 5.154)
                     rows.append((w, s, dict(face=face, lat=np.clip(self.rng.normal(0, 0.1 * tau, 3), -0.3, 0.3),
@@ -464,22 +531,40 @@ class Thinker:
                                             depth=float(np.clip(ep.depth * math.exp(self.rng.normal(0, 0.3 * tau)), 0.003, 0.03)),
                                             rate=float(np.clip(ep.rate * math.exp(self.rng.normal(0, 0.3 * tau)), 0.001, STEP)),
                                             use=face >= 0, safe_z=safe,
-                                            valence=ep.valence() - 0.5 * self.dropped.get((w, s["block"]), []).count(tuple(int(x) for x in face)))))
+                                            valence=ep.valence() - 0.5 * self.gut.get((w, s["block"]), {}).get(
+                                                tuple(int(x) for x in face), 0.0))))
         if not rows:
             return
         P = self._plan([r[2] for r in rows], [r[1] for r in rows])
         ws = np.array([r[0] for r in rows])
+        dist = np.zeros(len(rows)); unc = np.zeros(len(rows))
         if self.imagine_on and self.wm is not None:
             T = self.T
-            dist, lifted, _ = imagine(self.wm, self.hand, T(ob["movable"][ws]), T(ob["fixed"][ws]), T(ob["tips"][ws]),
-                                      self.home[torch.as_tensor(ws, device=self.dev)], P, H=self.H)
-            gut = torch.as_tensor([r[2]["valence"] for r in rows], device=self.dev)
-            score = (dist + 0.05 * (~lifted).float() - 0.02 * gut).cpu().numpy()        # imagined progress + gut
+            speed, firm, risk = self._manner(ws)
+            score = np.zeros(len(rows))
+            Hs = np.array([self._tier(w)[2] for w in ws])
+            for H in np.unique(Hs):                                       # each depth of thought imagined together
+                j = np.flatnonzero(Hs == H); jt = torch.as_tensor(j, device=self.dev)
+                Pj = Plan(*[getattr(P, f)[jt] for f in Plan.__dataclass_fields__])
+                sub = lambda x: None if x is None else T(x[j])
+                weigh = risk is not None and bool(np.any(risk[j] != 0))
+                out = imagine(self.wm, self.hand, T(ob["movable"][ws[j]]), T(ob["fixed"][ws[j]]), T(ob["tips"][ws[j]]),
+                              self.home[torch.as_tensor(ws[j], device=self.dev)], Pj, H=int(H), speed=sub(speed),
+                              firm=sub(firm), load=T(self.load[ws[j]]) if self.hold_i > 0 else None, spread=weigh)
+                d_, lifted = out[0], out[1]
+                gut = torch.as_tensor([rows[k][2]["valence"] for k in j], device=self.dev)
+                sc = d_ + 0.05 * (~lifted).float() - 0.02 * gut                          # imagined progress + gut
+                if weigh:                                         # the bold seek what the models disagree on, the
+                    sc = sc + T(risk[j]) * out[3]                 # cautious avoid it (MU v4's risk act)
+                    unc[j] = out[3].cpu().numpy()
+                score[j] = sc.cpu().numpy(); dist[j] = d_.cpu().numpy()
+                np.add.at(self.imagined, ws[j], int(H) * getattr(self.wm, "K", 1))
         else:
             score = -np.array([r[2]["valence"] for r in rows]) + self.rng.uniform(0, 1e-3, len(rows))
         for w in np.unique(ws):
             i = int(np.flatnonzero(ws == w)[np.argmin(score[ws == w])])
             self._adopt(w, P, i, ob)
+            self.expect[w], self.unc[w] = dist[i], unc[i]
 
     def _plan(self, ps, sgs):
         T = self.T
@@ -502,9 +587,10 @@ class Thinker:
         key = (w, int(P.block[i]))
         if key in self.felt_depth:                                       # one slip is enough: grip as firmly as it needed
             self.plan.depth[w] = max(float(self.plan.depth[w]), self.felt_depth[key])
+        self.load[w] = self.felt_load.get(key, 0.0)                      # and hold it as heavy as it felt
         self.rest_z[w] = float(ob["movable"][w, int(P.block[i]), 5])
         self.best_dist[w] = -np.inf; self.stall[w] = 0; self.attempts[w] += 1; self.idle[w] = False
-        self.rose[w] = False
+        self.rose[w] = False; self.tilted[w] = False
 
     def act(self, ob):
         """Fingertip targets (E, 9) for this step; thinks first where there is no plan, where a subgoal was met, or
@@ -520,8 +606,12 @@ class Thinker:
             return np.asarray(ob["tips"]).reshape(E, 9).astype(np.float32)
         T = self.T; idx = torch.arange(E, device=self.dev)
         blk = T(ob["movable"])[idx, self.plan.block]; tips = T(ob["tips"])
+        speed, firm, _ = self._manner(np.arange(E))
         tgt, nxt, touching, metric = controller(self.phase, self.n_in, self.plan, blk, tips, self.home, self.rest_z,
-                                                stall=torch.as_tensor(self.stall, device=self.dev))
+                                                stall=torch.as_tensor(self.stall, device=self.dev),
+                                                speed=None if speed is None else T(speed),
+                                                firm=None if firm is None else T(firm),
+                                                load=T(self.load) if self.hold_i > 0 else None)
         if self.hand is not None:                         # knowing its body: where would these commands leave the
             with torch.no_grad():                          # tips? correct the height by the predicted shortfall
                 m_, f_ = T(ob["movable"]), T(ob["fixed"])
@@ -529,16 +619,24 @@ class Thinker:
                 short = (tgt.view(E, 3, 3) - got)[..., 2].clamp(-0.01, 0.01)
                 tgt = (tgt.view(E, 3, 3) + torch.stack([torch.zeros_like(short), torch.zeros_like(short), short], -1)).reshape(E, 9)
         self._feel(ob, blk, nxt, touching, metric)
+        self.prev_tz = np.asarray(ob["tips"])[..., 2].copy()                    # what was commanded, to feel how far
+        self.prev_dz = tgt.view(E, 3, 3)[..., 2].cpu().numpy() - self.prev_tz   # the hand falls short of it
         tgt = tgt.cpu().numpy()
         tgt[self.idle] = np.asarray(ob["tips"]).reshape(E, 9)[self.idle]
         return tgt.astype(np.float32)
 
     def _feel(self, ob, blk, nxt, touching, metric):
         """Events and emotion: lift-off, slips and drops (squeeze harder, or start again), progress on the present
-        phase (a phase done is progress), frustration when it stalls."""
+        phase (a phase done is progress), frustration when it stalls. Held, a block's weight is felt (hold_i) and its
+        twist squeezes (tilt_grip). Each felt write is as strong as _plast says."""
         c = blk[:, POS].cpu().numpy(); goal = self.plan.goal.cpu().numpy(); ph = nxt.cpu().numpy()
         mt = metric.cpu().numpy(); cur = self.phase.cpu().numpy()
         dist = np.linalg.norm(c - goal, axis=-1); rest = self.rest_z.cpu().numpy()
+        q = blk[:, Q].cpu().numpy(); q = q / np.maximum(np.linalg.norm(q, axis=-1, keepdims=True), 1e-8)
+        qx, qy, qz, qw = q[:, 0], q[:, 1], q[:, 2], q[:, 3]
+        vert = np.abs(np.stack([2 * (qx * qz - qw * qy), 2 * (qy * qz + qw * qx), 1 - 2 * (qx * qx + qy * qy)], -1))
+        self.tilt = np.degrees(np.arccos(np.clip(vert.max(-1), -1.0, 1.0)))   # off level on any face, whatever its yaw
+        tz = np.asarray(ob["tips"])[..., 2]                                               # the fingertips' heights now
         for w in range(self.E):
             if self.idle[w]:
                 continue
@@ -547,33 +645,47 @@ class Thinker:
             self.near_goal[w] = min(self.near_goal[w], dist[w])
             if up and not self.lifted_once[w]:
                 self.lifted_once[w] = True; self.events[w].append("lift-off")
-            p = int(ph[w])
+            p = int(ph[w]); key = (w, int(self.plan.block[w]))
             gripping = self.plan.use[w]
             off = p in (LIFT, CARRY, LOWER) and bool(((~touching[w]) & gripping).any())
             self.lost[w] = self.lost[w] + 1 if off else 0
             if self.lost[w] == 2:                                                              # a slip: squeeze a little
-                self.plan.depth[w] = min(float(self.plan.depth[w]) + 0.001, 0.025)            # harder, and remember it
-                key = (w, int(self.plan.block[w])); self.felt_depth[key] = max(self.felt_depth.get(key, 0.0), float(self.plan.depth[w]))
+                self.plan.depth[w] = min(float(self.plan.depth[w]) + 0.001 * self._plast(w), 0.025)   # harder, and
+                self.felt_depth[key] = max(self.felt_depth.get(key, 0.0), float(self.plan.depth[w]))  # remember it
                 self.surprise[w] += 1; self.events[w].append("slip")
-            qb = blk[w, 6:10]; tilt = 2 * math.degrees(math.acos(min(1.0, abs(float(qb[3]) / max(float(qb.norm()), 1e-8)))))
-            if p in (LIFT, CARRY) and tilt > 20 and self.rose[w]:             # it swings out of the grip: felt
+            twist = p in (LIFT, CARRY) and self.tilt[w] > 20 and self.rose[w]  # it swings out of the grip: felt
+            if twist:
                 self.surprise[w] += 1; self.events[w].append("tilt")
+                if self.tilt_grip and not self.tilted[w]:                     # torque raises the grip, as a slip does
+                    self.plan.depth[w] = min(float(self.plan.depth[w]) + 0.001 * self._plast(w), 0.025)
+                    self.felt_depth[key] = max(self.felt_depth.get(key, 0.0), float(self.plan.depth[w]))
+            self.tilted[w] = twist
+            g_ = gripping.cpu().numpy() & touching[w].cpu().numpy()
+            if (self.hold_i > 0 and self.prev_tz is not None and int(cur[w]) in (LIFT, CARRY, LOWER) and g_.any()
+                    and self.lost[w] == 0):                          # borne: feel how far the hand falls short, and
+                short = float((self.prev_dz[w] - (tz[w] - self.prev_tz[w]))[g_].mean())   # make it up from now on
+                self.load[w] = float(np.clip(self.load[w] + self.hold_i * (short - self.load[w]), 0.0, STEP))
+                self.felt_load[key] = self.load[w]
             fell = p in (LIFT, CARRY) and self.rose[w] and not up and self.lost[w] >= 3   # back down, let go
             if fell:                                                                             # dropped: start again
                 ph[w] = APPROACH; self.surprise[w] += 1; self.frustration[w] += 1; self.events[w].append("drop")
-                key = (w, int(self.plan.block[w]))                       # a bad feeling about that grip (Damasio)
-                self.dropped.setdefault(key, []).append(tuple(int(f) for f in self.plan.face[w].tolist()))
+                g = self.gut.setdefault(key, {}); f = tuple(int(x) for x in self.plan.face[w].tolist())
+                g[f] = g.get(f, 0.0) + self._plast(w)                    # a bad feeling about that grip (Damasio)
                 self.rose[w] = False
             self.rose[w] |= bool(up and p in (LIFT, CARRY))
-            if int(ph[w]) != int(cur[w]) or mt[w] > self.best_dist[w] + 0.002:              # progress
-                self.best_dist[w] = -np.inf if int(ph[w]) != int(cur[w]) else mt[w]; self.stall[w] = 0
-                self.frustration[w] = max(self.frustration[w] - 0.05, 0)
+            keep = (self.hold_i > 0 and p == CARRY and not bool(self.plan.release[w]) and dist[w] < 0.02)
+            if int(ph[w]) != int(cur[w]) or mt[w] > self.best_dist[w] + 0.002 or keep:      # progress (holding a
+                self.best_dist[w] = -np.inf if int(ph[w]) != int(cur[w]) else mt[w]; self.stall[w] = 0  # goal held in
+                self.frustration[w] = max(self.frustration[w] - 0.05, 0)                   # the air is its task)
             else:
                 self.stall[w] += 1
             if self.stall[w] >= self.patience:                                                  # no progress: frustration
                 self.frustration[w] += 1; self.stall[w] = 0; self.events[w].append("stuck")
                 self.temperature[w] = min(1.0, 0.25 * self.frustration[w])                     # the temperature of thought
-                ph[w] = DONE                                                                     # think again
+                if self._may_rethink(w):
+                    ph[w] = DONE                                                                 # think again
+                else:
+                    self.events[w].append("persist")                                             # or hold on
             if p == DONE and self.first_try[w] < 0:
                 self.first_try[w] = float(dist[w] < 0.02)
         nxt = torch.as_tensor(ph, device=self.dev)

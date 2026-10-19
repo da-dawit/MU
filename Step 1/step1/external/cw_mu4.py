@@ -427,12 +427,13 @@ def train_affect(aff, segments, dev, steps=1500, L=64, burn=16, batch=128, lr=1e
     else:                                                       # gj.<head>.<factor>.<layer>...: one act's heads only
         params = [p for k, p in aff.named_parameters() if k.startswith("gj.") and int(k.split(".")[2]) in set(factors)]
     opt = torch.optim.Adam(params, lr=lr); W = burn + L; last = []
+    nx = aff.gru.input_size; x_present = nx - 2       # MU v4's NX; MU-3 feels more (cw_mind3.NX3), present stays there
     for step in range(steps):
         chunk = []
         for i in rng.choice(len(segs), batch, p=pw):
             chunk.append((i, int(rng.integers(0, max(1, lens[i] - burn - 4)))))
         n = len(chunk)
-        X = np.zeros((W, n, NX), np.float32); A = np.zeros((W, n, len(NOPT)), np.int64)
+        X = np.zeros((W, n, nx), np.float32); A = np.zeros((W, n, len(NOPT)), np.int64)
         Y = np.zeros((W, n, Affect.NT), np.float32); Mk = np.zeros((W, n, Affect.NT), np.float32)
         Dc = np.zeros((W, n), np.float32); Xm = np.zeros((W, n, len(NOPT)), np.float32)
         for c, (i, t) in enumerate(chunk):
@@ -449,7 +450,7 @@ def train_affect(aff, segments, dev, steps=1500, L=64, burn=16, batch=128, lr=1e
         with torch.set_grad_enabled(not heads_only):
             for t in range(W):
                 h, zs, z = aff.cell(X[t], h, zs); Z.append(z)
-        C = X[..., X_PRESENT:X_PRESENT + 1] if aff.nc else None                 # someone there (the heads' context)
+        C = X[..., x_present:x_present + 1] if aff.nc else None                 # someone there (the heads' context)
         if aff.eff_kc:                    # a call's certain cost is known, not learned: the heads see D without it
             Y = Y.clone(); called = ((A[..., 4] == 1) & (Dc > 0)).float()
             Y[..., :len(HORIZONS)] -= ((1 - X[..., 0]) * aff.eff_kc * called)[..., None]   # dD = (1 - e) de

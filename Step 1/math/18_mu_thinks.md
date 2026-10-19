@@ -112,6 +112,15 @@ MU-3 joins them:
 
 **Creativity becomes a measurable function of emotion (E2 below).**
 
+**Grown, not designed (ADR-E57, 2026-10-19).** The frustration timer above is MU-3's habit. On top of it, MU v4's emotion chooses six mental acts every 10 steps (`cw_mind3`):
+- how widely and how far to think;
+- how boldly to act;
+- how strongly to write what is felt;
+- whether to keep at the plan;
+- whether to call the parent;
+- whether to let go and think again.
+The feeling that chooses them is a recurrent system trained only to forecast MU's body (energy, wear, death). It is grown in MU-3's own life, and leaves the habit only on sure evidence (κ 2).
+
 ### 2.9 Concepts of how to do things: schemas induced by comparison
 
 When an episode succeeds with a plan mapped from an analog, the two are compared. What they share (the relational skeleton, the phase sentence, the range of parameters that worked) becomes an abstract **schema** with roles ("x onto y"). Comparing two cases is how people form transferable schemas: one case rarely transfers, two compared do (Gick & Holyoak 1983; Gentner, Loewenstein & Thompson 2003). Relational concepts can be discovered this way from unstructured examples (DORA: Doumas, Hummel & Sandhofer 2008); libraries of abstractions grow from solved problems (DreamCoder: Ellis et al. 2021).

@@ -1750,3 +1750,50 @@ the standard simulators as many as we can to validate our super intelligent MU."
   - lesions of memory, emotion and analogy (math/18 §3).
 
 **Order:** MU must first hold what it lifts on CausalWorld (OBS 5.154). Then Meta-World for ICML. ManiSkill3, OGBench and MyoSuite after, and DMControl/HumanoidBench for NeurIPS.
+
+## ADR-E57 — MU-3 feels: MU v4's body, emotion and safe mental acts steer MU-3's thinking (2026-10-19)
+
+**Dawit:** *"is there anything to fix or anything to make our idea better?"* Then, to starting with emotion in MU-3: *"sure"*.
+
+**Context:**
+- MU-3 thinks by analogy, imagination and events (ADR-E55, OBS 5.154–5.155). Its "emotion" so far is designed: surprise is counted, and frustration warms thought after 40 steps without progress.
+- MU v4's emotion is grown, not designed. A body MU can lose, an affect system trained only to forecast that body, and mental acts chosen by those forecasts. Leaving its habit only on sure evidence bought +0.055 on pushing, confirmed on fresh worlds (OBS 5.149–5.152).
+- IDEA.md: intelligence from isomorphic thinking, emotion and memory together. MU-3 had the first and the third.
+
+**Decision** (`Step 1/step1/external/cw_mind3.py`):
+1. **The same body** (MU v4's `Body`, its calibrated constants): energy spent by effort and by thought, food from success, wear from squeezing too hard, death. Thought costs the same energy per imagined member-step as in MU v4. MU-3 imagines about a hundred times less, so thinking is nearly free; that is a finding, not a choice.
+2. **The same kind of feeling, grown anew.** MU v4's `Affect`:
+   - a GRU with an 8-dim bottleneck (2 fast, 6 slow);
+   - heads that forecast drive at 1/10/50/250 steps, wear onsets and death, factorized over the acts;
+   - a committee of bootstrap refits;
+   - the call's certain cost counted exactly;
+   - whether someone is there as the heads' context.
+   It is trained from MU-3's own life, never carried over from MU v4, whose knobs turned other things.
+3. **What it feels** (47 inputs): MU v4's 36, with MU-3's equivalents where the minds differ. Surprise is the hand and world models' error beyond their spread. Progress is against the imagined end. The plan's unsureness is its world-model members' disagreement. Memory is the gut of this block's grips and the squeeze it needed. Then MU-3's phase of action and its felt events (slip, twist, drop, stuck).
+4. **The knobs it turns every 10 steps** (designed, as neuromodulator systems are; when to turn them is learned):
+   - think: breadth and depth of the next thought (2×1 analogs and variants, 30 steps imagined | the habit 4×3, 60 | 8×5, 100);
+   - risk: bold, neutral or cautious, in imagination (seek or avoid what the world models disagree on) and in the body (fast and light, or slow and firm: Coombes et al. 2006; Carpenter et al. 2001);
+   - plast: how strongly felt events are written (Behrens et al. 2007; McGaugh 2004);
+   - commit: keep the plan through stalls;
+   - social: call the parent;
+   - jump: think again now, hotter (the MU jump as a chosen act: Aston-Jones & Cohen 2005).
+   The habit [1, 1, 0, 0, 0, 0] is MU-3 exactly. Acts leave it only where the committee is sure (κ 2: Laroche et al. 2019).
+5. **The life** (`scripts/cw_think_life5.py`):
+   - 64 robots × 6 rounds × 4 tasks, CausalWorld's P10/P10d (space A) with seeds from 7,000,000;
+   - mid-episode shifts of mass and friction;
+   - a parent who feeds or soothes, never guides, and is away 30% of the time;
+   - experiments flagged, so they alone teach what an act does;
+   - food per task by the break-even rule, set by the first round (the same rule for every task).
+6. **The benchmark test body is felt, never obeyed** (`TestBody`). The hand is CausalWorld's, as the published agents' is, so the benchmark measures the mind.
+
+**Pre-registered** (2026-10-19, before any MU-3 life):
+- **E1-MU3: emotion buys performance.** Pooled over every protocol of the four benchmark tasks (47 protocols × 20 worlds, paired by world), emotion − fixed > 0 with its paired 95% bootstrap interval above 0, and no task worse than fixed by more than 0.02.
+- **E1b: it is the feeling, not having knobs.** Emotion − z_mean > 0 likewise (the same acts, chosen from the feeling held at its mean).
+- **The habit for the life:** `pick_habit5.py`'s rule on the A/B of OBS 5.156's two fixes. An arm is eligible if it gains at least 0.02 over v8 on the mass protocols and loses no more than 0.02 on any task's P0; the largest eligible gain is chosen, else v8.
+- **Falsified if** emotion − fixed ≤ 0, or it gains only where z_mean gains as much.
+
+**Alternatives set aside:**
+- Reusing MU v4's trained affect. Its acts turned other knobs, and its inputs differ.
+- A learned policy over the knobs: IDEA.md rules out a policy plus a value function.
+- Designing when to turn the knobs: the rule of thumb MU v4's emotion beat (OBS 5.142).
+- Keeping only the designed frustration timer. It stays as the habit; emotion modulates it, never replaces it unseen.

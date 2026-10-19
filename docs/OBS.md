@@ -7196,3 +7196,57 @@ Box 202.215.0.218 (RTX PRO 6000, 192 cores). Week 1 of math/18.
 - MU-3 lifts in 100% of worlds in every lifting task, where blind search never lifted.
 
 **Running:** v7 on all protocols (`run_queue_cw5_think_full.sh _full7`).
+
+### 5.155 MU-3 v7 on every protocol: level with the best published agents in pushing, ahead of them where physics changes most, far behind in placing (2026-10-19)
+
+One configuration, 20 worlds a protocol, each task's own episode length (`run_queue_cw5_think_full.sh _full7`; `scripts/report_think5.py`). Published: the nine agents of Ahmed et al. (ICLR 2021), Fig. 10. "Best of 9" picks the best agent separately for each protocol (an oracle); "best agent" is the best single agent over the protocols.
+
+| task | MU-3 v7 [95% CI] | best of 9 | best agent | protocols where MU-3 > best of 9 |
+|---|---|---|---|---|
+| pushing | **0.800** [0.768, 0.832] | 0.804 | SAC(2) 0.723 | 5 of 12 |
+| picking | 0.383 [0.334, 0.434] | 0.626 | PPO(1) 0.614 | 4 of 12 |
+| pick-and-place (P0–P4) | 0.184 [0.122, 0.248] | 0.751 | SAC(0) 0.724 | 0 of 5 |
+| stacking2 | 0.090 [0.069, 0.113] | 0.330 | PPO(1) 0.329 | 0 of 11 |
+| towers (D0) | 0.128 | — | — | the still hand scores 0.200 |
+
+- **Pushing:** level with the oracle, and above every single agent. It is ahead where block and goal poses are drawn from space B (P6 0.81 vs 0.45; P8 0.59 vs 0.50).
+- **Picking:** ahead of the oracle where every factor varies (P10 0.65 vs 0.28) and on three space-B protocols (P6, P8, P11). Far behind near the agents' training worlds (P0–P5: 0.20–0.72 vs 0.85–1.00). P1 (block mass, space A) scores 0.20 against 0.99: see 5.156.
+- **Pick-and-place and stacking2:** far behind everywhere. T2 (towers above the still hand) fails so far.
+- v8 (felt memory within a life) on picking P0–P1: 0.723 and 0.198, as v7.
+
+### 5.156 Why heavier blocks fail, three hidden flaws, and emotion built into MU-3 (2026-10-19, on the Mac)
+
+No box (no credits). From the records already pulled, and unit checks only.
+
+**Diagnosis.**
+- **Heavier blocks sink while carried.** In picking P1 (block mass, space A) MU-3 lifted in every world, as high as in P0 (12.0 vs 12.5 cm), and held 3 cm up as long (83 vs 82 steps). Yet it never came nearer than 7.0 cm to the goal (median; P0 0.6 cm).
+  - Hypothesis: under a load the hand falls short of its targets. The carry's lead is capped at 1 cm, and vigor (pulling harder while stalled) resets with every bit of progress.
+  - A toy where the hand sags 12 mm a step under the block reproduces it exactly. v8 crawls up in fits, sinks while held, grows frustrated, lets go and starts over. It ends 6.6 cm from the goal on average over the last 100 steps.
+- **A goal in the air, once reached, looks like a stall.** After 40 steps there v8 grows frustrated and thinks again. It finds its subgoal met, goes idle, and stops squeezing.
+- **The tilt event measured yaw.** It took the block's whole rotation, so a level block turned 29° counted as tilted. Most of v7's thousands of "tilt" events in pick-and-place and stacking2 (5.154) were probably yawed blocks lying level. It now measures how far the block is off lying level on any face. It never changed an action.
+- **Most of MU-3's felt memory was never pulled.** The second play's records (picking: 200 of the 296 felt lifts the tests recalled) stayed on the box. A new box would have recalled only play1's 43. The queue now regenerates play2 if it is missing and saves the felt memory itself (`felt_memory.pkl`, episodes, small) to pull.
+
+**Two fixes, off by default** (`cw_think.Thinker(hold_i, tilt_grip)`; with both off, MU-3 v8's targets are bitwise unchanged, step by step, with and without imagination):
+- **hold** (`hold_i` 0.3): while the hand bears a block (lifting, carrying, lowering), it feels how far its gripping fingertips fall short of their commands, and makes that up from then on. This is an online internal model of the load (Wolpert, Miall & Kawato 1998; load force planned from felt weight: Flanagan & Wing 1997). The block's felt weight is remembered for later grips. Holding a goal in the air counts as the task done, not a stall.
+  - Toy: the block rises in about 24 steps instead of about 120, and stays at its goal (0.0 cm, a learned lead of 12 mm, the toy's sag).
+- **tilt_grip:** a held block twisting more than 20° off level squeezes 1 mm harder, as a slip does (grip force rises with tangential torque: Kinoshita et al. 1997).
+
+**Emotion in MU-3** (`cw_mind3.Mind3`, ADR-E57). `scripts/check_mind3.py`: 10 of 10 checks pass in 13 s.
+- **The habit is MU-3 v8.** The fixed mind, feeling its body every step, gives v8's targets exactly.
+- **Each knob does what it says:**
+  - the think tiers imagine 120, 480 and 1,200 member-steps;
+  - carrying, cautious moves 7 mm a step and presses 12.5 mm; bold moves 14 mm and presses 8 mm;
+  - holding a block up to its goal takes bold 19 steps, neutral 22, cautious 30;
+  - hold keeps a stalled plan; letting go thinks again, hotter;
+  - fast plast writes a slip's squeeze twice as strongly as calm.
+- **It learns, safely.** Toy lives where only caution lowers the body's future drive:
+  - With a clear effect, the pooled heads choose caution for 16 of 16 robots and keep the habit for every other act.
+  - With half the effect, they learn the right direction (−0.036 in forecast drive) but with a spread of 0.020. At κ 2 that is not sure, so they keep the habit, as the safe rule intends.
+- **The whole pipeline runs:** MU-3's life (bodies, the parent, shifts, food calibrated, emotion fitted and pooled, saved and loaded) and the three test arms run end to end on a fake simulator (the toy behind CWPool's interface).
+
+**Next box** (prepared, not run; `launch_mind3.sh` then `watch_cw2.sh`): `run_queue_cw5_mind3.sh`, about 2.5 h:
+- play, if the felt memory is not brought along (8 min);
+- H: the two fixes against v8 on the mass protocols, picked by `pick_habit5.py`'s pre-registered rule (10 min);
+- the life's smoke run (3 min);
+- MU-3's life (~85 min);
+- T: emotion, fixed and z_mean on every protocol (~40 min).
