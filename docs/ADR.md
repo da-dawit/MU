@@ -1797,3 +1797,45 @@ the standard simulators as many as we can to validate our super intelligent MU."
 - A learned policy over the knobs: IDEA.md rules out a policy plus a value function.
 - Designing when to turn the knobs: the rule of thumb MU v4's emotion beat (OBS 5.142).
 - Keeping only the designed frustration timer. It stays as the habit; emotion modulates it, never replaces it unseen.
+
+## ADR-E58 — The ICML 2027 paper: what it must show, and the plan to show it (2026-10-20)
+
+**Dawit:** *"im planning for ICML, make it as specific and very deep and make sure that it shows our new intelligence
+architecture is a breakthrough and completely understand the world like a human without super mega big parameters."*
+
+**Decision** (the plan: `docs/ICML2027_PLAN.md`, every published number read from its source on 2026-10-20):
+1. **The claim.** "Human-like" is claimed only as five signatures from the human literature, each a pre-registered
+   test with a control and a threshold:
+   - surprise at impossible events;
+   - a weight anticipated after one lift;
+   - knowing when it will fail (meta-d′; we found no prior report of it for an RL agent);
+   - transfer from two compared cases;
+   - new problems in a few tries.
+   Not "complete" understanding (IDEA.md: human-like in kind, shown step by step).
+2. **Three robots, one configuration, under 0.6M learned parameters per robot:**
+   - CausalWorld (TriFinger): against the nine published agents, trained with dense rewards for 10M–100M steps;
+   - Meta-World (Sawyer): Meta-World+ and the baselines' own protocols;
+   - OGBench (UR5e): learning from its play datasets.
+   ManiSkill3 (no published numbers) and MIKASA-Robo (needs vision) are out. Locomotion suites go to NeurIPS.
+3. **Six results:**
+   - H1: CausalWorld, transfer across physics.
+   - **H2, the headline:** ML45's never-seen tasks ≥ 60% after 10 tries. The best published is about 40%, after
+     50M–400M steps of meta-training.
+   - H3: Meta-World's 50 tasks ≥ 67.6% with ≤ 25k steps a task (TD-MPC2's level at 100k), and SEAR's 20 hardest ≥ 0.62.
+   - H4: OGBench, three cubes ≥ 30% and four ≥ 10%, where offline goal-conditioned RL scores 0–4%.
+   - H5: understanding, against same-size models trained on the same data.
+   - H6: self-knowledge, and emotion's gain (E1-MU3, E5).
+4. **The mechanism:** every part lesioned at equal compute, each losing only its own ability.
+5. **The rules:**
+   - every environment step counted;
+   - published baselines at matched budgets, in their own protocols;
+   - IQM with bootstrap intervals, over 5, 10 or 8 seeds (CausalWorld, Meta-World, OGBench);
+   - a lockbox;
+   - anonymized code.
+6. **The schedule:** gates G1 (Nov 9, CausalWorld), G2 (Dec 7, MT10), G3 (Dec 14, ML45 ≥ 40% and the 50 tasks) and
+   G4 (Dec 21, OGBench). Abstract Jan 21, paper Jan 26, 2027, to be confirmed when ICML 2027 announces its dates.
+
+**Consequences:**
+- About 78 box-hours ($80–120) to the submission.
+- Meta-World is the critical path for tier A. If it misses G2, CausalWorld and OGBench still make a two-robot tier-B
+  paper, and Meta-World moves to NeurIPS.
