@@ -1,0 +1,35 @@
+07:21:24 stage setup done
+07:21:24 think5: MU-3 week 1 (T1, T2): play, then five tasks
+07:28:59 stage play done
+07:30:03 stage think_picking done
+07:30:07 stage think_pick_and_place done
+07:30:30 stage think_pushing done
+07:30:46 stage think_stacking2 done
+07:32:31 stage think_towers done
+07:32:39 stage think5 done
+07:32:39 stage THINK done
+07:34:31 think_v2: MU-3 rerun on five tasks
+07:38:01 stage think_v2 done
+07:39:31 think_v3: MU-3 rerun on five tasks
+07:41:46 stage think_v3 done
+07:42:36 think_v4: MU-3 rerun on five tasks
+07:44:36 stage think_v4 done
+07:45:17 think_v5: MU-3 rerun on five tasks
+07:47:18 stage think_v5 done
+08:54:02 think_v6: MU-3 rerun on five tasks
+08:58:02 stage think_v6 done
+09:49:18 think_v6AB: vigor and grip-load coupling, one setting for all
+09:50:33 think_v6AB: vigor and grip-load coupling, one setting for all
+09:51:13 think_v7: MU-3 rerun on five tasks
+09:53:40 think_full7: MU-3 on every protocol
+10:07:42 think_v8: MU-3 rerun on five tasks
+10:23:01 think_full7: pick_and_place FAILED
+10:23:01 think_full7: towers FAILED
+10:23:01 think_v8: towers FAILED
+10:23:02 stage think_v6AB done
+10:23:03 think_full7: pick_and_place (P5 on) and towers stopped: v8 supersedes; thinking to be sped up
+10:23:04 stage think_v7 done
+10:23:06 stage think_v6AB done
+10:23:07 stage think_v8 done
+10:23:11 stage think_full7 done
+10:23:34 think_full8: MU-3 on every protocol

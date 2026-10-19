@@ -1,0 +1,21 @@
+09:54:12 memory: 43 felt lifts from results/cw_objects5/play1/pick_and_place.npz
+09:54:13 memory: 0 felt lifts from results/cw_objects5/play2/creative_stacked_blocks.npz
+09:54:14 memory: 6 felt lifts from results/cw_objects5/play2/general.npz
+09:54:14 memory: 47 felt lifts from results/cw_objects5/play2/pick_and_place.npz
+09:54:16 memory: 200 felt lifts from results/cw_objects5/play2/picking.npz
+09:54:17 memory: 259 felt lifts from results/cw_objects5/play2/pushing.npz
+09:54:18 memory: 106 felt lifts from results/cw_objects5/play2/stacking2.npz
+09:54:18 memory: 1 felt lifts from results/cw_objects5/play2/towers.npz
+09:54:18 memory: 662 felt lifts in all; best rose 28 cm
+09:55:32 stacking2 think P0  : last fs 0.098 | lifted 100%, highest 8.4 cm (median), held 3 cm up 56 steps, nearest the goal 0.9 cm | first try met 100% of 1 | attempts 6.5 | {'lift-off': 20, 'tilt': 2409, 'slip': 32, 'stuck': 108, 'drop': 3} | 73s
+09:56:40 stacking2 think P1  : last fs 0.118 | lifted 100%, highest 8.6 cm (median), held 3 cm up 182 steps, nearest the goal 1.0 cm | first try met nan% of 0 | attempts 5.0 | {'lift-off': 20, 'tilt': 3451, 'slip': 41, 'stuck': 80, 'drop': 2} | 68s
+09:57:36 stacking2 think P2  : last fs 0.112 | lifted 100%, highest 8.2 cm (median), held 3 cm up 54 steps, nearest the goal 1.6 cm | first try met 100% of 1 | attempts 6.6 | {'lift-off': 20, 'tilt': 2104, 'slip': 34, 'stuck': 112, 'drop': 12} | 56s
+09:58:23 stacking2 think P4  : last fs 0.060 | lifted 100%, highest 12.1 cm (median), held 3 cm up 175 steps, nearest the goal 5.2 cm | first try met nan% of 0 | attempts 4.0 | {'stuck': 62, 'lift-off': 20, 'slip': 49, 'tilt': 3976, 'drop': 12} | 47s
+10:00:01 stacking2 think P5  : last fs 0.111 | lifted 100%, highest 8.5 cm (median), held 3 cm up 158 steps, nearest the goal 2.0 cm | first try met 100% of 1 | attempts 6.2 | {'lift-off': 20, 'slip': 36, 'tilt': 1941, 'drop': 5, 'stuck': 104} | 98s
+10:01:20 stacking2 think P6  : last fs 0.049 | lifted 80%, highest 5.4 cm (median), held 3 cm up 60 steps, nearest the goal 5.2 cm | first try met 100% of 1 | attempts 4.8 | {'stuck': 74, 'lift-off': 16, 'tilt': 2460, 'slip': 58, 'drop': 9} | 79s
+10:02:52 stacking2 think P7  : last fs 0.107 | lifted 90%, highest 8.5 cm (median), held 3 cm up 125 steps, nearest the goal 3.5 cm | first try met 100% of 2 | attempts 4.2 | {'lift-off': 18, 'tilt': 2790, 'stuck': 62, 'slip': 62, 'drop': 8} | 92s
+10:04:44 stacking2 think P8  : last fs 0.060 | lifted 85%, highest 3.0 cm (median), held 3 cm up 2 steps, nearest the goal 5.2 cm | first try met 100% of 1 | attempts 4.2 | {'stuck': 64, 'lift-off': 17, 'slip': 30, 'drop': 3, 'tilt': 2238} | 112s
+10:06:50 stacking2 think P9  : last fs 0.049 | lifted 100%, highest 2.1 cm (median), held 3 cm up 0 steps, nearest the goal 4.9 cm | first try met nan% of 0 | attempts 5.0 | {'stuck': 80, 'lift-off': 20, 'tilt': 1893, 'slip': 30, 'drop': 13} | 126s
+10:08:47 stacking2 think P10 : last fs 0.158 | lifted 100%, highest 9.0 cm (median), held 3 cm up 194 steps, nearest the goal 3.1 cm | first try met 50% of 2 | attempts 4.3 | {'lift-off': 20, 'tilt': 4677, 'slip': 26, 'stuck': 66, 'drop': 3} | 117s
+10:10:40 stacking2 think P11 : last fs 0.070 | lifted 95%, highest 5.3 cm (median), held 3 cm up 84 steps, nearest the goal 5.2 cm | first try met nan% of 0 | attempts 4.0 | {'stuck': 62, 'lift-off': 19, 'tilt': 4647, 'slip': 22, 'drop': 11} | 113s
+10:10:40 stacking2 think: mean last fs 0.090 over 11

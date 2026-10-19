@@ -1,0 +1,14 @@
+09:54:02 memory: 43 felt lifts from results/cw_objects5/play1/pick_and_place.npz
+09:54:04 memory: 0 felt lifts from results/cw_objects5/play2/creative_stacked_blocks.npz
+09:54:04 memory: 6 felt lifts from results/cw_objects5/play2/general.npz
+09:54:05 memory: 47 felt lifts from results/cw_objects5/play2/pick_and_place.npz
+09:54:05 memory: 200 felt lifts from results/cw_objects5/play2/picking.npz
+09:54:06 memory: 259 felt lifts from results/cw_objects5/play2/pushing.npz
+09:54:06 memory: 106 felt lifts from results/cw_objects5/play2/stacking2.npz
+09:54:06 memory: 1 felt lifts from results/cw_objects5/play2/towers.npz
+09:54:06 memory: 662 felt lifts in all; best rose 28 cm
+09:55:13 pick_and_place think P0  : last fs 0.185 | lifted 100%, highest 8.3 cm (median), held 3 cm up 195 steps, nearest the goal 13.1 cm | first try met 0% of 5 | attempts 5.0 | {'lift-off': 20, 'tilt': 4933, 'slip': 49, 'stuck': 83} | 66s
+09:56:42 pick_and_place think P1  : last fs 0.214 | lifted 100%, highest 8.2 cm (median), held 3 cm up 202 steps, nearest the goal 13.2 cm | first try met 0% of 7 | attempts 4.9 | {'lift-off': 20, 'tilt': 4522, 'slip': 49, 'stuck': 92, 'drop': 1} | 89s
+09:57:53 pick_and_place think P2  : last fs 0.056 | lifted 100%, highest 4.1 cm (median), held 3 cm up 14 steps, nearest the goal 14.1 cm | first try met 0% of 4 | attempts 6.7 | {'slip': 33, 'lift-off': 20, 'tilt': 3894, 'stuck': 121, 'drop': 5} | 70s
+10:00:26 pick_and_place think P3  : last fs 0.243 | lifted 100%, highest 5.3 cm (median), held 3 cm up 31 steps, nearest the goal 13.1 cm | first try met 33% of 3 | attempts 8.6 | {'lift-off': 20, 'tilt': 1444, 'slip': 38, 'drop': 8, 'stuck': 163} | 153s
+10:10:46 pick_and_place think P4  : last fs 0.224 | lifted 100%, highest 8.4 cm (median), held 3 cm up 97 steps, nearest the goal 7.7 cm | first try met 18% of 11 | attempts 4.7 | {'lift-off': 20, 'tilt': 2455, 'slip': 37, 'stuck': 144, 'drop': 1} | 620s

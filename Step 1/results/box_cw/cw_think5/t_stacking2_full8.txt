@@ -1,0 +1,9 @@
+10:24:05 memory: 43 felt lifts from results/cw_objects5/play1/pick_and_place.npz
+10:24:07 memory: 0 felt lifts from results/cw_objects5/play2/creative_stacked_blocks.npz
+10:24:07 memory: 6 felt lifts from results/cw_objects5/play2/general.npz
+10:24:07 memory: 47 felt lifts from results/cw_objects5/play2/pick_and_place.npz
+10:24:08 memory: 200 felt lifts from results/cw_objects5/play2/picking.npz
+10:24:08 memory: 259 felt lifts from results/cw_objects5/play2/pushing.npz
+10:24:08 memory: 106 felt lifts from results/cw_objects5/play2/stacking2.npz
+10:24:09 memory: 1 felt lifts from results/cw_objects5/play2/towers.npz
+10:24:09 memory: 662 felt lifts in all; best rose 28 cm

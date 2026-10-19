@@ -1,0 +1,11 @@
+09:52:15 memory: 43 felt lifts from results/cw_objects5/play1/pick_and_place.npz
+09:52:16 memory: 0 felt lifts from results/cw_objects5/play2/creative_stacked_blocks.npz
+09:52:17 memory: 6 felt lifts from results/cw_objects5/play2/general.npz
+09:52:17 memory: 47 felt lifts from results/cw_objects5/play2/pick_and_place.npz
+09:52:18 memory: 200 felt lifts from results/cw_objects5/play2/picking.npz
+09:52:19 memory: 259 felt lifts from results/cw_objects5/play2/pushing.npz
+09:52:19 memory: 106 felt lifts from results/cw_objects5/play2/stacking2.npz
+09:52:20 memory: 1 felt lifts from results/cw_objects5/play2/towers.npz
+09:52:20 memory: 662 felt lifts in all; best rose 28 cm
+09:52:26 pushing think P0  : last fs 1.000 | lifted 100%, highest 0.9 cm (median), held 3 cm up 0 steps, nearest the goal 0.7 cm | first try met 100% of 20 | attempts 2.0 | {'lift-off': 20} | 6s
+09:52:27 pushing think: mean last fs 1.000 over 1
