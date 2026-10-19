@@ -11,7 +11,8 @@ first; supported goals placed, goals in the air held; carried over what stands i
 size, maps each onto the block by its structure (opposite faces stay opposite), imagines the candidates in the learned
 world and hand models, and acts the best by events, steered by surprise and frustration.
 
-Reported per protocol (or D-world): CausalWorld's last fractional success per world; whether the first attempt met its
+Episodes last as long as CausalWorld's own default for the task (EPISODE). Reported per protocol (or D-world):
+CausalWorld's last fractional success per world; whether the first attempt met its
 subgoal (T1: at least 30% in pick-and-place and stacking2, where blind search scored 0); lift-offs; attempts; events.
 Results: <out>/think_<task><tag>.json.
 """
@@ -27,6 +28,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from step1.external import cw_think as TK                                       # noqa: E402
 from step1.external.cw_objects import objects                                   # noqa: E402
 import cw_objplan_test5 as T                                                    # noqa: E402
+
+
+EPISODE = {"pushing": 250, "picking": 250, "pick_and_place": 500, "stacking2": 500, "towers": 1250}
+# CausalWorld's own episode length per task at 25 Hz (skip_frame 10), read from each task's default (2026-10-19,
+# results/cw_think5/episode_lengths.txt): the time the published agents had. Other tasks: 250 steps.
 
 
 def felt_memory(dirs, log, min_rise=0.03):
@@ -52,12 +58,13 @@ def main():
     ap.add_argument("--plays", default="results/cw_objects5,results/cw_objects5/play2")
     ap.add_argument("--protocols", default="P0")
     ap.add_argument("--final", type=int, default=20)
-    ap.add_argument("--ep", type=int, default=250)
+    ap.add_argument("--ep", type=int, default=0, help="steps per episode; 0: the task's own (EPISODE)")
     ap.add_argument("--imagine", type=int, default=1)
     ap.add_argument("--H", type=int, default=60)
     ap.add_argument("--out", default="results/cw_think5")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
+    a.ep = a.ep or EPISODE.get(a.task, 250)
     from step1.external.cw_client import CWPool
     import cw_pilot as P
     os.makedirs(a.out, exist_ok=True)
