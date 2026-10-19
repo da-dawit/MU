@@ -426,6 +426,8 @@ class Thinker:
         self.first_try = np.full(E, -1.0); self.lifted_once = np.zeros(E, bool); self.idle = np.zeros(E, bool)
         self.rose = np.zeros(E, bool)                                    # this attempt's block has risen
         self.lost = np.zeros(E, int)                                     # steps a gripping finger has been off
+        self.felt_depth = {}                                             # (world, block) -> the squeeze it needed
+        self.dropped = {}                                                # (world, block) -> grips (faces) that dropped it
         self.max_rise = np.zeros(E); self.held_steps = np.zeros(E, int); self.near_goal = np.full(E, np.inf)
         self.events = [[] for _ in range(E)]
 
@@ -461,7 +463,8 @@ class Thinker:
                                             hfrac=np.full(3, hv),
                                             depth=float(np.clip(ep.depth * math.exp(self.rng.normal(0, 0.3 * tau)), 0.003, 0.03)),
                                             rate=float(np.clip(ep.rate * math.exp(self.rng.normal(0, 0.3 * tau)), 0.001, STEP)),
-                                            use=face >= 0, valence=ep.valence(), safe_z=safe)))
+                                            use=face >= 0, safe_z=safe,
+                                            valence=ep.valence() - 0.5 * self.dropped.get((w, s["block"]), []).count(tuple(int(x) for x in face)))))
         if not rows:
             return
         P = self._plan([r[2] for r in rows], [r[1] for r in rows])
@@ -496,6 +499,9 @@ class Thinker:
         for f in Plan.__dataclass_fields__:
             getattr(self.plan, f)[w] = getattr(P, f)[i]
         self.phase[w] = APPROACH; self.n_in[w] = 0
+        key = (w, int(P.block[i]))
+        if key in self.felt_depth:                                       # one slip is enough: grip as firmly as it needed
+            self.plan.depth[w] = max(float(self.plan.depth[w]), self.felt_depth[key])
         self.rest_z[w] = float(ob["movable"][w, int(P.block[i]), 5])
         self.best_dist[w] = -np.inf; self.stall[w] = 0; self.attempts[w] += 1; self.idle[w] = False
         self.rose[w] = False
@@ -546,7 +552,8 @@ class Thinker:
             off = p in (LIFT, CARRY, LOWER) and bool(((~touching[w]) & gripping).any())
             self.lost[w] = self.lost[w] + 1 if off else 0
             if self.lost[w] == 2:                                                              # a slip: squeeze a little
-                self.plan.depth[w] = min(float(self.plan.depth[w]) + 0.001, 0.025)            # harder
+                self.plan.depth[w] = min(float(self.plan.depth[w]) + 0.001, 0.025)            # harder, and remember it
+                key = (w, int(self.plan.block[w])); self.felt_depth[key] = max(self.felt_depth.get(key, 0.0), float(self.plan.depth[w]))
                 self.surprise[w] += 1; self.events[w].append("slip")
             qb = blk[w, 6:10]; tilt = 2 * math.degrees(math.acos(min(1.0, abs(float(qb[3]) / max(float(qb.norm()), 1e-8)))))
             if p in (LIFT, CARRY) and tilt > 20 and self.rose[w]:             # it swings out of the grip: felt
@@ -554,6 +561,8 @@ class Thinker:
             fell = p in (LIFT, CARRY) and self.rose[w] and not up and self.lost[w] >= 3   # back down, let go
             if fell:                                                                             # dropped: start again
                 ph[w] = APPROACH; self.surprise[w] += 1; self.frustration[w] += 1; self.events[w].append("drop")
+                key = (w, int(self.plan.block[w]))                       # a bad feeling about that grip (Damasio)
+                self.dropped.setdefault(key, []).append(tuple(int(f) for f in self.plan.face[w].tolist()))
                 self.rose[w] = False
             self.rose[w] |= bool(up and p in (LIFT, CARRY))
             if int(ph[w]) != int(cur[w]) or mt[w] > self.best_dist[w] + 0.002:              # progress
