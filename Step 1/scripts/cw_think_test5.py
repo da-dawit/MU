@@ -97,10 +97,13 @@ def main():
         ev = Counter(e for w in range(a.final) for e in mind.events[w])
         res[pr] = dict(last=[float(x) for x in fs], first_try=[float(x) for x in mind.first_try],
                        lifted=[bool(x) for x in mind.lifted_once], attempts=[int(x) for x in mind.attempts],
-                       events={k: int(v) for k, v in ev.items()})
+                       max_rise=[float(x) for x in mind.max_rise], held_steps=[int(x) for x in mind.held_steps],
+                       near_goal=[float(x) for x in mind.near_goal], events={k: int(v) for k, v in ev.items()})
         json.dump(res, open(out_f, "w"))
         ft = mind.first_try[mind.first_try >= 0]
-        log(f"{a.task} think {pr:4s}: last fs {fs.mean():.3f} | lifted {mind.lifted_once.mean():.0%} | first try met "
+        log(f"{a.task} think {pr:4s}: last fs {fs.mean():.3f} | lifted {mind.lifted_once.mean():.0%}, highest "
+            f"{np.median(mind.max_rise) * 100:.1f} cm (median), held 3 cm up {np.median(mind.held_steps):.0f} steps, nearest the "
+            f"goal {np.median(mind.near_goal) * 100:.1f} cm | first try met "
             f"{ft.mean() if len(ft) else float('nan'):.0%} of {len(ft)} | attempts {mind.attempts.mean():.1f} | {dict(ev)} | "
             f"{time.time() - t0:.0f}s")
     pool.close()

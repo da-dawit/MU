@@ -47,7 +47,7 @@ ok_rel, ok_geo = True, True
 for (x, y, yw) in [(0.0, 0.0, 0.0), (0.0, -0.09, 0.4), (0.08, 0.05, -1.0), (-0.1, 0.0, 2.5)]:
     b = cube_at(x, y, yw); faces, cost = TK.map_grip(pinch_ep, b, HOME)
     u = faces[faces >= 0]
-    ok_rel &= len(u) == 2 and (u[0] - u[1]) % 4 == 2 and faces[0] == -1                       # opposite stays opposite
+    ok_rel &= len(u) == 2 and (u[0] - u[1]) % 4 == 2                       # two fingers (any two: roles may slip), opposite
     bt = torch.as_tensor(b)[None]; fc = torch.as_tensor(np.where(faces < 0, 0, faces))[None]
     pp, nn_ = TK.grip_points(bt, fc, torch.zeros(1, 3), torch.as_tensor(pinch_ep.hfrac, dtype=torch.float32)[None])
     sd, _ = OW.box_sdf(pp, bt[:, None].expand(-1, 3, -1))
@@ -56,9 +56,15 @@ ang = 0.7; Rz = np.array([[math.cos(ang), -math.sin(ang), 0], [math.sin(ang), ma
 b0 = cube_at(0.0, -0.09, 0.4); f0, _ = TK.map_grip(pinch_ep, b0, HOME)
 b1 = cube_at(*(Rz @ b0[3:6])[:2], 0.4 + ang); f1, _ = TK.map_grip(pinch_ep, b1, (HOME @ Rz.T).astype(np.float32))
 res.append(ok(ok_rel and ok_geo and np.array_equal(f0, f1),
-              "grip: a felt two-finger pinch maps onto blocks anywhere, at any yaw, keeping its fingers on opposite "
-              "faces (the relation, not the bearing), its points on the surface with outward normals; rotating the "
-              "whole scene keeps the same faces (the mapping is equivariant)"))
+              "grip: a felt two-finger pinch maps onto blocks anywhere, at any yaw: two fingers (which two may slip) on "
+              "opposite faces (the relation, not the bearing), points on the surface with outward normals; rotating the "
+              "whole scene keeps the same fingers on the same faces (the mapping is equivariant)"))
+wall_y = np.array([[0.5, 0.015, 0.065, 0, 0, 0.0325, 0, 0, 0, 1]], np.float32)
+fw, cw = TK.map_grip(pinch_ep, cube_at(0.0, -0.09, 0.0), HOME, others=wall_y, walls=wall_y)
+reach_ok = all(TK._reachable(HOME[i], [0.0, -0.09, 0.0325], wall_y) for i in np.flatnonzero(fw >= 0))
+res.append(ok(np.isfinite(cw) and (fw >= 0).sum() == 2 and fw[0] == -1 and reach_ok,
+              f"reach: beside a wall the pinch is taken by the two fingers on the near side (faces {fw.tolist()}): the "
+              f"finger whose way to the block crosses the wall is not used"))
 
 # compose: subgoals from core knowledge
 cube = lambda x, y, z_, s=0.065: np.array([s, s, s, x, y, z_, 0, 0, 0, 1] + [0] * 6, np.float32)

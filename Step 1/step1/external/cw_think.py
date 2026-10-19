@@ -26,7 +26,7 @@ The pieces:
 """
 from __future__ import annotations
 
-import math
+import itertools, math
 from dataclasses import dataclass
 
 import numpy as np
@@ -76,6 +76,16 @@ class Episode:
     def valence(self):
         """How the episode felt: higher and longer held is better (the gut feeling it brings when recalled)."""
         return float(min(self.rise / 0.10, 1.0) * 0.5 + min(self.held / 60.0, 1.0) * 0.5)
+
+    def essence(self):
+        """The fingers that make the grip: the touching fingers with an opposite partner. Across MU's felt lifts the
+        invariant relation is two fingers on opposite faces; a third finger is incidental, and squeezing with it
+        twists the block (OBS 5.154), so a schema keeps the relation and drops the incidental (Gick & Holyoak 1983)."""
+        u = np.flatnonzero(self.touching)
+        core = np.zeros(3, bool)
+        for i in u:
+            core[i] = any((self.face[i] - self.face[j]) % 4 == 2 for j in u if j != i)
+        return core if core.any() else self.touching.astype(bool)
 
     def relations(self):
         """The grip's structure: for each pair of touching fingers, 0 same face, 1 adjacent, 2 opposite."""
@@ -159,29 +169,76 @@ class Memory:
 
 
 # ------------------------------------------------------------- isomorphic mapping of a grip, and its geometry on a block
-def map_grip(ep: Episode, blk, home):
-    """Structure mapping of a felt grip onto a block: faces for the touching fingers that keep the grip's relations
-    (opposite stays opposite, adjacent adjacent: Gentner 1983), chosen so each finger meets its face from its own
-    side (the bearing from the block to the finger's home closest to the face's outward normal). blk (16,), home
-    (3, 3) numpy. Returns faces (3,) in the block's frame (-1 for fingers not in the grip) and the mapping's cost."""
-    u = np.flatnonzero(ep.touching)
-    if not len(u):
+def blocked_faces(blk, others):
+    """Side faces of a block whose grip spot (a fingertip's radius and a little beyond the face, at mid-height) lies
+    inside or against anything else: a wall, a neighbouring block. blk (16,), others (K, >= 10) numpy -> set."""
+    if others is None or not len(others):
+        return set()
+    q = blk[6:10] / max(np.linalg.norm(blk[6:10]), 1e-8)
+    yaw = math.atan2(2 * (q[3] * q[2] + q[0] * q[1]), 1 - 2 * (q[1] ** 2 + q[2] ** 2))
+    out = set()
+    for f in range(4):
+        a = yaw + f * math.pi / 2; half = blk[0 + (f % 2)] / 2
+        spot = torch.tensor([[blk[3] + math.cos(a) * (half + TIP_R + 0.004), blk[4] + math.sin(a) * (half + TIP_R + 0.004), blk[5]]],
+                            dtype=torch.float32)
+        o = torch.as_tensor(np.asarray(others)[:, :10], dtype=torch.float32)
+        sd, _ = box_sdf(spot.expand(len(o), -1), o)
+        if bool((sd < TIP_R).any()):
+            out.add(f)
+    return out
+
+
+def _reachable(home_i, spot, walls):
+    """A finger can reach a spot if the straight way from its home there passes through no wall (solids: Spelke)."""
+    if walls is None or not len(walls):
+        return True
+    a = torch.as_tensor(home_i, dtype=torch.float32); b = torch.as_tensor(spot, dtype=torch.float32)
+    pts = a[None] + torch.linspace(0, 1, 16)[:, None] * (b - a)[None]                      # (16, 3)
+    o = torch.as_tensor(np.asarray(walls)[:, :10], dtype=torch.float32)
+    sd, _ = box_sdf(pts[:, None].expand(-1, len(o), -1), o[None].expand(len(pts), -1, -1))
+    return bool((sd > TIP_R * 0.5).all())
+
+
+def map_grip(ep: Episode, blk, home, others=None, walls=None):
+    """Structure mapping of a felt grip onto a block. The grip's essence (ep.essence: fingers on opposite faces) is
+    kept; which of the hand's fingers fill its roles may slip (any two fingers can pinch: Copycat's slippage), and so
+    may which pair of opposite faces they take. Chosen so each finger meets its face from its own side (the bearing
+    from the block to the finger's home closest to the face's outward normal), never on a face against something
+    (others) and never through a wall (walls). blk (16,), home (3, 3) numpy. Returns faces (3,) in the block's frame
+    (-1 for fingers not in the grip) and the mapping's cost."""
+    core = np.flatnonzero(ep.essence())
+    if not len(core):
         return np.full(3, -1), np.inf
     q = blk[6:10] / max(np.linalg.norm(blk[6:10]), 1e-8)
     yaw = math.atan2(2 * (q[3] * q[2] + q[0] * q[1]), 1 - 2 * (q[1] ** 2 + q[2] ** 2))
     toward = np.arctan2(home[:, 1] - blk[4], home[:, 0] - blk[3])                               # each finger's side
-    want = ep.relations(); best, best_cost = None, np.inf
-    for faces in np.ndindex(*([4] * len(u))):
-        rel = {(int(i), int(j)): int(min((faces[a] - faces[b]) % 4, (faces[b] - faces[a]) % 4))
-               for a, i in enumerate(u) for b, j in enumerate(u) if b > a}
-        if rel != want:
-            continue
-        cost = sum(abs(wrap(yaw + f * math.pi / 2 - toward[i])) for f, i in zip(faces, u))
-        if cost < best_cost:
-            best, best_cost = faces, cost
+    want = sorted(int(min((ep.face[i] - ep.face[j]) % 4, (ep.face[j] - ep.face[i]) % 4))
+                  for k, i in enumerate(core) for j in core[k + 1:])                            # the relations kept
+    blocked = blocked_faces(blk, others)                              # no finger where a wall or a block stands
+    best, best_cost = None, np.inf
+    for fingers in itertools.permutations(range(3), len(core)):                                 # roles may slip
+        for faces in np.ndindex(*([4] * len(core))):
+            if any(f in blocked for f in faces):
+                continue
+            rel = sorted(int(min((faces[a] - faces[b]) % 4, (faces[b] - faces[a]) % 4))
+                         for a in range(len(core)) for b in range(a + 1, len(core)))
+            if rel != want:
+                continue
+            cost = sum(abs(wrap(yaw + f * math.pi / 2 - toward[i])) for f, i in zip(faces, fingers))
+            if cost >= best_cost:
+                continue
+            ok = True
+            for f, i in zip(faces, fingers):                          # the way to the face must be open
+                a_ = yaw + f * math.pi / 2; half = blk[0 + (f % 2)] / 2
+                spot = [blk[3] + math.cos(a_) * (half + TIP_R + CLEAR), blk[4] + math.sin(a_) * (half + TIP_R + CLEAR), blk[5]]
+                if not _reachable(home[i], spot, walls):
+                    ok = False; break
+            if ok:
+                best, best_cost = (fingers, faces), cost
     out = np.full(3, -1)
     if best is not None:
-        out[u] = best
+        for i, f in zip(*best):
+            out[i] = f
     return out, best_cost
 
 
@@ -260,8 +317,19 @@ def controller(phase, n_in, plan, blk, tips, home, rest_z):
     use = plan.use
     free = home + torch.tensor([0.0, 0.0, 0.05], device=tips.device)                           # out of the way
     gap_goal = plan.goal - c
-    press = -cn * plan.depth[:, None, None] * use[..., None]                                    # into the touched face
     zero = torch.zeros_like(c[:, 0])
+    hfz = c[:, None, 2] + plan.hfrac * blk[:, None, 2] / 2                                      # felt contact heights now
+    f_ = plan.face
+    opposite = ((((f_[:, :, None] - f_[:, None, :]) % 4) == 2) & use[:, :, None] & use[:, None, :]).any(-1)
+    squeeze_w = torch.where(opposite, torch.ones_like(plan.hfrac), torch.full_like(plan.hfrac, 0.2))
+    press_xy = -nrm[..., 0:2] * (plan.depth[:, None] * squeeze_w)[..., None]   # an opposite pair squeezes; a finger
+                                                                                 # on an adjacent face only steadies
+
+    def held(dxy, dz):
+        """A held block is raised and carried with it, never outrun: each gripping finger keeps its felt height on
+        the block (plus dz) and moves from where it is horizontally (plus dxy), squeezing into its own face."""
+        xy = tips[..., 0:2] + press_xy + dxy[:, None]
+        return torch.where(use[..., None], torch.cat([xy, (hfz + dz[:, None])[..., None]], -1), free)
     target = tips.clone(); nxt = phase.clone()
     a = phase == APPROACH
     target = torch.where(a[:, None, None], torch.where(use[..., None], pre, free), target)
@@ -273,21 +341,18 @@ def controller(phase, n_in, plan, blk, tips, home, rest_z):
     gripped = (touching & use).sum(-1) >= torch.clamp(use.sum(-1), max=2)
     nxt = torch.where(cl & gripped & (n_in >= 3), torch.full_like(phase, LIFT), nxt)
     li = phase == LIFT
-    lead = torch.clamp(plan.rate * (n_in + 1).float(), max=STEP)                                # the hand leads up
-    held = tips + press
-    move = lambda d: torch.where(use[..., None], held + d[:, None], free)
-    target = torch.where(li[:, None, None], move(torch.stack([zero, zero, lead], -1)), target)
+    lead = torch.clamp(plan.rate * 2, 0.002, 0.006)                       # lift gently: lead the block a little
+    target = torch.where(li[:, None, None], held(torch.zeros_like(c[:, 0:2]), lead), target)
     hz = torch.where(plan.release, plan.carry_z, plan.goal[:, 2])
     nxt = torch.where(li & (c[:, 2] >= hz - 0.005), torch.full_like(phase, CARRY), nxt)
     ca = phase == CARRY
-    mv = torch.cat([torch.clamp(gap_goal[:, 0:2], -STEP / 2, STEP / 2), torch.clamp(hz - c[:, 2], -STEP / 2, STEP / 2)[:, None]], -1)
-    target = torch.where(ca[:, None, None], move(mv), target)
+    target = torch.where(ca[:, None, None], held(torch.clamp(gap_goal[:, 0:2], -STEP / 2, STEP / 2),
+                                                 torch.clamp(hz - c[:, 2], -STEP / 2, STEP / 2)), target)
     there = gap_goal[:, 0:2].norm(dim=-1) < 0.01
     nxt = torch.where(ca & there & plan.release, torch.full_like(phase, LOWER), nxt)            # held goals stay here
     lo = phase == LOWER
-    down = torch.stack([torch.clamp(gap_goal[:, 0], -STEP / 4, STEP / 4), torch.clamp(gap_goal[:, 1], -STEP / 4, STEP / 4),
-                        torch.clamp(plan.goal[:, 2] - c[:, 2], -STEP / 2, 0.0)], -1)
-    target = torch.where(lo[:, None, None], move(down), target)
+    target = torch.where(lo[:, None, None], held(torch.clamp(gap_goal[:, 0:2], -STEP / 4, STEP / 4),
+                                                 torch.clamp(plan.goal[:, 2] - c[:, 2], -STEP / 2, 0.0)), target)
     nxt = torch.where(lo & (c[:, 2] <= plan.goal[:, 2] + 0.004), torch.full_like(phase, RELEASE), nxt)
     re = phase == RELEASE
     away = tips + cn * 0.02 + torch.tensor([0.0, 0.0, 0.02], device=tips.device)               # open, then up
@@ -345,6 +410,8 @@ class Thinker:
         self.best_dist = np.full(E, -np.inf); self.stall = np.zeros(E, int); self.attempts = np.zeros(E, int)
         self.first_try = np.full(E, -1.0); self.lifted_once = np.zeros(E, bool); self.idle = np.zeros(E, bool)
         self.rose = np.zeros(E, bool)                                    # this attempt's block has risen
+        self.lost = np.zeros(E, int)                                     # steps a gripping finger has been off
+        self.max_rise = np.zeros(E); self.held_steps = np.zeros(E, int); self.near_goal = np.full(E, np.inf)
         self.events = [[] for _ in range(E)]
 
     def think(self, ob, worlds):
@@ -360,16 +427,20 @@ class Thinker:
             if not eps:
                 self.idle[w] = True; continue
             for ep in eps:
-                face, cost = map_grip(ep, mov[w, s["block"]], self.home_np[w])
+                others = np.concatenate([fix[w][:, :10], np.delete(mov[w], s["block"], 0)[:, :10]], 0)
+                face, cost = map_grip(ep, mov[w, s["block"]], self.home_np[w], others, walls=fix[w])
                 if not np.isfinite(cost):
                     continue
-                for v in range(self.n_vary + 1):
-                    tau = self.temperature[w] * (v > 0) + 0.15 * (v > 0)
-                    rows.append((w, s, dict(face=face, lat=np.clip(ep.lat + self.rng.normal(0, 0.3 * tau, 3), -0.7, 0.7),
-                                            hfrac=np.clip(ep.hfrac + self.rng.normal(0, 0.3 * tau, 3), -0.8, 0.9),
+                core = ep.essence()
+                h0 = float(np.clip(ep.hfrac[core].mean(), 0.2, 0.5))      # a pinched block hangs from the line
+                for v in range(self.n_vary + 1):                           # between the fingers: keep it level,
+                    tau = self.temperature[w] * (v > 0) + 0.15 * (v > 0)  # above the middle, through the centre
+                    hv = float(np.clip(h0 + self.rng.normal(0, 0.15 * tau), 0.15, 0.6))   # line (OBS 5.154)
+                    rows.append((w, s, dict(face=face, lat=np.clip(self.rng.normal(0, 0.1 * tau, 3), -0.3, 0.3),
+                                            hfrac=np.full(3, hv),
                                             depth=float(np.clip(ep.depth * math.exp(self.rng.normal(0, 0.3 * tau)), 0.003, 0.03)),
                                             rate=float(np.clip(ep.rate * math.exp(self.rng.normal(0, 0.3 * tau)), 0.001, STEP)),
-                                            use=ep.touching.astype(bool), valence=ep.valence())))
+                                            use=face >= 0, valence=ep.valence())))
         if not rows:
             return
         P = self._plan([r[2] for r in rows], [r[1] for r in rows])
@@ -422,6 +493,12 @@ class Thinker:
         T = self.T; idx = torch.arange(E, device=self.dev)
         blk = T(ob["movable"])[idx, self.plan.block]; tips = T(ob["tips"])
         tgt, nxt, touching, metric = controller(self.phase, self.n_in, self.plan, blk, tips, self.home, self.rest_z)
+        if self.hand is not None:                         # knowing its body: where would these commands leave the
+            with torch.no_grad():                          # tips? correct the height by the predicted shortfall
+                m_, f_ = T(ob["movable"]), T(ob["fixed"])
+                got = tips + self.hand(m_, f_, tips, tgt - tips.reshape(E, 9)).mean(0)
+                short = (tgt.view(E, 3, 3) - got)[..., 2].clamp(-0.01, 0.01)
+                tgt = (tgt.view(E, 3, 3) + torch.stack([torch.zeros_like(short), torch.zeros_like(short), short], -1)).reshape(E, 9)
         self._feel(ob, blk, nxt, touching, metric)
         tgt = tgt.cpu().numpy()
         tgt[self.idle] = np.asarray(ob["tips"]).reshape(E, 9)[self.idle]
@@ -437,13 +514,21 @@ class Thinker:
             if self.idle[w]:
                 continue
             up = c[w, 2] > rest[w] + LIFTOFF
+            self.max_rise[w] = max(self.max_rise[w], c[w, 2] - rest[w]); self.held_steps[w] += int(c[w, 2] > rest[w] + 0.03)
+            self.near_goal[w] = min(self.near_goal[w], dist[w])
             if up and not self.lifted_once[w]:
                 self.lifted_once[w] = True; self.events[w].append("lift-off")
             p = int(ph[w])
-            if p in (LIFT, CARRY, LOWER) and int(touching[w].sum()) < 2 and self.n_in[w] > 3:
-                self.plan.depth[w] = min(float(self.plan.depth[w]) * 1.3 + 0.002, 0.03)       # a slip: squeeze harder
+            gripping = self.plan.use[w]
+            off = p in (LIFT, CARRY, LOWER) and bool(((~touching[w]) & gripping).any())
+            self.lost[w] = self.lost[w] + 1 if off else 0
+            if self.lost[w] == 2:                                                              # a slip: squeeze a little
+                self.plan.depth[w] = min(float(self.plan.depth[w]) + 0.001, 0.025)            # harder
                 self.surprise[w] += 1; self.events[w].append("slip")
-            fell = (p == CARRY or (p == LIFT and self.rose[w])) and not up
+            qb = blk[w, 6:10]; tilt = 2 * math.degrees(math.acos(min(1.0, abs(float(qb[3]) / max(float(qb.norm()), 1e-8)))))
+            if p in (LIFT, CARRY) and tilt > 20 and self.rose[w]:             # it swings out of the grip: felt
+                self.surprise[w] += 1; self.events[w].append("tilt")
+            fell = p in (LIFT, CARRY) and self.rose[w] and not up and self.lost[w] >= 3   # back down, let go
             if fell:                                                                             # dropped: start again
                 ph[w] = APPROACH; self.surprise[w] += 1; self.frustration[w] += 1; self.events[w].append("drop")
                 self.rose[w] = False
