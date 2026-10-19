@@ -278,7 +278,9 @@ def subgoals(mov, goals, fix, done_tol=0.01):
         supported = gp[2] - gh < 0.01 or bool(below)                                            # on the floor, or on a goal
         tops = [f[5] + f[2] / 2 for f in fix] + [mov[j, 5] + mov[j, 2] / 2 for j in range(N) if j != k]
         carry_z = max([gp[2]] + [t + mov[k, 2] / 2 + 0.02 for t in tops])                       # over whatever stands
-        out.append(dict(block=k, goal=gp.copy(), release=supported, carry_z=float(carry_z),
+        near = [mov[j, 5] + mov[j, 2] / 2 for j in range(N) if j != k and np.linalg.norm(mov[j, 3:5] - mov[k, 3:5]) < 0.15]
+        safe_z = max([mov[k, 5] + mov[k, 2] / 2 + 0.015] + [t + 0.025 for t in near])         # reach over, then down
+        out.append(dict(block=k, goal=gp.copy(), release=supported, carry_z=float(carry_z), safe_z=float(safe_z),
                         met=bool(np.linalg.norm(mov[k, 3:6] - gp) < done_tol)))
     return [s for s in out if not s["met"]]
 
@@ -296,10 +298,11 @@ class Plan:
     carry_z: torch.Tensor     # (B,)
     release: torch.Tensor     # (B,) bool
     block: torch.Tensor       # (B,) long: which movable object
+    safe_z: torch.Tensor      # (B,) the height the hand reaches over at (above whatever stands near)
     use: torch.Tensor         # (B, 3) bool: the fingers that grip (those that touched in the felt lift)
 
 
-def controller(phase, n_in, plan, blk, tips, home, rest_z):
+def controller(phase, n_in, plan, blk, tips, home, rest_z, stall=None):
     """The fingertip targets (B, 9), the next phase (B,), which tips touch (B, 3) and progress on the phase (B,): the
     same generic rule in reality and in imagination. blk (B, 16) the gripped block now; tips (B, 3, 3); home (B, 3, 3);
     rest_z (B,) the block's resting height; n_in (B,) steps spent in the phase.
@@ -332,7 +335,12 @@ def controller(phase, n_in, plan, blk, tips, home, rest_z):
         return torch.where(use[..., None], torch.cat([xy, (hfz + dz[:, None])[..., None]], -1), free)
     target = tips.clone(); nxt = phase.clone()
     a = phase == APPROACH
-    target = torch.where(a[:, None, None], torch.where(use[..., None], pre, free), target)
+    over = pre.clone(); over[..., 2] = torch.maximum(pre[..., 2], plan.safe_z[:, None])        # reach over, then down
+    far_xy = (tips[..., 0:2] - pre[..., 0:2]).norm(dim=-1) > 0.012
+    reach = torch.where((far_xy & (tips[..., 2] < plan.safe_z[:, None] - 0.005) & (pre[..., 2] < plan.safe_z[:, None]))[..., None],
+                        torch.cat([tips[..., 0:2], over[..., 2:3]], -1),                        # first up,
+                        torch.where(far_xy[..., None], over, pre))                              # then across, then down
+    target = torch.where(a[:, None, None], torch.where(use[..., None], reach, free), target)
     near = torch.where(use, (tips - pre).norm(dim=-1), torch.zeros_like(sd)).max(-1).values
     settled = (n_in >= 12) & (near < 0.04)                     # the real tips stop ~1 cm short of a target below
     nxt = torch.where(a & ((near < 0.012) | settled), torch.full_like(phase, CLOSE), nxt)
@@ -341,19 +349,24 @@ def controller(phase, n_in, plan, blk, tips, home, rest_z):
     gripped = (touching & use).sum(-1) >= torch.clamp(use.sum(-1), max=2)
     nxt = torch.where(cl & gripped & (n_in >= 3), torch.full_like(phase, LIFT), nxt)
     li = phase == LIFT
-    lead = torch.clamp(plan.rate * 2, 0.002, 0.006)                       # lift gently: lead the block a little
+    effort = 1.0 + 0.15 * (n_in if stall is None else stall).float()      # vigor grows while it does not come up
+    lead = torch.clamp(plan.rate * 2 * effort, 0.002, STEP)
+    grip = 1.0 + 0.5 * (lead / 0.01)                                      # grip with the load (Johansson & Westling 1984)
+    press_xy = press_xy * torch.where(li, grip, torch.ones_like(grip))[:, None, None]
     target = torch.where(li[:, None, None], held(torch.zeros_like(c[:, 0:2]), lead), target)
     hz = torch.where(plan.release, plan.carry_z, plan.goal[:, 2])
     nxt = torch.where(li & (c[:, 2] >= hz - 0.005), torch.full_like(phase, CARRY), nxt)
     ca = phase == CARRY
     target = torch.where(ca[:, None, None], held(torch.clamp(gap_goal[:, 0:2], -STEP / 2, STEP / 2),
                                                  torch.clamp(hz - c[:, 2], -STEP / 2, STEP / 2)), target)
-    there = gap_goal[:, 0:2].norm(dim=-1) < 0.01
+    there = (gap_goal[:, 0:2].norm(dim=-1) < 0.012) | ((gap_goal[:, 0:2].norm(dim=-1) < 0.03) & (n_in >= 25))
     nxt = torch.where(ca & there & plan.release, torch.full_like(phase, LOWER), nxt)            # held goals stay here
     lo = phase == LOWER
     target = torch.where(lo[:, None, None], held(torch.clamp(gap_goal[:, 0:2], -STEP / 4, STEP / 4),
                                                  torch.clamp(plan.goal[:, 2] - c[:, 2], -STEP / 2, 0.0)), target)
-    nxt = torch.where(lo & (c[:, 2] <= plan.goal[:, 2] + 0.004), torch.full_like(phase, RELEASE), nxt)
+    at = gap_goal[:, 0:2].norm(dim=-1) < 0.02
+    nxt = torch.where(lo & (c[:, 2] <= plan.goal[:, 2] + 0.004) & at, torch.full_like(phase, RELEASE), nxt)
+    nxt = torch.where(lo & (c[:, 2] <= plan.goal[:, 2] + 0.004) & ~at, torch.full_like(phase, APPROACH), nxt)  # fell
     re = phase == RELEASE
     away = tips + cn * 0.02 + torch.tensor([0.0, 0.0, 0.02], device=tips.device)               # open, then up
     target = torch.where(re[:, None, None], away, target)
@@ -428,7 +441,7 @@ class Thinker:
                 self.idle[w] = True; continue
             for ep in eps:
                 others = np.concatenate([fix[w][:, :10], np.delete(mov[w], s["block"], 0)[:, :10]], 0)
-                face, cost = map_grip(ep, mov[w, s["block"]], self.home_np[w], others, walls=fix[w])
+                face, cost = map_grip(ep, mov[w, s["block"]], self.home_np[w], others, walls=others)
                 if not np.isfinite(cost):
                     continue
                 core = ep.essence()
@@ -465,6 +478,7 @@ class Thinker:
                     goal=T([s["goal"] for s in sgs]), carry_z=T([s["carry_z"] for s in sgs]),
                     release=torch.as_tensor([s["release"] for s in sgs], device=self.dev),
                     block=torch.as_tensor([s["block"] for s in sgs], dtype=torch.long, device=self.dev),
+                    safe_z=T([s["safe_z"] for s in sgs]),
                     use=torch.as_tensor(np.array([p["use"] for p in ps]), dtype=torch.bool, device=self.dev))
 
     def _adopt(self, w, P, i, ob):
@@ -492,7 +506,8 @@ class Thinker:
             return np.asarray(ob["tips"]).reshape(E, 9).astype(np.float32)
         T = self.T; idx = torch.arange(E, device=self.dev)
         blk = T(ob["movable"])[idx, self.plan.block]; tips = T(ob["tips"])
-        tgt, nxt, touching, metric = controller(self.phase, self.n_in, self.plan, blk, tips, self.home, self.rest_z)
+        tgt, nxt, touching, metric = controller(self.phase, self.n_in, self.plan, blk, tips, self.home, self.rest_z,
+                                                stall=torch.as_tensor(self.stall, device=self.dev))
         if self.hand is not None:                         # knowing its body: where would these commands leave the
             with torch.no_grad():                          # tips? correct the height by the predicted shortfall
                 m_, f_ = T(ob["movable"]), T(ob["fixed"])
