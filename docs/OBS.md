@@ -7311,3 +7311,37 @@ the committed v8, with and without imagination.
 **Not yet shown:** that the learned world model gives the right relations in CausalWorld and Meta-World scenes; that
 any of this improves the standard benchmarks. First on the box: probed relations against the simulators' ground truth
 (about 30 min).
+
+### 5.159 The contact grammar on the Sawyer: one set of verbs, six Meta-World tasks (2026-10-20, on the Mac)
+
+`mw_grammar.Executor` carries a story's sentence out with the Sawyer's body:
+- the verbs are reach_goal, grasp, lift, carry, place, push, press and pull;
+- each is a closed loop ended by a felt event;
+- they are run in the real Meta-World simulator (`metaworld` 3.1.1), with the sentences given by hand. Choosing them is
+  analogy's job.
+
+`scripts/check_grammar.py`: 6 of 6 pass in 8 s, with Meta-World's own success, 4 goals each:
+- reach 4/4;
+- push 4/4, by sliding (grasp, carry);
+- pick-place 4/4;
+- top-down button 3/4;
+- drawer-close 4/4, by pressing;
+- drawer-open 4/4, by pulling.
+
+**What the real simulator taught (each fix generic, none per task):**
+- **Grasp at the stop, not at a height.** The hand cannot go below about 4.6 cm, where its fingers meet the table. A
+  grasp that waited for a set height never closed; it now closes where the descent stops.
+- **The table is felt once.** A floor learned at every slow-down crept upward while pushing, until the hand passed over
+  the puck. It is now felt once per episode, and only from a stop with nothing under the hand.
+- **The arm lags its target.** Commanding the whole remaining way each step overshot and oscillated. 10% a step (10 per
+  metre, Meta-World's own policies' gain) settles, and the stop detector reads intent, not command strength.
+- **Push the way it gives.** A drawer's goal lies below its handle, so pressing toward the goal slid off. Once the
+  thing moves, MU pushes along the way it moves.
+- **A finger touches with its claw too.** A thin handle sits deep between the claws, so touch counts both claw and pad.
+- **An object is something that can move.** The drawer's handle was matched to the retaining wall, a static body nearer
+  the handle's point than the drawer's origin. Objects are now only bodies that can move, matched by their nearest part.
+
+**Honest limits:**
+- The push verb, a closed hand behind the object, is weak on Meta-World's puck (2/4: it drifts off the line). Sliding
+  is the sentence that works there, and analogy should learn that by feel.
+- The top-down button is 3/4.
