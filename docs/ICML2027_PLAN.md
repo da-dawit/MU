@@ -125,6 +125,10 @@ Each has an exact protocol, the numbers to beat, a metric, statistics and a gate
 configuration** for every task and all three robots (TriFinger in CausalWorld, the Sawyer in Meta-World, the UR5e in
 OGBench).
 
+**Only standard benchmarks made by others, with their own protocols.** That means CausalWorld, Meta-World (with ML10 and
+ML45) and OGBench (Dawit, 2026-10-20). Our toy world is for unit checks of the code only. MU's own signatures
+(math/19 F1–F5) are measured inside these same benchmarks.
+
 ### H1 — CausalWorld: transfer across physics with no task training
 
 - **Protocol.** The benchmark's own evaluation protocols: twelve per task (stacking2 eleven; its code P4–P11 are its
@@ -329,6 +333,34 @@ The comparison that counts is ours too: object-centric against flat, at equal da
   recovery (relief): Cohen's d ≥ 0.8.
 - **What it chooses, and where.** A figure of the acts emotion picks by phase and situation: deeper thought before a
   never-seen task, caution on a swinging block, persistence on a heavy lift, letting go after repeated stalls.
+
+### H7 (stretch) — physics puzzles with human data: the Virtual Tools game and PHYRE
+
+Dawit approved these as stretch goals (2026-10-20). They are decided at gate G3 (Dec 14), after checking that they
+install and run.
+- **The Virtual Tools game** (Allen, Smith & Tenenbaum 2020 [S8]).
+  - 20 levels of 2D physics puzzles: place a tool so a ball reaches a goal.
+  - Humans solved 81% in 4.5 attempts on average; SSUP needed 4.24.
+  - MU plays on the same levels, and its attempts-to-solution are plotted against the human data, level by level (as
+    SSUP was).
+- **PHYRE** (Bakhtin et al., NeurIPS 2019 [S36]).
+  - Its cross-template setting tests transfer to never-seen kinds of puzzle, a direct test of isomorphic thinking.
+  - The best cross-template AUCCESS on PHYRE-B was 56.2, against 77.6 within templates.
+  - Target: at least the best published cross-template AUCCESS.
+
+Both need a 2D adapter and a world model learned in their own physics. The thinking (thought experiments, stories,
+mapping, the gut) is unchanged. For NeurIPS, Crafter (a body that gets hungry, thirsty and tired) tests emotion and the
+gut in a game.
+
+### H8 — Learning from a parent (math/19 §2.8, F8–F11)
+
+The parent teaches only on training tasks, never on the test tasks:
+- one demonstration doubles the child's next-try success (F8);
+- one alarm from the parent is enough to avoid a dangerous grip (F10);
+- a second generation learns in half the life (F11);
+- stretch: a TriFinger parent teaches a Sawyer child (F9).
+
+Results that use demonstrations are compared with one-shot and cross-embodiment imitation methods.
 
 ---
 

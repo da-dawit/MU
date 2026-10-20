@@ -196,6 +196,39 @@ strongly as the trouble was deep and the relief large. A strong later event cons
 before it (synaptic tagging: Frey & Morris 1997; behavioural tagging: Moncada & Viola 2007; emotional consolidation:
 McGaugh 2004). One escape is enough.
 
+### 2.8 The parent: where feeling and isomorphic thinking meet another mind
+
+Dawit, 2026-10-20: *"the parent-child relation ... is also extremely important in intelligence."*
+
+The evidence agrees:
+- 2.5-year-olds match chimpanzees on physical problem solving, but far exceed them in learning from others (Herrmann
+  et al. 2007). Human intelligence is largely cultural learning (Tomasello 1999).
+- Infants are built to learn from being shown (natural pedagogy: Csibra & Gergely 2009) and by seeing others as "like
+  me" (Meltzoff 2007).
+- Adults fit their help to what the child can almost do (scaffolding: Wood, Bruner & Ross 1976; Vygotsky 1978).
+- Fear is learned by watching another's fear (Olsson & Phelps 2007), and infants cross a visual cliff or not by their
+  mother's face (Sorce et al. 1985).
+
+MU v4 had a parent who feeds, soothes and guides the hand, answers a look with its feeling, and weans. Here the parent
+joins both minds:
+1. **A demonstration is a story in another body, mapped "like me".** The parent's attempt is written as a felt causal
+   story (§2.3), and the child maps it with the same structure mapping as its own memories (§2.4). The parent's body
+   slips onto the child's: finger onto pad, three fingers onto two. What carries over is the event sentence and the
+   roles (who touched what, what moved, what changed), never the joint angles.
+
+   Because the sentence is body-free, a parent of another kind can teach: a TriFinger parent, a Sawyer child.
+2. **Social referencing writes the child's gut.** When the child looks to the parent (the call), the parent's felt
+   value of the situation is written into the child's gut as an instance with the parent's valence: a vicarious
+   somatic marker. The child avoids what the parent fears before it fails itself.
+3. **Scaffolding and weaning.** The parent helps when the child's predicament calls for it (stuck, slipping), with the
+   help it can almost use, and less as the child grows: care costs rise with age (MU v4).
+4. **Generations.** A grown child becomes the next parent, and its stories and schemas pass on: the cultural ratchet
+   (Tomasello 1999; Tennie, Call & Tomasello 2009).
+
+**Fairness on the standard benchmarks.** The parent teaches only on training tasks, never on test tasks, so ML45's
+five stay unseen. Results are reported with and without the parent. Results that use demonstrations are compared with
+methods that also use demonstrations (one-shot imitation: Duan et al. 2017; cross-embodiment: Zakka et al. 2021).
+
 ---
 
 ## 3. Innate and learned
@@ -231,6 +264,8 @@ This is core knowledge of the kind infants are born with (Spelke & Kinzler 2007)
 | emotion in RL (Moerland, Broekens & Jonker 2018); homeostatic RL (Keramati & Gutkin 2014) | affect derived from homeostasis and appraisal | emotion as the governor of thinking and memory: fast or slow, how loosely to map, when to re-describe, relief tagging, predicament memory |
 | episodic control (MFEC, NEC), case-based reasoning; Robo-ABC (Ju et al. 2024) | one-shot memory; analogy by retrieval and contact mapping | memories are felt causal stories with emotional arcs, written for life, and recalled by structure and by feeling |
 | insight (Ohlsson 1992; Knoblich et al. 1999) | representational change at an impasse | an evaluated robot that changes frame when its feeling says impasse |
+| natural pedagogy, "like me", scaffolding, social referencing (Csibra & Gergely; Meltzoff; Wood, Bruner & Ross; Sorce et al.; Olsson & Phelps) | learning from a parent's demonstration and feeling | a demonstration mapped as a felt causal story by structure, even across robots; the parent's feeling written into the child's gut; generations that ratchet |
+| one-shot and cross-embodiment imitation (Duan et al. 2017; Zakka et al. 2021) | learning from one demonstration, in another body | mapping at the level of events and roles, by the same machinery as the child's own memories |
 
 A literature check (2026-10-20) found neither an RL agent that keys episodic memory on its affective state and tests
 transfer across tasks, nor an evaluated RL agent with impasse-driven re-representation. That was a quick check; a full
@@ -239,6 +274,25 @@ review comes before any claim of priority in the paper.
 ---
 
 ## 5. Predictions (pre-registered 2026-10-20, before any data from this design)
+
+**Every prediction is measured on standard benchmarks made by others** (Dawit, 2026-10-20):
+- CausalWorld (Ahmed et al., ICLR 2021), with its own protocols P0–P11 and its own space-A and space-B interventions;
+- Meta-World (Yu et al., CoRL 2019; Meta-World+, NeurIPS 2025), MT10, MT50, ML10 and ML45, with its own evaluator;
+- OGBench (Park et al., ICLR 2025), its cube and scene tasks, with its own datasets and evaluation goals.
+
+The toy world (`scripts/toy_pinch.py`) is only for unit checks of the code, in seconds, and never a result.
+
+Where each signature is measured:
+
+| prediction | measured on |
+|---|---|
+| F1 automatization | over MU's life on Meta-World's 45 ML45 training tasks, and on CausalWorld's four tasks |
+| F2 relational shift | the felt-similarity space, on the episodes of those same standard tasks |
+| F3 gut before knowledge | CausalWorld's mass and friction interventions (its space A and B): grips that dropped a block |
+| F4 predicament transfer | from the 45 training tasks to ML45's 5 test tasks, with vs without predicament memory |
+| F5 insight | CausalWorld's heavy-block protocols (P2, P8: lifting fails), and OGBench goals that are occupied |
+| F6, F7 | ML45 and CausalWorld, as stated |
+
 
 **Signatures of the two minds:**
 - **F1 automatization.** Over a life, the share of decisions taken by the gut rises from under 20% to over 60%, with no
@@ -260,6 +314,17 @@ review comes before any claim of priority in the paper.
 - **F7 brittleness.** On CausalWorld, MU holds within 10 points of its P0 score over the space-B protocols, where the
   published agents fall by 30–60 points.
 
+**Learning from the parent** (Meta-World training tasks and CausalWorld, standard tasks; never ML45's test tasks):
+- **F8 one demonstration.** After one demonstration on a new instance of a training task, the child's success on its
+  own next try is at least twice its success without the demonstration.
+- **F9 "like me", across robots** (stretch). A story demonstrated by a TriFinger parent in CausalWorld picking is
+  mapped by a Sawyer child in Meta-World pick-place, and the child's first try beats its first try with no
+  demonstration.
+- **F10 social referencing.** After one alarm from the parent about an option (a grip that drops a heavy block), the
+  child avoids that option at its first encounter, with no failure of its own, in at least 80% of cases.
+- **F11 the ratchet.** A second-generation child, raised by a grown MU, reaches the first generation's final success
+  in at most half the life.
+
 **Lesions at equal compute.** Each part removed must lose its own prediction:
 
 | lesion | must lose |
@@ -271,6 +336,9 @@ review comes before any claim of priority in the paper.
 | re-description off | F5 |
 | predicament memory off | F4 |
 | relief tagging off | one-shot learning of coping (F4's single felt resolution) |
+| parent off | F8, F10, F11 |
+| demonstration copied by surface (positions and joint angles), not mapped by structure | F8 across layouts; F9 |
+| social referencing off | F10 |
 
 ## 6. What would falsify it
 
@@ -299,7 +367,8 @@ What exists and is reused:
 | 2 | structure mapping, candidate inference, schemas; the contact grammar beyond pinching | a story learned in one toy layout transfers to a permuted and rotated layout, by structure |
 | 3 | the gut: φ, instance retrieval, somatic markers, predicaments; emotion's arbitration; relief tagging | F1 and F3 on toy lives |
 | 4–6 | Meta-World: probes on articulated objects, goals from feel; MT10, then ML45 | |
-| 6–8 | F1–F7 and the lesions, on CausalWorld, Meta-World and OGBench | |
+| 5–6 | the parent: demonstrations mapped like me; social referencing into the gut | F8 and F10 on toy lives |
+| 6–8 | F1–F11 and the lesions, on CausalWorld, Meta-World and OGBench; generations (F11) in the life | |
 
 ---
 
@@ -309,9 +378,11 @@ What exists and is reused:
 - Anderson, J. R. (1982). Acquisition of cognitive skill. *Psychological Review*, 89(4), 369–406.
 - Anthony, T., Tian, Z., & Barber, D. (2017). Thinking fast and slow with deep learning and tree search. *NeurIPS*.
 - Bechara, A., Damasio, H., Tranel, D., & Damasio, A. R. (1997). Deciding advantageously before knowing the advantageous strategy. *Science*, 275, 1293–1295.
+- Csibra, G., & Gergely, G. (2009). Natural pedagogy. *Trends in Cognitive Sciences*, 13(4), 148–153.
 - Craik, K. J. W. (1943). *The Nature of Explanation*. Cambridge University Press.
 - Damasio, A. R. (1994). *Descartes' Error*. Putnam.
 - Daw, N. D., Niv, Y., & Dayan, P. (2005). Uncertainty-based competition between prefrontal and dorsolateral striatal systems for behavioral control. *Nature Neuroscience*, 8, 1704–1711.
+- Duan, Y., et al. (2017). One-shot imitation learning. *NeurIPS*.
 - Ferns, N., Panangaden, P., & Precup, D. (2004). Metrics for finite Markov decision processes. *UAI*.
 - Forbus, K. D., Gentner, D., & Law, K. (1995). MAC/FAC: A model of similarity-based retrieval. *Cognitive Science*, 19(2), 141–205.
 - Frey, U., & Morris, R. G. M. (1997). Synaptic tagging and long-term potentiation. *Nature*, 385, 533–536.
@@ -319,6 +390,7 @@ What exists and is reused:
 - Gentner, D. (1988). Metaphor as structure mapping: The relational shift. *Child Development*, 59(1), 47–59.
 - Gentner, D., Loewenstein, J., & Thompson, L. (2003). Learning and transfer: A general role for analogical encoding. *Journal of Educational Psychology*, 95(2), 393–408.
 - Gick, M. L., & Holyoak, K. J. (1983). Schema induction and analogical transfer. *Cognitive Psychology*, 15(1), 1–38.
+- Herrmann, E., Call, J., Hernández-Lloreda, M. V., Hare, B., & Tomasello, M. (2007). Humans have evolved specialized skills of social cognition: The cultural intelligence hypothesis. *Science*, 317, 1360–1366.
 - Hofstadter, D. R., & Mitchell, M. (1995). The Copycat project. In *Fluid Concepts and Creative Analogies*. Basic Books.
 - Johansson, R. S., & Flanagan, J. R. (2009). Coding and use of tactile signals from the fingertips in object manipulation tasks. *Nature Reviews Neuroscience*, 10, 345–359.
 - Ju, Y., et al. (2024). Robo-ABC: Affordance generalization beyond categories via semantic correspondence for robot manipulation. *ECCV*.
@@ -333,12 +405,19 @@ What exists and is reused:
 - Moerland, T. M., Broekens, J., & Jonker, C. M. (2018). Emotion in reinforcement learning agents and robots: A survey. *Machine Learning*, 107, 443–480.
 - Moncada, D., & Viola, H. (2007). Induction of long-term memory by exposure to novelty requires protein synthesis: Evidence for a behavioral tagging. *Journal of Neuroscience*, 27(28), 7476–7481.
 - Ohlsson, S. (1992). Information-processing explanations of insight and related phenomena. In M. Keane & K. Gilhooly (Eds.), *Advances in the Psychology of Thinking*. Harvester Wheatsheaf.
+- Olsson, A., & Phelps, E. A. (2007). Social learning of fear. *Nature Neuroscience*, 10(9), 1095–1102.
 - Pearl, J. (2009). *Causality* (2nd ed.). Cambridge University Press.
 - Scherer, K. R. (2009). The dynamic architecture of emotion: Evidence for the component process model. *Cognition and Emotion*, 23(7), 1307–1351.
 - Silver, T., et al. (2023). Predicate invention for bilevel planning. *AAAI*.
+- Sorce, J. F., Emde, R. N., Campos, J., & Klinnert, M. D. (1985). Maternal emotional signaling: Its effect on the visual cliff behavior of 1-year-olds. *Developmental Psychology*, 21(1), 195–200.
 - Spelke, E. S., & Kinzler, K. D. (2007). Core knowledge. *Developmental Science*, 10(1), 89–96.
+- Tennie, C., Call, J., & Tomasello, M. (2009). Ratcheting up the ratchet: On the evolution of cumulative culture. *Philosophical Transactions of the Royal Society B*, 364, 2405–2415.
+- Tomasello, M. (1999). *The Cultural Origins of Human Cognition*. Harvard University Press.
+- Vygotsky, L. S. (1978). *Mind in Society*. Harvard University Press.
 - Wolpert, D. M., Ghahramani, Z., & Jordan, M. I. (1995). An internal model for sensorimotor integration. *Science*, 269, 1880–1882.
+- Wood, D., Bruner, J. S., & Ross, G. (1976). The role of tutoring in problem solving. *Journal of Child Psychology and Psychiatry*, 17(2), 89–100.
 - Zhang, A., McAllister, R., Calandra, R., Gal, Y., & Levine, S. (2021). Learning invariant representations for reinforcement learning without reconstruction. *ICLR*.
 
 (References cited from memory are to be checked against their publishers before submission, as `docs/REFERENCES.md`
 requires.)
+- Zakka, K., et al. (2021). XIRL: Cross-embodiment inverse reinforcement learning. *CoRL*.

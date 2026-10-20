@@ -1880,3 +1880,21 @@ innovative."*
 
 **Consequences:** this becomes the ICML paper's core (ADR-E58: H2 and H5–H6 test it). It is built in the order of
 math/19 §7, on the toy world first, inside the existing gates.
+
+## ADR-E60 — The parent in the new MU, and physics games as stretch benchmarks (2026-10-20)
+
+**Dawit:** *"did we include the parent-child relation too? that is also extremely important in intelligence ... and
+should we include games or not?"* Then: *"go ahead, those games look good too."*
+
+**Decision:**
+1. **The parent joins both minds** (math/19 §2.8):
+   - demonstrations are stories in another body, mapped "like me" by structure, even across robots;
+   - social referencing writes the parent's feeling into the child's gut;
+   - scaffolding and weaning;
+   - generations that ratchet.
+   Predictions F8–F11, with lesions. The parent teaches only on training tasks, never on test tasks.
+2. **Games.**
+   - Not Atari or ProcGen: they need perception and a non-physical world model, and do not test what MU claims.
+   - Stretch for ICML (H7, decided at G3): the Virtual Tools game (human data: 81% in 4.5 attempts) and PHYRE's
+     cross-template transfer.
+   - For NeurIPS: Crafter, for emotion and the gut with a body in a game.
