@@ -1,0 +1,11 @@
+played in 35 scenes (27872 steps)
+
+== dev-test (10 of ML45's training tasks, never played): 40 episodes
+  MU succeeds:                         0.65
+  MU's FIRST choice works:             0.50
+  a random first choice works (exp.):  0.38
+  best single fixed verb (carry_over):     0.47
+  some verb works (ceiling of trying): 0.57
+  when some verb works (23 episodes): MU's first choice 0.87, random 0.65, always carry_over 0.83
+
+(104 s)

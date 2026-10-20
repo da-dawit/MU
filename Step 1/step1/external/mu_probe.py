@@ -82,6 +82,10 @@ class SceneGraph:
             if r == "constrained":
                 ax = self.axis[ob[0]]
                 lines.append(f"{nm(ob[0])} moves only along (" + ", ".join(f"{v:+.2f}" for v in ax) + ")")
+            elif r.startswith("goal_"):
+                lines.append(f"{nm(ob[0])}'s goal is {r[5:].replace('_', ' ')}")
+            elif r.startswith(("straight_", "over_")):
+                lines.append(f"{nm(ob[0])}'s way {'straight' if r[0] == 's' else 'over'} to its goal is {r.split('_')[1]}")
             elif len(ob) == 1:
                 lines.append(f"{nm(ob[0])} is {r.replace('_', ' ')}")
             elif r == "supports":

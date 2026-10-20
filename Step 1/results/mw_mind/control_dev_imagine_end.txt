@@ -1,0 +1,30 @@
+played in 35 scenes (50407 steps)
+
+== dev-test (10 of ML45's training tasks, never played): 40 episodes
+  MU succeeds:                         0.65
+  MU's FIRST choice works:             0.55
+  a random first choice works (exp.):  0.38
+  best single fixed verb (carry_over):     0.47
+  some verb works (ceiling of trying): 0.57
+   assembly-v3                works/goal [0, 0, 0, 0]  MU first ['carry_over', 'carry_over', 'carry_over', 'carry_over']  first ok [0, 0, 0, 0]  MU ok [0, 0, 0, 0]
+   button-press-v3            works/goal [3, 3, 3, 3]  MU first ['carry', 'carry', 'carry', 'carry']  first ok [1, 1, 1, 1]  MU ok [1, 1, 1, 1]
+   button-press-wall-v3       works/goal [3, 3, 0, 3]  MU first ['carry', 'carry', 'carry', 'press']  first ok [1, 1, 0, 1]  MU ok [1, 1, 0, 1]
+   disassemble-v3             works/goal [1, 1, 1, 1]  MU first ['carry_over', 'carry_over', 'carry_over', 'carry_over']  first ok [1, 1, 1, 1]  MU ok [1, 1, 1, 1]
+   faucet-open-v3             works/goal [1, 1, 1, 1]  MU first ['carry', 'press', 'press', 'press']  first ok [0, 1, 1, 1]  MU ok [0, 1, 1, 1]
+   hammer-v3                  works/goal [0, 0, 0, 0]  MU first ['carry', 'press', 'press', 'press']  first ok [0, 0, 0, 0]  MU ok [1, 1, 1, 1]
+   handle-pull-side-v3        works/goal [0, 0, 0, 0]  MU first ['carry_over', 'carry', 'carry_over', 'carry']  first ok [0, 0, 0, 0]  MU ok [0, 0, 0, 0]
+   pick-out-of-hole-v3        works/goal [2, 2, 2, 2]  MU first ['carry_over', 'carry_over', 'carry_over', 'carry_over']  first ok [1, 1, 1, 1]  MU ok [1, 1, 1, 1]
+   pick-place-wall-v3         works/goal [2, 2, 2, 2]  MU first ['carry_over', 'carry_over', 'carry_over', 'carry_over']  first ok [1, 1, 1, 1]  MU ok [1, 1, 1, 1]
+   stick-push-v3              works/goal [0, 0, 0, 0]  MU first ['carry', 'carry', 'press', 'press']  first ok [0, 0, 0, 0]  MU ok [0, 0, 0, 0]
+   assembly-v3            MU 0/4; first ep tried ['carry_over', 'carry', 'press', 'carry_over', 'carry', 'press', 'carry'] from 'peg-insert-side-v3 world 0 (play)'; saw ['object 0 is free', "object 0's goal is raised", 'object 0 is liftable', "object 0's way over to its goal is clear", "object 0's way straight to its goal is blocked"]
+   button-press-v3        MU 4/4; first ep tried ['carry'] from 'door-open-v3 world 0 (play)'; saw ['object 0 moves only along (+0.00, +1.00, +0.00)', 'object 0 is unliftable']
+   button-press-wall-v3   MU 3/4; first ep tried ['carry'] from 'door-open-v3 world 0 (play)'; saw ['object 0 moves only along (+0.00, +1.00, +0.00)', 'object 0 is unliftable']
+   disassemble-v3         MU 4/4; first ep tried ['carry_over'] from 'sweep-into-v3 world 0 (play)'; saw ['object 0 is free', "object 0's goal is in air", 'object 0 is liftable', "object 0's way over to its goal is clear", "object 0's way straight to its goal is blocked"]
+   faucet-open-v3         MU 3/4; first ep tried ['carry', 'press', 'carry_over', 'carry', 'press', 'carry_over', 'press'] from 'stick-pull-v3 world 0 (play)'; saw ['object 0 moves only along (+1.00, -0.09, -0.00)', 'object 0 is unliftable']
+   hammer-v3              MU 4/4; first ep tried ['carry', 'press', 'carry_over', 'carry', 'press'] from 'plate-slide-back-v3 world 0 (play)'; saw ['object 1 moves only along (+0.00, +1.00, +0.00)', 'object 0 is free', 'object 0 is liftable', 'object 1 is unliftable']
+   handle-pull-side-v3    MU 0/4; first ep tried ['carry_over', 'carry', 'press', 'carry_over', 'carry', 'press', 'carry_over', 'carry', 'press'] from 'door-close-v3 world 0 (play)'; saw ['object 0 moves only along (+0.00, +0.00, +1.00)', 'object 0 is unliftable']
+   pick-out-of-hole-v3    MU 4/4; first ep tried ['carry_over'] from 'stick-pull-v3 world 0 (play)'; saw ['object 0 is free', "object 0's goal is in air", 'object 0 is liftable', "object 0's way over to its goal is clear", "object 0's way straight to its goal is clear"]
+   pick-place-wall-v3     MU 4/4; first ep tried ['carry_over'] from 'reach-wall-v3 world 0 (play)'; saw ['object 0 is free', "object 0's goal is in air", 'object 0 is liftable', "object 0's way over to its goal is clear", "object 0's way straight to its goal is blocked"]
+   stick-push-v3          MU 0/4; first ep tried ['carry', 'press', 'carry_over', 'carry', 'press', 'carry_over', 'carry', 'press'] from 'window-open-v3 world 0 (play)'; saw ['object 1 moves only along (+1.00, +0.07, +0.00)', 'object 0 is free', 'object 0 is liftable', 'object 1 is unliftable']
+
+(109 s)

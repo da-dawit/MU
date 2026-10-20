@@ -1,12 +1,13 @@
 """Controls for the whole mind on Meta-World (OBS 5.161), with the code frozen, a few minutes on a CPU:
   PYTHONPATH=. ~/.venvs/igen_mw/bin/python scripts/control_mw_mind.py verbs    # MT10 and ML10's test tasks
   PYTHONPATH=. ~/.venvs/igen_mw/bin/python scripts/control_mw_mind.py ml45     # ML45's test tasks (see below)
+  PYTHONPATH=. ~/.venvs/igen_mw/bin/python scripts/control_mw_mind.py dev      # the development split (below)
 
 For every episode: which of MU's verbs succeed alone from the reset (one try, felt events end it), against MU's first
 choice. That separates what analogy chooses from what persistence (felt failure, a change of approach) recovers:
   MU succeeds | MU's first choice works | a random first choice works | the best single verb, always | some verb works.
 ML45's test tasks are for the final evaluation. They were run once on 2026-10-20; development uses splits of ML45's
-training tasks from then on.
+training tasks from then on: DEV_TEST, ten of them drawn by seed before any were looked at, never played in.
 """
 import sys, copy, time, warnings, traceback; warnings.filterwarnings("ignore"); sys.path.insert(0, ".")
 import numpy as np, metaworld.env_dict as ED
@@ -58,11 +59,24 @@ def compare(name, tasks, memory, gut):
     print(f"  a random first choice works (exp.):  {rnd:.2f}")
     print(f"  best single fixed verb ({best}):     {np.mean([best in r['works'] for r in rows]):.2f}")
     print(f"  some verb works (ceiling of trying): {any_:.2f}")
+    solv = [r for r in rows if r["works"]]
+    if solv:
+        print(f"  when some verb works ({len(solv)} episodes): MU's first choice {np.mean([r['first'] in r['works'] for r in solv]):.2f}, "
+              f"random {np.mean([len(r['works']) / 3 for r in solv]):.2f}, always {best} {np.mean([best in r['works'] for r in solv]):.2f}")
     for task in tasks:
         rr = [r for r in rows if r["task"] == task]
         if rr: print(f"   {task:26s} works/goal {[len(r['works']) for r in rr]}  MU first {[r['first'] for r in rr]}  first ok {[int(r['first'] in r['works']) for r in rr]}  MU ok {[int(r['mu_ok']) for r in rr]}")
 
-if mode == "verbs":
+DEV_TEST = ['assembly-v3', 'button-press-v3', 'button-press-wall-v3', 'disassemble-v3', 'faucet-open-v3', 'hammer-v3',
+            'handle-pull-side-v3', 'pick-out-of-hole-v3', 'pick-place-wall-v3', 'stick-push-v3']   # drawn 2026-10-20, seed 2026
+if mode == "dev":                    # play in ML45's training tasks but the dev-test ones; test on those, never played
+    dev_train = [t for t in ED.ML45_V3["train"] if t not in DEV_TEST]
+    mem, gut, n = MM.grow(dev_train); print(f"played in {len(dev_train)} scenes ({n} steps)")
+    compare("dev-test (10 of ML45's training tasks, never played)", DEV_TEST, mem, gut)
+    R = mu(mem, gut, DEV_TEST)
+    for task, v in R.items():
+        if v: print(f"   {task:22s} MU {sum(o['success'] for o in v)}/{G}; first ep tried {v[0]['tried']} from '{v[0]['analog']}'; saw {v[0]['graph']}")
+elif mode == "verbs":
     mem, gut, _ = MM.grow(list(ED.MT10_V3)); compare("MT10 (play in one scene of each)", list(ED.MT10_V3), mem, gut)
     mem, gut, _ = MM.grow(list(ED.ML10_V3["train"])); compare("ML10 test (play in ML10 train only)", list(ED.ML10_V3["test"]), mem, gut)
 else:

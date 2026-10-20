@@ -48,11 +48,15 @@ from step1.external import mw_objects as MO
 from step1.external.mu_gut import Gut
 from step1.external.mu_mind import MARK
 from step1.external.mw_grammar import Executor, AT_GOAL
-from step1.external.mw_probe import probe_world, _save, _restore, _act_in_place
+from step1.external.mw_probe import (probe_world, _save, _restore, _act_in_place, _free, Imagine, goal_relations,
+                                     with_goal, GOAL_KINDS, RISE)
 
 TRY = 0.08                      # how far a play trial asks a thing to move (m)
 DONE = TRY - AT_GOAL            # a trial that moved it this far did what was asked (the verb stops within AT_GOAL)
 TRY_STEPS = 200                 # the most steps a play trial may take
+GOALS = 8                       # goals play sets itself for each free thing
+GOAL_STEPS = 300                # the most steps a trial toward a self-set goal may take
+REACHED = 0.04                  # a self-set goal is reached within this (m)
 VERBS = {"press": [("press", "target")], "carry": [("grasp", "target"), ("carry", "target")],
          "carry_over": [("grasp", "target"), ("carry_over", "target")]}
 KINDS = ("free", "constrained", "fixed", "liftable", "unliftable")
@@ -85,25 +89,65 @@ def ways(g, k, p, body):
 
 
 def felt(g, k, w, verb, fresh=True):
-    """Where trying `verb` on object k, the way w (body terms), lies in the gut's felt space; `fresh`: nothing has gone
-    wrong yet (a try after a failure starts from a scene the failure disturbed, a different situation)."""
-    return np.concatenate([[float(g.has(x, k)) for x in KINDS], w, [float(verb == v) for v in VERBS], [2.0 * fresh]])
+    """Where trying `verb` on object k, the way w (body terms), lies in the gut's felt space: the thing's kind, its
+    goal's situation, the way, the verb, and `fresh` (nothing has gone wrong yet: a try after a failure starts from a
+    scene the failure disturbed, a different situation)."""
+    return np.concatenate([[float(g.has(x, k)) for x in KINDS + GOAL_KINDS], w, [float(verb == v) for v in VERBS],
+                           [2.0 * fresh]])
 
 
 def _pos(u, k):
     return np.asarray(u._get_pos_objects())[3 * k:3 * k + 3].copy()
 
 
-def play(pool, worlds, memory=None, gut=None, task=None, log=None):
+def own_goals(pool, i, k, rng, n=GOALS):
+    """Goals play sets itself for free object k of world i: where imagination says the thing could rest, found by
+    lowering it at random places of the reach (the table, the tops of things, pits), the most unusual first, and places
+    in the air. Autotelic play: the goals are MU's own, with no reward (Colas et al. 2022)."""
+    im = Imagine(pool, i, k); here = im.surface(im.p0[:2])
+    xy = np.stack([rng.uniform(-0.25, 0.25, 4 * n), rng.uniform(0.45, 0.9, 4 * n)], 1)
+    h = np.array([im.surface(q) for q in xy]); im.done()
+    found = [j for j in range(len(h)) if h[j] > -0.09]
+    odd = sorted([j for j in found if abs(h[j] - here) > RISE], key=lambda j: -abs(h[j] - here))
+    level = [j for j in found if abs(h[j] - here) <= RISE]
+    picks = odd[: (n - 2) // 2] + level[: n - 2 - min(len(odd), (n - 2) // 2)]
+    goals = [np.array([*xy[j], h[j]]) for j in picks]
+    for j in range(len(xy) - 2, len(xy)):                           # and up in the air
+        goals.append(np.array([xy[j, 0], xy[j, 1], max(h[j], here) + rng.uniform(0.08, 0.2)]))
+    return goals
+
+
+def _play_goals(pool, i, k, g, memory, gut, task, rng):
+    """Free object k: each verb tried toward each of play's own goals, from the scene as it was. Returns the steps."""
+    u = pool.envs[i].unwrapped; saved = _save(u); p = _pos(u, k); steps = 0
+    for goal in own_goals(pool, i, k, rng):
+        rel, _ = goal_relations(pool, i, k, goal); gk = with_goal(g, k, rel)
+        D = goal - p; w = way(D / max(np.linalg.norm(D), 1e-9), p, pool.body); d0 = float(np.linalg.norm(D))
+        for verb, sentence in VERBS.items():
+            _restore(u, saved)
+            _, n, _ = _act_in_place(pool, i, k, sentence, goal, GOAL_STEPS); steps += n
+            dist = float(np.linalg.norm(goal - _pos(u, k))); got = dist < REACHED
+            v = 1.0 if got else 0.5 * float(np.clip(1 - dist / max(d0, 1e-9), 0, 1))
+            st = MS.Story(gk, roles={"target": k}, sentence=sentence, valence=v, source=f"{task} world {i} (play)")
+            st.info = dict(way=w, verb=verb, goal=goal, reached=got)
+            memory.write(st); gut.write(felt(gk, k, w, verb), 1.0 if got else -1.0)
+    _restore(u, saved)
+    return steps
+
+
+def play(pool, worlds, memory=None, gut=None, task=None, log=None, seed=0):
     """Reward-free play in the given worlds of a pool (see the module's docstring). Returns the memory, the gut, and the
     steps play took."""
     memory = memory if memory is not None else MS.StoryMemory()
     gut = gut if gut is not None else Gut(bandwidth=0.5)
-    task = task or pool.task; steps = 0
+    task = task or pool.task; steps = 0; rng = np.random.default_rng(seed)
     for i in worlds:
         u = pool.envs[i].unwrapped; g = probe_world(pool, i)
         for k in range(g.n):
-            for verb, sentence in VERBS.items():
+            if g.has("free", k) and _free(pool, i, k) is not None:  # a free thing: goals of its own
+                steps += _play_goals(pool, i, k, g, memory, gut, task, rng)
+                continue
+            for verb, sentence in VERBS.items():                     # a constrained thing: its axis, both ways
                 saved = _save(u)
                 for d in ways(g, k, _pos(u, k), pool.body):
                     p = _pos(u, k)
@@ -124,9 +168,9 @@ def grow(tasks, seed=1000, memory=None, gut=None, log=None):
     and the steps play took."""
     from step1.external.mw_pool import MWPool
     steps = 0
-    for task in tasks:
+    for j, task in enumerate(tasks):
         pool = MWPool(1, task, seed=seed); pool.reset([seed])
-        memory, gut, n = play(pool, [0], memory, gut, log=log); steps += n; pool.close()
+        memory, gut, n = play(pool, [0], memory, gut, log=log, seed=seed + j); steps += n; pool.close()
     return memory, gut, steps
 
 
@@ -151,6 +195,11 @@ class MWMind:
             sc, verb = fit * st.valence * purpose, st.info["verb"]
             if verb not in best or sc > best[verb][0]:
                 best[verb] = (sc, st)
+        if not best:                                     # an impasse: no story maps. Every verb, on its record in
+            for verb, sentence in VERBS.items():         # play alone, and the gut decides (math/19 §2.4 step 6)
+                vals = [st.valence for st in self.memory.stories if st.info.get("verb") == verb] or [0.0]
+                st = MS.Story(g, roles={"target": k}, sentence=sentence, valence=float(np.mean(vals)), source="impasse")
+                st.info = dict(way=w, verb=verb); best[verb] = (0.1 * st.valence, st)
         out = []
         for verb, (sc, st) in best.items():
             v, mass, _ = self.gut.value(felt(g, k, w, verb, fresh)[None])
@@ -169,6 +218,7 @@ class MWMind:
         movable = [j for j in range(g.n) if not g.has("fixed", j)] or list(range(g.n))
         k = min(movable, key=lambda j: np.linalg.norm(P[j] - goal))           # what the goal is about (see above)
         D = goal - P[k]; w = way(D / max(np.linalg.norm(D), 1e-9), P[k], pool.body)
+        rel, placed = goal_relations(pool, i, k, goal); g = with_goal(g, k, rel)  # imagine the end: the goal's situation
         tried, t, won, first, last, v, round_ = [], 0, False, -1, None, 0.0, []
         while t < budget and not won:                    # the best approach not yet tried, felt afresh after each try
             ranked = [c for c in self.candidates(g, k, w, fresh=not tried) if c[1].info["verb"] not in round_]
@@ -205,4 +255,4 @@ class MWMind:
             st = MS.Story(g, roles={"target": k}, sentence=list(last.sentence), valence=v, source=f"{pool.task} world {i}")
             st.info = dict(way=w, verb=tried[-1], moved=O[0, MO.OBJ[k][0]] - P[k]); self.memory.write(st)
         return dict(success=won, first=first, steps=t, tried=tried, target=k, graph=g.describe(), scene=g,
-                    imagined=g.steps, analog=last.source if last is not None else "", way=w)
+                    imagined=g.steps, placed=placed, analog=last.source if last is not None else "", way=w)

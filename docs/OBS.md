@@ -7498,3 +7498,49 @@ verb, on tasks never looked at.
 2. Play with goals and obstacles (put a thing on another, through a gap), so stories carry them.
 3. An impasse response when nothing maps (math/19 §2.4 step 6) instead of doing nothing.
 4. Success: on a dev split inside ML45's training tasks, MU's first choice clearly beats the best single verb.
+
+### 5.162 MU imagines the end, and plays with goals of its own: a small gain in choosing; the limit is now what no verb can do (2026-10-20, on the Mac)
+
+After OBS 5.161, two additions (ADR-E62):
+1. **Imagining the end** (`mw_probe.goal_relations`). For a free thing, MU imagines it elsewhere, still, and feels what
+   it would cut into (anything but its own hand). Each experiment takes about 2 ms:
+   - lowered at the goal: is the goal in the air, inside something (under what a lowering meets first: a hole in a
+     wall, an overhang), or resting on something level with, higher than, or lower than where the thing rests now;
+   - carried straight there, or up, across and down: is the way blocked (the thing would cut more than 1.5 cm into
+     something; an edge clipped is passed, a board is not).
+   These go into the scene's graph, so stories map by the goal's situation as well as by the thing's.
+2. **Autotelic play** (`mw_mind.own_goals`). A free thing gets eight goals of MU's own:
+   - places where imagination says it could rest, found by lowering it at random places of the reach (shelf tops,
+     pits, the table), the most unusual first;
+   - places in the air.
+   Every verb is tried toward each goal, and the stories carry the goal's situation. When no story maps, every verb is
+   ranked by its record in play and by the gut, instead of nothing being tried.
+   Also: a thing that moves in more than one way reads as free even when walls stop some pushes.
+
+**Development split, fixed before any run:** ten of ML45's training tasks drawn by seed 2026 from those never looked at
+(assembly, button-press, button-press-wall, disassemble, faucet-open, hammer, handle-pull-side, pick-out-of-hole,
+pick-place-wall, stick-push). MU plays only in the other 35. ML45's test tasks stay untouched. The same controls were
+run on the mind before this change (16f2d6d0) and after:
+
+| dev-test, 40 episodes | before | after |
+|---|---|---|
+| MU succeeds | 0.65 | 0.65 |
+| MU's first choice works | 0.50 | 0.55 |
+| a random first choice / always carry over | 0.38 / 0.47 | 0.38 / 0.47 |
+| when some verb works (23 episodes): first choice | 0.87 | 0.96 |
+
+ML10's test tasks (looked at in development, so not clean) went to 19/20, first episodes 5/5: shelf-place now sees that
+its goal is raised and carries the puck over. MT10 holds at 39/40. All checks pass.
+
+**Reading:**
+- Imagining the end sharpens the choice a little: 2 episodes in 40. When any single verb can do a task, MU now picks a
+  working one first in 22 of 23 episodes.
+- **The limit is no longer choosing.** In 17 of 40 episodes no verb works alone:
+  - tool use (stick-push, 0/4);
+  - a nut onto a peg (assembly, 0/4);
+  - a side handle (handle-pull-side, 0/4).
+  MU's persistence still wins some of these: hammer 4/4, with no single verb working alone.
+- **So more intelligence must mean doing what no verb does alone.** That is the MU jump in the design (math/19 §2.4
+  step 6): at an impasse, re-describe the scene ("what if that were a tool?") and compose a new sentence by analogy.
+
+Output: `Step 1/results/mw_mind/control_dev_before.txt`, `control_dev_imagine_end.txt`, `check_mw_mind.txt`.

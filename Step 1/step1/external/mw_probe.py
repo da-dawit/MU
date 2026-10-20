@@ -20,6 +20,15 @@ thing settling onto the table is not taken for a thing MU moved. Each experiment
 | grasp X and lift | liftable, or unliftable |
 
 Relations use mu_probe's rules, on each push's first motion (a real push runs on), so the same mind reads either source.
+
+**Imagining the end** (`goal_relations`). For a free thing, MU also imagines it elsewhere, still, with no time
+passing, and feels what it would cut into (anything but its own hand):
+| experiment | relation it gives |
+|---|---|
+| lower it at the goal until it meets something | goal_in_air (nothing under the goal); goal_inside (the goal lies under what the lowering meets: in a hole in a wall, under an overhang); else goal_level, goal_raised or goal_sunken: the goal rests on something level with where the thing rests now, higher (a shelf, a box), or lower (a bin, a pit) |
+| carry it straight to the goal | straight_clear, or straight_blocked |
+| carry it up clear of both, across, and down onto the goal | over_clear, or over_blocked |
+The same lowering at many places finds the surfaces of a scene: where play sets its own goals (mw_mind).
 """
 from __future__ import annotations
 
@@ -34,6 +43,15 @@ from step1.external.mw_grammar import Executor
 
 PUSH = 0.06            # how far an experiment asks the object to move (m)
 FIRST = 0.03           # a thing's first motion is read once it has moved this far (m): past a tilt under the hand
+CUT = 0.004            # an imagined thing meets something when it would cut this deep into it (m)
+DEEP = 0.015           # a way is blocked where the thing would cut this deep: an edge clipped is passed, a board is not
+STEP = 0.01            # imagined positions are this far apart along a way, or down a lowering (m)
+TOP = 0.45             # lowerings start this high (m)
+RISE = 0.03            # a surface this much higher or lower than where the thing rests is raised or sunken (m)
+AIR = 0.04             # a goal this far above the surface under it is in the air (m)
+UP = 0.06              # carried over, a thing goes this high above the higher of its place and its goal (m)
+GOAL_KINDS = ("goal_level", "goal_raised", "goal_sunken", "goal_inside", "goal_in_air", "straight_clear",
+              "straight_blocked", "over_clear", "over_blocked")
 
 
 def _save(u):
@@ -113,8 +131,8 @@ def probe_world(pool, i, dirs=8, steps=160, watch=None):
             if share > LEVEL:            # along one axis, however many pushes moved it (a door, caught, opens)
                 ax = U[:, -1]; g.rel[("constrained", k)] = share
                 g.axis[k] = ax * np.sign(ax[np.argmax(np.abs(ax))])
-            else:
-                g.rel[("free", k)] = float(moved[:dirs].mean())
+            else:                        # it moves more than one way: free (walls may stop some pushes)
+                g.rel[("free", k)] = 1.0
         saved = _save(u)
         v, used, _ = _act_in_place(pool, i, k, [("grasp", "target"), ("lift", "target")], p + np.array([0, 0, 0.1]),
                                    150, rest=rest, watch=see(f"lift {len(D) + 1} of {len(D) + 1}"))
@@ -125,3 +143,88 @@ def probe_world(pool, i, dirs=8, steps=160, watch=None):
         elif not g.has("fixed", k):
             g.rel[("unliftable", k)] = 1.0
     return g
+
+
+def _free(pool, i, k):
+    """Object k's free joint in world i: (its qpos address, its body), or None. Only a free thing can be imagined
+    elsewhere."""
+    m = pool.envs[i].unwrapped.model
+    for b in sorted(pool.objs[i][k]):
+        for j in range(m.body_jntadr[b], m.body_jntadr[b] + m.body_jntnum[b]):
+            if m.jnt_type[j] == mujoco.mjtJoint.mjJNT_FREE:
+                return int(m.jnt_qposadr[j]), b
+    return None
+
+
+class Imagine:
+    """A free thing of world i imagined at other places, still, with no time passing (see the module's docstring).
+    Positions are of the thing's own point (Meta-World's object position). Call done() to put the scene back."""
+
+    def __init__(self, pool, i, k):
+        u = pool.envs[i].unwrapped; self.u, self.m, self.d = u, u.model, u.data
+        self.adr, b = _free(pool, i, k)
+        self.mine = {g for g in range(self.m.ngeom) if self.m.geom_bodyid[g] in pool.objs[i][k]}
+        self.hand = {g for g in range(self.m.ngeom) if self.m.geom_bodyid[g] in pool.robot}
+        self.p0 = np.asarray(u._get_pos_objects())[3 * k:3 * k + 3].copy()
+        self.offset = self.p0 - self.d.xpos[b]; self.saved = _save(u); self.n = 0
+
+    def cut(self, p):
+        """How deep the thing would cut into anything but the hand, its point at p (m)."""
+        self.d.qpos[self.adr:self.adr + 3] = np.asarray(p) - self.offset
+        mujoco.mj_forward(self.m, self.d); self.n += 1; deepest = 0.0
+        for c in range(self.d.ncon):
+            con = self.d.contact[c]; a, b = con.geom1 in self.mine, con.geom2 in self.mine
+            if a != b and (con.geom2 if a else con.geom1) not in self.hand:
+                deepest = max(deepest, -float(con.dist))
+        return deepest
+
+    def surface(self, xy):
+        """Lowered at xy from high up, where its point stops: the height at which it would rest there."""
+        for z in np.arange(TOP, -0.1, -STEP):
+            if self.cut([xy[0], xy[1], z]) > CUT:
+                return float(z + STEP)
+        return -0.1
+
+    def clear(self, a, b, spare=0.02):
+        """Whether the thing could pass from a to b without cutting into anything, sparing its start and its end."""
+        a, b = np.asarray(a, float), np.asarray(b, float); L = float(np.linalg.norm(b - a))
+        for s in np.arange(spare, L - spare, STEP):
+            if self.cut(a + (b - a) * s / L) > DEEP:
+                return False
+        return True
+
+    def done(self):
+        _restore(self.u, self.saved)
+
+
+def goal_relations(pool, i, k, goal):
+    """The goal's situation for free object k of world i (see the module's docstring): {relation: 1.0}, empty for a
+    thing that is not free. Also the number of imagined placements."""
+    if _free(pool, i, k) is None:
+        return {}, 0
+    im = Imagine(pool, i, k); p, goal = im.p0, np.asarray(goal, float)
+    here, there = im.surface(p[:2]), im.surface(goal[:2])
+    if goal[2] - there > AIR:
+        out = {"goal_in_air": 1.0}
+    elif goal[2] < there - RISE:                 # under what a lowering meets first: in a hole, under an overhang
+        out = {"goal_inside": 1.0}
+    elif there - here > RISE:
+        out = {"goal_raised": 1.0}
+    elif there - here < -RISE:
+        out = {"goal_sunken": 1.0}
+    else:
+        out = {"goal_level": 1.0}
+    out["straight_clear" if im.clear(p, goal) else "straight_blocked"] = 1.0
+    high = max(p[2], goal[2]) + UP; a, b = np.array([p[0], p[1], high]), np.array([goal[0], goal[1], high])
+    over = im.clear(p, a) and im.clear(a, b, spare=0.0) and im.clear(b, goal)
+    out["over_clear" if over else "over_blocked"] = 1.0
+    im.done()
+    return out, im.n
+
+
+def with_goal(g, k, rel):
+    """A copy of scene graph g with object k's goal relations added."""
+    h = SceneGraph(g.n, dict(g.rel), dict(g.axis), g.steps)
+    for r, v in rel.items():
+        h.rel[(r, k)] = v
+    return h

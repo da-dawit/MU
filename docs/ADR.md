@@ -1942,3 +1942,28 @@ of the learned models for the thought experiments, on MT10 and on never-played t
 - New grammar verb carry_over; press comes from below for a rising way and follows the way the thing moves now. Felt
   events are dropped, stalled, bumped. check_grammar stays 6/6.
 - Next: learned models in place of the oracle (box), goals from feel, ML45 in Meta-World+'s protocol.
+
+## ADR-E62 — MU imagines the end and plays with goals of its own; development on a fixed split of ML45's training tasks (2026-10-20)
+
+**Dawit:** *"make it the best as possible, and make it extremely innovative but super intelligent."*
+
+**Decision:**
+1. **Thought experiments about the goal, not only the thing.**
+   - A free thing is imagined at other places, still, and MU feels what it would cut into: lowered at the goal, carried
+     straight, carried over.
+   - The relations are the goal's situation (in the air, inside, raised, sunken, level) and whether each way is
+     blocked.
+   - This is prospection: imagining the end state before acting (Schacter & Addis 2007), in the same small model of
+     reality.
+2. **Autotelic play.** Play sets its own goals where imagination says things could rest, or in the air, and remembers
+   which verb reached them, with no reward (intrinsically motivated goal exploration: Forestier & Oudeyer 2017; Colas
+   et al. 2022).
+3. **Impasse:** when no story maps, rank every verb by its record in play and by the gut.
+4. **Protocol.**
+   - ML45's test tasks are reserved for the final evaluation.
+   - Development measures on a split drawn by seed before any of it was looked at: ten of ML45's training tasks, never
+     played.
+   - Every change is compared with the previous mind on the same split, with the controls of OBS 5.161.
+
+**Consequences:** a small gain (OBS 5.162). The next lever is composition at an impasse (tool use by re-description),
+since choosing among the verbs is near its ceiling.

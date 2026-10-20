@@ -31,9 +31,17 @@ import numpy as np
 
 from step1.external.mu_probe import SceneGraph
 
-GROUPS = {"mobility": ("free", "constrained", "fixed"), "lifting": ("liftable", "unliftable")}
+GROUPS = {"mobility": ("free", "constrained", "fixed"), "lifting": ("liftable", "unliftable"),
+          "goal": ("goal_level", "goal_raised", "goal_sunken", "goal_inside", "goal_in_air"),   # (mw_probe)
+          "straight": ("straight_clear", "straight_blocked"), "over": ("over_clear", "over_blocked")}
 SLIP = {frozenset(("free", "constrained")): 0.4, frozenset(("constrained", "fixed")): 0.8,
-        frozenset(("free", "fixed")): 1.0, frozenset(("liftable", "unliftable")): 0.9}
+        frozenset(("free", "fixed")): 1.0, frozenset(("liftable", "unliftable")): 0.9,
+        frozenset(("goal_level", "goal_raised")): 0.6, frozenset(("goal_level", "goal_sunken")): 0.6,
+        frozenset(("goal_raised", "goal_in_air")): 0.6, frozenset(("goal_level", "goal_in_air")): 0.8,
+        frozenset(("goal_raised", "goal_sunken")): 0.9, frozenset(("goal_sunken", "goal_in_air")): 1.0,
+        frozenset(("goal_inside", "goal_sunken")): 0.5, frozenset(("goal_inside", "goal_raised")): 0.7,
+        frozenset(("goal_inside", "goal_level")): 0.8, frozenset(("goal_inside", "goal_in_air")): 1.0,
+        frozenset(("straight_clear", "straight_blocked")): 0.9, frozenset(("over_clear", "over_blocked")): 0.9}
 CHAIN = 2.0                 # a relation that ties two of the sentence's roles counts this much (systematicity)
 MISSING = 0.5               # a story's relation with no counterpart costs this share of its weight
 

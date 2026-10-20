@@ -1,11 +1,11 @@
-PASS MT10: after 9219 steps of reward-free play, 39/40 goals; reach 1.00, push 1.00, pick-place 1.00, door-open 1.00, drawer-open 1.00, drawer-close 1.00, button-press-topdown 0.75, peg-insert-side 1.00, window-open 1.00, window-close 1.00
-PASS transfer: after play only in ML10's training scenes (9442 steps), the five test tasks, never played: first episodes 4/5, all 18/20; drawer-open 1.00, door-close 1.00, shelf-place 0.75, sweep-into 1.00, lever-pull 0.75
+PASS MT10: after 15659 steps of reward-free play, 39/40 goals; reach 1.00, push 1.00, pick-place 1.00, door-open 1.00, drawer-open 1.00, drawer-close 1.00, button-press-topdown 0.75, peg-insert-side 1.00, window-open 1.00, window-close 1.00
+PASS transfer: after play only in ML10's training scenes (19458 steps), the five test tasks, never played: first episodes 5/5, all 19/20; drawer-open 1.00, door-close 1.00, shelf-place 1.00, sweep-into 1.00, lever-pull 0.75
      drawer-open-v3   first episode: success at step 106; tried ['press'], from the story of 'door-open-v3 world 0 (play)'; saw: object 0 moves only along (+0.00, +1.00, +0.00); object 0 is unliftable
      door-close-v3    first episode: success at step 192; tried ['press', 'carry'], from the story of 'door-open-v3 world 0 (play)'; saw: object 0 moves only along (+1.00, +0.03, +0.00); object 0 is unliftable
-     shelf-place-v3   first episode: failed; tried ['carry', 'carry_over', 'press', 'carry'], from the story of 'peg-insert-side-v3 world 0 (play)'; saw: object 0 is free; object 0 is liftable
-     sweep-into-v3    first episode: success at step 87; tried ['carry'], from the story of 'peg-insert-side-v3 world 0 (play)'; saw: object 0 is free; object 0 is liftable
-     lever-pull-v3    first episode: success at step 61; tried ['carry'], from the story of 'reach-v3 world 0 (play)'; saw: object 0 moves only along (+0.00, -0.07, +1.00); object 0 is liftable
+     shelf-place-v3   first episode: success at step 130; tried ['carry_over'], from the story of 'reach-v3 world 0 (play)'; saw: object 0 is free; object 0's goal is raised; object 0 is liftable; object 0's way over to its goal is clear; object 0's way straight to its goal is clear
+     sweep-into-v3    first episode: success at step 92; tried ['carry_over'], from the story of 'sweep-v3 world 0 (play)'; saw: object 0 is free; object 0's goal is sunken; object 0 is liftable; object 0's way over to its goal is clear; object 0's way straight to its goal is clear
+     lever-pull-v3    first episode: success at step 61; tried ['carry'], from the story of 'button-press-topdown-v3 world 0 (play)'; saw: object 0 moves only along (+0.00, -0.07, +1.00); object 0 is liftable
 PASS structure: 60/60 scenes read as expected
 PASS marker: MU would first carry (order ['carry', 'press', 'carry_over']); once that got stuck, it comes last (['press', 'carry_over', 'carry'])
 
-4 of 4 checks pass (39 s)
+4 of 4 checks pass (42 s)
