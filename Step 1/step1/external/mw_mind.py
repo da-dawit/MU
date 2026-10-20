@@ -50,7 +50,7 @@ from step1.external.mu_mind import MARK
 from step1.external.mw_grammar import Executor, AT_GOAL
 from step1.external.mw_feel import MIN_VOTES
 from step1.external.mw_probe import (probe_world, _save, _restore, _act_in_place, _free, Imagine, goal_relations,
-                                     with_goal, GOAL_KINDS, RISE)
+                                     with_goal, detour, GOAL_KINDS, RISE)
 
 TRY = 0.08                      # how far a play trial asks a thing to move (m)
 DONE = TRY - AT_GOAL            # a trial that moved it this far did what was asked (the verb stops within AT_GOAL)
@@ -59,9 +59,13 @@ GOALS = 8                       # goals play sets itself for each free thing
 GOAL_STEPS = 300                # the most steps a trial toward a self-set goal may take
 REACHED = 0.04                  # a self-set goal is reached within this (m)
 VERBS = {"press": [("press", "target")], "carry": [("grasp", "target"), ("carry", "target")],
-         "carry_over": [("grasp", "target"), ("carry_over", "target")]}
+         "carry_over": [("grasp", "target"), ("carry_over", "target")],
+         "carry_around": [("grasp", "target"), ("carry_around", "target")]}   # around: only where imagination finds a way
 KINDS = ("free", "constrained", "fixed", "liftable", "unliftable")
 SETTLE = 0.02                   # a thing is still below this speed (m/s): after a failed try MU waits for it
+import os as _os
+STORY = _os.environ.get("MU_STORY", "best")    # the episode's story: its best try, or (ablation) its last
+AROUND_ON = _os.environ.get("MU_AROUND", "0") == "1"   # a way around at an impasse: off (it costs more than it gains, OBS 5.166)
 REAIM = 20                      # steps between thinking again about where a hidden goal is
 FEEL_AROUND = 0.03              # in adaptation, MU feels this far each way around where it believes the goal is (m)
 AROUND = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
@@ -132,9 +136,12 @@ def _play_goals(pool, i, k, g, memory, gut, task, rng):
     for goal in own_goals(pool, i, k, rng):
         rel, _ = goal_relations(pool, i, k, goal); gk = with_goal(g, k, rel)
         D = goal - p; w = way(D / max(np.linalg.norm(D), 1e-9), p, pool.body); d0 = float(np.linalg.norm(D))
+        via = None
         for verb, sentence in VERBS.items():
+            if verb == "carry_around":
+                continue                                             # going around is an impasse response
             _restore(u, saved)
-            _, n, _ = _act_in_place(pool, i, k, sentence, goal, GOAL_STEPS, rests=RESTS & set(rel) != set())
+            _, n, _ = _act_in_place(pool, i, k, sentence, goal, GOAL_STEPS, rests=RESTS & set(rel) != set(), via=via)
             steps += n
             dist = float(np.linalg.norm(goal - _pos(u, k))); got = dist < REACHED
             v = 1.0 if got else 0.5 * float(np.clip(1 - dist / max(d0, 1e-9), 0, 1))
@@ -158,6 +165,8 @@ def play(pool, worlds, memory=None, gut=None, task=None, log=None, seed=0):
                 steps += _play_goals(pool, i, k, g, memory, gut, task, rng)
                 continue
             for verb, sentence in VERBS.items():                     # a constrained thing: its axis, both ways
+                if verb == "carry_around":
+                    continue
                 saved = _save(u)
                 for d in ways(g, k, _pos(u, k), pool.body):
                     p = _pos(u, k)
@@ -199,6 +208,7 @@ def practice(mind, tasks, seed=2000, episodes=10, log=None):
             O, _ = pool.reset([seed + j]); feel = feel or Feel(pool.layout.n_obj)
             steps += mind.live(pool, 0, feel, O[0], felt_reward=True)["steps"]
         best.append(max(feel.R)); pool.close()
+        mind.felt_success = float(np.percentile(best, 75))   # its growing sense of what success feels like
         if log:
             log(f"practised {task}: best felt {best[-1]:.2f}")
     mind.felt_success = float(np.percentile(best, 75))   # kept; widening the search on it is off (OBS 5.165)
@@ -206,10 +216,14 @@ def practice(mind, tasks, seed=2000, episodes=10, log=None):
 
 
 class MWMind:
-    def __init__(self, memory, gut=None, purpose_w=0.35, good=0.3, gut_w=0.5, aspiration=None):
+    def __init__(self, memory, gut=None, purpose_w=0.35, good=0.3, gut_w=0.5, aspiration=None, valence="progress",
+                 felt_success=None):
         self.memory = memory; self.gut = gut if gut is not None else Gut(bandwidth=0.5)
         self.purpose_w, self.good, self.gut_w = purpose_w, good, gut_w
-        self.aspiration = aspiration        # what doing a task well has felt like (learned in practice), or None
+        self.aspiration = aspiration        # widen the search when a task feels short of this (off: OBS 5.165)
+        self.felt_success = felt_success    # what doing a task well has felt like (learned in practice), or None
+        self.valence = valence              # how a try with the reward felt is judged: "progress" toward the aim, or
+                                            # "felt": the best reward it brought, against what success feels like
 
     def candidates(self, g, k, w, fresh=True):
         """One sentence per verb, best first. A verb's sentence comes from the story that best maps onto object k by
@@ -318,18 +332,24 @@ class MWMind:
             O_now[0] = O_
             if felt_reward and feel is not None:
                 feel.sense(O_[0, 0:3], np.stack([_pos(u, j) for j in range(g.n)]), R, O_[0, 3])
-        return self._episode(pool, i, O, g, aim, sense, budget, watch, stop=not felt_reward)
+        return self._episode(pool, i, O, g, aim, sense, budget, watch, stop=not felt_reward,
+                             felt_best=(lambda: max(feel.R) if feel.R else 0.0) if felt_reward and feel is not None
+                             else None)
 
-    def _episode(self, pool, i, O, g0, aim, sense, budget, watch, stop):
+    def _episode(self, pool, i, O, g0, aim, sense, budget, watch, stop, felt_best=None):
         """The loop of one episode: choose an approach for what the goal is about and where (aim() gives both, and is
         asked again every REAIM steps), act it, feel failure and change approach (see the module's docstring). stop:
         the episode ends at Meta-World's success, as the benchmark's evaluation does, so MU knows it succeeded; else it
         goes on to the end and MU is never told (the meta-test's adaptation episodes): what it learns then comes only
-        from what it felt. Meta-World's success flag is otherwise used only to report the result."""
+        from what it felt. Meta-World's success flag is otherwise used only to report the result. felt_best(): the best
+        reward MU has felt in this task, when it feels the reward: then a try is worth the best reward it brought,
+        relative to that (what felt best is what MU keeps), and the episode's story is the try that felt best."""
         u = pool.envs[i].unwrapped
         who, goal = aim(); tried, t, won, first, last, v, round_ = [], 0, False, -1, None, 0.0, []
         P0 = np.stack([_pos(u, j) for j in range(g0.n)]) if g0.n else np.zeros((0, 3))
         g, k, w, placed, rel = g0, None, None, 0, {}
+        best_try = None                                              # (worth, story, verb, g, k, w) of the best try
+        via_ = [None]                                                # the way around, when there is one
 
         def situation(who_, goal_):
             nonlocal g, k, w, placed, rel
@@ -338,27 +358,37 @@ class MWMind:
                 g, w = g0, np.zeros(3); return
             p = _pos(u, k); D = goal_ - p; w = way(D / max(np.linalg.norm(D), 1e-9), p, pool.body)
             rel, n_ = goal_relations(pool, i, k, goal_); placed += n_; g = with_goal(g0, k, rel)
+            via_[0] = None
         situation(who, goal)
         while t < budget and not (won and stop):
             if who == "hand":                                       # the goal is the hand's own: go there
                 st = MS.Story(g0, roles={}, sentence=[("reach_goal",)], valence=1.0, source="the hand's goal")
                 st.info = dict(way=np.zeros(3), verb="reach")
             else:
-                ranked = [c for c in self.candidates(g, k, w, fresh=not tried) if c[1].info["verb"] not in round_]
+                ranked = [c for c in self.candidates(g, k, w, fresh=not tried) if c[1].info["verb"] not in round_
+                          and c[1].info["verb"] != "carry_around"]
+                if not ranked and round_ and AROUND_ON and "carry_around" not in tried and k is not None \
+                        and {"straight_blocked", "over_blocked"} <= set(rel):
+                    via_[0] = detour(pool, i, k, goal)       # an impasse with both ways blocked: the MU jump,
+                    if via_[0] is not None:                  # re-described: is there a way around?
+                        jump = MS.Story(g, roles={"target": k}, sentence=VERBS["carry_around"], valence=1.0,
+                                        source="a way around (imagined at an impasse)")
+                        jump.info = dict(way=w, verb="carry_around"); ranked = [(1.0, jump)]
                 if not ranked and round_:                    # every approach has failed once: go round again, the
                     round_ = []; continue                    # least bad first, from where things now are
                 if not ranked:
                     break
                 st = ranked[0][1]; round_.append(st.info["verb"])
             verb = st.info["verb"]; tried.append(verb); last = st
-            ex = Executor(st.sentence, {"target": k} if k is not None else {}, rests=RESTS & set(rel) != set())
+            ex = Executor(st.sentence, {"target": k} if k is not None else {}, rests=RESTS & set(rel) != set(),
+                          via=via_[0])
             S = {key: x[None] for key, x in pool.sense_one(i).items()}
-            x0 = _pos(u, k) if k is not None else O[0, 0:3].copy(); since = 0; moved_on = False
+            x0 = _pos(u, k) if k is not None else O[0, 0:3].copy(); since = 0; moved_on = False; r_try = -np.inf
             while t < budget and not (ex.stuck[0] or (won and stop)):
                 Ov = O.copy(); Ov[0, MO.GOAL] = goal                 # the executor goes where MU believes the goal is
                 A = ex.act(MO.objects(Ov, S, n_obj=pool.layout.n_obj), S) if not ex.done[0] else \
                     np.array([[0, 0, 0, 1.0 if verb != "reach" else -1.0]], np.float32)   # there: hold on
-                O, R, done, info, S = pool.step_one(i, A[0]); t += 1; since += 1
+                O, R, done, info, S = pool.step_one(i, A[0]); t += 1; since += 1; r_try = max(r_try, R)
                 if sense is not None:
                     sense(O, R)
                 if info["success"] > 0 and not won:
@@ -373,7 +403,7 @@ class MWMind:
                         goal = goal2; situation(who, goal)
                         if ex.done[0]:
                             ex = Executor(st.sentence, {"target": k} if k is not None else {},
-                                          rests=RESTS & set(rel) != set())
+                                          rests=RESTS & set(rel) != set(), via=via_[0])
                 if ex.done[0] and stop and not won and since >= REAIM - 1:
                     break                                            # done but no success: another approach
             if moved_on:
@@ -381,10 +411,16 @@ class MWMind:
             x1 = _pos(u, k) if k is not None else O[0, 0:3]
             prog = (np.linalg.norm(goal - x0) - np.linalg.norm(goal - x1)) / max(np.linalg.norm(goal - x0), 1e-9)
             known = won and stop                         # MU knows it succeeded only when the episode ends on it
-            v = 1.0 if known else 0.0 if ex.stuck[0] else float(np.clip(prog, 0.0, 1.0))
+            if felt_best is not None and self.valence == "felt" and self.felt_success:   # how good it felt,
+                v = float(np.clip(r_try / self.felt_success, 0.0, 1.0)); bad = v < 0.5       # against success
+            else:
+                v = 1.0 if known else 0.0 if ex.stuck[0] else float(np.clip(prog, 0.0, 1.0))
+                bad = ex.stuck[0] and not known
             if k is not None and who != "hand":
-                self.gut.write(felt(g, k, w, verb, fresh=len(tried) == 1), 2 * v - 1,   # how it felt: a try stuck on
-                               MARK if ex.stuck[0] and not known else 1.0)             # a task is frustration (MARK)
+                self.gut.write(felt(g, k, w, verb, fresh=len(tried) == 1), 2 * v - 1,   # how it felt: a try that
+                               MARK if bad else 1.0)                                    # failed is frustration (MARK)
+                if best_try is None or v > best_try[0]:
+                    best_try = (v, st, verb, g, k, w)
             still = 0                                    # after a failed try, let go and wait until things are still
             while k is not None and not (won and stop) and t < budget and still < 3:
                 x_before = _pos(u, k)
@@ -398,8 +434,12 @@ class MWMind:
                     watch(u, dict(t=t, verb="wait", analog=st.source, tries=len(tried), won=won, graph=g))
             if stop is False and who != "hand" and not ex.stuck[0]:
                 round_ = round_[:-1]                     # it went: keep to this approach for the next aim
-        if last is not None and k is not None and who != "hand":    # the attempt itself becomes a story
-            st = MS.Story(g, roles={"target": k}, sentence=list(last.sentence), valence=v, source=f"{pool.task} world {i}")
-            st.info = dict(way=w, verb=tried[-1], moved=_pos(u, k) - P0[k]); self.memory.write(st)
+        if STORY == "last" and last is not None and k is not None and who != "hand":
+            best_try = (v, last, tried[-1], g, k, w)                 # (ablation: the last try, as before 5.166)
+        if best_try is not None:                                    # the attempt becomes a story: its best try
+            v_, st_, verb_, g_, k_, w_ = best_try
+            st = MS.Story(g_, roles={"target": k_}, sentence=list(st_.sentence), valence=v_,
+                          source=f"{pool.task} world {i}")
+            st.info = dict(way=w_, verb=verb_, moved=_pos(u, k_) - P0[k_]); self.memory.write(st)
         return dict(success=won, first=first, steps=t, tried=tried, target=k, who=who, goal=goal, graph=g.describe(),
                     scene=g, imagined=g.steps, placed=placed, analog=last.source if last is not None else "", way=w)

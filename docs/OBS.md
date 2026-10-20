@@ -7682,3 +7682,46 @@ The first step was practice, in the way meta-RL uses the meta-training tasks (`m
 **Next:** make the motor layer learnable. The verbs become schemas whose parameters (where to touch, from which side,
 with which effector) MU varies when stuck and keeps when the reward rises. Tool use comes in as one effector. Output:
 `Step 1/results/mw_mind/control_dev_practised.txt`; `control_mw_mind.py dev-practised` reruns it (about 10 minutes).
+
+### 5.166 Three ideas that did not survive the development split, and how noisy the split is (2026-10-21, on the Mac)
+
+Each of these was principled and helped where it was aimed. Each was then measured on the ten never-played development
+tasks with the goal hidden, the full pipeline (play, practice, the meta-test protocol). None is kept switched on.
+Outputs: `Step 1/results/mw_mind/control_dev_ablations.txt`.
+
+1. **Judge a try by the reward it brought** (`valence="felt"`).
+   - The aim was to remember what felt best, not progress toward wherever MU happened to aim.
+   - It fixed coffee-push on the training tasks (0/6 → 3/6).
+   - Against the best reward felt so far, the first try always looked perfect. Against what success feels like
+     (learned in practice), the split went 0.65 → 0.55.
+   - Off. The episode's story is now its best try, which made no difference (identical results), so it stays.
+2. **A way around** (`mw_probe.detour`, verb `carry_around`).
+   - When imagination finds the ways straight and over both blocked, MU imagines the thing passing beside the obstacle,
+     either side, ever farther, and carries it through the first clear point.
+   - From a fresh start it solves push-wall 3/3, a task no verb had solved.
+   - As a relation in every scene's graph, it shifted which stories map elsewhere: 0.70 → 0.65.
+   - As an impasse response only (after every approach has failed once), it still cost 10 episodes in 120 (0.68 →
+     0.59: hammer 6 → 0, disassemble 9 → 6).
+   - Off (`MU_AROUND=0`); the code stays.
+3. **Search wider when a task feels short of success**: off already (OBS 5.165).
+
+**The split is noisy.** MU is deterministic, but small code changes reorder which story ranks first and flip whole
+tasks. Re-running the configuration that had scored 0.77 gave 0.70. With two goals drawn per task (20 goal setups), gaps
+under about 0.07 mean nothing. Decisions now use four goals per task (40 setups, 120 evaluation episodes).
+
+**The honest figure for the best configuration (play, practice, progress valence, no detour), four goals per task:
+81/120 = 0.68** on the ten never-played tasks with the goal hidden (OBS 5.165's 0.77 used two goals per task and was
+optimistic).
+
+| task | /12 |
+|---|---|
+| button-press, faucet-open, handle-pull-side, pick-out-of-hole | 12 each |
+| button-press-wall | 10 |
+| disassemble | 9 |
+| hammer, pick-place-wall | 6 each |
+| stick-push | 2 |
+| assembly | 0 |
+
+**Lesson for the method:** every addition must be measured against the whole pipeline on held-out tasks, at a sample
+size that can tell, before it is kept. Ideas that help their target task can cost more elsewhere, through the shared
+memory that all tasks recall from.

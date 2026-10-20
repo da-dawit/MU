@@ -370,6 +370,25 @@ What exists and is reused:
 | 5–6 | the parent: demonstrations mapped like me; social referencing into the gut | F8 and F10 on toy lives |
 | 6–8 | F1–F11 and the lesions, on CausalWorld, Meta-World and OGBench; generations (F11) in the life | |
 
+**Built on the Sawyer (2026-10-20/21, with the thought experiments in a copy of the simulator; OBS 5.160–5.166).**
+
+| piece of this design | where | what it became |
+|---|---|---|
+| §2.2 thought experiments | `mw_probe.probe_world` | press 8 ways and down, and lift, each compared with doing nothing; each push counted once, by its first motion |
+| §2.2 "carry X toward G: blocked" | `mw_probe.goal_relations`, `detour` | imagining the end: the goal in the air, inside, raised, sunken or level; the ways straight and over blocked or clear; when both are blocked, a way around |
+| §2.3 stories from play | `mw_mind.play`, `own_goals` | autotelic play: goals of MU's own where imagination says a thing could rest, and in the air |
+| §2.4 mapping by structure and purpose | `MWMind.candidates` | stories ranked by structure fit, how they went, and their way against the goal's way |
+| §2.6 the gut and somatic markers | `MWMind._episode` | a stuck try on a task is frustration, at MARK; whether a try came after a failure is part of the situation |
+| §2.6 goals from feel | `mw_feel.Feel`, `MWMind.live` | all-else-equal comparisons of remembered moments; hand-only moments say whether the goal is the hand's or a thing's; every thing is tested before the hand is concluded; a constrained thing's goal lies on its felt path |
+| §2.4 step 6, the impasse | `candidates` (no story maps), `detour` | every verb ranked by its record and the gut; a way around when both ways are blocked |
+| meta-training | `mw_mind.practice` | the training tasks practised with the goal hidden and the reward felt, never told success |
+
+Not yet built on the Sawyer:
+- learned world and hand models in place of the simulator;
+- re-description for tools ("that stick as my hand");
+- the parent;
+- motor schemas whose parameters MU varies and keeps (the remaining failures are motor: OBS 5.165).
+
 ---
 
 ## References

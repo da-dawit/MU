@@ -28,6 +28,7 @@ passing, and feels what it would cut into (anything but its own hand):
 | lower it at the goal until it meets something | goal_in_air (nothing under the goal); goal_inside (the goal lies under what the lowering meets: in a hole in a wall, under an overhang); else goal_level, goal_raised or goal_sunken: the goal rests on something level with where the thing rests now, higher (a shelf, a box), or lower (a bin, a pit) |
 | carry it straight to the goal | straight_clear, or straight_blocked |
 | carry it up clear of both, across, and down onto the goal | over_clear, or over_blocked |
+| at an impasse (`detour`): carry it beside the obstacle, either side, ever farther | the point to pass, or none |
 The same lowering at many places finds the surfaces of a scene: where play sets its own goals (mw_mind).
 """
 from __future__ import annotations
@@ -78,7 +79,7 @@ def _rest(pool, i, steps):
     return np.stack(out)
 
 
-def _act_in_place(pool, i, k, sentence, goal, steps, first_at=None, rest=None, watch=None, rests=False):
+def _act_in_place(pool, i, k, sentence, goal, steps, first_at=None, rest=None, watch=None, rests=False, via=None):
     """Carry out a sentence on object k of world i toward `goal`, in the live simulator, with no step counted by the
     benchmark. Returns what the sentence did to the object: its displacement (3,) beyond what it would have done at rest
     (`rest`, from _rest), the steps it took, and its first motion (that displacement when it first exceeded `first_at`,
@@ -87,7 +88,7 @@ def _act_in_place(pool, i, k, sentence, goal, steps, first_at=None, rest=None, w
     u = pool.envs[i].unwrapped; first_at = MOVED * PUSH if first_at is None else first_at
     pos = lambda: np.asarray(u._get_pos_objects())[3 * k:3 * k + 3].copy()
     base = (lambda t: rest[min(t, len(rest) - 1), k]) if rest is not None else (lambda t, p0=pos(): p0)
-    ex = Executor(sentence, {"target": k}, rests=rests); n = 0; first = None
+    ex = Executor(sentence, {"target": k}, rests=rests, via=via); n = 0; first = None
     for n in range(1, steps + 1):
         O = np.asarray(u._get_obs(), np.float64).copy(); O[36:39] = goal
         S = {key: v[None] for key, v in pool.sense_one(i).items()}
@@ -220,6 +221,29 @@ def goal_relations(pool, i, k, goal):
     out["over_clear" if over else "over_blocked"] = 1.0
     im.done()
     return out, im.n
+
+
+def detour(pool, i, k, goal, sides=(0.12, 0.2, 0.3)):
+    """When the ways straight and over are blocked: a way around, to one side of the obstacle. MU imagines the thing
+    passing through a point beside the middle of the straight way (either side, ever farther, at the higher of the two
+    heights, then higher still), and keeps the first from which both legs are clear. Returns that point, or None."""
+    if _free(pool, i, k) is None:
+        return None
+    im = Imagine(pool, i, k); p, goal = im.p0, np.asarray(goal, float)
+    d = goal[:2] - p[:2]; n = np.linalg.norm(d); side = np.array([-d[1], d[0]]) / max(n, 1e-9)
+    mid = (p[:2] + goal[:2]) / 2; found = None
+    for lift in (0.0, UP):
+        for D in sides:
+            for sgn in (1, -1):
+                w = np.array([*(mid + sgn * side * D), max(p[2], goal[2]) + lift])
+                if im.clear(p, w) and im.clear(w, goal):
+                    found = w; break
+            if found is not None:
+                break
+        if found is not None:
+            break
+    im.done()
+    return found
 
 
 def with_goal(g, k, rel):

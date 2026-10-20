@@ -14,6 +14,7 @@ same verbs serve every task; which sentence to say is what analogy decides (mu_s
 | lift X | rises, holding X | X is up by a few centimetres |
 | carry X | moves, holding X, so that X goes to the goal | X is at the goal |
 | carry_over X | carries X up until it is clear over the goal, across, and down onto it (when the goal rests on something, sets it down until it rests) | X is at the goal, or rests there |
+| carry_around X | carries X to a point beside what is in the way (imagined: mw_probe.detour), then to the goal | X is at the goal |
 | place X | lowers X to the goal's height, opens, rises | it has let go |
 | push X | comes to X's far side from the goal, low, and pushes it along the line to the goal | X is at the goal |
 | press X | comes to X on the side away from the goal (from below when it must go up) and moves it toward the goal (a button, a lever) | X is at the goal |
@@ -49,7 +50,7 @@ BUMP = 0.03           # coming to a thing pushed it this much farther from the g
 UP = 0.3              # a press whose way rises more than this comes at the thing from below (a lever lifted)
 SET = 0.05            # set down, a thing is lowered toward this far below the goal's point, until it rests (m)
 SETTLED = 8           # ... and it rests when it has not gone 2 mm lower in this many steps
-HOLDS = ("lift", "carry", "carry_over")   # the verbs that hold their thing (and pull, once it draws)
+HOLDS = ("lift", "carry", "carry_over", "carry_around")   # verbs that hold their thing (and pull, once it draws)
 GAIN = 0.1            # the share of the remaining way commanded each step: the arm lags its target, so commanding the
                       # whole way overshoots and oscillates (Meta-World's own policies use the same gain, 10 per m)
 
@@ -60,10 +61,12 @@ def _to(h, p, gain=GAIN):
 
 
 class Executor:
-    def __init__(self, sentence, binding, E=1, rests=False):
+    def __init__(self, sentence, binding, E=1, rests=False, via=None):
         """rests: the goal rests on something (MU imagined it: mw_probe.goal_relations), so a thing carried over is set
-        down there until it is felt to rest, not held where the goal's point is."""
+        down there until it is felt to rest, not held where the goal's point is. via: the point a thing carried around
+        passes on its way (mw_probe.detour)."""
         self.sentence, self.binding, self.E, self.rests = list(sentence), dict(binding), E, rests
+        self.via = None if via is None else np.asarray(via, float)
         self.zs = [[] for _ in range(E)]           # a thing's last heights while it is set down
         self.i = np.zeros(E, int); self.t = np.zeros(E, int); self.mode = [None] * E
         self.done = np.zeros(E, bool); self.stuck = np.zeros(E, bool); self.events = [[] for _ in range(E)]
@@ -210,6 +213,19 @@ class Executor:
             want = goal
         a[0:3] = _to(h, h + (want - p)); self.mode[w] = m
         return a, np.linalg.norm(goal - p) < AT_GOAL
+
+    def _carry_around(self, ob, S, w, h, goal, role):
+        """Carry X around what is in the way: first to the point beside it (via), then to the goal."""
+        x = self._obj(ob, w, role); p = x[3:6]; a = np.zeros(4, np.float32); a[3] = 1.0
+        m = self.mode[w] or ("via" if self.via is not None else "goal")
+        if m == "via":
+            a[0:3] = _to(h, h + (self.via - p))
+            if np.linalg.norm(self.via - p) < 0.03:
+                m = "goal"
+        if m == "goal":
+            a[0:3] = _to(h, h + (goal - p))
+        self.mode[w] = m
+        return a, m == "goal" and np.linalg.norm(goal - p) < AT_GOAL
 
     def _place(self, ob, S, w, h, goal, role):
         a = np.zeros(4, np.float32); m = self.mode[w] or "open"

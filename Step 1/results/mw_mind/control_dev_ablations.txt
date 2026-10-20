@@ -1,0 +1,36 @@
+--- dev4_around
+   assembly-v3            evaluation 0/12; believed (about, error m): [(0, 0.182), (0, 0.241), (0, 0.09), (0, 0.23)]
+   button-press-v3        evaluation 12/12; believed (about, error m): [(0, 0.01), (0, 0.014), (0, 0.008), (0, 0.012)]
+   button-press-wall-v3   evaluation 10/12; believed (about, error m): [(0, 0.009), (0, 0.014), (None, -1.0), (0, 0.011)]
+   disassemble-v3         evaluation 6/12; believed (about, error m): [(0, 0.256), (0, 0.17), (0, 0.164), (0, 0.162)]
+   faucet-open-v3         evaluation 12/12; believed (about, error m): [(0, 0.036), (0, 0.017), (0, 0.028), (0, 0.018)]
+   hammer-v3              evaluation 0/12; believed (about, error m): [(0, 0.179), (0, 0.252), (0, 0.159), (0, 0.182)]
+   handle-pull-side-v3    evaluation 12/12; believed (about, error m): [(0, 0.085), (0, 0.08), (0, 0.079), (0, 0.082)]
+   pick-out-of-hole-v3    evaluation 12/12; believed (about, error m): [(0, 0.018), (0, 0.028), (0, 0.01), (0, 0.039)]
+   pick-place-wall-v3     evaluation 6/12; believed (about, error m): [(0, 0.171), (0, 0.015), (0, 0.191), (0, 0.011)]
+   stick-push-v3          evaluation 1/12; believed (about, error m): [(0, 0.668), (0, 0.399), (0, 0.41), (0, 0.517)]
+== dev-test, practised (progress), goals hidden: 71/120 evaluation episodes = 0.59
+--- dev4_noaround
+   assembly-v3            evaluation 0/12; believed (about, error m): [(0, 0.199), (0, 0.219), (0, 0.09), (0, 0.23)]
+   button-press-v3        evaluation 12/12; believed (about, error m): [(0, 0.01), (0, 0.014), (0, 0.008), (0, 0.012)]
+   button-press-wall-v3   evaluation 10/12; believed (about, error m): [(0, 0.009), (0, 0.014), (None, -1.0), (0, 0.011)]
+   disassemble-v3         evaluation 9/12; believed (about, error m): [(0, 0.296), (0, 0.17), (0, 0.129), (0, 0.162)]
+   faucet-open-v3         evaluation 12/12; believed (about, error m): [(0, 0.036), (0, 0.017), (0, 0.028), (0, 0.018)]
+   hammer-v3              evaluation 6/12; believed (about, error m): [(1, 0.02), (0, 0.182), (0, 0.159), (0, 0.182)]
+   handle-pull-side-v3    evaluation 12/12; believed (about, error m): [(0, 0.085), (0, 0.08), (0, 0.079), (0, 0.082)]
+   pick-out-of-hole-v3    evaluation 12/12; believed (about, error m): [(0, 0.018), (0, 0.029), (0, 0.01), (0, 0.017)]
+   pick-place-wall-v3     evaluation 6/12; believed (about, error m): [(0, 0.171), (0, 0.015), (0, 0.191), (0, 0.011)]
+   stick-push-v3          evaluation 2/12; believed (about, error m): [(0, 0.668), (0, 0.401), (0, 0.41), (0, 0.517)]
+== dev-test, practised (progress), goals hidden: 81/120 evaluation episodes = 0.68
+
+
+--- devA_progress (2 tasks drawn per task)
+== dev-test, practised (progress), goals hidden: 39/60 evaluation episodes = 0.65
+--- devB_felt (2 tasks drawn per task)
+== dev-test, practised (felt), goals hidden: 33/60 evaluation episodes = 0.55
+--- devC_last_around (2 tasks drawn per task)
+== dev-test, practised (progress), goals hidden: 39/60 evaluation episodes = 0.65
+--- devD_best_noaround (2 tasks drawn per task)
+== dev-test, practised (progress), goals hidden: 42/60 evaluation episodes = 0.70
+--- devE_last_noaround (2 tasks drawn per task)
+== dev-test, practised (progress), goals hidden: 42/60 evaluation episodes = 0.70

@@ -11,13 +11,13 @@ choice. That separates what analogy chooses from what persistence (felt failure,
 ML45's test tasks are for the final evaluation. They were run once on 2026-10-20; development uses splits of ML45's
 training tasks from then on: DEV_TEST, ten of them drawn by seed before any were looked at, never played in.
 """
-import sys, copy, time, warnings, traceback; warnings.filterwarnings("ignore"); sys.path.insert(0, ".")
+import os, sys, copy, time, warnings, traceback; warnings.filterwarnings("ignore"); sys.path.insert(0, ".")
 import numpy as np, metaworld.env_dict as ED
 from step1.external import mw_mind as MM
 from step1.external import mw_objects as MO
 from step1.external.mw_grammar import Executor
 from step1.external.mw_pool import MWPool
-G = 4; SEEDS = 2; mode = sys.argv[1]; t0 = time.time()
+G = 4; SEEDS = int(os.environ.get("MU_SEEDS", "2")); mode = sys.argv[1]; t0 = time.time()
 
 def alone(task, verb):
     """Each goal: does this verb's sentence alone, from the reset, succeed (one try, felt events end it)?"""
@@ -71,11 +71,11 @@ def compare(name, tasks, memory, gut):
 
 DEV_TEST = ['assembly-v3', 'button-press-v3', 'button-press-wall-v3', 'disassemble-v3', 'faucet-open-v3', 'hammer-v3',
             'handle-pull-side-v3', 'pick-out-of-hole-v3', 'pick-place-wall-v3', 'stick-push-v3']   # drawn 2026-10-20, seed 2026
-def meta_test(mem, gut, task, seed, adapt=10, evals=3):
+def meta_test(mem, gut, task, seed, adapt=10, evals=3, valence="progress", felt_success=None):
     """Meta-World's meta-test protocol, goal hidden: a task drawn and held; ten adaptation episodes with the reward felt,
     then three evaluation episodes without it. Returns the evaluation successes, and what MU believed (who, error m)."""
     from step1.external.mw_feel import Feel
-    m = MM.MWMind(copy.deepcopy(mem), copy.deepcopy(gut))
+    m = MM.MWMind(copy.deepcopy(mem), copy.deepcopy(gut), valence=valence, felt_success=felt_success)
     pool = MWPool(1, task, seed=seed, goal_hidden=True); pool.reset([seed]); pool.hold_task(); feel = None
     for e in range(adapt):
         O, _ = pool.reset([seed]); feel = feel or Feel(pool.layout.n_obj); m.live(pool, 0, feel, O[0], felt_reward=True)
@@ -97,14 +97,16 @@ if mode == "dev-hidden":             # the development split with the goal hidde
     print(f"\n== dev-test, goals hidden: {sum(allv)}/{len(allv)} evaluation episodes = {np.mean(allv):.2f}")
 elif mode == "dev-practised":        # the same, after MU has also practised the dev-train tasks (goal hidden, reward felt)
     dev_train = [t for t in ED.ML45_V3["train"] if t not in DEV_TEST]
-    mem, gut, n = MM.grow(dev_train); mind = MM.MWMind(mem, gut); ps = MM.practice(mind, dev_train)
+    valence = sys.argv[2] if len(sys.argv) > 2 else "progress"
+    mem, gut, n = MM.grow(dev_train); mind = MM.MWMind(mem, gut, valence=valence); ps = MM.practice(mind, dev_train)
     print(f"played in {len(dev_train)} scenes ({n} steps), practised them ({ps} steps); goals hidden")
     allv = []
     for task in DEV_TEST:
-        res = [meta_test(mind.memory, mind.gut, task, s) for s in range(SEEDS)]
+        res = [meta_test(mind.memory, mind.gut, task, s, valence=valence, felt_success=mind.felt_success)
+               for s in range(SEEDS)]
         v = [x for ev, _ in res for x in ev]; allv += v
         print(f"   {task:22s} evaluation {sum(v)}/{len(v)}; believed (about, error m): {[(w, round(e, 3)) for _, (w, e) in res]}")
-    print(f"\n== dev-test, practised, goals hidden: {sum(allv)}/{len(allv)} evaluation episodes = {np.mean(allv):.2f}")
+    print(f"\n== dev-test, practised ({valence}), goals hidden: {sum(allv)}/{len(allv)} evaluation episodes = {np.mean(allv):.2f}")
 elif mode == "dev":                  # play in ML45's training tasks but the dev-test ones; test on those, never played
     dev_train = [t for t in ED.ML45_V3["train"] if t not in DEV_TEST]
     mem, gut, n = MM.grow(dev_train); print(f"played in {len(dev_train)} scenes ({n} steps)")
