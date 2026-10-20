@@ -35,6 +35,8 @@ GOOD = 0.3                 # a story at least this good lends what it felt
 MAP_MIN = 0.5              # a story must map at least this well (its score over its own maximum)
 SIZE_W = 0.15              # size similarity: exp(-|log size ratio| summed / SIZE_W)
 GUT_H, GUT_D = 0.1, 0.004  # how near a grip must be to a bad one to share its feeling (height, squeeze)
+MARK = 5.0                 # a bad feeling weighs this much more than a good one: it prunes before deliberation
+                           # (somatic markers: Damasio 1994; "bad is stronger than good": Baumeister et al. 2001)
 
 
 def _size_sim(a, b):
@@ -93,12 +95,16 @@ class StoryThinker(TK.Thinker):
             if ld > 0:
                 self.felt_load[key] = max(self.felt_load.get(key, 0.0), ld); self.lent[w]["load"] = ld
 
+    def _before_think(self, ob, w):
+        """After seeing and recalling, before thinking (mu_gut: a bad feeling about the usual way widens the search)."""
+        return None
+
     def _story_gut(self, w, s, cand):
         """A bad feeling about grips near those that went badly in recalled stories."""
         if not self.bad[w]:
             return 0.0
         h, d = float(np.mean(cand["hfrac"])), float(cand["depth"])
-        return -sum(wt * math.exp(-((h - bh) / GUT_H) ** 2 - ((d - bd) / GUT_D) ** 2) for bh, bd, wt in self.bad[w])
+        return -MARK * sum(wt * math.exp(-((h - bh) / GUT_H) ** 2 - ((d - bd) / GUT_D) ** 2) for bh, bd, wt in self.bad[w])
 
     def think(self, ob, worlds):
         mov, fix, gl = ob["movable"], ob["fixed"], ob["goal"]
@@ -108,6 +114,7 @@ class StoryThinker(TK.Thinker):
             self.graph[w] = self._see(ob, w) if sg else None
             if sg:
                 self._recall(ob, w, sg[0]["block"])
+                self._before_think(ob, w)
         before = self.attempts.copy()
         super().think(ob, worlds)
         for w in worlds:

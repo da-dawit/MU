@@ -33,6 +33,7 @@ import numpy as np
 import torch
 
 from step1.external.cw_objworld import POS, Q, SZ, _rotate, box_sdf, step_objects
+from step1.external.cw_objplan import solid
 
 TIP_R = 0.010          # a fingertip's radius, measured from every contact in play (OBS 5.152)
 TOUCH = 0.002          # a fingertip touches a surface when its gap is below this (m)
@@ -427,6 +428,8 @@ def imagine(wm, hand, mov, fix, tips, home, plan, H=60, speed=None, firm=None, l
         if spread and d.shape[0] > 1:
             var += d[:, idx, plan.block, 0:3].var(0).sum(-1)
         m = step_objects(m, d.mean(0)); t = t + dt
+        if hand is None:                                  # no learned hand: fingertips at least stop at surfaces
+            t = solid(t, m, TIP_R)
         n_in = torch.where(nxt == phase, n_in + 1, torch.zeros_like(n_in)); phase = nxt
         lifted |= m[idx, plan.block, 5] > rest_z + LIFTOFF
     dist = (m[idx, plan.block, 3:6] - plan.goal).norm(dim=-1)
@@ -502,6 +505,14 @@ class Thinker:
         """Extra felt valence for a candidate grip of world w on subgoal s, from what memory felt (mu_mind): none here."""
         return 0.0
 
+    def _fast_choice(self, ws, rows):
+        """{world: row} for worlds whose gut is sure enough to act without imagining (mu_gut): none here."""
+        return {}
+
+    def _taught(self, ws, rows, score, imagined):
+        """What imagination concluded about each candidate (score, lower is better), for the gut to learn: unused."""
+        return None
+
     def think(self, ob, worlds):
         """Choose a grip for each world in `worlds`: its next subgoal, recalled episodes mapped onto its block (varied
         by the temperature), each imagined; the best acted. Worlds with nothing left to do go idle."""
@@ -544,13 +555,15 @@ class Thinker:
         P = self._plan([r[2] for r in rows], [r[1] for r in rows])
         ws = np.array([r[0] for r in rows])
         dist = np.zeros(len(rows)); unc = np.zeros(len(rows))
+        fast = self._fast_choice(ws, rows)                                # worlds the gut decides alone (mu_gut)
+        slow = np.array([w not in fast for w in ws])
         if self.imagine_on and self.wm is not None:
             T = self.T
             speed, firm, risk = self._manner(ws)
             score = np.zeros(len(rows))
             Hs = np.array([self._tier(w)[2] for w in ws])
-            for H in np.unique(Hs):                                       # each depth of thought imagined together
-                j = np.flatnonzero(Hs == H); jt = torch.as_tensor(j, device=self.dev)
+            for H in np.unique(Hs[slow]):                                 # each depth of thought imagined together
+                j = np.flatnonzero((Hs == H) & slow); jt = torch.as_tensor(j, device=self.dev)
                 Pj = Plan(*[getattr(P, f)[jt] for f in Plan.__dataclass_fields__])
                 sub = lambda x: None if x is None else T(x[j])
                 weigh = risk is not None and bool(np.any(risk[j] != 0))
@@ -567,8 +580,9 @@ class Thinker:
                 np.add.at(self.imagined, ws[j], int(H) * getattr(self.wm, "K", 1))
         else:
             score = -np.array([r[2]["valence"] for r in rows]) + self.rng.uniform(0, 1e-3, len(rows))
+        self._taught(ws, rows, score, slow & bool(self.imagine_on and self.wm is not None))
         for w in np.unique(ws):
-            i = int(np.flatnonzero(ws == w)[np.argmin(score[ws == w])])
+            i = fast[w] if w in fast else int(np.flatnonzero(ws == w)[np.argmin(score[ws == w])])
             self._adopt(w, P, i, ob)
             self.expect[w], self.unc[w] = dist[i], unc[i]
             self.chosen[w] = dict(rows[i][2], subgoal=rows[i][1])           # what was chosen, and from which analog
