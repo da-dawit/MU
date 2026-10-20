@@ -7,6 +7,6 @@ PASS transfer: after play only in ML10's training scenes (19757 steps), the five
      lever-pull-v3    first episode: success at step 61; tried ['carry'], from the story of 'button-press-topdown-v3 world 0 (play)'; saw: object 0 moves only along (+0.00, -0.07, +1.00); object 0 is liftable
 PASS structure: 60/60 scenes read as expected
 PASS marker: MU would first carry (order ['carry', 'press', 'carry_over']); once that got stuck, it comes last (['press', 'carry_over', 'carry'])
-PASS hidden: the goal hidden, after ten adaptation episodes MU succeeds in reach 3/3 (about hand), pick-place 3/3 (about 0), drawer-open 3/3 (about 0)
+PASS hidden: the goal hidden, after ten adaptation episodes MU succeeds in reach 3/3 (about None), pick-place 3/3 (about 0), drawer-open 3/3 (about 0)
 
-5 of 5 checks pass (71 s)
+5 of 5 checks pass (90 s)

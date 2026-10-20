@@ -1,15 +1,15 @@
 played in 35 scenes (51090 steps); goals hidden
-   assembly-v3            evaluation 0/6; believed (about, error m): [(0, 0.205), (0, 0.217)]
-   button-press-v3        evaluation 6/6; believed (about, error m): [(0, 0.133), (0, 0.135)]
-   button-press-wall-v3   evaluation 6/6; believed (about, error m): [(0, 0.112), (0, 0.12)]
-   disassemble-v3         evaluation 6/6; believed (about, error m): [(0, 0.244), (0, 0.35)]
-   faucet-open-v3         evaluation 6/6; believed (about, error m): [(0, 0.068), (0, 0.206)]
-   hammer-v3              evaluation 3/6; believed (about, error m): [(0, 0.17), (0, 0.25)]
-   handle-pull-side-v3    evaluation 0/6; believed (about, error m): [(0, 0.158), (0, 0.144)]
-   pick-out-of-hole-v3    evaluation 6/6; believed (about, error m): [(0, 0.039), (0, 0.021)]
-   pick-place-wall-v3     evaluation 0/6; believed (about, error m): [(0, 0.159), ('hand', 0.171)]
-   stick-push-v3          evaluation 0/6; believed (about, error m): [(0, 0.459), (0, 0.394)]
+   assembly-v3            evaluation 0/6; believed (about, error m): [(0, 0.134), (0, 0.126)]
+   button-press-v3        evaluation 6/6; believed (about, error m): [(0, 0.01), (0, 0.014)]
+   button-press-wall-v3   evaluation 6/6; believed (about, error m): [(0, 0.009), (0, 0.014)]
+   disassemble-v3         evaluation 6/6; believed (about, error m): [(0, 0.257), (0, 0.214)]
+   faucet-open-v3         evaluation 5/6; believed (about, error m): [(0, 0.02), (0, 0.017)]
+   hammer-v3              evaluation 0/6; believed (about, error m): [(0, 0.692), (0, 0.252)]
+   handle-pull-side-v3    evaluation 6/6; believed (about, error m): [(0, 0.085), (0, 0.08)]
+   pick-out-of-hole-v3    evaluation 6/6; believed (about, error m): [(0, 0.018), (0, 0.007)]
+   pick-place-wall-v3     evaluation 3/6; believed (about, error m): [(0, 0.029), (0, 0.227)]
+   stick-push-v3          evaluation 0/6; believed (about, error m): [(0, 0.641), (0, 0.368)]
 
-== dev-test, goals hidden: 33/60 evaluation episodes = 0.55
+== dev-test, goals hidden: 38/60 evaluation episodes = 0.63
 
-(181 s)
+(291 s)

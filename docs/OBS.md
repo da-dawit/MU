@@ -7599,3 +7599,49 @@ These are training tasks: MU played in their scenes, though never with their goa
 
 `check_mw_mind` gains a fifth check, "hidden": reach 3/3 (it found the goal is the hand's), pick-place 3/3 (the puck's),
 drawer-open 3/3. Output: `Step 1/results/mw_mind/control_dev_hidden.txt`.
+
+### 5.164 Across all 45 of ML45's training tasks, the goal hidden: 0.84; never-played dev tasks 0.63; four general lessons, and a leak removed (2026-10-20, on the Mac)
+
+A coverage run (`Step 1/scripts/coverage_mw_mind.py`; output in `Step 1/results/mw_mind/coverage_ml45_train_hidden.txt`):
+- MU plays without reward in one scene of each of ML45's 45 training tasks (68,494 steps);
+- each task is then met once with the goal hidden (the meta-test protocol: 10 adaptation episodes, 3 evaluation
+  episodes) and once with it visible.
+It showed where goals from feel fails, and each failure taught something general. None is specific to a task:
+1. **The goal may lie past the table's edge** (sweep). The places a goal could be now span the arm's whole reach.
+2. **A reward that hardly moves says nothing** (push-back: about 0.02 until the puck moves). Below a noise floor, a
+   reward difference is no evidence. MU had concluded "the goal is my hand's" from numerical noise.
+3. **An alternative not yet tested is not ruled out, so test it.**
+   - The goal is not said to be the hand's while some thing has not been moved.
+   - In adaptation MU moves each thing in turn, giving up on one after 600 steps.
+   - The hand must explain the evidence better than every thing does.
+   This fixed push-back, and hammer where MU had played (its goal is the nail's, not the hammer's).
+4. **The goal must be somewhere the thing can be.** A thing that moves only along a path (a sliding plate, a drawer)
+   has its goal believed among the places MU has felt it pass through. This fixed plate-slide-back-side.
+
+**A leak, removed.** In adaptation episodes, Meta-World's success flag had been setting the valence of a try in the gut.
+The meta-test protocol never gives the agent that flag, only observations and rewards. MU now knows success only when
+an episode ends on it, as the protocol's evaluation episodes do. Everything else it learns from what it felt. The leak
+was worth about 3 episodes in 135 (0.87 → 0.84).
+
+| | goal visible | goal hidden (meta-test protocol) |
+|---|---|---|
+| ML45's 45 training tasks (MU played in their scenes; 1 task drawn each) | 35/45 = 0.78 | **114/135 = 0.84** |
+| the 10 never-played dev tasks (2 tasks drawn each) | 26/40 = 0.65 | **38/60 = 0.63** |
+
+**Hidden beats visible on the training tasks.** With the goal hidden, the reward teaches MU where its observed point of
+a thing must be, which a visible goal does not say:
+- a wrench's handle is observed but its ring is what must reach the peg;
+- the reward is measured at a point between the fingers, 4.5 cm below the hand;
+- basketball, coffee-push and handle-pull-side succeed by feel and fail when the goal is shown.
+
+**Still failing (goal hidden):**
+- tools: stick-push, stick-pull;
+- assembly (the ring over the peg needs 2 cm and a downward seat);
+- dial-turn, coffee-push and coffee-pull, plate-slide-back, push-wall (partly).
+On the never-played split, hammer still fails, though it succeeds where MU played. Exploring every thing helped there,
+and not yet here.
+
+**Context, not comparison:**
+- Meta-RL methods report meta-training success on ML45 of roughly 70% after hundreds of millions of steps.
+- MU's thought experiments still run in the simulator, and these are training tasks.
+- ML45's test tasks stay untouched.

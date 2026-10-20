@@ -48,6 +48,7 @@ from step1.external import mw_objects as MO
 from step1.external.mu_gut import Gut
 from step1.external.mu_mind import MARK
 from step1.external.mw_grammar import Executor, AT_GOAL
+from step1.external.mw_feel import MIN_VOTES
 from step1.external.mw_probe import (probe_world, _save, _restore, _act_in_place, _free, Imagine, goal_relations,
                                      with_goal, GOAL_KINDS, RISE)
 
@@ -64,6 +65,7 @@ SETTLE = 0.02                   # a thing is still below this speed (m/s): after
 REAIM = 20                      # steps between thinking again about where a hidden goal is
 FEEL_AROUND = 0.03              # in adaptation, MU feels this far each way around where it believes the goal is (m)
 AROUND = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
+TRY_THING = 600                 # steps of adaptation MU spends trying to move a thing before it gives up on it
 AIM_MOVED = 0.03                # a belief about the goal that moved this far is a new aim (m)
 RESTS = {"goal_level", "goal_raised", "goal_sunken", "goal_inside"}   # the goal rests on something: set things down
 
@@ -228,31 +230,46 @@ class MWMind:
     def live(self, pool, i, feel, O=None, budget=500, felt_reward=True, watch=None):
         """One episode with the goal hidden, as the ML benchmarks set it (mw_feel). MU acts toward where it believes the
         goal is, and, while it feels the reward (the benchmark's adaptation episodes), updates that belief from every
-        step and re-aims. Without the reward (evaluation episodes) it acts on what it believes. Before anything is
-        felt, it explores the ways the thing's structure allows: a constrained thing along its axis, both ways; a free
-        thing toward places imagination says it could rest, and up."""
+        step and re-aims. Without the reward (evaluation episodes) it acts on what it believes. While a thing has not
+        been moved, it might be what the goal is about, so MU moves each thing in turn (giving up on one it cannot
+        move), the ways its structure allows: a constrained thing along its axis, both ways; a free thing toward places
+        imagination says it could rest, and up."""
         u = pool.envs[i].unwrapped
         O = pool._hide(np.asarray(u._get_obs(), np.float64)[None].copy()) if O is None else \
             np.asarray(O, np.float64).reshape(1, -1).copy()
         g = probe_world(pool, i); P = np.stack([_pos(u, j) for j in range(g.n)])
         movable = [j for j in range(g.n) if not g.has("fixed", j)] or list(range(g.n))
-        k0 = movable[0]
-        if g.has("constrained", k0):
-            ax = np.asarray(g.axis[k0], float); tries = [P[k0] + ax * 0.15, P[k0] - ax * 0.15, P[k0] + ax * 0.3,
-                                                          P[k0] - ax * 0.3]
-        elif g.has("free", k0) and _free(pool, i, k0) is not None:
-            tries = own_goals(pool, i, k0, np.random.default_rng(i), n=6)
-        else:
-            tries = [P[k0] + np.array([0, 0, 0.1])]
+        if feel is not None:
+            feel.know({j for j in range(g.n) if g.has("constrained", j)})
+        cache = {}
+
+        def tries_for(k):                                                # the ways k's structure lets it move
+            if k not in cache:
+                if g.has("constrained", k):
+                    ax = np.asarray(g.axis[k], float)
+                    cache[k] = [P[k] + ax * 0.15, P[k] - ax * 0.15, P[k] + ax * 0.3, P[k] - ax * 0.3]
+                elif g.has("free", k) and _free(pool, i, k) is not None:
+                    cache[k] = own_goals(pool, i, k, np.random.default_rng(i + k), n=6)
+                else:
+                    cache[k] = [P[k] + np.array([0, 0, 0.1])]
+            return cache[k]
         state = dict(j=0, f=0, last=None)
 
+        def explore(k):
+            tr = tries_for(k); tgt = tr[state["j"] % len(tr)]               # the next place to try
+            if np.linalg.norm(_pos(u, k) - tgt) < 0.03:
+                state["j"] += 1; tgt = tr[state["j"] % len(tr)]
+            feel.explored[k] = feel.explored.get(k, 0) + REAIM
+            return k, tgt
+
         def aim():
+            if felt_reward and feel is not None:                         # a thing not yet moved might be what the
+                untried = [k for k in movable if feel.count[k] < MIN_VOTES and feel.explored.get(k, 0) < TRY_THING]
+                if untried:                                              # goal is about: go and move it
+                    return explore(untried[0])
             got = feel.guess() if feel is not None else None
             if got is None:
-                tgt = tries[state["j"] % len(tries)]                     # explore: the next place to try
-                if np.linalg.norm(_pos(u, k0) - tgt) < 0.03:
-                    state["j"] += 1; tgt = tries[state["j"] % len(tries)]
-                return k0, tgt
+                return explore(movable[0])
             who, g_ = got
             if not felt_reward:                                          # no reward to feel: go where it believes
                 return who, g_
@@ -276,7 +293,9 @@ class MWMind:
     def _episode(self, pool, i, O, g0, aim, sense, budget, watch, stop):
         """The loop of one episode: choose an approach for what the goal is about and where (aim() gives both, and is
         asked again every REAIM steps), act it, feel failure and change approach (see the module's docstring). stop:
-        end at Meta-World's success (an evaluation episode); else go on to the end (MU is not told it succeeded)."""
+        the episode ends at Meta-World's success, as the benchmark's evaluation does, so MU knows it succeeded; else it
+        goes on to the end and MU is never told (the meta-test's adaptation episodes): what it learns then comes only
+        from what it felt. Meta-World's success flag is otherwise used only to report the result."""
         u = pool.envs[i].unwrapped
         who, goal = aim(); tried, t, won, first, last, v, round_ = [], 0, False, -1, None, 0.0, []
         P0 = np.stack([_pos(u, j) for j in range(g0.n)]) if g0.n else np.zeros((0, 3))
@@ -331,10 +350,11 @@ class MWMind:
                 continue
             x1 = _pos(u, k) if k is not None else O[0, 0:3]
             prog = (np.linalg.norm(goal - x0) - np.linalg.norm(goal - x1)) / max(np.linalg.norm(goal - x0), 1e-9)
-            v = 1.0 if won else 0.0 if ex.stuck[0] else float(np.clip(prog, 0.0, 1.0))
+            known = won and stop                         # MU knows it succeeded only when the episode ends on it
+            v = 1.0 if known else 0.0 if ex.stuck[0] else float(np.clip(prog, 0.0, 1.0))
             if k is not None and who != "hand":
                 self.gut.write(felt(g, k, w, verb, fresh=len(tried) == 1), 2 * v - 1,   # how it felt: a try stuck on
-                               MARK if ex.stuck[0] and not won else 1.0)               # a task is frustration (MARK)
+                               MARK if ex.stuck[0] and not known else 1.0)             # a task is frustration (MARK)
             still = 0                                    # after a failed try, let go and wait until things are still
             while k is not None and not (won and stop) and t < budget and still < 3:
                 x_before = _pos(u, k)
