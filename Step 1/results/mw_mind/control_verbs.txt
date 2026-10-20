@@ -1,0 +1,31 @@
+
+== MT10 (play in one scene of each): 40 episodes
+  MU succeeds:                         0.97
+  MU's FIRST choice works:             0.85
+  a random first choice works (exp.):  0.50
+  best single fixed verb (carry):     0.70
+  some verb works (ceiling of trying): 0.90
+   reach-v3                   works/goal [2, 2, 2, 2]  MU first ['carry', 'carry', 'carry', 'carry']  first ok [1, 1, 1, 1]  MU ok [1, 1, 1, 1]
+   push-v3                    works/goal [2, 2, 2, 2]  MU first ['carry', 'carry', 'carry', 'carry']  first ok [1, 1, 1, 1]  MU ok [1, 1, 1, 1]
+   pick-place-v3              works/goal [2, 2, 2, 2]  MU first ['carry', 'carry', 'carry', 'carry']  first ok [1, 1, 1, 1]  MU ok [1, 1, 1, 1]
+   door-open-v3               works/goal [1, 1, 1, 1]  MU first ['carry', 'carry', 'carry', 'carry']  first ok [1, 1, 1, 1]  MU ok [1, 1, 1, 1]
+   drawer-open-v3             works/goal [2, 2, 2, 2]  MU first ['carry', 'carry', 'carry', 'carry']  first ok [1, 1, 1, 1]  MU ok [1, 1, 1, 1]
+   drawer-close-v3            works/goal [1, 1, 1, 1]  MU first ['carry', 'press', 'press', 'press']  first ok [0, 1, 1, 1]  MU ok [1, 1, 1, 1]
+   button-press-topdown-v3    works/goal [3, 1, 3, 3]  MU first ['carry', 'carry', 'carry_over', 'carry_over']  first ok [1, 0, 1, 1]  MU ok [1, 0, 1, 1]
+   peg-insert-side-v3         works/goal [1, 1, 1, 1]  MU first ['carry', 'carry', 'carry', 'carry']  first ok [1, 1, 1, 1]  MU ok [1, 1, 1, 1]
+   window-open-v3             works/goal [1, 3, 1, 1]  MU first ['press', 'press', 'press', 'press']  first ok [1, 1, 1, 1]  MU ok [1, 1, 1, 1]
+   window-close-v3            works/goal [0, 0, 0, 0]  MU first ['press', 'press', 'carry_over', 'carry']  first ok [0, 0, 0, 0]  MU ok [1, 1, 1, 1]
+
+== ML10 test (play in ML10 train only): 20 episodes
+  MU succeeds:                         0.90
+  MU's FIRST choice works:             0.75
+  a random first choice works (exp.):  0.60
+  best single fixed verb (carry_over):     0.65
+  some verb works (ceiling of trying): 0.95
+   drawer-open-v3             works/goal [2, 2, 2, 2]  MU first ['press', 'press', 'press', 'press']  first ok [1, 1, 1, 1]  MU ok [1, 1, 1, 1]
+   door-close-v3              works/goal [2, 3, 2, 1]  MU first ['press', 'press', 'press', 'press']  first ok [0, 1, 0, 1]  MU ok [1, 1, 1, 1]
+   shelf-place-v3             works/goal [1, 1, 1, 2]  MU first ['carry', 'carry_over', 'carry_over', 'carry_over']  first ok [0, 1, 1, 1]  MU ok [0, 1, 1, 1]
+   sweep-into-v3              works/goal [2, 2, 2, 2]  MU first ['carry', 'carry', 'carry_over', 'carry']  first ok [1, 0, 1, 1]  MU ok [1, 1, 1, 1]
+   lever-pull-v3              works/goal [3, 3, 0, 1]  MU first ['carry', 'carry', 'carry', 'press']  first ok [1, 1, 0, 1]  MU ok [1, 1, 0, 1]
+
+(100 s)

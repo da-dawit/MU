@@ -1,0 +1,81 @@
+"""Controls for the whole mind on Meta-World (OBS 5.161), with the code frozen, a few minutes on a CPU:
+  PYTHONPATH=. ~/.venvs/igen_mw/bin/python scripts/control_mw_mind.py verbs    # MT10 and ML10's test tasks
+  PYTHONPATH=. ~/.venvs/igen_mw/bin/python scripts/control_mw_mind.py ml45     # ML45's test tasks (see below)
+
+For every episode: which of MU's verbs succeed alone from the reset (one try, felt events end it), against MU's first
+choice. That separates what analogy chooses from what persistence (felt failure, a change of approach) recovers:
+  MU succeeds | MU's first choice works | a random first choice works | the best single verb, always | some verb works.
+ML45's test tasks are for the final evaluation. They were run once on 2026-10-20; development uses splits of ML45's
+training tasks from then on.
+"""
+import sys, copy, time, warnings, traceback; warnings.filterwarnings("ignore"); sys.path.insert(0, ".")
+import numpy as np, metaworld.env_dict as ED
+from step1.external import mw_mind as MM
+from step1.external import mw_objects as MO
+from step1.external.mw_grammar import Executor
+from step1.external.mw_pool import MWPool
+G = 4; mode = sys.argv[1]; t0 = time.time()
+
+def alone(task, verb):
+    """Each goal: does this verb's sentence alone, from the reset, succeed (one try, felt events end it)?"""
+    pool = MWPool(G, task); O, _ = pool.reset(range(G)); out = []
+    for i in range(G):
+        u = pool.envs[i].unwrapped; n = pool.layout.n_obj
+        P = np.asarray(u._get_pos_objects())[:3 * n].reshape(n, 3); k = int(np.argmin(np.linalg.norm(P - O[i, 36:39], axis=1)))
+        ex = Executor(MM.VERBS[verb], {"target": k}); S = {kk: v[None] for kk, v in pool.sense_one(i).items()}; Oi = O[i:i + 1]; won = False
+        for t in range(500):
+            A = ex.act(MO.objects(Oi, S, n_obj=n), S); Oi, R, d, info, S = pool.step_one(i, A[0])
+            if info["success"] > 0: won = True; break
+            if ex.done[0] or ex.stuck[0]: break
+        out.append(won)
+    pool.close(); return out
+
+def mu(memory, gut, tasks):
+    res = {}
+    for task in tasks:
+        try:
+            m = MM.MWMind(copy.deepcopy(memory), copy.deepcopy(gut)); pool = MWPool(G, task); O, _ = pool.reset(range(G))
+            res[task] = [m.attempt(pool, i, O[i]) for i in range(G)]; pool.close()
+        except Exception as e:
+            print("CRASH", task, repr(e)); traceback.print_exc(limit=2); res[task] = None
+    return res
+
+def compare(name, tasks, memory, gut):
+    R = mu(memory, gut, tasks); rows = []
+    for task in tasks:
+        if R[task] is None: continue
+        tab = {v: alone(task, v) for v in MM.VERBS}
+        for i, o in enumerate(R[task]):
+            works = [v for v in MM.VERBS if tab[v][i]]
+            rows.append(dict(task=task, i=i, works=works, first=o["tried"][0] if o["tried"] else None, mu_ok=o["success"],
+                             first_ok=o["success"] and len(o["tried"]) == 1, steps=o["first"]))
+    n = len(rows)
+    any_ = np.mean([len(r["works"]) > 0 for r in rows]); rnd = np.mean([len(r["works"]) / 3 for r in rows])
+    best = max(MM.VERBS, key=lambda v: np.mean([v in r["works"] for r in rows]))
+    print(f"\n== {name}: {n} episodes")
+    print(f"  MU succeeds:                         {np.mean([r['mu_ok'] for r in rows]):.2f}")
+    print(f"  MU's FIRST choice works:             {np.mean([r['first'] in r['works'] for r in rows]):.2f}")
+    print(f"  a random first choice works (exp.):  {rnd:.2f}")
+    print(f"  best single fixed verb ({best}):     {np.mean([best in r['works'] for r in rows]):.2f}")
+    print(f"  some verb works (ceiling of trying): {any_:.2f}")
+    for task in tasks:
+        rr = [r for r in rows if r["task"] == task]
+        if rr: print(f"   {task:26s} works/goal {[len(r['works']) for r in rr]}  MU first {[r['first'] for r in rr]}  first ok {[int(r['first'] in r['works']) for r in rr]}  MU ok {[int(r['mu_ok']) for r in rr]}")
+
+if mode == "verbs":
+    mem, gut, _ = MM.grow(list(ED.MT10_V3)); compare("MT10 (play in one scene of each)", list(ED.MT10_V3), mem, gut)
+    mem, gut, _ = MM.grow(list(ED.ML10_V3["train"])); compare("ML10 test (play in ML10 train only)", list(ED.ML10_V3["test"]), mem, gut)
+else:
+    train = list(ED.ML45_V3["train"]); test = list(ED.ML45_V3["test"]); print("ML45 test:", test)
+    mem = gut = None; skipped = []; n_play = 0
+    for task in train:
+        try:
+            mem, gut, n = MM.grow([task], memory=mem, gut=gut); n_play += n
+        except Exception as e:
+            skipped.append((task, repr(e)[:80]))
+    print(f"played {len(train) - len(skipped)} of {len(train)} training scenes ({n_play} steps); skipped: {skipped}")
+    compare("ML45 test, held out (play in ML45 train only)", test, mem, gut)
+    R = mu(mem, gut, test)
+    for task, v in R.items():
+        if v: print(f"   {task:22s} MU {sum(o['success'] for o in v)}/{G}; first ep tried {v[0]['tried']} from '{v[0]['analog']}'; saw {v[0]['graph']}")
+print(f"\n({time.time() - t0:.0f} s)")

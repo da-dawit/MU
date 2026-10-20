@@ -99,6 +99,12 @@ the puck is knocked out of the hand.*
   - Goals are visible, whereas ML10 and ML45 hide them.
   - Published agents learn their models and find hidden goals: the best on ML10's test tasks reaches 46.9%. So these
     numbers cannot yet be set beside theirs (`docs/OBS.md` 5.160).
+- **Analogy is not yet doing the work** (`docs/OBS.md` 5.161).
+  - On ML45's five test tasks, which were never looked at during development, MU reached 12 of 20.
+  - Its first choice of approach was right less often than simply pressing first (0.25 against 0.35).
+  - Success comes from its verbs and from changing approach when one fails.
+  - The structure it sees (how a thing moves, whether it lifts) is too thin to choose by. The goal's surroundings come
+    next.
 
 ![MU's thought experiments: imagined pushes and a lift, each undone, then what MU concludes](figures/metaworld/mu_thought_experiments.gif)
 

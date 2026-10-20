@@ -46,7 +46,7 @@ Here it means signatures taken from the human literature, each a pre-registered 
 | CausalWorld picking | 0.383 (above the oracle on P6, P8, P10, P11) | ≥ the best agent's 0.614 |
 | CausalWorld pick-and-place (P0–P4) | 0.184 | ≥ 0.40 |
 | CausalWorld stacking2 | 0.090 | ≥ 0.33 |
-| Meta-World | the whole mind runs, with oracle thought experiments and visible goals (OBS 5.160): MT10 39/40; ML10's five test tasks, never played, 18/20 (first episodes 4/5). Not comparable yet | learned models in place of the oracle, goals from feel; H2 (ML45 ≥ 60%), H3 (≥ 67.6% with ≤ 25k steps a task) |
+| Meta-World | the whole mind runs, with oracle thought experiments and visible goals (OBS 5.160): MT10 39/40; ML10's five test tasks, never played, 18/20 (first episodes 4/5). Not comparable yet | learned models in place of the oracle, goals from feel; analogy must beat the best single verb on held-out tasks (it does not yet: OBS 5.161, ML45 test 12/20, first choice 0.25 vs 0.35); H2 (ML45 ≥ 60%), H3 (≥ 67.6% with ≤ 25k steps a task) |
 | OGBench cubes | not started | H4 (three cubes ≥ 30%) |
 | Emotion in MU-3 | built and checked (ADR-E57), not yet run | E1-MU3 |
 | Understanding battery | U5 and two violation-of-expectation probes done (OBS 5.152) | H5 |

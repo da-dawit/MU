@@ -1,0 +1,21 @@
+ML45 test: ['bin-picking-v3', 'box-close-v3', 'hand-insert-v3', 'door-lock-v3', 'door-unlock-v3']
+played 45 of 45 training scenes (37851 steps); skipped: []
+
+== ML45 test, held out (play in ML45 train only): 20 episodes
+  MU succeeds:                         0.60
+  MU's FIRST choice works:             0.25
+  a random first choice works (exp.):  0.15
+  best single fixed verb (press):     0.35
+  some verb works (ceiling of trying): 0.35
+   bin-picking-v3             works/goal [0, 0, 0, 0]  MU first [None, 'carry_over', 'carry', 'carry_over']  first ok [0, 0, 0, 0]  MU ok [0, 0, 0, 0]
+   box-close-v3               works/goal [0, 0, 0, 0]  MU first ['carry', None, 'carry', 'press']  first ok [0, 0, 0, 0]  MU ok [0, 0, 0, 1]
+   hand-insert-v3             works/goal [0, 1, 0, 0]  MU first ['carry_over', 'carry', 'carry', 'carry_over']  first ok [0, 0, 0, 0]  MU ok [1, 1, 1, 1]
+   door-lock-v3               works/goal [1, 1, 3, 1]  MU first ['carry', 'press', 'carry', 'press']  first ok [0, 1, 1, 1]  MU ok [1, 1, 1, 1]
+   door-unlock-v3             works/goal [0, 0, 1, 1]  MU first ['carry', 'carry', 'press', 'press']  first ok [0, 0, 1, 1]  MU ok [1, 0, 1, 1]
+   bin-picking-v3         MU 0/4; first ep tried [] from ''; saw ['object 0 is liftable']
+   box-close-v3           MU 1/4; first ep tried ['carry', 'press', 'carry_over', 'carry', 'press'] from 'hammer-v3 world 0 (play)'; saw ['object 0 is free', 'object 0 is unliftable']
+   hand-insert-v3         MU 4/4; first ep tried ['carry_over', 'carry'] from 'disassemble-v3 world 0 (play)'; saw ['object 0 is free', 'object 0 is liftable']
+   door-lock-v3           MU 4/4; first ep tried ['carry', 'carry_over', 'press'] from 'handle-press-side-v3 world 0 (play)'; saw ['object 0 moves only along (+0.06, -0.00, +1.00)', 'object 0 is liftable']
+   door-unlock-v3         MU 3/4; first ep tried ['carry', 'press', 'carry_over'] from 'window-close-v3 world 0 (play)'; saw ['object 0 moves only along (+0.99, -0.00, -0.14)', 'object 0 is unliftable']
+
+(76 s)

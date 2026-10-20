@@ -7446,3 +7446,55 @@ Meta-World's own, at any of its 500 steps. Task lists are Meta-World's own.
    relations, then this check again (box).
 2. Goals from feel: the thing whose distance the reward tracks, and a hidden goal's place (ML45).
 3. ML10 and ML45 in Meta-World+'s protocol.
+
+### 5.161 Controls: the success comes from the verbs and from changing approach, not yet from analogy; ML45's held-out test tasks 12/20 (2026-10-20, on the Mac)
+
+Dawit asked whether it is working well. Two controls, with the code frozen at e83dbc23
+(`Step 1/scripts/control_mw_mind.py`; output in `Step 1/results/mw_mind/control_*.txt`):
+1. **What analogy chooses.** For every episode, which of the three verbs succeeds alone from the reset (one try, felt
+   events end it), set against MU's first choice.
+2. **Tasks never looked at.** ML45's five test tasks, run for the first time, after play in ML45's 45 training scenes
+   (37,851 steps). In OBS 5.160 the ML10 test tasks were not clean: the grammar's fixes were made while watching them
+   fail.
+
+| episodes | MU succeeds | MU's first choice works | a random first choice works | the best single verb, always | some verb works in one try |
+|---|---|---|---|---|---|
+| MT10 (40) | 0.97 | 0.85 | 0.50 | 0.70 (carry) | 0.90 |
+| ML10 test (20) | 0.90 | 0.75 | 0.60 | 0.65 (carry over) | 0.95 |
+| ML45 test, held out (20) | 0.60 | 0.25 | 0.15 | 0.35 (press) | 0.35 |
+
+ML45 test by task: hand-insert 4/4, door-lock 4/4, door-unlock 3/4, box-close 1/4, bin-picking 0/4.
+
+**Reading:**
+- **Changing approach works.** Feeling a try fail, waiting, and trying another way lifts success well above what any
+  single try reaches: 0.60 against 0.35 on the held-out tasks. On hand-insert one verb works from the start on only one
+  goal in four, and MU succeeds on all four.
+- **Analogy is not yet doing the work.**
+  - It beats chance on MT10, where play happened in the very scenes it is tested in.
+  - On ML10's test tasks it is a little better than always carrying over (0.75 against 0.65, 20 episodes: within
+    noise), and those tasks were looked at during development.
+  - On the held-out ML45 tasks its first choice is worse than always pressing first (0.25 against 0.35).
+- So today's success comes from the designed verbs and from persistence, not from isomorphic thinking. OBS 5.160's
+  "analogies" (a door's story for a drawer) happened, but this control shows they do not choose better than a simple
+  rule.
+
+**Why:**
+- **The structure MU sees is too thin to choose by.** The Sawyer's thought experiments find only how a thing moves and
+  whether it lifts. Tasks that need different verbs share that: a puck for a shelf and a peg for a hole are both "moves
+  freely; lifts". What tells them apart is the goal's surroundings (on a support, inside a hole, behind a wall), which
+  MU does not yet probe (blocked and supports, math/19 §2.2).
+- **Play has no goals and no obstacles**, so its stories cannot hold "come from above when the goal is on something".
+- **When no story maps, MU does nothing.** The cube in bin-picking's bin moved under too few pushes to read as free, so
+  no story mapped and the first episode made no try at all.
+
+**Protocol from now on.** ML45's test tasks are for the final evaluation. They were run once, here, and are not looked
+at again during development. Development uses splits of ML45's training tasks: held-out tasks inside the 45, set aside
+before any run. Every report gives these controls: first choice against a random choice and against the best single
+verb, on tasks never looked at.
+
+**Next (on the Mac, before any box run):**
+1. Thought experiments about the goal's surroundings: is the way to the goal blocked, is there a support under the goal.
+   Into the graph and the stories.
+2. Play with goals and obstacles (put a thing on another, through a gap), so stories carry them.
+3. An impasse response when nothing maps (math/19 §2.4 step 6) instead of doing nothing.
+4. Success: on a dev split inside ML45's training tasks, MU's first choice clearly beats the best single verb.
