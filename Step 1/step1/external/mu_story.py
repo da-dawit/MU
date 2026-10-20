@@ -61,6 +61,7 @@ class Story:
     strength: float = 1.0                     # how strongly it was written (relief, salience)
     arc: list = field(default_factory=list)   # the feeling over the story, when it is running
     source: str = ""
+    info: dict = field(default_factory=dict)  # what was felt (squeeze, load, grip), the object's size, the analog used
 
     def used(self):
         """The roles the sentence acts on, plus the target."""

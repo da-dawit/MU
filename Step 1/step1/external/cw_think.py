@@ -476,6 +476,7 @@ class Thinker:
         self.expect = np.zeros(E); self.unc = np.zeros(E)                # the adopted plan's imagined end distance and
                                                                          # its members' disagreement
         self.imagined = np.zeros(E)                                      # imagined member-steps, all thought so far
+        self.chosen = [None] * E                                         # each world's adopted candidate
         self.max_rise = np.zeros(E); self.held_steps = np.zeros(E, int); self.near_goal = np.full(E, np.inf)
         self.events = [[] for _ in range(E)]
 
@@ -496,6 +497,10 @@ class Thinker:
     def _may_rethink(self, w):
         """Whether frustration may make world w think again now (a mind that holds its plan may not)."""
         return True
+
+    def _story_gut(self, w, s, cand):
+        """Extra felt valence for a candidate grip of world w on subgoal s, from what memory felt (mu_mind): none here."""
+        return 0.0
 
     def think(self, ob, worlds):
         """Choose a grip for each world in `worlds`: its next subgoal, recalled episodes mapped onto its block (varied
@@ -532,7 +537,8 @@ class Thinker:
                                             rate=float(np.clip(ep.rate * math.exp(self.rng.normal(0, 0.3 * tau)), 0.001, STEP)),
                                             use=face >= 0, safe_z=safe,
                                             valence=ep.valence() - 0.5 * self.gut.get((w, s["block"]), {}).get(
-                                                tuple(int(x) for x in face), 0.0))))
+                                                tuple(int(x) for x in face), 0.0), source=ep.source)))
+                    rows[-1][2]["valence"] += self._story_gut(w, s, rows[-1][2])
         if not rows:
             return
         P = self._plan([r[2] for r in rows], [r[1] for r in rows])
@@ -565,6 +571,7 @@ class Thinker:
             i = int(np.flatnonzero(ws == w)[np.argmin(score[ws == w])])
             self._adopt(w, P, i, ob)
             self.expect[w], self.unc[w] = dist[i], unc[i]
+            self.chosen[w] = dict(rows[i][2], subgoal=rows[i][1])           # what was chosen, and from which analog
 
     def _plan(self, ps, sgs):
         T = self.T
