@@ -1839,3 +1839,44 @@ architecture is a breakthrough and completely understand the world like a human 
 - About 78 box-hours ($80–120) to the submission.
 - Meta-World is the critical path for tier A. If it misses G2, CausalWorld and OGBench still make a two-robot tier-B
   paper, and Meta-World moves to NeurIPS.
+
+## ADR-E59 — MU thinks with feeling: gut feelings and isomorphic thinking, by thought experiments (2026-10-20)
+
+**Dawit:** *"robots that think will be a good future, not internet-sized models that are good world models ... two
+things I want to extremely highlight: emotions (as well as gut feeling) and isomorphic thinking ... extremely, geniusly
+innovative."*
+
+**Context:**
+- The code review of 2026-10-20 found three things:
+  - MU-3 never writes its own experience to memory;
+  - its analogy copies a grip, not a reason;
+  - its relations are ours.
+- Modern world models are brittle, model appearance or task value rather than causes, and adapt only by retraining
+  (Physics-IQ; IntPhys 2; V-JEPA 2 re-runs).
+- MU v4's emotion, as built, is a recurrent state valuing a few meta-actions: close to World Models' M→C plus
+  homeostatic RL, and worth about +0.05.
+
+**Decision** (design: `Step 1/math/19_thinking_with_feeling.md`):
+1. **Thought experiments, in Craik's small model of reality.** MU finds a scene's causal structure (free, constrained,
+   supports, tool, blocked, liftable, reachable) by imagined interventions in its learned object and hand models.
+   None of these relations is designed.
+2. **Isomorphic thinking.** Memory holds felt causal stories with roles and emotional arcs, written for life. A new
+   scene is mapped onto them by structure (systematicity, slippage), and the mapping gives both the plan and what to
+   expect. Two compared successes give a schema. At an impasse, the scene is re-described: the MU jump.
+3. **The gut.** A felt-similarity space, grounded in the body, gives each option an instant felt value from past
+   instances. It carries the somatic markers, the predicaments, and the goal felt from reward.
+4. **Emotion governs thought.** It chooses fast or slow, how loosely to map, when to persist, re-describe or ask, and
+   how strongly to write (relief tagging).
+5. **The two minds teach each other.** Slow thinking's outcomes become gut instances, and its mappings pull situations
+   together in the felt space. So intuition grows from reasoning and shifts from appearance to structure (F2).
+6. **The predictions** (F1–F7, math/19 §5), each with its lesion and its falsifier:
+   - automatization;
+   - the relational shift;
+   - the gut before knowledge;
+   - predicament transfer;
+   - insight;
+   - ML45 ≥ 60%;
+   - CausalWorld within 10 points of P0 across space B.
+
+**Consequences:** this becomes the ICML paper's core (ADR-E58: H2 and H5–H6 test it). It is built in the order of
+math/19 §7, on the toy world first, inside the existing gates.

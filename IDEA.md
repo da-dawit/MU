@@ -106,6 +106,32 @@ picking, placing, stacking and towers, and for any robot body.
 All on standard robotics benchmarks (Meta-World, CausalWorld, MIKASA-Robo) against 2026 methods, with under 1M learned
 parameters.
 
+## MU thinks with feeling: gut feelings and isomorphic thinking (Dawit, 2026-10-20)
+
+*"Robots that think will be a good future, not internet-sized models that are good world models ... two things I want
+to extremely highlight in my idea: emotions (as well as gut feeling) and isomorphic thinking."* The three reasons are
+brittleness, real understanding, and cost: data, adaptation and energy for robots that walk around freely.
+
+MU carries a small model of reality, as Craik (1943) proposed, and thinks with it in two ways that teach each other
+(`Step 1/math/19_thinking_with_feeling.md`, ADR-E59).
+
+**Isomorphic thinking (slow):**
+- MU runs thought experiments in its model ("if I push it, what moves? if that were gone, what falls? if I held this,
+  could it push that?"). They give the scene's causal structure, with no relation designed.
+- It maps that structure onto felt causal stories from its life, by systematicity and slippage, and the mapping gives
+  both what to do and what to expect.
+- Two compared successes become a schema.
+- At an impasse it re-describes the scene (the MU jump).
+
+**The gut and emotion (fast):**
+- A felt-similarity space, grounded in the body, gives each option an instant felt value.
+- It carries the somatic markers, the predicaments (what got me out of this feeling before), and goals felt from
+  reward.
+- Emotion decides fast or slow, how loosely to map, when to persist, re-describe or ask, and how strongly to remember.
+
+**How they teach each other:** what reasoning finds becomes intuition. The gut's sense of "alike" shifts from
+appearance to structure, as children's does: the relational shift, which is now a prediction (F2).
+
 ## MU-2 against this file (2026-10-08, after the MU-Bench suite) — what is built, what is missing
 
 MU-2 is the manipulation mind on MU-Bench (a MuJoCo gripper; objects whose mass, friction and fragility vision cannot
