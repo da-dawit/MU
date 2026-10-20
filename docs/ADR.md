@@ -1898,3 +1898,47 @@ should we include games or not?"* Then: *"go ahead, those games look good too."*
    - Stretch for ICML (H7, decided at G3): the Virtual Tools game (human data: 81% in 4.5 attempts) and PHYRE's
      cross-template transfer.
    - For NeurIPS: Crafter, for emotion and the gut with a body in a game.
+
+## ADR-E61 — The whole mind on the Sawyer: play, stories, the gut and felt events, with oracle thought experiments (2026-10-20)
+
+**Dawit:** *"ok go ahead"*, to connecting the whole mind on real Meta-World tasks, with a copy of the simulator in place
+of the learned models for the thought experiments, on MT10 and on never-played tasks, before spending box money. Then:
+*"make sure you have figure gifs as well."*
+
+**Decision** (`mw_mind.py`; OBS 5.160):
+1. **Play is reward-free and counted.**
+   - It happens in one scene of each training task, a scene never tested.
+   - Three verbs are tried in every way the structure allows, one way after another from where the last left the
+     thing, so an end stop does not hide a way: press, carry, carry over.
+   - Every play step counts as the robot's experience.
+2. **Ways are in the body's terms:** toward the arm's root or away, to a side, up or down. So a story carries to any
+   thing of its kind, wherever it stands.
+3. **Recall.** Stories are scored by structure fit (mu_story) × how well they went × purpose (their way against the
+   goal's). There is one candidate sentence per verb, and the gut's value is added, with bad weighing MARK times good.
+4. **The gut's felt situation** is the thing's kind, the way, the verb, and whether this is the episode's first try. A
+   stuck try on a task is written at MARK weight (frustration). Play is written at weight 1.
+5. **Felt events end a try at once.**
+   - dropped: a held thing is no longer felt;
+   - stalled: the thing won't go;
+   - bumped: coming to the thing made it worse.
+   Then MU lets go, waits until things are still, re-ranks, and changes approach. After all approaches have failed
+   once, it goes round again.
+6. **The oracle is used only for the thought experiments** that give structure. No sentence is rehearsed in it: that
+   would be planning with a perfect model. Rehearsal belongs to the learned models (the slow mind).
+7. **Protocols.**
+   - MT10 is one life through all ten tasks.
+   - On ML10 test tasks, each task starts from the mind as play left it and learns only from its own episodes, as
+     meta-RL's protocol has it.
+8. **What a goal is about** is taken as the movable thing nearest the goal, until goals from feel.
+
+**Consequences:**
+- MT10 39/40 and the ML10 test tasks 18/20 (first episodes 4/5), with oracle thought experiments and visible goals.
+  These are not comparable with published agents.
+- The probe rules changed for the Sawyer, and the shared rule changed in mu_probe too:
+  - constrained when its motions lie along one axis, however many pushes moved it;
+  - each push counted once, by its first motion;
+  - a do-nothing control.
+  The toy checks are unchanged (8/8).
+- New grammar verb carry_over; press comes from below for a rising way and follows the way the thing moves now. Felt
+  events are dropped, stalled, bumped. check_grammar stays 6/6.
+- Next: learned models in place of the oracle (box), goals from feel, ML45 in Meta-World+'s protocol.

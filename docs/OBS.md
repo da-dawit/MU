@@ -7345,3 +7345,104 @@ any of this improves the standard benchmarks. First on the box: probed relations
 - The push verb, a closed hand behind the object, is weak on Meta-World's puck (2/4: it drifts off the line). Sliding
   is the sentence that works there, and analogy should learn that by feel.
 - The top-down button is 3/4.
+
+### 5.160 The whole mind on Meta-World: it sees, recalls a story from play, acts, and changes approach; ten MT10 tasks and five never-played ML10 tasks (2026-10-20, on the Mac)
+
+`mw_mind.py` connects every piece of math/19 on the Sawyer (ADR-E61). The thought experiments run in a copy of the
+simulator, standing in for MU's learned models. Everything else is real Meta-World steps.
+
+1. **Play, with no reward and no goal.** In one scene of each training task (a scene never tested), MU:
+   - runs its thought experiments to see the structure;
+   - tries three verbs on each thing, in every way that structure allows: press it, carry it, carry it over (raise it
+     clear and bring it down from above);
+   - remembers every trial twice, as a story (graph, roles, sentence, how far it moved the way asked) and as a felt
+     instance in the gut.
+   Ways are described in the body's terms: toward the arm's root or away, to a side, up or down.
+2. **A task.** MU:
+   - sees the structure;
+   - takes the way the goal asks the thing to move;
+   - recalls the stories that map by structure, weighed by purpose (their way against the goal's) and by how well they
+     went;
+   - adds the gut's feeling about each verb here;
+   - acts the best sentence.
+   A try that gets stuck ends at once (a felt event). MU then lets go, waits until things are still, re-ranks, and
+   takes another approach. Every try is felt into the gut, and the episode is written as a new story.
+
+`scripts/check_mw_mind.py`, 4 of 4 in 39 s (output in `Step 1/results/mw_mind/check_mw_mind.txt`). Success is
+Meta-World's own, at any of its 500 steps. Task lists are Meta-World's own.
+
+| check | result |
+|---|---|
+| structure | 60 of 60 scenes read as expected: drawers, windows, doors and buttons move only along one axis and won't lift; the lever moves along one axis; pucks, the peg and the ball move freely and lift |
+| MT10 | after 9,219 steps of reward-free play (one scene of each task), 39 of 40 new goals: every task 4/4 except the top-down button, 3/4 |
+| ML10 test tasks, never played | a mind that played only in ML10's ten training scenes (9,442 steps); each test task starts from that mind and learns only from its own episodes: first episodes 4 of 5, all episodes 18 of 20 (drawer-open 4/4, door-close 4/4, sweep-into 4/4, shelf-place 3/4, lever-pull 3/4) |
+| somatic marker | in a never-played lever scene MU would first carry; after that approach gets stuck once, it comes last |
+
+**The analogies it made** (first episodes of the never-played tasks):
+- *drawer-open* by pressing, from a door's play story: one constrained thing's story used for another.
+- *door-close* pressed first, felt it stall, waited, then carried it shut, from the same door's story (success at
+  step 192).
+- *sweep-into* carried the puck over the hole, from the peg's story.
+- *lever-pull* carried the lever's end up, from the reach scene's puck story: a free thing's story, slipped onto a
+  thing constrained to an arc.
+- *shelf-place* failed. It carried the puck straight at the shelf, which knocked the puck out of the hand. The puck
+  landed at the shelf's foot, where the gripper cannot get over it, and no later approach recovered it.
+
+**What the real simulator taught (each fix general, none per task):**
+- **A door, caught, opens whichever way it is pushed.** So did the button and the window. The old rule called a thing
+  that moved under every push free. A thing is now constrained when its motions lie along one axis, however many pushes
+  moved it.
+- **One long push outweighed the rest.** A ball pushed 35 cm looked constrained. Each push now counts once, by the
+  direction of its first motion, read at 3 cm (past the tilt of a puck under the hand). A first motion also gives the
+  tangent of an arc where the thing stands (a door, a lever).
+- **A thing settling is not a thing moved.** The sweep puck sank 1.8 cm onto the table under every push. Every
+  experiment is now compared with doing nothing (the control).
+- **A blocked carry knocks the thing out of the hand.** A held thing no longer felt is "dropped", and a thing that has
+  not given for 30 steps is "stalled". Either ends the try at once, rather than after 150 steps.
+- **To a shelf, from above.** A new verb, carry over: raise it clear of the goal, across, down. Shelf-place went from 1/4
+  to 4/4 in development.
+- **Coming to a thing can make it worse.** A hand coming over a lever to grasp it pressed the lever down. A try that,
+  while still coming, pushes its thing away from the goal is "bumped" and ends.
+- **To push a thing up, come from below**, and keep pushing the way it moves now (a lever's arc turns as it goes). When
+  the hand slips past, come again.
+- **After a failure, things are still falling.** MU now waits until they are still. Before that, the falling puck read
+  as MU making things worse.
+- **Credit after a mess.** A try after a failure starts from a scene the failure disturbed. Its failure was blamed on
+  the approach, so every approach was marked bad and the order never changed. The felt situation now records whether
+  the try was MU's first.
+- **One failure must outweigh play.** A stuck try on a task is frustration, written at five times the weight (MARK).
+  Play has no stakes and writes at the usual weight; a drawer at its end stop is not a lesson about drawers.
+- **When every approach has failed once, go round again**, the least bad first. Shelf-place's first goal succeeded at
+  step 410 on the ninth try in development.
+
+**Figures** (`Step 1/scripts/fig_mw_mind.py`, in `figures/metaworld/`):
+- `mu_thought_experiments.gif`: ten imagined pushes and a lift on a drawer and a lever, each scene restored after
+  every one, and what MU concludes;
+- `mu_ml10_transfer.gif`: the five never-played tasks, first episodes;
+- `mu_mt10.gif`: the ten MT10 tasks, the first episode of each after play.
+
+**What this is not, yet:**
+- **The thought experiments are an oracle.** They run in the simulator itself. On the box they run in MU's learned
+  models, and these numbers must be redone there.
+- **Goals are visible.** ML10 and ML45 hide them. Which thing a goal is about is taken as the movable thing nearest the
+  goal. So reach is "solved" by carrying the puck to the goal, which brings the hand there too. Goals from feel is the
+  next piece (math/19 §2.6).
+- **Small and single-seed.** 4 goals a task and one seed, against Meta-World+'s 50 goals, 10 seeds, and IQM with 95%
+  intervals.
+- **The verbs and the play repertoire are designed**, as innate motor schemas. They are not learned.
+- **Obstacles cannot be seen.** The first choice between carry and carry over is a guess among equals, and the gut
+  learns from the failure. Imagining the sentence in the learned model is the slow mind's job (math/19 §2.6), and is
+  not used here: imagining in the simulator itself would be planning with a perfect model.
+- **No comparison with published agents yet.** The numbers to beat (docs/ICML2027_PLAN.md) are for hidden goals, learned
+  models and the full protocol:
+  - ML10 test: DICP 46.9%;
+  - ML45 test: about 40% (MAML 39.9%, HTrMRL about 40%, RL² 33–37%);
+  - the 50 tasks: TD-MPC2 67.6% at 100k steps and 95.7% at 2M;
+  - the 20 hardest: SEAR 0.84 and SimbaV2 0.62 IQM at 1M steps.
+  The 18/20 here cannot be set beside them.
+
+**Next:**
+1. The learned world and hand models on the Sawyer, in place of the oracle: how often their probes give the right
+   relations, then this check again (box).
+2. Goals from feel: the thing whose distance the reward tracks, and a hidden goal's place (ML45).
+3. ML10 and ML45 in Meta-World+'s protocol.

@@ -13,12 +13,18 @@ same verbs serve every task; which sentence to say is what analogy decides (mu_s
 | grasp X | opens, comes over X, goes down around it, closes | both pads feel X |
 | lift X | rises, holding X | X is up by a few centimetres |
 | carry X | moves, holding X, so that X goes to the goal | X is at the goal |
+| carry_over X | carries X up until it is clear over the goal, across, and down onto it | X is at the goal |
 | place X | lowers X to the goal's height, opens, rises | it has let go |
 | push X | comes to X's far side from the goal, low, and pushes it along the line to the goal | X is at the goal |
-| press X | comes to X on the side away from the goal and moves it toward the goal (a button, a lever) | X is at the goal |
+| press X | comes to X on the side away from the goal (from below when it must go up) and moves it toward the goal (a button, a lever) | X is at the goal |
 | pull X | grasps X (a handle) and draws it toward the goal, the way it gives | X is at the goal |
 
 The goal is the task's goal position. When it is hidden (ML45), it is what MU has felt (mu_gut: goals from feel).
+A verb that holds its thing (lift, carry, carry_over, pull while drawing) is stuck the moment the thing is no
+longer felt in the hand: it was dropped, or knocked out by something in the way. A verb moving its thing is stuck when
+the thing has not given for a moment ("it won't go"), so a blocked way is felt at once, not after the verb's time.
+A verb still coming to its thing is stuck if the coming pushed the thing away from the goal ("I am making it worse":
+a lever pressed down by a hand coming over it to grasp).
 
 **Two things are felt, not set.**
 - *Where a descent stops.* When the hand, told to go down, stops going down, something is under it (the table, the
@@ -36,6 +42,12 @@ CLEAR = 0.06          # how high above a thing the hand travels before coming do
 NEAR = 0.012          # the hand is at a point within this (m)
 AT_GOAL = 0.02        # a thing is at its goal within this (m)
 LIMIT = 150           # steps a verb may take before it is stuck
+LOST = 5              # steps a held thing may go unfelt before it is dropped
+STALL = 30            # steps a thing may stay put while the verb moves it before it is stuck ("it won't go")
+GIVE = 0.005          # a thing has moved when it has gone this far (m)
+BUMP = 0.03           # coming to a thing pushed it this much farther from the goal: the approach makes it worse
+UP = 0.3              # a press whose way rises more than this comes at the thing from below (a lever lifted)
+HOLDS = ("lift", "carry", "carry_over")   # the verbs that hold their thing (and pull, once it draws)
 GAIN = 0.1            # the share of the remaining way commanded each step: the arm lags its target, so commanding the
                       # whole way overshoots and oscillates (Meta-World's own policies use the same gain, 10 per m)
 
@@ -52,8 +64,12 @@ class Executor:
         self.done = np.zeros(E, bool); self.stuck = np.zeros(E, bool); self.events = [[] for _ in range(E)]
         self.z0 = np.zeros(E); self.pulling = np.zeros(E, bool); self.wants_down = np.zeros(E, bool)
         self.t0 = [None] * E                       # where the thing was when the press began
+        self.trail = [[] for _ in range(E)]        # where it has been over the last few steps of the press
         self.floor = np.zeros(E)                   # the lowest the hand has been able to go (felt)
         self.last_z = np.full(E, np.nan); self.still = np.zeros(E, int)
+        self.lost = np.zeros(E, int)                # steps the held thing has gone unfelt
+        self.anchor = [None] * E; self.since = np.zeros(E, int)   # where the moved thing last gave, and since when
+        self.d0 = np.full(E, np.nan)               # how far the thing was from the goal when the verb began
 
     def _obj(self, ob, w, role):
         return ob["movable"][w, self.binding[role]]
@@ -82,14 +98,48 @@ class Executor:
             if a[2] < -0.05:                                    # it means to go down (however gently)
                 self.wants_down[w] = True
             A[w] = a; self.t[w] += 1
+            holds = verb in HOLDS or (verb == "pull" and self.pulling[w])
+            self.lost[w] = self.lost[w] + 1 if holds and S is not None and not self._touch(S, w, roles[0]) else 0
+            if roles and roles[0] in self.binding:              # coming to the thing, have I pushed it the wrong way?
+                dist = float(np.linalg.norm(goal[w] - self._obj(ob, w, roles[0])[3:6]))
+                self.d0[w] = dist if np.isnan(self.d0[w]) else self.d0[w]
+                bumped = self._coming(verb, w) and dist - self.d0[w] > BUMP
+            else:
+                bumped = False
+            if self._moving(verb, w):                           # the verb is moving its thing: does it give?
+                x = self._obj(ob, w, roles[0])[3:6]
+                if self.anchor[w] is None or np.linalg.norm(x - self.anchor[w]) > GIVE:
+                    self.anchor[w] = x.copy(); self.since[w] = 0
+                else:
+                    self.since[w] += 1
+            else:
+                self.anchor[w] = None; self.since[w] = 0
             if end:
                 self.events[w].append(f"{verb} done"); self.i[w] += 1; self.t[w] = 0; self.mode[w] = None
-                self.pulling[w] = False; self.t0[w] = None
+                self.pulling[w] = False; self.t0[w] = None; self.lost[w] = 0; self.anchor[w] = None; self.since[w] = 0
+                self.d0[w] = np.nan
                 if self.i[w] >= len(self.sentence):
                     self.done[w] = True
+            elif bumped:
+                self.stuck[w] = True; self.events[w].append(f"{verb} bumped")
+            elif self.lost[w] >= LOST:
+                self.stuck[w] = True; self.events[w].append(f"{verb} dropped")
+            elif self.since[w] >= STALL:
+                self.stuck[w] = True; self.events[w].append(f"{verb} stalled")
             elif self.t[w] > LIMIT:
                 self.stuck[w] = True; self.events[w].append(f"{verb} stuck")
         return A
+
+    def _coming(self, verb, w):
+        """Whether the verb, now, is still coming to its thing (the thing should not move yet)."""
+        return (verb in ("grasp", "pull") and not self.pulling[w] and (self.mode[w] or "over") in ("over", "down")) \
+            or (verb == "press" and (self.mode[w] or "come") in ("come", "in")) \
+            or (verb == "push" and (self.mode[w] or "around") == "around")
+
+    def _moving(self, verb, w):
+        """Whether the verb, now, is moving its thing (not yet coming to it)."""
+        return verb in HOLDS or (verb == "pull" and self.pulling[w]) or (verb == "press" and self.mode[w] == "press") \
+            or (verb == "push" and self.mode[w] == "push")
 
     def _touch(self, S, w, role):
         k = self.binding[role]
@@ -131,6 +181,25 @@ class Executor:
         x = self._obj(ob, w, role); a = np.zeros(4, np.float32)
         a[0:3] = _to(h, h + (goal - x[3:6])); a[3] = 1.0                  # move the hand as the thing must move
         return a, np.linalg.norm(goal - x[3:6]) < AT_GOAL
+
+    def _carry_over(self, ob, S, w, h, goal, role):
+        """Carry X to the goal from above: up until it is clear over the goal's height, across, then down onto it (a
+        thing goes onto a shelf, or into a basket, from above)."""
+        x = self._obj(ob, w, role); p = x[3:6]; a = np.zeros(4, np.float32); a[3] = 1.0
+        high = max(goal[2] + CLEAR, p[2]) if self.mode[w] in (None, "up") else self.z0[w]
+        m = self.mode[w] or "up"
+        if m == "up":
+            want = np.array([p[0], p[1], high])
+            if p[2] > goal[2] + CLEAR - 0.01:
+                m = "across"; self.z0[w] = max(goal[2] + CLEAR, p[2]); high = self.z0[w]
+        if m == "across":
+            want = np.array([goal[0], goal[1], high])
+            if np.linalg.norm(goal[0:2] - p[0:2]) < NEAR:
+                m = "down"
+        if m == "down":
+            want = goal
+        a[0:3] = _to(h, h + (want - p)); self.mode[w] = m
+        return a, np.linalg.norm(goal - p) < AT_GOAL
 
     def _place(self, ob, S, w, h, goal, role):
         a = np.zeros(4, np.float32); m = self.mode[w] or "open"
@@ -177,18 +246,37 @@ class Executor:
         x = self._obj(ob, w, role); a = np.zeros(4, np.float32); a[3] = 1.0
         d = goal - x[3:6]; n = np.linalg.norm(d); d = d / max(n, 1e-6)
         start = x[3:6] - d * 0.03                               # on the side away from where it must go
+        if self.floor[w] > 0:                                   # a low thing is pressed as low as the hand reaches
+            start[2] = max(start[2], self.floor[w] + 0.002)
         m = self.mode[w] or "come"
-        if m == "come":
+        if m == "come" and d[2] > UP:                           # it must go up: come at it from below, never over it
+            back = start - d * CLEAR
+            if self.floor[w] > 0:
+                back[2] = max(back[2], self.floor[w] + 0.002)
+            a[0:3] = _to(h, back)
+            if np.linalg.norm(h - back) < 0.015:
+                m = "in"
+        elif m == "come":
             a[0:3] = self._via(h, start, max(start[2], x[5]) + CLEAR)
-            if np.linalg.norm(h - start) < 0.015:
+            if np.linalg.norm(h[0:2] - start[0:2]) < 0.015 and (abs(h[2] - start[2]) < 0.015 or self.still[w] >= 4):
+                m = "press"
+        if m == "in":                                           # along the way, until the hand meets it
+            a[0:3] = _to(h, x[3:6])
+            met = S is not None and S["touch_obj"][w, :2, self.binding[role]].max() > 0.05
+            if met or np.linalg.norm(h - start) < 0.015:
                 m = "press"
         if m == "press":
             if self.t0[w] is None:
-                self.t0[w] = x[3:6].copy()
-            moved = x[3:6] - self.t0[w]
-            if np.linalg.norm(moved) > 0.005 and float(moved @ d) > 0:      # it gives this way: push the way it gives
+                self.t0[w] = x[3:6].copy(); self.trail[w] = []
+            self.trail[w] = (self.trail[w] + [x[3:6].copy()])[-6:]
+            moved, lately = x[3:6] - self.t0[w], x[3:6] - self.trail[w][0]
+            if np.linalg.norm(lately) > 0.003 and float(lately @ d) > 0:     # it gives this way now: push the way it
+                d = lately / np.linalg.norm(lately)                          # gives (a lever's arc turns as it goes)
+            elif np.linalg.norm(moved) > 0.005 and float(moved @ d) > 0:
                 d = moved / np.linalg.norm(moved)
             a[0:3] = _to(h, x[3:6] + d * 0.03)
+            if float((h - x[3:6]) @ d) > 0.01:                 # the hand slipped past it: come at it again
+                m = "come"; self.t0[w] = None
         self.mode[w] = m
         return a, n < AT_GOAL
 

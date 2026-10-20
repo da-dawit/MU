@@ -132,6 +132,15 @@ MU carries a small model of reality, as Craik (1943) proposed, and thinks with i
 **How they teach each other:** what reasoning finds becomes intuition. The gut's sense of "alike" shifts from
 appearance to structure, as children's does: the relational shift, which is now a prediction (F2).
 
+**First steps on a second robot (2026-10-20, OBS 5.160).** On Meta-World's Sawyer, the whole mind runs, with its thought
+experiments still in a copy of the simulator rather than its learned models:
+- it plays without reward, and remembers what its verbs did to things;
+- in a task, it sees what the thing does, recalls the play story that maps onto it, and acts;
+- when an approach gets stuck, it feels it, and its gut marks that approach for next time.
+It played only in ML10's training scenes, then opened a drawer from a door's story and lifted a lever from a puck's.
+On the five tasks it never played it reached 18 of 20 goals, with visible goals. Learned models and hidden goals come
+next.
+
 ## MU-2 against this file (2026-10-08, after the MU-Bench suite) — what is built, what is missing
 
 MU-2 is the manipulation mind on MU-Bench (a MuJoCo gripper; objects whose mass, friction and fragility vision cannot

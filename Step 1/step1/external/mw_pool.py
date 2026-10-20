@@ -4,6 +4,8 @@ use (cw_client.CWPool), so the same mind runs on either robot (ADR-E58). MU is D
   pool = MWPool(E, "pick-place-v3", goal_hidden=False)
   O, S = pool.reset(seeds)                         # O (E, 39) Meta-World's state; S the robot's own senses
   O, R, done, info, S = pool.step(A, sense=True)   # A (E, 4): the hand's move and the gripper (mw_objects.act)
+  O, R, done, info, S = pool.step_one(i, a)        # one world alone (a mind acting in world i)
+  pool.body                                        # where the arm is rooted (proprioception): what "toward me" means
 
 The robot's own senses S (as CausalWorld's `step_sense`):
 - tips (E, 3, 3): the right pad, the left pad and the hand (proprioception);
@@ -27,6 +29,7 @@ import numpy as np
 PADS = ("rightpad", "leftpad")
 FINGERS = (("rightclaw", "rightpad"), ("leftclaw", "leftpad"))   # a finger touches with its claw or its pad
 ROBOT_ROOT = "right_hand"                   # the hand's subtree: hand, claws, pads
+BASE = "right_arm_base_link"                # where the arm is rooted: "toward me" (proprioception)
 
 
 @dataclass
@@ -50,6 +53,7 @@ class MWPool:
         self.finger_bodies = [{m.body(b).id for b in f} for f in FINGERS]
         self.robot = self._subtree(m, m.body(ROBOT_ROOT).id)
         self.static = {m.body("world").id} | ({m.body("tablelink").id} if self._has(m, "tablelink") else set())
+        self.body = (np.asarray(u.data.xpos[m.body(BASE).id]).copy() if self._has(m, BASE) else np.zeros(3))  # felt
         self.layout = None
 
     @staticmethod
@@ -101,34 +105,35 @@ class MWPool:
             out.append(self._subtree(m, jointed_root(near)) - self.robot)
         return out
 
+    def sense_one(self, i):
+        """The robot's own senses in world i (see the module's docstring), as arrays without the world axis."""
+        n = max(self.layout.n_obj, 1)
+        out = dict(tips=np.zeros((3, 3)), tip_force=np.zeros(3, np.float32), tip_force_cube=np.zeros(3, np.float32),
+                   touch_obj=np.zeros((3, n), np.float32), touch_pos=np.zeros((3, n, 3)))
+        f6 = np.zeros(6); u = self.envs[i].unwrapped; m, d = u.model, u.data
+        out["tips"][0] = d.xpos[self.pad_body[0]]; out["tips"][1] = d.xpos[self.pad_body[1]]; out["tips"][2] = u.get_endeff_pos()
+        for c in range(d.ncon):
+            con = d.contact[c]
+            b1, b2 = m.geom_bodyid[con.geom1], m.geom_bodyid[con.geom2]
+            for pad, fb in enumerate(self.finger_bodies):
+                if b1 not in fb and b2 not in fb:
+                    continue
+                other = b2 if b1 in fb else b1
+                if other in self.robot:
+                    continue
+                self.mj.mj_contactForce(m, d, c, f6); fn = abs(float(f6[0]))
+                out["tip_force"][pad] += fn
+                for k, group in enumerate(self.objs[i]):
+                    if other in group:
+                        out["tip_force_cube"][pad] += fn; out["touch_obj"][pad, k] += fn
+                        out["touch_pos"][pad, k] += fn * np.asarray(con.pos)
+        w = out["touch_obj"][..., None]
+        out["touch_pos"] = np.where(w > 0, out["touch_pos"] / np.maximum(w, 1e-12), 0.0)
+        return out
+
     def _sense(self):
-        S = dict(tips=np.zeros((self.n, 3, 3)), tip_force=np.zeros((self.n, 3), np.float32),
-                 tip_force_cube=np.zeros((self.n, 3), np.float32),
-                 touch_obj=np.zeros((self.n, 3, max(self.layout.n_obj, 1)), np.float32),
-                 touch_pos=np.zeros((self.n, 3, max(self.layout.n_obj, 1), 3)))
-        f6 = np.zeros(6)
-        for i, e in enumerate(self.envs):
-            u = e.unwrapped; m, d = u.model, u.data
-            S["tips"][i, 0] = d.xpos[self.pad_body[0]]; S["tips"][i, 1] = d.xpos[self.pad_body[1]]
-            S["tips"][i, 2] = u.get_endeff_pos()
-            for c in range(d.ncon):
-                con = d.contact[c]
-                b1, b2 = m.geom_bodyid[con.geom1], m.geom_bodyid[con.geom2]
-                for pad, fb in enumerate(self.finger_bodies):
-                    if b1 not in fb and b2 not in fb:
-                        continue
-                    other = b2 if b1 in fb else b1
-                    if other in self.robot:
-                        continue
-                    self.mj.mj_contactForce(m, d, c, f6); fn = abs(float(f6[0]))
-                    S["tip_force"][i, pad] += fn
-                    for k, group in enumerate(self.objs[i]):
-                        if other in group:
-                            S["tip_force_cube"][i, pad] += fn; S["touch_obj"][i, pad, k] += fn
-                            S["touch_pos"][i, pad, k] += fn * np.asarray(con.pos)
-        w = S["touch_obj"][..., None]
-        S["touch_pos"] = np.where(w > 0, S["touch_pos"] / np.maximum(w, 1e-12), 0.0)
-        return S
+        one = [self.sense_one(i) for i in range(self.n)]
+        return {k: np.stack([o[k] for o in one]) for k in one[0]}
 
     def _hide(self, O):
         if self.goal_hidden:
@@ -154,6 +159,13 @@ class MWPool:
         for d_ in info:                                     # CausalWorld's name for success, for MU's scripts
             d_["fractional_success"] = float(d_.get("success", 0.0))
         return (O, R, done, info, self._sense()) if sense else (O, R, done, info)
+
+    def step_one(self, i, a):
+        """One step of world i alone: (O (1, 39), R, done, info, S), with the world axis kept."""
+        o, r, term, trunc, info = self.envs[i].step(np.asarray(a, np.float32))
+        O = self._hide(np.asarray(o, np.float64)[None].copy())
+        info = dict(info); info["fractional_success"] = float(info.get("success", 0.0))
+        return O, float(r), bool(term or trunc), info, {k: v[None] for k, v in self.sense_one(i).items()}
 
     def describe(self):
         return self.layout

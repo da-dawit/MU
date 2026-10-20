@@ -77,6 +77,35 @@ In the first full test (one generation, 256 robots per task, then CausalWorld's 
   thought least. For the next run, MU also feels how settled its own plan is, so that it can learn to think harder
   where thinking still pays.
 
+### Meta-World: the new mind's first steps
+
+![MU on the five ML10 test tasks, which it never played](figures/metaworld/mu_ml10_transfer.gif)
+
+*The new MU (`Step 1/math/19_thinking_with_feeling.md`) on a second robot, the Sawyer arm of
+[Meta-World](https://github.com/Farama-Foundation/Metaworld). It played without reward, and only in ML10's ten
+training scenes. On these five test tasks, which it never played, it first imagines pushes and a lift to see what the
+thing does (slides, swings, lifts). Then it recalls the play story that maps onto it, and acts. When an approach gets
+stuck, it feels that and changes approach. First episodes: 4 of 5. Shelf-place fails: carried straight at the shelf,
+the puck is knocked out of the hand.*
+
+- **One mind, no task-specific parts.** A small set of verbs (press, carry, carry over), stories from play recalled by
+  the structure of the thing and the way the goal asks it to move, and a gut feeling that marks an approach that got
+  stuck.
+- **So far** (4 goals a task, one seed, Meta-World's own success):
+  - MT10: 39 of 40 goals, after 9,219 steps of reward-free play;
+  - ML10's five test tasks, never played: 18 of 20.
+- **Not yet a benchmark result.**
+  - MU's thought experiments still run in a copy of the simulator, standing in for its learned models.
+  - Goals are visible, whereas ML10 and ML45 hide them.
+  - Published agents learn their models and find hidden goals: the best on ML10's test tasks reaches 46.9%. So these
+    numbers cannot yet be set beside theirs (`docs/OBS.md` 5.160).
+
+![MU's thought experiments: imagined pushes and a lift, each undone, then what MU concludes](figures/metaworld/mu_thought_experiments.gif)
+
+*Thought experiments: ten imagined pushes and a lift on a drawer and on a lever, the scene restored after each. MU
+concludes that the drawer moves only along one axis and won't lift, and that the lever moves only along one axis. The
+ten MT10 tasks: [`figures/metaworld/mu_mt10.gif`](figures/metaworld/mu_mt10.gif).*
+
 ## How MU works
 
 - **Body-and-world model.** An ensemble of networks predicts how the fingers and the cube move. An 8-number felt
@@ -111,6 +140,11 @@ hears only its cry, never its body.
   - `cw_mu2.py`: the body-and-world model and imagination.
   - `cw_mu4.py`: body, emotion, memory, and the parent.
   - `cw_server.py` and `cw_client.py`: hundreds of CausalWorld simulators in parallel.
+- [`Step 1/step1/external/`](Step%201/step1/external/): the new MU on Meta-World.
+  - `mw_pool.py` and `mw_objects.py`: the Sawyer's senses and body schema;
+  - `mw_probe.py`: thought experiments;
+  - `mw_grammar.py`: the verbs;
+  - `mw_mind.py`: play, stories, the gut, and acting.
 - [`Step 1/scripts/`](Step%201/scripts/): lives, protocol tests, reports, rollout videos and run queues.
 - [`Step 1/math/`](Step%201/math/): derivations written before the code.
 
@@ -121,3 +155,6 @@ hears only its cry, never its body.
 - **Experiments** run on a rented GPU machine. `bash "Step 1/scripts/launch_cw5.sh" <ip> <port>` copies the code,
   runs a smoke test and the next stage, and streams results to Weights & Biases.
 - **Unit checks** run on a laptop in minutes: `cd "Step 1" && PYTHONPATH=. python scripts/check_mu4.py`.
+- **Meta-World** needs `metaworld` 3.1.1 with its MuJoCo 3.3.0, in its own environment:
+  `cd "Step 1" && PYTHONPATH=. <env>/bin/python scripts/check_mw_mind.py` (under a minute).
+  `scripts/fig_mw_mind.py` makes the GIFs.

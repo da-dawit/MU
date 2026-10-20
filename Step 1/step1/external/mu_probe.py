@@ -55,7 +55,8 @@ class SceneGraph:
     [0, 1], and each constrained object's axis of motion."""
     n: int
     rel: dict = field(default_factory=dict)          # (name, *objects) -> strength
-    axis: dict = field(default_factory=dict)         # object -> unit horizontal axis (2,)
+    axis: dict = field(default_factory=dict)         # object -> unit axis (2,) on the table, (3,) on the Sawyer
+    steps: int = 0                                   # imagined steps the thought experiments took
 
     def has(self, name, *objs, at_least=0.5):
         return self.rel.get((name, *objs), 0.0) >= at_least
@@ -80,7 +81,7 @@ class SceneGraph:
             r, ob = k[0], k[1:]
             if r == "constrained":
                 ax = self.axis[ob[0]]
-                lines.append(f"{nm(ob[0])} moves only along ({ax[0]:+.2f}, {ax[1]:+.2f})")
+                lines.append(f"{nm(ob[0])} moves only along (" + ", ".join(f"{v:+.2f}" for v in ax) + ")")
             elif len(ob) == 1:
                 lines.append(f"{nm(ob[0])} is {r.replace('_', ' ')}")
             elif r == "supports":
@@ -190,7 +191,7 @@ def probe(wm, hand, mov, fix, tips, body=None, device="cpu", dirs=8):
         else:
             v = dx[moved]; cov = v.T @ v / len(v); w, U = np.linalg.eigh(cov)
             share = float(w[-1] / max(w.sum(), 1e-12))
-            if share > LEVEL and moved.sum() < dirs:
+            if share > LEVEL:            # along one axis, however many pushes moved it (a door, caught, opens)
                 g.rel[("constrained", x)] = share; g.axis[x] = U[:, -1] * np.sign(U[np.argmax(np.abs(U[:, -1])), -1])
             else:
                 g.rel[("free", x)] = float(moved.mean())
