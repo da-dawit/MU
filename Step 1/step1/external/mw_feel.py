@@ -63,6 +63,7 @@ class Feel:
         self.hand_pairs = []                                  # the hand's comparisons: (worse, better, things)
         self.paths = set(); self.pairs = {k: [] for k in range(n_obj)}   # constrained things, and their comparisons
         self.explored = {}                                    # steps MU has spent trying to move each thing
+        self.level, self.round_best = 0, -np.inf              # how wide MU feels around its belief (unsatisfied)
 
     def know(self, constrained):
         """Which things move only along a path (from MU's thought experiments)."""

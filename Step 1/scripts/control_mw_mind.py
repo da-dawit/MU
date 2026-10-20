@@ -3,6 +3,7 @@
   PYTHONPATH=. ~/.venvs/igen_mw/bin/python scripts/control_mw_mind.py ml45     # ML45's test tasks (see below)
   PYTHONPATH=. ~/.venvs/igen_mw/bin/python scripts/control_mw_mind.py dev      # the development split (below)
   PYTHONPATH=. ~/.venvs/igen_mw/bin/python scripts/control_mw_mind.py dev-hidden   # ... with the goal hidden (meta-test)
+  PYTHONPATH=. ~/.venvs/igen_mw/bin/python scripts/control_mw_mind.py dev-practised   # ... after practising dev-train
 
 For every episode: which of MU's verbs succeed alone from the reset (one try, felt events end it), against MU's first
 choice. That separates what analogy chooses from what persistence (felt failure, a change of approach) recovers:
@@ -94,6 +95,16 @@ if mode == "dev-hidden":             # the development split with the goal hidde
         v = [x for ev, _ in res for x in ev]; allv += v
         print(f"   {task:22s} evaluation {sum(v)}/{len(v)}; believed (about, error m): {[(w, round(e, 3)) for _, (w, e) in res]}")
     print(f"\n== dev-test, goals hidden: {sum(allv)}/{len(allv)} evaluation episodes = {np.mean(allv):.2f}")
+elif mode == "dev-practised":        # the same, after MU has also practised the dev-train tasks (goal hidden, reward felt)
+    dev_train = [t for t in ED.ML45_V3["train"] if t not in DEV_TEST]
+    mem, gut, n = MM.grow(dev_train); mind = MM.MWMind(mem, gut); ps = MM.practice(mind, dev_train)
+    print(f"played in {len(dev_train)} scenes ({n} steps), practised them ({ps} steps); goals hidden")
+    allv = []
+    for task in DEV_TEST:
+        res = [meta_test(mind.memory, mind.gut, task, s) for s in range(SEEDS)]
+        v = [x for ev, _ in res for x in ev]; allv += v
+        print(f"   {task:22s} evaluation {sum(v)}/{len(v)}; believed (about, error m): {[(w, round(e, 3)) for _, (w, e) in res]}")
+    print(f"\n== dev-test, practised, goals hidden: {sum(allv)}/{len(allv)} evaluation episodes = {np.mean(allv):.2f}")
 elif mode == "dev":                  # play in ML45's training tasks but the dev-test ones; test on those, never played
     dev_train = [t for t in ED.ML45_V3["train"] if t not in DEV_TEST]
     mem, gut, n = MM.grow(dev_train); print(f"played in {len(dev_train)} scenes ({n} steps)")

@@ -1,0 +1,25 @@
+# practice: play 51090 steps + practice 175000 steps in the 35 dev-train tasks (goal hidden, reward felt); felt success 10.00
+   assembly-v3            0/6
+   button-press-v3        6/6
+   button-press-wall-v3   6/6
+   disassemble-v3         6/6
+   faucet-open-v3         6/6
+   hammer-v3              6/6
+   handle-pull-side-v3    6/6
+   pick-out-of-hole-v3    6/6
+   pick-place-wall-v3     3/6
+   stick-push-v3          1/6
+== dev-test, practised mind (without aspiration): 46/60 = 0.77
+
+# with aspiration on (search wider when the best felt is below 0.9 x felt success):
+   assembly-v3            0/6
+   button-press-v3        6/6
+   button-press-wall-v3   6/6
+   disassemble-v3         3/6
+   faucet-open-v3         6/6
+   hammer-v3              6/6
+   handle-pull-side-v3    6/6
+   pick-out-of-hole-v3    6/6
+   pick-place-wall-v3     3/6
+   stick-push-v3          1/6
+== dev-test, practised mind (with aspiration): 43/60 = 0.72

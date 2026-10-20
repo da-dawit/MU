@@ -7645,3 +7645,40 @@ and not yet here.
 - Meta-RL methods report meta-training success on ML45 of roughly 70% after hundreds of millions of steps.
 - MU's thought experiments still run in the simulator, and these are training tasks.
 - ML45's test tasks stay untouched.
+
+### 5.165 Practice: MU practises the training tasks with the goal hidden, and the never-played tasks go from 0.63 to 0.77 (2026-10-21, on the Mac)
+
+Dawit asked whether the architecture is wrong, given what still fails. The failures are almost all motor: tools, a wrench
+seated on a peg, a dial, a mug under a machine. The thinking parts do their work: analogy picks a working verb about
+96% of the time when one exists, and goals from feel finds hidden goals. So the weak layer is the designed verbs.
+
+The first step was practice, in the way meta-RL uses the meta-training tasks (`mw_mind.practice`):
+- After play, MU meets each of the 35 dev-train tasks once with the goal hidden, ten episodes, feeling the reward.
+- It is never told success.
+- Its stories and gut grow from real task episodes, not only from play: 175,000 steps, about 1/1000 of meta-RL's budget.
+- It also learns what doing a task well feels like, `felt_success`: the 75th percentile of its best felt rewards, which
+  is 10.
+
+| the ten never-played dev tasks, goal hidden (meta-test protocol) | success |
+|---|---|
+| play only (OBS 5.164) | 38/60 = 0.63 |
+| **play + practice** | **46/60 = 0.77** |
+| play + practice + search wider when a task feels short of `felt_success` | 43/60 = 0.72 |
+
+- **Gains, per task:**
+  - hammer 0/6 → 6/6;
+  - disassemble 6/6;
+  - the first tool success, stick-push 1/6;
+  - pick-place-wall 3/6;
+  - assembly still 0/6.
+- **Widening the search** when the best felt reward is below 0.9 of what success feels like (doubling the
+  feeling-around radius after each fruitless round, up to 8×) cost disassemble 3 episodes. It did not fix push-wall or
+  coffee-push on the training tasks either. So it is off by default (`aspiration=None`), and the measured result stays
+  recorded here.
+- **What practice gives:** stories and felt instances from real tasks, each with the goal's situation, that transfer
+  to tasks never played. On the training tasks themselves, practice also moved plate-slide-back from 1/3 to 6/6 and
+  dial-turn from 0/3 to 4/6.
+
+**Next:** make the motor layer learnable. The verbs become schemas whose parameters (where to touch, from which side,
+with which effector) MU varies when stuck and keeps when the reward rises. Tool use comes in as one effector. Output:
+`Step 1/results/mw_mind/control_dev_practised.txt`; `control_mw_mind.py dev-practised` reruns it (about 10 minutes).

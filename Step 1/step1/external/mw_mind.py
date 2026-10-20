@@ -66,6 +66,8 @@ REAIM = 20                      # steps between thinking again about where a hid
 FEEL_AROUND = 0.03              # in adaptation, MU feels this far each way around where it believes the goal is (m)
 AROUND = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
 TRY_THING = 600                 # steps of adaptation MU spends trying to move a thing before it gives up on it
+UNMET = 0.9                     # felt below this share of what success feels like, MU is not there yet
+WIDEST = 3                      # ... and after each fruitless round of feeling around, it looks twice as wide (to 8x)
 AIM_MOVED = 0.03                # a belief about the goal that moved this far is a new aim (m)
 RESTS = {"goal_level", "goal_raised", "goal_sunken", "goal_inside"}   # the goal rests on something: set things down
 
@@ -182,10 +184,32 @@ def grow(tasks, seed=1000, memory=None, gut=None, log=None):
     return memory, gut, steps
 
 
+def practice(mind, tasks, seed=2000, episodes=10, log=None):
+    """MU practises tasks with the goal hidden and the reward felt, as the ML benchmarks' meta-training tasks are used:
+    counted experience, one task drawn for each. Its memory and gut grow, and it learns what doing a task well feels
+    like (the best reward it felt in the better part of its practice: `felt_success`). Searching wider when a task
+    felt short of that (`aspiration`) did not help on the development split (OBS 5.165), so it is not switched on here.
+    Returns the steps."""
+    from step1.external.mw_feel import Feel
+    from step1.external.mw_pool import MWPool
+    best, steps = [], 0
+    for j, task in enumerate(tasks):
+        pool = MWPool(1, task, seed=seed + j, goal_hidden=True); pool.reset([seed + j]); pool.hold_task(); feel = None
+        for e in range(episodes):
+            O, _ = pool.reset([seed + j]); feel = feel or Feel(pool.layout.n_obj)
+            steps += mind.live(pool, 0, feel, O[0], felt_reward=True)["steps"]
+        best.append(max(feel.R)); pool.close()
+        if log:
+            log(f"practised {task}: best felt {best[-1]:.2f}")
+    mind.felt_success = float(np.percentile(best, 75))   # kept; widening the search on it is off (OBS 5.165)
+    return steps
+
+
 class MWMind:
-    def __init__(self, memory, gut=None, purpose_w=0.35, good=0.3, gut_w=0.5):
+    def __init__(self, memory, gut=None, purpose_w=0.35, good=0.3, gut_w=0.5, aspiration=None):
         self.memory = memory; self.gut = gut if gut is not None else Gut(bandwidth=0.5)
         self.purpose_w, self.good, self.gut_w = purpose_w, good, gut_w
+        self.aspiration = aspiration        # what doing a task well has felt like (learned in practice), or None
 
     def candidates(self, g, k, w, fresh=True):
         """One sentence per verb, best first. A verb's sentence comes from the story that best maps onto object k by
@@ -277,10 +301,16 @@ class MWMind:
             if state["last"] is not None and np.linalg.norm(now - state["last"]) < 0.02:
                 state["f"] += 1
             if who != "hand" and g.has("constrained", who):
-                ax = np.asarray(g.axis[who], float); offs = [ax * FEEL_AROUND, -ax * FEEL_AROUND]
+                ax = np.asarray(g.axis[who], float); offs = [ax, -ax]
             else:
-                offs = [np.array(v, float) * FEEL_AROUND for v in AROUND]
-            state["last"] = g_ + offs[state["f"] % len(offs)]
+                offs = [np.array(v, float) for v in AROUND]
+            if state["f"] and state["f"] % len(offs) == 0 and state.get("cycled") != state["f"]:
+                state["cycled"] = state["f"]                             # a round of feeling around is over:
+                felt_best = max(feel.R) if feel.R else -np.inf           # if it is not yet what success feels like,
+                unmet = self.aspiration is not None and felt_best < UNMET * self.aspiration   # and nothing improved,
+                feel.level = min(feel.level + 1, WIDEST) if unmet and felt_best <= feel.round_best else 0   # look wider
+                feel.round_best = felt_best
+            state["last"] = g_ + offs[state["f"] % len(offs)] * FEEL_AROUND * 2 ** feel.level
             return who, state["last"]
         O_now = [O]
 
