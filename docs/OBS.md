@@ -7544,3 +7544,58 @@ its goal is raised and carries the puck over. MT10 holds at 39/40. All checks pa
   step 6): at an impasse, re-describe the scene ("what if that were a tool?") and compose a new sentence by analogy.
 
 Output: `Step 1/results/mw_mind/control_dev_before.txt`, `control_dev_imagine_end.txt`, `check_mw_mind.txt`.
+
+### 5.163 Goals from feel: with the goal hidden, MU finds what it is about and where, from the reward alone; 0.55 on ten never-played tasks by the meta-test protocol (2026-10-20, on the Mac)
+
+The ML benchmarks hide the goal. Meta-World's meta-test protocol (`metaworld.evaluation.metalearning_evaluation`):
+- a task is drawn and held;
+- ten adaptation episodes, with the reward;
+- then three evaluation episodes, without it, with success counted at any step.
+`mw_feel.Feel` and `MWMind.live` (ADR-E63) do this the way a scientist isolates a variable:
+- **All else equal.** MU remembers every moment and compares two that differ in one thing only: the thing moved, held
+  the same way (same grip, same place on it), everything else where it was. The better moment votes for every place
+  nearer to where the thing was then ("hot and cold"). Each moment is compared with 24 earlier ones drawn at random,
+  across episodes.
+- **About what.** Moments that differ only in where the hand was say what the reward wants of the hand: to be at a
+  thing (the goal is that thing's) or somewhere else (the goal is the hand's own: reach).
+- **Acting.** Before enough is felt, MU explores the ways the structure allows: a constrained thing along its axis,
+  both ways; a free thing toward places it could rest. Then it re-aims every 20 steps at its belief, and in adaptation
+  episodes it feels around the belief, 3 cm each way. Without the reward it goes where it believes.
+
+**A harness bug cost most of the day's first attempts.** Each reset of a Meta-World environment draws a new task, so
+the goal moved every episode and MU was learning one hidden goal from ten different ones. The protocol turns this off;
+`MWPool.hold_task()` now does the same. Before the fix, ten training tasks reached 0–6 of 6 erratically. After it, the
+same ten:
+
+| goal hidden, 2 tasks drawn × 3 evaluation episodes | success |
+|---|---|
+| reach (about the hand), push, pick-place, drawer-open, button-press-topdown | 6/6 each |
+| door-open | 5/6 |
+| shelf-place, window-close | 3/6 each |
+| peg-insert-side | 2/6 |
+| basketball | 0/6 |
+| all ten | 43/60 = 0.72 |
+
+These are training tasks: MU played in their scenes, though never with their goals.
+
+**The development split** (the ten never-played tasks of OBS 5.162), goal hidden, by the same protocol:
+
+| task | evaluation success | with the goal visible (OBS 5.162) |
+|---|---|---|
+| button-press, button-press-wall, disassemble, faucet-open, pick-out-of-hole | 6/6 each | 4/4, 3/4, 4/4, 3/4, 4/4 |
+| hammer | 3/6 | 4/4 |
+| pick-place-wall | 0/6 | 4/4 |
+| assembly, handle-pull-side, stick-push | 0/6 each | 0/4 each |
+| all ten | **33/60 = 0.55** | 26/40 = 0.65 |
+
+**Reading:**
+- Hiding the goal costs little where MU can act at all. The losses are pick-place-wall, where the goal behind the wall
+  was never felt (the belief stayed 19–25 cm off), and half of hammer.
+- The limit is still what no verb does alone: assembly, handle-pull-side and stick-push are 0 with the goal visible
+  too.
+- For scale, the published meta-RL methods on ML45's test tasks reach about 30–40% (MAML 39.9, RL² 33–37), after
+  hundreds of millions of steps. These dev tasks are not ML45's test tasks, and MU's thought experiments still run in
+  the simulator, so this is not that comparison. ML45's test tasks remain untouched.
+
+`check_mw_mind` gains a fifth check, "hidden": reach 3/3 (it found the goal is the hand's), pick-place 3/3 (the puck's),
+drawer-open 3/3. Output: `Step 1/results/mw_mind/control_dev_hidden.txt`.

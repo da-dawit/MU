@@ -1967,3 +1967,24 @@ of the learned models for the thought experiments, on MT10 and on never-played t
 
 **Consequences:** a small gain (OBS 5.162). The next lever is composition at an impasse (tool use by re-description),
 since choosing among the verbs is near its ceiling.
+
+## ADR-E63 — Goals from feel: a hidden goal is a hidden cause, found by comparing moments that differ in one thing only (2026-10-20)
+
+**Context:** the ML benchmarks hide the goal, and the plan's headline is ML45 (H2). MU must find the goal, and what it
+is about, from the reward, within the meta-test protocol's ten adaptation episodes.
+
+**Decision** (`mw_feel.py`, `MWMind.live`; OBS 5.163):
+1. **Evidence.** All-else-equal comparisons of remembered moments (the thing moved, held the same way, nothing else
+   moved) vote over a 2.5 cm grid of places. Only which moment felt better counts, so the reward's scale and its other
+   terms (grip, the hand coming to the thing) do not mislead it.
+2. **What the goal is about.** Comparisons where only the hand moved say whether the reward wants the hand at a thing
+   (the goal is that thing's) or somewhere else (the hand's own).
+3. **Acting.** Explore the ways the structure allows until enough is felt, then re-aim at the belief every 20 steps;
+   feel around it in adaptation; go to it in evaluation. The approach (verb) is chosen as with a visible goal: stories,
+   the goal's imagined situation, the gut.
+4. **Protocol fidelity.** The task is held across resets (`MWPool.hold_task`), as Meta-World's own meta-test does.
+
+**Alternatives tried and dropped:**
+- Consecutive moments only. These were fragile: a change of grip or a lift bonus between them corrupts the vote.
+- The place of the highest reward. The reward is flat over the goal's whole radius, so the first point that reached it
+  is up to 5 cm off.

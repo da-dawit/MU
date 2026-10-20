@@ -61,6 +61,10 @@ VERBS = {"press": [("press", "target")], "carry": [("grasp", "target"), ("carry"
          "carry_over": [("grasp", "target"), ("carry_over", "target")]}
 KINDS = ("free", "constrained", "fixed", "liftable", "unliftable")
 SETTLE = 0.02                   # a thing is still below this speed (m/s): after a failed try MU waits for it
+REAIM = 20                      # steps between thinking again about where a hidden goal is
+FEEL_AROUND = 0.03              # in adaptation, MU feels this far each way around where it believes the goal is (m)
+AROUND = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
+AIM_MOVED = 0.03                # a belief about the goal that moved this far is a new aim (m)
 
 
 def _frame(p, body):
@@ -208,51 +212,141 @@ class MWMind:
         return sorted(out, key=lambda x: -x[0])
 
     def attempt(self, pool, i, O=None, budget=500, watch=None):
-        """One episode of the task in world i, from its reset, as the benchmark sets it (see the module's docstring).
-        O: the reset's observation of world i (1, 39). Success is Meta-World's own, at any step. `watch(u, what)`, if
-        given, sees every real step, with what MU is doing (figures)."""
-        u = pool.envs[i].unwrapped; g = probe_world(pool, i)
+        """One episode of the task in world i, from its reset, as the benchmark sets it (see the module's docstring),
+        with the goal visible. O: the reset's observation of world i (1, 39). Success is Meta-World's own, at any step.
+        `watch(u, what)`, if given, sees every real step, with what MU is doing (figures)."""
+        u = pool.envs[i].unwrapped
         O = pool._hide(np.asarray(u._get_obs(), np.float64)[None].copy()) if O is None else \
             np.asarray(O, np.float64).reshape(1, -1).copy()
-        goal = O[0, MO.GOAL].copy(); P = np.stack([_pos(u, j) for j in range(g.n)])
+        goal = O[0, MO.GOAL].copy(); g = probe_world(pool, i); P = np.stack([_pos(u, j) for j in range(g.n)])
         movable = [j for j in range(g.n) if not g.has("fixed", j)] or list(range(g.n))
         k = min(movable, key=lambda j: np.linalg.norm(P[j] - goal))           # what the goal is about (see above)
-        D = goal - P[k]; w = way(D / max(np.linalg.norm(D), 1e-9), P[k], pool.body)
-        rel, placed = goal_relations(pool, i, k, goal); g = with_goal(g, k, rel)  # imagine the end: the goal's situation
-        tried, t, won, first, last, v, round_ = [], 0, False, -1, None, 0.0, []
-        while t < budget and not won:                    # the best approach not yet tried, felt afresh after each try
-            ranked = [c for c in self.candidates(g, k, w, fresh=not tried) if c[1].info["verb"] not in round_]
-            if not ranked and round_:                    # every approach has failed once: go round again, the least
-                round_ = []; continue                    # bad first, from where things now are
-            if not ranked:
-                break
-            round_.append(ranked[0][1].info["verb"])
-            st = ranked[0][1]; verb = st.info["verb"]; tried.append(verb); last = st
-            ex = Executor(st.sentence, {"target": k}); S = {key: x[None] for key, x in pool.sense_one(i).items()}
-            x0 = O[0, MO.OBJ[k][0]].copy()
-            while t < budget and not (ex.done[0] or ex.stuck[0]) and not won:
-                A = ex.act(MO.objects(O, S, n_obj=pool.layout.n_obj), S)
-                O, R, done, info, S = pool.step_one(i, A[0]); t += 1
-                if info["success"] > 0:
+        return self._episode(pool, i, O, g, lambda: (k, goal), None, budget, watch, stop=True)
+
+    def live(self, pool, i, feel, O=None, budget=500, felt_reward=True, watch=None):
+        """One episode with the goal hidden, as the ML benchmarks set it (mw_feel). MU acts toward where it believes the
+        goal is, and, while it feels the reward (the benchmark's adaptation episodes), updates that belief from every
+        step and re-aims. Without the reward (evaluation episodes) it acts on what it believes. Before anything is
+        felt, it explores the ways the thing's structure allows: a constrained thing along its axis, both ways; a free
+        thing toward places imagination says it could rest, and up."""
+        u = pool.envs[i].unwrapped
+        O = pool._hide(np.asarray(u._get_obs(), np.float64)[None].copy()) if O is None else \
+            np.asarray(O, np.float64).reshape(1, -1).copy()
+        g = probe_world(pool, i); P = np.stack([_pos(u, j) for j in range(g.n)])
+        movable = [j for j in range(g.n) if not g.has("fixed", j)] or list(range(g.n))
+        k0 = movable[0]
+        if g.has("constrained", k0):
+            ax = np.asarray(g.axis[k0], float); tries = [P[k0] + ax * 0.15, P[k0] - ax * 0.15, P[k0] + ax * 0.3,
+                                                          P[k0] - ax * 0.3]
+        elif g.has("free", k0) and _free(pool, i, k0) is not None:
+            tries = own_goals(pool, i, k0, np.random.default_rng(i), n=6)
+        else:
+            tries = [P[k0] + np.array([0, 0, 0.1])]
+        state = dict(j=0, f=0, last=None)
+
+        def aim():
+            got = feel.guess() if feel is not None else None
+            if got is None:
+                tgt = tries[state["j"] % len(tries)]                     # explore: the next place to try
+                if np.linalg.norm(_pos(u, k0) - tgt) < 0.03:
+                    state["j"] += 1; tgt = tries[state["j"] % len(tries)]
+                return k0, tgt
+            who, g_ = got
+            if not felt_reward:                                          # no reward to feel: go where it believes
+                return who, g_
+            now = O_now[0][0, 0:3] if who == "hand" else _pos(u, who)    # feel around the belief, a little each way
+            if state["last"] is not None and np.linalg.norm(now - state["last"]) < 0.02:
+                state["f"] += 1
+            if who != "hand" and g.has("constrained", who):
+                ax = np.asarray(g.axis[who], float); offs = [ax * FEEL_AROUND, -ax * FEEL_AROUND]
+            else:
+                offs = [np.array(v, float) * FEEL_AROUND for v in AROUND]
+            state["last"] = g_ + offs[state["f"] % len(offs)]
+            return who, state["last"]
+        O_now = [O]
+
+        def sense(O_, R):
+            O_now[0] = O_
+            if felt_reward and feel is not None:
+                feel.sense(O_[0, 0:3], np.stack([_pos(u, j) for j in range(g.n)]), R, O_[0, 3])
+        return self._episode(pool, i, O, g, aim, sense, budget, watch, stop=not felt_reward)
+
+    def _episode(self, pool, i, O, g0, aim, sense, budget, watch, stop):
+        """The loop of one episode: choose an approach for what the goal is about and where (aim() gives both, and is
+        asked again every REAIM steps), act it, feel failure and change approach (see the module's docstring). stop:
+        end at Meta-World's success (an evaluation episode); else go on to the end (MU is not told it succeeded)."""
+        u = pool.envs[i].unwrapped
+        who, goal = aim(); tried, t, won, first, last, v, round_ = [], 0, False, -1, None, 0.0, []
+        P0 = np.stack([_pos(u, j) for j in range(g0.n)]) if g0.n else np.zeros((0, 3))
+        g, k, w, placed, rel = g0, None, None, 0, {}
+
+        def situation(who_, goal_):
+            nonlocal g, k, w, placed, rel
+            k = who_ if who_ != "hand" else (0 if g0.n else None)
+            if who_ == "hand" or k is None:
+                g, w = g0, np.zeros(3); return
+            p = _pos(u, k); D = goal_ - p; w = way(D / max(np.linalg.norm(D), 1e-9), p, pool.body)
+            rel, n_ = goal_relations(pool, i, k, goal_); placed += n_; g = with_goal(g0, k, rel)
+        situation(who, goal)
+        while t < budget and not (won and stop):
+            if who == "hand":                                       # the goal is the hand's own: go there
+                st = MS.Story(g0, roles={}, sentence=[("reach_goal",)], valence=1.0, source="the hand's goal")
+                st.info = dict(way=np.zeros(3), verb="reach")
+            else:
+                ranked = [c for c in self.candidates(g, k, w, fresh=not tried) if c[1].info["verb"] not in round_]
+                if not ranked and round_:                    # every approach has failed once: go round again, the
+                    round_ = []; continue                    # least bad first, from where things now are
+                if not ranked:
+                    break
+                st = ranked[0][1]; round_.append(st.info["verb"])
+            verb = st.info["verb"]; tried.append(verb); last = st
+            ex = Executor(st.sentence, {"target": k} if k is not None else {})
+            S = {key: x[None] for key, x in pool.sense_one(i).items()}
+            x0 = _pos(u, k) if k is not None else O[0, 0:3].copy(); since = 0; moved_on = False
+            while t < budget and not (ex.stuck[0] or (won and stop)):
+                Ov = O.copy(); Ov[0, MO.GOAL] = goal                 # the executor goes where MU believes the goal is
+                A = ex.act(MO.objects(Ov, S, n_obj=pool.layout.n_obj), S) if not ex.done[0] else \
+                    np.array([[0, 0, 0, 1.0 if verb != "reach" else -1.0]], np.float32)   # there: hold on
+                O, R, done, info, S = pool.step_one(i, A[0]); t += 1; since += 1
+                if sense is not None:
+                    sense(O, R)
+                if info["success"] > 0 and not won:
                     won, first = True, t
                 if watch is not None:
                     watch(u, dict(t=t, verb=verb, analog=st.source, tries=len(tried), won=won, graph=g))
-            x1 = O[0, MO.OBJ[k][0]]
+                if since >= REAIM:                                   # think again about where the goal is
+                    since = 0; who2, goal2 = aim()
+                    if who2 != who:
+                        who, goal = who2, goal2; situation(who, goal); moved_on = True; break
+                    if np.linalg.norm(goal2 - goal) > AIM_MOVED:
+                        goal = goal2; situation(who, goal)
+                        if ex.done[0]:
+                            ex = Executor(st.sentence, {"target": k} if k is not None else {})
+                if ex.done[0] and stop and not won and since >= REAIM - 1:
+                    break                                            # done but no success: another approach
+            if moved_on:
+                continue
+            x1 = _pos(u, k) if k is not None else O[0, 0:3]
             prog = (np.linalg.norm(goal - x0) - np.linalg.norm(goal - x1)) / max(np.linalg.norm(goal - x0), 1e-9)
             v = 1.0 if won else 0.0 if ex.stuck[0] else float(np.clip(prog, 0.0, 1.0))
-            self.gut.write(felt(g, k, w, verb, fresh=len(tried) == 1), 2 * v - 1,    # how it felt: a try stuck on a
-                           MARK if ex.stuck[0] and not won else 1.0)                # task is frustration (MARK)
+            if k is not None and who != "hand":
+                self.gut.write(felt(g, k, w, verb, fresh=len(tried) == 1), 2 * v - 1,   # how it felt: a try stuck on
+                               MARK if ex.stuck[0] and not won else 1.0)               # a task is frustration (MARK)
             still = 0                                    # after a failed try, let go and wait until things are still
-            while not won and t < budget and still < 3:
-                x_before = O[0, MO.OBJ[k][0]].copy()
+            while k is not None and not (won and stop) and t < budget and still < 3:
+                x_before = _pos(u, k)
                 O, R, done, info, S = pool.step_one(i, np.array([0, 0, 0, -1.0], np.float32)); t += 1
-                still = still + 1 if np.linalg.norm(O[0, MO.OBJ[k][0]] - x_before) < SETTLE * MO.DT else 0
-                if info["success"] > 0:
+                if sense is not None:
+                    sense(O, R)
+                still = still + 1 if np.linalg.norm(_pos(u, k) - x_before) < SETTLE * MO.DT else 0
+                if info["success"] > 0 and not won:
                     won, first = True, t
                 if watch is not None:
                     watch(u, dict(t=t, verb="wait", analog=st.source, tries=len(tried), won=won, graph=g))
-        if last is not None:                                                  # the attempt itself becomes a story
+            if stop is False and who != "hand" and not ex.stuck[0]:
+                round_ = round_[:-1]                     # it went: keep to this approach for the next aim
+        if last is not None and k is not None and who != "hand":    # the attempt itself becomes a story
             st = MS.Story(g, roles={"target": k}, sentence=list(last.sentence), valence=v, source=f"{pool.task} world {i}")
-            st.info = dict(way=w, verb=tried[-1], moved=O[0, MO.OBJ[k][0]] - P[k]); self.memory.write(st)
-        return dict(success=won, first=first, steps=t, tried=tried, target=k, graph=g.describe(), scene=g,
-                    imagined=g.steps, placed=placed, analog=last.source if last is not None else "", way=w)
+            st.info = dict(way=w, verb=tried[-1], moved=_pos(u, k) - P0[k]); self.memory.write(st)
+        return dict(success=won, first=first, steps=t, tried=tried, target=k, who=who, goal=goal, graph=g.describe(),
+                    scene=g, imagined=g.steps, placed=placed, analog=last.source if last is not None else "", way=w)

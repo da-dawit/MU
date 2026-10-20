@@ -2,6 +2,7 @@
   PYTHONPATH=. ~/.venvs/igen_mw/bin/python scripts/control_mw_mind.py verbs    # MT10 and ML10's test tasks
   PYTHONPATH=. ~/.venvs/igen_mw/bin/python scripts/control_mw_mind.py ml45     # ML45's test tasks (see below)
   PYTHONPATH=. ~/.venvs/igen_mw/bin/python scripts/control_mw_mind.py dev      # the development split (below)
+  PYTHONPATH=. ~/.venvs/igen_mw/bin/python scripts/control_mw_mind.py dev-hidden   # ... with the goal hidden (meta-test)
 
 For every episode: which of MU's verbs succeed alone from the reset (one try, felt events end it), against MU's first
 choice. That separates what analogy chooses from what persistence (felt failure, a change of approach) recovers:
@@ -15,7 +16,7 @@ from step1.external import mw_mind as MM
 from step1.external import mw_objects as MO
 from step1.external.mw_grammar import Executor
 from step1.external.mw_pool import MWPool
-G = 4; mode = sys.argv[1]; t0 = time.time()
+G = 4; SEEDS = 2; mode = sys.argv[1]; t0 = time.time()
 
 def alone(task, verb):
     """Each goal: does this verb's sentence alone, from the reset, succeed (one try, felt events end it)?"""
@@ -69,7 +70,31 @@ def compare(name, tasks, memory, gut):
 
 DEV_TEST = ['assembly-v3', 'button-press-v3', 'button-press-wall-v3', 'disassemble-v3', 'faucet-open-v3', 'hammer-v3',
             'handle-pull-side-v3', 'pick-out-of-hole-v3', 'pick-place-wall-v3', 'stick-push-v3']   # drawn 2026-10-20, seed 2026
-if mode == "dev":                    # play in ML45's training tasks but the dev-test ones; test on those, never played
+def meta_test(mem, gut, task, seed, adapt=10, evals=3):
+    """Meta-World's meta-test protocol, goal hidden: a task drawn and held; ten adaptation episodes with the reward felt,
+    then three evaluation episodes without it. Returns the evaluation successes, and what MU believed (who, error m)."""
+    from step1.external.mw_feel import Feel
+    m = MM.MWMind(copy.deepcopy(mem), copy.deepcopy(gut))
+    pool = MWPool(1, task, seed=seed, goal_hidden=True); pool.reset([seed]); pool.hold_task(); feel = None
+    for e in range(adapt):
+        O, _ = pool.reset([seed]); feel = feel or Feel(pool.layout.n_obj); m.live(pool, 0, feel, O[0], felt_reward=True)
+    ev = []
+    for e in range(evals):
+        O, _ = pool.reset([seed]); ev.append(bool(m.live(pool, 0, feel, O[0], felt_reward=False)["success"]))
+    u = pool.envs[0].unwrapped; g = feel.guess(); pool.close()
+    return ev, (g[0], float(np.linalg.norm(g[1] - u._target_pos))) if g else (None, -1.0)
+
+
+if mode == "dev-hidden":             # the development split with the goal hidden, by Meta-World's meta-test protocol
+    dev_train = [t for t in ED.ML45_V3["train"] if t not in DEV_TEST]
+    mem, gut, n = MM.grow(dev_train); print(f"played in {len(dev_train)} scenes ({n} steps); goals hidden")
+    allv = []
+    for task in DEV_TEST:
+        res = [meta_test(mem, gut, task, s) for s in range(SEEDS)]
+        v = [x for ev, _ in res for x in ev]; allv += v
+        print(f"   {task:22s} evaluation {sum(v)}/{len(v)}; believed (about, error m): {[(w, round(e, 3)) for _, (w, e) in res]}")
+    print(f"\n== dev-test, goals hidden: {sum(allv)}/{len(allv)} evaluation episodes = {np.mean(allv):.2f}")
+elif mode == "dev":                  # play in ML45's training tasks but the dev-test ones; test on those, never played
     dev_train = [t for t in ED.ML45_V3["train"] if t not in DEV_TEST]
     mem, gut, n = MM.grow(dev_train); print(f"played in {len(dev_train)} scenes ({n} steps)")
     compare("dev-test (10 of ML45's training tasks, never played)", DEV_TEST, mem, gut)

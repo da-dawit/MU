@@ -10,6 +10,9 @@ Success is Meta-World's own, at any step of its 500. Task lists are Meta-World's
              structure, recalls a story from another task, and acts: its first episodes, and all of them. Each test
              task starts from the mind as play left it, and learns only from its own episodes
   marker     an approach that got stuck in a situation is not the first one tried there the next time (somatic marker)
+  hidden     goals from feel (mw_feel): with the goal hidden, by Meta-World's meta-test protocol (a task held; ten
+             adaptation episodes with the reward felt, then three evaluation episodes without), MU finds what the goal is
+             about and where: the hand's own (reach), a puck's (pick-place), a drawer's (along its axis)
 """
 from __future__ import annotations
 
@@ -85,6 +88,22 @@ m.gut.write(MM.felt(g, 0, w, before[0]), -1.0, MARK)
 after = [c[1].info["verb"] for c in m.candidates(g, 0, w)]; pool.close()
 res.append(ok(after[0] != before[0] and after[-1] == before[0],
               f"marker: MU would first {before[0]} (order {before}); once that got stuck, it comes last ({after})"))
+
+# hidden: goals from feel, after play in the ML10 training scenes (memory and gut from the transfer check)
+from step1.external.mw_feel import Feel                                            # noqa: E402
+hid = {}
+for task in ("reach-v3", "pick-place-v3", "drawer-open-v3"):
+    m = MM.MWMind(copy.deepcopy(memory), copy.deepcopy(gut))
+    pool = MWPool(1, task, seed=7, goal_hidden=True); pool.reset([7]); pool.hold_task(); feel = None
+    for e in range(10):
+        O, _ = pool.reset([7]); feel = feel or Feel(pool.layout.n_obj); m.live(pool, 0, feel, O[0], felt_reward=True)
+    ev = []
+    for e in range(3):
+        O, _ = pool.reset([7]); ev.append(m.live(pool, 0, feel, O[0], felt_reward=False)["success"])
+    hid[task] = (sum(ev), feel.about()); pool.close()
+res.append(ok(sum(v for v, _ in hid.values()) >= 7 and hid["reach-v3"][1] == "hand" and hid["pick-place-v3"][1] == 0,
+              "hidden: the goal hidden, after ten adaptation episodes MU succeeds in " +
+              ", ".join(f"{t[:-3]} {v}/3 (about {a})" for t, (v, a) in hid.items())))
 
 print(f"\n{sum(res)} of {len(res)} checks pass ({time.time() - t0:.0f} s)")
 sys.exit(0 if all(res) else 1)

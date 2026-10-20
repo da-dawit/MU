@@ -6,6 +6,7 @@ use (cw_client.CWPool), so the same mind runs on either robot (ADR-E58). MU is D
   O, R, done, info, S = pool.step(A, sense=True)   # A (E, 4): the hand's move and the gripper (mw_objects.act)
   O, R, done, info, S = pool.step_one(i, a)        # one world alone (a mind acting in world i)
   pool.body                                        # where the arm is rooted (proprioception): what "toward me" means
+  pool.hold_task()                                 # later resets keep each world's task (the meta-test protocol)
 
 The robot's own senses S (as CausalWorld's `step_sense`):
 - tips (E, 3, 3): the right pad, the left pad and the hand (proprioception);
@@ -166,6 +167,16 @@ class MWPool:
         O = self._hide(np.asarray(o, np.float64)[None].copy())
         info = dict(info); info["fractional_success"] = float(info.get("success", 0.0))
         return O, float(r), bool(term or trunc), info, {k: v[None] for k, v in self.sense_one(i).items()}
+
+    def hold_task(self, hold=True):
+        """Keep each world's task (its objects' places and its goal) through later resets, as the meta-test protocol
+        does (Meta-World's toggle_sample_tasks_on_reset(False)); without it, every reset draws a new task."""
+        for e in self.envs:
+            w = e
+            while w is not None and not hasattr(w, "sample_tasks_on_reset"):
+                w = getattr(w, "env", None)
+            if w is not None:
+                w.sample_tasks_on_reset = not hold
 
     def describe(self):
         return self.layout
