@@ -34,6 +34,7 @@ from step1.external import mu_story as MS
 GOOD = 0.3                 # a story at least this good lends what it felt
 MAP_MIN = 0.5              # a story must map at least this well (its score over its own maximum)
 SIZE_W = 0.15              # size similarity: exp(-|log size ratio| summed / SIZE_W)
+LEND_MIN = 0.2             # stories lend what they felt only when this much like experience backs them
 GUT_H, GUT_D = 0.1, 0.004  # how near a grip must be to a bad one to share its feeling (height, squeeze)
 MARK = 5.0                 # a bad feeling weighs this much more than a good one: it prunes before deliberation
                            # (somatic markers: Damasio 1994; "bad is stronger than good": Baumeister et al. 2001)
@@ -87,6 +88,8 @@ class StoryThinker(TK.Thinker):
             elif st.valence < 0:
                 self.bad[w].append((f["hfrac"], f["depth"], wt * -st.valence))
         key = (w, block)
+        if sum(u for _, u in depth) < LEND_MIN:                   # one far-off story is no prior (Gordon et al. 1991)
+            depth, load = [], []
         if depth:
             d = sum(v * u for v, u in depth) / sum(u for _, u in depth)
             self.felt_depth[key] = max(self.felt_depth.get(key, 0.0), d); self.lent[w]["depth"] = d

@@ -38,11 +38,15 @@ class Pinch:
     """Kinematic tips (at most STEP a step, never inside the block); the block moves with the tips while two touching
     tips press from roughly opposite faces, otherwise it rests on the floor. sag > 0: a heavy block; while it is
     pinched the hand falls short of its targets by sag a step (position control under a load: the hand moves by
-    what its lead exceeds the load's sag), so a held block sinks unless the lead holds its weight."""
+    what its lead exceeds the load's sag), so a held block sinks unless the lead holds its weight.
+    grip_need > 0: a slippery block; a pinch holds it only while both fingertips press at least this deep into it.
+    grip_high > 0: a top-heavy block; a pinch holds it only at least this share of its half-height above its centre.
+    size may be one number (a cube) or three."""
 
-    def __init__(self, B, start, size=0.065, yaw=0.0, sag=0.0):
-        self.B, self.s, self.sag = B, size, sag
-        self.blk = torch.zeros(B, 16); self.blk[:, 0:3] = size; self.blk[:, 3:6] = torch.as_tensor(start)
+    def __init__(self, B, start, size=0.065, yaw=0.0, sag=0.0, grip_need=0.0, grip_high=0.0):
+        self.B, self.sag, self.grip_need, self.grip_high = B, sag, grip_need, grip_high
+        self.size = np.broadcast_to(np.asarray(size, np.float32), (3,)).copy(); self.s = float(self.size[2])
+        self.blk = torch.zeros(B, 16); self.blk[:, 0:3] = torch.as_tensor(self.size); self.blk[:, 3:6] = torch.as_tensor(start)
         self.blk[:, 8] = math.sin(yaw / 2); self.blk[:, 9] = math.cos(yaw / 2)
         self.tips = torch.as_tensor(HOME)[None].repeat(B, 1, 1)
 
@@ -52,7 +56,10 @@ class Pinch:
         sd, nrm = OW.box_sdf(self.tips, self.blk[:, None].expand(-1, 3, -1))
         touch = (sd - TK.TIP_R) < 0.003
         tsd, _ = OW.box_sdf(tg, self.blk[:, None].expand(-1, 3, -1))
-        press = touch & (tsd < TK.TIP_R)
+        press = touch & (tsd < TK.TIP_R - self.grip_need)            # slippery: only a deep press holds
+        if self.grip_high:                                              # top-heavy: only a high pinch holds
+            rel = (self.tips[..., 2] - self.blk[:, None, 5]) / (self.blk[:, None, 2] / 2)
+            press = press & (rel >= self.grip_high)
         opp = torch.zeros(self.B, dtype=torch.bool)
         for i in range(3):
             for j in range(i + 1, 3):

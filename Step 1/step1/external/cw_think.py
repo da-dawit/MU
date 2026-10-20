@@ -505,6 +505,10 @@ class Thinker:
         """Extra felt valence for a candidate grip of world w on subgoal s, from what memory felt (mu_mind): none here."""
         return 0.0
 
+    def _grip_bias(self, w):
+        """A shift of the analog's grip for world w (height, squeeze in m), from a remembered way out (mu_gut): none."""
+        return 0.0, 0.0
+
     def _fast_choice(self, ws, rows):
         """{world: row} for worlds whose gut is sure enough to act without imagining (mu_gut): none here."""
         return {}
@@ -539,12 +543,14 @@ class Thinker:
                 safe = -1.0 if direct else s["safe_z"]                   # reach over only what is in the way
                 core = ep.essence()
                 h0 = float(np.clip(ep.hfrac[core].mean(), 0.2, 0.5))      # a pinched block hangs from the line
+                dh, dd = self._grip_bias(w)                               # a remembered way out (mu_gut): none here
+                h0 = float(np.clip(h0 + dh, 0.15, 0.6)) if dh else h0
                 for v in range(n_vary + 1):                                # between the fingers: keep it level,
                     tau = self.temperature[w] * (v > 0) + 0.15 * (v > 0)  # above the middle, through the centre
                     hv = float(np.clip(h0 + self.rng.normal(0, 0.15 * tau), 0.15, 0.6))   # line (OBS 5.154)
                     rows.append((w, s, dict(face=face, lat=np.clip(self.rng.normal(0, 0.1 * tau, 3), -0.3, 0.3),
                                             hfrac=np.full(3, hv),
-                                            depth=float(np.clip(ep.depth * math.exp(self.rng.normal(0, 0.3 * tau)), 0.003, 0.03)),
+                                            depth=float(np.clip((ep.depth + dd) * math.exp(self.rng.normal(0, 0.3 * tau)), 0.003, 0.03)),
                                             rate=float(np.clip(ep.rate * math.exp(self.rng.normal(0, 0.3 * tau)), 0.001, STEP)),
                                             use=face >= 0, safe_z=safe,
                                             valence=ep.valence() - 0.5 * self.gut.get((w, s["block"]), {}).get(

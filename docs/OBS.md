@@ -7277,3 +7277,37 @@ What the checks show:
 **What a goal is about varies by task:** the hand (reach), object 1 (push, pick-place, doors), or object 2 moved with
 object 1 as a tool (stick-push, hammer). With one configuration and no task IDs, MU must infer that relation from the
 reward it feels, which is the same machinery as ML45's hidden goals.
+
+### 5.158 The new MU's building blocks, built and checked (2026-10-20, on the Mac)
+
+math/19 (ADR-E59), weeks 1–2. Every piece has a unit check that runs in seconds, in a toy world with rule-based
+physics standing in for the learned models. These are checks of the code, not results; the results come from the
+standard benchmarks (math/19 §5).
+
+| piece | file | check | what it shows |
+|---|---|---|---|
+| thought experiments | `mu_probe.py` | 8/8 | imagined pushes, lifts, removals and tool use find free, constrained (with its axis), fixed, unliftable, supports, moves-with and tool, and only the true ones; 80 experiments in 0.04 s |
+| felt causal stories, structure mapping | `mu_story.py` | 4/4 | a story maps onto a scene that looks different but works alike, binding by what things do (the liftable stick, not the heavy block, as the tool); it maps worse onto a look-alike that works differently; recall goes by structure |
+| lifelong stories in thinking | `mu_mind.py` | 5/5 | the habit is MU-3 v8 exactly; the second like block is lifted with its felt weight from the first moment and is up sooner (24 vs 28 steps); the choice names its analog, and without that story MU does otherwise (K4); a drawer's story lends nothing to a free block |
+| the gut, two minds | `mu_gut.py` | 4/4 | automatization in miniature: the gut's share of decisions 0% → 100%, imagined member-steps per decision 160 → 0, success held at 100%; one bad outcome moves the next grip; a slip sends MU back to slow thought |
+| predicaments, relief tagging | `mu_gut.py` | 3/3 | after two stalls, the grip that held is written under the predicament (higher by 0.25 of the half-height, weight 3); the same trouble with another object recalls it, a different trouble does not; on a block of another shape the next grip is 0.44 instead of 0.19 |
+
+**What the checks taught along the way:**
+- **Imagined fingertips must be solid.** Without a learned hand, the imagined fingers squeezed through the blocks, and
+  everything looked unliftable. A real hand stops at the surface.
+- **A tool must move with the hand.** A bolted block was first credited as a tool, because the fingers slid past it and
+  pushed the cube themselves.
+- **A single far-off story is no prior.** It lent its full squeeze through a weighted average. Stories now lend only
+  when enough like experience backs them, as people expect weight from size only for like objects (Gordon et al. 1991).
+- **Bad must weigh more than good.** One bad outcome barely moved the choice against imagination's verdict. It now
+  weighs 5× (somatic markers prune; "bad is stronger than good": Baumeister et al. 2001).
+- **A bad feeling about the usual way must widen the search.** Otherwise every variant shares the bad feeling and MU
+  picks the least bad one. This is Copycat's temperature, raised by a feeling rather than a timer.
+- **The gut is consulted after the scene is seen**, or it compares grips without knowing what kind of thing they grip.
+
+**MU-3 v8's actions are bitwise unchanged throughout**, with all new parts off. This was checked step by step against
+the committed v8, with and without imagination.
+
+**Not yet shown:** that the learned world model gives the right relations in CausalWorld and Meta-World scenes; that
+any of this improves the standard benchmarks. First on the box: probed relations against the simulators' ground truth
+(about 30 min).

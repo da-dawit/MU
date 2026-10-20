@@ -77,19 +77,65 @@ class Gut:
         return np.where(mass > 1e-9, val, 0.0), mass, np.where(mass > 1e-9, agree, 0.0)
 
 
+TROUBLE = ("slip", "drop", "stuck", "tilt", "dread")
+
+
+class Predicaments:
+    """Remembered ways out (relief tagging; math/19 §2.6–2.7). Under each felt predicament, the change of approach that
+    ended it, written as strongly as the trouble was deep and the relief large. A strong later event consolidates what
+    came just before it: synaptic tagging (Frey & Morris 1997), behavioural tagging (Moncada & Viola 2007)."""
+
+    def __init__(self, bandwidth=1.0):
+        self.key, self.change, self.w, self.bw = [], [], [], bandwidth
+
+    def __len__(self):
+        return len(self.w)
+
+    def write(self, key, change, weight):
+        self.key.append(np.asarray(key, np.float64)); self.change.append(np.asarray(change, np.float64))
+        self.w.append(float(weight))
+
+    def recall(self, key):
+        """The remembered change for a predicament like this one, and how much experience backs it."""
+        if not self.w:
+            return None, 0.0
+        k = np.exp(-((np.stack(self.key) - np.asarray(key)[None]) ** 2).sum(-1) / (2 * self.bw ** 2)) * np.asarray(self.w)
+        if k.sum() < 1e-9:
+            return None, 0.0
+        return (k[:, None] * np.stack(self.change)).sum(0) / k.sum(), float(k.sum())
+
+
+def predicament(events, max_phase, progress, graph=None, block=None):
+    """Where an attempt's trouble lies in the felt space of predicaments: what went wrong and how often (capped), how far
+    it got, how much nearer the goal it came, and the felt kind of what it held. No object's identity enters, so the
+    same trouble with a different thing is the same predicament."""
+    f = [min(events.count(e), 3) / 3 * 3.0 for e in TROUBLE] + [max_phase / 6 * 2.0, float(np.clip(progress, -1, 1))]
+    if graph is not None and block is not None:
+        f += [float(graph.has("free", block)), float(graph.has("liftable", block))]
+    else:
+        f += [0.0, 0.0]
+    return np.asarray(f, np.float64)
+
+
 class GutThinker(StoryThinker):
     """StoryThinker with the gut: options felt at once, the gut acting alone when it is sure and the feeling is calm,
-    and slow thought teaching it."""
+    and slow thought teaching it. With predicament memory and relief tagging (math/19 §2.6–2.7): when a change of
+    approach ends a run of trouble, the change is remembered under the trouble, and the next time that trouble comes,
+    with whatever object, the change is made at once."""
 
-    def __init__(self, wm, hand, memory, E, gut=None, sure=3.0, agree=0.7, gut_w=0.5, **kw):
+    def __init__(self, wm, hand, memory, E, gut=None, sure=3.0, agree=0.7, gut_w=0.5, predicaments=None, **kw):
         super().__init__(wm, hand, memory, E, **kw)
         self.intuition = gut if gut is not None else Gut()   # (self.gut is MU-3 v8's per-episode grip dict)
+        self.predicaments = predicaments                      # a Gut over predicaments; values are remembered changes
         self.sure, self.agree, self.gut_w = sure, agree, gut_w
         self.n_fast = 0; self.n_slow = 0
 
     def reset(self, ob):
         super().reset(ob)
         self.feat = [None] * self.E                                    # the adopted option's place in the felt space
+        self.trouble = [None] * self.E                                 # the run of trouble since the last success
+        self.bias = [(0.0, 0.0)] * self.E                              # the remembered way out, for the next thought
+        self.n_cope = 0
 
     def _x(self, w, row):
         s, c = row[1], row[2]
@@ -104,6 +150,28 @@ class GutThinker(StoryThinker):
         v, mass, _ = self.intuition.value(self._x(w, (w, s, cand))[None])
         v, near = float(v[0]), float(min(1.0, mass[0]))
         return base + (MARK * v * near if v < 0 else self.gut_w * v * near)    # bad is stronger than good
+
+    def act(self, ob):
+        """At the moment of trouble, a predicament felt before is recognized and its way out taken at once ("this
+        again: I know what to do"), not after frustration's timer."""
+        out = super().act(ob)
+        if self.predicaments is None or not len(self.predicaments) or self.plan is None:
+            return out
+        for w in range(self.E):
+            a = self.att[w]
+            if a is None or "depth0" not in a or a.get("coped"):
+                continue
+            ev = self.events[w][a.get("ev0", 0):]
+            if not any(e in ("slip", "drop") for e in ev):
+                continue
+            key = predicament(ev, max(a["phases"]) if a["phases"] else 0, 0.0, a["graph"], a["block"])
+            change, mass = self.predicaments.recall(key)
+            if change is not None and mass >= 0.5:
+                d = min(a["depth0"] + float(change[0]), 0.03)
+                self.plan.depth[w] = max(float(self.plan.depth[w]), d)
+                kb = (w, a["block"]); self.felt_depth[kb] = max(self.felt_depth.get(kb, 0.0), d)
+                a["coped"] = True; self.events[w].append("cope"); self.n_cope += 1
+        return out
 
     def _calm(self, w):
         a = self.att[w] if self.att[w] is not None else {}
@@ -147,22 +215,54 @@ class GutThinker(StoryThinker):
         return float(felt.min()) if len(felt) else 0.0
 
     def _before_think(self, ob, w):
-        """When the usual way feels bad, think more broadly (Copycat's temperature, raised by a feeling, not a timer)."""
+        """When the usual way feels bad, think more broadly (Copycat's temperature, raised by a feeling, not a timer).
+        In a predicament felt before, make at once the change that ended it then."""
         if self._dread(ob, w) < -0.3:
             self.temperature[w] = max(self.temperature[w], 0.6); self.events[w].append("dread")
+        tr = self.trouble[w]
+        if tr is None or self.predicaments is None or not len(self.predicaments):
+            return
+        change, mass = self.predicaments.recall(tr["key"])                  # what ended it, on average
+        if change is None or mass < 0.5:
+            return
+        self.bias[w] = (float(change[1]) if len(change) > 1 else 0.0, float(change[0]))   # grip as the way out
+                                                                                    # was: higher, firmer
+        self.events[w].append("cope"); self.n_cope += 1
+
+    def _grip_bias(self, w):
+        return self.bias[w]
 
     def think(self, ob, worlds):
         self._ob = ob
         super().think(ob, worlds)
         for w in worlds:
+            self.bias[w] = (0.0, 0.0)
             if self.att[w] is not None and self.chosen[w] is not None:
                 self.feat[w] = self._x(w, (w, self.chosen[w]["subgoal"], self.chosen[w]))
-                self.att[w]["ev0"] = len(self.events[w])
+                self.att[w]["ev0"] = len(self.events[w]); self.att[w]["depth0"] = float(self.plan.depth[w])
 
     def _close(self, ob, w):
         a = self.att[w]
         n0 = len(self.stories)
+        start_depth = a["depth0"] if a is not None and "depth0" in a else None
         super()._close(ob, w)
         if len(self.stories) > n0 and self.feat[w] is not None:      # what really happened, at full weight
             self.intuition.write(self.feat[w], self.stories.stories[-1].valence, 1.0)
         self.feat[w] = None
+        if len(self.stories) == n0 or a is None:
+            return
+        st = self.stories.stories[-1]; ev = self.events[w][a.get("ev0", 0):]
+        if st.valence >= 0.3:                                          # relief: the trouble before it is over
+            tr = self.trouble[w]
+            if tr is not None and self.predicaments is not None and start_depth is not None:
+                wgt = (st.valence - tr["valence"]) * (1 + tr["n"])     # as strongly as the trouble was deep
+                self.predicaments.write(tr["key"], [start_depth - tr["depth"], a["hfrac"] - tr["hfrac"]], wgt)
+            self.trouble[w] = None
+        elif any(e in TROUBLE for e in ev):                            # trouble: remember how it began
+            if self.trouble[w] is None:
+                self.trouble[w] = dict(key=predicament(ev, max(a["phases"]) if a["phases"] else 0, 0.0,
+                                                       a["graph"], a["block"]),
+                                       depth=start_depth if start_depth is not None else 0.0, hfrac=a["hfrac"],
+                                       valence=st.valence, n=1)
+            else:
+                self.trouble[w]["n"] += 1
