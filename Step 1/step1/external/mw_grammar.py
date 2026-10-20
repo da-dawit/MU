@@ -13,7 +13,7 @@ same verbs serve every task; which sentence to say is what analogy decides (mu_s
 | grasp X | opens, comes over X, goes down around it, closes | both pads feel X |
 | lift X | rises, holding X | X is up by a few centimetres |
 | carry X | moves, holding X, so that X goes to the goal | X is at the goal |
-| carry_over X | carries X up until it is clear over the goal, across, and down onto it | X is at the goal |
+| carry_over X | carries X up until it is clear over the goal, across, and down onto it (when the goal rests on something, sets it down until it rests) | X is at the goal, or rests there |
 | place X | lowers X to the goal's height, opens, rises | it has let go |
 | push X | comes to X's far side from the goal, low, and pushes it along the line to the goal | X is at the goal |
 | press X | comes to X on the side away from the goal (from below when it must go up) and moves it toward the goal (a button, a lever) | X is at the goal |
@@ -47,6 +47,8 @@ STALL = 30            # steps a thing may stay put while the verb moves it befor
 GIVE = 0.005          # a thing has moved when it has gone this far (m)
 BUMP = 0.03           # coming to a thing pushed it this much farther from the goal: the approach makes it worse
 UP = 0.3              # a press whose way rises more than this comes at the thing from below (a lever lifted)
+SET = 0.05            # set down, a thing is lowered toward this far below the goal's point, until it rests (m)
+SETTLED = 8           # ... and it rests when it has not gone 2 mm lower in this many steps
 HOLDS = ("lift", "carry", "carry_over")   # the verbs that hold their thing (and pull, once it draws)
 GAIN = 0.1            # the share of the remaining way commanded each step: the arm lags its target, so commanding the
                       # whole way overshoots and oscillates (Meta-World's own policies use the same gain, 10 per m)
@@ -58,8 +60,11 @@ def _to(h, p, gain=GAIN):
 
 
 class Executor:
-    def __init__(self, sentence, binding, E=1):
-        self.sentence, self.binding, self.E = list(sentence), dict(binding), E
+    def __init__(self, sentence, binding, E=1, rests=False):
+        """rests: the goal rests on something (MU imagined it: mw_probe.goal_relations), so a thing carried over is set
+        down there until it is felt to rest, not held where the goal's point is."""
+        self.sentence, self.binding, self.E, self.rests = list(sentence), dict(binding), E, rests
+        self.zs = [[] for _ in range(E)]           # a thing's last heights while it is set down
         self.i = np.zeros(E, int); self.t = np.zeros(E, int); self.mode = [None] * E
         self.done = np.zeros(E, bool); self.stuck = np.zeros(E, bool); self.events = [[] for _ in range(E)]
         self.z0 = np.zeros(E); self.pulling = np.zeros(E, bool); self.wants_down = np.zeros(E, bool)
@@ -196,6 +201,11 @@ class Executor:
             want = np.array([goal[0], goal[1], high])
             if np.linalg.norm(goal[0:2] - p[0:2]) < NEAR:
                 m = "down"
+        if m == "down" and self.rests:                     # set it down on what the goal rests on, until it rests
+            want = np.array([goal[0], goal[1], goal[2] - SET]); self.zs[w] = (self.zs[w] + [p[2]])[-SETTLED:]
+            sat = len(self.zs[w]) == SETTLED and self.zs[w][0] - p[2] < 0.002 and p[2] < goal[2] + AT_GOAL
+            a[0:3] = _to(h, h + (want - p)); self.mode[w] = m
+            return a, bool(sat and np.linalg.norm(goal[0:2] - p[0:2]) < AT_GOAL)
         if m == "down":
             want = goal
         a[0:3] = _to(h, h + (want - p)); self.mode[w] = m

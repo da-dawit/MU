@@ -78,7 +78,7 @@ def _rest(pool, i, steps):
     return np.stack(out)
 
 
-def _act_in_place(pool, i, k, sentence, goal, steps, first_at=None, rest=None, watch=None):
+def _act_in_place(pool, i, k, sentence, goal, steps, first_at=None, rest=None, watch=None, rests=False):
     """Carry out a sentence on object k of world i toward `goal`, in the live simulator, with no step counted by the
     benchmark. Returns what the sentence did to the object: its displacement (3,) beyond what it would have done at rest
     (`rest`, from _rest), the steps it took, and its first motion (that displacement when it first exceeded `first_at`,
@@ -87,7 +87,7 @@ def _act_in_place(pool, i, k, sentence, goal, steps, first_at=None, rest=None, w
     u = pool.envs[i].unwrapped; first_at = MOVED * PUSH if first_at is None else first_at
     pos = lambda: np.asarray(u._get_pos_objects())[3 * k:3 * k + 3].copy()
     base = (lambda t: rest[min(t, len(rest) - 1), k]) if rest is not None else (lambda t, p0=pos(): p0)
-    ex = Executor(sentence, {"target": k}); n = 0; first = None
+    ex = Executor(sentence, {"target": k}, rests=rests); n = 0; first = None
     for n in range(1, steps + 1):
         O = np.asarray(u._get_obs(), np.float64).copy(); O[36:39] = goal
         S = {key: v[None] for key, v in pool.sense_one(i).items()}

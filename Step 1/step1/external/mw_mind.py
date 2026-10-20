@@ -65,6 +65,7 @@ REAIM = 20                      # steps between thinking again about where a hid
 FEEL_AROUND = 0.03              # in adaptation, MU feels this far each way around where it believes the goal is (m)
 AROUND = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
 AIM_MOVED = 0.03                # a belief about the goal that moved this far is a new aim (m)
+RESTS = {"goal_level", "goal_raised", "goal_sunken", "goal_inside"}   # the goal rests on something: set things down
 
 
 def _frame(p, body):
@@ -129,7 +130,8 @@ def _play_goals(pool, i, k, g, memory, gut, task, rng):
         D = goal - p; w = way(D / max(np.linalg.norm(D), 1e-9), p, pool.body); d0 = float(np.linalg.norm(D))
         for verb, sentence in VERBS.items():
             _restore(u, saved)
-            _, n, _ = _act_in_place(pool, i, k, sentence, goal, GOAL_STEPS); steps += n
+            _, n, _ = _act_in_place(pool, i, k, sentence, goal, GOAL_STEPS, rests=RESTS & set(rel) != set())
+            steps += n
             dist = float(np.linalg.norm(goal - _pos(u, k))); got = dist < REACHED
             v = 1.0 if got else 0.5 * float(np.clip(1 - dist / max(d0, 1e-9), 0, 1))
             st = MS.Story(gk, roles={"target": k}, sentence=sentence, valence=v, source=f"{task} world {i} (play)")
@@ -300,7 +302,7 @@ class MWMind:
                     break
                 st = ranked[0][1]; round_.append(st.info["verb"])
             verb = st.info["verb"]; tried.append(verb); last = st
-            ex = Executor(st.sentence, {"target": k} if k is not None else {})
+            ex = Executor(st.sentence, {"target": k} if k is not None else {}, rests=RESTS & set(rel) != set())
             S = {key: x[None] for key, x in pool.sense_one(i).items()}
             x0 = _pos(u, k) if k is not None else O[0, 0:3].copy(); since = 0; moved_on = False
             while t < budget and not (ex.stuck[0] or (won and stop)):
@@ -321,7 +323,8 @@ class MWMind:
                     if np.linalg.norm(goal2 - goal) > AIM_MOVED:
                         goal = goal2; situation(who, goal)
                         if ex.done[0]:
-                            ex = Executor(st.sentence, {"target": k} if k is not None else {})
+                            ex = Executor(st.sentence, {"target": k} if k is not None else {},
+                                          rests=RESTS & set(rel) != set())
                 if ex.done[0] and stop and not won and since >= REAIM - 1:
                     break                                            # done but no success: another approach
             if moved_on:
