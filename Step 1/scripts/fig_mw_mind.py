@@ -6,6 +6,9 @@
   mu_ml10_transfer.gif        ML10's five test tasks, never played: the first episode of each, by a mind that played only
                               in ML10's training scenes (each task from that mind as play left it)
   mu_mt10.gif                 MT10's ten tasks: the first episode of each after reward-free play in one scene of each
+  mu_goals_from_feel.gif      the goal hidden (meta-test protocol): MU feels its way in its adaptation episodes, its
+                              belief a red cross, then goes where it believes without reward (the green dot is the true
+                              goal, shown to the reader, never to MU)
 Each GIF comes with a PNG of its last frame. Same protocol as scripts/check_mw_mind.py: here the thought experiments
 run in a copy of the simulator (on the box, in MU's learned models); goals are visible; success is Meta-World's own.
 """
@@ -140,6 +143,54 @@ def thought(task, seed=0):
     return frames + [end] * 20
 
 
+def project(u, cam, p, size):
+    """Pixel (column, row) of world point p in camera `cam`'s image (after the flip): MuJoCo cameras look along their
+    -z, with y up."""
+    m, d = u.model, u.data; c = m.camera(cam).id
+    q = d.cam_xmat[c].reshape(3, 3).T @ (np.asarray(p) - d.cam_xpos[c])
+    f = size / 2 / np.tan(np.deg2rad(m.cam_fovy[c]) / 2)
+    return size / 2 + f * q[0] / -q[2], size / 2 + f * q[1] / -q[2]      # rows: the render is flipped
+
+
+def mark(img, xy, color, r=6):
+    im = Image.fromarray(img); d = ImageDraw.Draw(im); x, y = xy
+    d.line([x - r, y - r, x + r, y + r], fill=color, width=3); d.line([x - r, y + r, x + r, y - r], fill=color, width=3)
+    return np.asarray(im)
+
+
+def hidden(task, mem, gut, seed=0, show=(1, 4)):
+    """Goals from feel, rendered: the goal hidden, MU's adaptation episodes `show` (it feels its way; its belief is the
+    red cross), then its first evaluation episode, without reward. The green dot is the true goal, shown to the reader,
+    never to MU."""
+    from step1.external.mw_feel import Feel
+    m = MM.MWMind(copy.deepcopy(mem), copy.deepcopy(gut))
+    pool = MWPool(1, task, seed=seed, goal_hidden=True); pool.reset([seed]); pool.hold_task()
+    u = pool.envs[0].unwrapped; cam = Camera(u); feel = None; frames = []; title = f"{short(task)}: goal hidden"
+
+    def watcher(label, felt):
+        def watch(u_, what):
+            if what["t"] % 5 and not (what["won"] and not felt):
+                return
+            img = cam(); g = feel.guess()
+            if g is not None:
+                img = mark(img, project(u_, CAM, g[1] + (np.array([0, 0, -0.045]) if g[0] == "hand" else 0), PANEL),
+                           (230, 40, 40))
+            r = f"reward felt {feel.R[-1]:.1f}" if felt and feel.R else "no reward felt"
+            about = "" if g is None else ("the hand's" if g[0] == "hand" else "a thing's")
+            frames.append(caption(img, title, [label, f"{r}; goal {about}".rstrip("; goal "),
+                                               f"step {what['t']}" + (": success" if what["won"] and not felt else "")],
+                                  True if (what["won"] and not felt) else None))
+        return watch
+    for e in range(1, 11):
+        O, _ = pool.reset([seed]); feel = feel or Feel(pool.layout.n_obj)
+        m.live(pool, 0, feel, O[0], felt_reward=True,
+               watch=watcher(f"adaptation {e} of 10: feeling its way", True) if e in show else None)
+    O, _ = pool.reset([seed])
+    out = m.live(pool, 0, feel, O[0], felt_reward=False, watch=watcher("evaluation: goes where it believes", False))
+    pool.close()
+    return frames + [frames[-1]] * 15, out
+
+
 if __name__ == "__main__":
     # thought experiments
     save(grid([thought("drawer-open-v3"), thought("lever-pull-v3")], 2), "mu_thought_experiments")
@@ -158,6 +209,10 @@ if __name__ == "__main__":
                                                                  spacing=3)
     panels.append([np.asarray(im)])
     save(grid(panels, 3), "mu_ml10_transfer")
+    # goals from feel: the goal hidden; MU played only in ML10's training scenes
+    memory, gut, _ = MM.grow(list(ED.ML10_V3["train"]))
+    save(grid([hidden(t, memory, gut)[0] for t in ("pick-place-v3", "drawer-open-v3", "reach-v3")], 3),
+         "mu_goals_from_feel")
     # MT10: play in one scene of each; the first episode of each task after play
     memory, gut, _ = MM.grow(list(ED.MT10_V3))
     panels = [episode(MM.MWMind(copy.deepcopy(memory), copy.deepcopy(gut)), task)[0] for task in ED.MT10_V3]

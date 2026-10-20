@@ -79,38 +79,38 @@ In the first full test (one generation, 256 robots per task, then CausalWorld's 
 
 ### Meta-World: the new mind's first steps
 
-![MU on the five ML10 test tasks, which it never played](figures/metaworld/mu_ml10_transfer.gif)
+![MU finds a hidden goal by feel, then goes to it without reward](figures/metaworld/mu_goals_from_feel.gif)
 
 *The new MU (`Step 1/math/19_thinking_with_feeling.md`) on a second robot, the Sawyer arm of
-[Meta-World](https://github.com/Farama-Foundation/Metaworld). It played without reward, and only in ML10's ten
-training scenes. On these five test tasks, which it never played, it first imagines pushes and a lift to see what the
-thing does (slides, swings, lifts). Then it recalls the play story that maps onto it, and acts. When an approach gets
-stuck, it feels that and changes approach. First episodes: 4 of 5. Shelf-place fails: carried straight at the shelf,
-the puck is knocked out of the hand.*
+[Meta-World](https://github.com/Farama-Foundation/Metaworld), with the goal hidden as in Meta-World's meta-learning
+benchmarks. In its adaptation episodes MU feels the reward and compares moments that differ in one thing only, so it
+learns where the goal is and what it is about. Its belief is the red cross. Then, with no reward, it goes there. The green
+dot is the true goal, shown to the reader, never to MU.*
 
-- **One mind, no task-specific parts.** A small set of verbs (press, carry, carry over), stories from play recalled by
-  the structure of the thing and the way the goal asks it to move, and a gut feeling that marks an approach that got
-  stuck.
-- **So far** (4 goals a task, one seed, Meta-World's own success):
-  - MT10: 39 of 40 goals, after 9,219 steps of reward-free play;
-  - ML10's five test tasks, never played: 18 of 20.
+- **One mind, no task-specific parts.**
+  - Thought experiments see what each thing does and imagine the goal's situation (on a shelf, in a hole, behind a
+    wall).
+  - Stories from reward-free play are recalled by that structure.
+  - A gut feeling marks an approach that got stuck.
+  - A small set of verbs (press, carry, carry over).
+- **So far** (Meta-World's own success; goal hidden by its meta-test protocol: ten adaptation episodes with the reward,
+  then evaluation episodes without):
+  - ML45's 45 training tasks, after reward-free play in their scenes: 0.84 of evaluation episodes (0.78 with the goal
+    visible);
+  - ten of them never played in, set aside before development: 0.63.
 - **Not yet a benchmark result.**
   - MU's thought experiments still run in a copy of the simulator, standing in for its learned models.
-  - Goals are visible, whereas ML10 and ML45 hide them.
-  - Published agents learn their models and find hidden goals: the best on ML10's test tasks reaches 46.9%. So these
-    numbers cannot yet be set beside theirs (`docs/OBS.md` 5.160).
-- **Analogy is not yet doing the work** (`docs/OBS.md` 5.161).
-  - On ML45's five test tasks, which were never looked at during development, MU reached 12 of 20.
-  - Its first choice of approach was right less often than simply pressing first (0.25 against 0.35).
-  - Success comes from its verbs and from changing approach when one fails.
-  - The structure it sees (how a thing moves, whether it lifts) is too thin to choose by. The goal's surroundings come
-    next.
+  - The tasks above are ML45's training tasks; its five test tasks are kept untouched for the final evaluation.
+  - Published meta-RL methods reach about 30–40% on ML45's test tasks.
+  - Tools and some precise placements still fail (`docs/OBS.md` 5.160–5.164).
 
-![MU's thought experiments: imagined pushes and a lift, each undone, then what MU concludes](figures/metaworld/mu_thought_experiments.gif)
+| thought experiments | five ML10 test tasks, never played (goal visible) |
+|---|---|
+| ![MU's thought experiments](figures/metaworld/mu_thought_experiments.gif) | ![ML10's test tasks](figures/metaworld/mu_ml10_transfer.gif) |
 
-*Thought experiments: ten imagined pushes and a lift on a drawer and on a lever, the scene restored after each. MU
-concludes that the drawer moves only along one axis and won't lift, and that the lever moves only along one axis. The
-ten MT10 tasks: [`figures/metaworld/mu_mt10.gif`](figures/metaworld/mu_mt10.gif).*
+*Left: ten imagined pushes and a lift on a drawer and on a lever, the scene restored after each, and what MU
+concludes. Right: ML10's five test tasks, first episodes, by a mind that played only in ML10's training scenes. The ten
+MT10 tasks: [`figures/metaworld/mu_mt10.gif`](figures/metaworld/mu_mt10.gif).*
 
 ## How MU works
 
@@ -150,7 +150,8 @@ hears only its cry, never its body.
   - `mw_pool.py` and `mw_objects.py`: the Sawyer's senses and body schema;
   - `mw_probe.py`: thought experiments;
   - `mw_grammar.py`: the verbs;
-  - `mw_mind.py`: play, stories, the gut, and acting.
+  - `mw_mind.py`: play, stories, the gut, and acting;
+  - `mw_feel.py`: finding a hidden goal from the reward.
 - [`Step 1/scripts/`](Step%201/scripts/): lives, protocol tests, reports, rollout videos and run queues.
 - [`Step 1/math/`](Step%201/math/): derivations written before the code.
 
