@@ -7250,3 +7250,30 @@ No box (no credits). From the records already pulled, and unit checks only.
 - the life's smoke run (3 min);
 - MU-3's life (~85 min);
 - T: emotion, fixed and z_mean on every protocol (~40 min).
+
+### 5.157 Meta-World: MU's view of the Sawyer, built and checked (2026-10-20, on the Mac)
+
+The first piece of ICML's critical path (ADR-E58):
+- `mw_objects` (MU's object view of Meta-World, and the Sawyer's body schema);
+- `mw_pool` (in-process environments with CWPool's interface and the robot's own senses);
+- `scripts/check_mw.py`, 6 of 6 checks passing in 6 s.
+
+The environment is `~/.venvs/igen_mw`: Meta-World 3.1.1 with its pinned MuJoCo 3.3.0, so `ml` keeps MuJoCo 3.14.
+
+What the checks show:
+- **MU needs no more than the baselines see.** The pads' positions follow from Meta-World's 39 numbers (hand and
+  opening) to within 1.1 mm (median; 95th percentile 2.7 mm, over 600 random steps). Only touch is added, and touch is
+  the robot's own sense.
+- **Touch is right.** In Meta-World's own scripted grasp, both pads feel the puck in every world, agreeing with
+  Meta-World's grasp test on 100% of steps. Nothing is felt before contact.
+- **Sizes are felt, not given.** Closing on the puck, the pads felt its radius (20.2 mm; true 20 mm) and its half-height
+  (20.0 mm), from the contact points in the puck's own frame.
+- **Velocities** come from the two stacked frames: they point along a pushed puck's motion (cosine 1.000).
+- **The body schema.** The hand follows the pads' mean target. The gripper closes when the pads' targets narrow and
+  opens when they widen.
+- **Hidden goals.** Meta-World resets its observability flag whenever it sets a task, so the pool zeroes the goal
+  itself, as the ML benchmarks do. Only the observation changes.
+
+**What a goal is about varies by task:** the hand (reach), object 1 (push, pick-place, doors), or object 2 moved with
+object 1 as a tool (stick-push, hammer). With one configuration and no task IDs, MU must infer that relation from the
+reward it feels, which is the same machinery as ML45's hidden goals.
