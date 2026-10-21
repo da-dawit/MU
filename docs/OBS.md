@@ -7800,3 +7800,12 @@ pulled to `Step 1/results/box_mw/mw_learn/` (the models and data are kept out of
 1. Experiment once per scene and remember, counted against the budget.
 2. Novelty, besides members' disagreement, as a reason to try for real: two never-played scenes were mispredicted.
 3. More goals per task, then ML45's own test tasks with the learned models (the final evaluation).
+
+### 5.169 Experiments paid for and remembered; the second box queue rehearsed (2026-10-21, on the Mac)
+
+ADR-E65, with the first box's models and mind, on the Mac:
+- hammer: one real experiment (2,126 steps), paid from the first four adaptation episodes (acting steps per episode
+  0, 0, 0, 0, 374, 500, …); evaluation 0/3 for this goal;
+- faucet-open: one real experiment (1,159 steps), paid from the first two and a third episodes; evaluation 3/3.
+`check_mw_mind` 5/5. The second queue rehearsed end to end, final stage included (on push-v3), in 166 s with tiny
+settings.

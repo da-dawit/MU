@@ -21,6 +21,7 @@ def main():
     ap.add_argument("--tasks", required=True)
     ap.add_argument("--out", default="results/mw_learn/data")
     ap.add_argument("--practice", type=int, default=10, help="practice episodes per task (0: play only)")
+    ap.add_argument("--mind-out", default="mind.pkl", help="where this life's mind is saved (groups: one each)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     log = lambda *x: print(time.strftime("%H:%M:%S"), *x, flush=True)
@@ -33,7 +34,7 @@ def main():
         for n_obj, d in rec.arrays().items():
             np.savez_compressed(os.path.join(a.out, f"{task}__{n_obj}obj.npz"), **d)
         log(f"{task}: {len(rec)} transitions (play {n_play} steps, practice {n_prac}) in {time.time() - t0:.0f}s")
-    with open(os.path.join(a.out, "mind.pkl"), "wb") as f:
+    with open(os.path.join(a.out, a.mind_out), "wb") as f:
         pickle.dump((mind.memory, mind.gut, getattr(mind, "felt_success", None)), f)
 
 

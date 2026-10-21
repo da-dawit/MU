@@ -2032,3 +2032,29 @@ The box run must replace that with MU's own learned models. Three facts shaped t
 **Risk measured first:** the ensemble's agreement must mean something. In the rehearsal, a model trained 50 steps was
 "sure" and wrong. The box run reports how often "sure" is right; if it is overconfident, novelty (unlike any thing played
 with) must also send MU to try for real.
+
+## ADR-E65 — Experiments are paid for and remembered; an ensemble whose members know different tasks; ML45's test held for the end (2026-10-21)
+
+**Context:** OBS 5.168.
+- MU re-ran its real experiments in every episode of a held task, and their steps were not charged to the episode's
+  budget.
+- The ensemble's agreement was right 81% of the time; in two never-played scenes it agreed and was wrong.
+
+**Decision:**
+1. **Remember what was found.** `MWMind.see` keys each scene by its task and its things' starting places. Once its
+   structure is found (by imagination or by experiment), it is reused, not re-tested.
+2. **Pay for real experiments.** Their steps become a debt paid from the next episodes' budgets before MU acts. In the
+   protocol's ten adaptation episodes, an unsure scene costs about two to four of them (faucet-open 1,159 steps, hammer
+   2,126).
+3. **Task-level bootstrap** (`train_objworld_mw.py`). Each world-model member learns from its own random 75% of the
+   tasks. Their disagreement then says "this is new to me" (Lakshminarayanan et al. 2017; Pathak et al. 2019).
+4. **The next box queue** (`run_queue_mw_v2.sh`, `launch_mw_v2.sh`, `watch_mw_v2.sh`):
+   - all 45 training tasks collected in 9 parallel groups, at most four at once;
+   - minds merged without and with the dev tasks (`merge_minds_mw.py`);
+   - a dev pair and an all-45 pair of models;
+   - calibration, then the development split.
+   ML45's five test tasks run only with `FINAL=1`. The queue was rehearsed twice on the Mac with tiny settings. The
+   first rehearsal caught a bug that would have wasted a box run: bash's built-in `GROUPS` variable silently ignores
+   assignment. The final stage was rehearsed on push-v3, never on a test task.
+5. **ML45's test is run once, at the end:** after the changes that make MU genuinely smarter (learned motor schemas,
+   rehearsal in the learned model), so that no later change is tuned on it.

@@ -217,6 +217,15 @@ def practice(mind, tasks, seed=2000, episodes=10, log=None, recorder=None):
     return steps
 
 
+def merge(minds):
+    """One mind from lives lived apart, in parallel (collect_mw groups): their stories and felt instances together.
+    minds: [(memory, gut, ...)]."""
+    memory, gut = MS.StoryMemory(), Gut(bandwidth=0.5)
+    for mem, g, *_ in minds:
+        memory.stories += mem.stories; gut.X += g.X; gut.v += g.v; gut.w += g.w
+    return memory, gut
+
+
 class MWMind:
     def __init__(self, memory, gut=None, purpose_w=0.35, good=0.3, gut_w=0.5, aspiration=None, valence="progress",
                  felt_success=None):
@@ -228,20 +237,27 @@ class MWMind:
                                             # "felt": the best reward it brought, against what success feels like
         self.models = None                  # (world, hand): MU's learned models (mw_imagine); None: the simulator
         self.real_probes = 0; self.real_steps = 0   # experiments made for real because imagination was unsure
+        self.scenes = {}                    # what each scene's things do, once found: remembered, not re-tested
+        self.debt = 0                       # steps of real experiments not yet paid from an episode's budget
 
     def see(self, pool, i):
-        """The scene's structure: imagined in MU's learned models when it has them and they agree; otherwise found by
-        experiments in the scene itself (counted: real_probes, real_steps). Without models, the simulator stands in
-        for imagination (mw_probe)."""
+        """The scene's structure: remembered if MU has met this scene before (the same things in the same places);
+        else imagined in its learned models when it has them and they agree; else found by experiments in the scene
+        itself, whose steps are paid from the coming episodes' budgets (debt; counted: real_probes, real_steps).
+        Without models, the simulator stands in for imagination (mw_probe), and nothing is owed."""
+        u = pool.envs[i].unwrapped
+        key = (pool.task, tuple(np.round(np.asarray(u._get_pos_objects())[:3 * pool.layout.n_obj], 2)))
+        if key in self.scenes:
+            return self.scenes[key]
         if self.models is None:
-            return probe_world(pool, i)
-        from step1.external import mw_imagine as MI
-        u = pool.envs[i].unwrapped; O, S = pool._last[i]
-        ob = MO.objects(O, S, n_obj=pool.layout.n_obj)
-        g, sure, _ = MI.probe_learned(*self.models, ob["movable"][0], ob["tips"][0])
-        if sure:
-            return g
-        g = probe_world(pool, i); self.real_probes += 1; self.real_steps += g.steps
+            g = probe_world(pool, i)
+        else:
+            from step1.external import mw_imagine as MI
+            O, S = pool._last[i]; ob = MO.objects(O, S, n_obj=pool.layout.n_obj)
+            g, sure, _ = MI.probe_learned(*self.models, ob["movable"][0], ob["tips"][0])
+            if not sure:                                     # unsure: try it for real, and pay for it
+                g = probe_world(pool, i); self.real_probes += 1; self.real_steps += g.steps; self.debt += g.steps
+        self.scenes[key] = g
         return g
 
     def candidates(self, g, k, w, fresh=True):
@@ -282,6 +298,7 @@ class MWMind:
         goal = O[0, MO.GOAL].copy(); g = self.see(pool, i); P = np.stack([_pos(u, j) for j in range(g.n)])
         movable = [j for j in range(g.n) if not g.has("fixed", j)] or list(range(g.n))
         k = min(movable, key=lambda j: np.linalg.norm(P[j] - goal))           # what the goal is about (see above)
+        pay = min(self.debt, budget); self.debt -= pay; budget -= pay   # real experiments are paid for in steps
         return self._episode(pool, i, O, g, lambda: (k, goal), None, budget, watch, stop=True)
 
     def live(self, pool, i, feel, O=None, budget=500, felt_reward=True, watch=None):
@@ -351,6 +368,7 @@ class MWMind:
             O_now[0] = O_
             if felt_reward and feel is not None:
                 feel.sense(O_[0, 0:3], np.stack([_pos(u, j) for j in range(g.n)]), R, O_[0, 3])
+        pay = min(self.debt, budget); self.debt -= pay; budget -= pay   # real experiments are paid for in steps
         return self._episode(pool, i, O, g, aim, sense, budget, watch, stop=not felt_reward,
                              felt_best=(lambda: max(feel.R) if feel.R else 0.0) if felt_reward and feel is not None
                              else None)
