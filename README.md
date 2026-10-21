@@ -93,6 +93,10 @@ dot is the true goal, shown to the reader, never to MU.*
   - Stories from reward-free play are recalled by that structure.
   - A gut feeling marks an approach that got stuck.
   - A small set of verbs (press, carry, carry over).
+  - **Insight.** A success MU did not understand becomes a puzzle. It tests the possible causes one adaptation
+    episode at a time: the same try again, each thing it moved at its place, all of them together. It acts only on
+    an explanation that made the success come back, and doubts one that later fails (disappointment). Where it
+    confirmed why it had succeeded, it succeeded in 223 of 225 evaluation episodes (`docs/OBS.md` 5.176).
 - **So far** (Meta-World's own success; goal hidden by its meta-test protocol: ten adaptation episodes with the reward,
   then evaluation episodes without):
   - ML45's 45 training tasks, after reward-free play in their scenes: 0.84 of evaluation episodes (0.78 with the goal
@@ -102,14 +106,20 @@ dot is the true goal, shown to the reader, never to MU.*
     simulator at test time**: MU sees through its own learned models, feels the scene's geometry by touch, and
     experiments only in the benchmark's own steps (0.71 with the simulator's help). MU plays hot and cold warmest first,
     the way a person does, so rewards that come in stages no longer mislead it; and when it misses, it searches near
-    its belief and learns from how each evaluation episode ends (`docs/OBS.md` 5.170–5.172).
+    its belief and learns from how each evaluation episode ends (`docs/OBS.md` 5.170–5.172). With insight: 0.665
+    over 200 goals (+0.038 [+0.010, +0.070], `docs/OBS.md` 5.176).
+  - What each part buys there, removed one at a time (paired 95% CIs): isomorphic thinking +0.133 [+0.050, +0.213];
+    emotion, the gut's felt values +0.067 [+0.002, +0.132]; insight +0.038 [+0.010, +0.070]; disappointment
+    +0.023 [+0.005, +0.047]. Practice, play and the parent are not yet significant (`docs/OBS.md` 5.175, 5.177).
 - **ML45's five never-seen test tasks** (Meta-World's meta-test protocol, ten goals each, nothing from the simulator
-  at test time): **0.50**, and 0.52 in a second run gated on the development split. Published meta-RL reaches about
-  0.40 after 50–400 million steps; MU played and practised for about 250,000 (`docs/OBS.md` 5.173). One run of the
-  whole pipeline so far: seeds are next.
+  at test time): **0.633** with insight, in a third run registered in advance (`docs/OBS.md` 5.178). Against
+  insight off on the same mind: +0.100 [+0.040, +0.160]; bin-picking 7 → 22 of 30. Earlier runs: 0.50 and 0.52
+  (`docs/OBS.md` 5.173). Published meta-RL reaches about 0.40 after 50–400 million steps; MU played and practised
+  for about 250,000. One life of the whole pipeline so far: seeds are next. Box-close is still 0.
 - **Not yet a paper claim.**
   - Reward-free play still runs its thought experiments in a copy of the simulator (training time only).
-  - The tasks above are ML45's training tasks; its five test tasks are kept untouched for the final evaluation.
+  - ML45's five test tasks have been run three times, and all three runs are reported. Each further run must pass a
+    gate fixed in advance on the development split.
   - Published meta-RL methods reach about 30–40% on ML45's test tasks.
   - Tools and some precise placements still fail (`docs/OBS.md` 5.160–5.164).
 
