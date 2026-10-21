@@ -8246,3 +8246,23 @@ success needs the stick held), and goals whose reward never felt like success in
 stayed on. So ML45's test runs (OBS 5.173) and the battery (OBS 5.175) ran with it on. Measured in the honest
 pipeline it is right to leave it on: 191 with it, 183 without (goals 0–9). Its off verdict was measured with the
 simulator.
+
+### 5.177 With insight, emotion buys measurably: the gut +0.067, disappointment +0.023 (200 goals each) (2026-10-22, on the Mac)
+
+The development split at 200 goals (0–19), insight on, the honest pipeline. Each lesion is paired goal by goal with
+the full MU (OBS 5.176).
+
+| removed | goals 0–9 | goals 10–19 | what it buys, 200 goals (95% CI) |
+|---|---|---|---|
+| nothing (full MU, insight on) | 204 | 195 | |
+| **the gut** (no felt value of approaches; its own play and practice, `MU_LESION=gut`) | 187 | 172 | **+0.067 [+0.002, +0.132]** |
+| **disappointment** (a confirmed cause that fails to bring success back is kept, `MU_INSIGHT_DOUBT=0`) | 196 | 189 | **+0.023 [+0.005, +0.047]** |
+
+- **The gut.** Without it MU feels success in fewer goals (103 of 200 never felt, 90 with it), so its felt values steer
+  the search in adaptation, not only the order of verbs. At 100 goals without insight the same lesion was +0.053
+  [−0.027, +0.130] (OBS 5.175): it was underpowered, not absent.
+- **Disappointment.** An expectation that MU's own explanation set (this cause brings success) and the world did not
+  meet sends it back to experiment. Without it, a cause confirmed by luck is acted on in evaluation.
+- What each part of the mind buys, all measured: isomorphic thinking +0.133 [+0.050, +0.213] (100 goals); emotion (the
+  gut) +0.067 [+0.002, +0.132]; insight +0.038 [+0.010, +0.070]; disappointment +0.023 [+0.005, +0.047]; practice
+  +0.053, play +0.020, the parent +0.020 (100 goals, not significant).
