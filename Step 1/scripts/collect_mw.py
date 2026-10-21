@@ -22,6 +22,9 @@ def main():
     ap.add_argument("--out", default="results/mw_learn/data")
     ap.add_argument("--practice", type=int, default=10, help="practice episodes per task (0: play only)")
     ap.add_argument("--mind-out", default="mind.pkl", help="where this life's mind is saved (groups: one each)")
+    ap.add_argument("--probe-repeats", type=int, default=10,
+                    help="the practice scene's experiments recorded this many times more (OBS 5.173): the first run "
+                         "re-ran them every episode, and its models learned imagination from those pushes")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     log = lambda *x: print(time.strftime("%H:%M:%S"), *x, flush=True)
@@ -31,6 +34,14 @@ def main():
         mem, gut, n_play = MM.grow([task], seed=1000 + j, memory=mind.memory, gut=mind.gut, recorder=rec)
         mind.memory, mind.gut = mem, gut
         n_prac = MM.practice(mind, [task], seed=2000 + j, episodes=a.practice, recorder=rec) if a.practice else 0
+        if a.probe_repeats:                                  # the experiment pushes, recorded as the first run did
+            from step1.external.mw_pool import MWPool
+            from step1.external.mw_probe import probe_world
+            pool = MWPool(1, task, seed=2000 + j, goal_hidden=True); pool.recorder = rec
+            pool.reset([2000 + j]); pool.hold_task()
+            for _ in range(a.probe_repeats):
+                pool.reset([2000 + j]); probe_world(pool, 0)
+            pool.close()
         for n_obj, d in rec.arrays().items():
             np.savez_compressed(os.path.join(a.out, f"{task}__{n_obj}obj.npz"), **d)
         log(f"{task}: {len(rec)} transitions (play {n_play} steps, practice {n_prac}) in {time.time() - t0:.0f}s")
