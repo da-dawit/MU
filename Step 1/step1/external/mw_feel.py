@@ -105,6 +105,7 @@ class Feel:
         self.won_at = None                                    # where the hand and things were when it last felt like
                                                               # success: (hand (3,), things (n, 3))
         self.won_try = None                                   # ... and the try that brought it: verb, aim, about what
+        self.told = None                                      # where a parent pointed: the goal's place, if shown
         self.search = None                                    # the near-miss search, across evaluation episodes
 
     def know(self, constrained):
@@ -165,7 +166,9 @@ class Feel:
 
     def belief(self, h):
         """Where hypothesis h puts the goal (the middle of the places with the most votes, warmest first), and how
-        consistent its votes are (in [-1, 1], every comparison alike)."""
+        consistent its votes are (in [-1, 1], every comparison alike). Where a parent pointed, there."""
+        if self.told is not None and self.count[h] > 0:
+            return np.asarray(self.told, float).copy(), float(self.votes[h].max() / self.count[h])
         if self.count[h] == 0:
             return None, 0.0
         if h in self.paths and self.pairs[h]:                 # on its path: the places it has been

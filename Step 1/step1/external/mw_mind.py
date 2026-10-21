@@ -64,7 +64,11 @@ VERBS = {"press": [("press", "target")], "carry": [("grasp", "target"), ("carry"
 KINDS = ("free", "constrained", "fixed", "liftable", "unliftable")
 SETTLE = 0.02                   # a thing is still below this speed (m/s): after a failed try MU waits for it
 import os as _os
-LESION = _os.environ.get("MU_LESION", "")    # "gut": MU without its gut's feelings about approaches (the emotion lesion)
+GUT_LOCAL = _os.environ.get("MU_GUT_LOCAL", "0") == "1"   # frustration felt here is strong, felt elsewhere a gentle
+                                                         # prior (OBS 5.176)
+LESION = set(_os.environ.get("MU_LESION", "").split(",")) - {""}   # lesions, for measuring what each part buys:
+                                       # "gut": no felt value of an approach (the emotion lesion); "analogy": stories are
+                                       # recalled whatever their structure, so no isomorphic mapping chooses among them
 STORY = _os.environ.get("MU_STORY", "best")    # the episode's story: its best try, or (ablation) its last
 END = _os.environ.get("MU_END", "felt")        # imagining the end: "sim" (the simulator's geometry), "felt" (what
                                                # MU has felt by touch, mw_felt: nothing from the simulator) or "off"
@@ -88,7 +92,8 @@ AROUND_ON = _os.environ.get("MU_AROUND", "0") == "1"   # a way around at an impa
 FELT_STALL = _os.environ.get("MU_FELT_STALL", "0") == "1"   # an unended episode: a stall near the goal is no failure
                                                              # (off: it cost 13 of 120 on the dev split, OBS 5.170)
 ARRIVED = 0.9                   # ... near: the try closed this share of the way to where MU believes the goal is
-FELT_SUCCESS = 0.95             # valence "success": a try that felt this close to what success feels like succeeded
+FELT_SUCCESS = 0.99             # valence "success": a try that felt this close to what success feels like succeeded
+                                # (0.95 also took near misses, a button 9.86 of 10, for success)
 SIDES_ON = _os.environ.get("MU_SIDES", "0") == "1"   # press learns its side by trial and error, for each thing (OBS
                                                        # 5.170; off: 139 -> 122 of 240 on the dev split)
 REAIM = 20                      # steps between thinking again about where a hidden goal is
@@ -119,6 +124,7 @@ SEARCH_DOWN = _os.environ.get("MU_SEARCH_DOWN", "0") == "1"   # ... down first, 
 SEARCH_HOLD = _os.environ.get("MU_SEARCH_HOLD", "0") == "1"   # ... a thing still in the hand is moved, not let go
 SEARCH_KEEP = _os.environ.get("MU_SEARCH_KEEP", "1") == "1"   # ... the search goes on across evaluation episodes
                                                                # (OBS 5.171: 205 -> 212 of 300, CI above zero)
+POINT = _os.environ.get("MU_POINT", "0") == "1"   # in practice, the parent points to where the goal is when called
 REMEMBER = _os.environ.get("MU_REMEMBER", "0")   # what felt like success, MU does again (below): "place" goes where
                                                   # the thing was then; "try" repeats the try (verb and aim); "0" off
 WON = 0.99                      # ... felt like success: a reward this close to what success felt like in practice
@@ -254,7 +260,7 @@ def grow(tasks, seed=1000, memory=None, gut=None, log=None, recorder=None):
     return memory, gut, steps
 
 
-def practice(mind, tasks, seed=2000, episodes=10, log=None, recorder=None):
+def practice(mind, tasks, seed=2000, episodes=10, log=None, recorder=None, parent=None):
     """MU practises tasks with the goal hidden and the reward felt, as the ML benchmarks' meta-training tasks are used:
     counted experience, one task drawn for each. Its memory and gut grow, and it learns what doing a task well feels
     like (the best reward it felt in the better part of its practice: `felt_success`). Searching wider when a task
@@ -265,10 +271,18 @@ def practice(mind, tasks, seed=2000, episodes=10, log=None, recorder=None):
     best, steps = [], 0
     for j, task in enumerate(tasks):
         pool = MWPool(1, task, seed=seed + j, goal_hidden=True); pool.recorder = recorder; pool.reset([seed + j])
-        pool.hold_task(); feel = None
+        pool.hold_task(); feel = None; mind.gut_mark = len(mind.gut.v)   # what is felt from here on is first hand
+        if parent is not None and POINT:                     # a parent who knows what it wants shows where
+            told = pool.envs[0].unwrapped._target_pos.copy()
         for e in range(episodes):
-            O, _ = pool.reset([seed + j]); feel = feel or Feel(pool.layout.n_obj)
-            steps += mind.live(pool, 0, feel, O[0], felt_reward=True)["steps"]
+            O, _ = pool.reset([seed + j]); feel = feel or Feel(pool.layout.n_obj); n0 = len(feel.R)
+            out = mind.live(pool, 0, feel, O[0], felt_reward=True); steps += out["steps"]
+            if parent is not None:                           # it did not feel like success: the child calls
+                ep_best = max(feel.R[n0:]) if len(feel.R) > n0 else -np.inf   # (mw_parent: show, then refer)
+                if mind.felt_success is None or ep_best < WON * mind.felt_success:
+                    parent.answer(mind, task, out)
+                    if POINT:                                # ... and points: "there" (what goes there is the
+                        feel.told = told                     # child's to find)
         best.append(max(feel.R)); pool.close()
         mind.felt_success = float(np.percentile(best, 75))   # its growing sense of what success feels like
         if log:
@@ -300,6 +314,7 @@ class MWMind:
         self.real_probes = 0; self.real_steps = 0   # experiments made for real because imagination was unsure
         self.scenes = {}                    # what each scene's things do, once found: remembered, not re-tested
         self.manners = {}                   # how each scene's things have gone, pressed from each side: (felt, weight)
+        self.gut_mark = len(self.gut.v)     # the gut's instances from here on were felt first hand, in this task
         self.fmaps = {}                     # each scene's solids, as felt by touch (END "felt")
         self.probing = {}                   # experiments under way for real, by scene (REAL_EXPERIMENT "honest")
         self.debt = 0                       # steps of real experiments not yet paid from an episode's budget
@@ -352,6 +367,16 @@ class MWMind:
         j = max(free, key=lambda j_: (round(float(worth[j_]), 6), -j_))
         return opts[j], j == 0
 
+    def _gut_part(self, x, start, stop):
+        """The gut's value at felt situation x from its instances [start:stop] only, and its confidence (mass, at most
+        1)."""
+        X, v, wt = self.gut.X[start:stop], self.gut.v[start:stop], self.gut.w[start:stop]
+        if not v:
+            return 0.0, 0.0
+        k = np.asarray(wt) * np.exp(-((np.stack(X) - x[None]) ** 2).sum(-1) / (2 * self.gut.bw ** 2))
+        m = float(k.sum())
+        return (float((k * np.asarray(v)).sum() / m) if m > 1e-12 else 0.0), min(1.0, m)
+
     def candidates(self, g, k, w, fresh=True):
         """One sentence per verb, best first. A verb's sentence comes from the story that best maps onto object k by
         structure, weighed by how well it went and by purpose (its way against the goal's way w); the gut's feeling
@@ -360,8 +385,11 @@ class MWMind:
         for st in self.memory.stories:
             if st.valence < self.good or "verb" not in st.info:
                 continue
-            m = MS.map_story(st, g, target=k)
-            fit = m.score / max(MS.map_story(st, st.graph, target=st.roles["target"]).score, 1e-9)
+            if "analogy" in LESION:                      # no structure mapping: every story counts alike
+                fit = 1.0
+            else:
+                m = MS.map_story(st, g, target=k)
+                fit = m.score / max(MS.map_story(st, st.graph, target=st.roles["target"]).score, 1e-9)
             if fit < 0.5:
                 continue
             purpose = math.exp(-float(((st.info["way"] - w) ** 2).sum()) / (2 * self.purpose_w ** 2))
@@ -375,10 +403,16 @@ class MWMind:
                 st.info = dict(way=w, verb=verb); best[verb] = (0.1 * st.valence, st)
         out = []
         for verb, (sc, st) in best.items():
-            v, mass, _ = self.gut.value(felt(g, k, w, verb, fresh)[None])
+            x = felt(g, k, w, verb, fresh)
+            if "gut" in LESION:                          # emotion lesioned: no felt value of an approach (no somatic
+                out.append((sc, st)); continue           # marker, no remembered frustration); all else the same
+            if GUT_LOCAL:                                # first hand, here: frustration is strong; felt elsewhere
+                v_h, n_h = self._gut_part(x, self.gut_mark, None)   # (other tasks, play, the parent): a gentle prior
+                v_p, n_p = self._gut_part(x, 0, self.gut_mark)      # that orders what to try, never forbids it
+                out.append((sc + (MARK * v_h * n_h if v_h < 0 else self.gut_w * v_h * n_h) + self.gut_w * v_p * n_p, st))
+                continue
+            v, mass, _ = self.gut.value(x[None])
             v, near = float(v[0]), float(min(1.0, mass[0]))
-            if LESION == "gut":                          # emotion lesioned: no felt value of an approach (no somatic
-                v, near = 0.0, 0.0                       # marker, no remembered frustration); all else the same
             out.append((sc + (MARK * v * near if v < 0 else self.gut_w * v * near), st))
         return sorted(out, key=lambda x: -x[0])
 

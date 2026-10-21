@@ -8122,3 +8122,60 @@ Diagnosed on the Mac with the pulled minds and models:
 
 Outputs: `Step 1/results/box_mw/mw_v3/` (first run, both minds, both model pairs), `mw_v3b/`, `mw_v3c/`, `mw_v3d/`
 (second run). Data stayed on the box (regenerable; the link ran at about 22 KB/s).
+
+### 5.174 Why today's learned models were worse: touch in practice, and experiments feeding the feel (2026-10-21, on the Mac)
+
+Bisected on the Mac (training takes two minutes there): data for the 35 dev-train tasks collected under each setting,
+the first run's trainers (`train_objworld5.py`, `train_hand5.py`), imagined structure checked against the simulator's
+in the ten never-played scenes (36 things).
+
+| data | imagined structure right | the models sure on |
+|---|---|---|
+| the first box run's (retrained here: the trainers are fine) | 53% | 33% |
+| today's defaults (touch in practice, warmest first) | 8% | 0% |
+| touch on, its steps not recorded | 28% | 0% |
+| **no touch in practice**, warmest first | **67%** | 0% |
+| no touch, the old feel | 53% | 17% |
+
+- **Touch in practice taught the world model wrong contact** (an open hand pressed down on things and surfaces), and
+  it changed what MU did for the rest of the episode. The counts of transitions and of moved things were the same with
+  and without it (each episode records its 500 steps either way), which hid it at first.
+- **Fix:** `collect_mw.py` collects without touch (`MU_END=sim`, training time only) and `touch()` is never recorded.
+- **A second cause, at test time:** where the models are unsure, MU experiments for real, and those pushes (every way)
+  and that lift (a puck out of its hole) fed goals from feel. With the new models: pick-out-of-hole 3/30 when they fed
+  it, 28/30 when not; pick-place-wall 3 → 12. Now they do not (`MU_PROBE_FEEL=0`).
+- **Development split** (cached sim-practised mind): models from touch-free data 199/300; the first run's 206/300.
+
+### 5.175 What each part of the mind buys: the battery (2026-10-21, on the Mac)
+
+Each condition has its own play and practice in the 35 dev-train tasks (the lesion holds throughout), then the
+development split, goal hidden, ten goals per task, through the first run's models, by the honest pipeline.
+
+| removed | of 300 | what the part buys (paired, 95% CI) |
+|---|---|---|
+| nothing (full MU) | 191 = 0.637 | |
+| **isomorphic thinking** (stories recalled whatever their structure: `MU_LESION=analogy`) | 151 = 0.503 | **+0.133 [+0.050, +0.213]** |
+| emotion (no felt value of an approach: `MU_LESION=gut`) | 175 = 0.583 | +0.053 [−0.027, +0.130] |
+| practice (`MU_NO_PRACTICE=1`) | 175 = 0.583 | +0.053 [−0.017, +0.123] |
+| play (`MU_NO_PLAY=1`) | 185 = 0.617 | +0.020 [−0.060, +0.100] |
+
+- Isomorphic thinking now buys clearly (in OBS 5.161 it did not beat a fixed verb).
+- Emotion helps assembly (11 vs 0 of 30) and hammer (24 vs 11) and hurts disassemble (18 vs 24): there a try that
+  lifted the wrench off its peg went on, stalled, and was marked as frustration (adaptation episodes do not end at
+  success), so the gut learned to avoid what worked.
+
+**Trying to make emotion and the parent pay more** (same battery, ten goals per task):
+- **Joy** (a try whose reward felt like success, 0.99 of `felt_success`, counts as success): 184 (−0.023). Emotion's
+  effect with it: +0.070 [−0.013, +0.153]. Disassemble still lost with the gut (12 vs 21).
+- **Only first-hand frustration strong** (`MU_GUT_LOCAL`: what was felt elsewhere is a gentle prior): 161, −0.100
+  [−0.180, −0.020] against the old gut. Frustration carried over from other tasks helps handle-pull-side (16 → 0
+  without it) and pick-place-wall (11 → 3). Off.
+- **The parent** (`mw_parent`: a child living another life calls when an episode did not feel like success; the full
+  mind shows its good stories of the task and shares its felt instances; 218 calls, 30 tasks, 23,693 instances):
+  186 against the same child alone 180 (+0.020, n.s.), and equal to the two lives' experience pooled (186).
+- **A parent who also points to the goal** (`MU_POINT`): 183. No better.
+- Two lives alone (play and practice seeds 1000 and 3000): 191 and 180, the pipeline's own spread.
+
+**A lead for the weak tasks:** MU feels success in adaptation far more often than it reproduces it. Stick-push: success
+felt in 9 of 10 goals, reproduced in 1 (its belief about the stick, 26–95 cm off); assembly: evaluation succeeds about
+where success was felt; pick-place-wall: 4 goals believe the goal is the hand's, 2 after feeling success.
