@@ -8179,3 +8179,70 @@ development split, goal hidden, ten goals per task, through the first run's mode
 **A lead for the weak tasks:** MU feels success in adaptation far more often than it reproduces it. Stick-push: success
 felt in 9 of 10 goals, reproduced in 1 (its belief about the stick, 26–95 cm off); assembly: evaluation succeeds about
 where success was felt; pick-place-wall: 4 goals believe the goal is the hand's, 2 after feeling success.
+
+### 5.176 Insight: MU explains a success it did not understand, by experiment, and acts only on what replicated: +0.04, and 99% success where it understood (2026-10-22, on the Mac)
+
+**Why.** OBS 5.175: MU often felt success in the adaptation episodes and could not do it again in evaluation. Goals
+from feel explain the reward by one thing's place, and that is not always what made it succeed. Going straight back
+to the place where it felt like success (`MU_REMEMBER`, OBS 5.171) had fixed stick-push and broken the hammer and the
+ring. So an explanation now has to make the success come back before MU believes it.
+
+**The mechanism** (`mw_insight.py`, `MU_INSIGHT=1`). A child's discovery of new means through active experimentation
+(Piaget, sensorimotor stage 5).
+- **What happened.** The first adaptation episode whose reward feels like success (`felt_success`, learned in
+  practice) is kept: what MU was doing at the first such moment (the thing, the verb, where it aimed), where the hand
+  and every thing were, which things it had moved, which it held.
+- **Causes, in order:**
+  1. the same try again;
+  2. each moved thing at its place then (held ones first, then pushed ones);
+  3. all of them together;
+  4. the hand.
+- **Experiments.** Each following adaptation episode tests one cause, brought about with MU's own verbs and nothing
+  else.
+  - The success comes back: confirmed.
+  - It does not: refuted, or left untested if MU never managed to bring the cause about.
+  - An episode in which experiments on the scene's structure ran first (mw_probe) is no test.
+  - A confirmed cause that fails in a later clean episode is doubted again, and the next cause is tested.
+- **Acting on it.** In evaluation, MU brings the confirmed cause about by the verb that brought it back, aimed where it
+  was aimed then. With nothing confirmed, goals from feel decide, as before.
+
+**Four failures found on single goals, each fixed by a rule of experiment, not by tuning** (goals 0–3):
+- A test whose episode was eaten by touching first (350 of 500 steps) counted as a refutation. Now a test only refutes
+  what MU brought about, and tests are not preceded by touch.
+- Assembly confirmed the ring's place, then failed: it was brought there by pushing. Now the verb that brought the
+  success back is used first (carry over).
+- Averaging the places of later successes moved the ring's aim by 0.9 cm, off its peg, and every episode after failed.
+  Now the aim that worked is kept.
+- A faucet half turned by the structure experiments made a try look like the cause, and from a clean start the same
+  try turned it the wrong way. Now experiment episodes are no test, and a cause must replicate.
+
+**Results.** The same practised mind (`battery/mind_full.pkl`), the first run's models, the honest pipeline.
+
+| goals | without insight | with insight | paired difference, 95% CI |
+|---|---|---|---|
+| 0–9 (developed on) | 191/300 = 0.637 | 204/300 = 0.680 | +0.043 [+0.007, +0.083] |
+| **10–19 (frozen code, never seen)** | 185/300 = 0.617 | 195/300 = 0.650 | +0.033 [−0.007, +0.080] |
+| all 200 goals | 0.627 | 0.665 | **+0.038 [+0.010, +0.070]** |
+
+- IQM over (task, goal) runs on goals 10–19: 0.733 → 0.800.
+- On goals 10–19 it won 6 goals and lost 2: assembly 13 → 17, hammer 12 → 15, pick-place-wall 18 → 21, disassemble
+  23 → 24, button-press-wall 15 → 14, stick-push 3 → 3 (one goal won, one lost).
+- Pick-place-wall's lost goals believed the goal was the hand's; insight confirmed the puck at its place.
+
+**Understanding predicts success.** What insight found per goal, and the evaluation episodes that followed (goals 0–19):
+
+| what insight found | goals | evaluation successes |
+|---|---|---|
+| the same try again, confirmed | 58 | 172/174 |
+| a thing at its place, confirmed | 17 | 51/51 |
+| success felt, nothing confirmed | 35 | 39/105 = 0.37 |
+| success never felt | 90 | 137/270 = 0.51 |
+
+Where MU confirmed why it had succeeded, it succeeded in 223 of 225 evaluation episodes. What is left is goals it felt
+success in but could not explain (stick-push mostly: the stick pushed the container, which MU cannot do by hand, and
+success needs the stick held), and goals whose reward never felt like success in adaptation.
+
+**And a correction.** ADR-E67 lists recent partners in the feel (`MU_FEEL_RECENT`) as off, but the code's default
+stayed on. So ML45's test runs (OBS 5.173) and the battery (OBS 5.175) ran with it on. Measured in the honest
+pipeline it is right to leave it on: 191 with it, 183 without (goals 0–9). Its off verdict was measured with the
+simulator.

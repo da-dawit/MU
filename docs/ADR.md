@@ -2134,3 +2134,25 @@ to 0.46.
 3. **The emotion lesion** (`MU_LESION=gut`) is part of every final run: so far −0.013 and −0.040, neither significant.
 4. **Box runs make everything on the box** when the link is slow (`run_queue_mw_v3*.sh`); only results, minds and
    models come back; files over a few hundred KB go up in 100 KB pieces with checksums.
+
+## ADR-E70 — Insight: a success is explained by experiment, and only a cause that replicated is acted on (2026-10-22)
+
+**Context:** OBS 5.175–5.176. MU felt success in adaptation more often than it reproduced it in evaluation. Acting on
+the place where success was felt traded tasks (OBS 5.171).
+
+**Decision:**
+1. **Insight is on** (`MU_INSIGHT=1`, `mw_insight.py`). It was developed on goals 0–9, frozen, and passed on goals
+   10–19 in the same direction. Pooled over 200 goals: +0.038 [+0.010, +0.070].
+2. **The rules of the experiments are part of the method, not parameters:**
+   - a test counts only from a clean episode (no structure experiments first, at least 400 steps to act);
+   - a refutation needs the cause to have been brought about;
+   - a cause must replicate, or it is doubted again;
+   - the aim and the verb that worked are kept as they were.
+3. **Recent partners in the feel stay on** (the code's default): the honest pipeline measured them (191 vs 183). The
+   off verdict in ADR-E67 was measured with the simulator.
+4. **Next:**
+   - measure insight's emotional components by lesion: doubt after a failure to replicate (disappointment), and the
+     felt success that starts it;
+   - insight during practice, and a parent who shares what its insight found;
+   - tool use, for the successes MU felt but could not explain (stick-push).
+   - Any further ML45 test run goes only through a gate fixed in advance on the development split (ADR-E69).

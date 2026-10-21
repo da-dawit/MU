@@ -20,7 +20,7 @@ import numpy as np                                                              
 
 DEV_TEST = ['assembly-v3', 'button-press-v3', 'button-press-wall-v3', 'disassemble-v3', 'faucet-open-v3', 'hammer-v3',
             'handle-pull-side-v3', 'pick-out-of-hole-v3', 'pick-place-wall-v3', 'stick-push-v3']   # seed 2026, 2026-10-20
-SWITCHES = ("MU_LESION", "MU_NO_PLAY", "MU_NO_PRACTICE", "MU_PARENT", "MU_PLAY_SEED", "MU_PRACTICE_SEED", "MU_GUT_LOCAL", "MU_POINT", "MU_SIDES", "MU_FELT_STALL", "MU_AROUND_FIX", "MU_SATISFY", "MU_PATTERN", "MU_FEEL_RECENT", "MU_EVAL_SEARCH", "MU_REMEMBER", "MU_SEARCH_DOWN", "MU_SEARCH_HOLD", "MU_SEARCH_KEEP", "MU_REGRASP", "MU_AROUND_DONE", "MU_AROUND_KEEP", "MU_REAL_EXPERIMENT", "MU_TARGETED", "MU_TOUCH_WAY", "MU_FEEL_LEVEL", "MU_FEEL_TURN", "MU_FEEL_CELLS", "MU_FEEL_TWO", "MU_AROUND",
+SWITCHES = ("MU_LESION", "MU_NO_PLAY", "MU_NO_PRACTICE", "MU_PARENT", "MU_PLAY_SEED", "MU_PRACTICE_SEED", "MU_GUT_LOCAL", "MU_POINT", "MU_SIDES", "MU_FELT_STALL", "MU_AROUND_FIX", "MU_SATISFY", "MU_PATTERN", "MU_FEEL_RECENT", "MU_INSIGHT", "MU_INSIGHT_DOUBT", "MU_EVAL_SEARCH", "MU_REMEMBER", "MU_SEARCH_DOWN", "MU_SEARCH_HOLD", "MU_SEARCH_KEEP", "MU_REGRASP", "MU_AROUND_DONE", "MU_AROUND_KEEP", "MU_REAL_EXPERIMENT", "MU_TARGETED", "MU_TOUCH_WAY", "MU_FEEL_LEVEL", "MU_FEEL_TURN", "MU_FEEL_CELLS", "MU_FEEL_TWO", "MU_AROUND",
             "MU_STORY", "MU_END")
 _MIND = None
 
@@ -85,7 +85,11 @@ def meta_test(job):
     u = pool.envs[0].unwrapped; g = feel.guess(); pool.close()
     bel = (g[0], round(float(np.linalg.norm(g[1] - u._target_pos)), 3)) if g else (None, -1.0)
     felt = round(float(max(feel.R)) if feel.R else 0.0, 2)   # the best reward felt in adaptation (10: success)
-    return task, seed, ev, bel + (felt,), time.time() - t0
+    ins = feel.insight                                     # what insight found: "-" no success to explain, "?n" n
+    why = "-" if ins is None or ins.snap is None else \
+        "?%d" % len(ins.log) if ins.confirmed is None else "%s%s" % (ins.confirmed[0], "" if ins.confirmed[1] is None
+                                                                      else ins.confirmed[1])   # causes refuted
+    return task, seed, ev, bel + (felt, why), time.time() - t0
 
 
 def main():
@@ -123,7 +127,7 @@ def main():
     for t in tasks:
         v = [x for s in sorted(res[t]) for x in res[t][s][0]]; allv += v
         say(f"   {t:22s} evaluation {sum(v)}/{len(v)}; per goal {''.join(str(sum(res[t][s][0])) for s in sorted(res[t]))}; "
-            f"believed (about, error m, best felt): {[res[t][s][1] for s in sorted(res[t])]}")
+            f"believed (about, error m, best felt, insight): {[res[t][s][1] for s in sorted(res[t])]}")
     say(f"\n== dev-test, goals hidden: {sum(allv)}/{len(allv)} evaluation episodes = {np.mean(allv):.3f} "
         f"({time.time() - t0:.0f} s)")
 

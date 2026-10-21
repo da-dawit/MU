@@ -107,6 +107,7 @@ class Feel:
         self.won_try = None                                   # ... and the try that brought it: verb, aim, about what
         self.told = None                                      # where a parent pointed: the goal's place, if shown
         self.search = None                                    # the near-miss search, across evaluation episodes
+        self.insight = None                                   # a success to explain, by experiment (mw_insight)
 
     def know(self, constrained):
         """Which things move only along a path (from MU's thought experiments)."""

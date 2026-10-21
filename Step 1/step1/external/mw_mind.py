@@ -128,6 +128,10 @@ POINT = _os.environ.get("MU_POINT", "0") == "1"   # in practice, the parent poin
 REMEMBER = _os.environ.get("MU_REMEMBER", "0")   # what felt like success, MU does again (below): "place" goes where
                                                   # the thing was then; "try" repeats the try (verb and aim); "0" off
 WON = 0.99                      # ... felt like success: a reward this close to what success felt like in practice
+INSIGHT = _os.environ.get("MU_INSIGHT", "1") == "1"   # a success MU did not understand is explained by
+                                                     # experiment, and only a cause that replicated is acted on
+                                                     # (mw_insight, OBS 5.176: +0.038 [+0.010, +0.070], 200 goals)
+TEST_FULL = 400                 # ... an episode with fewer steps left than this to act is no fair test
 RESTS = {"goal_level", "goal_raised", "goal_sunken", "goal_inside"}   # the goal rests on something: set things down
 
 
@@ -454,6 +458,7 @@ class MWMind:
             np.asarray(O, np.float64).reshape(1, -1).copy()
         g = self.see(pool, i); P = np.stack([_pos(u, j) for j in range(g.n)])
         key0 = tuple(np.round(P.ravel(), 2))
+        probed = key0 in self.probing and felt_reward            # (things moved before MU acts: no fair test)
         if key0 in self.probing and felt_reward:                 # experiments under way: go on with them first
             pr = self.probing[key0]
             feel_it = (lambda O_, R: feel.sense(O_[0, 0:3], np.stack([_pos(u, j) for j in range(g.n)]), R, O_[0, 3])) \
@@ -468,6 +473,14 @@ class MWMind:
         if feel is not None:
             feel.know({j for j in range(g.n) if g.has("constrained", j)})
         cache = {}
+        ins = None                                                       # a success to explain (mw_insight)
+        if INSIGHT and feel is not None:
+            if getattr(feel, "insight", None) is None:
+                from step1.external.mw_insight import Insight
+                feel.insight = Insight(g.n)
+            ins = feel.insight
+            ins.episode_start(felt_reward)
+        start = [P]                                                      # where things were when the episode began
 
         def tries_for(k):                                                # the ways k's structure lets it move
             if k not in cache:
@@ -519,7 +532,14 @@ class MWMind:
             feel.explored[k] = feel.explored.get(k, 0) + REAIM
             return k, tgt
 
+        def explained():
+            """(who, where) from insight (mw_insight): the cause under test, or the one confirmed; else None."""
+            return ins.target(np.stack([_pos(u, j) for j in range(g.n)])) if ins is not None else None
+
         def aim(done=False):
+            got = explained()
+            if got is not None:                                          # an experiment, or acting on what it
+                return got[0], got[1] + (0 if felt_reward else search["off"])   # found: no feeling around
             if felt_reward and feel is not None:                         # a thing not yet moved might be what the
                 untried = [k for k in movable if feel.count[k] < MIN_VOTES and feel.explored.get(k, 0) < TRY_THING]
                 if untried:                                              # goal is about: go and move it
@@ -576,6 +596,9 @@ class MWMind:
             O_now[0] = O_
             if felt_reward and feel is not None and self.felt_success and R >= WON * self.felt_success:
                 feel.won_at = (O_[0, 0:3].copy(), np.stack([_pos(u, j) for j in range(g.n)]))   # it felt like success
+            if felt_reward and ins is not None:
+                ins.see(O_[0, 0:3], np.stack([_pos(u, j) for j in range(g.n)]), start[0], R,
+                        WON * self.felt_success if self.felt_success else None)
             if felt_reward and feel is not None:
                 feel.sense(O_[0, 0:3], np.stack([_pos(u, j) for j in range(g.n)]), R, O_[0, 3],
                            np.stack([O_[0, MO.OBJ[j][1]] for j in range(g.n)]) if g.n <= len(MO.OBJ) else None)
@@ -587,6 +610,8 @@ class MWMind:
             for j in range(g.n):                                         # a thing at rest rests on something
                 fmap.add(P[j][:2], P[j][2] - (0.02 if P[j][2] > 0.02 else P[j][2]))
             got = feel.guess() if feel is not None and felt_reward else None
+            if ins is not None and ins.target(P) is not None:            # insight: a test re-enacts what MU did,
+                got = None                                               # and a cause found needs no feeling for
             if got is not None and got[0] != "hand" and budget > TOUCH_SPARE and \
                     (not len(fmap) or np.min(np.linalg.norm(fmap.P - got[1][None, :2], axis=1)) > TOUCH_NEAR):
                 used = touch(pool, i, fmap, places_to_touch(P[got[0]], got[1], n_way=TOUCH_WAY),
@@ -598,18 +623,26 @@ class MWMind:
         def search_next():
             """The verb is done where MU believed the goal is, and the episode did not end: a near miss. The next place
             near the belief to try, or None when all have been tried."""
-            got = feel.guess() if feel is not None else None
+            mine = explained()
+            got = mine or (feel.guess() if feel is not None else None)
             if got is None:
                 return None
             offs = near(got[0])
             if search["i"] >= len(offs):
                 return None
             search["off"] = offs[search["i"]]; search["i"] += 1
-            return place(got[0], got[1]) + search["off"]
+            return (got[1] if mine is not None else place(got[0], got[1])) + search["off"]
         won = (lambda t_: setattr(feel, "won_try", t_)) if felt_reward and feel is not None and REMEMBER == "try" and \
             self.felt_success else None
         prefer = feel.won_try["verb"] if REMEMBER == "try" and not felt_reward and feel is not None and \
             feel.won_try is not None else None
+        if ins is not None and ins.verb() is not None:                   # how the cause was brought about (or,
+            prefer = ins.verb()                                          # testing the same try again, that try's)
+        if ins is not None and felt_reward and self.felt_success:        # the try of each moment of felt success
+            won = (lambda t_, f_=won: (ins.by(t_), f_ and f_(t_)))
+        clean = budget >= TEST_FULL and not probed                       # a fair test: nothing moved first, and
+                                                                         # the steps to act
+        start[0] = np.stack([_pos(u, j) for j in range(g.n)])           # (after experiments and touch)
         out = self._episode(pool, i, O, g, aim, sense, budget, watch, stop=not felt_reward, scene=scene_key,
                             search_next=search_next if EVAL_SEARCH and not felt_reward else None, on_won=won,
                             prefer=prefer,
@@ -617,6 +650,8 @@ class MWMind:
                             else None)
         if feel is not None:
             feel.end_episode()
+        if ins is not None:
+            ins.episode_end(clean)
         if SEARCH_KEEP and not felt_reward and feel is not None and out["success"]:
             feel.search.update(i=snapshot["i"], off=snapshot["off"])     # it worked: the same again next time
         return out
