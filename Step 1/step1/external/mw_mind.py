@@ -64,6 +64,7 @@ VERBS = {"press": [("press", "target")], "carry": [("grasp", "target"), ("carry"
 KINDS = ("free", "constrained", "fixed", "liftable", "unliftable")
 SETTLE = 0.02                   # a thing is still below this speed (m/s): after a failed try MU waits for it
 import os as _os
+LESION = _os.environ.get("MU_LESION", "")    # "gut": MU without its gut's feelings about approaches (the emotion lesion)
 STORY = _os.environ.get("MU_STORY", "best")    # the episode's story: its best try, or (ablation) its last
 END = _os.environ.get("MU_END", "felt")        # imagining the end: "sim" (the simulator's geometry), "felt" (what
                                                # MU has felt by touch, mw_felt: nothing from the simulator) or "off"
@@ -373,6 +374,8 @@ class MWMind:
         for verb, (sc, st) in best.items():
             v, mass, _ = self.gut.value(felt(g, k, w, verb, fresh)[None])
             v, near = float(v[0]), float(min(1.0, mass[0]))
+            if LESION == "gut":                          # emotion lesioned: no felt value of an approach (no somatic
+                v, near = 0.0, 0.0                       # marker, no remembered frustration); all else the same
             out.append((sc + (MARK * v * near if v < 0 else self.gut_w * v * near), st))
         return sorted(out, key=lambda x: -x[0])
 

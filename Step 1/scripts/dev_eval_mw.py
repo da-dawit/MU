@@ -20,16 +20,18 @@ import numpy as np                                                              
 
 DEV_TEST = ['assembly-v3', 'button-press-v3', 'button-press-wall-v3', 'disassemble-v3', 'faucet-open-v3', 'hammer-v3',
             'handle-pull-side-v3', 'pick-out-of-hole-v3', 'pick-place-wall-v3', 'stick-push-v3']   # seed 2026, 2026-10-20
-SWITCHES = ("MU_SIDES", "MU_FELT_STALL", "MU_AROUND_FIX", "MU_SATISFY", "MU_PATTERN", "MU_FEEL_RECENT", "MU_EVAL_SEARCH", "MU_REMEMBER", "MU_SEARCH_DOWN", "MU_SEARCH_HOLD", "MU_SEARCH_KEEP", "MU_REGRASP", "MU_AROUND_DONE", "MU_AROUND_KEEP", "MU_REAL_EXPERIMENT", "MU_TARGETED", "MU_TOUCH_WAY", "MU_FEEL_LEVEL", "MU_FEEL_TURN", "MU_FEEL_CELLS", "MU_FEEL_TWO", "MU_AROUND",
+SWITCHES = ("MU_LESION", "MU_SIDES", "MU_FELT_STALL", "MU_AROUND_FIX", "MU_SATISFY", "MU_PATTERN", "MU_FEEL_RECENT", "MU_EVAL_SEARCH", "MU_REMEMBER", "MU_SEARCH_DOWN", "MU_SEARCH_HOLD", "MU_SEARCH_KEEP", "MU_REGRASP", "MU_AROUND_DONE", "MU_AROUND_KEEP", "MU_REAL_EXPERIMENT", "MU_TARGETED", "MU_TOUCH_WAY", "MU_FEEL_LEVEL", "MU_FEEL_TURN", "MU_FEEL_CELLS", "MU_FEEL_TWO", "MU_AROUND",
             "MU_STORY", "MU_END")
 _MIND = None
 
 
-def build(path, valence):
-    """Play, then practice, in the dev-train tasks; the practised mind is saved to `path`."""
+def build(path, valence, train="dev", only=None):
+    """Play, then practice, in the dev-train tasks (train "dev") or in all 45 of ML45's training tasks ("all", for ML45's
+    test tasks); the practised mind is saved to `path`."""
     import metaworld.env_dict as ED
     from step1.external import mw_mind as MM
-    dev_train = [t for t in ED.ML45_V3["train"] if t not in DEV_TEST]
+    dev_train = [t for t in ED.ML45_V3["train"] if train == "all" or t not in DEV_TEST]
+    dev_train = only.split(",") if only else dev_train                 # (a rehearsal: a few tasks)
     mem, gut, n = MM.grow(dev_train); mind = MM.MWMind(mem, gut, valence=valence); ps = MM.practice(mind, dev_train)
     pickle.dump((mind.memory, mind.gut, mind.felt_success), open(path, "wb"))
     return n, ps
@@ -82,6 +84,9 @@ def main():
     ap.add_argument("--tasks", default=",".join(DEV_TEST))
     ap.add_argument("--models", default=None, help="folder with objworld.pt and hand.pt: see through them, not the "
                                                    "simulator (real experiments, paid for, where they are unsure)")
+    ap.add_argument("--train", default="dev", choices=["dev", "all"], help="the tasks MU plays and practises in")
+    ap.add_argument("--build-only", action="store_true", help="only play and practise, and save the mind")
+    ap.add_argument("--train-tasks", default=None, help="(rehearsal) play and practise only in these tasks")
     a = ap.parse_args()
     cfg = " ".join(f"{k}={os.environ[k]}" for k in SWITCHES if k in os.environ) or "defaults"
     out = open(a.out, "w"); say = lambda s: (print(s, flush=True), out.write(s + "\n"), out.flush())
@@ -89,7 +94,10 @@ def main():
         f"seeing through {'learned models ' + a.models if a.models else 'the simulator'}")
     t0 = time.time()
     if not os.path.exists(a.mind):
-        n, ps = build(a.mind, a.valence); say(f"# played {n} steps, practised {ps} steps ({time.time() - t0:.0f} s)")
+        n, ps = build(a.mind, a.valence, a.train, a.train_tasks)
+        say(f"# played {n} steps, practised {ps} steps in the {a.train} training tasks ({time.time() - t0:.0f} s)")
+    if a.build_only:
+        return
     tasks = a.tasks.split(",")
     jobs = [(t, s, a.valence) for t in tasks for s in range(a.first, a.first + a.goals)]
     res = {t: {} for t in tasks}
