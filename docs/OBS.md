@@ -8280,3 +8280,25 @@ the full MU (OBS 5.176).
   - box-close stays at 0: its reward never felt like success in run 2;
   - the total is at least run 2's 0.520.
 - All three runs are reported.
+
+**Result (run 3, on the Mac, 2026-10-22).** The code's checksums matched the registration.
+
+| ML45 test task | run 2 (box) | insight off (Mac) | **insight on, run 3** | insight on, gut lesioned |
+|---|---|---|---|---|
+| bin-picking | 8/30 | 7/30 | **22/30** | |
+| box-close | 0/30 | 0/30 | 0/30 | |
+| hand-insert | 30/30 | 30/30 | 30/30 | |
+| door-lock | 27/30 | 27/30 | 27/30 | |
+| door-unlock | 13/30 | 16/30 | 16/30 | |
+| **all** | 78/150 = 0.520 | 80/150 = 0.533 | **95/150 = 0.633** | 97/150 = 0.647 |
+
+- **Insight on the never-seen test tasks, paired with the same mind, models and machine: +0.100 [+0.040, +0.160].**
+  IQM over (task, goal) runs 0.564 → 0.756.
+- All three predictions held. In bin-picking, insight confirmed a cause in 7 goals: the same try in 4, the cube at
+  its place in 3. Box-close never felt success. Door-unlock never felt success either (best 9.73 of 9.9), so it is
+  unchanged.
+- The Mac reproduces the box: insight off 0.533 against run 2's 0.520 (+0.013 [−0.027, +0.060]).
+- The gut lesion here is at test time only (the same practised mind, its felt values ignored). 0.647, no
+  difference. On the development split, where the lesion holds through play and practice, it costs 0.067 (OBS 5.177).
+- Published meta-test success on ML45: about 0.40 at best (MAML 39.9, RL² 33.3, PEARL 22.0, about 400M steps;
+  hierarchical transformers about 40 at 50M). MU: 0.633 after about 250,000 steps of play and practice.

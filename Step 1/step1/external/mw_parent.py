@@ -19,10 +19,15 @@ mu_parent for CausalWorld). MU is Dawit Chun's idea.
 from __future__ import annotations
 
 import copy
+import os
 
 import numpy as np
 
 from step1.external import mu_story as MS
+
+
+REFER = os.environ.get("MU_PARENT_REFER", "1") == "1"   # the parent also shares its felt instances (its fears and
+                                                       # likings); 0: it only shows its good stories (OBS 5.179)
 
 
 class MWParent:
@@ -68,7 +73,7 @@ class MWParent:
         self.calls += 1
         n = self.show(child.memory, task)
         g, k, w = out.get("scene"), out.get("target"), out.get("way")
-        if g is None or k is None or w is None:
+        if g is None or k is None or w is None or not REFER:
             return n, 0
         X = [MM.felt(g, k, w, v, fr) for v in MM.VERBS for fr in (True, False)]
         return n, self.refer(child.gut, X)
