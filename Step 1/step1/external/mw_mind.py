@@ -65,6 +65,7 @@ KINDS = ("free", "constrained", "fixed", "liftable", "unliftable")
 SETTLE = 0.02                   # a thing is still below this speed (m/s): after a failed try MU waits for it
 import os as _os
 STORY = _os.environ.get("MU_STORY", "best")    # the episode's story: its best try, or (ablation) its last
+END = _os.environ.get("MU_END", "sim")         # imagining the end: "sim" (the simulator's geometry) or "off"
 AROUND_ON = _os.environ.get("MU_AROUND", "0") == "1"   # a way around at an impasse: off (it costs more than it gains, OBS 5.166)
 REAIM = 20                      # steps between thinking again about where a hidden goal is
 FEEL_AROUND = 0.03              # in adaptation, MU feels this far each way around where it believes the goal is (m)
@@ -182,18 +183,18 @@ def play(pool, worlds, memory=None, gut=None, task=None, log=None, seed=0):
     return memory, gut, steps
 
 
-def grow(tasks, seed=1000, memory=None, gut=None, log=None):
+def grow(tasks, seed=1000, memory=None, gut=None, log=None, recorder=None):
     """Reward-free play in one scene of each task, a scene MU is never tested in (`seed`). Returns the memory, the gut
-    and the steps play took."""
+    and the steps play took. recorder: an mw_record.Record that writes every step down."""
     from step1.external.mw_pool import MWPool
     steps = 0
     for j, task in enumerate(tasks):
-        pool = MWPool(1, task, seed=seed); pool.reset([seed])
+        pool = MWPool(1, task, seed=seed); pool.recorder = recorder; pool.reset([seed])
         memory, gut, n = play(pool, [0], memory, gut, log=log, seed=seed + j); steps += n; pool.close()
     return memory, gut, steps
 
 
-def practice(mind, tasks, seed=2000, episodes=10, log=None):
+def practice(mind, tasks, seed=2000, episodes=10, log=None, recorder=None):
     """MU practises tasks with the goal hidden and the reward felt, as the ML benchmarks' meta-training tasks are used:
     counted experience, one task drawn for each. Its memory and gut grow, and it learns what doing a task well feels
     like (the best reward it felt in the better part of its practice: `felt_success`). Searching wider when a task
@@ -203,7 +204,8 @@ def practice(mind, tasks, seed=2000, episodes=10, log=None):
     from step1.external.mw_pool import MWPool
     best, steps = [], 0
     for j, task in enumerate(tasks):
-        pool = MWPool(1, task, seed=seed + j, goal_hidden=True); pool.reset([seed + j]); pool.hold_task(); feel = None
+        pool = MWPool(1, task, seed=seed + j, goal_hidden=True); pool.recorder = recorder; pool.reset([seed + j])
+        pool.hold_task(); feel = None
         for e in range(episodes):
             O, _ = pool.reset([seed + j]); feel = feel or Feel(pool.layout.n_obj)
             steps += mind.live(pool, 0, feel, O[0], felt_reward=True)["steps"]
@@ -224,6 +226,23 @@ class MWMind:
         self.felt_success = felt_success    # what doing a task well has felt like (learned in practice), or None
         self.valence = valence              # how a try with the reward felt is judged: "progress" toward the aim, or
                                             # "felt": the best reward it brought, against what success feels like
+        self.models = None                  # (world, hand): MU's learned models (mw_imagine); None: the simulator
+        self.real_probes = 0; self.real_steps = 0   # experiments made for real because imagination was unsure
+
+    def see(self, pool, i):
+        """The scene's structure: imagined in MU's learned models when it has them and they agree; otherwise found by
+        experiments in the scene itself (counted: real_probes, real_steps). Without models, the simulator stands in
+        for imagination (mw_probe)."""
+        if self.models is None:
+            return probe_world(pool, i)
+        from step1.external import mw_imagine as MI
+        u = pool.envs[i].unwrapped; O, S = pool._last[i]
+        ob = MO.objects(O, S, n_obj=pool.layout.n_obj)
+        g, sure, _ = MI.probe_learned(*self.models, ob["movable"][0], ob["tips"][0])
+        if sure:
+            return g
+        g = probe_world(pool, i); self.real_probes += 1; self.real_steps += g.steps
+        return g
 
     def candidates(self, g, k, w, fresh=True):
         """One sentence per verb, best first. A verb's sentence comes from the story that best maps onto object k by
@@ -260,7 +279,7 @@ class MWMind:
         u = pool.envs[i].unwrapped
         O = pool._hide(np.asarray(u._get_obs(), np.float64)[None].copy()) if O is None else \
             np.asarray(O, np.float64).reshape(1, -1).copy()
-        goal = O[0, MO.GOAL].copy(); g = probe_world(pool, i); P = np.stack([_pos(u, j) for j in range(g.n)])
+        goal = O[0, MO.GOAL].copy(); g = self.see(pool, i); P = np.stack([_pos(u, j) for j in range(g.n)])
         movable = [j for j in range(g.n) if not g.has("fixed", j)] or list(range(g.n))
         k = min(movable, key=lambda j: np.linalg.norm(P[j] - goal))           # what the goal is about (see above)
         return self._episode(pool, i, O, g, lambda: (k, goal), None, budget, watch, stop=True)
@@ -275,7 +294,7 @@ class MWMind:
         u = pool.envs[i].unwrapped
         O = pool._hide(np.asarray(u._get_obs(), np.float64)[None].copy()) if O is None else \
             np.asarray(O, np.float64).reshape(1, -1).copy()
-        g = probe_world(pool, i); P = np.stack([_pos(u, j) for j in range(g.n)])
+        g = self.see(pool, i); P = np.stack([_pos(u, j) for j in range(g.n)])
         movable = [j for j in range(g.n) if not g.has("fixed", j)] or list(range(g.n))
         if feel is not None:
             feel.know({j for j in range(g.n) if g.has("constrained", j)})
@@ -357,7 +376,8 @@ class MWMind:
             if who_ == "hand" or k is None:
                 g, w = g0, np.zeros(3); return
             p = _pos(u, k); D = goal_ - p; w = way(D / max(np.linalg.norm(D), 1e-9), p, pool.body)
-            rel, n_ = goal_relations(pool, i, k, goal_); placed += n_; g = with_goal(g0, k, rel)
+            rel, n_ = goal_relations(pool, i, k, goal_) if END == "sim" else ({}, 0)   # imagine the end (MU_END)
+            placed += n_; g = with_goal(g0, k, rel)
             via_[0] = None
         situation(who, goal)
         while t < budget and not (won and stop):

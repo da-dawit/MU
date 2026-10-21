@@ -89,11 +89,15 @@ def _act_in_place(pool, i, k, sentence, goal, steps, first_at=None, rest=None, w
     pos = lambda: np.asarray(u._get_pos_objects())[3 * k:3 * k + 3].copy()
     base = (lambda t: rest[min(t, len(rest) - 1), k]) if rest is not None else (lambda t, p0=pos(): p0)
     ex = Executor(sentence, {"target": k}, rests=rests, via=via); n = 0; first = None
+    O = np.asarray(u._get_obs(), np.float64).copy(); S = {key: v[None] for key, v in pool.sense_one(i).items()}
     for n in range(1, steps + 1):
-        O = np.asarray(u._get_obs(), np.float64).copy(); O[36:39] = goal
-        S = {key: v[None] for key, v in pool.sense_one(i).items()}
-        A = ex.act(MO.objects(O[None], S, n_obj=pool.layout.n_obj), S)
+        Og = O.copy(); Og[36:39] = goal                                  # the executor's view: the goal it is given
+        A = ex.act(MO.objects(Og[None], S, n_obj=pool.layout.n_obj), S)
         u.set_xyz_action(A[0, :3]); u.do_simulation([A[0, 3], -A[0, 3]], n_frames=u.frame_skip)
+        O2 = np.asarray(u._get_obs(), np.float64).copy(); S2 = {key: v[None] for key, v in pool.sense_one(i).items()}
+        if pool.recorder is not None:                                    # MU's experience, written down
+            pool.recorder.add(pool, O[None], S, A[0], O2[None], S2)
+        O, S = O2, S2
         if watch is not None:
             watch(u, n)
         d = pos() - base(n)

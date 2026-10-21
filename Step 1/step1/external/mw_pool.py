@@ -56,6 +56,8 @@ class MWPool:
         self.static = {m.body("world").id} | ({m.body("tablelink").id} if self._has(m, "tablelink") else set())
         self.body = (np.asarray(u.data.xpos[m.body(BASE).id]).copy() if self._has(m, BASE) else np.zeros(3))  # felt
         self.layout = None
+        self.recorder = None                       # mw_record.Record: when set, every step is written down
+        self._last = {}                            # per world: (O, S) after its latest step
 
     @staticmethod
     def _has(m, name):
@@ -149,24 +151,37 @@ class MWPool:
             self.layout = MWLayout(self.task, int(present(O).any(0).sum()), self.goal_hidden)
         self.objs = [self._objects_of(e.unwrapped) for e in self.envs]
         self.layout.obj_bodies = [sorted(int(b) for b in g) for g in self.objs[0]]
-        return O, self._sense()
+        S = self._sense()
+        self._last = {i: (O[i:i + 1].copy(), {k: v[i:i + 1] for k, v in S.items()}) for i in range(self.n)}
+        return O, S
 
     def step(self, A, sense=False):
         out = [e.step(np.asarray(a, np.float32)) for e, a in zip(self.envs, np.asarray(A))]
         O = self._hide(np.stack([np.asarray(o[0], np.float64) for o in out]))
+        if self.recorder is not None or sense:
+            S_ = self._sense()
+            for i in range(self.n):
+                Si = {k: v[i:i + 1] for k, v in S_.items()}
+                if self.recorder is not None and i in self._last:
+                    self.recorder.add(self, *self._last[i], np.asarray(A)[i], O[i:i + 1], Si)
+                self._last[i] = (O[i:i + 1].copy(), Si)
         R = np.array([o[1] for o in out], np.float32)
         done = np.array([bool(o[2] or o[3]) for o in out])
         info = [dict(o[4]) for o in out]
         for d_ in info:                                     # CausalWorld's name for success, for MU's scripts
             d_["fractional_success"] = float(d_.get("success", 0.0))
-        return (O, R, done, info, self._sense()) if sense else (O, R, done, info)
+        return (O, R, done, info, S_) if sense else (O, R, done, info)
 
     def step_one(self, i, a):
         """One step of world i alone: (O (1, 39), R, done, info, S), with the world axis kept."""
         o, r, term, trunc, info = self.envs[i].step(np.asarray(a, np.float32))
         O = self._hide(np.asarray(o, np.float64)[None].copy())
         info = dict(info); info["fractional_success"] = float(info.get("success", 0.0))
-        return O, float(r), bool(term or trunc), info, {k: v[None] for k, v in self.sense_one(i).items()}
+        S = {k: v[None] for k, v in self.sense_one(i).items()}
+        if self.recorder is not None and i in self._last:
+            self.recorder.add(self, *self._last[i], a, O, S)
+        self._last[i] = (O.copy(), S)
+        return O, float(r), bool(term or trunc), info, S
 
     def hold_task(self, hold=True):
         """Keep each world's task (its objects' places and its goal) through later resets, as the meta-test protocol

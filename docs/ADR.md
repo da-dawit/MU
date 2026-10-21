@@ -1988,3 +1988,47 @@ is about, from the reward, within the meta-test protocol's ten adaptation episod
 - Consecutive moments only. These were fragile: a change of grip or a lift bonus between them corrupts the vote.
 - The place of the highest reward. The reward is flat over the goal's whole radius, so the first point that reached it
   is up to 5 cm off.
+
+## ADR-E64 — MU's own learned models on the Sawyer: reuse CausalWorld's, poke in imagination, and touch to find out what imagination cannot know (2026-10-21)
+
+**Dawit:** *"anything else to fix before box?"*
+
+**Context.** Every result on the Sawyer so far had MU's thought experiments answered by the simulator (OBS 5.160–5.166).
+The box run must replace that with MU's own learned models. Three facts shaped the decision:
+1. **The CausalWorld models fit unchanged.** They are object-centric (`cw_objworld.ObjectWorld`, `HandWorld`), and MU's
+   view of the Sawyer was built in their format (mw_objects: objects as 16 numbers, three fingertip points).
+2. **Long imagined rollouts diverge.** In a rehearsal, imagining the grammar's whole approach (160 steps) compounded
+   the model's errors until predictions exploded. Nothing touches the thing until the end anyway.
+3. **A learned model cannot see a hidden joint.** It knows a thing by its felt shape, place and motion. A drawer's
+   handle and a puck can look alike, so in a scene never seen it cannot know the handle slides only one way until
+   something pushes it.
+
+**Decision:**
+1. **Record:** `mw_record` writes every step MU takes in the world model's format (mov, fix, tips, cmd, mov2, tips2):
+   play, practice, and its experiments. The hand's command is the action times 1 cm. The pads also close or open along
+   the line between them.
+2. **Imagine short and local:** `mw_imagine.probe_learned`. The probes are pokes with the hand imagined in place, as in
+   CausalWorld (mu_probe):
+   - the closed hand just behind the thing, pushed 15 steps, eight ways and down;
+   - or the pads around it, squeezed and lifted.
+   The same rules read the outcome as with the simulator. A member predicting a thing moving more than 5 cm in a step
+   is not believed.
+3. **Sure or try for real:** every member imagines every poke. If they agree on what the thing is, MU trusts
+   imagination; if not, it experiments in the scene itself (counted steps). Infants learn hidden joints this way, by
+   touching.
+4. **The scene's solids by touch** (`mw_felt`, prototype): lowering the open hand at places gives a felt height map.
+   A wall in the way is found from it. A goal inside a cabinet is not (a height map felt from above has no overhangs),
+   so the first box run keeps the simulator's geometry for imagining the end (`MU_END=sim`) and measures with it off.
+5. **The box queue** (`run_queue_mw_learn.sh`, `launch_mw_learn.sh`, `watch_mw.sh`):
+   - collect play and practice in the 35 dev-train scenes;
+   - train both models;
+   - measure prediction in never-played scenes;
+   - measure imagined structure against the simulator's;
+   - run the hidden-goal development split, seeing through the learned models and, from the same mind, through the
+     simulator.
+   At most four heavy processes; one W&B stream; pull at every stage. Rehearsed end to end on the Mac in 28 s with
+   tiny settings (`collect_mw.py`, `eval_mw_learned.py`).
+
+**Risk measured first:** the ensemble's agreement must mean something. In the rehearsal, a model trained 50 steps was
+"sure" and wrong. The box run reports how often "sure" is right; if it is overconfident, novelty (unlike any thing played
+with) must also send MU to try for real.

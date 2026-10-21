@@ -7725,3 +7725,25 @@ optimistic).
 **Lesson for the method:** every addition must be measured against the whole pipeline on held-out tasks, at a sample
 size that can tell, before it is kept. Ideas that help their target task can cost more elsewhere, through the shared
 memory that all tasks recall from.
+
+### 5.167 Ready for the box: MU's learned models on the Sawyer, recorded, imagined, and rehearsed end to end (2026-10-21, on the Mac)
+
+Built for the first box run on Meta-World (ADR-E64); local checks only, in seconds:
+- `check_mw_learn.py` 2/2:
+  - every step MU takes is recorded in cw_objworld's format (5,856 transitions from one scene), and the reused world and
+    hand models learn from it (loss 1.8 → 0.75 in 60 steps);
+  - a wall in the way is found by touch (a felt height map), with no geometry given.
+  - Known limit, printed: a goal inside a cabinet is not.
+- **Imagined probes** (`mw_imagine.probe_learned`), as short pokes with the hand in place: 450 imagined steps per thing,
+  in 0.03 s. Imagining the grammar's whole approach diverged and was dropped.
+- **The pipeline rehearsed** (collect 2 tasks, train 50 steps, all three questions): 28 s, every output written. With 50
+  steps of training the models explained 77% of the objects' motion and 92% of the hand's departure from its commands
+  in a scene never played. They read the puck's structure wrong while all members agreed: the first thing the box run
+  must measure is whether "sure" means right.
+- **The box run, estimated:**
+  - set up 5 min;
+  - collect about 12 min (35 scenes, play and 10 practice episodes each);
+  - train about 10 min (both models in parallel);
+  - questions 1–2 about 3 min;
+  - the development split twice (learned, and simulator from the same mind) about 15 min at four processes.
+  About an hour. The models are small, so CPU cores matter more than the GPU.
