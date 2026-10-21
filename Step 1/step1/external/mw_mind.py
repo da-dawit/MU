@@ -67,6 +67,12 @@ import os as _os
 STORY = _os.environ.get("MU_STORY", "best")    # the episode's story: its best try, or (ablation) its last
 END = _os.environ.get("MU_END", "sim")         # imagining the end: "sim" (the simulator's geometry) or "off"
 AROUND_ON = _os.environ.get("MU_AROUND", "0") == "1"   # a way around at an impasse: off (it costs more than it gains, OBS 5.166)
+FELT_STALL = _os.environ.get("MU_FELT_STALL", "0") == "1"   # an unended episode: a stall near the goal is no failure
+                                                             # (off: it cost 13 of 120 on the dev split, OBS 5.170)
+ARRIVED = 0.9                   # ... near: the try closed this share of the way to where MU believes the goal is
+FELT_SUCCESS = 0.95             # valence "success": a try that felt this close to what success feels like succeeded
+SIDES_ON = _os.environ.get("MU_SIDES", "0") == "1"   # press learns its side by trial and error, for each thing (OBS
+                                                       # 5.170; off: 139 -> 122 of 240 on the dev split)
 REAIM = 20                      # steps between thinking again about where a hidden goal is
 FEEL_AROUND = 0.03              # in adaptation, MU feels this far each way around where it believes the goal is (m)
 AROUND = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
@@ -100,6 +106,13 @@ def ways(g, k, p, body):
         t, s, z = _frame(p, body)
         return [t, -t, s, -s, z]
     return []
+
+
+SIDES = [np.array([math.cos(2 * math.pi * j / 8), math.sin(2 * math.pi * j / 8), 0.0]) for j in range(8)] + \
+    [np.array([0.0, 0.0, -1.0]), np.array([0.0, 0.0, 1.0])]      # the sides a press may come from, besides behind
+PRIOR, PRIOR_MASS = 0.2, 1.0    # a press from behind is worth PRIOR before it is felt, as if felt PRIOR_MASS times (a
+                                # push from behind is how a thing is sent somewhere); another side, what behind is felt
+                                # to be worth (within +-PRIOR) less PRIOR times how far it stands from behind (0 to 2)
 
 
 def felt(g, k, w, verb, fresh=True):
@@ -233,11 +246,13 @@ class MWMind:
         self.purpose_w, self.good, self.gut_w = purpose_w, good, gut_w
         self.aspiration = aspiration        # widen the search when a task feels short of this (off: OBS 5.165)
         self.felt_success = felt_success    # what doing a task well has felt like (learned in practice), or None
-        self.valence = valence              # how a try with the reward felt is judged: "progress" toward the aim, or
-                                            # "felt": the best reward it brought, against what success feels like
+        self.valence = valence              # how a try with the reward felt is judged: "progress" toward the aim,
+                                            # "felt": the best reward it brought, against what success feels like, or
+                                            # "success": progress, but a try that felt like success succeeded
         self.models = None                  # (world, hand): MU's learned models (mw_imagine); None: the simulator
         self.real_probes = 0; self.real_steps = 0   # experiments made for real because imagination was unsure
         self.scenes = {}                    # what each scene's things do, once found: remembered, not re-tested
+        self.manners = {}                   # how each scene's things have gone, pressed from each side: (felt, weight)
         self.debt = 0                       # steps of real experiments not yet paid from an episode's budget
 
     def see(self, pool, i):
@@ -259,6 +274,29 @@ class MWMind:
                 g = probe_world(pool, i); self.real_probes += 1; self.real_steps += g.steps; self.debt += g.steps
         self.scenes[key] = g
         return g
+
+    def press_side(self, key, d, tried):
+        """The side to press a thing from, a motor schema's parameter learned by trial and error on this thing (key:
+        its scene and index): behind (away from where it must go) first, then the most behind-like sides. A side's
+        worth is what pressing from it has felt like here, an untried side counting as its PRIOR: behind's, and for
+        another side what behind has been felt to be worth (within +-PRIOR) less PRIOR times how far it stands from
+        behind. So MU presses from behind until that has failed on this thing, tries the next side when it fails, and
+        keeps to a side that worked. The side is the thing's own (a door's handle, a dial's knob), so nothing about it
+        is carried to other things. Returns the side and whether it is behind."""
+        opts = [-d] + sorted((s_ for s_ in SIDES if float(s_ @ -d) < 0.9), key=lambda s_: float(s_ @ d))
+        rec = self.manners.get(key, [])
+        felt_ = np.zeros(len(opts)); mass = np.zeros(len(opts))
+        for side, v, wt in rec:                                     # each past press of this thing, to its side
+            j_ = int(np.argmax([float(side @ o) for o in opts]))
+            if float(side @ opts[j_]) > 0.9:
+                felt_[j_] += wt * v; mass[j_] += wt
+        behind = (felt_[0] + PRIOR_MASS * PRIOR) / (mass[0] + PRIOR_MASS)
+        prior = np.array([PRIOR] + [float(np.clip(behind, -PRIOR, PRIOR)) - PRIOR * (1 + float(s_ @ d))
+                                    for s_ in opts[1:]])
+        worth = (felt_ + PRIOR_MASS * prior) / (mass + PRIOR_MASS)
+        free = [j_ for j_, s_ in enumerate(opts) if all(float(s_ @ t_) < 0.9 for t_ in tried)] or list(range(len(opts)))
+        j = max(free, key=lambda j_: (round(float(worth[j_]), 6), -j_))
+        return opts[j], j == 0
 
     def candidates(self, g, k, w, fresh=True):
         """One sentence per verb, best first. A verb's sentence comes from the story that best maps onto object k by
@@ -367,11 +405,17 @@ class MWMind:
         def sense(O_, R):
             O_now[0] = O_
             if felt_reward and feel is not None:
-                feel.sense(O_[0, 0:3], np.stack([_pos(u, j) for j in range(g.n)]), R, O_[0, 3])
+                feel.sense(O_[0, 0:3], np.stack([_pos(u, j) for j in range(g.n)]), R, O_[0, 3],
+                           np.stack([O_[0, MO.OBJ[j][1]] for j in range(g.n)]) if g.n <= len(MO.OBJ) else None)
         pay = min(self.debt, budget); self.debt -= pay; budget -= pay   # real experiments are paid for in steps
-        return self._episode(pool, i, O, g, aim, sense, budget, watch, stop=not felt_reward,
-                             felt_best=(lambda: max(feel.R) if feel.R else 0.0) if felt_reward and feel is not None
-                             else None)
+        if feel is not None:                                    # which reading of the votes to act on (mw_feel)
+            feel.start_episode(felt_reward, FELT_SUCCESS * self.felt_success if self.felt_success else None)
+        out = self._episode(pool, i, O, g, aim, sense, budget, watch, stop=not felt_reward,
+                            felt_best=(lambda: max(feel.R) if feel.R else 0.0) if felt_reward and feel is not None
+                            else None)
+        if feel is not None:
+            feel.end_episode()
+        return out
 
     def _episode(self, pool, i, O, g0, aim, sense, budget, watch, stop, felt_best=None):
         """The loop of one episode: choose an approach for what the goal is about and where (aim() gives both, and is
@@ -387,6 +431,8 @@ class MWMind:
         g, k, w, placed, rel = g0, None, None, 0, {}
         best_try = None                                              # (worth, story, verb, g, k, w) of the best try
         via_ = [None]                                                # the way around, when there is one
+        gdir = [np.zeros(3)]; sides_tried = []                       # the goal's direction; press sides tried
+        scene = (pool.task, tuple(np.round(np.asarray(u._get_pos_objects())[:3 * pool.layout.n_obj], 2)))
 
         def situation(who_, goal_):
             nonlocal g, k, w, placed, rel
@@ -394,6 +440,7 @@ class MWMind:
             if who_ == "hand" or k is None:
                 g, w = g0, np.zeros(3); return
             p = _pos(u, k); D = goal_ - p; w = way(D / max(np.linalg.norm(D), 1e-9), p, pool.body)
+            gdir[0] = D / max(np.linalg.norm(D), 1e-9)
             rel, n_ = goal_relations(pool, i, k, goal_) if END == "sim" else ({}, 0)   # imagine the end (MU_END)
             placed += n_; g = with_goal(g0, k, rel)
             via_[0] = None
@@ -418,8 +465,11 @@ class MWMind:
                     break
                 st = ranked[0][1]; round_.append(st.info["verb"])
             verb = st.info["verb"]; tried.append(verb); last = st
+            side, behind_ = self.press_side((scene, k), gdir[0], sides_tried) if verb == "press" and k is not None \
+                and SIDES_ON else (None, True)
+            manner = None if behind_ else side                      # behind: the press as it always was
             ex = Executor(st.sentence, {"target": k} if k is not None else {}, rests=RESTS & set(rel) != set(),
-                          via=via_[0])
+                          via=via_[0], side=manner)
             S = {key: x[None] for key, x in pool.sense_one(i).items()}
             x0 = _pos(u, k) if k is not None else O[0, 0:3].copy(); since = 0; moved_on = False; r_try = -np.inf
             while t < budget and not (ex.stuck[0] or (won and stop)):
@@ -441,7 +491,7 @@ class MWMind:
                         goal = goal2; situation(who, goal)
                         if ex.done[0]:
                             ex = Executor(st.sentence, {"target": k} if k is not None else {},
-                                          rests=RESTS & set(rel) != set(), via=via_[0])
+                                          rests=RESTS & set(rel) != set(), via=via_[0], side=manner)
                 if ex.done[0] and stop and not won and since >= REAIM - 1:
                     break                                            # done but no success: another approach
             if moved_on:
@@ -449,14 +499,25 @@ class MWMind:
             x1 = _pos(u, k) if k is not None else O[0, 0:3]
             prog = (np.linalg.norm(goal - x0) - np.linalg.norm(goal - x1)) / max(np.linalg.norm(goal - x0), 1e-9)
             known = won and stop                         # MU knows it succeeded only when the episode ends on it
+            felt_won = False
             if felt_best is not None and self.valence == "felt" and self.felt_success:   # how good it felt,
                 v = float(np.clip(r_try / self.felt_success, 0.0, 1.0)); bad = v < 0.5       # against success
-            else:
+            elif self.valence == "success" and not stop and self.felt_success:   # an episode that does not end
+                felt_won = r_try >= FELT_SUCCESS * self.felt_success      # at success (adaptation): MU knows it
+                v = 1.0 if felt_won else 0.0 if ex.stuck[0] else float(np.clip(prog, 0.0, 1.0))   # succeeded when
+                bad = ex.stuck[0] and not felt_won                         # it felt like success did in practice
+            elif not stop and FELT_STALL and prog >= ARRIVED:   # an episode that does not end at success
+                v = float(np.clip(prog, 0.0, 1.0)); bad = False      # (adaptation): a thing that stopped where MU
+            else:                                                    # believes the goal is got there; it did not fail
                 v = 1.0 if known else 0.0 if ex.stuck[0] else float(np.clip(prog, 0.0, 1.0))
                 bad = ex.stuck[0] and not known
             if k is not None and who != "hand":
-                self.gut.write(felt(g, k, w, verb, fresh=len(tried) == 1), 2 * v - 1,   # how it felt: a try that
-                               MARK if bad else 1.0)                                    # failed is frustration (MARK)
+                if side is not None:                     # how pressing this thing from that side went (its own)
+                    sides_tried.append(side)
+                    self.manners.setdefault((scene, k), []).append((side, 2 * v - 1, MARK if bad else 1.0))
+                if behind_ or v > 0.5:                   # how it felt (a failed try is frustration); a side MU
+                    self.gut.write(felt(g, k, w, verb, fresh=len(tried) == 1), 2 * v - 1,   # was only trying out
+                                   MARK if bad else 1.0)                                    # is the thing's, not the verb's
                 if best_try is None or v > best_try[0]:
                     best_try = (v, st, verb, g, k, w)
             still = 0                                    # after a failed try, let go and wait until things are still
@@ -470,7 +531,7 @@ class MWMind:
                     won, first = True, t
                 if watch is not None:
                     watch(u, dict(t=t, verb="wait", analog=st.source, tries=len(tried), won=won, graph=g))
-            if stop is False and who != "hand" and not ex.stuck[0]:
+            if stop is False and who != "hand" and (not ex.stuck[0] or felt_won):
                 round_ = round_[:-1]                     # it went: keep to this approach for the next aim
         if STORY == "last" and last is not None and k is not None and who != "hand":
             best_try = (v, last, tried[-1], g, k, w)                 # (ablation: the last try, as before 5.166)

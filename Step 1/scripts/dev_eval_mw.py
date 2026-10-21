@@ -1,0 +1,95 @@
+"""The development split with the goal hidden (Meta-World's meta-test protocol), in parallel (OBS 5.170):
+  PYTHONPATH=. ~/.venvs/igen_mw/bin/python scripts/dev_eval_mw.py --goals 10 --workers 12 \
+      --mind results/mw_mind/dev_mind_<config>.pkl --out results/mw_mind/dev_<config>.txt [--valence progress]
+
+The configuration is what the MU_* switches of mw_mind and mw_feel say. Play and practice in the 35 dev-train tasks run
+once for it and are cached (--mind; delete the file when the code changes). Then every (task, goal) of the ten
+never-played DEV_TEST tasks is its own meta-test (a task drawn and held, ten adaptation episodes with the reward felt,
+three evaluation episodes without it), each in a worker process, from a copy of the practised mind. The results are
+the same as control_mw_mind.py dev-practised's, which runs them one after another.
+
+Why: four goals per task could not tell configurations apart. The same mind scored 81/120 on the four goals used
+during development and 58/120 on four new ones, and changes that only reordered ties moved tasks by 3 of 12.
+"""
+import argparse, copy, os, pickle, sys, time, warnings
+import multiprocessing as mp
+
+warnings.filterwarnings("ignore")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import numpy as np                                                               # noqa: E402
+
+DEV_TEST = ['assembly-v3', 'button-press-v3', 'button-press-wall-v3', 'disassemble-v3', 'faucet-open-v3', 'hammer-v3',
+            'handle-pull-side-v3', 'pick-out-of-hole-v3', 'pick-place-wall-v3', 'stick-push-v3']   # seed 2026, 2026-10-20
+SWITCHES = ("MU_SIDES", "MU_FELT_STALL", "MU_FEEL_LEVEL", "MU_FEEL_TURN", "MU_FEEL_CELLS", "MU_FEEL_TWO", "MU_AROUND",
+            "MU_STORY", "MU_END")
+_MIND = None
+
+
+def build(path, valence):
+    """Play, then practice, in the dev-train tasks; the practised mind is saved to `path`."""
+    import metaworld.env_dict as ED
+    from step1.external import mw_mind as MM
+    dev_train = [t for t in ED.ML45_V3["train"] if t not in DEV_TEST]
+    mem, gut, n = MM.grow(dev_train); mind = MM.MWMind(mem, gut, valence=valence); ps = MM.practice(mind, dev_train)
+    pickle.dump((mind.memory, mind.gut, mind.felt_success), open(path, "wb"))
+    return n, ps
+
+
+def _init(path):
+    global _MIND
+    warnings.filterwarnings("ignore")
+    _MIND = pickle.load(open(path, "rb"))
+
+
+def meta_test(job):
+    """One goal of one task, by the meta-test protocol. Returns the evaluation successes and the belief."""
+    task, seed, valence = job
+    from step1.external import mw_mind as MM
+    from step1.external.mw_feel import Feel
+    from step1.external.mw_pool import MWPool
+    mem, gut, felt_success = _MIND; t0 = time.time()
+    m = MM.MWMind(copy.deepcopy(mem), copy.deepcopy(gut), valence=valence, felt_success=felt_success)
+    pool = MWPool(1, task, seed=seed, goal_hidden=True); pool.reset([seed]); pool.hold_task(); feel = None
+    for e in range(10):
+        O, _ = pool.reset([seed]); feel = feel or Feel(pool.layout.n_obj); m.live(pool, 0, feel, O[0], felt_reward=True)
+    ev = []
+    for e in range(3):
+        O, _ = pool.reset([seed]); ev.append(bool(m.live(pool, 0, feel, O[0], felt_reward=False)["success"]))
+    u = pool.envs[0].unwrapped; g = feel.guess(); pool.close()
+    bel = (g[0], round(float(np.linalg.norm(g[1] - u._target_pos)), 3)) if g else (None, -1.0)
+    return task, seed, ev, bel, time.time() - t0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--goals", type=int, default=10)
+    ap.add_argument("--first", type=int, default=0, help="the first goal's seed (goals first .. first+goals-1)")
+    ap.add_argument("--workers", type=int, default=12)
+    ap.add_argument("--mind", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--valence", default="progress")
+    ap.add_argument("--tasks", default=",".join(DEV_TEST))
+    a = ap.parse_args()
+    cfg = " ".join(f"{k}={os.environ[k]}" for k in SWITCHES if k in os.environ) or "defaults"
+    out = open(a.out, "w"); say = lambda s: (print(s, flush=True), out.write(s + "\n"), out.flush())
+    say(f"# configuration: {cfg}; valence {a.valence}; goals {a.first}..{a.first + a.goals - 1}")
+    t0 = time.time()
+    if not os.path.exists(a.mind):
+        n, ps = build(a.mind, a.valence); say(f"# played {n} steps, practised {ps} steps ({time.time() - t0:.0f} s)")
+    tasks = a.tasks.split(",")
+    jobs = [(t, s, a.valence) for t in tasks for s in range(a.first, a.first + a.goals)]
+    res = {t: {} for t in tasks}
+    with mp.get_context("spawn").Pool(a.workers, initializer=_init, initargs=(a.mind,)) as pool:
+        for task, seed, ev, bel, dt in pool.imap_unordered(meta_test, jobs):
+            res[task][seed] = (ev, bel)
+    allv = []
+    for t in tasks:
+        v = [x for s in sorted(res[t]) for x in res[t][s][0]]; allv += v
+        say(f"   {t:22s} evaluation {sum(v)}/{len(v)}; per goal {''.join(str(sum(res[t][s][0])) for s in sorted(res[t]))}; "
+            f"believed (about, error m): {[res[t][s][1] for s in sorted(res[t])]}")
+    say(f"\n== dev-test, goals hidden: {sum(allv)}/{len(allv)} evaluation episodes = {np.mean(allv):.3f} "
+        f"({time.time() - t0:.0f} s)")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,3 @@
+all goals: A 0.573, B 0.680; difference +0.107, 95% CI [+0.037, +0.177]
+goals 4-9 (fresh): A 0.528, B 0.611; goals 0-3: A 0.642, B 0.783
+IQM over (task, goal) runs: A 0.647 [0.507, 0.780], B 0.860 [0.727, 0.987]

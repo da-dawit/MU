@@ -9,7 +9,8 @@ Chun's idea.
 The ML benchmarks hide the goal (Meta-World+). MU is never told where it is, or which thing it is about. It feels the
 reward, and treats the goal as a hidden cause, the way a scientist isolates a variable:
 - **All else equal.** MU remembers every moment. It compares two moments that differ in one thing only: the thing moved,
-  while the hand held it the same way (the same grip, the same place on it) and everything else stood where it was. Then
+  while the hand held it the same way (the same grip, the same place on it), it was turned the same way, and everything
+  else stood where it was (a thing tilted as it is lifted changes two things at once: TURN). Then
   any difference in the reward is about where that thing was. The better moment is a vote for every place nearer to
   where the thing was then, and against every place farther: the children's game "hot and cold". How large the reward
   is, and what else it rewards (the grip, the hand coming to the thing), does not matter, only which moment was better.
@@ -24,10 +25,21 @@ reward, and treats the goal as a hidden cause, the way a scientist isolates a va
 - **Where.** The places are a grid over the arm's whole reach. The goal is believed at the places that win the most
   votes, their middle. A thing that moves only along a path (a drawer, a sliding plate: what the thought experiments
   found) can only meet its goal on that path, so its goal is believed among the places MU has felt it pass through.
+- **Warmest first.** Many rewards come in stages (reach the thing, grasp it, lift it, then bring it to its goal), and
+  most moments are spent in the early ones. A comparison counts more the nearer its better moment is to the best
+  reward felt so far (LEVEL_K), and older comparisons fade whenever a new best is felt. So the belief follows the
+  warmest region felt, not the most visited one: hot and cold as a person plays it.
+- **Two readings, tested** (TWO). Every comparison alike follows a slope that holds everywhere, even past the warmest
+  place felt (a thing lifted off a peg is first tilted, which feels worse, before it is free); warmest first follows
+  stages. When the two put the goal apart, MU acts on one (in turn, or warmest first and the other only after PATIENCE
+  episodes that did not feel like success), and from then on believes the one that made it feel what success feels
+  like.
 The belief lasts the whole task (the benchmark's ten adaptation episodes on one goal, then its evaluation episodes
 without reward), so MU feels its way in the first episodes and then goes straight to the goal.
 """
 from __future__ import annotations
+
+import os
 
 import numpy as np
 
@@ -45,6 +57,20 @@ AT_THING = 0.75                 # this share of the hand's votes explained by ne
 BETTER = 0.2                    # one place explains the hand's votes this much better than nearing a thing: the hand's
 KEEP = 4000                     # the hand's comparisons kept for deciding what the goal is about (the latest)
 GIVE_UP = 600                   # steps of trying to move a thing after which it no longer counts as untried
+TURN = 0.05                     # ... and no thing turned more than this (rad)
+TURNS = os.environ.get("MU_FEEL_TURN", "0") == "1"    # turned the same way is part of all else equal (off: a puck
+                                                      # that spins loses comparisons that were good, OBS 5.170)
+LEVEL = os.environ.get("MU_FEEL_LEVEL", "1") == "1"   # warmest first (see the docstring); 0: every comparison alike
+LEVEL_K = 6.0                   # a comparison counts exp(LEVEL_K (r / best - 1)), r its better moment's reward
+LEVEL_MIN = 3.0                 # ... once this much weight is felt; before that, every comparison alike
+TWO = os.environ.get("MU_FEEL_TWO", "0")        # two ways of reading the votes, tested against each other (below):
+                                                #   "1" in turn, "2" warmest first, the other after PATIENCE episodes
+                                                #   that did not feel like success; "0" off
+PATIENCE = 4                    # ... episodes acted on warmest first before MU tries the other reading
+SPLIT = 0.05                    # ... they are two beliefs when they put the goal this far apart (m)
+CELLS = os.environ.get("MU_FEEL_CELLS", "0") == "1"   # every region of experience has an equal say (see belief)
+CELL = 0.03                     # ... a region: comparisons whose middle falls in the same cube this wide (m)
+CELL_POW = 0.5                  # ... a region with n comparisons counts as n ** CELL_POW of them, in their mean
 
 
 def _grid():
@@ -57,8 +83,15 @@ class Feel:
         self.grid = _grid(); self.n = n_obj; self.rng = np.random.default_rng(seed)
         self.hyp = ["hand"] + list(range(n_obj))
         self.votes = {h: np.zeros(len(self.grid)) for h in self.hyp}
+        self.lvotes = {h: np.zeros(len(self.grid)) for h in self.hyp}   # the same votes, warmest first
+        self.lmass = {h: 0.0 for h in self.hyp}
+        self.cvotes = {h: {} for h in self.hyp}               # the same votes, by region: cell -> [votes, n]
+        self.mode = None                                      # which reading MU acts on now: "all", "warm" (TWO)
+        self.record = {"all": [0, 0], "warm": [0, 0]}         # ... episodes acted on each, and those felt to succeed
+        self.ep_best, self.success, self.reward_felt = -np.inf, None, False
         self.count = {h: 0 for h in self.hyp}
         self.H, self.X, self.G, self.R = [], [], [], []      # every moment: hand, things, opening, reward
+        self.Q = []                                           # ... and how each thing is turned (unit quaternions)
         self.scale = 1e-6
         self.hand_pairs = []                                  # the hand's comparisons: (worse, better, things)
         self.paths = set(); self.pairs = {k: [] for k in range(n_obj)}   # constrained things, and their comparisons
@@ -69,49 +102,113 @@ class Feel:
         """Which things move only along a path (from MU's thought experiments)."""
         self.paths = set(constrained)
 
-    def sense(self, hand, things, reward, grip=0.0):
-        """One felt moment: the hand's position (3,), each thing's (n, 3), the reward, how open the hand is."""
+    def sense(self, hand, things, reward, grip=0.0, turns=None):
+        """One felt moment: the hand's position (3,), each thing's (n, 3), the reward, how open the hand is, and how
+        each thing is turned (n, 4) quaternions, when known."""
         hand = np.asarray(hand, float); things = np.asarray(things, float).reshape(self.n, 3); r = float(reward)
+        self.ep_best = max(self.ep_best, r); q = None
+        if turns is not None and TURNS:
+            q = np.asarray(turns, float).reshape(self.n, 4)
+            q = q / np.maximum(np.linalg.norm(q, axis=1, keepdims=True), 1e-9)
+        if abs(r) > self.scale:                               # a new best: what was felt before fades
+            f = float(np.exp(LEVEL_K * (self.scale / abs(r) - 1.0)))
+            for h in self.hyp:
+                self.lvotes[h] *= f; self.lmass[h] *= f
         self.scale = max(self.scale, abs(r))
         if self.H:
             for j in self.rng.integers(0, len(self.H), min(PARTNERS, len(self.H))):
-                self._compare(self.H[j], self.X[j], self.G[j], self.R[j], hand, things, float(grip), r)
-        self.H.append(hand); self.X.append(things); self.G.append(float(grip)); self.R.append(r)
+                self._compare(self.H[j], self.X[j], self.G[j], self.R[j], hand, things, float(grip), r,
+                              self.Q[j], q)
+        self.H.append(hand); self.X.append(things); self.G.append(float(grip)); self.R.append(r); self.Q.append(q)
 
-    def _compare(self, h0, x0, g0, r0, h1, x1, g1, r1):
+    def _compare(self, h0, x0, g0, r0, h1, x1, g1, r1, q0=None, q1=None):
         if abs(r1 - r0) <= max(CHANGE * self.scale, NOISE) or abs(g1 - g0) >= SAME_GRIP:
             return
-        better = 1.0 if r1 > r0 else -1.0
+        if q0 is not None and q1 is not None and self.n and \
+                (2 * np.arccos(np.clip(np.abs((q0 * q1).sum(1)), 0.0, 1.0)) > TURN).any():
+            return                                            # a thing turned: not all else equal
+        better = 1.0 if r1 > r0 else -1.0; top = max(r0, r1)
         moved = np.linalg.norm(x1 - x0, axis=1) if self.n else np.zeros(0)
         if np.linalg.norm(h1 - h0) > APART and (moved < SAME).all():          # only the hand moved
-            self._vote("hand", h0, h1, better)
+            self._vote("hand", h0, h1, better, top)
             w, b = (h0, h1) if better > 0 else (h1, h0); self.hand_pairs.append((w, b, x1.copy()))
             del self.hand_pairs[:-KEEP]
         for k in range(self.n):                                               # only thing k moved, held the same way
             if moved[k] > APART and (np.delete(moved, k) < SAME).all() and \
                     np.linalg.norm((h1 - x1[k]) - (h0 - x0[k])) < SAME:
-                self._vote(k, x0[k], x1[k], better)
+                self._vote(k, x0[k], x1[k], better, top)
 
-    def _vote(self, h, p0, p1, better):
+    def _vote(self, h, p0, p1, better, top=0.0):
         nearer = np.linalg.norm(self.grid - p1, axis=1) < np.linalg.norm(self.grid - p0, axis=1)
-        self.votes[h] += np.where(nearer, better, -better); self.count[h] += 1
+        vote = np.where(nearer, better, -better); self.votes[h] += vote; self.count[h] += 1
+        w = float(np.exp(LEVEL_K * (top / self.scale - 1.0))); self.lvotes[h] += w * vote; self.lmass[h] += w
+        if CELLS and h != "hand":
+            c = tuple(np.floor((p0 + p1) / 2 / CELL).astype(int))
+            e = self.cvotes[h].get(c)
+            if e is None:
+                e = self.cvotes[h][c] = [np.zeros(len(self.grid), np.float32), 0]
+            e[0] += vote; e[1] += 1
         if h != "hand":
-            self.pairs[h].append((p0.copy(), p1.copy(), better)); del self.pairs[h][:-KEEP]
+            self.pairs[h].append((p0.copy(), p1.copy(), better, top)); del self.pairs[h][:-KEEP]
 
     def belief(self, h):
-        """Where hypothesis h puts the goal (the middle of the places with the most votes), and how consistent its
-        votes are (in [-1, 1])."""
+        """Where hypothesis h puts the goal (the middle of the places with the most votes, warmest first), and how
+        consistent its votes are (in [-1, 1], every comparison alike)."""
         if self.count[h] == 0:
             return None, 0.0
         if h in self.paths and self.pairs[h]:                 # on its path: the places it has been
             C = np.unique(np.round(np.stack([x[h] for x in self.X]) / 0.01) * 0.01, axis=0)
-            P0, P1, B = (np.stack([q[j] for q in self.pairs[h]]) for j in (0, 1)), None, None
-            P0, P1 = P0; B = np.array([q[2] for q in self.pairs[h]])
+            P0 = np.stack([q[0] for q in self.pairs[h]]); P1 = np.stack([q[1] for q in self.pairs[h]])
+            B = np.array([q[2] for q in self.pairs[h]]); T = np.array([q[3] for q in self.pairs[h]])
             nearer = np.linalg.norm(C[:, None] - P1[None], axis=2) < np.linalg.norm(C[:, None] - P0[None], axis=2)
-            V = (np.where(nearer, 1.0, -1.0) * B[None]).sum(1); top = V.max()
-            return C[V >= top - 0.5].mean(0), float(top / len(B))
-        V = self.votes[h]; top = V.max()
-        return self.grid[V >= top - 0.5].mean(0), float(top / self.count[h])
+            S = np.where(nearer, 1.0, -1.0) * B[None]; V = S.sum(1); c = float(V.max() / len(B))
+            W = np.exp(LEVEL_K * (T / self.scale - 1.0))
+            if LEVEL and W.sum() >= LEVEL_MIN:
+                V = (S * W[None]).sum(1)
+            return C[V >= V.max() - 0.5].mean(0), c
+        c = float(self.votes[h].max() / self.count[h])
+        if TWO != "0" and self.mode is not None:              # the reading MU acts on now
+            warm = self.mode == "warm" and self.lmass[h] >= LEVEL_MIN
+            V = self.lvotes[h] if warm else self.votes[h]
+            return self.grid[V >= V.max() - 0.5].mean(0), c
+        if CELLS and self.cvotes[h]:                          # each region: the mean of its votes, counted as n ** POW
+            V = sum(e[0].astype(np.float64) * (e[1] ** CELL_POW / e[1]) for e in self.cvotes[h].values())
+            return self.grid[V >= V.max() - 0.5].mean(0), c
+        V = self.lvotes[h] if LEVEL and self.lmass[h] >= LEVEL_MIN else self.votes[h]
+        return self.grid[V >= V.max() - 0.5].mean(0), c
+
+    def apart(self):
+        """Whether the two readings put the goal of what it is about far apart."""
+        got = self.guess()
+        if got is None or got[0] == "hand":
+            return False
+        k, m = got[0], self.mode
+        self.mode = "all"; a = self.belief(k)[0]; self.mode = "warm"; b = self.belief(k)[0]; self.mode = m
+        return a is not None and b is not None and float(np.linalg.norm(a - b)) > SPLIT
+
+    def start_episode(self, reward_felt, success=None):
+        """Which reading to act on this episode (TWO). With the reward felt: one that made it feel success, else the
+        one acted on less (all first). Without: the one felt to succeed more often (all among equals). success: the
+        reward that feels like success (learned in practice), or None."""
+        self.ep_best, self.success, self.reward_felt = -np.inf, success, reward_felt
+        if TWO == "0":
+            return
+        first = "all" if TWO == "1" else "warm"               # the reading preferred among equals
+        self.mode = None
+        if not self.apart():
+            self.mode = first; return
+        rate = {m: w / t if t else 0.0 for m, (t, w) in self.record.items()}
+        if reward_felt and not any(w for _, w in self.record.values()):
+            if TWO == "1":
+                self.mode = min(("all", "warm"), key=lambda m: self.record[m][0])
+            else:                                             # persist, then try the other explanation
+                self.mode = "warm" if self.record["warm"][0] < PATIENCE else "all"
+        else:
+            self.mode = max(("all", "warm"), key=lambda m: (rate[m], m == first))
+
+    def end_episode(self):
+        if TWO != "0" and self.reward_felt and self.mode is not None and self.success is not None:
+            self.record[self.mode][0] += 1; self.record[self.mode][1] += int(self.ep_best >= self.success)
 
     def about(self):
         """What the goal is about: a thing's index, "hand", or None (not yet felt). See the module's docstring."""

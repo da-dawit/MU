@@ -7809,3 +7809,84 @@ ADR-E65, with the first box's models and mind, on the Mac:
 - faucet-open: one real experiment (1,159 steps), paid from the first two and a third episodes; evaluation 3/3.
 `check_mw_mind` 5/5. The second queue rehearsed end to end, final stage included (on push-v3), in 166 s with tiny
 settings.
+
+### 5.170 Hot and cold, warmest first: the never-played tasks go from 0.57 to 0.68 at the protocol's ten goals per task; learned press sides and five other ideas do not survive (2026-10-21, on the Mac)
+
+Dawit asked for MU to become genuinely smarter, and the best it can be. The plan was motor skills MU learns rather
+than is given (OBS 5.165). Nine ideas were built. Each was tried where it was aimed, then on the development split: the
+ten never-played DEV_TEST tasks, goal hidden, with the full pipeline of play, practice and the meta-test protocol.
+
+**First, the yardstick was wrong.**
+- Four goals per task could not tell configurations apart. The same mind scored 81/120 on the four goals used during
+  development (seeds 0–3) and 58/120 on four new ones (seeds 4–7).
+- Changes that only reordered ties moved single tasks by 3 of 12. A different play cache, same code, moved door-open
+  from 12 to 9 of 12.
+- Within a goal, the three evaluation episodes nearly always agree (3 or 0). So the sample is the goals, not the
+  episodes.
+- Decisions now use the protocol's own ten goals per task (100 goals, 300 evaluation episodes), and a paired bootstrap
+  over goals. `scripts/dev_eval_mw.py` runs one meta-test per worker process: play and practice once per
+  configuration, then 100 meta-tests in about 9 minutes on 12 cores.
+- **The honest baseline: 172/300 = 0.573** (the 0.68 of OBS 5.166 was the four development goals).
+
+**What survived: hot and cold, warmest first** (`mw_feel`, `MU_FEEL_LEVEL`, now on).
+- Assembly had never succeeded. MU's belief settled on "lift the ring where it is", 0.13 m off.
+- Assembly's reward is a funnel on the ring's center, a point MU never sees (it sees the handle). The ring must be
+  carried high while far from the peg, lowered as it comes over it, and kept flat. Grasped and carried toward the peg,
+  the reward rises 2.9 → 7.3, so the slope is there.
+- But most of MU's comparisons come from grasping and lifting near the start, and they outvoted the rest. MU had felt
+  5.6 with the handle 8 cm nearer the peg; its belief stayed at the start.
+- Now a comparison counts exp(6 (r / best − 1)), r its better moment's reward, and older comparisons fade whenever a
+  new best is felt. So the belief follows the warmest region felt, not the most visited one: hot and cold as a person
+  plays it.
+- In assembly the belief now climbs toward the peg episode by episode. It finds where the handle must be, the ring's
+  13 cm offset included, from feel alone.
+
+| ten never-played tasks, goal hidden, ten goals each | every comparison alike | **warmest first** |
+|---|---|---|
+| assembly | 3/30 | 7/30 |
+| button-press | 30/30 | 30/30 |
+| button-press-wall | 20/30 | 19/30 |
+| disassemble | 21/30 | 21/30 |
+| faucet-open | 30/30 | 30/30 |
+| hammer | 12/30 | 24/30 |
+| handle-pull-side | 27/30 | 28/30 |
+| pick-out-of-hole | 21/30 | 30/30 |
+| pick-place-wall | 6/30 | 12/30 |
+| stick-push | 2/30 | 3/30 |
+| **all** | **172/300 = 0.573** | **204/300 = 0.680** |
+
+- Paired difference over goals: +0.107, 95% CI [+0.037, +0.177].
+- On the six goals never looked at during development (seeds 4–9): 0.528 → 0.611.
+- IQM over (task, goal) runs: 0.647 → 0.860.
+- At eight goals per task the gap was the same: 139 → 167 of 240.
+- Disassemble shows what warmest first cannot do. Lifting the wrench off the peg first tilts it, which feels worse, and
+  its best felt reward before success is at the start; every comparison alike follows the slope past that valley
+  (the many "higher is better" lifts outvote it).
+
+**What did not survive** (all switches kept as code, off; outputs in `Step 1/results/mw_mind/`):
+
+| idea | where it was aimed | development split |
+|---|---|---|
+| the side a press comes from, learned by trial and error and remembered in the gut (the side in the goal's frame) | ten side-sensitive tasks after play: 95 vs 92 of 120 (dial-turn 11 vs 8, lever-pull 11 vs 6, door-open 9 vs 12) | 0.68 → 0.53 at four goals: through practice the gut carried "pressing from behind failed" to tasks where it would have worked |
+| the same, remembered only for that thing in its scene, never in the gut (`MU_SIDES`) | — | 139 → 122 of 240 |
+| a stall after 90% of the way to the believed goal counts as arriving (`MU_FELT_STALL`) | neutral (94 vs 95 of 120) | 0.68 → 0.57 at four goals |
+| a try that felt like success (reward ≥ 0.95 × `felt_success`) succeeded (`valence="success"`) | neutral (67 vs 66 of 120) | 204 → 194 of 300 with warmest first; with learned sides as well, 179 |
+| turned the same way as part of all else equal (`MU_FEEL_TURN`) | 49 → 31 of 84 (a puck that spins loses good comparisons) | — |
+| every region of experience an equal say (votes by 3 cm cell, √n each; `MU_FEEL_CELLS`) | 42 → 37 of 84 | — |
+| two readings, every-comparison-alike and warmest-first, acted on in turn, keeping the one that felt like success (`MU_FEEL_TWO=1`) | 117 → 115 of 180 | — |
+| ... warmest first, the other only after four episodes that did not feel like success (`MU_FEEL_TWO=2`) | 67 → 65 of 96 (it interrupts assembly's slow climb) | — |
+| a hand that hits a tall thing on its way over rises and comes over again; or comes across high | coffee-pull: the reflex fires but the arm's lag carries the hand on; high, it clears the mug and meets the machine above it | — |
+
+**Why learned manners failed: MU does not feel its successes in adaptation.**
+- The benchmark's adaptation episodes do not end at success. A press that has opened the door goes on pushing toward
+  where MU believes the goal is (2–3 cm off), stalls, and is felt as stuck.
+- In a traced door-open meta-test, every try of every adaptation episode was written as frustration, including the
+  episodes in which the door opened.
+- So trial and error over manners learned noise: it gave up the side that worked. The two remedies above that try to
+  let MU feel success in adaptation did not help on the split either. This is the open problem for learned motor
+  skills.
+
+**Lesson:** MU's choices are brittle. A small change early in a task changes what it does, what it feels, and so what
+it believes; single tasks flip whole. The one change that survived made the belief itself more right. Goal inference
+from feel is the bottleneck on these tasks: when the belief is right, the verbs mostly succeed. Still failing: tools
+(stick-push), pick-place-wall (the belief is often about the hand), and assembly on most goals.

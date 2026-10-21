@@ -17,7 +17,7 @@ same verbs serve every task; which sentence to say is what analogy decides (mu_s
 | carry_around X | carries X to a point beside what is in the way (imagined: mw_probe.detour), then to the goal | X is at the goal |
 | place X | lowers X to the goal's height, opens, rises | it has let go |
 | push X | comes to X's far side from the goal, low, and pushes it along the line to the goal | X is at the goal |
-| press X | comes to X on the side away from the goal (from below when it must go up) and moves it toward the goal (a button, a lever) | X is at the goal |
+| press X | comes to X on the side away from the goal (from below when it must go up), or on a chosen side (`side`: what MU learned works here), and moves it toward the goal (a button, a lever) | X is at the goal |
 | pull X | grasps X (a handle) and draws it toward the goal, the way it gives | X is at the goal |
 
 The goal is the task's goal position. When it is hidden (ML45), it is what MU has felt (mu_gut: goals from feel).
@@ -48,6 +48,7 @@ STALL = 30            # steps a thing may stay put while the verb moves it befor
 GIVE = 0.005          # a thing has moved when it has gone this far (m)
 BUMP = 0.03           # coming to a thing pushed it this much farther from the goal: the approach makes it worse
 UP = 0.3              # a press whose way rises more than this comes at the thing from below (a lever lifted)
+STANDOFF = 0.045      # a press from a chosen side starts this far from the thing's point, on that side (m)
 SET = 0.05            # set down, a thing is lowered toward this far below the goal's point, until it rests (m)
 SETTLED = 8           # ... and it rests when it has not gone 2 mm lower in this many steps
 HOLDS = ("lift", "carry", "carry_over", "carry_around")   # verbs that hold their thing (and pull, once it draws)
@@ -61,12 +62,13 @@ def _to(h, p, gain=GAIN):
 
 
 class Executor:
-    def __init__(self, sentence, binding, E=1, rests=False, via=None):
+    def __init__(self, sentence, binding, E=1, rests=False, via=None, side=None):
         """rests: the goal rests on something (MU imagined it: mw_probe.goal_relations), so a thing carried over is set
         down there until it is felt to rest, not held where the goal's point is. via: the point a thing carried around
         passes on its way (mw_probe.detour)."""
         self.sentence, self.binding, self.E, self.rests = list(sentence), dict(binding), E, rests
         self.via = None if via is None else np.asarray(via, float)
+        self.side = None if side is None else np.asarray(side, float)   # press: the side the hand comes from (unit)
         self.zs = [[] for _ in range(E)]           # a thing's last heights while it is set down
         self.i = np.zeros(E, int); self.t = np.zeros(E, int); self.mode = [None] * E
         self.done = np.zeros(E, bool); self.stuck = np.zeros(E, bool); self.events = [[] for _ in range(E)]
@@ -271,12 +273,14 @@ class Executor:
     def _press(self, ob, S, w, h, goal, role):
         x = self._obj(ob, w, role); a = np.zeros(4, np.float32); a[3] = 1.0
         d = goal - x[3:6]; n = np.linalg.norm(d); d = d / max(n, 1e-6)
-        start = x[3:6] - d * 0.03                               # on the side away from where it must go
+        side = self.side if self.side is not None else -d
+        start = x[3:6] + side * (0.03 if self.side is None else STANDOFF)   # by default: away from where it must go
         if self.floor[w] > 0:                                   # a low thing is pressed as low as the hand reaches
             start[2] = max(start[2], self.floor[w] + 0.002)
         m = self.mode[w] or "come"
-        if m == "come" and d[2] > UP:                           # it must go up: come at it from below, never over it
-            back = start - d * CLEAR
+        below = d[2] > UP if self.side is None else side[2] < -0.5
+        if m == "come" and below:                               # it must go up: come at it from below, never over it
+            back = start + side * CLEAR
             if self.floor[w] > 0:
                 back[2] = max(back[2], self.floor[w] + 0.002)
             a[0:3] = _to(h, back)
@@ -301,7 +305,8 @@ class Executor:
             elif np.linalg.norm(moved) > 0.005 and float(moved @ d) > 0:
                 d = moved / np.linalg.norm(moved)
             a[0:3] = _to(h, x[3:6] + d * 0.03)
-            if float((h - x[3:6]) @ d) > 0.01:                 # the hand slipped past it: come at it again
+            past = d if self.side is None else -self.side          # through it, from where the hand came
+            if float((h - x[3:6]) @ past) > 0.01:              # the hand slipped past it: come at it again
                 m = "come"; self.t0[w] = None
         self.mode[w] = m
         return a, n < AT_GOAL

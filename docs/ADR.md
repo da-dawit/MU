@@ -2058,3 +2058,26 @@ with) must also send MU to try for real.
    assignment. The final stage was rehearsed on push-v3, never on a test task.
 5. **ML45's test is run once, at the end:** after the changes that make MU genuinely smarter (learned motor schemas,
    rehearsal in the learned model), so that no later change is tuned on it.
+
+## ADR-E66 — Hot and cold, warmest first; manners belong to things and stay off; decisions on ten goals per task (2026-10-21)
+
+**Context:** OBS 5.170.
+- Assembly had never succeeded. Its reward comes in stages, and MU's goals-from-feel was outvoted by the many
+  comparisons it makes near the start (grasping, lifting).
+- A press's side, learned by trial and error, helped where it was aimed and cost the development split twice.
+- The development split at four goals per task was too noisy to decide on: the same mind scored 81/120 on the four
+  goals used during development and 58/120 on four new ones.
+
+**Decision:**
+1. **Warmest first** (`mw_feel`, on). A comparison counts exp(6 (r / best − 1)); older ones fade at each new best. On
+   the ten never-played tasks at ten goals each: 172/300 → 204/300 (paired difference +0.107, 95% CI
+   [+0.037, +0.177]).
+2. **A press's side is the thing's own, and off** (`MU_SIDES=0`). The trial-and-error search is kept as code,
+   remembered per thing in its scene, never in the gut. It cannot work while MU cannot tell, in an adaptation episode,
+   that it succeeded.
+3. **Off, recorded:** a stall near the believed goal as arrival (`MU_FELT_STALL`), felt success as success
+   (`valence="success"`), turned the same way in all else equal (`MU_FEEL_TURN`), votes balanced by region
+   (`MU_FEEL_CELLS`), two readings tested (`MU_FEEL_TWO`).
+4. **Decisions use the protocol's ten goals per task** (300 evaluation episodes, a paired bootstrap over the 100
+   goals), run by `scripts/dev_eval_mw.py`, one meta-test per worker. Goals 0–3 were looked at during development;
+   goals 4–9 are reported apart as fresh.
