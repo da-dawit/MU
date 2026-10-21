@@ -1,0 +1,2 @@
+02:01:34 dev handle-pull-side-v3: 7/12 with the goal hidden, seeing through the learned models (60697 steps of real experiments where they were unsure)
+02:01:34 dev done in 178s

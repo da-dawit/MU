@@ -1,0 +1,2 @@
+01:58:49 dev faucet-open-v3: 12/12 with the goal hidden, seeing through the learned models (57018 steps of real experiments where they were unsure)
+01:58:49 dev done in 53s

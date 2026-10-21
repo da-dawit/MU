@@ -1,0 +1,20 @@
+{
+ "button-press-wall-v3": {
+  "success": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   1,
+   0,
+   1,
+   1,
+   1
+  ],
+  "rate": 0.8333333333333334,
+  "real_experiment_steps": 0
+ }
+}

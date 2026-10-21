@@ -1,0 +1,2 @@
+01:58:19 dev button-press-wall-v3: 10/12 with the goal hidden, seeing through the learned models (61217 steps of real experiments where they were unsure)
+01:58:19 dev done in 168s

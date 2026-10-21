@@ -1,0 +1,2 @@
+02:03:22 dev button-press-v3: 12/12 with the goal hidden, seeing through the simulator (the oracle stand-in) (0 steps of real experiments where they were unsure)
+02:03:22 dev_oracle done in 81s

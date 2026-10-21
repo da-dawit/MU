@@ -1,0 +1,2 @@
+02:00:46 dev hammer-v3: 6/12 with the goal hidden, seeing through the learned models (109239 steps of real experiments where they were unsure)
+02:00:46 dev done in 150s

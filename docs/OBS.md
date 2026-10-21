@@ -7747,3 +7747,56 @@ Built for the first box run on Meta-World (ADR-E64); local checks only, in secon
   - questions 1–2 about 3 min;
   - the development split twice (learned, and simulator from the same mind) about 15 min at four processes.
   About an hour. The models are small, so CPU cores matter more than the GPU.
+
+### 5.168 Box: MU on the Sawyer with its own learned models in place of the simulator: no loss on the never-played tasks (2026-10-21, box 81.166.173.12, about 40 minutes)
+
+`run_queue_mw_learn.sh` (ADR-E64). The box was an RTX PRO 6000 with 192 cores, at the host that had dropped SSH twice
+before, kept to at most four heavy processes. It held throughout. All results, both models, the mind and the data were
+pulled to `Step 1/results/box_mw/mw_learn/` (the models and data are kept out of git).
+
+1. **Collect** (14 min): play, then 10 practice episodes with the goal hidden, in each of the 35 dev-train scenes. That
+   is 7,000–20,000 recorded steps per scene (play, practice and experiments), 74 MB.
+2. **Train** (90 s on the GPU): the reused CausalWorld models. On held-out play in the training scenes:
+   - the world model explains 73–98% of the objects' motion in 34 of 35 scenes (window-close 8%), and 86–99% of lifts;
+   - the hand model explains 90–99% of the fingertips' departure from their commands.
+3. **Predict in the ten never-played scenes:**
+   - objects' motion explained 77–98% in eight: assembly 98%, stick-push 97%, pick-out-of-hole 91%, pick-place-wall
+     91%, button-press 90%, faucet-open 89%, handle-pull-side 88%, disassemble 77%;
+   - worse than predicting no motion in two: button-press-wall −19%, hammer −3%;
+   - the hand: 55–98%.
+4. **Imagined structure against the simulator's,** 48 things (10 tasks × 4 scenes):
+   - agreement on each thing's kind and lifting: 50%;
+   - the members agreed ("sure") on 33%, and when sure they were right 81% of the time. Agreement carries information,
+     but is not proof.
+   - Where they disagreed, MU experimented for real.
+5. **The development split with the goal hidden** (meta-test protocol, 4 goals per task), from the same mind:
+
+| task | learned models (+ real experiments when unsure) | simulator |
+|---|---|---|
+| button-press | 12/12 | 12/12 |
+| faucet-open | 12/12 | 12/12 |
+| pick-out-of-hole | 12/12 | 12/12 |
+| button-press-wall | 10/12 | 10/12 |
+| disassemble | 9/12 | 6/12 |
+| handle-pull-side | 7/12 | 7/12 |
+| hammer | 6/12 | 6/12 |
+| pick-place-wall | 6/12 | 6/12 |
+| stick-push | 1/12 | 1/12 |
+| assembly | 0/12 | 0/12 |
+| **all** | **75/120 = 0.63** | **72/120 = 0.60** |
+
+**Reading:**
+- **MU's own models can stand in for the simulator.** With them, and with real experiments where they were unsure, the
+  mind did as well as with the simulator. This is the first evidence that the Sawyer results so far are not an
+  artefact of the oracle.
+- **The cost of being unsure is not yet paid properly.** The models were unsure on six of the ten tasks. MU then
+  re-ran its real experiments in every episode: 417,456 steps over 520 episodes, about 800 a episode. These were not
+  charged to the protocol's 500-step budget. The scene is held across a task's episodes, so MU should experiment once
+  and remember (about 13 times fewer steps), and those steps must count against the budget.
+- **The simulator mind scored 0.60 here and 0.68 on the Mac.** Same code, but play here was seeded per task (collect_mw),
+  so the mind differs. Another sign of the split's noise.
+
+**Next:**
+1. Experiment once per scene and remember, counted against the budget.
+2. Novelty, besides members' disagreement, as a reason to try for real: two never-played scenes were mispredicted.
+3. More goals per task, then ML45's own test tasks with the learned models (the final evaluation).

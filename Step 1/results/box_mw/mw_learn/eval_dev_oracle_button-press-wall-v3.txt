@@ -1,0 +1,2 @@
+02:03:44 dev button-press-wall-v3: 10/12 with the goal hidden, seeing through the simulator (the oracle stand-in) (0 steps of real experiments where they were unsure)
+02:03:44 dev_oracle done in 83s

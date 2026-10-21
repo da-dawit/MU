@@ -1,0 +1,20 @@
+{
+ "pick-out-of-hole-v3": {
+  "success": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "rate": 1.0,
+  "real_experiment_steps": 0
+ }
+}
