@@ -73,6 +73,9 @@ TOUCH_SPARE = 150               # ... and MU touches only while this many steps 
 PROBE_SPARE = 20                # an experiment done for real may use the episode but for this many steps
 TOUCH_VISIBLE = 120             # with the goal shown (one episode, every step counted), touch for at most this many
 TOUCH_WAY = int(_os.environ.get("MU_TOUCH_WAY", "4"))   # ... places felt along the way to the goal (and 4 around it)
+PROBE_FEEL = _os.environ.get("MU_PROBE_FEEL", "0") == "1"   # the experiments' moments feed goals from feel too (off:
+                                                             # pushed every way and lifted out of a hole, they misled
+                                                             # it; pick-out-of-hole 3/30 with, 28/30 without, OBS 5.174)
 TARGETED = _os.environ.get("MU_TARGETED", "all")   # honest experiments: "all" re-tests everything in two groups from
                                                     # clean starts (a lift; five short pushes); "doubt" only what the
                                                     # models doubted; "chain" every probe_world push, chained
@@ -420,7 +423,7 @@ class MWMind:
         if key0 in self.probing and felt_reward:                 # experiments under way: go on with them first
             pr = self.probing[key0]
             feel_it = (lambda O_, R: feel.sense(O_[0, 0:3], np.stack([_pos(u, j) for j in range(g.n)]), R, O_[0, 3])) \
-                if feel is not None else None
+                if feel is not None and PROBE_FEEL else None
             budget -= pr.run(pool, i, budget - PROBE_SPARE, feel_it)
             O = pool._last[i][0].copy()
             if pr.done:

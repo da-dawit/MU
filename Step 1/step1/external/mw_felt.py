@@ -55,6 +55,14 @@ def touch(pool, i, fmap, places, high=0.35, steps=80, budget=None):
     benchmark's episodes). Returns the steps taken."""
     from step1.external import mw_objects as MO
     O = pool._last[i][0]; used = 0
+    rec, pool.recorder = pool.recorder, None            # touch is a sense for the scene's solids, not experience for the
+    try:                                                # world model: an open hand pressed down on things and surfaces
+        return _touch(pool, i, fmap, places, high, steps, budget, MO, O, used)   # taught it that things do not move
+    finally:                                            # (OBS 5.174: imagined structure 8% right with it, 67% without)
+        pool.recorder = rec
+
+
+def _touch(pool, i, fmap, places, high, steps, budget, MO, O, used):
     for xy in places:
         if budget is not None and used >= budget:
             break

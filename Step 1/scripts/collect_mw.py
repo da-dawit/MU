@@ -12,6 +12,9 @@ import numpy as np
 
 warnings.filterwarnings("ignore")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+os.environ.setdefault("MU_END", "sim")   # data for the world models from practice without touch: an open hand pressed
+                                         # down on things, and what MU then did instead of pushing, taught them wrong
+                                         # (imagined structure right on 8% of things with touch, 67% without; OBS 5.174)
 from step1.external import mw_mind as MM                                         # noqa: E402
 from step1.external.mw_record import Record                                      # noqa: E402
 
