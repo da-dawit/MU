@@ -97,12 +97,14 @@ dot is the true goal, shown to the reader, never to MU.*
   then evaluation episodes without):
   - ML45's 45 training tasks, after reward-free play in their scenes: 0.84 of evaluation episodes (0.78 with the goal
     visible);
-  - ten of them never played in, set aside before development, after play and practice in the other 35: 0.71 (212 of
-    300 evaluation episodes, the protocol's ten goals per task), up from 0.57. MU plays hot and cold warmest first, the
-    way a person does, so that rewards that come in stages no longer mislead it; and when it misses, it searches near
-    its belief and learns from how each evaluation episode ends (`docs/OBS.md` 5.170–5.171).
+  - ten of them never played in, set aside before development, after play and practice in the other 35: 0.65–0.68
+    (196–205 of 300 evaluation episodes, the protocol's ten goals per task), up from 0.57, **with nothing from the
+    simulator at test time**: MU sees through its own learned models, feels the scene's geometry by touch, and
+    experiments only in the benchmark's own steps (0.71 with the simulator's help). MU plays hot and cold warmest first,
+    the way a person does, so rewards that come in stages no longer mislead it; and when it misses, it searches near
+    its belief and learns from how each evaluation episode ends (`docs/OBS.md` 5.170–5.172).
 - **Not yet a benchmark result.**
-  - MU's thought experiments still run in a copy of the simulator, standing in for its learned models.
+  - Reward-free play still runs its thought experiments in a copy of the simulator (training time only).
   - The tasks above are ML45's training tasks; its five test tasks are kept untouched for the final evaluation.
   - Published meta-RL methods reach about 30–40% on ML45's test tasks.
   - Tools and some precise placements still fail (`docs/OBS.md` 5.160–5.164).

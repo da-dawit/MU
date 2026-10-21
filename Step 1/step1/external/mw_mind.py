@@ -65,7 +65,21 @@ KINDS = ("free", "constrained", "fixed", "liftable", "unliftable")
 SETTLE = 0.02                   # a thing is still below this speed (m/s): after a failed try MU waits for it
 import os as _os
 STORY = _os.environ.get("MU_STORY", "best")    # the episode's story: its best try, or (ablation) its last
-END = _os.environ.get("MU_END", "sim")         # imagining the end: "sim" (the simulator's geometry) or "off"
+END = _os.environ.get("MU_END", "felt")        # imagining the end: "sim" (the simulator's geometry), "felt" (what
+                                               # MU has felt by touch, mw_felt: nothing from the simulator) or "off"
+TOUCH_NEAR = 0.04               # with END "felt": the belief needs a felt place this near before MU trusts the map there
+TOUCH_SPARE = 150               # ... and MU touches only while this many steps of the episode are left for acting
+PROBE_SPARE = 20                # an experiment done for real may use the episode but for this many steps
+TOUCH_VISIBLE = 120             # with the goal shown (one episode, every step counted), touch for at most this many
+TOUCH_WAY = int(_os.environ.get("MU_TOUCH_WAY", "4"))   # ... places felt along the way to the goal (and 4 around it)
+TARGETED = _os.environ.get("MU_TARGETED", "all")   # honest experiments: "all" re-tests everything in two groups from
+                                                    # clean starts (a lift; five short pushes); "doubt" only what the
+                                                    # models doubted; "chain" every probe_world push, chained
+REAL_EXPERIMENT = _os.environ.get("MU_REAL_EXPERIMENT", "honest")   # with learned models, where unsure: "1"
+                                                               # experiment, paid for in steps (the scene restored
+                                                               # after); "honest": experiment in the episodes' own
+                                                               # steps, nothing restored (ProbeReal); "0": trust
+                                                               # imagination
 AROUND_ON = _os.environ.get("MU_AROUND", "0") == "1"   # a way around at an impasse: off (it costs more than it gains, OBS 5.166)
 FELT_STALL = _os.environ.get("MU_FELT_STALL", "0") == "1"   # an unended episode: a stall near the goal is no failure
                                                              # (off: it cost 13 of 120 on the dev split, OBS 5.170)
@@ -85,6 +99,10 @@ AROUND_FIX = _os.environ.get("MU_AROUND_FIX", "0") == "1"   # feeling around mov
                                                              # 5.171; with SATISFY, only while unsatisfied)
 HELD = 0.05                     # ... the hand is at the thing within this (m)
 STILL_AIM = 0.005               # ... and it moved less than this since the last aim: as near as it will go
+AROUND_DONE = _os.environ.get("MU_AROUND_DONE", "0") == "1"   # feeling around moves on also when the verb is done
+                                                             # where it was sent (its own felt event), not when the
+                                                             # thing is merely still: that cut off persistence
+AROUND_KEEP = _os.environ.get("MU_AROUND_KEEP", "0") == "1"   # ... and its order of ways carries across episodes
 SATISFY = _os.environ.get("MU_SATISFY", "0") == "1"   # search further only while the task has not yet felt like
                                                       # success (felt_success, learned in practice)
 PATTERN = _os.environ.get("MU_PATTERN", "0") == "1"   # after a round of feeling around, go further the warmest way
@@ -141,6 +159,11 @@ def felt(g, k, w, verb, fresh=True):
     scene the failure disturbed, a different situation)."""
     return np.concatenate([[float(g.has(x, k)) for x in KINDS + GOAL_KINDS], w, [float(verb == v) for v in VERBS],
                            [2.0 * fresh]])
+
+
+def _new_fmap():
+    from step1.external.mw_felt import FeltMap
+    return FeltMap()
 
 
 def _pos(u, k):
@@ -273,6 +296,8 @@ class MWMind:
         self.real_probes = 0; self.real_steps = 0   # experiments made for real because imagination was unsure
         self.scenes = {}                    # what each scene's things do, once found: remembered, not re-tested
         self.manners = {}                   # how each scene's things have gone, pressed from each side: (felt, weight)
+        self.fmaps = {}                     # each scene's solids, as felt by touch (END "felt")
+        self.probing = {}                   # experiments under way for real, by scene (REAL_EXPERIMENT "honest")
         self.debt = 0                       # steps of real experiments not yet paid from an episode's budget
 
     def see(self, pool, i):
@@ -281,7 +306,7 @@ class MWMind:
         itself, whose steps are paid from the coming episodes' budgets (debt; counted: real_probes, real_steps).
         Without models, the simulator stands in for imagination (mw_probe), and nothing is owed."""
         u = pool.envs[i].unwrapped
-        key = (pool.task, tuple(np.round(np.asarray(u._get_pos_objects())[:3 * pool.layout.n_obj], 2)))
+        key = tuple(np.round(np.asarray(u._get_pos_objects())[:3 * pool.layout.n_obj], 2))   # (not the task's name)
         if key in self.scenes:
             return self.scenes[key]
         if self.models is None:
@@ -289,8 +314,13 @@ class MWMind:
         else:
             from step1.external import mw_imagine as MI
             O, S = pool._last[i]; ob = MO.objects(O, S, n_obj=pool.layout.n_obj)
-            g, sure, _ = MI.probe_learned(*self.models, ob["movable"][0], ob["tips"][0])
-            if not sure:                                     # unsure: try it for real, and pay for it
+            g, sure, _, doubt = MI.probe_learned(*self.models, ob["movable"][0], ob["tips"][0], detail=True)
+            if not sure and REAL_EXPERIMENT == "honest":     # unsure: experiment for real, in the episodes'
+                from step1.external.mw_probe import ProbeReal    # own steps (live runs it), imagined meanwhile:
+                self.probing.setdefault(key, ProbeReal(pool.layout.n_obj, doubt=doubt if TARGETED == "doubt" else
+                                                       "all" if TARGETED == "all" else None, base=g))
+                return g
+            if not sure and REAL_EXPERIMENT == "1":          # unsure: try it for real, and pay for it
                 g = probe_world(pool, i); self.real_probes += 1; self.real_steps += g.steps; self.debt += g.steps
         self.scenes[key] = g
         return g
@@ -357,7 +387,20 @@ class MWMind:
         movable = [j for j in range(g.n) if not g.has("fixed", j)] or list(range(g.n))
         k = min(movable, key=lambda j: np.linalg.norm(P[j] - goal))           # what the goal is about (see above)
         pay = min(self.debt, budget); self.debt -= pay; budget -= pay   # real experiments are paid for in steps
-        return self._episode(pool, i, O, g, lambda: (k, goal), None, budget, watch, stop=True)
+        scene_key = tuple(np.round(P.ravel(), 2))                       # (things where they were at the start)
+        if END == "felt":                                                # what MU has felt of the scene's solids
+            from step1.external.mw_felt import touch, places_to_touch
+            fmap = self.fmaps.setdefault(scene_key, _new_fmap())
+            for j in range(g.n):                                         # a thing at rest rests on something
+                fmap.add(P[j][:2], P[j][2] - (0.02 if P[j][2] > 0.02 else P[j][2]))
+            if budget > TOUCH_SPARE and \
+                    (not len(fmap) or np.min(np.linalg.norm(fmap.P - goal[None, :2], axis=1)) > TOUCH_NEAR):
+                used = touch(pool, i, fmap, places_to_touch(P[k], goal, n_way=TOUCH_WAY),
+                             budget=min(TOUCH_VISIBLE, budget - TOUCH_SPARE))  # one episode, all of it counted:
+                budget -= used                                           # touch only a little
+                O = pool._last[i][0].copy()
+        return self._episode(pool, i, O, g, lambda done=False: (k, goal), None, budget, watch, stop=True,
+                             scene=scene_key)
 
     def live(self, pool, i, feel, O=None, budget=500, felt_reward=True, watch=None):
         """One episode with the goal hidden, as the ML benchmarks set it (mw_feel). MU acts toward where it believes the
@@ -370,6 +413,17 @@ class MWMind:
         O = pool._hide(np.asarray(u._get_obs(), np.float64)[None].copy()) if O is None else \
             np.asarray(O, np.float64).reshape(1, -1).copy()
         g = self.see(pool, i); P = np.stack([_pos(u, j) for j in range(g.n)])
+        key0 = tuple(np.round(P.ravel(), 2))
+        if key0 in self.probing and felt_reward:                 # experiments under way: go on with them first
+            pr = self.probing[key0]
+            feel_it = (lambda O_, R: feel.sense(O_[0, 0:3], np.stack([_pos(u, j) for j in range(g.n)]), R, O_[0, 3])) \
+                if feel is not None else None
+            budget -= pr.run(pool, i, budget - PROBE_SPARE, feel_it)
+            O = pool._last[i][0].copy()
+            if pr.done:
+                g = self.scenes[key0] = pr.graph(); del self.probing[key0]
+                self.real_probes += 1; self.real_steps += pr.used
+            P = np.stack([_pos(u, j) for j in range(g.n)])           # where things are after the experiments
         movable = [j for j in range(g.n) if not g.has("fixed", j)] or list(range(g.n))
         if feel is not None:
             feel.know({j for j in range(g.n) if g.has("constrained", j)})
@@ -412,8 +466,9 @@ class MWMind:
                 order = [(0, 0, -1), (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1)]   # or into something
                 return [np.array(v, float) * r for r in SEARCH for v in order]
             return [np.array(v, float) * r for r in SEARCH for v in AROUND]
-        if feel is not None and (not AROUND_FIX or (SATISFY and self.felt_success is not None and feel.R and
-                                                    max(feel.R) >= FELT_SUCCESS * self.felt_success)):
+        if feel is not None and ((not AROUND_FIX and not AROUND_KEEP) or
+                                 (SATISFY and self.felt_success is not None and feel.R and
+                                  max(feel.R) >= FELT_SUCCESS * self.felt_success)):
             feel.around = feel.cycled = 0                                # each episode anew (as before OBS 5.171)
             feel.pattern = None; feel.probe_r = {}
 
@@ -424,7 +479,7 @@ class MWMind:
             feel.explored[k] = feel.explored.get(k, 0) + REAIM
             return k, tgt
 
-        def aim():
+        def aim(done=False):
             if felt_reward and feel is not None:                         # a thing not yet moved might be what the
                 untried = [k for k in movable if feel.count[k] < MIN_VOTES and feel.explored.get(k, 0) < TRY_THING]
                 if untried:                                              # goal is about: go and move it
@@ -442,7 +497,8 @@ class MWMind:
                 (max(feel.R) if feel.R else -np.inf) < FELT_SUCCESS * self.felt_success
             fix = AROUND_FIX and unsatisfied
             arrived = state["last"] is not None and (np.linalg.norm(now - state["last"]) < 0.02 or
-                                                     (fix and still and held))   # there, or as near as it goes
+                                                     (fix and still and held) or   # there, or as near as it goes:
+                                                     (AROUND_DONE and done))        # the verb felt it is done
             r_here = max(feel.R[state["i"]:]) if state.get("i") is not None and len(feel.R) > state["i"] else -np.inf
             if who != "hand" and g.has("constrained", who):
                 ax = np.asarray(g.axis[who], float); offs = [ax, -ax]
@@ -484,6 +540,19 @@ class MWMind:
                 feel.sense(O_[0, 0:3], np.stack([_pos(u, j) for j in range(g.n)]), R, O_[0, 3],
                            np.stack([O_[0, MO.OBJ[j][1]] for j in range(g.n)]) if g.n <= len(MO.OBJ) else None)
         pay = min(self.debt, budget); self.debt -= pay; budget -= pay   # real experiments are paid for in steps
+        scene_key = key0                                                 # (things where they were at the start)
+        if END == "felt":                                                # what MU has felt of the scene's solids
+            from step1.external.mw_felt import touch, places_to_touch
+            fmap = self.fmaps.setdefault(scene_key, _new_fmap())
+            for j in range(g.n):                                         # a thing at rest rests on something
+                fmap.add(P[j][:2], P[j][2] - (0.02 if P[j][2] > 0.02 else P[j][2]))
+            got = feel.guess() if feel is not None and felt_reward else None
+            if got is not None and got[0] != "hand" and budget > TOUCH_SPARE and \
+                    (not len(fmap) or np.min(np.linalg.norm(fmap.P - got[1][None, :2], axis=1)) > TOUCH_NEAR):
+                used = touch(pool, i, fmap, places_to_touch(P[got[0]], got[1], n_way=TOUCH_WAY),
+                             budget=budget - TOUCH_SPARE)
+                budget -= used                                           # felt for real, paid from this episode
+                O = pool._last[i][0]
         if feel is not None:                                    # which reading of the votes to act on (mw_feel)
             feel.start_episode(felt_reward, FELT_SUCCESS * self.felt_success if self.felt_success else None)
         def search_next():
@@ -501,7 +570,7 @@ class MWMind:
             self.felt_success else None
         prefer = feel.won_try["verb"] if REMEMBER == "try" and not felt_reward and feel is not None and \
             feel.won_try is not None else None
-        out = self._episode(pool, i, O, g, aim, sense, budget, watch, stop=not felt_reward,
+        out = self._episode(pool, i, O, g, aim, sense, budget, watch, stop=not felt_reward, scene=scene_key,
                             search_next=search_next if EVAL_SEARCH and not felt_reward else None, on_won=won,
                             prefer=prefer,
                             felt_best=(lambda: max(feel.R) if feel.R else 0.0) if felt_reward and feel is not None
@@ -513,7 +582,7 @@ class MWMind:
         return out
 
     def _episode(self, pool, i, O, g0, aim, sense, budget, watch, stop, felt_best=None, search_next=None, on_won=None,
-                 prefer=None):
+                 prefer=None, scene=None):
         """The loop of one episode: choose an approach for what the goal is about and where (aim() gives both, and is
         asked again every REAIM steps), act it, feel failure and change approach (see the module's docstring). stop:
         the episode ends at Meta-World's success, as the benchmark's evaluation does, so MU knows it succeeded; else it
@@ -528,7 +597,8 @@ class MWMind:
         best_try = None                                              # (worth, story, verb, g, k, w) of the best try
         via_ = [None]                                                # the way around, when there is one
         gdir = [np.zeros(3)]; sides_tried = []                       # the goal's direction; press sides tried
-        scene = (pool.task, tuple(np.round(np.asarray(u._get_pos_objects())[:3 * pool.layout.n_obj], 2)))
+        if scene is None:
+            scene = tuple(np.round(np.asarray(u._get_pos_objects())[:3 * pool.layout.n_obj], 2))
 
         def situation(who_, goal_):
             nonlocal g, k, w, placed, rel
@@ -537,7 +607,16 @@ class MWMind:
                 g, w = g0, np.zeros(3); return
             p = _pos(u, k); D = goal_ - p; w = way(D / max(np.linalg.norm(D), 1e-9), p, pool.body)
             gdir[0] = D / max(np.linalg.norm(D), 1e-9)
-            rel, n_ = goal_relations(pool, i, k, goal_) if END == "sim" else ({}, 0)   # imagine the end (MU_END)
+            if END == "sim":                                         # imagine the end (MU_END)
+                rel, n_ = goal_relations(pool, i, k, goal_)
+            elif END == "felt" and not g0.has("free", k):            # only a thing MU found to be free is
+                rel, n_ = {}, 0                                      # imagined elsewhere (as with the simulator)
+            elif END == "felt":
+                from step1.external.mw_felt import felt_goal_relations
+                half = np.array([0.02, 0.02, p[2] if p[2] > 0.005 else 0.02])
+                rel, n_ = felt_goal_relations(self.fmaps.setdefault(scene, _new_fmap()), p, half, goal_)
+            else:
+                rel, n_ = {}, 0
             placed += n_; g = with_goal(g0, k, rel)
             via_[0] = None
         situation(who, goal)
@@ -583,7 +662,7 @@ class MWMind:
                 if watch is not None:
                     watch(u, dict(t=t, verb=verb, analog=st.source, tries=len(tried), won=won, graph=g))
                 if since >= REAIM:                                   # think again about where the goal is
-                    since = 0; who2, goal2 = aim()
+                    since = 0; who2, goal2 = aim(bool(ex.done[0]))
                     if who2 != who:
                         who, goal = who2, goal2; situation(who, goal); moved_on = True; break
                     if np.linalg.norm(goal2 - goal) > AIM_MOVED:

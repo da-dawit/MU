@@ -122,12 +122,12 @@ def _pinch_place(x):
     return np.stack([p - off, p + off, p + np.array([0, 0, 0.045])])
 
 
-def probe_learned(wm, hw, mov, tips, dirs=8):
+def probe_learned(wm, hw, mov, tips, dirs=8, detail=False):
     """mw_probe.probe_world's experiments imagined by the learned models, as short local pokes with the hand placed (see
     the module's docstring). mov (N, 16), tips (3, 3) as MU senses them now. Returns the scene graph (the members'
     majority), whether the members agreed on every thing (and stayed believable), and the imagined steps."""
     mov = np.asarray(mov, float); N = len(mov); K = wm.K
-    g = SceneGraph(N); sure = True; used = 0; L = POKE * 0.01
+    g = SceneGraph(N); sure = True; used = 0; L = POKE * 0.01; doubt = {}
     D = [np.array([math.cos(2 * math.pi * j / dirs), math.sin(2 * math.pi * j / dirs), 0.0]) for j in range(dirs)]
     D.append(np.array([0.0, 0.0, -1.0]))
     for k in range(N):
@@ -153,6 +153,7 @@ def probe_learned(wm, hw, mov, tips, dirs=8):
         names = [q[0] for q in kinds]; lifts = [q[2] for q in kinds]
         kind = max(set(names), key=names.count); liftable = sum(lifts) * 2 > K
         sure &= len(set(names)) == 1 and len(set(lifts)) == 1 and bool(sane.all()) and bool(sane_l.all())
+        doubt[k] = dict(kind=len(set(names)) > 1 or not bool(sane.all()), lift=len(set(lifts)) > 1 or not bool(sane_l.all()))
         if kind == "constrained":
             axes = np.stack([q[1] for q in kinds if q[0] == "constrained"])
             g.rel[("constrained", k)] = 1.0; g.axis[k] = axes.mean(0) / max(np.linalg.norm(axes.mean(0)), 1e-9)
@@ -163,4 +164,4 @@ def probe_learned(wm, hw, mov, tips, dirs=8):
         elif kind != "fixed":
             g.rel[("unliftable", k)] = 1.0
     g.steps = used
-    return g, sure, used
+    return (g, sure, used, doubt) if detail else (g, sure, used)

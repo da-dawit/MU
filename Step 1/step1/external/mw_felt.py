@@ -48,17 +48,22 @@ class FeltMap:
         return float(self.H[under].max()) if under.any() else self.floor()
 
 
-def touch(pool, i, fmap, places, high=0.35, steps=80):
+def touch(pool, i, fmap, places, high=0.35, steps=80, budget=None):
     """Lower the open hand at each place (x, y) until it stops, for real (counted steps): the pads' height at the stop
-    is the top of what is solid there. When an episode runs out, it goes on in the next (the pool's task held). Returns
-    the steps taken."""
+    is the top of what is solid there. When an episode runs out, it goes on in the next (the pool's task held), unless
+    `budget` is given: then it stops when that many steps are used, and never starts an episode itself (inside a
+    benchmark's episodes). Returns the steps taken."""
     from step1.external import mw_objects as MO
     O = pool._last[i][0]; used = 0
     for xy in places:
+        if budget is not None and used >= budget:
+            break
         xy = np.asarray(xy, float)[:2]
         for phase, z in (("over", high), ("down", -0.2)):
             last_z, still = None, 0
             for _ in range(steps):
+                if budget is not None and used >= budget:
+                    break
                 h = O[0, MO.HAND]; tgt = np.array([xy[0], xy[1], z])
                 a = np.r_[np.clip((tgt - h) / MO.ACTION_SCALE * 0.1, -1, 1), -1.0]
                 if phase == "down" and np.linalg.norm(h[:2] - xy) > 0.02:

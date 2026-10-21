@@ -20,7 +20,7 @@ import numpy as np                                                              
 
 DEV_TEST = ['assembly-v3', 'button-press-v3', 'button-press-wall-v3', 'disassemble-v3', 'faucet-open-v3', 'hammer-v3',
             'handle-pull-side-v3', 'pick-out-of-hole-v3', 'pick-place-wall-v3', 'stick-push-v3']   # seed 2026, 2026-10-20
-SWITCHES = ("MU_SIDES", "MU_FELT_STALL", "MU_AROUND_FIX", "MU_SATISFY", "MU_PATTERN", "MU_FEEL_RECENT", "MU_EVAL_SEARCH", "MU_REMEMBER", "MU_SEARCH_DOWN", "MU_SEARCH_HOLD", "MU_SEARCH_KEEP", "MU_FEEL_LEVEL", "MU_FEEL_TURN", "MU_FEEL_CELLS", "MU_FEEL_TWO", "MU_AROUND",
+SWITCHES = ("MU_SIDES", "MU_FELT_STALL", "MU_AROUND_FIX", "MU_SATISFY", "MU_PATTERN", "MU_FEEL_RECENT", "MU_EVAL_SEARCH", "MU_REMEMBER", "MU_SEARCH_DOWN", "MU_SEARCH_HOLD", "MU_SEARCH_KEEP", "MU_REGRASP", "MU_AROUND_DONE", "MU_AROUND_KEEP", "MU_REAL_EXPERIMENT", "MU_TARGETED", "MU_TOUCH_WAY", "MU_FEEL_LEVEL", "MU_FEEL_TURN", "MU_FEEL_CELLS", "MU_FEEL_TWO", "MU_AROUND",
             "MU_STORY", "MU_END")
 _MIND = None
 
@@ -35,10 +35,19 @@ def build(path, valence):
     return n, ps
 
 
-def _init(path):
-    global _MIND
+_MODELS = None
+
+
+def _init(path, models=None):
+    global _MIND, _MODELS
     warnings.filterwarnings("ignore")
     _MIND = pickle.load(open(path, "rb"))
+    if models:                                          # MU sees through its own learned models (ADR-E64)
+        import torch
+        torch.set_num_threads(1)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from eval_mw_learned import load_models
+        _MODELS = load_models(models)
 
 
 def meta_test(job):
@@ -49,6 +58,7 @@ def meta_test(job):
     from step1.external.mw_pool import MWPool
     mem, gut, felt_success = _MIND; t0 = time.time()
     m = MM.MWMind(copy.deepcopy(mem), copy.deepcopy(gut), valence=valence, felt_success=felt_success)
+    m.models = _MODELS
     pool = MWPool(1, task, seed=seed, goal_hidden=True); pool.reset([seed]); pool.hold_task(); feel = None
     for e in range(10):
         O, _ = pool.reset([seed]); feel = feel or Feel(pool.layout.n_obj); m.live(pool, 0, feel, O[0], felt_reward=True)
@@ -70,17 +80,20 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--valence", default="progress")
     ap.add_argument("--tasks", default=",".join(DEV_TEST))
+    ap.add_argument("--models", default=None, help="folder with objworld.pt and hand.pt: see through them, not the "
+                                                   "simulator (real experiments, paid for, where they are unsure)")
     a = ap.parse_args()
     cfg = " ".join(f"{k}={os.environ[k]}" for k in SWITCHES if k in os.environ) or "defaults"
     out = open(a.out, "w"); say = lambda s: (print(s, flush=True), out.write(s + "\n"), out.flush())
-    say(f"# configuration: {cfg}; valence {a.valence}; goals {a.first}..{a.first + a.goals - 1}")
+    say(f"# configuration: {cfg}; valence {a.valence}; goals {a.first}..{a.first + a.goals - 1}; "
+        f"seeing through {'learned models ' + a.models if a.models else 'the simulator'}")
     t0 = time.time()
     if not os.path.exists(a.mind):
         n, ps = build(a.mind, a.valence); say(f"# played {n} steps, practised {ps} steps ({time.time() - t0:.0f} s)")
     tasks = a.tasks.split(",")
     jobs = [(t, s, a.valence) for t in tasks for s in range(a.first, a.first + a.goals)]
     res = {t: {} for t in tasks}
-    with mp.get_context("spawn").Pool(a.workers, initializer=_init, initargs=(a.mind,)) as pool:
+    with mp.get_context("spawn").Pool(a.workers, initializer=_init, initargs=(a.mind, a.models)) as pool:
         for task, seed, ev, bel, dt in pool.imap_unordered(meta_test, jobs):
             res[task][seed] = (ev, bel)
     allv = []

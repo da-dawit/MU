@@ -35,6 +35,8 @@ a lever pressed down by a hand coming over it to grasp).
 """
 from __future__ import annotations
 
+import os
+
 import numpy as np
 
 from step1.external.mw_objects import ACTION_SCALE
@@ -49,6 +51,8 @@ GIVE = 0.005          # a thing has moved when it has gone this far (m)
 BUMP = 0.03           # coming to a thing pushed it this much farther from the goal: the approach makes it worse
 UP = 0.3              # a press whose way rises more than this comes at the thing from below (a lever lifted)
 STANDOFF = 0.045      # a press from a chosen side starts this far from the thing's point, on that side (m)
+REGRASP = os.environ.get("MU_REGRASP", "0") == "1"   # a held thing that slips from the hand is taken hold of again
+REGRASPS = 2          # ... at most this many times in one try
 SET = 0.05            # set down, a thing is lowered toward this far below the goal's point, until it rests (m)
 SETTLED = 8           # ... and it rests when it has not gone 2 mm lower in this many steps
 HOLDS = ("lift", "carry", "carry_over", "carry_around")   # verbs that hold their thing (and pull, once it draws)
@@ -78,6 +82,7 @@ class Executor:
         self.floor = np.zeros(E)                   # the lowest the hand has been able to go (felt)
         self.last_z = np.full(E, np.nan); self.still = np.zeros(E, int)
         self.lost = np.zeros(E, int)                # steps the held thing has gone unfelt
+        self.regrasps = np.zeros(E, int)           # times the thing slipped from the hand and was taken hold of again
         self.anchor = [None] * E; self.since = np.zeros(E, int)   # where the moved thing last gave, and since when
         self.d0 = np.full(E, np.nan)               # how far the thing was from the goal when the verb began
 
@@ -132,6 +137,11 @@ class Executor:
                     self.done[w] = True
             elif bumped:
                 self.stuck[w] = True; self.events[w].append(f"{verb} bumped")
+            elif self.lost[w] >= LOST and REGRASP and self.regrasps[w] < REGRASPS and \
+                    self.sentence[0][0] == "grasp" and verb != "grasp":     # it slipped out of the hand: take
+                self.events[w].append(f"{verb} slipped"); self.regrasps[w] += 1   # hold of it again, and go on
+                self.i[w] = 0; self.t[w] = 0; self.mode[w] = None; self.lost[w] = 0; self.anchor[w] = None
+                self.since[w] = 0; self.t0[w] = None
             elif self.lost[w] >= LOST:
                 self.stuck[w] = True; self.events[w].append(f"{verb} dropped")
             elif self.since[w] >= STALL:

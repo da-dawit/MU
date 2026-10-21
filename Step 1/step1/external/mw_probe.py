@@ -43,6 +43,7 @@ from step1.external.mu_probe import SceneGraph, MOVED, LEVEL
 from step1.external.mw_grammar import Executor
 
 PUSH = 0.06            # how far an experiment asks the object to move (m)
+SHORT = 80             # an experiment's push done for real, in a group from a clean start, takes at most this many steps
 FIRST = 0.03           # a thing's first motion is read once it has moved this far (m): past a tilt under the hand
 CUT = 0.004            # an imagined thing meets something when it would cut this deep into it (m)
 DEEP = 0.015           # a way is blocked where the thing would cut this deep: an edge clipped is passed, a board is not
@@ -256,3 +257,153 @@ def with_goal(g, k, rel):
     for r, v in rel.items():
         h.rel[(r, k)] = v
     return h
+
+
+def _read_structure(g, k, disp, first, rise):
+    """What probe_world concludes about object k from its pushes (displacement and first motion of each) and its lift."""
+    disp, first = np.stack(disp), np.stack(first)
+    moved = np.linalg.norm(disp, axis=-1) > MOVED * PUSH
+    if not moved.any():
+        g.rel[("fixed", k)] = 1.0
+    else:
+        v = first[moved] / np.linalg.norm(first[moved], axis=-1, keepdims=True)
+        w, U = np.linalg.eigh(v.T @ v / len(v)); share = float(w[-1] / max(w.sum(), 1e-12))
+        if share > LEVEL:
+            ax = U[:, -1]; g.rel[("constrained", k)] = share
+            g.axis[k] = ax * np.sign(ax[np.argmax(np.abs(ax))])
+        else:
+            g.rel[("free", k)] = 1.0
+    if rise > 0.03:
+        g.rel[("liftable", k)] = float(min(1.0, rise / 0.04))
+    elif not g.has("fixed", k):
+        g.rel[("unliftable", k)] = 1.0
+
+
+class ProbeReal:
+    """probe_world's experiments done for real, inside a benchmark's episodes (OBS 5.172): every step is the
+    benchmark's own (counted, rewarded, on its clock), nothing is saved or restored. The pushes come in opposite pairs,
+    so a thing stays near where it was; each starts from wherever the thing now is. The experiments go on across
+    episodes: the benchmark's reset at the start of each is the only thing that puts the scene back.
+
+      pr = ProbeReal(n_obj)
+      used = pr.run(pool, i, budget, sense)     # as many experiments as `budget` steps allow; sense(O, R) every step
+      if pr.done: g = pr.graph()                 # the structure, read as probe_world reads it
+    """
+    ORDER = (0, 4, 1, 5, 2, 6, 3, 7, 8)          # opposite level pushes in pairs, then down
+    FEW = (0, 4, 2, 6, 8)                        # targeted: +x, -x, +y, -y, and down (a thing on a vertical path)
+
+    def __init__(self, n_obj, dirs=8, steps=160, doubt=None, base=None):
+        """doubt: {thing: {"kind": bool, "lift": bool}}, what MU's models were unsure of (mw_imagine.probe_learned):
+        only that is tested (a lift, or four pushes), each group from the clean start of an episode, and `base` (the
+        imagined graph) keeps the rest. Without it, every experiment of probe_world, chained."""
+        self.n, self.steps, self.base = n_obj, steps, base
+        D = [np.array([math.cos(2 * math.pi * j / dirs), math.sin(2 * math.pi * j / dirs), 0.0]) for j in range(dirs)]
+        self.D = D + [np.array([0.0, 0.0, -1.0])]
+        if doubt == "all":                       # everything tested again (models can be wrong and sure):
+            self.groups = [[(k, "lift")] for k in range(n_obj)] + \
+                [[(k, j) for j in self.FEW] for k in range(n_obj)]   # a lift, then five short pushes, each group
+            doubt = {k: dict(kind=True, lift=True) for k in range(n_obj)}   # from a clean start
+        if doubt is None:
+            self.groups = [[(k, j) for j in list(self.ORDER) + ["lift"]] for k in range(n_obj)]
+        elif not hasattr(self, "groups"):        # a lift alone, then the pushes alone: each from a clean start
+            self.groups = [[(k, "lift")] for k in range(n_obj) if doubt[k]["lift"]] + \
+                [[(k, j) for j in self.FEW] for k in range(n_obj) if doubt[k]["kind"]]
+        self.plan = [x for gr in self.groups for x in gr]
+        self.doubt = doubt
+        self.res = {k: dict(disp=[], first=[], rise=None) for k in range(n_obj)}
+        self.used = 0
+
+    @property
+    def done(self):
+        return not self.plan
+
+    def _act(self, pool, i, k, sentence, goal, steps, budget, sense):
+        u = pool.envs[i].unwrapped; pos = lambda: np.asarray(u._get_pos_objects())[3 * k:3 * k + 3].copy()
+        p0 = pos(); ex = Executor(sentence, {"target": k}); first = None; n = 0
+        O, S = pool._last[i]
+        while n < min(steps, budget):
+            Og = O.copy(); Og[0, MO.GOAL] = goal                           # the executor's view: its own target
+            A = ex.act(MO.objects(Og, S, n_obj=pool.layout.n_obj), S)
+            O, R, d, info, S = pool.step_one(i, A[0]); n += 1
+            if sense is not None:
+                sense(O, R)
+            dd = pos() - p0
+            if first is None and np.linalg.norm(dd) > FIRST:
+                first = dd.copy()
+            if d or ex.done[0] or ex.stuck[0]:
+                break
+        for _ in range(min(10, max(0, budget - n))):                       # let go, and let it settle
+            O, R, d, info, S = pool.step_one(i, np.array([0, 0, 0.3, -1.0], np.float32)); n += 1
+            if sense is not None:
+                sense(O, R)
+            if d:
+                break
+        dd = pos() - p0
+        return dd, n, (dd if first is None else first)
+
+    def run(self, pool, i, budget, sense=None):
+        """Experiments for as many steps as `budget` allows (it never starts an episode). With doubts, one group per
+        call: called at the start of an episode, each group begins from the scene as the benchmark reset it. Returns
+        the steps used."""
+        u = pool.envs[i].unwrapped; used = 0
+        if self.doubt is not None and self.groups:
+            need = sum((150 if j == "lift" else SHORT) + 10 for _, j in self.groups[0])
+            if budget < need:
+                return 0
+            group = self.groups.pop(0); self.plan = [x for gr in self.groups for x in gr]
+            for k, j in group:
+                p = np.asarray(u._get_pos_objects())[3 * k:3 * k + 3].copy()
+                if j == "lift":
+                    v, n, _ = self._act(pool, i, k, [("grasp", "target"), ("lift", "target")],
+                                        p + np.array([0, 0, 0.1]), 150, budget - used, sense)
+                    self.res[k]["rise"] = float(v[2])
+                else:
+                    v, n, f = self._act(pool, i, k, [("press", "target")], p + self.D[j] * PUSH, SHORT,
+                                        budget - used, sense)
+                    self.res[k]["disp"].append(v); self.res[k]["first"].append(f)
+                used += n
+            self.used += used
+            return used
+        while self.plan and budget - used >= (150 if self.plan[0][1] == "lift" else self.steps) + 10:  # (whole)
+            k, j = self.plan[0]; p = np.asarray(u._get_pos_objects())[3 * k:3 * k + 3].copy()
+            if j == "lift":
+                v, n, _ = self._act(pool, i, k, [("grasp", "target"), ("lift", "target")], p + np.array([0, 0, 0.1]),
+                                    150, budget - used, sense)
+                self.res[k]["rise"] = float(v[2])
+            else:
+                v, n, f = self._act(pool, i, k, [("press", "target")], p + self.D[j] * PUSH, self.steps,
+                                    budget - used, sense)
+                self.res[k]["disp"].append(v); self.res[k]["first"].append(f)
+            used += n; self.plan.pop(0)
+        self.used += used
+        return used
+
+    def graph(self):
+        if self.doubt is None:
+            g = SceneGraph(self.n); g.steps = self.used
+            for k in range(self.n):
+                r = self.res[k]
+                _read_structure(g, k, r["disp"] or [np.zeros(3)], r["first"] or [np.zeros(3)], r["rise"] or 0.0)
+            return g
+        import copy as _copy
+        g = _copy.deepcopy(self.base); g.steps = getattr(g, "steps", 0) + self.used
+        for k in range(self.n):                                  # what was tested replaces what was imagined
+            r = self.res[k]
+            if r["disp"]:
+                for key_ in [x for x in list(g.rel) if x[1] == k and x[0] in ("fixed", "constrained", "free")]:
+                    del g.rel[key_]
+                g.axis.pop(k, None) if hasattr(g.axis, "pop") else None
+                t = SceneGraph(self.n); _read_structure(t, k, r["disp"], r["first"], 0.0)
+                for key_, val in t.rel.items():
+                    if key_[1] == k and key_[0] in ("fixed", "constrained", "free"):
+                        g.rel[key_] = val
+                if k in t.axis:
+                    g.axis[k] = t.axis[k]
+            if r["rise"] is not None:
+                for key_ in [x for x in list(g.rel) if x[1] == k and x[0] in ("liftable", "unliftable")]:
+                    del g.rel[key_]
+                if r["rise"] > 0.03:
+                    g.rel[("liftable", k)] = float(min(1.0, r["rise"] / 0.04))
+                elif not g.has("fixed", k):
+                    g.rel[("unliftable", k)] = 1.0
+        return g

@@ -7974,3 +7974,66 @@ discards exactly those moments.
 helped where it was aimed and cost more elsewhere. The two that survived (warmest first, and the near-miss search that
 learns from how evaluation episodes end) make MU's own belief more right or use feedback it was ignoring. Outputs:
 `Step 1/results/mw_mind/dev10_*.txt` (compare with `scripts/compare_dev_mw.py`).
+
+### 5.172 Why the exploration fixes traded tasks, and MU without the simulator at test time: 0.68 honest (2026-10-21, on the Mac)
+
+Dawit asked why the ideas of OBS 5.171 failed, why MU cannot yet be compared with published methods, and to fix both.
+
+**1. Why the exploration fixes traded tasks.** Each change was run again with the practised mind held fixed, so that
+only the test task's own adaptation differed (cached mind, `dev_eval_mw.py --mind`), and every goal that flipped was
+listed with how MU's belief changed (`scripts/flips_dev_mw.py`).
+- The damage was direct, not through practice: the frozen-search fix alone, at test time only, 167 of 300 against
+  212.
+- Its 8 wins came with far better beliefs (pick-place-wall goal 1: 20 cm off → 1.5 cm; stick-push goal 7: 38 cm →
+  4.5 cm). Its 19 losses had three causes, each traced in one goal:
+  1. **A clumsy hand.** In handle-pull-side, MU felt success in adaptation and its belief became nearly exact (0.17
+     m, the target 0.172). In evaluation the grasp on the handle slipped as MU pulled toward it ("carry dropped"),
+     verb after verb. The old, wrong belief (0.10) had asked only for a 5 cm lift, which happened to fall inside the
+     success radius. Fix: when a held thing slips from the hand, take hold of it again and go on (`MU_REGRASP`, at
+     most twice a try). With it, the same fix gives handle-pull-side 30/30 instead of 2/30.
+  2. **Cutting off persistence.** "Held still" also fires when a wrench is pulled against its peg or a hammer
+     presses a nail, just before persistence pays. Fix: feeling around moves on when the verb itself is done
+     (`MU_AROUND_DONE`). With both fixes the change is neutral (209 against 210): no longer destructive.
+  3. **Which episodes stumble on success.** The rest is the chaos of a deterministic mind (assembly).
+- A success signal in adaptation and a memory of where success was felt did not rescue handle-pull-side (2/30): the
+  cause was the hand, not the memory.
+
+**2. Why MU could not be compared, and the fix.**
+- The protocol was already the official one (`metaworld.evaluation.metalearning_evaluation`: ten rounds per task, ten
+  adaptation episodes that do not end at success, three evaluation episodes that do, success read at each episode's
+  end). Carrying the near-miss search across evaluation episodes is the agent's own memory (the loop only tells it
+  that an episode ended).
+- What was not honest was MU itself, at test time, and how much each part was worth:
+
+| test time (practised mind held fixed) | of 300 |
+|---|---|
+| structure probed in a saved copy of the simulator, the end imagined with the simulator's geometry (OBS 5.171) | 212 |
+| **structure imagined by MU's learned models** (box run 5.168), experiments where they are unsure still restored | 219 |
+| ... the end not imagined at all | 181 |
+| ... **the end imagined against what MU has felt by touch** (`mw_felt`; only things MU found to be free) | 201 → 208 (four places along the way) |
+| ... imagination trusted where unsure, no experiments | 163 |
+| ... **experiments done for real, in the episodes' own counted steps, nothing restored** (`mw_probe.ProbeReal`) | 186 chained → **205** in two groups from clean starts |
+
+- **The imagined end was an oracle worth about 0.1.** It told MU whether a goal sits on a shelf, in a hole or in the
+  air, and whether a wall is in the way: the scene's static geometry, which Meta-World's state does not contain. Touch
+  recovers most of it: MU lowers its open hand at the believed goal, four places around it and four along the way,
+  paid from the adaptation episode's own steps.
+- **Real experiments must be honest too.** They had stepped the simulator outside the benchmark's clock and restored
+  it afterwards. Now they use the benchmark's steps and its episode resets only. Two groups, each from the clean
+  start of an episode: a lift, then five short pushes (±x, ±y, down; at most 80 steps each). Testing only what the
+  models doubted failed (167): for the faucet all five members agreed, wrongly, that it is free. Chained pushes misread
+  it as well (186): each started where the last had turned it. In the two groups, handle-pull-side and hammer read as
+  the simulator reads them. The faucet still reads as free, and its press works anyway.
+- Task names are gone from MU's memory keys (positions only).
+- **The honest test-time pipeline: 205/300 = 0.683** (practised mind held fixed), against 0.693 with the restore and
+  0.707 with the simulator.
+- **The same, practised with touch as well** (one configuration throughout; now the default): 196/300 = 0.653
+  (fresh goals 0.683); assembly 12/30, its best.
+- Still privileged, at training time only: reward-free play's thought experiments restore the simulator.
+
+**What is left for a comparison with published numbers:** ML45's five test tasks, run once, by this pipeline. Learned
+models have to be trained for all 45 training tasks (the box queue `run_queue_mw_v2.sh`).
+
+**Visible-goal checks** (`check_mw_mind`, one episode per goal, every step counted): with the end felt instead of
+imagined, MT10 34/40 (39 with the simulator) and the ML10 transfer 13/20 (19). With little time to touch, the felt
+map is thin. The check now pins the simulator's imagined end, since it tests the reasoning; 5/5.

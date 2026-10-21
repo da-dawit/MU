@@ -22,6 +22,8 @@ import numpy as np
 
 warnings.filterwarnings("ignore")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+os.environ.setdefault("MU_END", "sim")    # these checks test the reasoning with the simulator's imagined end; the
+                                          # honest end felt by touch is measured by dev_eval_mw.py (OBS 5.172)
 import metaworld.env_dict as ED                                                  # noqa: E402
 from step1.external import mw_mind as MM                                         # noqa: E402
 from step1.external.mu_mind import MARK                                          # noqa: E402

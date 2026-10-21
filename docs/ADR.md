@@ -2100,3 +2100,22 @@ failed alike.
    task has not felt like success, `MU_SATISFY`), going further the warmest way (`MU_PATTERN`), recent partners in the
    feel (`MU_FEEL_RECENT`), down-first and holding in the search (`MU_SEARCH_DOWN`, `MU_SEARCH_HOLD`), believing the
    place or repeating the try that felt like success (`MU_REMEMBER`).
+
+## ADR-E68 — No simulator at test time: learned models, touch, and experiments in the benchmark's own steps (2026-10-21)
+
+**Context:** OBS 5.172. At test time MU still used the simulator three ways: thought experiments in a saved copy,
+the goal's situation from its geometry (worth about 0.1), and real experiments that restored it afterwards.
+
+**Decision:**
+1. **Seeing** (MU's learned models, box run 5.168): imagined structure, as good as the simulator's (219 vs 212).
+2. **Imagining the end against what MU has felt** (`MU_END=felt`, default; `mw_felt`): touch at the believed goal,
+   four places around it and four on the way, paid from an adaptation episode's own steps; only things MU found free
+   are imagined elsewhere. With the goal shown (one counted episode), at most 120 steps of touch.
+3. **Real experiments in the benchmark's steps** (`MU_REAL_EXPERIMENT=honest`, `MU_TARGETED=all`, defaults;
+   `mw_probe.ProbeReal`): a lift, then five short pushes, each group from the clean start of an episode; nothing
+   saved or restored.
+4. **Kept off, measured:** re-grasp on a slip (`MU_REGRASP`, neutral alone, rescues the frozen-search fix) and feeling
+   around that moves on when the verb is done (`MU_AROUND_DONE`, neutral).
+5. MU's memory keys no longer hold the task's name.
+6. The honest number for the development split is 0.65–0.68 (196 and 205 of 300). ML45's test tasks, run once with
+   learned models for all 45 training tasks, give the comparable number.
