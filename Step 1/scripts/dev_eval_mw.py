@@ -20,7 +20,7 @@ import numpy as np                                                              
 
 DEV_TEST = ['assembly-v3', 'button-press-v3', 'button-press-wall-v3', 'disassemble-v3', 'faucet-open-v3', 'hammer-v3',
             'handle-pull-side-v3', 'pick-out-of-hole-v3', 'pick-place-wall-v3', 'stick-push-v3']   # seed 2026, 2026-10-20
-SWITCHES = ("MU_LESION", "MU_NO_PLAY", "MU_NO_PRACTICE", "MU_PARENT", "MU_PLAY_SEED", "MU_PRACTICE_SEED", "MU_GUT_LOCAL", "MU_POINT", "MU_SIDES", "MU_FELT_STALL", "MU_AROUND_FIX", "MU_SATISFY", "MU_PATTERN", "MU_FEEL_RECENT", "MU_INSIGHT", "MU_INSIGHT_DOUBT", "MU_EVAL_SEARCH", "MU_REMEMBER", "MU_SEARCH_DOWN", "MU_SEARCH_HOLD", "MU_SEARCH_KEEP", "MU_REGRASP", "MU_AROUND_DONE", "MU_AROUND_KEEP", "MU_REAL_EXPERIMENT", "MU_TARGETED", "MU_TOUCH_WAY", "MU_FEEL_LEVEL", "MU_FEEL_TURN", "MU_FEEL_CELLS", "MU_FEEL_TWO", "MU_AROUND",
+SWITCHES = ("MU_LESION", "MU_NO_PLAY", "MU_NO_PRACTICE", "MU_PARENT", "MU_PLAY_SEED", "MU_PRACTICE_SEED", "MU_PRACTICE_EPISODES", "MU_GUT_LOCAL", "MU_POINT", "MU_SIDES", "MU_FELT_STALL", "MU_AROUND_FIX", "MU_SATISFY", "MU_PATTERN", "MU_FEEL_RECENT", "MU_INSIGHT", "MU_INSIGHT_DOUBT", "MU_EVAL_SEARCH", "MU_REMEMBER", "MU_SEARCH_DOWN", "MU_SEARCH_HOLD", "MU_SEARCH_KEEP", "MU_REGRASP", "MU_AROUND_DONE", "MU_AROUND_KEEP", "MU_REAL_EXPERIMENT", "MU_TARGETED", "MU_TOUCH_WAY", "MU_FEEL_LEVEL", "MU_FEEL_TURN", "MU_FEEL_CELLS", "MU_FEEL_TWO", "MU_AROUND",
             "MU_STORY", "MU_END")
 _MIND = None
 
@@ -44,7 +44,8 @@ def build(path, valence, train="dev", only=None):
         from step1.external.mw_parent import MWParent                  # while it practises (mw_parent)
         pm, pg, _ = pickle.load(open(os.environ["MU_PARENT"], "rb")); parent = MWParent(pm, pg)
     ps = 0 if os.environ.get("MU_NO_PRACTICE") == "1" else \
-        MM.practice(mind, dev_train, seed=int(os.environ.get("MU_PRACTICE_SEED", "2000")), parent=parent)
+        MM.practice(mind, dev_train, seed=int(os.environ.get("MU_PRACTICE_SEED", "2000")), parent=parent,
+                    episodes=int(os.environ.get("MU_PRACTICE_EPISODES", "10")))   # (scarce experience: fewer)
     if parent is not None:
         print(f"# the parent answered {parent.calls} calls, showed stories of {len(parent.shown)} tasks, "
               f"shared {parent.referred} felt instances", flush=True)

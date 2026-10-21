@@ -8266,3 +8266,17 @@ the full MU (OBS 5.176).
 - What each part of the mind buys, all measured: isomorphic thinking +0.133 [+0.050, +0.213] (100 goals); emotion (the
   gut) +0.067 [+0.002, +0.132]; insight +0.038 [+0.010, +0.070]; disappointment +0.023 [+0.005, +0.047]; practice
   +0.053, play +0.020, the parent +0.020 (100 goals, not significant).
+
+### 5.178 Pre-registered: ML45's test tasks, a third run, with insight (2026-10-22, written before the run)
+
+- **Gate (ADR-E69), fixed on the development split only:** insight against the same mind without it, paired over 200
+  goals, 95% CI above zero. Passed: +0.038 [+0.010, +0.070] (OBS 5.176).
+- **The run:** exactly as run 2 (OBS 5.173): mind `results/box_mw/mw_v3/mind_all.pkl` (play and practice in all 45
+  training tasks), the first box run's models (`results/box_mw/mw_learn`), the honest pipeline, ten goals per task,
+  Meta-World's meta-test protocol. The one change is insight on (`mw_insight.py` md5 5432529606aff041d73fc3f3a7e90119,
+  `mw_mind.py` ae9a05f8821ec598394c8d77da55b36a). The gut lesion runs alongside (ADR-E69).
+- **Predictions:**
+  - bin-picking improves: in run 2 MU felt success in 7 of 10 goals and reproduced it in 3;
+  - box-close stays at 0: its reward never felt like success in run 2;
+  - the total is at least run 2's 0.520.
+- All three runs are reported.
