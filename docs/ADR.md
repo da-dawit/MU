@@ -2119,3 +2119,18 @@ the goal's situation from its geometry (worth about 0.1), and real experiments t
 5. MU's memory keys no longer hold the task's name.
 6. The honest number for the development split is 0.65–0.68 (196 and 205 of 300). ML45's test tasks, run once with
    learned models for all 45 training tasks, give the comparable number.
+
+## ADR-E69 — ML45's test tasks run by the honest pipeline; a second run only through a pre-set gate on the development split (2026-10-21)
+
+**Context:** OBS 5.173. The first run of ML45's five test tasks (honest pipeline, models trained that day) gave 0.500.
+The same day's models read structure far worse than the first box run's (11% vs 50%) and the development split fell
+to 0.46.
+
+**Decision:**
+1. **The first run stands** as the pre-registered result: 0.500 (75/150).
+2. **A second run only through a gate fixed in advance on the development split** (0.55), never on test results.
+   Two fixes of the data and the training failed it (0.477, 0.447); the first box run's models passed it (0.550), and
+   the second run gave 0.520 (78/150). Both runs are reported, side by side.
+3. **The emotion lesion** (`MU_LESION=gut`) is part of every final run: so far −0.013 and −0.040, neither significant.
+4. **Box runs make everything on the box** when the link is slow (`run_queue_mw_v3*.sh`); only results, minds and
+   models come back; files over a few hundred KB go up in 100 KB pieces with checksums.

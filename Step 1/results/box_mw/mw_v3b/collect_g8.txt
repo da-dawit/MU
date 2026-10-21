@@ -1,0 +1,5 @@
+13:59:39 hammer-v3: 31522 transitions (play 3590 steps, practice 2550) in 55s
+14:00:33 handle-pull-side-v3: 17867 transitions (play 645 steps, practice 5000) in 54s
+14:01:34 pick-out-of-hole-v3: 17448 transitions (play 2704 steps, practice 4300) in 61s
+14:02:06 pick-place-wall-v3: 19997 transitions (play 2663 steps, practice 5000) in 32s
+14:03:13 stick-push-v3: 25415 transitions (play 3397 steps, practice 3600) in 66s

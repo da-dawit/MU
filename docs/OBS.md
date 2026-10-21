@@ -8037,3 +8037,88 @@ models have to be trained for all 45 training tasks (the box queue `run_queue_mw
 **Visible-goal checks** (`check_mw_mind`, one episode per goal, every step counted): with the end felt instead of
 imagined, MT10 34/40 (39 with the simulator) and the ML10 transfer 13/20 (19). With little time to touch, the felt
 map is thin. The check now pins the simulator's imagined end, since it tests the reasoning; 5/5.
+
+### 5.173 ML45's test tasks with nothing from the simulator at test time: MU 50% (52% in a gated second run), above the best published (about 40%); the emotion lesion; a model-data problem (2026-10-21, box 175.155.64.169)
+
+**The box.** 192 threads (two EPYC 7K62), 251 GB, an RTX PRO 6000, but a link of about 22–25 KB/s each way. So
+nothing large was uploaded: every task's data was collected on the box (9 groups at once, under 4 minutes), and only
+results, minds and models came back. Queue `run_queue_mw_v3.sh` (ADR-E69), rehearsed end to end on the Mac at tiny
+settings with push-v3 standing in for the test tasks.
+
+**The run.**
+- Play and practice in all 45 training tasks, in order (`mind_all`: 68,424 play steps, 182,300 practice steps).
+- World and hand models trained on all 45 (`all` pair), and on the 35 dev-train tasks (`dev` pair).
+- ML45's five test tasks, never played or seen before, by Meta-World's meta-test protocol: ten goals each, ten
+  adaptation episodes with the reward, three evaluation episodes without it. The honest pipeline (OBS 5.172): learned
+  models, touch, experiments in the benchmark's own steps, no task names.
+
+| ML45 test task | MU | MU, gut lesioned | MU with the simulator's help |
+|---|---|---|---|
+| hand-insert | 29/30 | 27/30 | 29/30 |
+| door-lock | 30/30 | 30/30 | 30/30 |
+| door-unlock | 13/30 | 13/30 | 15/30 |
+| bin-picking | 3/30 | 3/30 | 5/30 |
+| box-close | 0/30 | 0/30 | 0/30 |
+| **all** | **75/150 = 0.500** | 73/150 = 0.487 | 79/150 = 0.527 |
+
+- IQM over (task, goal) runs 0.500 [0.372, 0.641].
+- Published meta-test success on ML45 (docs/ICML2027_PLAN.md H2): MAML 39.9, RL² 33.3, PEARL 22.0 (about 400M
+  steps); RL² 36.8 and MAML 32.4 re-run on Meta-World+ (90M); hierarchical transformers about 40 (50M). MU: 50.0 after
+  about 250,000 steps of play and practice.
+- Not yet comparable in every respect: one run of a deterministic MU (the baselines report seeds); MU's motions are
+  designed (press, carry, carry over); play's thought experiments still restore the simulator (training time).
+- **The emotion lesion** (`MU_LESION=gut`: no felt value of an approach, no remembered frustration): −0.013 on the test
+  tasks (95% CI [−0.047, +0.073]), −0.037 on the development split (CI [−0.053, +0.127]). On Meta-World, as built, the
+  gut does not measurably buy performance.
+
+**A data bug.** The development split on the box scored 0.463, against 0.653 for the same configuration on the Mac.
+Diagnosed on the Mac with the pulled minds and models:
+
+| practised mind | learned models | development split |
+|---|---|---|
+| box | box (new) | 132/300 = 0.44 (the Mac reproduces the box: not the platform) |
+| box | first box run's | 174/300 = 0.58 |
+| Mac | box (new) | 134/300 = 0.45 |
+| Mac | first box run's | 196/300 = 0.65 |
+
+- The new models were the problem. Their imagined structure agreed with the simulator's on 11% of the never-played
+  scenes' things and they were never sure, against 50% (sure on 33%, right on 83% of those) for the first run's.
+- Cause: the first run had re-run its experiment pushes in every episode (the waste OBS 5.168 found), and those pushes
+  were most of its models' data on what a push does: 18,366 transitions for door-open then, 8,125 now. Experimenting
+  once per scene (OBS 5.169) was right for evaluation and starved the models.
+- Fix, training time only: `collect_mw.py --probe-repeats 10` records the practice scene's experiments ten more times
+  (door-open 20,045 transitions). Touch (END "felt") was not the cause: with and without it the data are the same.
+
+**Trying to fix the models, on the same box** (Dawit's choice; a second test run only if the development split reached
+0.55):
+- Experiments recorded ten more times (`run_queue_mw_v3b.sh`): imagination agrees on 19% of things, development split
+  0.477. Below the gate.
+- The same data, models trained as the first run trained them, every member on every task (`train_objworld5.py`,
+  `TRAINER=objworld5`): 31%, 0.447. Below the gate. What else in the data makes today's models worse is not yet known.
+- The first run's models (35 training tasks, never a test task; uploaded in 100 KB pieces over the failing link)
+  passed on the box: 0.550. **The gated second run** (`run_queue_mw_v3d.sh`):
+
+| ML45 test task | MU, the first run's models | MU, gut lesioned |
+|---|---|---|
+| hand-insert | 30/30 | 30/30 |
+| door-lock | 27/30 | 27/30 |
+| door-unlock | 13/30 | 12/30 |
+| bin-picking | 8/30 | 3/30 |
+| box-close | 0/30 | 0/30 |
+| **all** | **78/150 = 0.520** | 72/150 = 0.480 |
+
+- Against the first run: +0.020 (CI [−0.073, +0.107]). IQM 0.538 [0.385, 0.705].
+- The gut lesion costs 0.040 here (CI [−0.020, +0.107]) and 0.013 in the first run: in the same direction both times,
+  significant in neither.
+
+**What this means.**
+- MU solves ML45's never-seen test tasks at 50–52% under the official meta-test protocol, with nothing from the
+  simulator at test time, after about 250,000 steps of play and practice. Published meta-RL is at about 40% after 50–400
+  million steps.
+- Two tasks are solved (hand-insert, door-lock), one half (door-unlock), two not (bin-picking, box-close: a lid with a
+  handle placed on a box, like assembly, MU's weak spot).
+- Still to do before a paper claim: several seeds of the whole pipeline (play order, practice), the reason today's
+  models are worse, and emotion that buys performance by more than noise.
+
+Outputs: `Step 1/results/box_mw/mw_v3/` (first run, both minds, both model pairs), `mw_v3b/`, `mw_v3c/`, `mw_v3d/`
+(second run). Data stayed on the box (regenerable; the link ran at about 22 KB/s).

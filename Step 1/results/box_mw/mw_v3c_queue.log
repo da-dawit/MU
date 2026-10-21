@@ -1,0 +1,8 @@
+14:14:30 train: dev pair on 35 files, all pair on 45
+14:20:03 stage train done
+14:20:57 probe: probe: imagined structure agrees with the simulator's on 31% of 36 things; the models were sure on 0%, and right on n/a of those
+14:20:57 stage probe done
+14:23:04 devcheck: 0.447 (gate 0.55)
+14:23:04 stage devcheck done
+14:23:04 below the gate: no second run of the test tasks
+14:23:04 stage MW done

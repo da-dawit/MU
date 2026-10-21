@@ -1,0 +1,5 @@
+13:06:26 assembly-v3: 8643 transitions (play 2395 steps, practice 4650) in 35s
+13:07:05 button-press-v3: 7674 transitions (play 1185 steps, practice 4650) in 39s
+13:07:46 button-press-wall-v3: 7561 transitions (play 655 steps, practice 4650) in 42s
+13:09:01 disassemble-v3: 7317 transitions (play 837 steps, practice 4650) in 75s
+13:09:30 faucet-open-v3: 7353 transitions (play 325 steps, practice 4300) in 29s

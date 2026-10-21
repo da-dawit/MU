@@ -1,0 +1,5 @@
+13:06:23 plate-slide-back-v3: 7125 transitions (play 581 steps, practice 2900) in 32s
+13:07:11 plate-slide-back-side-v3: 6834 transitions (play 298 steps, practice 4650) in 48s
+13:07:47 peg-insert-side-v3: 9184 transitions (play 2632 steps, practice 4300) in 36s
+13:08:06 peg-unplug-side-v3: 7529 transitions (play 631 steps, practice 2550) in 19s
+13:08:37 soccer-v3: 9192 transitions (play 2702 steps, practice 1850) in 32s

@@ -1,0 +1,104 @@
+14:14:32 assembly-v3__1obj: 13394 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:32 basketball-v3__1obj: 15464 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:32 button-press-topdown-v3__1obj: 20503 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:32 button-press-topdown-wall-v3__1obj: 20665 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:32 button-press-v3__1obj: 13845 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:32 button-press-wall-v3__1obj: 14544 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:32 coffee-button-v3__1obj: 18117 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:32 coffee-pull-v3__1obj: 13619 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:32 coffee-push-v3__1obj: 8448 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:32 dial-turn-v3__1obj: 15584 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:32 disassemble-v3__1obj: 12597 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:32 door-close-v3__1obj: 6433 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:32 door-open-v3__1obj: 17498 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:32 drawer-close-v3__1obj: 20732 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:32 drawer-open-v3__1obj: 13058 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:32 faucet-close-v3__1obj: 14174 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:32 faucet-open-v3__1obj: 15653 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 hammer-v3__2obj: 28369 training transitions from 1 plays, 2 movable, 0 fixed objects
+14:14:33 handle-press-side-v3__1obj: 12093 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 handle-press-v3__1obj: 10853 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 handle-pull-side-v3__1obj: 16080 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 handle-pull-v3__1obj: 16922 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 lever-pull-v3__1obj: 13815 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 peg-insert-side-v3__1obj: 16176 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 peg-unplug-side-v3__1obj: 15587 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 pick-out-of-hole-v3__1obj: 15703 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 pick-place-v3__1obj: 15763 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 pick-place-wall-v3__1obj: 17997 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 plate-slide-back-side-v3__1obj: 13062 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 plate-slide-back-v3__1obj: 13360 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 plate-slide-side-v3__1obj: 9446 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 plate-slide-v3__1obj: 9984 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 push-back-v3__1obj: 20877 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 push-v3__1obj: 16054 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 push-wall-v3__1obj: 18014 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 reach-v3__1obj: 17275 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 reach-wall-v3__1obj: 12875 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 shelf-place-v3__1obj: 15297 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 soccer-v3__1obj: 15274 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 stick-pull-v3__2obj: 22783 training transitions from 1 plays, 2 movable, 0 fixed objects
+14:14:33 stick-push-v3__2obj: 22873 training transitions from 1 plays, 2 movable, 0 fixed objects
+14:14:33 sweep-into-v3__1obj: 17754 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 sweep-v3__1obj: 13325 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 window-close-v3__1obj: 17848 training transitions from 1 plays, 1 movable, 0 fixed objects
+14:14:33 window-open-v3__1obj: 19163 training transitions from 1 plays, 1 movable, 0 fixed objects
+/root/igen_q/Step 1/scripts/train_objworld5.py:65: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  step {step + 1}/{steps}: loss {float(loss):.4f} ({time.time() - t0:.0f}s)")
+14:15:08   step 2000/20000: loss 2.8280 (34s)
+14:15:42   step 4000/20000: loss 4.2413 (68s)
+14:16:15   step 6000/20000: loss 0.0287 (101s)
+14:16:48   step 8000/20000: loss 1.5795 (134s)
+14:17:21   step 10000/20000: loss 0.5544 (167s)
+14:17:54   step 12000/20000: loss 0.0276 (200s)
+14:18:27   step 14000/20000: loss 0.1436 (233s)
+14:18:59   step 16000/20000: loss 0.0575 (265s)
+14:19:30   step 18000/20000: loss 0.2677 (297s)
+14:20:02   step 20000/20000: loss 0.4755 (328s)
+14:20:02 assembly-v3__1obj: the model explains 93% of the objects' motion on held-out play, 99% of lifts
+14:20:02 basketball-v3__1obj: the model explains 89% of the objects' motion on held-out play, 90% of lifts
+14:20:02 button-press-topdown-v3__1obj: the model explains 83% of the objects' motion on held-out play, 97% of lifts
+14:20:02 button-press-topdown-wall-v3__1obj: the model explains 83% of the objects' motion on held-out play, 96% of lifts
+14:20:02 button-press-v3__1obj: the model explains 86% of the objects' motion on held-out play, nan% of lifts
+14:20:02 button-press-wall-v3__1obj: the model explains 53% of the objects' motion on held-out play, nan% of lifts
+14:20:02 coffee-button-v3__1obj: the model explains 77% of the objects' motion on held-out play, nan% of lifts
+14:20:02 coffee-pull-v3__1obj: the model explains 82% of the objects' motion on held-out play, 77% of lifts
+14:20:02 coffee-push-v3__1obj: the model explains 79% of the objects' motion on held-out play, 77% of lifts
+14:20:02 dial-turn-v3__1obj: the model explains 93% of the objects' motion on held-out play, nan% of lifts
+14:20:02 disassemble-v3__1obj: the model explains 85% of the objects' motion on held-out play, 91% of lifts
+14:20:02 door-close-v3__1obj: the model explains 95% of the objects' motion on held-out play, nan% of lifts
+14:20:02 door-open-v3__1obj: the model explains 83% of the objects' motion on held-out play, nan% of lifts
+14:20:02 drawer-close-v3__1obj: the model explains 88% of the objects' motion on held-out play, nan% of lifts
+14:20:02 drawer-open-v3__1obj: the model explains 87% of the objects' motion on held-out play, nan% of lifts
+14:20:02 faucet-close-v3__1obj: the model explains 93% of the objects' motion on held-out play, nan% of lifts
+14:20:02 faucet-open-v3__1obj: the model explains 93% of the objects' motion on held-out play, nan% of lifts
+14:20:02 hammer-v3__2obj: the model explains 90% of the objects' motion on held-out play, 98% of lifts
+14:20:02 handle-press-side-v3__1obj: the model explains 98% of the objects' motion on held-out play, 98% of lifts
+14:20:02 handle-press-v3__1obj: the model explains 98% of the objects' motion on held-out play, 98% of lifts
+14:20:02 handle-pull-side-v3__1obj: the model explains 92% of the objects' motion on held-out play, 98% of lifts
+14:20:02 handle-pull-v3__1obj: the model explains 95% of the objects' motion on held-out play, 97% of lifts
+14:20:02 lever-pull-v3__1obj: the model explains 90% of the objects' motion on held-out play, 98% of lifts
+14:20:02 peg-insert-side-v3__1obj: the model explains 96% of the objects' motion on held-out play, 99% of lifts
+14:20:02 peg-unplug-side-v3__1obj: the model explains 86% of the objects' motion on held-out play, 93% of lifts
+14:20:02 pick-out-of-hole-v3__1obj: the model explains 89% of the objects' motion on held-out play, 91% of lifts
+14:20:02 pick-place-v3__1obj: the model explains 96% of the objects' motion on held-out play, 99% of lifts
+14:20:02 pick-place-wall-v3__1obj: the model explains 92% of the objects' motion on held-out play, 97% of lifts
+14:20:02 plate-slide-back-side-v3__1obj: the model explains 89% of the objects' motion on held-out play, nan% of lifts
+14:20:02 plate-slide-back-v3__1obj: the model explains 96% of the objects' motion on held-out play, nan% of lifts
+14:20:02 plate-slide-side-v3__1obj: the model explains 97% of the objects' motion on held-out play, nan% of lifts
+14:20:02 plate-slide-v3__1obj: the model explains 97% of the objects' motion on held-out play, nan% of lifts
+14:20:02 push-back-v3__1obj: the model explains 91% of the objects' motion on held-out play, 99% of lifts
+14:20:02 push-v3__1obj: the model explains 96% of the objects' motion on held-out play, 99% of lifts
+14:20:02 push-wall-v3__1obj: the model explains 94% of the objects' motion on held-out play, 99% of lifts
+14:20:02 reach-v3__1obj: the model explains 93% of the objects' motion on held-out play, 97% of lifts
+14:20:02 reach-wall-v3__1obj: the model explains 95% of the objects' motion on held-out play, 95% of lifts
+14:20:02 shelf-place-v3__1obj: the model explains 93% of the objects' motion on held-out play, 95% of lifts
+14:20:02 soccer-v3__1obj: the model explains 90% of the objects' motion on held-out play, 93% of lifts
+14:20:02 stick-pull-v3__2obj: the model explains 95% of the objects' motion on held-out play, 93% of lifts
+14:20:02 stick-push-v3__2obj: the model explains 95% of the objects' motion on held-out play, 97% of lifts
+14:20:02 sweep-into-v3__1obj: the model explains 89% of the objects' motion on held-out play, 88% of lifts
+14:20:02 sweep-v3__1obj: the model explains 92% of the objects' motion on held-out play, 94% of lifts
+14:20:02 window-close-v3__1obj: the model explains 88% of the objects' motion on held-out play, nan% of lifts
+14:20:02 window-open-v3__1obj: the model explains 86% of the objects' motion on held-out play, nan% of lifts
+14:20:02 saved results/mw_v3c/all/objworld.pt

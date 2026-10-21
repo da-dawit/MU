@@ -1,0 +1,8 @@
+# configuration: MU_LESION=gut; valence progress; goals 0..9; seeing through learned models results/mw_v3d/run1_models
+   bin-picking-v3         evaluation 3/30; per goal 3000000000; believed (about, error m, best felt): [(0, 0.035, 10.0), (0, 0.005, 10.0), (0, 0.038, 10.0), (0, 0.005, 10.0), (0, 0.005, 10.0), (0, 0.005, 10.0), (0, 0.005, 10.0), (0, 0.182, 10.0), (0, 0.209, 3.01), (0, 0.005, 10.0)]
+   box-close-v3           evaluation 0/30; per goal 0000000000; believed (about, error m, best felt): [(0, 0.406, 2.31), (0, 0.192, 3.92), ('hand', 0.418, 2.42), (0, 0.316, 4.07), (0, 0.537, 3.74), (0, 0.19, 3.76), (0, 0.288, 3.78), (0, 0.204, 2.32), (0, 0.324, 3.2), (0, 0.504, 3.83)]
+   hand-insert-v3         evaluation 30/30; per goal 3333333333; believed (about, error m, best felt): [(0, 0.039, 10.0), (0, 0.031, 10.0), (0, 0.006, 10.0), (0, 0.025, 10.0), (0, 0.043, 10.0), (0, 0.035, 10.0), (0, 0.034, 10.0), (0, 0.034, 10.0), (0, 0.061, 10.0), (0, 0.025, 10.0)]
+   door-lock-v3           evaluation 27/30; per goal 3333333033; believed (about, error m, best felt): [(0, 0.135, 8.45), (0, 0.12, 8.43), (0, 0.132, 8.12), (0, 0.124, 8.44), (0, 0.212, 8.19), (0, 0.125, 8.45), (0, 0.156, 8.45), (0, 0.149, 8.41), (0, 0.13, 8.19), (0, 0.187, 8.17)]
+   door-unlock-v3         evaluation 12/30; per goal 0003300303; believed (about, error m, best felt): [(0, 0.089, 4.35), (0, 0.22, 0.93), (0, 0.22, 9.33), (0, 0.014, 8.41), (0, 0.006, 9.16), (0, 0.232, 1.15), (0, 0.202, 1.19), (0, 0.012, 9.01), (0, 0.179, 8.2), (0, 0.014, 9.05)]
+
+== dev-test, goals hidden: 72/150 evaluation episodes = 0.480 (163 s)

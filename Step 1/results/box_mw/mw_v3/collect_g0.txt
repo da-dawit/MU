@@ -1,0 +1,5 @@
+13:06:24 basketball-v3: 9173 transitions (play 2807 steps, practice 4300) in 33s
+13:07:10 button-press-topdown-v3: 8692 transitions (play 968 steps, practice 5000) in 46s
+13:08:07 button-press-topdown-wall-v3: 8512 transitions (play 885 steps, practice 5000) in 57s
+13:08:30 coffee-button-v3: 8761 transitions (play 1345 steps, practice 5000) in 22s
+13:08:56 coffee-pull-v3: 7503 transitions (play 1004 steps, practice 4300) in 26s

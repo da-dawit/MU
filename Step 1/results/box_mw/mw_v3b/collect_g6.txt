@@ -1,0 +1,5 @@
+13:59:18 shelf-place-v3: 16997 transitions (play 2767 steps, practice 3600) in 34s
+14:00:01 sweep-into-v3: 19727 transitions (play 2550 steps, practice 4650) in 43s
+14:01:19 sweep-v3: 14806 transitions (play 2504 steps, practice 4300) in 78s
+14:01:47 window-open-v3: 21293 transitions (play 1037 steps, practice 1850) in 29s
+14:03:07 window-close-v3: 19832 transitions (play 932 steps, practice 5000) in 79s

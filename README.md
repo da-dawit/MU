@@ -103,7 +103,11 @@ dot is the true goal, shown to the reader, never to MU.*
     experiments only in the benchmark's own steps (0.71 with the simulator's help). MU plays hot and cold warmest first,
     the way a person does, so rewards that come in stages no longer mislead it; and when it misses, it searches near
     its belief and learns from how each evaluation episode ends (`docs/OBS.md` 5.170–5.172).
-- **Not yet a benchmark result.**
+- **ML45's five never-seen test tasks** (Meta-World's meta-test protocol, ten goals each, nothing from the simulator
+  at test time): **0.50**, and 0.52 in a second run gated on the development split. Published meta-RL reaches about
+  0.40 after 50–400 million steps; MU played and practised for about 250,000 (`docs/OBS.md` 5.173). One run of the
+  whole pipeline so far: seeds are next.
+- **Not yet a paper claim.**
   - Reward-free play still runs its thought experiments in a copy of the simulator (training time only).
   - The tasks above are ML45's training tasks; its five test tasks are kept untouched for the final evaluation.
   - Published meta-RL methods reach about 30–40% on ML45's test tasks.

@@ -7,6 +7,8 @@
 #   devcheck  the development split by the honest pipeline, from mind_dev of run_queue_mw_v3.sh, through the new dev pair
 #   final     only if the development split is at least GATE: ML45's five test tasks again (a second run, reported
 #             beside the first), MU and MU with its gut lesioned, from mind_all of run_queue_mw_v3.sh
+#   TRAINER=objworld5 (with SKIP_COLLECT=1, OUT=mw_v3c): the world models as the first run trained them, every member on
+#             every task (train_objworld5.py), instead of each member on its own 75% (train_objworld_mw.py, ADR-E65)
 # Rehearsal overrides: COLLECT_GROUPS, DEV_TASKS, FINAL_TASKS, GOALS, WORKERS, STEPS, GATE, NO_WB, PY, MW.
 set -u
 cd "$(dirname "$0")/.."
@@ -14,10 +16,11 @@ export PYTHONPATH=. OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 [ -f ~/.wandb_env ] && . ~/.wandb_env
 PY=${PY:-/venv/main/bin/python}; MW=${MW:-/tmp/mw312/bin/python}
 W=${WORKERS:-32}; GOALS=${GOALS:-10}; STEPS=${STEPS:-20000}; GATE=${GATE:-0.55}
-R=results; L0=$R/mw_v3; L=$R/mw_v3b; D=$L/data; mkdir -p $D $L/all $L/dev_models
-log() { echo "$(date -u +%H:%M:%S) $*" >> $R/mw3b_queue.log; }
-mark() { touch "$R/mw3b_stage_$1.done"; log "stage $1 done"; }
-[ "${NO_WB:-0}" = 1 ] || ( $PY scripts/wb_stream.py --name mw_v3b --until $R/mw3b_stage_MW.done $L $R/mw3b_queue.log > $R/wb_stream_mw3b.txt 2>&1 & )
+OUT=${OUT:-mw_v3b}; TRAINER=${TRAINER:-objworld_mw}
+R=results; L0=$R/mw_v3; L=$R/$OUT; D=$R/mw_v3b/data; mkdir -p $D $L/all $L/dev_models
+log() { echo "$(date -u +%H:%M:%S) $*" >> $R/${OUT}_queue.log; }
+mark() { touch "$R/${OUT}_stage_$1.done"; log "stage $1 done"; }
+[ "${NO_WB:-0}" = 1 ] || ( $PY scripts/wb_stream.py --name $OUT --until $R/${OUT}_stage_MW.done $L $R/${OUT}_queue.log > $R/wb_stream_$OUT.txt 2>&1 & )
 DEVTEST="assembly-v3,button-press-v3,button-press-wall-v3,disassemble-v3,faucet-open-v3,hammer-v3,handle-pull-side-v3,pick-out-of-hole-v3,pick-place-wall-v3,stick-push-v3"
 TGROUPS=${COLLECT_GROUPS:-$($MW - <<'PY'
 import metaworld.env_dict as E
@@ -27,6 +30,7 @@ tr = [t for t in E.ML45_V3['train'] if t not in dev_test]
 print(" ".join(",".join(g) for g in [tr[i:i + 5] for i in range(0, len(tr), 5)] + [dev_test[:5], dev_test[5:]]))
 PY
 )}
+if [ "${SKIP_COLLECT:-0}" != 1 ]; then
 log "collect: $(echo $TGROUPS | wc -w) groups, experiments recorded ten more times"
 g=0
 for grp in $TGROUPS; do
@@ -35,12 +39,13 @@ for grp in $TGROUPS; do
   g=$((g + 1))
 done
 for i in $(seq 0 $((g - 1))); do while [ ! -f $L/g$i.done ]; do sleep 10; done; done; mark collect
+fi
 ALL=$(ls $D/*.npz | xargs -n1 basename | sed 's/\.npz$//' | paste -sd, -)
 DEVTRAIN=$(ls $D/*.npz | xargs -n1 basename | sed 's/\.npz$//' | grep -v -E "^($(echo $DEVTEST | sed 's/,/|/g'))__" | paste -sd, -)
 log "train: dev pair on $(echo $DEVTRAIN | tr ',' '\n' | wc -l) files, all pair on $(echo $ALL | tr ',' '\n' | wc -l)"
-$PY scripts/train_objworld_mw.py --data $D --tasks $DEVTRAIN --out $L/dev_models/objworld.pt --steps $STEPS > $L/dev_models/train_objworld.txt 2>&1 & P3=$!
+$PY scripts/train_$TRAINER.py --data $D --tasks $DEVTRAIN --out $L/dev_models/objworld.pt --steps $STEPS > $L/dev_models/train_objworld.txt 2>&1 & P3=$!
 $PY scripts/train_hand5.py --data $D --tasks $DEVTRAIN --out $L/dev_models/hand.pt --steps $STEPS > $L/dev_models/train_hand.txt 2>&1 & P4=$!
-$PY scripts/train_objworld_mw.py --data $D --tasks $ALL --out $L/all/objworld.pt --steps $STEPS > $L/all/train_objworld.txt 2>&1 & P1=$!
+$PY scripts/train_$TRAINER.py --data $D --tasks $ALL --out $L/all/objworld.pt --steps $STEPS > $L/all/train_objworld.txt 2>&1 & P1=$!
 $PY scripts/train_hand5.py --data $D --tasks $ALL --out $L/all/hand.pt --steps $STEPS > $L/all/train_hand.txt 2>&1 & P2=$!
 wait $P1 $P2 $P3 $P4
 [ -f $L/all/objworld.pt ] && [ -f $L/all/hand.pt ] && [ -f $L/dev_models/objworld.pt ] && [ -f $L/dev_models/hand.pt ] \

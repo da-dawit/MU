@@ -1,0 +1,2 @@
+# configuration: defaults; valence progress; goals 0..9; seeing through the simulator
+# played 51065 steps, practised 141050 steps in the dev training tasks (1201 s)

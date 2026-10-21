@@ -1,0 +1,5 @@
+13:06:22 lever-pull-v3: 7020 transitions (play 441 steps, practice 4650) in 31s
+13:07:05 push-back-v3: 10347 transitions (play 2865 steps, practice 4650) in 43s
+13:07:35 pick-place-v3: 9375 transitions (play 2626 steps, practice 4650) in 30s
+13:08:04 plate-slide-v3: 6644 transitions (play 754 steps, practice 1850) in 29s
+13:08:22 plate-slide-side-v3: 6046 transitions (play 601 steps, practice 2200) in 18s

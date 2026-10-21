@@ -1,0 +1,5 @@
+13:06:20 stick-pull-v3: 11095 transitions (play 3206 steps, practice 2900) in 29s
+13:07:03 push-wall-v3: 9556 transitions (play 2509 steps, practice 2200) in 43s
+13:07:36 push-v3: 9338 transitions (play 2624 steps, practice 4650) in 32s
+13:08:10 reach-wall-v3: 8746 transitions (play 2620 steps, practice 4300) in 34s
+13:08:58 reach-v3: 9455 transitions (play 2574 steps, practice 4650) in 48s
