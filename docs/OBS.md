@@ -7890,3 +7890,87 @@ ten never-played DEV_TEST tasks, goal hidden, with the full pipeline of play, pr
 it believes; single tasks flip whole. The one change that survived made the belief itself more right. Goal inference
 from feel is the bottleneck on these tasks: when the belief is right, the verbs mostly succeed. Still failing: tools
 (stick-push), pick-place-wall (the belief is often about the hand), and assembly on most goals.
+
+### 5.171 A near-miss search that learns across the evaluation episodes: 0.68 → 0.71; eight other ideas measured and off (2026-10-21, on the Mac)
+
+The best configuration (warmest first, OBS 5.170) still missed 96 of 300 evaluation episodes on the ten never-played
+tasks. Every failing goal was classified by what MU believed at the end of adaptation:
+
+| failure | tasks (failing goals) |
+|---|---|
+| the belief is wrong | pick-place-wall (6: 6–33 cm off, or "about the hand"), stick-push (9: 25–84 cm off, about the stick, not what it must push), hammer (1) |
+| no belief at all (the thing was never felt to move) | button-press-wall (2), disassemble (1) |
+| the belief is right to a few cm, the placing misses | assembly (8: its failing and succeeding goals have the same error), handle-pull-side (1) |
+
+**1. A frozen search.** In assembly, from the third adaptation episode on, every episode was an exact replay: the same
+verb, the same best reward (7.11), at the same place. MU is deterministic and the task is held, so nothing new was
+felt and the belief never moved.
+- Cause: feeling around moved on to its next way only when the thing came within 2 cm of the place it was sent to.
+  carry_over sets the ring down lower than that place (the goal rests on something), so it never came within 2 cm, and
+  MU held the ring at its belief for the rest of the task.
+- Fix (`MU_AROUND_FIX`): move on also when the thing is held still near the hand, and carry the order of ways
+  across episodes. The replays stopped. The split fell 204 → 173 of 300: handle-pull-side 28 → 6, assembly 7 → 0,
+  disassemble 21 → 15, pick-place-wall 12 → 21. In tasks MU already solved, feeling around more moved a good belief.
+- **Only while unsatisfied** (`MU_SATISFY`: search on only while the task has not yet felt like success): 177.
+- **Plus going further the warmest way** (`MU_PATTERN`, Hooke–Jeeves pattern moves after each round of feeling
+  around: 2, 4, 8 times as far while it keeps getting warmer): 183 (stick-push 3 → 9, assembly 7 → 0).
+- Off. Handle-pull-side shows why: a more accurate belief (5–7 cm off instead of 8) fell short of the height that
+  counts as success, while the old, overshooting one made MU pull the handle as far as it goes.
+
+**2. A press too short to be counted.** In button-press-wall the button travelled 8 cm in several adaptation episodes
+and the reward reached 9.86, yet it got 1–3 votes in the whole task, the hand 13,000. Each moment is compared with 24
+earlier moments drawn at random, and a press is about 50 of thousands of moments.
+- Fix (`MU_FEEL_RECENT`): compare each moment also with those 2, 4, 8, 16 and 32 steps back. The button now gets 17–23
+  votes and a belief.
+- The split: 194 of 300 (button-press-wall 19 → 18, pick-place-wall 12 → 3, disassemble 21 → 25). Off.
+
+**3. Going further the warmest way, alone** (`MU_PATTERN`, without the frozen-search fix): 186 of 300 only while
+unsatisfied, 185 always (pick-place-wall 12 → 3, the task it was aimed at). Off.
+
+**4. A near-miss search, kept** (`MU_EVAL_SEARCH`, on).
+- In an evaluation episode, when MU's verb is done where it believed the goal is and the episode has not ended, the
+  belief was a little off. MU used to abandon the approach and try another verb at the same point. Now it tries the
+  same approach a little off: along the path for a thing on one (3, 6, 9 cm each way), else 3 and 6 cm each way.
+- Triggered by the thing being held still for 20 steps, it cost 204 → 193 (it pulled slow presses away before they
+  succeeded). Triggered by the verb's own felt event (done), it is harmless: 205 of 300, handle-pull-side 28 → 30
+  (every goal), fresh goals 0.611 → 0.633.
+
+- The same search failed the same way in all three evaluation episodes of a goal (3 or 0 per goal, nearly always).
+  But an evaluation episode does tell MU something: it ends early at success, which a memory-based meta-RL agent
+  (RL²) also sees.
+- **Carried across the evaluation episodes** (`MU_SEARCH_KEEP`, on): after a failure the next episode goes on from
+  where the search stopped; after a success it starts again exactly as that episode did (MU is deterministic, so it
+  succeeds again). First version, without the restart after a success: 189 (handle-pull-side 30 → 14). With it:
+  **212 of 300 = 0.707**.
+
+| ten never-played tasks, goal hidden, ten goals each | warmest first (5.170) | **+ the near-miss search, carried across evaluation episodes** |
+|---|---|---|
+| assembly | 7/30 | 10/30 |
+| button-press | 30/30 | 30/30 |
+| button-press-wall | 19/30 | 19/30 |
+| disassemble | 21/30 | 21/30 |
+| faucet-open | 30/30 | 30/30 |
+| hammer | 24/30 | 26/30 |
+| handle-pull-side | 28/30 | 30/30 |
+| pick-out-of-hole | 30/30 | 30/30 |
+| pick-place-wall | 12/30 | 13/30 |
+| stick-push | 3/30 | 3/30 |
+| **all** | **204/300 = 0.680** | **212/300 = 0.707** |
+
+  Paired against the search without the carrying (205): +0.023, 95% CI [+0.003, +0.047]; fresh goals 0.633 → 0.650.
+- Also measured, off: searching down first and moving a thing still in the hand instead of letting it go (202; with
+  the carrying, 204).
+
+**5. What felt like success.** Of the 32 goals still failing, 7 had felt success in adaptation (reward 10). In
+stick-push, the stick MU was exploring with pushed the box into the target zone once, and MU never did it again: the
+box has 30 votes in the whole task, because whenever the stick pushes it both move, and "only one thing moved"
+discards exactly those moments.
+- **Believe the place where it felt like success** (`MU_REMEMBER=place`): 208 (with the carrying, 211). Stick-push
+  3 → 9, pick-place-wall 12 → 15, but assembly and hammer lose: being at the place is success for a pick and place,
+  not for a hammer that must strike the nail or a ring that must come down over the peg.
+- **Repeat the try** (verb and aim) that felt like success (`MU_REMEMBER=try`): 194. Off.
+
+**Lesson:** ideas that change how MU explores in adaptation keep trading tasks against each other: every one of them
+helped where it was aimed and cost more elsewhere. The two that survived (warmest first, and the near-miss search that
+learns from how evaluation episodes end) make MU's own belief more right or use feedback it was ignoring. Outputs:
+`Step 1/results/mw_mind/dev10_*.txt` (compare with `scripts/compare_dev_mw.py`).

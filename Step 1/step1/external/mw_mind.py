@@ -80,6 +80,26 @@ TRY_THING = 600                 # steps of adaptation MU spends trying to move a
 UNMET = 0.9                     # felt below this share of what success feels like, MU is not there yet
 WIDEST = 3                      # ... and after each fruitless round of feeling around, it looks twice as wide (to 8x)
 AIM_MOVED = 0.03                # a belief about the goal that moved this far is a new aim (m)
+AROUND_FIX = _os.environ.get("MU_AROUND_FIX", "0") == "1"   # feeling around moves on when the thing is held still,
+                                                             # carried across episodes (off: 204 -> 173 of 300, OBS
+                                                             # 5.171; with SATISFY, only while unsatisfied)
+HELD = 0.05                     # ... the hand is at the thing within this (m)
+STILL_AIM = 0.005               # ... and it moved less than this since the last aim: as near as it will go
+SATISFY = _os.environ.get("MU_SATISFY", "0") == "1"   # search further only while the task has not yet felt like
+                                                      # success (felt_success, learned in practice)
+PATTERN = _os.environ.get("MU_PATTERN", "0") == "1"   # after a round of feeling around, go further the warmest way
+PATTERN_MAX = 3                 # ... 2, 4, then 8 times FEEL_AROUND beyond the belief, while it keeps getting warmer
+EVAL_SEARCH = _os.environ.get("MU_EVAL_SEARCH", "1") == "1"   # without the reward: the verb is done where MU
+                                                             # believed the goal is and nothing happened, so it searches
+                                                             # near it (OBS 5.171: 204 -> 205 of 300; handle-pull-side 30)
+SEARCH = (0.03, 0.06)           # ... how far: a free thing each way at these; a thing on a path along it (and 0.09)
+SEARCH_DOWN = _os.environ.get("MU_SEARCH_DOWN", "0") == "1"   # ... down first, then level, then up
+SEARCH_HOLD = _os.environ.get("MU_SEARCH_HOLD", "0") == "1"   # ... a thing still in the hand is moved, not let go
+SEARCH_KEEP = _os.environ.get("MU_SEARCH_KEEP", "1") == "1"   # ... the search goes on across evaluation episodes
+                                                               # (OBS 5.171: 205 -> 212 of 300, CI above zero)
+REMEMBER = _os.environ.get("MU_REMEMBER", "0")   # what felt like success, MU does again (below): "place" goes where
+                                                  # the thing was then; "try" repeats the try (verb and aim); "0" off
+WON = 0.99                      # ... felt like success: a reward this close to what success felt like in practice
 RESTS = {"goal_level", "goal_raised", "goal_sunken", "goal_inside"}   # the goal rests on something: set things down
 
 
@@ -365,7 +385,37 @@ class MWMind:
                 else:
                     cache[k] = [P[k] + np.array([0, 0, 0.1])]
             return cache[k]
-        state = dict(j=0, f=0, last=None)
+        state = dict(j=0, last=None)
+        search = dict(i=0, off=np.zeros(3))                              # the near-miss search, without the reward
+        if SEARCH_KEEP and not felt_reward and feel is not None:         # ... carried across the evaluation
+            if feel.search is None:                                      # episodes: after a failure it goes on
+                feel.search = search                                     # from where it stopped, after a success
+            search = feel.search                                         # it does the same again
+        snapshot = dict(i=search["i"], off=search["off"].copy())
+
+        def place(who_, g_):
+            """Where to go for the goal: where the hand or the thing was when it last felt like success (REMEMBER), or
+            the belief."""
+            if REMEMBER == "place" and feel is not None and feel.won_at is not None:
+                hand_w, things_w = feel.won_at
+                return hand_w.copy() if who_ == "hand" else things_w[who_].copy()
+            if REMEMBER == "try" and feel is not None and feel.won_try is not None and feel.won_try["who"] == who_:
+                return feel.won_try["goal"].copy()                       # the aim it had when it felt like success
+            return g_
+
+        def near(who_):
+            """Places near a belief to search, nearest first: along the path for a thing on one, else each way."""
+            if who_ != "hand" and g.has("constrained", who_):
+                ax = np.asarray(g.axis[who_], float)
+                return [sg * ax * r for r in SEARCH + (0.09,) for sg in (1, -1)]
+            if SEARCH_DOWN:                                              # down first: things are put down onto
+                order = [(0, 0, -1), (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1)]   # or into something
+                return [np.array(v, float) * r for r in SEARCH for v in order]
+            return [np.array(v, float) * r for r in SEARCH for v in AROUND]
+        if feel is not None and (not AROUND_FIX or (SATISFY and self.felt_success is not None and feel.R and
+                                                    max(feel.R) >= FELT_SUCCESS * self.felt_success)):
+            feel.around = feel.cycled = 0                                # each episode anew (as before OBS 5.171)
+            feel.pattern = None; feel.probe_r = {}
 
         def explore(k):
             tr = tries_for(k); tgt = tr[state["j"] % len(tr)]               # the next place to try
@@ -384,40 +434,86 @@ class MWMind:
                 return explore(movable[0])
             who, g_ = got
             if not felt_reward:                                          # no reward to feel: go where it believes
-                return who, g_
+                return who, place(who, g_) + search["off"]               # (+ the near-miss search's offset)
             now = O_now[0][0, 0:3] if who == "hand" else _pos(u, who)    # feel around the belief, a little each way
-            if state["last"] is not None and np.linalg.norm(now - state["last"]) < 0.02:
-                state["f"] += 1
+            held = who == "hand" or np.linalg.norm(O_now[0][0, 0:3] - now) < HELD   # the hand is at the thing
+            still = state.get("prev") is not None and np.linalg.norm(now - state["prev"]) < STILL_AIM
+            unsatisfied = not SATISFY or self.felt_success is None or \
+                (max(feel.R) if feel.R else -np.inf) < FELT_SUCCESS * self.felt_success
+            fix = AROUND_FIX and unsatisfied
+            arrived = state["last"] is not None and (np.linalg.norm(now - state["last"]) < 0.02 or
+                                                     (fix and still and held))   # there, or as near as it goes
+            r_here = max(feel.R[state["i"]:]) if state.get("i") is not None and len(feel.R) > state["i"] else -np.inf
             if who != "hand" and g.has("constrained", who):
                 ax = np.asarray(g.axis[who], float); offs = [ax, -ax]
             else:
                 offs = [np.array(v, float) for v in AROUND]
-            if state["f"] and state["f"] % len(offs) == 0 and state.get("cycled") != state["f"]:
-                state["cycled"] = state["f"]                             # a round of feeling around is over:
+            if arrived and feel.pattern is not None:                     # going further the warmest way: warmer
+                if r_here > feel.pattern["r"] + 0.01 * feel.scale and feel.pattern["k"] < PATTERN_MAX:   # still?
+                    feel.pattern["r"] = r_here; feel.pattern["k"] += 1   # further
+                else:
+                    feel.pattern = None                                  # no: back to feeling around
+                arrived = False
+            if arrived:
+                feel.probe_r[feel.around % len(offs)] = r_here           # how this way felt
+                feel.around += 1
+                if PATTERN and unsatisfied and feel.around % len(offs) == 0 and len(feel.probe_r) >= len(offs):
+                    j = max(range(len(offs)), key=lambda j_: feel.probe_r.get(j_, -np.inf))
+                    feel.pattern = dict(dir=offs[j], k=1, r=feel.probe_r[j]); feel.probe_r = {}
+            state["prev"] = now.copy(); state["i"] = len(feel.R)
+            if feel.pattern is not None and not (PATTERN and unsatisfied):
+                feel.pattern = None
+            if feel.pattern is not None:
+                state["last"] = g_ + feel.pattern["dir"] * FEEL_AROUND * 2 ** feel.pattern["k"]
+                return who, state["last"]
+            if feel.around and feel.around % len(offs) == 0 and feel.cycled != feel.around:
+                feel.cycled = feel.around                                # a round of feeling around is over:
                 felt_best = max(feel.R) if feel.R else -np.inf           # if it is not yet what success feels like,
                 unmet = self.aspiration is not None and felt_best < UNMET * self.aspiration   # and nothing improved,
                 feel.level = min(feel.level + 1, WIDEST) if unmet and felt_best <= feel.round_best else 0   # look wider
                 feel.round_best = felt_best
-            state["last"] = g_ + offs[state["f"] % len(offs)] * FEEL_AROUND * 2 ** feel.level
+            state["last"] = g_ + offs[feel.around % len(offs)] * FEEL_AROUND * 2 ** feel.level
             return who, state["last"]
         O_now = [O]
 
         def sense(O_, R):
             O_now[0] = O_
+            if felt_reward and feel is not None and self.felt_success and R >= WON * self.felt_success:
+                feel.won_at = (O_[0, 0:3].copy(), np.stack([_pos(u, j) for j in range(g.n)]))   # it felt like success
             if felt_reward and feel is not None:
                 feel.sense(O_[0, 0:3], np.stack([_pos(u, j) for j in range(g.n)]), R, O_[0, 3],
                            np.stack([O_[0, MO.OBJ[j][1]] for j in range(g.n)]) if g.n <= len(MO.OBJ) else None)
         pay = min(self.debt, budget); self.debt -= pay; budget -= pay   # real experiments are paid for in steps
         if feel is not None:                                    # which reading of the votes to act on (mw_feel)
             feel.start_episode(felt_reward, FELT_SUCCESS * self.felt_success if self.felt_success else None)
+        def search_next():
+            """The verb is done where MU believed the goal is, and the episode did not end: a near miss. The next place
+            near the belief to try, or None when all have been tried."""
+            got = feel.guess() if feel is not None else None
+            if got is None:
+                return None
+            offs = near(got[0])
+            if search["i"] >= len(offs):
+                return None
+            search["off"] = offs[search["i"]]; search["i"] += 1
+            return place(got[0], got[1]) + search["off"]
+        won = (lambda t_: setattr(feel, "won_try", t_)) if felt_reward and feel is not None and REMEMBER == "try" and \
+            self.felt_success else None
+        prefer = feel.won_try["verb"] if REMEMBER == "try" and not felt_reward and feel is not None and \
+            feel.won_try is not None else None
         out = self._episode(pool, i, O, g, aim, sense, budget, watch, stop=not felt_reward,
+                            search_next=search_next if EVAL_SEARCH and not felt_reward else None, on_won=won,
+                            prefer=prefer,
                             felt_best=(lambda: max(feel.R) if feel.R else 0.0) if felt_reward and feel is not None
                             else None)
         if feel is not None:
             feel.end_episode()
+        if SEARCH_KEEP and not felt_reward and feel is not None and out["success"]:
+            feel.search.update(i=snapshot["i"], off=snapshot["off"])     # it worked: the same again next time
         return out
 
-    def _episode(self, pool, i, O, g0, aim, sense, budget, watch, stop, felt_best=None):
+    def _episode(self, pool, i, O, g0, aim, sense, budget, watch, stop, felt_best=None, search_next=None, on_won=None,
+                 prefer=None):
         """The loop of one episode: choose an approach for what the goal is about and where (aim() gives both, and is
         asked again every REAIM steps), act it, feel failure and change approach (see the module's docstring). stop:
         the episode ends at Meta-World's success, as the benchmark's evaluation does, so MU knows it succeeded; else it
@@ -463,7 +559,8 @@ class MWMind:
                     round_ = []; continue                    # least bad first, from where things now are
                 if not ranked:
                     break
-                st = ranked[0][1]; round_.append(st.info["verb"])
+                first = [c for c in ranked if prefer is not None and not tried and c[1].info["verb"] == prefer]
+                st = (first or ranked)[0][1]; round_.append(st.info["verb"])   # (what felt like success, first)
             verb = st.info["verb"]; tried.append(verb); last = st
             side, behind_ = self.press_side((scene, k), gdir[0], sides_tried) if verb == "press" and k is not None \
                 and SIDES_ON else (None, True)
@@ -477,6 +574,8 @@ class MWMind:
                 A = ex.act(MO.objects(Ov, S, n_obj=pool.layout.n_obj), S) if not ex.done[0] else \
                     np.array([[0, 0, 0, 1.0 if verb != "reach" else -1.0]], np.float32)   # there: hold on
                 O, R, done, info, S = pool.step_one(i, A[0]); t += 1; since += 1; r_try = max(r_try, R)
+                if on_won is not None and R >= WON * self.felt_success and who != "hand":   # it felt like success:
+                    on_won(dict(verb=verb, goal=np.asarray(goal, float).copy(), who=who))   # remember the try
                 if sense is not None:
                     sense(O, R)
                 if info["success"] > 0 and not won:
@@ -493,7 +592,15 @@ class MWMind:
                             ex = Executor(st.sentence, {"target": k} if k is not None else {},
                                           rests=RESTS & set(rel) != set(), via=via_[0], side=manner)
                 if ex.done[0] and stop and not won and since >= REAIM - 1:
-                    break                                            # done but no success: another approach
+                    nxt = search_next() if search_next is not None else None
+                    if nxt is None:
+                        break                                        # done but no success: another approach
+                    goal = nxt; situation(who, goal); since = 0      # a near miss: the same approach, a bit off
+                    sent = st.sentence
+                    if SEARCH_HOLD and k is not None and sent[0][0] == "grasp" and ex._touch(S, 0, "target"):
+                        sent = [("carry", "target")]                 # still in the hand: just move it there
+                    ex = Executor(sent, {"target": k} if k is not None else {},
+                                  rests=RESTS & set(rel) != set(), via=via_[0], side=manner)
             if moved_on:
                 continue
             x1 = _pos(u, k) if k is not None else O[0, 0:3]

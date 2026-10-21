@@ -15,7 +15,8 @@ reward, and treats the goal as a hidden cause, the way a scientist isolates a va
   where the thing was then, and against every place farther: the children's game "hot and cold". How large the reward
   is, and what else it rewards (the grip, the hand coming to the thing), does not matter, only which moment was better.
   Each moment is compared with a few earlier ones drawn at random, so the evidence grows with all of MU's experience
-  of the task, across episodes.
+  of the task, across episodes, and with a few just before it (RECENT): the moments of one press or one carry, which
+  share how the hand holds the thing, and which a random draw from thousands of moments rarely finds.
 - **About what.** The hand is a hypothesis too: two moments that differ only in where the hand was. If the better of
   those moments is, again and again, the one with the hand nearer to a thing, the reward wants the hand at that thing
   (on the way to the thing's goal): the goal is that thing's. If one place explains them better than nearing any thing,
@@ -51,7 +52,9 @@ SAME = 0.01                     # ... and are otherwise the same: no other thing
 SAME_GRIP = 0.1                 # ... and the hand's opening changed less than this
 CHANGE = 1e-3                   # a reward difference smaller than this share of the largest felt is no difference,
 NOISE = 1e-3                    # ... nor one smaller than this at all (a reward that hardly moves says nothing)
-PARTNERS = 24                   # earlier moments each moment is compared with
+PARTNERS = 24                   # earlier moments each moment is compared with, drawn at random
+RECENT = (2, 4, 8, 16, 32)      # ... and these many steps back: two moments of one press or one carry share the hold,
+RECENTS = os.environ.get("MU_FEEL_RECENT", "1") == "1"   # which random partners from thousands of moments rarely do
 MIN_VOTES = 6                   # a hypothesis needs this many votes before it can win
 AT_THING = 0.75                 # this share of the hand's votes explained by nearing a thing: the reward wants it there
 BETTER = 0.2                    # one place explains the hand's votes this much better than nearing a thing: the hand's
@@ -97,6 +100,12 @@ class Feel:
         self.paths = set(); self.pairs = {k: [] for k in range(n_obj)}   # constrained things, and their comparisons
         self.explored = {}                                    # steps MU has spent trying to move each thing
         self.level, self.round_best = 0, -np.inf              # how wide MU feels around its belief (unsatisfied)
+        self.around, self.cycled = 0, 0                       # which way it feels around next, across episodes
+        self.probe_r, self.pattern = {}, None                 # how each way felt; going further the warmest way
+        self.won_at = None                                    # where the hand and things were when it last felt like
+                                                              # success: (hand (3,), things (n, 3))
+        self.won_try = None                                   # ... and the try that brought it: verb, aim, about what
+        self.search = None                                    # the near-miss search, across evaluation episodes
 
     def know(self, constrained):
         """Which things move only along a path (from MU's thought experiments)."""
@@ -116,7 +125,10 @@ class Feel:
                 self.lvotes[h] *= f; self.lmass[h] *= f
         self.scale = max(self.scale, abs(r))
         if self.H:
-            for j in self.rng.integers(0, len(self.H), min(PARTNERS, len(self.H))):
+            js = list(self.rng.integers(0, len(self.H), min(PARTNERS, len(self.H))))
+            if RECENTS:
+                js += [len(self.H) - b for b in RECENT if b <= len(self.H)]
+            for j in js:
                 self._compare(self.H[j], self.X[j], self.G[j], self.R[j], hand, things, float(grip), r,
                               self.Q[j], q)
         self.H.append(hand); self.X.append(things); self.G.append(float(grip)); self.R.append(r); self.Q.append(q)

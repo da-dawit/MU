@@ -1,0 +1,14 @@
+# configuration: MU_SIDES=0 MU_FELT_STALL=0 MU_AROUND_FIX=1 MU_SATISFY=1 MU_PATTERN=1 MU_FEEL_LEVEL=1 MU_FEEL_TURN=0 MU_FEEL_CELLS=0 MU_FEEL_TWO=0; valence progress; goals 0..9
+# played 51090 steps, practised 175000 steps (424 s)
+   assembly-v3            evaluation 0/30; per goal 0000000000; believed (about, error m): [(0, 0.154), (0, 0.118), (0, 0.108), (0, 0.197), (0, 0.118), (0, 0.141), (0, 0.081), (0, 0.201), (0, 0.125), (0, 0.126)]
+   button-press-v3        evaluation 30/30; per goal 3333333333; believed (about, error m): [(0, 0.01), (0, 0.014), (0, 0.008), (0, 0.012), (0, 0.009), (0, 0.01), (0, 0.013), (0, 0.008), (0, 0.009), (0, 0.012)]
+   button-press-wall-v3   evaluation 20/30; per goal 3323033300; believed (about, error m): [(0, 0.009), (0, 0.014), (None, -1.0), (0, 0.011), (None, -1.0), (0, 0.01), (0, 0.018), (0, 0.009), (None, -1.0), (None, -1.0)]
+   disassemble-v3         evaluation 23/30; per goal 3333023330; believed (about, error m): [(0, 0.287), (0, 0.204), (0, 0.268), (0, 0.138), (None, -1.0), (0, 0.271), (0, 0.208), (0, 0.146), (0, 0.154), (0, 0.168)]
+   faucet-open-v3         evaluation 30/30; per goal 3333333333; believed (about, error m): [(0, 0.017), (0, 0.017), (0, 0.016), (0, 0.018), (0, 0.018), (0, 0.02), (0, 0.023), (0, 0.024), (0, 0.02), (0, 0.016)]
+   hammer-v3              evaluation 24/30; per goal 3333330303; believed (about, error m): [(0, 0.188), (0, 0.201), (0, 0.167), (0, 0.189), (1, 0.02), (0, 0.167), (0, 0.182), (1, 0.05), (0, 0.232), (1, 0.02)]
+   handle-pull-side-v3    evaluation 11/30; per goal 3320000030; believed (about, error m): [(0, 0.069), (0, 0.072), (0, 0.06), (0, 0.057), (0, 0.053), (0, 0.05), (0, 0.056), (0, 0.05), (0, 0.072), (0, 0.051)]
+   pick-out-of-hole-v3    evaluation 24/30; per goal 3303330333; believed (about, error m): [(0, 0.025), (0, 0.007), (0, 0.106), (0, 0.02), (0, 0.006), (0, 0.017), (0, 0.165), (0, 0.05), (0, 0.018), (0, 0.016)]
+   pick-place-wall-v3     evaluation 12/30; per goal 0300003303; believed (about, error m): [(0, 0.195), (0, 0.05), ('hand', 0.405), ('hand', 0.527), (0, 0.083), ('hand', 0.239), (0, 0.09), (0, 0.053), ('hand', 0.354), (0, 0.018)]
+   stick-push-v3          evaluation 9/30; per goal 1000023300; believed (about, error m): [(0, 0.339), (0, 0.447), (0, 0.418), (0, 0.501), (0, 0.412), (0, 0.324), (0, 0.142), (0, 0.244), (0, 0.179), (0, 0.735)]
+
+== dev-test, goals hidden: 183/300 evaluation episodes = 0.610 (718 s)

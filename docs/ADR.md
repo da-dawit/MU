@@ -2081,3 +2081,22 @@ with) must also send MU to try for real.
 4. **Decisions use the protocol's ten goals per task** (300 evaluation episodes, a paired bootstrap over the 100
    goals), run by `scripts/dev_eval_mw.py`, one meta-test per worker. Goals 0–3 were looked at during development;
    goals 4–9 are reported apart as fresh.
+
+## ADR-E67 — A near-miss search in evaluation, carried across its episodes; exploration changes stay off (2026-10-21)
+
+**Context:** OBS 5.171. The failures left are wrong beliefs (pick-place-wall, stick-push), no belief (button-press-wall),
+and beliefs a few centimetres off (assembly, handle-pull-side). In evaluation, when MU's verb was done where it
+believed the goal was and nothing happened, it gave up the approach; the three evaluation episodes of a goal then
+failed alike.
+
+**Decision:**
+1. **Near-miss search** (`MU_EVAL_SEARCH`, on): when a verb is done at the believed goal and the episode has not ended,
+   try the same approach a little off (along the path for a thing on one, else each way, 3 then 6 cm). Triggered by
+   the verb's own felt event (done), not by the thing standing still, which pulled slow presses away.
+2. **Carried across the evaluation episodes** (`MU_SEARCH_KEEP`, on): after a failure, the search goes on; after a
+   success, the next episode starts as the successful one did. The only feedback used is the episode ending at
+   success, which any agent with memory sees. 205 → 212 of 300 (paired 95% CI [+0.003, +0.047]).
+3. **Off, recorded:** feeling around that moves on when the thing is still (`MU_AROUND_FIX`, alone or only while the
+   task has not felt like success, `MU_SATISFY`), going further the warmest way (`MU_PATTERN`), recent partners in the
+   feel (`MU_FEEL_RECENT`), down-first and holding in the search (`MU_SEARCH_DOWN`, `MU_SEARCH_HOLD`), believing the
+   place or repeating the try that felt like success (`MU_REMEMBER`).

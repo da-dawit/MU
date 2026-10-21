@@ -9,4 +9,4 @@ PASS structure: 60/60 scenes read as expected
 PASS marker: MU would first carry (order ['carry', 'press', 'carry_over']); once that got stuck, it comes last (['press', 'carry_over', 'carry'])
 PASS hidden: the goal hidden, after ten adaptation episodes MU succeeds in reach 3/3 (about None), pick-place 3/3 (about 0), drawer-open 3/3 (about 0)
 
-5 of 5 checks pass (76 s)
+5 of 5 checks pass (86 s)
