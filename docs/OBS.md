@@ -8302,3 +8302,32 @@ the full MU (OBS 5.176).
   difference. On the development split, where the lesion holds through play and practice, it costs 0.067 (OBS 5.177).
 - Published meta-test success on ML45: about 0.40 at best (MAML 39.9, RL² 33.3, PEARL 22.0, about 400M steps;
   hierarchical transformers about 40 at 50M). MU: 0.633 after about 250,000 steps of play and practice.
+
+### 5.179 A parent for a child with little experience: its stories are neutral, its fears hurt; and a chain of tries, measured and off (2026-10-22, on the Mac)
+
+**The parent, where it should matter most.** A child with a life of its own (play and practice seeds 3000 and 4000)
+practises only 2 episodes per training task instead of 10 (`MU_PRACTICE_EPISODES=2`, about 31,000 steps). The grown
+mind (`battery/mind_full.pkl`) answers its calls. The development split, goals 0–9, insight on:
+
+| the child | of 300 | paired with the child alone |
+|---|---|---|
+| alone | 196 = 0.653 | |
+| with the parent (shows its good stories, and shares its felt instances: 40 calls, 4,060 instances) | 178 = 0.593 | −0.060 [−0.163, +0.043] |
+| with a parent who only shows its good stories (`MU_PARENT_REFER=0`) | 198 = 0.660 | +0.007 [−0.023, +0.040] |
+
+- With the felt instances the child feels success in fewer goals: 59 of 100 never felt, against 50 alone. It loses
+  most where the parent's gut is miscalibrated: handle-pull-side 19 → 12, disassemble 21 → 15. The parent practised
+  when every try of an adaptation-like episode was written as frustration, even those that opened the door (OBS
+  5.170, 5.175). A child who takes on such fears avoids what works: vicarious fear learning without calibration.
+- Its stories alone change nothing measurable.
+- A scarce life costs the child little: 196 against 204 for the full mind.
+- Next for the parent: share what it understood (causes its insight confirmed), not what it feared.
+
+**A chain of tries** (the same tries again in order, Piaget's coordination of means and ends; in a scratch copy, not
+installed). For each thing moved before the first felt success, the try and aim that moved it most, then the try
+acting at the success; tested after the same try again.
+- Stick-push shows why this was tried: MU pressed the container along by hand, then lifted the stick, and success
+  needs both. The chain found exactly this. It failed because the container rolls on after the push: the original
+  lifted the stick while it was still in the zone.
+- 207 vs 204 (goals 0–9), 195 vs 195 (goals 10–19): +0.005 [−0.005, +0.018] over 200 goals. Confirmed in 3 goals.
+  Off.
