@@ -803,6 +803,10 @@ class MWMind:
             if frame == "doubt":
                 imp.kept = feel.beliefs(); feel.forget()                 # feel it out again from nothing
         frame = imp.frame; targets = []
+        fits = {"end": g.has("constrained", k) and k in g.axis, "up": g.has("free", k), "onto": g.has("free", k),
+                "other": len(movable) > 1}
+        if not fits.get(frame, True):                                    # what the thing is was felt anew (STRUCTURE
+            imp.frame = None; return None                                # "act"): the frame no longer applies
         if frame == "end":
             ax = np.asarray(g.axis[k], float); s = 1.0
             if got is not None and got[0] == k:
