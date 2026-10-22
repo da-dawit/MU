@@ -69,6 +69,7 @@ def main():
     ap.add_argument("--tasks", default=TASKS)
     ap.add_argument("--out", default="results/cw_objects5/hand7.pt")
     ap.add_argument("--steps", type=int, default=20000)
+    ap.add_argument("--seed", type=int, default=0, help="a model seed: its own initial weights and batches")
     a = ap.parse_args()
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     log = lambda *x: print(time.strftime("%H:%M:%S"), *x, flush=True)
@@ -79,7 +80,7 @@ def main():
         tr[task] = {k: torch.cat([p_[0][k] for p_ in parts]) for k in parts[0][0]}
         va[task] = {k: torch.cat([p_[1][k] for p_ in parts]) for k in parts[0][1]}
         log(f"{task}: {len(tr[task]['mov'])} training transitions from {len(parts)} plays")
-    hm = train(tr, a.steps, dev, log=log)
+    hm = train(tr, a.steps, dev, seed=a.seed, log=log)
     for task in va:
         log(f"{task}: the hand model explains {explained(hm, va[task]):.0%} of how the fingertips depart from their "
             f"commands on held-out play")

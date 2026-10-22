@@ -8493,3 +8493,13 @@ not against the best ever felt (on a plateau `continue` is worth about 0, a harm
    zero); practice and play are uncertain.
 4. A parent who only shows ≈ the child alone; a parent who also shares its fears < the child alone.
 5. ML45, mean over five lives ≥ 0.55; insight's effect there above zero.
+
+**The run (box 14.99.238.125: 128 threads, EPYC 7763, 188 GB, an RTX PRO 6000).** Started 06:26 UTC.
+- The single-process builds left about 100 threads idle while the last lives built. At 06:53 the waiting queue was
+  stopped (only its main process; the builds ran on), and `run_queue_mw_seeds_cont.sh` took over the stages from dev
+  on. It starts each development run as soon as its life is built: 6 at once while builds run, then 8. The gate and
+  the final stage are as registered.
+- The GPU, idle in this battery (MuJoCo and MU's small models run on the CPU), trains more of MU's learned models
+  meanwhile (`run_gpu_models_mw.sh`): model seeds 1–5 at the first run's recipe, and seeds 1–2 three times longer, on
+  the same data. Each pair's reading of the never-played scenes is then scored (`eval_mw_learned.py`). These are for
+  lives that see through their own models (model variance), outside this battery.

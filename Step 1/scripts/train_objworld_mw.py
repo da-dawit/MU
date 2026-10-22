@@ -31,7 +31,7 @@ def train(data, steps, dev, batch=512, lr=1e-3, K=5, h=128, m=64, share=0.75, se
                 d=[data[k]["d"][samp[k]] for k in names])
     member = {k: torch.zeros(K, device=dev) for k in names}           # which members learn from each task
     for j in range(K):
-        mine = np.random.default_rng(1000 + j).permutation(len(names))[: max(1, int(round(share * len(names))))]
+        mine = np.random.default_rng(1000 + j + 100 * seed).permutation(len(names))[: max(1, int(round(share * len(names))))]
         for t in mine:
             member[names[t]][j] = 1.0
     for k in names:
@@ -59,13 +59,14 @@ def main():
     ap.add_argument("--steps", type=int, default=20000)
     ap.add_argument("--K", type=int, default=5)
     ap.add_argument("--share", type=float, default=0.75)
+    ap.add_argument("--seed", type=int, default=0, help="a model seed: its own initial weights, batches and members' tasks")
     a = ap.parse_args()
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     log = lambda *x: print(time.strftime("%H:%M:%S"), *x, flush=True)
     tr, va = {}, {}
     for task in a.tasks.split(","):
         t_, v_ = split(load(os.path.join(a.data, f"{task}.npz"), dev)); tr[task], va[task] = t_, v_
-    wm, members = train(tr, a.steps, dev, K=a.K, share=a.share, log=log)
+    wm, members = train(tr, a.steps, dev, K=a.K, share=a.share, seed=a.seed, log=log)
     for task in va:
         e_all, e_lift = explained(wm, va[task])
         log(f"{task}: the model explains {e_all:.0%} of the objects' motion on held-out play, {e_lift:.0%} of lifts; "
