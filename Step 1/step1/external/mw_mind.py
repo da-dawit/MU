@@ -264,15 +264,20 @@ def grow(tasks, seed=1000, memory=None, gut=None, log=None, recorder=None):
     return memory, gut, steps
 
 
-def practice(mind, tasks, seed=2000, episodes=10, log=None, recorder=None, parent=None):
+def practice(mind, tasks, seed=2000, episodes=10, log=None, recorder=None, parent=None, naming=False):
     """MU practises tasks with the goal hidden and the reward felt, as the ML benchmarks' meta-training tasks are used:
     counted experience, one task drawn for each. Its memory and gut grow, and it learns what doing a task well feels
     like (the best reward it felt in the better part of its practice: `felt_success`). Searching wider when a task
     felt short of that (`aspiration`) did not help on the development split (OBS 5.165), so it is not switched on here.
-    Returns the steps."""
+    naming: the parent is there to say "done!" when a task is done (Meta-World's success, in practice only), and MU
+    learns what that feels like (mw_done). Returns the steps."""
     from step1.external.mw_feel import Feel
     from step1.external.mw_pool import MWPool
     best, steps = [], 0
+    if naming and mind.done is None:
+        from step1.external.mw_done import Done
+        mind.done = Done()
+    mind.naming = naming
     for j, task in enumerate(tasks):
         pool = MWPool(1, task, seed=seed + j, goal_hidden=True); pool.recorder = recorder; pool.reset([seed + j])
         pool.hold_task(); feel = None; mind.gut_mark = len(mind.gut.v)   # what is felt from here on is first hand
@@ -288,10 +293,13 @@ def practice(mind, tasks, seed=2000, episodes=10, log=None, recorder=None, paren
                     if POINT:                                # ... and points: "there" (what goes there is the
                         feel.told = told                     # child's to find)
         best.append(max(feel.R)); pool.close()
+        if naming:
+            mind.done.settle()                               # what the parent named becomes felt
         mind.felt_success = float(np.percentile(best, 75))   # its growing sense of what success feels like
         if log:
             log(f"practised {task}: best felt {best[-1]:.2f}")
     mind.felt_success = float(np.percentile(best, 75))   # kept; widening the search on it is off (OBS 5.165)
+    mind.naming = False                                  # the parent is not there at test time
     return steps
 
 
@@ -322,6 +330,8 @@ class MWMind:
         self.fmaps = {}                     # each scene's solids, as felt by touch (END "felt")
         self.probing = {}                   # experiments under way for real, by scene (REAL_EXPERIMENT "honest")
         self.debt = 0                       # steps of real experiments not yet paid from an episode's budget
+        self.done = None                    # what "done" feels like, named by the parent in practice (mw_done)
+        self.naming = False                 # practising now with the parent there to say "done!"
 
     def see(self, pool, i):
         """The scene's structure: remembered if MU has met this scene before (the same things in the same places);
@@ -592,16 +602,45 @@ class MWMind:
             return who, state["last"]
         O_now = [O]
 
-        def sense(O_, R):
+        trail, rs, felt_any = [], [], [False]                            # (the felt moment: mw_done)
+
+        def moment(R, things, who_):
+            """How this moment feels, for "done" (mw_done.Done.moment)."""
+            from step1.external.mw_done import Done
+            hand = O_now[0][0, 0:3]; k_ = who_ if isinstance(who_, (int, np.integer)) else None
+            p_ = things[k_] if k_ is not None else hand
+            trail.append(p_.copy()); del trail[:-6]
+            still = len(trail) == 6 and np.linalg.norm(trail[-1] - trail[0]) < 0.002
+            best = max(max(feel.R) if feel is not None and feel.R else R, R)
+            trend = R - rs[-5] if len(rs) >= 5 else 0.0
+            return Done.moment(R, best, self.felt_success, still, k_ is not None and np.linalg.norm(hand - p_) < 0.05,
+                               k_ is not None and g.has("constrained", k_), trend)
+
+        def sense(O_, R, info=None, who_=None):
+            """One felt step. Returns whether it felt like success: the reward felt as success did in practice, or
+            the moment felt like "done" (mw_done), or, in practice, the parent said so."""
             O_now[0] = O_
+            things = np.stack([_pos(u, j) for j in range(g.n)]) if g.n else np.zeros((0, 3))
+            felt = bool(felt_reward and self.felt_success and R >= WON * self.felt_success)
+            if felt_reward and self.done is not None and (self.naming or not felt):
+                x = moment(R, things, who_)
+                if self.naming and info is not None:
+                    self.done.teach(x, info["success"] > 0)             # the parent names it, or says nothing
+                elif not felt:
+                    felt = self.done.feels(x)                           # alone: it feels like "done"
+            if self.naming and info is not None and info["success"] > 0:
+                felt = True                                             # "done!": the parent says so
+            rs.append(R)
             if felt_reward and feel is not None and self.felt_success and R >= WON * self.felt_success:
-                feel.won_at = (O_[0, 0:3].copy(), np.stack([_pos(u, j) for j in range(g.n)]))   # it felt like success
+                feel.won_at = (O_[0, 0:3].copy(), things)               # it felt like success
             if felt_reward and ins is not None:
-                ins.see(O_[0, 0:3], np.stack([_pos(u, j) for j in range(g.n)]), start[0], R,
-                        WON * self.felt_success if self.felt_success else None)
+                ins.see(O_[0, 0:3], things, start[0], R, WON * self.felt_success if self.felt_success else None,
+                        felt=felt if self.done is not None or self.naming else None)
             if felt_reward and feel is not None:
-                feel.sense(O_[0, 0:3], np.stack([_pos(u, j) for j in range(g.n)]), R, O_[0, 3],
+                feel.sense(O_[0, 0:3], things, R, O_[0, 3],
                            np.stack([O_[0, MO.OBJ[j][1]] for j in range(g.n)]) if g.n <= len(MO.OBJ) else None)
+            felt_any[0] = felt_any[0] or felt
+            return felt
         pay = min(self.debt, budget); self.debt -= pay; budget -= pay   # real experiments are paid for in steps
         scene_key = key0                                                 # (things where they were at the start)
         if END == "felt":                                                # what MU has felt of the scene's solids
@@ -654,6 +693,7 @@ class MWMind:
             ins.episode_end(clean)
         if SEARCH_KEEP and not felt_reward and feel is not None and out["success"]:
             feel.search.update(i=snapshot["i"], off=snapshot["off"])     # it worked: the same again next time
+        out["felt"] = felt_any[0]                                        # some moment felt like success
         return out
 
     def _episode(self, pool, i, O, g0, aim, sense, budget, watch, stop, felt_best=None, search_next=None, on_won=None,
@@ -728,10 +768,9 @@ class MWMind:
                 A = ex.act(MO.objects(Ov, S, n_obj=pool.layout.n_obj), S) if not ex.done[0] else \
                     np.array([[0, 0, 0, 1.0 if verb != "reach" else -1.0]], np.float32)   # there: hold on
                 O, R, done, info, S = pool.step_one(i, A[0]); t += 1; since += 1; r_try = max(r_try, R)
-                if on_won is not None and R >= WON * self.felt_success and who != "hand":   # it felt like success:
-                    on_won(dict(verb=verb, goal=np.asarray(goal, float).copy(), who=who))   # remember the try
-                if sense is not None:
-                    sense(O, R)
+                felt_now = sense(O, R, info, who) if sense is not None else False
+                if on_won is not None and (felt_now or R >= WON * self.felt_success) and who != "hand":   # it felt
+                    on_won(dict(verb=verb, goal=np.asarray(goal, float).copy(), who=who))   # like success: the try
                 if info["success"] > 0 and not won:
                     won, first = True, t
                 if watch is not None:
@@ -786,7 +825,7 @@ class MWMind:
                 x_before = _pos(u, k)
                 O, R, done, info, S = pool.step_one(i, np.array([0, 0, 0, -1.0], np.float32)); t += 1
                 if sense is not None:
-                    sense(O, R)
+                    sense(O, R, info, who)
                 still = still + 1 if np.linalg.norm(_pos(u, k) - x_before) < SETTLE * MO.DT else 0
                 if info["success"] > 0 and not won:
                     won, first = True, t

@@ -20,7 +20,7 @@ import numpy as np                                                              
 
 DEV_TEST = ['assembly-v3', 'button-press-v3', 'button-press-wall-v3', 'disassemble-v3', 'faucet-open-v3', 'hammer-v3',
             'handle-pull-side-v3', 'pick-out-of-hole-v3', 'pick-place-wall-v3', 'stick-push-v3']   # seed 2026, 2026-10-20
-SWITCHES = ("MU_LESION", "MU_NO_PLAY", "MU_NO_PRACTICE", "MU_PARENT", "MU_PARENT_REFER", "MU_PLAY_SEED", "MU_PRACTICE_SEED", "MU_PRACTICE_EPISODES", "MU_GUT_LOCAL", "MU_POINT", "MU_SIDES", "MU_FELT_STALL", "MU_AROUND_FIX", "MU_SATISFY", "MU_PATTERN", "MU_FEEL_RECENT", "MU_INSIGHT", "MU_INSIGHT_DOUBT", "MU_EVAL_SEARCH", "MU_REMEMBER", "MU_SEARCH_DOWN", "MU_SEARCH_HOLD", "MU_SEARCH_KEEP", "MU_REGRASP", "MU_AROUND_DONE", "MU_AROUND_KEEP", "MU_REAL_EXPERIMENT", "MU_TARGETED", "MU_TOUCH_WAY", "MU_FEEL_LEVEL", "MU_FEEL_TURN", "MU_FEEL_CELLS", "MU_FEEL_TWO", "MU_AROUND",
+SWITCHES = ("MU_LESION", "MU_NO_PLAY", "MU_NO_PRACTICE", "MU_PARENT", "MU_PARENT_REFER", "MU_NAMING", "MU_DONE", "MU_PLAY_SEED", "MU_PRACTICE_SEED", "MU_PRACTICE_EPISODES", "MU_GUT_LOCAL", "MU_POINT", "MU_SIDES", "MU_FELT_STALL", "MU_AROUND_FIX", "MU_SATISFY", "MU_PATTERN", "MU_FEEL_RECENT", "MU_INSIGHT", "MU_INSIGHT_DOUBT", "MU_EVAL_SEARCH", "MU_REMEMBER", "MU_SEARCH_DOWN", "MU_SEARCH_HOLD", "MU_SEARCH_KEEP", "MU_REGRASP", "MU_AROUND_DONE", "MU_AROUND_KEEP", "MU_REAL_EXPERIMENT", "MU_TARGETED", "MU_TOUCH_WAY", "MU_FEEL_LEVEL", "MU_FEEL_TURN", "MU_FEEL_CELLS", "MU_FEEL_TWO", "MU_AROUND",
             "MU_STORY", "MU_END")
 _MIND = None
 
@@ -43,13 +43,15 @@ def build(path, valence, train="dev", only=None):
     if os.environ.get("MU_PARENT"):                                    # a grown MU answers the child's calls
         from step1.external.mw_parent import MWParent                  # while it practises (mw_parent)
         pm, pg, _ = pickle.load(open(os.environ["MU_PARENT"], "rb")); parent = MWParent(pm, pg)
+    naming = os.environ.get("MU_NAMING") == "1"                        # the parent says "done!" (mw_done)
     ps = 0 if os.environ.get("MU_NO_PRACTICE") == "1" else \
         MM.practice(mind, dev_train, seed=int(os.environ.get("MU_PRACTICE_SEED", "2000")), parent=parent,
-                    episodes=int(os.environ.get("MU_PRACTICE_EPISODES", "10")))   # (scarce experience: fewer)
+                    episodes=int(os.environ.get("MU_PRACTICE_EPISODES", "10")), naming=naming)   # (scarce: fewer)
     if parent is not None:
         print(f"# the parent answered {parent.calls} calls, showed stories of {len(parent.shown)} tasks, "
               f"shared {parent.referred} felt instances", flush=True)
-    pickle.dump((mind.memory, mind.gut, mind.felt_success), open(path, "wb"))
+    pickle.dump((mind.memory, mind.gut, mind.felt_success) + ((mind.done,) if mind.done is not None else ()),
+                open(path, "wb"))
     return n, ps
 
 
@@ -74,12 +76,16 @@ def meta_test(job):
     from step1.external import mw_mind as MM
     from step1.external.mw_feel import Feel
     from step1.external.mw_pool import MWPool
-    mem, gut, felt_success = _MIND; t0 = time.time()
+    mem, gut, felt_success = _MIND[:3]; t0 = time.time()
     m = MM.MWMind(copy.deepcopy(mem), copy.deepcopy(gut), valence=valence, felt_success=felt_success)
     m.models = _MODELS
+    if len(_MIND) > 3 and os.environ.get("MU_DONE", "1") == "1":
+        m.done = _MIND[3]                               # what "done" feels like, taught by the parent (mw_done)
     pool = MWPool(1, task, seed=seed, goal_hidden=True); pool.reset([seed]); pool.hold_task(); feel = None
-    for e in range(10):
-        O, _ = pool.reset([seed]); feel = feel or Feel(pool.layout.n_obj); m.live(pool, 0, feel, O[0], felt_reward=True)
+    won = felt_eps = 0                                  # (analysis only: adaptation episodes that met Meta-World's
+    for e in range(10):                                 # success; MU is never told) and that felt like success
+        O, _ = pool.reset([seed]); feel = feel or Feel(pool.layout.n_obj)
+        out = m.live(pool, 0, feel, O[0], felt_reward=True); won += bool(out["success"]); felt_eps += bool(out["felt"])
     ev = []
     for e in range(3):
         O, _ = pool.reset([seed]); ev.append(bool(m.live(pool, 0, feel, O[0], felt_reward=False)["success"]))
@@ -90,7 +96,7 @@ def meta_test(job):
     why = "-" if ins is None or ins.snap is None else \
         "?%d" % len(ins.log) if ins.confirmed is None else "%s%s" % (ins.confirmed[0], "" if ins.confirmed[1] is None
                                                                       else ins.confirmed[1])   # causes refuted
-    return task, seed, ev, bel + (felt, why), time.time() - t0
+    return task, seed, ev, bel + (felt, why, won, felt_eps), time.time() - t0
 
 
 def main():
@@ -128,7 +134,7 @@ def main():
     for t in tasks:
         v = [x for s in sorted(res[t]) for x in res[t][s][0]]; allv += v
         say(f"   {t:22s} evaluation {sum(v)}/{len(v)}; per goal {''.join(str(sum(res[t][s][0])) for s in sorted(res[t]))}; "
-            f"believed (about, error m, best felt, insight): {[res[t][s][1] for s in sorted(res[t])]}")
+            f"believed (about, error m, best felt, insight, adaptation episodes met success, felt success): {[res[t][s][1] for s in sorted(res[t])]}")
     say(f"\n== dev-test, goals hidden: {sum(allv)}/{len(allv)} evaluation episodes = {np.mean(allv):.3f} "
         f"({time.time() - t0:.0f} s)")
 

@@ -8331,3 +8331,41 @@ acting at the success; tested after the same try again.
   lifted the stick while it was still in the zone.
 - 207 vs 204 (goals 0–9), 195 vs 195 (goals 10–19): +0.005 [−0.005, +0.018] over 200 goals. Confirmed in 3 goals.
   Off.
+
+### 5.180 MU succeeded without knowing it; a concept of "done" named by the parent does not pay (2026-10-22, on the Mac)
+
+**A diagnosis** (`dev_eval_mw.py` now records, for analysis only, how many adaptation episodes met Meta-World's
+success; MU is never told). Development split, goals 0–9, full MU with insight:
+
+| goals | adaptation met success | goals | evaluation |
+|---|---|---|---|
+| success felt in adaptation | yes | 55 | 134/165 |
+| success felt in adaptation | no | 0 | |
+| never felt | yes | 29 | 62/87 |
+| never felt | no | 16 | 8/48 |
+
+- Every felt success was a real one.
+- In 29 of the 45 goals that never felt success, MU had succeeded without knowing it. Button presses are done at a
+  reward of 9.6–9.9, under the 9.9 that success feels like; handle-pull-side is done within 8 cm of its target, while
+  its reward reaches 10 only within about 2 cm.
+
+**"Done", named by the parent** (`mw_done.py`). In two more practice episodes of each of the 35 training tasks the
+parent says "done!" when Meta-World's success is met (in practice only). The child keeps how those moments felt, as
+felt instances:
+- the reward against what success felt like, and against the task's best;
+- whether its thing has stopped, is held, or moves only along a path;
+- whether the reward is still rising.
+At test time, alone, a moment that feels like "done" counts as success for insight. 2,537 moments named, 4,164 not.
+
+- Development split, goals 0–9: 202/300 against 204. Button presses now confirm a cause in every goal (they
+  succeeded before too).
+- Per adaptation episode: felt and met 460, felt but not met 40, met but not felt 71.
+- The false ones are handle-pull-side's: a reward of 5–6 there is success within 8 cm and a near miss beyond it, and
+  nothing felt tells them apart. Insight then confirmed a near miss, and evaluation reproduced it (16 → 15).
+- **Off** (a mind has it only if taught: `scripts/teach_done_mw.py`). Where the reward marks success MU did not need
+  the concept; where it does not, a feeling cannot know.
+
+**What is left.** Of the 96 failed evaluation episodes, stick-push has 27 (felt, not reproducible: the container
+rolls on). About 40 belong to goals that never met success: assembly, pick-place-wall, disassemble. There MU must
+find the goal, and it is blind to the shape of the scene: Meta-World shows it one or two things, not the peg, the
+box, the bin or the wall.

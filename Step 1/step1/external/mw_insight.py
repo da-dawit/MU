@@ -70,11 +70,12 @@ class Insight:
         self.testing = bool(reward_felt and self.snap is not None and self.confirmed is None and
                             self.i < len(self.causes))
 
-    def see(self, hand, things, start, reward, level):
-        """One step with the reward felt. level: the reward that feels like success (None: not known)."""
+    def see(self, hand, things, start, reward, level, felt=None):
+        """One step with the reward felt. level: the reward that feels like success (None: not known); felt, when
+        given, says whether the moment felt like success (the reward, or what "done" feels like: mw_done)."""
         if self.testing and not self.brought:
             self.brought = self._there(self.causes[self.i], hand, things)
-        if level is not None and reward >= level:
+        if (felt if felt is not None else level is not None and reward >= level):
             self.ep.append((np.asarray(hand, float).copy(), np.asarray(things, float).reshape(self.n, 3).copy(),
                             np.asarray(start, float).reshape(self.n, 3)))
 
