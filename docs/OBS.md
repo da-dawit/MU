@@ -9109,3 +9109,19 @@ Per task (of 300, over lives):
   - held: H_act > H_free by more than 0.03 (+0.060); L2_act > L2 by more than 0.03 (+0.054); base_act ≈ base;
   - did not hold: L2_act passes the gate.
 
+### 5.197 The published baselines, re-run with Meta-World+'s own code (2026-10-23, box 98.191.113.12; in progress)
+
+- **Their current code** (github.com/rainx0r/metaworld-algorithms, commit 30c9991f, 2026-05-20) crashes on ML45's
+  meta-RL runs, with its own lock file too. Its linear value baseline (added 2025-07-21) fails on the rollout shapes.
+- **Their paper-era code** (commit e6a4738, 2025-05-13: JAX 0.6, numpy 2.2.5, their Meta-World fork "2.0.0" at
+  37c8785) trains. Its settings: 90M steps on ML45, 10 adaptation episodes then 3 evaluation episodes per goal, 45
+  goals per test task. That is the meta-test protocol MU is held to, on their pre-release of the benchmark rather
+  than the official 3.1.1 MU uses.
+- **RL²** (seed 1): **0.387** of evaluation episodes on ML45's test tasks at its first evaluation, 22.5M steps.
+  Meta-World+ reported 36.8% (V2 reward, 10 seeds), so the re-run matches. It runs on to 90M steps (about 22:00 UTC).
+- **MAML-TRPO** (seed 1) trained to 22.5M steps, then crashed in its first evaluation: an array-shape error in its
+  adaptation step (`swap_rollout_axes` on a 1-D field), a bug in that version's evaluation path. Meta-World+'s 32.4%
+  is quoted; patching their code and re-running is possible (about 4.5 h of box time).
+- Timing (for planning): RL² ran about 4,400 environment steps per second here, about 5.7 h for 90M steps with
+  evaluations, beside MU's batteries.
+
