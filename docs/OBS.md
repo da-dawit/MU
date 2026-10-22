@@ -8503,3 +8503,12 @@ not against the best ever felt (on a plateau `continue` is worth about 0, a harm
   meanwhile (`run_gpu_models_mw.sh`): model seeds 1–5 at the first run's recipe, and seeds 1–2 three times longer, on
   the same data. Each pair's reading of the never-played scenes is then scored (`eval_mw_learned.py`). These are for
   lives that see through their own models (model variance), outside this battery.
+- **A faster feel, the same votes** (07:37 UTC). On this box one goal took 277 s against 19 s on the Mac. 210 s of it
+  was goals from feel's votes: two distances to each of 34,875 grid places per vote, slow when 96 workers share the
+  memory. A place is nearer p1 than p0 exactly when 2 g·(p0 − p1) < |p0|² − |p1|²: one product per place
+  (`MU_FEEL_FAST=1`, the default). "What the goal is about" compares all its pairs at once.
+  - 0 differences in 697.5 million random place comparisons.
+  - Six full goals with identical results, beliefs and the insight and jump records included.
+  - 2.7× faster on the Mac.
+  - Runs started after 07:37 use it. The six runs started before and the last 14 builds finish on the old code: the
+    same votes.

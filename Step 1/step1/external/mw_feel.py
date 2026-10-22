@@ -72,6 +72,9 @@ TWO = os.environ.get("MU_FEEL_TWO", "0")        # two ways of reading the votes,
 PATIENCE = 4                    # ... episodes acted on warmest first before MU tries the other reading
 SPLIT = 0.05                    # ... they are two beliefs when they put the goal this far apart (m)
 CELLS = os.environ.get("MU_FEEL_CELLS", "0") == "1"   # every region of experience has an equal say (see belief)
+FAST = os.environ.get("MU_FEEL_FAST", "1") == "1"     # the same votes, computed faster: a place is nearer p1 than p0
+                                                      # when 2 g.(p0 - p1) < |p0|^2 - |p1|^2 (one product per place,
+                                                      # not two distances; 15x on a box whose memory 96 workers share)
 CELL = 0.03                     # ... a region: comparisons whose middle falls in the same cube this wide (m)
 CELL_POW = 0.5                  # ... a region with n comparisons counts as n ** CELL_POW of them, in their mean
 
@@ -177,7 +180,10 @@ class Feel:
                 self._vote(k, x0[k], x1[k], better, top)
 
     def _vote(self, h, p0, p1, better, top=0.0):
-        nearer = np.linalg.norm(self.grid - p1, axis=1) < np.linalg.norm(self.grid - p0, axis=1)
+        if FAST:
+            nearer = self.grid @ (2.0 * (p0 - p1)) < float(p0 @ p0 - p1 @ p1)
+        else:
+            nearer = np.linalg.norm(self.grid - p1, axis=1) < np.linalg.norm(self.grid - p0, axis=1)
         vote = np.where(nearer, better, -better); self.votes[h] += vote; self.count[h] += 1
         w = float(np.exp(LEVEL_K * (top / self.scale - 1.0))); self.lvotes[h] += w * vote; self.lmass[h] += w
         if CELLS and h != "hand":
@@ -254,8 +260,14 @@ class Feel:
         """What the goal is about: a thing's index, "hand", or None (not yet felt). See the module's docstring."""
         if self.count["hand"] < MIN_VOTES:
             return None
-        agree = [np.mean([np.linalg.norm(b - th[k]) < np.linalg.norm(w - th[k]) for w, b, th in self.hand_pairs])
-                 for k in range(self.n)] if self.n else [0.0]
+        if FAST and self.hand_pairs and self.n:                # (the same comparisons, all at once)
+            Wp = np.stack([q[0] for q in self.hand_pairs]); Bp = np.stack([q[1] for q in self.hand_pairs])
+            TH = np.stack([q[2] for q in self.hand_pairs])
+            agree = [float(np.mean(np.linalg.norm(Bp - TH[:, k], axis=1) < np.linalg.norm(Wp - TH[:, k], axis=1)))
+                     for k in range(self.n)]
+        else:
+            agree = [np.mean([np.linalg.norm(b - th[k]) < np.linalg.norm(w - th[k]) for w, b, th in self.hand_pairs])
+                     for k in range(self.n)] if self.n else [0.0]
         if max(agree) >= AT_THING:
             return int(np.argmax(agree))
         if any(self.count[k] < MIN_VOTES and self.explored.get(k, 0) < GIVE_UP for k in range(self.n)):
