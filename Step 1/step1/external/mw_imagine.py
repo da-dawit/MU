@@ -127,7 +127,7 @@ def probe_learned(wm, hw, mov, tips, dirs=8, detail=False):
     the module's docstring). mov (N, 16), tips (3, 3) as MU senses them now. Returns the scene graph (the members'
     majority), whether the members agreed on every thing (and stayed believable), and the imagined steps."""
     mov = np.asarray(mov, float); N = len(mov); K = wm.K
-    g = SceneGraph(N); sure = True; used = 0; L = POKE * 0.01; doubt = {}
+    g = SceneGraph(N); sure = True; used = 0; L = POKE * 0.01; doubt = {}; votes = {}
     D = [np.array([math.cos(2 * math.pi * j / dirs), math.sin(2 * math.pi * j / dirs), 0.0]) for j in range(dirs)]
     D.append(np.array([0.0, 0.0, -1.0]))
     for k in range(N):
@@ -151,6 +151,8 @@ def probe_learned(wm, hw, mov, tips, dirs=8, detail=False):
                     else ("free", None)
             kinds.append((kind, ax, bool(rise[m, 2] > 0.4 * L)))
         names = [q[0] for q in kinds]; lifts = [q[2] for q in kinds]
+        votes[k] = dict(kinds=kinds, sane=[bool(sane[:, m].all()) for m in range(K)],
+                        sane_l=[bool(sane_l[m]) for m in range(K)])
         kind = max(set(names), key=names.count); liftable = sum(lifts) * 2 > K
         sure &= len(set(names)) == 1 and len(set(lifts)) == 1 and bool(sane.all()) and bool(sane_l.all())
         doubt[k] = dict(kind=len(set(names)) > 1 or not bool(sane.all()), lift=len(set(lifts)) > 1 or not bool(sane_l.all()))
@@ -164,4 +166,34 @@ def probe_learned(wm, hw, mov, tips, dirs=8, detail=False):
         elif kind != "fixed":
             g.rel[("unliftable", k)] = 1.0
     g.steps = used
+    probe_learned.votes = votes                                   # (each member's reading, for free_unless_sure)
     return (g, sure, used, doubt) if detail else (g, sure, used)
+
+
+STRONG = 4                      # members (of 5) that must agree before a thing is believed constrained or fixed
+
+
+def free_unless_sure(votes, n):
+    """The scene's structure when the models are unsure, without experiments (OBS 5.195): a thing is constrained (its
+    axis, the agreeing members' mean) or fixed only if at least STRONG believable members say so, and liftable unless
+    STRONG believable members say it is not. Otherwise free: the most general hypothesis, which acting corrects (a
+    button believed free is still pressed home; a free thing believed constrained is only ever moved along a wrong
+    axis)."""
+    g = SceneGraph(n)
+    for k in range(n):
+        v = votes.get(k)
+        ok = [m for m in range(len(v["kinds"])) if v["sane"][m]] if v else []
+        kinds = [v["kinds"][m][0] for m in ok]
+        if kinds.count("constrained") >= STRONG:
+            axes = np.stack([v["kinds"][m][1] for m in ok if v["kinds"][m][0] == "constrained"])
+            g.rel[("constrained", k)] = 1.0; g.axis[k] = axes.mean(0) / max(np.linalg.norm(axes.mean(0)), 1e-9)
+        elif kinds.count("fixed") >= STRONG:
+            g.rel[("fixed", k)] = 1.0
+        else:
+            g.rel[("free", k)] = 1.0
+        okl = [m for m in range(len(v["kinds"])) if v["sane_l"][m]] if v else []
+        if [v["kinds"][m][2] for m in okl].count(False) >= STRONG and not g.has("fixed", k):
+            g.rel[("unliftable", k)] = 1.0
+        elif not g.has("fixed", k):
+            g.rel[("liftable", k)] = 1.0
+    return g

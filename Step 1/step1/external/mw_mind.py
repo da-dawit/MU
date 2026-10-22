@@ -83,6 +83,10 @@ PROBE_FEEL = _os.environ.get("MU_PROBE_FEEL", "0") == "1"   # the experiments' m
 TARGETED = _os.environ.get("MU_TARGETED", "all")   # honest experiments: "all" re-tests everything in two groups from
                                                     # clean starts (a lift; five short pushes); "doubt" only what the
                                                     # models doubted; "chain" every probe_world push, chained
+UNSURE = _os.environ.get("MU_UNSURE", "experiment")   # with learned models, unsure of a scene: "experiment" (as
+                                                       # REAL_EXPERIMENT says), or "free": no experiment; a thing is
+                                                       # constrained or fixed only if 4 of 5 believable members say so,
+                                                       # else free (mw_imagine.free_unless_sure, OBS 5.195)
 REAL_EXPERIMENT = _os.environ.get("MU_REAL_EXPERIMENT", "honest")   # with learned models, where unsure: "1"
                                                                # experiment, paid for in steps (the scene restored
                                                                # after); "honest": experiment in the episodes' own
@@ -558,6 +562,8 @@ class MWMind:
             from step1.external import mw_imagine as MI
             O, S = pool._last[i]; ob = MO.objects(O, S, n_obj=pool.layout.n_obj)
             g, sure, _, doubt = MI.probe_learned(*self.models, ob["movable"][0], ob["tips"][0], detail=True)
+            if not sure and UNSURE == "free":                # unsure: free unless the members strongly agree
+                g = MI.free_unless_sure(MI.probe_learned.votes, pool.layout.n_obj); sure = True
             if not sure and REAL_EXPERIMENT == "honest":     # unsure: experiment for real, in the episodes'
                 from step1.external.mw_probe import ProbeReal    # own steps (live runs it), imagined meanwhile:
                 self.probing.setdefault(key, ProbeReal(pool.layout.n_obj, doubt=doubt if TARGETED == "doubt" else
