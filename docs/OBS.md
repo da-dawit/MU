@@ -9252,3 +9252,25 @@ acting. Against L2_act, paired by life.
 
 **Prediction:** L5_act > L2_act by +0.02 or more (uncertain: more babbling also means more failed tries remembered).
 
+### 5.203 Ten lives: honest training is non-inferior to the old pipeline (gate passed); the parent buys nothing when there is no "how" to show (2026-10-23, box 98.191.113.12)
+
+Lives 5–9 of H_act (OBS 5.196's recipe) and of the old pipeline (OBS 5.184's recipe) were added. The parent with
+designed verbs ran on lives 0–4. Run 19:50–20:12 UTC. Development split, 20 goals per life.
+
+| comparison (paired by life; the old pipeline over ten lives: 0.618) | means | difference (95% CI) | lives better |
+|---|---|---|---|
+| **H_act:** honest, designed verbs, own models, structure felt while acting | 0.617 | **−0.001 [−0.021, +0.019]** | 4 of 10 |
+| P_act: honest, learned motor skills, taught by a parent | 0.632 | +0.014 [−0.010, +0.038] | 6 of 10 |
+| L2_act: honest, learned motor skills, alone | 0.580 | −0.038 [−0.062, −0.015] | 1 of 10 |
+| **PH_act against SH_act:** the parent, with designed verbs (lives 0–4) | 0.609 against 0.614 | **−0.004 [−0.030, +0.021]** | 2 of 5 |
+
+- **Gate (OBS 5.200, fixed in advance, ten lives final): passed.** Training with nothing from the simulator (play and
+  practice from the benchmark's resets, each life's own models, structure felt while acting) is no worse than play
+  and practice in a copy of the simulator. The interval excludes a loss greater than 0.021.
+- **The parent pays only by showing how.** With designed verbs the child has nothing to learn about how to move. Its
+  parent's stories and felt instances then buy nothing (−0.004). With learned motor skills, the same parent buys
+  +0.081 (OBS 5.201). The parent's effect comes through the child's motor gut.
+- A child with learned motor skills taught by a parent is the best honest configuration on the development split
+  (0.632), at or above the old pipeline.
+- **Predictions (OBS 5.200):** H_act within 0.03 held; PH > SH did not (no effect, as the dissociation explains).
+

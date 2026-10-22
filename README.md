@@ -133,8 +133,9 @@ dot is the true goal, shown to the reader, never to MU.*
   - **Nothing from the simulator in training:** play and practice experiment for real from the benchmark's resets,
     and each life sees through models trained on its own experience (no model pair chosen). MU now feels what each
     thing is while acting (a drawer is felt to slide one way when pulled) instead of running experiments where its
-    models are unsure. With the designed verbs this scores 0.615 against the old pipeline's 0.626 (−0.011
-    [−0.039, +0.017]; `docs/OBS.md` 5.193–5.196).
+    models are unsure. With the designed verbs this scores 0.617 against the old pipeline's 0.618 over ten paired lives (−0.001
+    [−0.021, +0.019]: non-inferior, the gate fixed in advance; `docs/OBS.md` 5.193–5.203). The parent's effect comes
+    through how to move: with designed verbs a parent buys nothing (−0.004).
 - **ML45's five never-seen test tasks with honest training** (nothing from the simulator in play, practice or test;
   each life's own models; measured once, as declared in advance; `docs/OBS.md` 5.198–5.199), five lives each:
   designed verbs **0.577**; a child with learned motor skills taught by a parent **0.505** (+0.065 [0.013, 0.117]
