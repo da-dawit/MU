@@ -482,12 +482,12 @@ class MWMind:
         k = got[0] if got is not None and got[0] != "hand" else movable[0]
         x = MJ.situation(g.has("constrained", k), g.has("free", k), g.n > 1, imp.best, fs, imp.episodes)
         if imp.frame is None:                                            # stuck: step outside the framing
-            app = {"doubt"} | ({"end"} if g.has("constrained", k) else set()) | \
+            app = {"doubt", "continue"} | ({"end"} if g.has("constrained", k) else set()) | \
                 ({"up", "onto"} if g.has("free", k) else set()) | ({"other"} if len(movable) > 1 else set())
             frame = self.jumps.choose(x, app, imp.tried)
             if frame is None:
                 return None
-            imp.frame, imp.before, imp.x = frame, imp.best, x; imp.tried.append(frame)
+            imp.frame, imp.before, imp.x = frame, imp.expected(), x; imp.tried.append(frame)
             imp.log.append([imp.episodes, frame, None])
             if frame == "doubt":
                 imp.kept = feel.beliefs(); feel.forget()                 # feel it out again from nothing
@@ -521,8 +521,8 @@ class MWMind:
                 feel.believe(imp.kept)                                   # regret: what it believed was better
             if v <= MJ.KEEP or met:
                 imp.frame = None                                         # it did not help: the next impasse
-            else:                                                        # it helped: keep to it
-                imp.before = max(imp.before, ep)
+            else:                                                        # it helped: keep to it, and expect
+                imp.before = max(imp.before, ep)                         # as much again
         imp.episode_end(ep, met, fs)
 
     def places_for(self, pool, i, key, P, k):

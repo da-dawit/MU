@@ -8482,6 +8482,10 @@ never-played tasks × 20 goals per life.
 has a 95% paired bootstrap CI above zero. **Final:** ML45's five test tasks × 10 goals on the five all-45 lives of the
 kept configuration: MU, insight off, and (if kept) the jump off.
 
+**Amended before the run (same day):** the jump's choices include `continue` (no jump, remembered like the others,
+math/16 §3.4), and a jump's value is measured against what the framing predicted, the level of the last two episodes,
+not against the best ever felt (on a plateau `continue` is worth about 0, a harmful jump less). Unit checks 5/5.
+
 **Predictions:**
 1. The jump gains +0.03 to +0.05 over base; the gate is uncertain.
 2. Its felt memory helps: jump > jump without memory (it should learn to continue where jumping did harm).

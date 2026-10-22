@@ -23,14 +23,17 @@ second episode. MU is stuck when progress stays near zero for two episodes while
 - `up`: the goal is higher than where MU believes (a thing lifted off, or out of something);
 - `other`: the goal is about another thing;
 - `onto`: the goal is on or in a structure MU sees (mw_see), not a point in the open;
-- `doubt`: everything MU believes about this goal is wrong: feel it out again from nothing.
+- `doubt`: everything MU believes about this goal is wrong: feel it out again from nothing;
+- `continue`: no jump; go on as before (math/16 §3.4: one of the meta-choices, remembered like the others, so MU
+  can learn that where jumping did harm, staying with its framing was better).
 A frame acts for one adaptation episode. If it brought the reward beyond what had been felt, MU keeps it for the next
 one; if not, the next impasse chooses another. Doubting all that brought nothing is regretted: MU goes back to what it
 believed before (an impasse is not always real: in handle-pull-side MU had often succeeded at a reward that does not
 feel like success, OBS 5.182).
 
-**Chosen from felt memory of jumping** (math/16 §3.4). What each jump did (how far the reward went beyond what had
-been felt, or success) is kept as felt instances keyed by the situation: whether the thing moves on a path or freely,
+**Chosen from felt memory of jumping** (math/16 §3.4). What each jump did (success, or how far its episode's reward
+went beyond what the framing predicted: the level of the last two episodes) is kept as felt instances keyed by the
+situation: whether the thing moves on a path or freely,
 whether there is another thing, how near success the task got, how late in adaptation. Stuck, MU chooses the frame
 whose remembered value in situations like this is best, as it chooses movements. With nothing remembered, it takes the
 next frame in the order above. Practice is where it learns what jumping does; at test time it only remembers.
@@ -41,7 +44,7 @@ import numpy as np
 
 from step1.external.mu_gut import Gut
 
-FRAMES = ("end", "up", "other", "onto", "doubt")
+FRAMES = ("end", "up", "other", "onto", "doubt", "continue")
 FORGET = 0.5          # progress is an average that forgets this much each episode
 FLAT = 0.02           # progress below this share of what success feels like is no progress
 PATIENCE = 2          # ... for this many episodes in a row: stuck
@@ -56,7 +59,8 @@ class Impasse:
 
     def __init__(self):
         self.best, self.progress, self.flat, self.episodes = -np.inf, 0.0, 0, 0
-        self.frame, self.before, self.tried = None, None, []      # the frame acting now, the best before it
+        self.frame, self.before, self.tried = None, None, []      # the frame acting now, what was expected of it
+        self.recent = []                                           # the last episodes' best rewards
         self.log = []                                              # (episode, frame, value): the jumps made
 
     def episode_end(self, best, met, felt_success):
@@ -66,7 +70,11 @@ class Impasse:
             gain = max(best - self.best, 0.0) / fs
             self.progress = FORGET * self.progress + (1 - FORGET) * gain
             self.flat = 0 if (gain > FLAT or met) else self.flat + 1
-        self.best = max(self.best, best); self.episodes += 1
+        self.best = max(self.best, best); self.episodes += 1; self.recent = (self.recent + [best])[-2:]
+
+    def expected(self):
+        """What the framing predicts an episode will reach: the level of the last two (the plateau)."""
+        return float(np.mean(self.recent)) if self.recent else self.best
 
     def stuck(self, met):
         return not met and self.flat >= PATIENCE and self.progress < FLAT
