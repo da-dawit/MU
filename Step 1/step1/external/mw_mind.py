@@ -139,8 +139,12 @@ DONE_USE = _os.environ.get("MU_DONE_USE", "felt")   # what "done" (mw_done) is f
                                 # ... a task maybe done: some moment felt like done by the concept's own standard
                                 # (mw_done.Done.feels: SURE of the named experience near it, enough of it near)
 JUMP_REGRET = _os.environ.get("MU_JUMP_REGRET", "0") == "1"
-RELATE_LESION = _os.environ.get("MU_RELATE_LESION", "0") == "1"   # the jump's analogy without structure mapping   # ... and jumps that brought nothing are undone before
-                                                               # evaluation: back to what it believed before jumping
+                                                  # ... and jumps that brought nothing are undone before
+                                                  # evaluation: back to what it believed before jumping
+RELATE_LESION = _os.environ.get("MU_RELATE_LESION", "0") == "1"   # analogy without structure mapping (mw_relate)
+RELATE_PRIOR = _os.environ.get("MU_RELATE_PRIOR", "0") == "1"   # isomorphic thinking from the first episode: a free
+                                                 # thing is first brought where the goals of scenes like this one stood,
+                                                 # mapped onto this one (mw_relate), not only when MU is stuck
 PLACES = _os.environ.get("MU_PLACES", "seen")   # where a free thing could go, at test time: "seen" (spots of what MU
                                                 # sees, mw_see), "learned" (the places that look like where things
                                                 # went, from the parent's pointing in practice), "sim" (imagined in a
@@ -305,7 +309,11 @@ def practice(mind, tasks, seed=2000, episodes=10, log=None, recorder=None, paren
                     parent.answer(mind, task, out)
                     if POINT:                                # ... and points: "there" (what goes there is the
                         feel.told = told                     # child's to find)
-        best.append(max(feel.R)); pool.close()
+        best.append(max(feel.R))
+        ex = own_explanation(mind, feel, pool, task)                  # where the goal stood, as MU understood it
+        if ex is not None:
+            mind.own_explanations.append(ex)
+        pool.close()
         if naming:
             mind.done.settle()                               # what the parent named becomes felt
         mind.felt_success = float(np.percentile(best, 75))   # its growing sense of what success feels like
@@ -314,6 +322,25 @@ def practice(mind, tasks, seed=2000, episodes=10, log=None, recorder=None, paren
     mind.felt_success = float(np.percentile(best, 75))   # kept; widening the search on it is off (OBS 5.165)
     mind.naming = False                                  # the parent is not there at test time
     return steps
+
+
+def own_explanation(mind, feel, pool, task):
+    """Where the goal stood against what MU saw, as MU itself understood it in practice: the cause insight confirmed
+    (a thing at its place, or the place a try aimed at), with no one pointing (mw_relate.Explanation). None when
+    nothing was understood."""
+    ins = getattr(feel, "insight", None); key = getattr(feel, "key0", None)
+    if ins is None or ins.confirmed is None or key not in mind.seen:
+        return None
+    kind, k = ins.confirmed
+    if kind == "thing":
+        who, where = k, ins.snap["things"][k]
+    elif kind == "try" and isinstance(ins.snap["try_"]["who"], (int, np.integer)):
+        who, where = ins.snap["try_"]["who"], ins.snap["try_"]["goal"]
+    else:
+        return None
+    from step1.external.mw_relate import Scene, Explanation
+    return Explanation.of(Scene.read(mind.seen[key], int(who), body=pool.body), np.asarray(where, float),
+                          source=f"{task} (own)")
 
 
 def merge(minds):
@@ -347,6 +374,7 @@ class MWMind:
         self.goal_places = None             # what places are for, from the parent's pointing in practice (mw_see)
         self.jumps = None                   # the felt memory of MU's own jumps (mw_jump), kept for life
         self.explanations = []              # where goals stood against what MU saw (mw_relate), shown by the parent
+        self.own_explanations = []          # ... and as MU itself understood them in practice (insight), no parent
         self.seen = {}                      # what MU has seen of each scene (mw_see.SeenMap), by scene
         self.naming = False                 # practising now with the parent there to say "done!"
 
@@ -564,13 +592,26 @@ class MWMind:
         """Where free thing k could be put, from what MU sees of the scene (mw_see): the places that look most like
         where things go (when the parent has taught what places are for, PLACES "learned"), else spots of the reach,
         the most unusual surfaces first, and two in the air."""
-        from step1.external.mw_see import seen_goals
+        from step1.external.mw_see import seen_goals, LO, HI
         seen = self.seen[key]                                            # as MU saw the scene before acting
+        first = []
+        if RELATE_PRIOR and self.explanations:                           # where the goals of scenes like this
+            from step1.external.mw_relate import Scene, analogies         # one stood, mapped onto this one, first
+            sc = Scene.read(seen, k, body=pool.body)
+            first = [p_ for p_, _, _ in analogies(sc, self.explanations, n=4, lesion=RELATE_LESION,
+                                                   rng=np.random.default_rng(i + k))
+                     if LO[0] <= p_[0] <= HI[0] and LO[1] <= p_[1] <= HI[1]]
+        def apart(got):                                                  # taken in turn with the places seen
+            got = [q for q in got if all(np.linalg.norm(q - f) > 0.06 for f in first)]   # (analogy is not always
+            out = []                                                     # nearer: a hole's "up" is seen, OBS 5.189)
+            for j in range(max(len(first), len(got))):
+                out += first[j:j + 1] + got[j:j + 1]
+            return out
         if PLACES == "learned" and self.goal_places is not None:
             got = self.goal_places.where(seen, seen.thing(k)[0], n=6)
             if got:
-                return got
-        return seen_goals(seen, k, np.random.default_rng(i + k), n=6)
+                return apart(got)
+        return apart(seen_goals(seen, k, np.random.default_rng(i + k), n=6))
 
     def live(self, pool, i, feel, O=None, budget=500, felt_reward=True, watch=None):
         """One episode with the goal hidden, as the ML benchmarks set it (mw_feel). MU acts toward where it believes the
@@ -584,6 +625,8 @@ class MWMind:
             np.asarray(O, np.float64).reshape(1, -1).copy()
         g = self.see(pool, i); P = np.stack([_pos(u, j) for j in range(g.n)])
         key0 = tuple(np.round(P.ravel(), 2))
+        if feel is not None:
+            feel.key0 = key0                                             # (the scene, for what practice keeps)
         if PLACES != "sim" and key0 not in self.seen:                    # a new scene: look before acting
             from step1.external.mw_see import SeenMap                    # (mw_see: the depth view from above)
             self.seen[key0] = SeenMap.look(pool, i, things=P)

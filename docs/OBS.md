@@ -8739,3 +8739,42 @@ meta-test: one finds the episodes that tell the story, the other renders them.
   - published baselines are quoted, not re-run;
   - ML45's test tasks have been used in OBS 5.161, 5.173, 5.181 and 5.184;
   - with a fresh model seed, expect about 0.61 (OBS 5.184).
+
+### 5.189 Pre-registered, second amendment to the brake battery: analogy from the first episode, and a child without the parent's pointing (2026-10-22, before the run)
+
+**Why.** Over five lives the gut and isomorphic thinking bought nothing as first built (OBS 5.184). Both only ranked
+three or four verbs, and MU tries every verb within an episode anyway. A choice matters where there are too many
+options to try them all: for analogy, *where* the goal may be; for the gut, *how* to move (next, with learned motor
+skills).
+
+**Analogy from the first episode** (`MU_RELATE_PRIOR=1`, `mw_mind.places_for`).
+- Exploring a free thing, MU brings it in turn to where an analogous scene's relation puts the goal and to the places
+  it sees: an analogy, then a seen place, and so on. Before, analogy acted only when MU was stuck (the jump's frame).
+- Offline (life 0's explanations, goals 0 and 1): an analogy place lies nearer the goal than any seen place in hammer
+  (0.10 m against 0.12), stick-push (0.10 against 0.30) and pick-place-wall (0.06–0.09 against 0.16–0.18).
+- It lies farther in pick-out-of-hole and disassemble, where the seen places in the air are the good ones. Hence in
+  turn, not first.
+
+**The child's own explanations** (`MU_EXPLAIN=own`). In practice, MU keeps where the goal stood as it understood it
+(insight's confirmed cause: a thing at its place, or where a try aimed) against what it saw. No one points.
+
+**Arms** (C's minds, five lives, the development split at 20 goals):
+- **D:** the brake, the jump's analogy, analogy from the first episode, the parent's explanations;
+- **D_lesion:** the same with structure mapping lesioned;
+- **D_own:** the same with only the explanations MU made itself.
+
+**Gates** (replacing OBS 5.187's second gate):
+- first B against base, as before;
+- then D against B, kept if the pooled 95% CI is above zero;
+- if B is not kept, D against base;
+- C stays as an analysis.
+
+**Final on ML45:** on D's all-45 lives (C45 with the prior on) if D is kept, else B45. Arms: MU, the brake off, the jump
+off; with D also structure mapping lesioned, and MU's own explanations only.
+
+**Predictions:**
+1. D > B by +0.02 to +0.05.
+2. D > D_lesion: structure mapping buys something (uncertain).
+3. D > D_own: the parent's pointing buys +0.01 to +0.03.
+4. On ML45 with D, box-close above 0 in at least 2 of 5 lives (unchanged).
+

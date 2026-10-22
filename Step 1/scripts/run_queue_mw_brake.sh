@@ -10,10 +10,13 @@
 #   C       B's lives, then shown by the parent where goals are in the training scenes (teach_relations_mw.py), tested
 #           with the brake and the jump's analogy (mw_relate); C_lesion the same with the analogy's structure mapping
 #           lesioned (MU_RELATE_LESION=1)
-#   gate    B against base (the seeds battery's base lives): kept only if the pooled 95% CI is above zero; then C
-#           against B: the analogy is kept only if its pooled 95% CI is above zero
-#   final   ML45's five test tasks x 10 goals on the kept configuration's all-45 lives (C45 or B45): MU, the brake
-#           off, the jump off
+#   D       C, with analogy also from the first episode (MU_RELATE_PRIOR=1: a free thing brought in turn to where the
+#           relation puts the goal and to places seen); D_lesion the same with structure mapping lesioned; D_own with
+#           only the explanations MU made itself in practice (insight; MU_EXPLAIN=own): what the parent's pointing buys
+#   gate    B against base (the seeds battery's base lives), kept only if the pooled 95% CI is above zero; then D
+#           against B, kept likewise (OBS 5.189). If B is not kept, D against base.
+#   final   ML45's five test tasks x 10 goals on the kept configuration's all-45 lives (D: C45 with the prior; or B45):
+#           MU, the brake off, the jump off; with D also structure mapping lesioned and MU's own explanations
 # Rehearsal overrides: SEEDS, GOALS, WORKERS, JOBS, BUILD_TASKS, DEV_TASKS, FINAL_TASKS, PRACTICE_EPISODES, TEACH_EPISODES,
 # FINAL, NO_WB, PY, MW.
 set -u
@@ -85,6 +88,9 @@ for s in $SEEDS; do
   dev B_s$s B_s$s MU_JUMP=1 MU_DONE_USE=brake
   dev C_s$s C_s$s MU_JUMP=1 MU_DONE_USE=brake
   dev C_lesion_s$s C_s$s MU_JUMP=1 MU_DONE_USE=brake MU_RELATE_LESION=1
+  dev D_s$s C_s$s MU_JUMP=1 MU_DONE_USE=brake MU_RELATE_PRIOR=1
+  dev D_lesion_s$s C_s$s MU_JUMP=1 MU_DONE_USE=brake MU_RELATE_PRIOR=1 MU_RELATE_LESION=1
+  dev D_own_s$s C_s$s MU_JUMP=1 MU_DONE_USE=brake MU_RELATE_PRIOR=1 MU_EXPLAIN=own
 done
 pool $JF
 mark dev
@@ -95,14 +101,18 @@ if $MW scripts/seeds_gate_mw.py --a "$S0/dev/base_s*.txt" --b "$L/dev/B_s*.txt" 
 else
   KEEP=0; log "gate: B is not kept ($(tail -1 $L/gate_B.txt))"
 fi
-CFG=B
-if [ $KEEP = 1 ] && $MW scripts/seeds_gate_mw.py --a "$L/dev/B_s*.txt" --b "$L/dev/C_s*.txt" --gate > $L/gate_C.txt 2>&1; then
-  CFG=C; log "gate: the analogy is kept ($(tail -1 $L/gate_C.txt))"
+CFG=B; AGAINST=$([ $KEEP = 1 ] && echo "$L/dev/B_s*.txt" || echo "$S0/dev/base_s*.txt")
+if $MW scripts/seeds_gate_mw.py --a "$AGAINST" --b "$L/dev/D_s*.txt" --gate > $L/gate_D.txt 2>&1; then
+  CFG=D; KEEP=1; log "gate: analogy (D) is kept ($(tail -1 $L/gate_D.txt))"
 else
-  [ $KEEP = 1 ] && log "gate: the analogy is not kept ($(tail -1 $L/gate_C.txt))"
+  log "gate: analogy (D) is not kept ($(tail -1 $L/gate_D.txt))"
 fi
 echo $CFG > $L/final_config.txt
 $MW scripts/seeds_gate_mw.py --a "$L/dev/C_lesion_s*.txt" --b "$L/dev/C_s*.txt" > $L/what_structure_mapping_buys.txt 2>&1
+$MW scripts/seeds_gate_mw.py --a "$L/dev/D_lesion_s*.txt" --b "$L/dev/D_s*.txt" > $L/what_structure_mapping_buys_D.txt 2>&1
+$MW scripts/seeds_gate_mw.py --a "$L/dev/D_own_s*.txt" --b "$L/dev/D_s*.txt" > $L/what_the_parents_pointing_buys.txt 2>&1
+$MW scripts/seeds_gate_mw.py --a "$L/dev/B_s*.txt" --b "$L/dev/C_s*.txt" > $L/C_vs_B.txt 2>&1
+$MW scripts/seeds_gate_mw.py --a "$L/dev/C_s*.txt" --b "$L/dev/D_s*.txt" > $L/D_vs_C.txt 2>&1
 $MW scripts/seeds_gate_mw.py --a "$L/dev/A_nobrake_s*.txt" --b "$L/dev/A_brake_s*.txt" > $L/what_the_brake_buys.txt 2>&1
 $MW scripts/seeds_gate_mw.py --a "$S0/dev/jump_s*.txt" --b "$L/dev/B_s*.txt" > $L/B_vs_jump.txt 2>&1
 mark gate
@@ -114,14 +124,24 @@ if [ "${FINAL:-1}" = 1 ] && [ $KEEP = 1 ]; then
   FJ=$L/final_jobs.txt; : > $FJ
   for s in $SEEDS; do
     wait                                                                 # (the all-45 builds)
-    m=$L/minds/${CFG}45_s$s.pkl; [ -f $L/minds/${CFG}45_s$s.ok ] || { log "no mind ${CFG}45_s$s"; continue; }
-    echo "$L/minds/${CFG}45_s$s.ok|env MU_JUMP=1 MU_DONE_USE=brake $MW scripts/dev_eval_mw.py --tasks $T --goals 10 --workers $W --mind $m --models $M --out $L/ml45/mu_s$s.txt > $L/logs/ml45_mu_s$s.log 2>&1" >> $FJ
-    echo "$L/minds/${CFG}45_s$s.ok|env MU_JUMP=1 MU_DONE=0 $MW scripts/dev_eval_mw.py --tasks $T --goals 10 --workers $W --mind $m --models $M --out $L/ml45/brake_off_s$s.txt > $L/logs/ml45_brake_off_s$s.log 2>&1" >> $FJ
-    echo "$L/minds/${CFG}45_s$s.ok|env MU_JUMP=0 $MW scripts/dev_eval_mw.py --tasks $T --goals 10 --workers $W --mind $m --models $M --out $L/ml45/jump_off_s$s.txt > $L/logs/ml45_jump_off_s$s.log 2>&1" >> $FJ
+    MN=$([ $CFG = D ] && echo C45 || echo ${CFG}45); PR=$([ $CFG = D ] && echo "MU_RELATE_PRIOR=1" || echo "")
+    m=$L/minds/${MN}_s$s.pkl; [ -f $L/minds/${MN}_s$s.ok ] || { log "no mind ${MN}_s$s"; continue; }
+    fin() { echo "$L/minds/${MN}_s$s.ok|env $2 $MW scripts/dev_eval_mw.py --tasks $T --goals 10 --workers $W --mind $m --models $M --out $L/ml45/$1_s$s.txt > $L/logs/ml45_$1_s$s.log 2>&1" >> $FJ; }
+    fin mu "MU_JUMP=1 MU_DONE_USE=brake $PR"
+    fin brake_off "MU_JUMP=1 MU_DONE=0 $PR"
+    fin jump_off "MU_JUMP=0 $PR"
+    if [ $CFG = D ]; then
+      fin relate_lesion "MU_JUMP=1 MU_DONE_USE=brake $PR MU_RELATE_LESION=1"
+      fin own "MU_JUMP=1 MU_DONE_USE=brake $PR MU_EXPLAIN=own"
+    fi
   done
   pool $FJ
   $MW scripts/seeds_gate_mw.py --a "$L/ml45/jump_off_s*.txt" --b "$L/ml45/mu_s*.txt" > $L/ml45_jump.txt 2>&1
   $MW scripts/seeds_gate_mw.py --a "$L/ml45/brake_off_s*.txt" --b "$L/ml45/mu_s*.txt" > $L/ml45_brake.txt 2>&1
+  if [ $CFG = D ]; then
+    $MW scripts/seeds_gate_mw.py --a "$L/ml45/relate_lesion_s*.txt" --b "$L/ml45/mu_s*.txt" > $L/ml45_structure_mapping.txt 2>&1
+    $MW scripts/seeds_gate_mw.py --a "$L/ml45/own_s*.txt" --b "$L/ml45/mu_s*.txt" > $L/ml45_parents_pointing.txt 2>&1
+  fi
   mark final
 fi
 mark MW
