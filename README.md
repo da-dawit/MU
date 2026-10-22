@@ -109,17 +109,19 @@ dot is the true goal, shown to the reader, never to MU.*
     the way a person does, so rewards that come in stages no longer mislead it; and when it misses, it searches near
     its belief and learns from how each evaluation episode ends (`docs/OBS.md` 5.170–5.172). With insight: +0.038
     [+0.010, +0.070] over 200 goals (`docs/OBS.md` 5.176).
-  - What each part bought there, removed one at a time (paired 95% CIs, measured with the old exploration):
-    isomorphic thinking +0.133 [+0.050, +0.213]; emotion, the gut's felt values +0.067 [+0.002, +0.132]; insight
-    +0.038 [+0.010, +0.070]; disappointment +0.023 [+0.005, +0.047]. Practice, play and the parent are not yet
-    significant (`docs/OBS.md` 5.175, 5.177). These are being measured again with honest exploration and several
-    seeds: MU's exploration is chaotic, and one configuration's score moves by ±10/300 (`docs/OBS.md` 5.181).
+  - What each part buys there, over five lives each with its own play and practice, removed one at a time
+    (paired 95% CIs; `docs/OBS.md` 5.184):
+    - in every life: play +0.081 [+0.049, +0.113], practice +0.076 [+0.050, +0.103], insight +0.025 [+0.014,
+      +0.037], disappointment +0.022 [+0.014, +0.032];
+    - not shown: the gut's felt values +0.003, isomorphic thinking +0.003. Their earlier single-life effects did
+      not replicate; one life against one swings by ±0.1.
+    - The MU jump (stuck, MU re-describes what the goal is) +0.018 [−0.011, +0.046]: disassemble 0.70 → 0.93 and
+      pick-place-wall 0.41 → 0.63, but handle-pull-side 0.70 → 0.43 (an impasse that was not real).
 - **ML45's five never-seen test tasks** (Meta-World's meta-test protocol, ten goals each, nothing from the simulator
-  at test time): **0.633** with insight, in a third run registered in advance (`docs/OBS.md` 5.178), and the same
-  0.633 when rerun with the simulator's leftover help in exploration removed (`docs/OBS.md` 5.181). Against insight
-  off on the same mind: +0.100 [+0.040, +0.160]. Earlier runs, with that help: 0.50 and 0.52 (`docs/OBS.md`
-  5.173). Published meta-RL reaches about 0.40 after 50–400 million steps; MU played and practised
-  for about 250,000. One life of the whole pipeline so far: seeds are next. Box-close is still 0.
+  at test time): **0.633 over five lives** (0.593–0.653), each with its own play and practice (`docs/OBS.md` 5.184).
+  Insight buys +0.143 [+0.101, +0.188] there, in every life. Published meta-RL reaches about 0.40 after 50–400
+  million steps; MU played and practised for about 250,000 per life. Earlier single-life runs: 0.50, 0.52 and 0.633
+  (`docs/OBS.md` 5.173, 5.178, 5.181). Box-close is still 0 in every life.
 - **Not yet a paper claim.**
   - Reward-free play still runs its thought experiments in a copy of the simulator (training time only).
   - ML45's five test tasks have been run three times, and all three runs are reported. Each further run must pass a
