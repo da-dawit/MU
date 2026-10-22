@@ -1,0 +1,680 @@
+{
+ "things": 48,
+ "agree": 0.4375,
+ "sure": 0.08333333333333333,
+ "agree_when_sure": 1.0,
+ "rows": [
+  {
+   "task": "assembly-v3",
+   "seed": 0,
+   "thing": 0,
+   "oracle": [
+    "free",
+    true
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "assembly-v3",
+   "seed": 1,
+   "thing": 0,
+   "oracle": [
+    "free",
+    true
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "assembly-v3",
+   "seed": 2,
+   "thing": 0,
+   "oracle": [
+    "free",
+    true
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "assembly-v3",
+   "seed": 3,
+   "thing": 0,
+   "oracle": [
+    "free",
+    true
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "button-press-v3",
+   "seed": 0,
+   "thing": 0,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "button-press-v3",
+   "seed": 1,
+   "thing": 0,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "button-press-v3",
+   "seed": 2,
+   "thing": 0,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "button-press-v3",
+   "seed": 3,
+   "thing": 0,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "button-press-wall-v3",
+   "seed": 0,
+   "thing": 0,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "button-press-wall-v3",
+   "seed": 1,
+   "thing": 0,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "button-press-wall-v3",
+   "seed": 2,
+   "thing": 0,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "button-press-wall-v3",
+   "seed": 3,
+   "thing": 0,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "disassemble-v3",
+   "seed": 0,
+   "thing": 0,
+   "oracle": [
+    "free",
+    true
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "disassemble-v3",
+   "seed": 1,
+   "thing": 0,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "disassemble-v3",
+   "seed": 2,
+   "thing": 0,
+   "oracle": [
+    "constrained",
+    true
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "disassemble-v3",
+   "seed": 3,
+   "thing": 0,
+   "oracle": [
+    "constrained",
+    true
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "faucet-open-v3",
+   "seed": 0,
+   "thing": 0,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "faucet-open-v3",
+   "seed": 1,
+   "thing": 0,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "faucet-open-v3",
+   "seed": 2,
+   "thing": 0,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "faucet-open-v3",
+   "seed": 3,
+   "thing": 0,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "hammer-v3",
+   "seed": 0,
+   "thing": 0,
+   "oracle": [
+    "free",
+    true
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "hammer-v3",
+   "seed": 0,
+   "thing": 1,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    false
+   ],
+   "sure": false
+  },
+  {
+   "task": "hammer-v3",
+   "seed": 1,
+   "thing": 0,
+   "oracle": [
+    "free",
+    true
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "hammer-v3",
+   "seed": 1,
+   "thing": 1,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    false
+   ],
+   "sure": false
+  },
+  {
+   "task": "hammer-v3",
+   "seed": 2,
+   "thing": 0,
+   "oracle": [
+    "free",
+    true
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "hammer-v3",
+   "seed": 2,
+   "thing": 1,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    false
+   ],
+   "sure": false
+  },
+  {
+   "task": "hammer-v3",
+   "seed": 3,
+   "thing": 0,
+   "oracle": [
+    "free",
+    true
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "hammer-v3",
+   "seed": 3,
+   "thing": 1,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    false
+   ],
+   "sure": false
+  },
+  {
+   "task": "handle-pull-side-v3",
+   "seed": 0,
+   "thing": 0,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    false
+   ],
+   "sure": false
+  },
+  {
+   "task": "handle-pull-side-v3",
+   "seed": 1,
+   "thing": 0,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    false
+   ],
+   "sure": false
+  },
+  {
+   "task": "handle-pull-side-v3",
+   "seed": 2,
+   "thing": 0,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    false
+   ],
+   "sure": false
+  },
+  {
+   "task": "handle-pull-side-v3",
+   "seed": 3,
+   "thing": 0,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    false
+   ],
+   "sure": false
+  },
+  {
+   "task": "pick-out-of-hole-v3",
+   "seed": 0,
+   "thing": 0,
+   "oracle": [
+    "free",
+    true
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "pick-out-of-hole-v3",
+   "seed": 1,
+   "thing": 0,
+   "oracle": [
+    "free",
+    true
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "pick-out-of-hole-v3",
+   "seed": 2,
+   "thing": 0,
+   "oracle": [
+    "free",
+    true
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "pick-out-of-hole-v3",
+   "seed": 3,
+   "thing": 0,
+   "oracle": [
+    "free",
+    true
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "pick-place-wall-v3",
+   "seed": 0,
+   "thing": 0,
+   "oracle": [
+    "free",
+    true
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": true
+  },
+  {
+   "task": "pick-place-wall-v3",
+   "seed": 1,
+   "thing": 0,
+   "oracle": [
+    "free",
+    true
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": true
+  },
+  {
+   "task": "pick-place-wall-v3",
+   "seed": 2,
+   "thing": 0,
+   "oracle": [
+    "free",
+    true
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": true
+  },
+  {
+   "task": "pick-place-wall-v3",
+   "seed": 3,
+   "thing": 0,
+   "oracle": [
+    "free",
+    true
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": true
+  },
+  {
+   "task": "stick-push-v3",
+   "seed": 0,
+   "thing": 0,
+   "oracle": [
+    "free",
+    true
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "stick-push-v3",
+   "seed": 0,
+   "thing": 1,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    false
+   ],
+   "sure": false
+  },
+  {
+   "task": "stick-push-v3",
+   "seed": 1,
+   "thing": 0,
+   "oracle": [
+    "free",
+    true
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "stick-push-v3",
+   "seed": 1,
+   "thing": 1,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    false
+   ],
+   "sure": false
+  },
+  {
+   "task": "stick-push-v3",
+   "seed": 2,
+   "thing": 0,
+   "oracle": [
+    "free",
+    true
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "stick-push-v3",
+   "seed": 2,
+   "thing": 1,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    false
+   ],
+   "sure": false
+  },
+  {
+   "task": "stick-push-v3",
+   "seed": 3,
+   "thing": 0,
+   "oracle": [
+    "free",
+    true
+   ],
+   "learned": [
+    "free",
+    true
+   ],
+   "sure": false
+  },
+  {
+   "task": "stick-push-v3",
+   "seed": 3,
+   "thing": 1,
+   "oracle": [
+    "constrained",
+    false
+   ],
+   "learned": [
+    "free",
+    false
+   ],
+   "sure": false
+  }
+ ]
+}

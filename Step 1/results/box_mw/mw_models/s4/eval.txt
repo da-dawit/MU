@@ -1,0 +1,13 @@
+07:52:59 predict assembly-v3: objects' motion explained 98%, the hand's departure from commands 98% (3037 steps of its play there)
+07:53:02 predict button-press-v3: objects' motion explained 89%, the hand's departure from commands 97% (1904 steps of its play there)
+07:53:04 predict button-press-wall-v3: objects' motion explained -89%, the hand's departure from commands 57% (1509 steps of its play there)
+07:53:08 predict disassemble-v3: objects' motion explained 76%, the hand's departure from commands 93% (1579 steps of its play there)
+07:53:10 predict faucet-open-v3: objects' motion explained 87%, the hand's departure from commands 79% (1340 steps of its play there)
+07:53:21 predict hammer-v3: objects' motion explained -69%, the hand's departure from commands 91% (5503 steps of its play there)
+07:53:26 predict handle-pull-side-v3: objects' motion explained 86%, the hand's departure from commands 90% (1615 steps of its play there)
+07:53:35 predict pick-out-of-hole-v3: objects' motion explained 89%, the hand's departure from commands 93% (3588 steps of its play there)
+07:53:46 predict pick-place-wall-v3: objects' motion explained 91%, the hand's departure from commands 98% (3877 steps of its play there)
+07:53:58 predict stick-push-v3: objects' motion explained 97%, the hand's departure from commands 97% (4615 steps of its play there)
+07:53:58 predict done in 67s
+07:55:31 probe: imagined structure agrees with the simulator's on 44% of 48 things; the models were sure on 8%, and right on 1.0 of those
+07:55:31 probe done in 93s

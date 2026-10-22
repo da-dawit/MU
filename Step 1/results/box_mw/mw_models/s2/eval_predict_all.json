@@ -1,0 +1,52 @@
+{
+ "assembly-v3": {
+  "transitions": 3037,
+  "objects_explained": 0.9771885238587856,
+  "hand_explained": 0.980016740038991
+ },
+ "button-press-v3": {
+  "transitions": 1904,
+  "objects_explained": 0.8975968435406685,
+  "hand_explained": 0.9718483947217464
+ },
+ "button-press-wall-v3": {
+  "transitions": 1509,
+  "objects_explained": -0.9724738597869873,
+  "hand_explained": 0.5819249451160431
+ },
+ "disassemble-v3": {
+  "transitions": 1579,
+  "objects_explained": 0.7702512890100479,
+  "hand_explained": 0.9387305378913879
+ },
+ "faucet-open-v3": {
+  "transitions": 1340,
+  "objects_explained": 0.8584216386079788,
+  "hand_explained": 0.776621401309967
+ },
+ "hammer-v3": {
+  "transitions": 5503,
+  "objects_explained": -1.4419186115264893,
+  "hand_explained": 0.9232581034302711
+ },
+ "handle-pull-side-v3": {
+  "transitions": 1615,
+  "objects_explained": 0.8821752965450287,
+  "hand_explained": 0.8958218470215797
+ },
+ "pick-out-of-hole-v3": {
+  "transitions": 3588,
+  "objects_explained": 0.8926050364971161,
+  "hand_explained": 0.9338245540857315
+ },
+ "pick-place-wall-v3": {
+  "transitions": 3877,
+  "objects_explained": 0.9010286927223206,
+  "hand_explained": 0.9810973964631557
+ },
+ "stick-push-v3": {
+  "transitions": 4615,
+  "objects_explained": 0.9623666554689407,
+  "hand_explained": 0.9661937914788723
+ }
+}

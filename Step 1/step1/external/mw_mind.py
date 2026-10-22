@@ -133,6 +133,8 @@ INSIGHT = _os.environ.get("MU_INSIGHT", "1") == "1"   # a success MU did not und
                                                      # (mw_insight, OBS 5.176: +0.038 [+0.010, +0.070], 200 goals)
 TEST_FULL = 400                 # ... an episode with fewer steps left than this to act is no fair test
 JUMP = _os.environ.get("MU_JUMP", "0") == "1"   # the MU jump: stuck, MU re-describes what the goal is (mw_jump)
+JUMP_REGRET = _os.environ.get("MU_JUMP_REGRET", "0") == "1"   # ... and jumps that brought nothing are undone before
+                                                               # evaluation: back to what it believed before jumping
 PLACES = _os.environ.get("MU_PLACES", "seen")   # where a free thing could go, at test time: "seen" (spots of what MU
                                                 # sees, mw_see), "learned" (the places that look like where things
                                                 # went, from the parent's pointing in practice), "sim" (imagined in a
@@ -487,6 +489,8 @@ class MWMind:
             frame = self.jumps.choose(x, app, imp.tried)
             if frame is None:
                 return None
+            if getattr(imp, "first", None) is None:                    # what it believed before it ever jumped
+                imp.first = (feel.beliefs(), imp.best)
             imp.frame, imp.before, imp.x = frame, imp.expected(), x; imp.tried.append(frame)
             imp.log.append([imp.episodes, frame, None])
             if frame == "doubt":
@@ -507,6 +511,22 @@ class MWMind:
             from step1.external.mw_see import structures
             targets = structures(self.seen[key0], k)
         return dict(frame=frame, who=k, targets=[np.asarray(t, float) for t in targets], j=0)
+
+    def _regret(self, feel, ins):
+        """Before evaluation: if MU jumped and no episode from the first jump on took the reward beyond the plateau
+        (none was worth keeping) or met success, the jumps were experiments that failed: it goes back to what it believed
+        before the first one (an impasse can be false: handle-pull-side had met success at a reward that does not feel
+        like it, OBS 5.184)."""
+        imp = feel.impasse
+        if getattr(imp, "first", None) is None or getattr(imp, "regretted", False):
+            return
+        imp.regretted = True
+        from step1.external import mw_jump as MJ
+        helped = any(v is not None and v > MJ.KEEP for _, _, v in imp.log)   # a jump (or going on) that took the
+        saved, _ = imp.first                                                  # reward beyond the plateau, or success
+        if helped or (ins is not None and ins.confirmed is not None):
+            return
+        feel.believe(saved); imp.log.append([imp.episodes, "regret", None])
 
     def _jumped(self, feel, imp, jf, felt):
         """After an adaptation episode: progress felt, and, if a re-description acted, what it did (kept if it took the
@@ -634,6 +654,8 @@ class MWMind:
 
         jf = None                                                        # the MU jump (mw_jump): a re-description
         imp = None                                                       # acting in this episode, if stuck
+        if JUMP and JUMP_REGRET and not felt_reward and feel is not None and getattr(feel, "impasse", None) is not None:
+            self._regret(feel, ins)                                      # evaluation: undo jumps that did nothing
         if JUMP and felt_reward and feel is not None:
             jf = self._jump(pool, i, feel, g, P, movable, key0, tries_for, ins)
             imp = feel.impasse

@@ -8512,3 +8512,69 @@ not against the best ever felt (on a plateau `continue` is worth about 0, a harm
   - 2.7× faster on the Mac.
   - Runs started after 07:37 use it. The six runs started before and the last 14 builds finish on the old code: the
     same votes.
+
+### 5.184 The seeds battery: what replicates over five lives, and ML45 0.633 ± 0.02 (2026-10-22, box 14.99.238.125)
+
+Five lives per arm, each with its own play and practice. The honest pipeline (MU sees, nothing from the simulator at
+test time). Development split: 10 never-played tasks × 20 goals per life. Paired with full MU life by life, pooled over
+(life, task, goal) with a 95% bootstrap CI. Run 06:26–08:43 UTC.
+
+**What each part buys** (MU without it against full MU; full MU's lives 0.623 0.648 0.555 0.645 0.657, mean 0.626):
+
+| part | what it buys (95% CI) | lives where it helped |
+|---|---|---|
+| **play** | **+0.081 [+0.049, +0.113]** | 5 of 5 |
+| **practice** | **+0.076 [+0.050, +0.103]** | 5 of 5 |
+| **insight** | **+0.025 [+0.014, +0.037]** | 5 of 5 |
+| **disappointment** | **+0.022 [+0.014, +0.032]** | 5 of 5 |
+| the gut (felt values of approaches) | +0.003 [−0.026, +0.032] | 3 of 5 |
+| isomorphic thinking (analogy) | +0.003 [−0.023, +0.029] | 4 of 5 |
+
+| added | what it buys | lives |
+|---|---|---|
+| the jump (practised with it) | +0.018 [−0.011, +0.046] | 3 of 5 |
+| its felt memory of jumps (against the jump in fixed order) | +0.005 [−0.012, +0.023] | 2 of 4 |
+| a parent who shows its stories (child with 2 practice episodes per task) | +0.019 [−0.002, +0.040] | 3 of 4 |
+| a parent who also shares its felt instances | +0.000 [−0.026, +0.027] | 2 of 5 |
+
+- **The single-life results for the gut (+0.067, OBS 5.177) and isomorphic thinking (+0.133, OBS 5.175) do not
+  replicate.** Full MU's own five lives span 0.555–0.657. One life against one life swings by ±0.1 by chance, and
+  those comparisons also had the simulator's help in exploration (OBS 5.181). Both parts trade tasks. Without the gut,
+  assembly and pick-place-wall do better and hammer and stick-push worse.
+- **What replicates in every life:** MU's own experience (play and practice, +0.08 each), insight and disappointment.
+- **The jump trades tasks:** disassemble 0.70 → 0.93 and pick-place-wall 0.41 → 0.63, but handle-pull-side
+  0.70 → 0.43 (the false impasse). Its felt memory did not learn to avoid the loss.
+  - Signature F5: 652 of 1,000 goals jumped. In 197 a jump's own episode met success, and evaluation in those goals
+    reached 384/591.
+  - By frame (count, mean value, share meeting success): doubt 531, −0.14, 0.15; continue 437, −0.04, 0.11; up
+    322, −0.18, 0.08; end 244, −0.09, 0.03; onto 243, −0.14, 0.12; other 126, −0.24, 0.06.
+- **Gate (OBS 5.183): the jump is not kept.** ML45 ran with full MU.
+
+**ML45's five test tasks, five lives** (all-45 practice; the honest pipeline):
+
+| | life 0 | 1 | 2 | 3 | 4 | mean |
+|---|---|---|---|---|---|---|
+| MU | 0.653 | 0.593 | 0.627 | 0.653 | 0.640 | **0.633** |
+| MU, insight off | 0.513 | 0.447 | 0.507 | 0.513 | 0.473 | 0.491 |
+
+- **ML45 0.633 over five lives (range 0.593–0.653; about ±0.03, 95% over lives).** The best published meta-RL reaches
+  about 0.40.
+- **Insight: +0.143 [+0.101, +0.188], in 5 of 5 lives.**
+- Per task (of 30, by life): bin-picking 21–25, door-lock 25–29, hand-insert 24–30, door-unlock 15–21, box-close 0
+  in every life.
+
+**The predictions (OBS 5.183):**
+1. The jump +0.03 to +0.05: observed +0.018, not significant.
+2. Its felt memory helps: +0.005, not shown.
+3. Analogy, the gut, insight and disappointment each above zero: insight and disappointment yes, analogy and the gut
+   no.
+4. A showing parent ≈ the child alone: +0.019 (yes). A parent sharing its fears < the child alone: +0.000 (no harm
+   over five lives).
+5. ML45 ≥ 0.55: 0.633 (yes). Insight above zero there: +0.143 (yes).
+
+**Model variance** (`run_gpu_models_mw.sh`, on the GPU during the battery). Five more seeds of MU's world and hand
+models at the first run's recipe:
+- Imagined structure agrees with the simulator's on 50, 38, 35, 44 and 56% of the 48 things of the never-played
+  scenes; the first run's pair, used in every result above, is at 50%.
+- The objects' motion is explained alike across seeds.
+- Training three times longer: 46 and 38% (the same seeds at the usual length: 50 and 38%). It does not help.

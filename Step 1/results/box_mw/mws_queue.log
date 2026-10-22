@@ -1,0 +1,9 @@
+06:26:19 stage setup done
+06:26:19 build: 5 lives per arm
+06:53:17 dev (continued): 60 runs, each as soon as its life is built (6 at once while building, then 8)
+08:40:20 stage dev done
+08:40:21 gate: the jump is not kept (pooled over 5 lives, 1000 goals: A 0.626, B 0.644; difference +0.018, 95% CI [-0.010, +0.046]; per life +0.018 (min -0.043, max +0.100, better in 3 of 5))
+08:40:23 stage gate done
+08:40:23 final (base): bin-picking-v3,box-close-v3,hand-insert-v3,door-lock-v3,door-unlock-v3
+08:43:38 stage final done
+08:43:38 stage MW done
