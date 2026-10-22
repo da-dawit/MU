@@ -8592,3 +8592,13 @@ models at the first run's recipe:
   - The first-run pair, used in every number above, was chosen over a pair that read structure worse by an earlier
     development gate (OBS 5.173). So the five-life ML45 0.633 is for that pair; with a model seed drawn fresh,
     expect about 0.61.
+- **Practised with the jump, not jumping at test time** (the jump arm's five lives, `MU_JUMP=0`; 09:05–09:13 UTC):
+  0.658 0.588 0.585 0.558 0.635, mean 0.605, against full MU −0.021 [−0.046, +0.005]. On 8 handle-pull-side goals
+  of life 0 this had looked decisive (22/24 against 13/24, on the Mac): one life and 8 goals were chance again.
+  - **Jumping at test time, given those minds: +0.039 [+0.017, +0.061], better in 5 of 5 lives.** disassemble
+    0.72 → 0.93, pick-place-wall 0.38 → 0.63.
+  - Practising with the jump costs handle-pull-side (0.70 → 0.54), and jumping there costs it more (0.43). This is
+    the false impasse: there success comes at a reward that does not feel like success, so MU is stuck when it is
+    not, in practice as at test time.
+  - What the jump needs next: to know a real impasse from a false one. That is not regret (above), and its felt
+    memory did not learn it.
