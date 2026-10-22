@@ -8946,3 +8946,39 @@ Per task (of 300, over lives):
   - did not hold: H ≈ base (−0.113); analogy buys something (−0.024); learning buys more than 0.2 (+0.090);
     P below L (P is above).
 
+### 5.193 Where the honest pipeline loses, and the fix round, pre-registered (2026-10-23, the diagnosis on box 98.191.113.12; written before the fix run)
+
+**Diagnosis** (five lives each, the development split at 20 goals, run beside the baselines):
+
+| minds | models | score | against |
+|---|---|---|---|
+| honest (H) | old chosen pair | 0.586 | H with its own models (0.513): **+0.073 [+0.042, +0.104]**, 5 of 5 |
+| old (base) | the new models of the same life | 0.550 | base with the old pair (0.626): **−0.076 [−0.107, −0.045]**, 0 of 5 |
+
+- **About 0.075 of the 0.113 is the new models.** Their members disagree on what every thing is (doubt on kind in
+  10 of 10 scenes; the old pair was sure in 4 of 10: assembly, disassemble, pick-out-of-hole, pick-place-wall).
+  - In life 0, two of five members predict wild motion in 6 and 4 of 9 imagined pokes. Leaving wild members out
+    does not help: the believable ones still disagree.
+  - The pokes they learned from were babbled (any side, any standoff), not the old pipeline's clean probe pushes
+    recorded ten extra times.
+  - Pick-out-of-hole recovers with the old models (114 → 271): with them MU is sure there, so no experiment lifts
+    the thing out of its hole.
+- **About 0.04 is the honest minds**, mostly handle-pull-side (125 against 211) and hammer (130 against 191).
+
+**The fix round** (`run_queue_mw_fix.sh`, five lives per arm):
+- **L2:** honest play and practice with learned motor skills. A thing's structure is asked by an innate poke (a
+  reflexive push from behind, the same each time: `MU_POKE_INNATE=1`), repeated 10 times for the models. Skill is
+  babbled only where it is learned (grasps; verbs toward goals). Recorded; its own models. Tested whole and with
+  the gut lesioned.
+- **HPLAY** (honest play, old practice) and **HPRAC** (old play, honest practice), designed verbs, old models:
+  which half costs handle-pull-side and hammer.
+- **Gate:** L2 against base, non-inferior at −0.03 (pooled 95% CI over lives × goals). If kept: ML45 on L2_45's
+  lives (all 45 training tasks) through their own models: MU, and the gut lesioned.
+
+**Predictions:**
+1. L2's models are sure of some scenes again (at least 2 of 10 per life).
+2. L2 is above L by at least +0.05.
+3. L2 passes the gate (uncertain).
+4. The gut still buys at least +0.03 (L2 against L2_gut).
+5. HPRAC loses handle-pull-side more than HPLAY (honest practice spends practice episodes on real experiments).
+

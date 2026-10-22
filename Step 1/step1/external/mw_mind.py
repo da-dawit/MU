@@ -164,9 +164,15 @@ HONEST = _os.environ.get("MU_HONEST", "0") == "1"   # play and practice with not
                                                     # MU looks (mw_see), experiments for real, and starts each try
                                                     # from the benchmark's reset (play_honest); without models,
                                                     # practice's experiments are real too (see)
+HONEST_PLAY = _os.environ.get("MU_HONEST_PLAY", "1" if HONEST else "0") == "1"           # (each half alone, for
+HONEST_PRACTICE = _os.environ.get("MU_HONEST_PRACTICE", "1" if HONEST else "0") == "1"   # finding what costs: OBS 5.192)
 PLAY_TRIALS = int(_os.environ.get("MU_PLAY_TRIALS", "2"))   # honest play: tries of each verb toward each goal
 LIFT_TRIES = int(_os.environ.get("MU_LIFT_TRIES", "6"))     # ... tries to lift a thing before it is unliftable
 POKE = 100                      # ... steps of a poke, each way, to see what a thing is
+POKE_INNATE = _os.environ.get("MU_POKE_INNATE", "1") == "1"   # pokes that ask what a thing is are innate (a
+                                # reflexive push from behind, the same each time), not babbled: with babbled pokes each
+                                # life's models were never sure of a scene (OBS 5.192). Skill is babbled where it is
+                                # learned: grasps, and the verbs toward goals
 POKE_REPEATS = int(_os.environ.get("MU_POKE_REPEATS", "0"))   # ... and how many more times each thing is poked
                                 # every way (recorded for the world models, which learn imagination from pokes: OBS 5.173)
 
@@ -338,19 +344,20 @@ def play_honest(pool, seed, memory, gut, motor, task, rng, log=None):
         [np.array([0.0, 0.0, -1.0])]
     learned = motor is not None
 
-    def go(k, verb, sentence, target, steps_, g_, w_, rests=False, fresh=True):
+    def go(k, verb, sentence, target, steps_, g_, w_, rests=False, fresh=True, innate=False):
         nonlocal steps
         pool.reset([seed]); F = frame(P[k], pool.body)
         x = situation([float(g_.has(q, k)) for q in KINDS], w_, verb, seen, k, pool.body)
-        th = motor.babble(x, verb, rng) if learned else None
+        th = motor.babble(x, verb, rng) if learned and not innate else None
         v, n, f, ex = _try_real(pool, k, sentence, target, steps_, th, F, rests); steps += n
         return v, f, ex, x, th
     for k in range(n_obj):                                            # 2. what each thing is
         disp, first, rise = [], [], 0.0
         for d in D:
-            v, f, ex, x, th = go(k, "press", VERBS["press"], P[k] + d * PUSH, POKE, blank, way(d, P[k], pool.body))
+            v, f, ex, x, th = go(k, "press", VERBS["press"], P[k] + d * PUSH, POKE, blank, way(d, P[k], pool.body),
+                                 innate=POKE_INNATE)
             disp.append(v); first.append(f)
-            if learned:
+            if learned and th is not None:
                 motor.feel(x, "press", th, motor_value("press", ex, v, d))
         if any(np.linalg.norm(v) > 0.3 * PUSH for v in disp):
             for t in range(LIFT_TRIES if learned else 1):
@@ -366,8 +373,8 @@ def play_honest(pool, seed, memory, gut, motor, task, rng, log=None):
         for r in range(POKE_REPEATS):                                 # (poked again: experience for the models)
             for d in D:
                 v, f, ex, x, th = go(k, "press", VERBS["press"], P[k] + d * PUSH, POKE, blank,
-                                     way(d, P[k], pool.body))
-                if learned:
+                                     way(d, P[k], pool.body), innate=POKE_INNATE)
+                if learned and th is not None:
                     motor.feel(x, "press", th, motor_value("press", ex, v, d))
     for k in range(n_obj):                                            # 3. the verbs, on each thing
         if g.has("free", k):
@@ -415,7 +422,7 @@ def grow(tasks, seed=1000, memory=None, gut=None, log=None, recorder=None, motor
     """Reward-free play in one scene of each task, a scene MU is never tested in (`seed`). Returns the memory, the gut
     and the steps play took. recorder: an mw_record.Record that writes every step down."""
     from step1.external.mw_pool import MWPool
-    steps = 0; honest = HONEST if honest is None else honest
+    steps = 0; honest = HONEST_PLAY if honest is None else honest
     memory = memory if memory is not None else MS.StoryMemory()
     gut = gut if gut is not None else Gut(bandwidth=0.5)
     for j, task in enumerate(tasks):
@@ -539,7 +546,7 @@ class MWMind:
         key = tuple(np.round(np.asarray(u._get_pos_objects())[:3 * pool.layout.n_obj], 2))   # (not the task's name)
         if key in self.scenes:
             return self.scenes[key]
-        if self.models is None and HONEST:                   # honest, without models: experiment for real, in the
+        if self.models is None and HONEST_PRACTICE:          # honest, without models: experiment for real, in the
             from step1.external.mw_probe import ProbeReal     # episodes' own steps, knowing nothing meanwhile
             from step1.external.mu_probe import SceneGraph
             blank = SceneGraph(pool.layout.n_obj)
@@ -571,6 +578,8 @@ class MWMind:
         from step1.external.mw_motor import frame as _mframe
 
         def how(k, verb, d, p):
+            if verb == "press" and POKE_INNATE:                      # an experiment's poke is innate
+                return None, None
             th = self.way_to(SceneGraph(pool.layout.n_obj), k, way(d, p, pool.body), verb)
             return th, _mframe(p, pool.body)
         return how
