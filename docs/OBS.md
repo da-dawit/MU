@@ -8630,3 +8630,25 @@ real ones (45–70%).
 
 The brake acts only where the task felt done, and there the outcome is that of no jump; elsewhere it is the jump's.
 One life and 8 goals per task: the five-life battery decides (OBS 5.186).
+
+### 5.186 Pre-registered: the brake battery (2026-10-22, written before the box run)
+
+`scripts/run_queue_mw_brake.sh` (rehearsed end to end on the Mac at tiny settings), the honest pipeline, five lives per
+arm, the development split at 20 goals per life:
+- **A:** the seeds battery's five jump lives, each taught "done" afterwards (2 practice episodes per training task,
+  the parent naming success; only the concept is kept). Tested with the brake (`MU_JUMP=1 MU_DONE_USE=brake`) and
+  without it (`MU_JUMP=1 MU_DONE=0`). On the same minds, this is the brake alone.
+- **B:** five new lives (the same seeds) that practise with the parent naming success (`MU_NAMING=1`), the jump and
+  the brake, so the false impasse is braked in practice too. Tested with the brake. Five all-45 lives of the same for
+  ML45.
+
+**Gate, fixed now:** B is kept for ML45 only if, pooled over lives and goals against the seeds battery's base lives
+(OBS 5.184), its 95% CI is above zero. **Final:** ML45's five test tasks × 10 goals on B's all-45 lives: MU, the
+brake off, the jump off.
+
+**Predictions:**
+1. The brake alone: A with the brake > A without, handle-pull-side as with no jump.
+2. B > base, by +0.03 to +0.05, and the gate passes.
+3. B > the jump without the brake (OBS 5.184's jump lives).
+4. If B is kept: on ML45, the jump with the brake ≥ the jump off, and box-close above 0 in at least 2 of 5 lives (the
+   `onto` re-description: a lid onto the box MU sees).
