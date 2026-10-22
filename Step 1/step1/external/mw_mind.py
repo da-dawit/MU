@@ -83,6 +83,15 @@ PROBE_FEEL = _os.environ.get("MU_PROBE_FEEL", "0") == "1"   # the experiments' m
 TARGETED = _os.environ.get("MU_TARGETED", "all")   # honest experiments: "all" re-tests everything in two groups from
                                                     # clean starts (a lift; five short pushes); "doubt" only what the
                                                     # models doubted; "chain" every probe_world push, chained
+STRUCTURE = _os.environ.get("MU_STRUCTURE", "probe")   # how MU comes to know what each thing is: "probe" (its
+                                                     # models, and experiments where they are unsure: UNSURE,
+                                                     # REAL_EXPERIMENT), or "act": felt while acting, no experiments.
+                                                     # Free unless its models strongly agree otherwise, and after each
+                                                     # episode re-read from how each thing moved (_feel_structure,
+                                                     # OBS 5.195): a drawer is felt to slide one way when it is pulled
+BOUT = 0.015                    # ... a bout of motion: the thing went this far in one go (m)
+BOUTS = 3                       # ... and this many bouts, all along one line, make it constrained (if they disagree: free)
+ALIGN = 0.9                     # ... along one line: each bout within this cosine of the common axis
 UNSURE = _os.environ.get("MU_UNSURE", "experiment")   # with learned models, unsure of a scene: "experiment" (as
                                                        # REAL_EXPERIMENT says), or "free": no experiment; a thing is
                                                        # constrained or fixed only if 4 of 5 believable members say so,
@@ -550,6 +559,13 @@ class MWMind:
         key = tuple(np.round(np.asarray(u._get_pos_objects())[:3 * pool.layout.n_obj], 2))   # (not the task's name)
         if key in self.scenes:
             return self.scenes[key]
+        if self.models is None and STRUCTURE == "act":       # felt while acting, without models: free to begin
+            from step1.external.mu_probe import SceneGraph    # with, and liftable until found otherwise
+            g = SceneGraph(pool.layout.n_obj)
+            for k_ in range(g.n):
+                g.rel[("free", k_)] = 1.0; g.rel[("liftable", k_)] = 1.0
+            self.scenes[key] = g
+            return g
         if self.models is None and HONEST_PRACTICE:          # honest, without models: experiment for real, in the
             from step1.external.mw_probe import ProbeReal     # episodes' own steps, knowing nothing meanwhile
             from step1.external.mu_probe import SceneGraph
@@ -562,6 +578,10 @@ class MWMind:
             from step1.external import mw_imagine as MI
             O, S = pool._last[i]; ob = MO.objects(O, S, n_obj=pool.layout.n_obj)
             g, sure, _, doubt = MI.probe_learned(*self.models, ob["movable"][0], ob["tips"][0], detail=True)
+            if STRUCTURE == "act":                           # felt while acting: the models' strong agreement, else
+                g = g if sure else MI.free_unless_sure(MI.probe_learned.votes, pool.layout.n_obj)   # free; no
+                self.scenes[key] = g                         # experiments (_feel_structure re-reads it)
+                return g
             if not sure and UNSURE == "free":                # unsure: free unless the members strongly agree
                 g = MI.free_unless_sure(MI.probe_learned.votes, pool.layout.n_obj); sure = True
             if not sure and REAL_EXPERIMENT == "honest":     # unsure: experiment for real, in the episodes'
@@ -574,6 +594,40 @@ class MWMind:
                 g = probe_world(pool, i); self.real_probes += 1; self.real_steps += g.steps; self.debt += g.steps
         self.scenes[key] = g
         return g
+
+    def _feel_structure(self, key, path):
+        """What each thing is, felt from how it moved in the episode (STRUCTURE "act"): its bouts of motion (BOUT in
+        one go). BOUTS or more, all along one line (ALIGN): constrained, along it. Bouts in different directions:
+        free. Fewer: as believed. What lifting showed is kept (a thing that rose is liftable)."""
+        g = self.scenes.get(key)
+        if g is None:
+            return
+        import copy as _copy
+        g2 = _copy.deepcopy(g); P = path[::5]
+        for k in range(g.n):
+            x = P[:, k]; bouts, a = [], 0
+            for t in range(1, len(x)):                           # a bout: moving steps in a row
+                if np.linalg.norm(x[t] - x[t - 1]) < 0.002:
+                    if np.linalg.norm(x[t - 1] - x[a]) > BOUT:
+                        bouts.append(x[t - 1] - x[a])
+                    a = t
+            if np.linalg.norm(x[-1] - x[a]) > BOUT:
+                bouts.append(x[-1] - x[a])
+            if any(b[2] > BOUT for b in bouts):                  # it rose: liftable
+                g2.rel.pop(("unliftable", k), None); g2.rel[("liftable", k)] = 1.0
+            if len(bouts) < BOUTS:
+                continue
+            v = np.stack([b / np.linalg.norm(b) for b in bouts]); w, U = np.linalg.eigh(v.T @ v / len(v))
+            ax = U[:, -1] * np.sign(U[np.argmax(np.abs(U[:, -1])), -1])
+            for r in ("free", "constrained", "fixed"):
+                g2.rel.pop((r, k), None)
+            if all(abs(float(b_ @ ax)) >= ALIGN for b_ in v):
+                g2.rel[("constrained", k)] = 1.0; g2.axis[k] = ax
+            else:
+                g2.rel[("free", k)] = 1.0
+                if hasattr(g2.axis, "pop"):
+                    g2.axis.pop(k, None)
+        self.scenes[key] = g2
 
     def _how(self, pool):
         """For experiments done for real (mw_probe.ProbeReal): how to press or grasp, with learned motor skills (None:
@@ -1011,6 +1065,7 @@ class MWMind:
         O_now = [O]
 
         trail, rs, felt_any = [], [], [False]                            # (the felt moment: mw_done)
+        path_ = []                                                       # (things' positions, every step)
 
         def moment(R, things, who_):
             """How this moment feels, for "done" (mw_done.Done.moment)."""
@@ -1029,6 +1084,8 @@ class MWMind:
             the moment felt like "done" (mw_done), or, in practice, the parent said so."""
             O_now[0] = O_
             things = np.stack([_pos(u, j) for j in range(g.n)]) if g.n else np.zeros((0, 3))
+            if STRUCTURE == "act":
+                path_.append(things.copy())                             # (how things moved: _feel_structure)
             felt = bool(felt_reward and self.felt_success and R >= WON * self.felt_success)
             if felt_reward and self.done is not None and (self.naming or not felt):
                 x = moment(R, things, who_)
@@ -1104,6 +1161,8 @@ class MWMind:
                             else None)
         if feel is not None:
             feel.end_episode()
+        if STRUCTURE == "act" and len(path_) > 20:
+            self._feel_structure(key0, np.stack(path_))
         if ins is not None:
             ins.episode_end(clean)
         if imp is not None:                                              # how it went: progress, and what the

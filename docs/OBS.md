@@ -9017,3 +9017,59 @@ referee, for analysis only):
   lift experiment even takes the thing out of its hole.
 - Testing now: the same minds with experiments off (`MU_REAL_EXPERIMENT=0`: act on the members' majority).
 
+### 5.195 Knowing what things are without paying for it: experiments matter, but only for constrained things; structure felt while acting, pre-registered (2026-10-23, box 98.191.113.12; written before the run of `MU_STRUCTURE=act`)
+
+**Experiments off** (`MU_REAL_EXPERIMENT=0`: act on the models' majority), five lives each:
+
+| minds, models | experiments on | off | difference (95% CI) |
+|---|---|---|---|
+| base, old pair | 0.626 | 0.548 | −0.078 [−0.101, −0.056] |
+| H, own models | 0.513 | 0.399 | −0.114 [−0.144, −0.083] |
+| L2, own models | 0.530 | 0.508 | −0.022 [−0.054, +0.010] |
+
+- With the old pair and no experiments, handle-pull-side falls from 211 to 0 of 300. Its handle moves only along a
+  track, which only an experiment showed.
+- Pick-out-of-hole stays at 279: there the old pair was sure (all five: free), so it never experimented.
+
+**Free unless the models strongly agree** (`MU_UNSURE=free`; no experiments): every model set then reads every thing
+as free.
+
+| arm | score | against | difference (95% CI) | lives better |
+|---|---|---|---|---|
+| H_free | 0.555 | H | +0.042 [+0.010, +0.075] | 4 of 5 |
+| H_free | | base | −0.071 [−0.100, −0.041] | 1 of 5 |
+| base_free | 0.548 | base | −0.077 [−0.100, −0.055] | 0 of 5 |
+| L2_free | 0.535 | L2 | +0.005 [−0.027, +0.037] | 3 of 5 |
+
+- Pick-out-of-hole recovers (H 114 → 274) and hammer improves (177 → 231), but handle-pull-side dies (0 of 300).
+- Ignoring structure, the honest minds and the old minds score alike (0.555 and 0.548). **The honest minds are not
+  worse; how MU comes to know what things are makes the difference.**
+- The old pair's strength: its members agreed on things that are free (no experiment) and disagreed on constrained
+  ones (an experiment where it matters). Each life's own models are unsure everywhere, so MU paid for experiments on
+  free things too.
+
+**Felt while acting** (`MU_STRUCTURE=act`, `mw_mind._feel_structure`). MU begins with what its models strongly agree
+on, else free and liftable, and runs no experiments. After each episode it reads each thing from how it moved:
+- three or more bouts of motion (1.5 cm or more in one go), all along one line (cosine 0.9 or more): constrained,
+  along it;
+- bouts in different directions: free;
+- a thing that rose: liftable.
+
+A drawer is felt to slide one way when pulled. Free things cost nothing extra; a constrained one costs at most the
+first episode. On the Mac (H's life 0, its own models): handle-pull-side is felt constrained along the vertical after
+one episode; pick-out-of-hole is free (liftable once it rose) and succeeds from the second episode. Faucet-open's arc
+is read as free, and it succeeds anyway.
+
+**Arms** (five lives): L2_act (L2's minds and models), H_act (H's minds, L's models), base_act (base minds, old
+pair).
+
+**Gate (fixed in advance):** L2_act against base, non-inferior at −0.03 (pooled 95% CI over lives × goals). If kept,
+ML45's five test tasks × 10 goals on L2_45's lives through their own models, with `MU_STRUCTURE=act`: MU and the gut
+lesioned.
+
+**Predictions:**
+1. H_act > H_free by at least +0.03 (handle-pull-side back above 150 of 300).
+2. L2_act > L2 by at least +0.03.
+3. L2_act passes the gate (uncertain).
+4. base_act ≈ base (within ±0.03).
+
