@@ -9299,3 +9299,25 @@ On H_act's ten lives (honest, designed verbs, own models, structure felt while a
   the fix. The four that completed before it: +0.028 [+0.003, +0.055] (3 of 4); not reported as a result.
 - Prediction (OBS 5.204): insight at least +0.02 held.
 
+**The MU jump, all ten lives re-run with the fix** (20:42 UTC; no crash):
+
+| comparison | means | difference (95% CI) | lives better |
+|---|---|---|---|
+| **the jump on, against off** | 0.640 against 0.617 | **+0.023 [+0.007, +0.039]** | **8 of 10** |
+
+- The jump pays under honest training, though these minds never practised with it. It still trades tasks:
+  pick-place-wall 248 → 434 of 600 and disassemble 445 → 557, against hammer 494 → 408 and handle-pull-side
+  327 → 244.
+- Honest training with the designed verbs and the jump: **0.640**, above the old pipeline's 0.618 (ten lives).
+- Prediction (OBS 5.204): within ±0.02 did not hold; it is above.
+
+### 5.206 Pre-registered: the whole honest MU (2026-10-23, written before the run)
+
+**PJ_act:** OBS 5.201's parent-taught children (learned motor skills, the gut, insight; lives 0–9) with the MU jump on,
+structure felt while acting, through the models of their parents' lives. Against P_act (the same minds without the
+jump) and against the old pipeline (ten lives).
+
+**Predictions:**
+1. PJ_act > P_act by at least +0.01.
+2. PJ_act above the old pipeline by at least +0.02.
+
