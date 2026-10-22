@@ -8850,3 +8850,48 @@ Both see through L's models of the same life, so P against S isolates what the p
 
 7. **Prediction:** P > S by +0.03 to +0.08 (the parent makes up for scarce play); P below L.
 
+### 5.191 The brake battery: the brake and analogy from the first episode do not pay; structure mapping matters only against wrong analogies (2026-10-22, box 98.191.113.12)
+
+Five lives per arm, the development split at 20 goals per life (1,000 goals per arm). Run 12:27–14:08 UTC, on a box
+with a 92-CPU quota (it reported 384 threads). The runs with the brake that started before the gut's instances were
+cached took 50–60 minutes each; later ones took about 13 (same numbers, OBS 5.190). The arm without the brake
+reproduced the seeds battery's jump lives exactly (0.670 0.618 0.655 0.602 0.673): runs are deterministic across boxes.
+
+| arm | against | difference (pooled 95% CI) | lives better |
+|---|---|---|---|
+| A: the brake alone (jump lives + done) | the same, no brake | +0.005 [−0.008, +0.017] | 3 of 5 |
+| B: practised with the parent naming done, the jump, the brake | base | +0.002 [−0.025, +0.029] | 2 of 5 |
+| B | the jump (seeds battery) | −0.016 [−0.042, +0.010] | 2 of 5 |
+| C: B + the parent's explanations, the jump's analogy | B | +0.001 [−0.014, +0.015] | 1 of 5 |
+| C | C with structure mapping lesioned | **+0.020 [+0.007, +0.033]** | 3 of 5 |
+| D: C + analogy from the first episode | B | **−0.043 [−0.069, −0.017]** | 1 of 5 |
+| D | D with structure mapping lesioned | +0.015 [−0.010, +0.041] | 3 of 5 |
+| D | D with only MU's own explanations | −0.036 [−0.063, −0.008] | 2 of 5 |
+
+Per task (of 300, over lives):
+
+| task | base | jump | jump + brake (A) | B | C | D | D_own |
+|---|---|---|---|---|---|---|---|
+| handle-pull-side | 211 | 128 | 162 | 155 | 164 | 153 | 161 |
+| pick-place-wall | 123 | 189 | 172 | 172 | 178 | 97 | 213 |
+| hammer | 191 | 195 | 198 | 168 | 166 | 209 | 212 |
+| pick-out-of-hole | 279 | 284 | 287 | 272 | 265 | 208 | 168 |
+| disassemble | 210 | 278 | 275 | 287 | 281 | 281 | 283 |
+
+- **The brake trades tasks.** It does what it was built for (handle-pull-side 128 → 162) but stops needed jumps in
+  pick-place-wall (189 → 172). One moment that feels done there is enough to brake (`MU_BRAKE_N=2`, done felt in two
+  episodes, is built and untested).
+- **Structure mapping matters only against wrong analogies.** A jump with random analogies loses 0.020; one with
+  mapped analogies is no better than no analogy frame (C ≈ B).
+- **Analogy from the first episode misleads.** Wrong early carries feed misleading reward changes into the belief
+  about the goal. On the Mac, trying each analogy's place only once (`MU_RELATE_PRIOR=2`) still broke
+  pick-place-wall (0/6 against 6/6): the belief ended 0.19 m off, once on the hand. The prior helps hammer and,
+  with MU's own explanations, pick-place-wall, but it wrecks pick-out-of-hole.
+- **The parent's pointing hurts within the prior** (D against D_own): its 70 explanations put more wrong places
+  first than MU's few own ones.
+- **Gates:** B not kept; D not kept against base; ML45 was not run (as fixed in advance).
+- **Predictions (OBS 5.186, 5.187, 5.189):** none held, except that structure mapping matters (C against
+  C_lesion), and that only against wrong analogies.
+- **What is left for the gut and analogy:** choosing *how* (learned motor skills, OBS 5.190: L against L_gut and
+  L_analogy), and the parent showing how (P against S), in the battery running now.
+

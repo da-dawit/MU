@@ -1,0 +1,1 @@
+shown 70 goals in 35 tasks (27 against a structure; 329 s); saved results/mw_brake/minds/C_s2.pkl
