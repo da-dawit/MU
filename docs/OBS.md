@@ -9321,3 +9321,19 @@ jump) and against the old pipeline (ten lives).
 1. PJ_act > P_act by at least +0.01.
 2. PJ_act above the old pipeline by at least +0.02.
 
+**Result of OBS 5.202 (more motor practice):** L5_act 0.582 against L2_act 0.584: −0.002 [−0.033, +0.030], 3 of 5
+lives. Five tries per goal and verb buy nothing over three (pick-place-wall +42 of 300, faucet +31; pick-out-of-hole
+−34, stick-push −27). The prediction (+0.02) did not hold. The gap to the designed verbs is not in how much MU
+babbles.
+
+### 5.207 Pre-registered: the whole honest MU, each part removed in turn (2026-10-23, written before the run)
+
+The ablation table of the whole (OBS 5.206's PJ_act: honest training, learned motor skills, the gut, insight, the
+jump, taught by a parent), ten lives each, the development split, structure felt while acting:
+- **−gut:** PJ with the gut lesioned (`MU_LESION=gut`);
+- **−insight:** PJ with insight off (`MU_INSIGHT=0`);
+- **−jump:** P_act (OBS 5.201: the same minds without the jump);
+- **−parent:** SJ_act: the same scarce child alone (OBS 5.201's S minds), with the jump on.
+
+**Prediction:** each part's removal costs at least +0.02, paired over ten lives.
+
