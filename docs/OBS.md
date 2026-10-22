@@ -9073,3 +9073,39 @@ lesioned.
 3. L2_act passes the gate (uncertain).
 4. base_act ≈ base (within ±0.03).
 
+### 5.196 Structure felt while acting: the honest pipeline nearly matches the old one (0.615 against 0.626); with learned motor skills 0.584, gate not passed (2026-10-23, box 98.191.113.12)
+
+Five lives per arm, the development split at 20 goals per life, `MU_STRUCTURE=act` (OBS 5.195). Run 18:15–18:27 UTC.
+
+| arm | score | against | difference (95% CI) | lives better |
+|---|---|---|---|---|
+| **H_act:** honest minds, designed verbs, own models, no experiments | **0.615** | base 0.626 | **−0.011 [−0.039, +0.017]** | 2 of 5 |
+| H_act | | H_free 0.555 | +0.060 [+0.042, +0.079] | 5 of 5 |
+| base_act: old minds and pair, felt while acting | 0.620 | base | −0.006 [−0.027, +0.015] | 3 of 5 |
+| L2_act: honest minds, learned motor skills, own models | 0.584 | base | −0.042 [−0.076, −0.008] | 1 of 5 |
+| L2_act | | L2 0.530 | +0.054 [+0.022, +0.085] | 5 of 5 |
+
+Per task (of 300, over lives):
+
+| task | base | H_act | L2_act | H_free |
+|---|---|---|---|---|
+| handle-pull-side | 211 | 155 | 106 | 0 |
+| pick-out-of-hole | 279 | 271 | 228 | 274 |
+| hammer | 191 | 259 | 192 | 231 |
+| button-press-wall | 156 | 125 | 272 | 122 |
+| pick-place-wall | 123 | 120 | 72 | 127 |
+
+- **With nothing from the simulator in training and each life seeing through its own models, MU nearly matches
+  the old pipeline:** 0.615 against 0.626, a difference indistinguishable from zero. Feeling what things are while
+  acting brings handle-pull-side back (0 → 155) and keeps pick-out-of-hole's recovery (271). Hammer rises above the
+  old pipeline (259 against 191).
+- For the old pipeline, feeling structure while acting is as good as its experiments (−0.006). The experiments can go.
+- **Learned motor skills cost about 0.03 against the designed verbs here** (0.584 against 0.615). They are much
+  better where an unusual way is needed (button-press-wall 272 against 125: a button behind a wall), worse at hammer,
+  handle-pull-side and pick-place-wall.
+- **Gate (OBS 5.195):** L2_act not kept; ML45 not run. H_act was an analysis arm, and its CI's lower bound (−0.039)
+  is also below the margin.
+- **Predictions:**
+  - held: H_act > H_free by more than 0.03 (+0.060); L2_act > L2 by more than 0.03 (+0.054); base_act ≈ base;
+  - did not hold: L2_act passes the gate.
+
