@@ -20,7 +20,7 @@ import numpy as np                                                              
 
 DEV_TEST = ['assembly-v3', 'button-press-v3', 'button-press-wall-v3', 'disassemble-v3', 'faucet-open-v3', 'hammer-v3',
             'handle-pull-side-v3', 'pick-out-of-hole-v3', 'pick-place-wall-v3', 'stick-push-v3']   # seed 2026, 2026-10-20
-SWITCHES = ("MU_LESION", "MU_NO_PLAY", "MU_NO_PRACTICE", "MU_PARENT", "MU_PARENT_REFER", "MU_NAMING", "MU_DONE", "MU_PLAY_SEED", "MU_PRACTICE_SEED", "MU_PRACTICE_EPISODES", "MU_GUT_LOCAL", "MU_POINT", "MU_SIDES", "MU_FELT_STALL", "MU_AROUND_FIX", "MU_SATISFY", "MU_PATTERN", "MU_FEEL_RECENT", "MU_INSIGHT", "MU_INSIGHT_DOUBT", "MU_EVAL_SEARCH", "MU_REMEMBER", "MU_SEARCH_DOWN", "MU_SEARCH_HOLD", "MU_SEARCH_KEEP", "MU_REGRASP", "MU_AROUND_DONE", "MU_AROUND_KEEP", "MU_REAL_EXPERIMENT", "MU_TARGETED", "MU_TOUCH_WAY", "MU_FEEL_LEVEL", "MU_FEEL_TURN", "MU_FEEL_CELLS", "MU_FEEL_TWO", "MU_AROUND",
+SWITCHES = ("MU_LESION", "MU_NO_PLAY", "MU_NO_PRACTICE", "MU_PARENT", "MU_PARENT_REFER", "MU_NAMING", "MU_DONE", "MU_PLACES", "MU_GOAL_PLACES", "MU_PLAY_SEED", "MU_PRACTICE_SEED", "MU_PRACTICE_EPISODES", "MU_GUT_LOCAL", "MU_POINT", "MU_SIDES", "MU_FELT_STALL", "MU_AROUND_FIX", "MU_SATISFY", "MU_PATTERN", "MU_FEEL_RECENT", "MU_INSIGHT", "MU_INSIGHT_DOUBT", "MU_EVAL_SEARCH", "MU_REMEMBER", "MU_SEARCH_DOWN", "MU_SEARCH_HOLD", "MU_SEARCH_KEEP", "MU_REGRASP", "MU_AROUND_DONE", "MU_AROUND_KEEP", "MU_REAL_EXPERIMENT", "MU_TARGETED", "MU_TOUCH_WAY", "MU_FEEL_LEVEL", "MU_FEEL_TURN", "MU_FEEL_CELLS", "MU_FEEL_TWO", "MU_AROUND",
             "MU_STORY", "MU_END")
 _MIND = None
 
@@ -58,10 +58,15 @@ def build(path, valence, train="dev", only=None):
 _MODELS = None
 
 
+_PLACES = None
+
+
 def _init(path, models=None):
-    global _MIND, _MODELS
+    global _MIND, _MODELS, _PLACES
     warnings.filterwarnings("ignore")
     _MIND = pickle.load(open(path, "rb"))
+    if os.environ.get("MU_GOAL_PLACES"):                # what places are for, taught by the parent (mw_see)
+        _PLACES = pickle.load(open(os.environ["MU_GOAL_PLACES"], "rb"))
     if models:                                          # MU sees through its own learned models (ADR-E64)
         import torch
         torch.set_num_threads(1)
@@ -78,7 +83,7 @@ def meta_test(job):
     from step1.external.mw_pool import MWPool
     mem, gut, felt_success = _MIND[:3]; t0 = time.time()
     m = MM.MWMind(copy.deepcopy(mem), copy.deepcopy(gut), valence=valence, felt_success=felt_success)
-    m.models = _MODELS
+    m.models = _MODELS; m.goal_places = _PLACES
     if len(_MIND) > 3 and os.environ.get("MU_DONE", "1") == "1":
         m.done = _MIND[3]                               # what "done" feels like, taught by the parent (mw_done)
     pool = MWPool(1, task, seed=seed, goal_hidden=True); pool.reset([seed]); pool.hold_task(); feel = None

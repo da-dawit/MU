@@ -2156,3 +2156,18 @@ the place where success was felt traded tasks (OBS 5.171).
    - insight during practice, and a parent who shares what its insight found;
    - tool use, for the successes MU felt but could not explain (stick-push).
    - Any further ML45 test run goes only through a gate fixed in advance on the development split (ADR-E69).
+
+## ADR-E71 — MU sees: a depth view replaces the simulator's imagination at test time; results with the old leak are relabelled (2026-10-22)
+
+**Context:** OBS 5.181. Exploration of free things used imagined resting places, from lowering the thing in a copy of
+the simulator, at test time.
+
+**Decision:**
+1. **`MU_PLACES=seen` is the default.** At test time MU's only view of the scene's shape is a depth view from above,
+   taken before acting, with its own arm left out and its things' footprints kept. The simulator is used only in
+   play (training time).
+2. **Earlier results are relabelled**, not deleted. The development split numbers of OBS 5.172–5.180 carry
+   "simulator help in exploration". ML45 run 3 is reported as rerun honestly: 0.633, the same total.
+3. **Decisions use seeds.** MU's exploration is chaotic. A change is kept when it wins over several exploration seeds
+   or lives, not on one configuration's ±10/300.
+4. Learned goal places from the parent's pointing are off (no transfer of a place's look).

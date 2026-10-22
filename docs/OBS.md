@@ -8369,3 +8369,52 @@ At test time, alone, a moment that feels like "done" counts as success for insig
 rolls on). About 40 belong to goals that never met success: assembly, pick-place-wall, disassemble. There MU must
 find the goal, and it is blind to the shape of the scene: Meta-World shows it one or two things, not the peg, the
 box, the bin or the wall.
+
+### 5.181 A simulator leak at test time, found and removed: MU now sees the scene; ML45 run 3 is still 0.633 honest; learned goal places fail (2026-10-22, on the Mac)
+
+**The leak.** At test time, when MU explored a free thing (a thing not yet moved, or with no belief yet, also in
+evaluation), it chose where to try it with `own_goals`: play's imagined resting places, found by lowering the thing
+in a copy of the simulator at random spots of the reach (`mw_probe.Imagine`). It also read the simulator's joint types
+(`_free`). OBS 5.172 removed the simulator from seeing, experiments and the end, but missed this. **Every result called
+"nothing from the simulator at test time" until today had this help**: the development split 0.65–0.71 (OBS
+5.172–5.177) and ML45's test runs 1–3 (OBS 5.173, 5.178).
+
+**The fix: MU sees** (`mw_see.py`, `MU_PLACES=seen`, now the default; `sim` keeps the old way for comparison).
+- When a scene is new, before acting, MU takes a depth view from above the table: rays straight down every 2 cm, its
+  own arm left out as a body knows its arm. This is a depth camera's view.
+- From the view it keeps, for each thing, what it stands on and its footprint (the cells raised above that, joined to
+  its point). The thing itself is left out of the scene.
+- A free thing is then tried where it would stand by its shape, at spots of the reach: the most unusual surfaces
+  first, then level ones, then two in the air. A ring's handle put near its peg makes the ring stand on the peg: the
+  same places the simulator imagined, from what MU sees.
+- Getting there took four honest corrections of the perception:
+  - the table is the lowest wide surface, not the median (a block covers half of pick-out-of-hole's view);
+  - a thing's resting height comes from what it stands on;
+  - its footprint comes from the view;
+  - MU looks before acting (the structure experiments lift and move things first).
+
+**Results, the same mind and models:**
+
+| | development split, goals 0–9 | ML45 test (run 3's configuration) | ML45 test, insight off |
+|---|---|---|---|
+| with the leak (`MU_PLACES=sim`) | 204/300 = 0.680 | 95/150 = 0.633 | 80/150 = 0.533 |
+| **honest** (`MU_PLACES=seen`) | 168/300 = 0.560 | **95/150 = 0.633** | 80/150 = 0.533 |
+
+- **ML45's headline holds honest: 0.633.** Insight is still +0.100 [+0.040, +0.160] against insight off. IQM 0.564
+  → 0.756.
+- Per task, honest: bin-picking 27, box-close 0, hand-insert 24, door-lock 29, door-unlock 15 (of 30). With the leak:
+  22, 0, 30, 27, 16.
+- The development split loses more: 0.68 → 0.56. The honest variants along the way scored 157, 185, 180, 168. The
+  development numbers of OBS 5.172–5.180 should be read as with the simulator's help.
+
+**MU is chaotic in where it tries things.** Corrections that only made perception more right moved hammer between 15
+and 27 of 30 and the split between 168 and 185. One configuration's score carries this noise, and the paired CI over
+goals does not include it. Differences of about ±10/300 between single configurations are not evidence. Decisions
+need several seeds of exploration, and the paper needs several lives.
+
+**What places are for, from the parent's pointing** (`mw_see.GoalPlaces`, `scripts/teach_places_mw.py`). The parent
+pointed to 210 goals of the 35 training tasks. The child kept how each goal place looked against other places of the
+scene (8,565 instances). In development scenes its first places were flat table spots near the start. They were no
+nearer the targets than random spots: assembly 9 vs 12 cm, pick-out-of-hole 27 vs 12, disassemble 16 vs 9. Most
+goals there are in the air or on a peg, unlike the training goals. A place's look does not carry its purpose across
+tasks. Not used.

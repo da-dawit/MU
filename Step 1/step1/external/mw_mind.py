@@ -132,6 +132,10 @@ INSIGHT = _os.environ.get("MU_INSIGHT", "1") == "1"   # a success MU did not und
                                                      # experiment, and only a cause that replicated is acted on
                                                      # (mw_insight, OBS 5.176: +0.038 [+0.010, +0.070], 200 goals)
 TEST_FULL = 400                 # ... an episode with fewer steps left than this to act is no fair test
+PLACES = _os.environ.get("MU_PLACES", "seen")   # where a free thing could go, at test time: "seen" (spots of what MU
+                                                # sees, mw_see), "learned" (the places that look like where things
+                                                # went, from the parent's pointing in practice), "sim" (imagined in a
+                                                # copy of the simulator: before OBS 5.181, not honest)
 RESTS = {"goal_level", "goal_raised", "goal_sunken", "goal_inside"}   # the goal rests on something: set things down
 
 
@@ -331,6 +335,8 @@ class MWMind:
         self.probing = {}                   # experiments under way for real, by scene (REAL_EXPERIMENT "honest")
         self.debt = 0                       # steps of real experiments not yet paid from an episode's budget
         self.done = None                    # what "done" feels like, named by the parent in practice (mw_done)
+        self.goal_places = None             # what places are for, from the parent's pointing in practice (mw_see)
+        self.seen = {}                      # what MU has seen of each scene (mw_see.SeenMap), by scene
         self.naming = False                 # practising now with the parent there to say "done!"
 
     def see(self, pool, i):
@@ -456,6 +462,18 @@ class MWMind:
         return self._episode(pool, i, O, g, lambda done=False: (k, goal), None, budget, watch, stop=True,
                              scene=scene_key)
 
+    def places_for(self, pool, i, key, P, k):
+        """Where free thing k could be put, from what MU sees of the scene (mw_see): the places that look most like
+        where things go (when the parent has taught what places are for, PLACES "learned"), else spots of the reach,
+        the most unusual surfaces first, and two in the air."""
+        from step1.external.mw_see import seen_goals
+        seen = self.seen[key]                                            # as MU saw the scene before acting
+        if PLACES == "learned" and self.goal_places is not None:
+            got = self.goal_places.where(seen, seen.thing(k)[0], n=6)
+            if got:
+                return got
+        return seen_goals(seen, k, np.random.default_rng(i + k), n=6)
+
     def live(self, pool, i, feel, O=None, budget=500, felt_reward=True, watch=None):
         """One episode with the goal hidden, as the ML benchmarks set it (mw_feel). MU acts toward where it believes the
         goal is, and, while it feels the reward (the benchmark's adaptation episodes), updates that belief from every
@@ -468,6 +486,9 @@ class MWMind:
             np.asarray(O, np.float64).reshape(1, -1).copy()
         g = self.see(pool, i); P = np.stack([_pos(u, j) for j in range(g.n)])
         key0 = tuple(np.round(P.ravel(), 2))
+        if PLACES != "sim" and key0 not in self.seen:                    # a new scene: look before acting
+            from step1.external.mw_see import SeenMap                    # (mw_see: the depth view from above)
+            self.seen[key0] = SeenMap.look(pool, i, things=P)
         probed = key0 in self.probing and felt_reward            # (things moved before MU acts: no fair test)
         if key0 in self.probing and felt_reward:                 # experiments under way: go on with them first
             pr = self.probing[key0]
@@ -497,8 +518,10 @@ class MWMind:
                 if g.has("constrained", k):
                     ax = np.asarray(g.axis[k], float)
                     cache[k] = [P[k] + ax * 0.15, P[k] - ax * 0.15, P[k] + ax * 0.3, P[k] - ax * 0.3]
-                elif g.has("free", k) and _free(pool, i, k) is not None:
-                    cache[k] = own_goals(pool, i, k, np.random.default_rng(i + k), n=6)
+                elif g.has("free", k) and PLACES != "sim":                # where it could go, from what MU sees
+                    cache[k] = self.places_for(pool, i, key0, P, k)      # (mw_see: no simulator at test time)
+                elif g.has("free", k) and _free(pool, i, k) is not None:  # (before OBS 5.181: imagined in a copy
+                    cache[k] = own_goals(pool, i, k, np.random.default_rng(i + k), n=6)   # of the simulator)
                 else:
                     cache[k] = [P[k] + np.array([0, 0, 0.1])]
             return cache[k]
