@@ -133,6 +133,11 @@ INSIGHT = _os.environ.get("MU_INSIGHT", "1") == "1"   # a success MU did not und
                                                      # (mw_insight, OBS 5.176: +0.038 [+0.010, +0.070], 200 goals)
 TEST_FULL = 400                 # ... an episode with fewer steps left than this to act is no fair test
 JUMP = _os.environ.get("MU_JUMP", "0") == "1"   # the MU jump: stuck, MU re-describes what the goal is (mw_jump)
+DONE_USE = _os.environ.get("MU_DONE_USE", "felt")   # what "done" (mw_done) is for: "felt" a moment that feels done
+                                                    # is success for insight (OBS 5.180: no gain); "brake" it only
+                                                    # keeps MU from jumping when it may be done already (OBS 5.185)
+                                # ... a task maybe done: some moment felt like done by the concept's own standard
+                                # (mw_done.Done.feels: SURE of the named experience near it, enough of it near)
 JUMP_REGRET = _os.environ.get("MU_JUMP_REGRET", "0") == "1"   # ... and jumps that brought nothing are undone before
                                                                # evaluation: back to what it believed before jumping
 PLACES = _os.environ.get("MU_PLACES", "seen")   # where a free thing could go, at test time: "seen" (spots of what MU
@@ -476,6 +481,8 @@ class MWMind:
             feel.impasse = MJ.Impasse()
         imp = feel.impasse; fs = self.felt_success
         met = bool(fs and feel.R and max(feel.R) >= WON * fs) or (ins is not None and ins.snap is not None)
+        if getattr(feel, "maybe_done", False):                           # it may be done already: the impasse
+            met = True                                                   # may be false; do not jump
         if met or (ins is not None and (ins.testing or ins.confirmed is not None)):
             imp.frame = None; return None                                # insight's turn, or nothing to solve
         if imp.frame is None and not imp.stuck(met):
@@ -750,6 +757,12 @@ class MWMind:
                 x = moment(R, things, who_)
                 if self.naming and info is not None:
                     self.done.teach(x, info["success"] > 0)             # the parent names it, or says nothing
+                elif not felt and DONE_USE == "brake":
+                    pd = self.done.p(x)
+                    if feel is not None:                                # how done the task has felt (analysis)
+                        feel.done_felt = getattr(feel, "done_felt", []); feel.done_felt.append(pd)
+                    if feel is not None and self.done.feels(x):         # it may be done already: the brake on
+                        feel.maybe_done = True                          # the MU jump (mw_jump)
                 elif not felt:
                     felt = self.done.feels(x)                           # alone: it feels like "done"
             if self.naming and info is not None and info["success"] > 0:

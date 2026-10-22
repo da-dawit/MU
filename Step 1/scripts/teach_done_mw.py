@@ -23,12 +23,15 @@ def main():
     import metaworld.env_dict as ED
     from dev_eval_mw import DEV_TEST
     from step1.external import mw_mind as MM
-    mem, gut, fs = pickle.load(open(a.mind, "rb"))[:3]
+    t = pickle.load(open(a.mind, "rb")); mem, gut, fs = t[:3]
+    extra = t[3] if len(t) > 3 else {}
+    extra = dict(extra) if isinstance(extra, dict) else {"done": extra}      # (what else the mind has, kept)
     tasks = [t for t in ED.ML45_V3["train"] if a.train == "all" or t not in DEV_TEST]
     child = MM.MWMind(copy.deepcopy(mem), copy.deepcopy(gut), felt_success=fs)
     t0 = time.time(); steps = MM.practice(child, tasks, seed=a.seed, episodes=a.episodes, naming=True)
     d = child.done; n = len(d.gut.v); pos = sum(v > 0 for v in d.gut.v)
-    pickle.dump((mem, gut, fs, d), open(a.out, "wb"))
+    extra["done"] = d
+    pickle.dump((mem, gut, fs, extra), open(a.out, "wb"))
     print(f"taught in {len(tasks)} tasks, {steps} steps ({time.time() - t0:.0f} s): {pos} moments named done, "
           f"{n - pos} not; saved {a.out}", flush=True)
 

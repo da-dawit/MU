@@ -5,6 +5,7 @@ grounded in feeling; OBS 5.180). MU is Dawit Chun's idea.
   done.teach(x, met)          # in practice: the parent says "done!" (met) or nothing, at a felt moment x
   done.settle()               # after practice: what was named becomes felt instances
   done.feels(x)               # alone, at test time: does this moment feel like "done"?
+  done.p(x)                   # ... and how much: the brake on the MU jump (mw_jump: maybe it is done already)
   x = Done.moment(R, best, felt_success, still, at_thing, on_path, trend)
 
 In the meta-test's adaptation episodes MU often succeeded without knowing it: on ten never-played tasks, 29 of the 45
@@ -67,6 +68,12 @@ class Done:
             for j in list(hard[: n // 2]) + list(rng.choice(len(neg), n - n // 2, replace=False)):
                 self.gut.write(neg[j], -1.0)
         self.pos, self.neg = [], []
+
+    def p(self, x):
+        """How much the moment feels like "done": the share of named experience near it that was named so (0 when too
+        little lies near)."""
+        v, mass, _ = self.gut.value(np.asarray(x, float)[None])
+        return float((v[0] + 1) / 2) if mass[0] >= MASS else 0.0
 
     def feels(self, x):
         """Whether the moment feels like "done": most named experience near it says so, and enough lies near."""

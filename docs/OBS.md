@@ -8602,3 +8602,31 @@ models at the first run's recipe:
     not, in practice as at test time.
   - What the jump needs next: to know a real impasse from a false one. That is not regret (above), and its felt
     memory did not learn it.
+
+### 5.185 The gut tells a real impasse from a false one: "done", taught by the parent, as a brake on the MU jump (2026-10-22, on the Mac, one life)
+
+**Why.** In the seeds battery, 323 of the 652 goals that jumped were false impasses: success had been met in
+adaptation, at a reward that does not feel like success, and jumping there cost evaluation (−0.063 on those goals;
+handle-pull-side −28 and hammer −19 episodes). In the 197 goals where a jump met success it bought +0.127. The reward
+level cannot tell the two apart: hammer's false impasses lie at 20–40% of what success feels like, below assembly's
+real ones (45–70%).
+
+**The brake** (`MU_DONE_USE=brake`). The child has the concept of "done" the parent named in practice (mw_done, OBS
+5.180). It no longer makes a moment count as success for insight. Instead:
+- if any moment of the task has felt done by the concept's own standard (`Done.feels`: 0.7 of the named experience
+  near it, enough of it near), the impasse may be false, and MU does not jump.
+- `teach_done_mw.py` now keeps what else a mind has (its felt memory of jumps).
+
+**How done the tasks felt** (jump life 0, taught done in 2 episodes per training task, 8 goals each):
+- handle-pull-side, the false impasses: 0.81 at most in every goal, 108–132 moments above 0.7;
+- the real impasses (disassemble, pick-place-wall, assembly): at most 0.55–0.69, no moment above 0.7;
+- hammer's false impasses: 0.55–0.67. Hammer is done at rewards of 2–4, which the concept never learned.
+
+| same mind (jump life 0 + done), 8 goals each | handle-pull-side | hammer | disassemble | pick-place-wall | assembly | total |
+|---|---|---|---|---|---|---|
+| no jump | 22 | 15 | 15 | 13 | 4 | 69/120 |
+| the jump | 14 | 21 | 18 | 16 | 8 | 77/120 |
+| **the jump with the brake** | **22** | **21** | **18** | **16** | **8** | **85/120** |
+
+The brake acts only where the task felt done, and there the outcome is that of no jump; elsewhere it is the jump's.
+One life and 8 goals per task: the five-life battery decides (OBS 5.186).
