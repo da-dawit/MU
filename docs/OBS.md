@@ -8895,3 +8895,54 @@ Per task (of 300, over lives):
 - **What is left for the gut and analogy:** choosing *how* (learned motor skills, OBS 5.190: L against L_gut and
   L_analogy), and the parent showing how (P against S), in the battery running now.
 
+### 5.192 The learned-motor battery: the gut pays (+0.049, 5/5 lives) and the parent pays (+0.063, 5/5); learned motor skills match the designed verbs; the honest pipeline costs 0.113 (2026-10-22/23, box 98.191.113.12)
+
+Five lives per arm, the development split at 20 goals per life. Run 13:51–14:53 UTC, alongside the brake battery's
+last runs.
+- **Each life played about 290,000 steps** with learned motor skills (90,000 with the designed verbs: the same number
+  of tries, but a babbled try that fails runs to its step limit), and practised about 132,000.
+- **Each life's own models** read structure at 46, 12, 52, 52 and 8% (the chosen pair: 50%), and were sure of no
+  scene (the chosen pair: 33%). So MU experiments for real in every scene.
+
+| arm | against | difference (pooled 95% CI) | lives better |
+|---|---|---|---|
+| **L: learned motor skills** | **L_gut: the gut lesioned** | **+0.049 [+0.016, +0.083]** | **5 of 5** |
+| **P: scarce child with a parent who shows how** | **S: the same child alone** | **+0.063 [+0.031, +0.095]** | **5 of 5** |
+| L | H: the designed verbs | +0.014 [−0.018, +0.046] | 4 of 5 |
+| L | L_random: a new way every try | +0.090 [+0.060, +0.121] | 5 of 5 |
+| L | L_analogy: analogy lesioned | −0.024 [−0.054, +0.006] | 2 of 5 |
+| L (full play, alone) | S (scarce play, alone) | +0.038 [+0.008, +0.069] | 4 of 5 |
+| H: honest play and practice, own models | base (OBS 5.184) | **−0.113 [−0.146, −0.082]** | 0 of 5 |
+
+Means: base 0.626; H 0.513; L 0.526; L_gut 0.477; L_analogy 0.550; L_random 0.436; P 0.551; S 0.488.
+
+Per task (of 300, over lives):
+
+| task | base | H | L | L_gut | P | S |
+|---|---|---|---|---|---|---|
+| pick-out-of-hole | 279 | 114 | 125 | 119 | 123 | 91 |
+| handle-pull-side | 211 | 87 | 101 | 32 | 72 | 77 |
+| hammer | 191 | 177 | 166 | 86 | 180 | 165 |
+| disassemble | 210 | 202 | 224 | 138 | 194 | 209 |
+| button-press-wall | 156 | 175 | 252 | 250 | 286 | 270 |
+| pick-place-wall | 123 | 102 | 78 | 99 | 132 | 54 |
+
+- **The gut pays when it chooses how.** Lesioned (a verb done the way of the best recalled story), MU loses 0.049
+  in every life: hammer 166 → 86, disassemble 224 → 138, handle-pull-side 101 → 32. With the designed verbs, the same
+  lesion cost 0.003 (OBS 5.184).
+- **The parent pays when it shows how.** A child with a third of the play, taught by a grown mind (its stories, its
+  felt instances, its felt ways), beats the same child alone by 0.063 in every life. It even scores above a
+  full-play child alone (0.551 against 0.526).
+- **Learned motor skills match the designed verbs** (+0.014), better at button-press-wall (175 → 252), worse at
+  faucet-open (294 → 255). Learning how buys 0.090 over random ways.
+- **Analogy, as story recall, buys nothing here either.**
+- **Honesty costs 0.113.** Pick-out-of-hole 279 → 114 and handle-pull-side 211 → 87 account for most of it.
+  - Suspect: the new models are never sure, so real experiments run in every scene. Lifting a thing out of its hole
+    to test it disturbs exactly these tasks.
+  - Diagnosis running: the honest minds through the old models, and the old minds through the new models.
+- **Gates:** honest play not kept (H against base); ML45 not run (as fixed in advance).
+- **Predictions (OBS 5.190):**
+  - held: L ≈ H; the gut buys +0.03 to +0.10 (+0.049); the parent buys +0.03 to +0.08 (+0.063);
+  - did not hold: H ≈ base (−0.113); analogy buys something (−0.024); learning buys more than 0.2 (+0.090);
+    P below L (P is above).
+

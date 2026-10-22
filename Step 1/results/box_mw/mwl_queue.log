@@ -1,0 +1,6 @@
+13:51:41 stage setup done
+13:51:41 minds: building L, L45 (honest play and practice, learned motor skills, recorded) and H (honest, designed verbs), 5 lives each; models as each life's experience lands
+14:53:40 stage dev done
+14:53:40 gate: honest play NOT kept (pooled over 5 lives, 1000 goals: A 0.626, B 0.513; difference -0.113, 95% CI [-0.146, -0.082]; per life -0.113 (min -0.148, max -0.050, better in 0 of 5))
+14:53:42 stage gate done
+14:53:42 stage MW done
