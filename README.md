@@ -124,8 +124,9 @@ dot is the true goal, shown to the reader, never to MU.*
   (`docs/OBS.md` 5.173, 5.178, 5.181). Box-close is still 0 in every life.
 - **Not yet a paper claim.**
   - Reward-free play still runs its thought experiments in a copy of the simulator (training time only).
-  - ML45's five test tasks have been run three times, and all three runs are reported. Each further run must pass a
-    gate fixed in advance on the development split.
+  - ML45's five test tasks have been used several times (`docs/OBS.md` 5.161, 5.173, 5.181, 5.184), and every run is
+    reported. Each further run must pass a gate fixed in advance on the development split.
+  - MU's motor verbs are still designed, not learned.
   - Published meta-RL methods reach about 30–40% on ML45's test tasks.
   - Tools and some precise placements still fail (`docs/OBS.md` 5.160–5.164).
 
@@ -133,11 +134,12 @@ dot is the true goal, shown to the reader, never to MU.*
 |---|---|
 | ![The MU jump on disassemble](figures/metaworld/mu_now_jump.gif) | ![Insight on pick-place-wall](figures/metaworld/mu_now_insight.gif) |
 
-*MU as it is now: the goal hidden by the meta-test protocol, nothing from the simulator at test time; the green dot is
-the true goal (shown to the reader, never to MU), the red cross where MU believes it is. Left: stuck for five
-adaptation episodes on disassemble, MU re-describes the goal ("higher than I believed") and succeeds in that episode;
-insight then confirms it, and evaluation succeeds. Right: a success felt by luck; the same try again is refuted, the
-puck put where it was is confirmed; evaluation succeeds.*
+*MU as it is now: the goal hidden by the meta-test protocol, nothing from the simulator at test time. The green cross
+is the true goal (shown to the reader, never to MU); the red cross is where the reward MU felt says the goal is (once
+insight confirms a cause, MU acts on that instead). Left: stuck for five adaptation episodes on disassemble, MU
+re-describes the goal ("higher than I believed") and succeeds in that episode and in every episode after, the three
+evaluation episodes included. Right: a success felt by luck; the same try again is refuted, the puck put where it was
+is confirmed; evaluation succeeds.*
 
 ![ML45's never-seen test tasks](figures/metaworld/mu_now_ml45.gif)
 

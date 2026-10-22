@@ -6,7 +6,8 @@ simulator at test time (learned models, a depth view, touch), one life of the se
                       ten adaptation episodes (life 0; no task chosen, failures shown)
   mu_now_insight.gif  insight: a success felt by luck in adaptation, a cause tested and confirmed, then evaluation
   mu_now_jump.gif     the MU jump: stuck, MU re-describes what the goal is, and success comes in that episode
-The green dot is the true goal, shown to the reader, never to MU; the red cross is where MU believes it is. Each GIF is
+The green cross is the true goal, shown to the reader, never to MU; the red cross is where the reward MU felt says the
+goal is (Feel.guess; once insight confirms a cause, MU acts on that instead, so it may succeed far from it). Each GIF is
 made in two passes: one to find the episodes that tell the story, then the same meta-test again (it is deterministic)
 rendering only those.
 """

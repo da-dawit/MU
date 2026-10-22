@@ -8695,3 +8695,47 @@ frame changes the whole sequence of tries. One life and 8 goals: the battery dec
   (shown goals in all 45 training scenes), else on B's.
 - Predictions: C > B by +0.01 to +0.03 (uncertain); structure mapping (C against C_lesion) above zero (uncertain).
   With the jump kept on ML45, box-close above 0 in at least 2 of 5 lives (a lid onto the box MU sees).
+
+### 5.188 GIFs of MU as it is now, and where each part of IDEA.md stands (2026-10-22, on the Mac)
+
+**The GIFs** (`scripts/fig_mw_now.py`, `figures/metaworld/mu_now_*.gif`, in the README). The honest pipeline, the
+goal hidden, life 0 of the seeds battery (OBS 5.184). Each is made in two passes over the same deterministic
+meta-test: one finds the episodes that tell the story, the other renders them.
+- **The MU jump** (`jump_s0`, disassemble, goal 2): no success in adaptation 1–5. A `doubt` jump in adaptation 4
+  brought nothing (value −0.40). In adaptation 6 the `up` re-description met success (value 1.0). Every episode after
+  succeeded, the three evaluation episodes included.
+- **Insight** (`base_s0`, pick-place-wall, goal 0): success felt by luck in adaptation 1. "The same try again" was
+  refuted in adaptation 2; "the puck where it was then" was confirmed in adaptation 3. Evaluation succeeded (step 77).
+- **ML45** (`all45_base_s0`, goal 0 of each test task, the first evaluation episode, none chosen): bin-picking,
+  hand-insert and door-lock succeed; box-close and door-unlock do not (3 of 5).
+- **What the red cross is.** It is `Feel.guess()`, where the felt reward puts the goal. Once insight has confirmed a
+  cause, MU acts on the cause instead, so it can succeed far from the cross (bin-picking). A paper figure should draw
+  where MU aims.
+
+**Where each part of IDEA.md stands.** Five lives, the development split (OBS 5.184); one life is not evidence.
+
+| IDEA.md | as built | what it buys |
+|---|---|---|
+| memory: one-shot episodes of its own life | play stories | +0.081, 5 of 5 lives |
+| memory: experience in tasks | practice | +0.076, 5 of 5 |
+| understanding why a success came, by experiment | insight | +0.025, 5 of 5; ML45 +0.143, 5 of 5 |
+| emotion: "when what I remember may no longer be true" | disappointment | +0.022, 5 of 5 |
+| emotion: when stuck, re-describe (the MU jump) | jump | +0.018 n.s.; jumping at test time, practised with it: +0.039, 5 of 5 |
+| the gut: a felt value for each option | the gut | +0.003 n.s. |
+| isomorphic thinking: analogy ranks verbs | analogy | +0.003 n.s. |
+| the parent shows its stories | the parent | +0.019 [−0.002, +0.040] |
+| the gut: a real impasse from a false one ("done", named by the parent) | the brake | one life: 85 against 77 of 120 |
+| isomorphic thinking with relations (structure mapping) | `mw_relate` | one life: 95 of 120; mapping lesioned 91 |
+
+- **Replicated in every life:**
+  - what MU learns from its own experience (play and practice);
+  - what it understands (insight), with disappointment doubting what no longer holds.
+- **Not yet shown:** the gut and isomorphic thinking, the two parts IDEA.md most highlights, buy nothing measurable as
+  first built. The brake and relational analogy give each one a job where it can decide the outcome. The brake
+  battery (OBS 5.186–5.187: five lives, gates fixed in advance) decides; it needs a box.
+- **For the paper:**
+  - motor verbs are still designed;
+  - play's thought experiments still use a copy of the simulator (training time only);
+  - published baselines are quoted, not re-run;
+  - ML45's test tasks have been used in OBS 5.161, 5.173, 5.181 and 5.184;
+  - with a fresh model seed, expect about 0.61 (OBS 5.184).
