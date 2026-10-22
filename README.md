@@ -129,6 +129,21 @@ dot is the true goal, shown to the reader, never to MU.*
   - Published meta-RL methods reach about 30–40% on ML45's test tasks.
   - Tools and some precise placements still fail (`docs/OBS.md` 5.160–5.164).
 
+| the MU jump: stuck, it re-describes the goal | insight: a lucky success, explained by experiment |
+|---|---|
+| ![The MU jump on disassemble](figures/metaworld/mu_now_jump.gif) | ![Insight on pick-place-wall](figures/metaworld/mu_now_insight.gif) |
+
+*MU as it is now: the goal hidden by the meta-test protocol, nothing from the simulator at test time; the green dot is
+the true goal (shown to the reader, never to MU), the red cross where MU believes it is. Left: stuck for five
+adaptation episodes on disassemble, MU re-describes the goal ("higher than I believed") and succeeds in that episode;
+insight then confirms it, and evaluation succeeds. Right: a success felt by luck; the same try again is refuted, the
+puck put where it was is confirmed; evaluation succeeds.*
+
+![ML45's never-seen test tasks](figures/metaworld/mu_now_ml45.gif)
+
+*ML45's five test tasks, never played or practised: goal 0 of each, the first evaluation episode after ten adaptation
+episodes (one life; none chosen, failures shown). Over five lives: 0.633 (`docs/OBS.md` 5.184).*
+
 | thought experiments | five ML10 test tasks, never played (goal visible) |
 |---|---|
 | ![MU's thought experiments](figures/metaworld/mu_thought_experiments.gif) | ![ML10's test tasks](figures/metaworld/mu_ml10_transfer.gif) |
