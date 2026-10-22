@@ -9243,3 +9243,12 @@ Lives 5–9 built 18:54–19:28 UTC, tested by 19:50.
   beats a child with three times its play.
 - With five lives the gut's CI touched zero (+0.034 [+0.000, +0.067]); ten lives settle it.
 
+### 5.202 Pre-registered: more motor practice in play (2026-10-23, written before the run)
+
+Learned motor skills come within about 0.03 of the designed verbs (OBS 5.196, 5.199: less in bin-picking, hammer,
+handle-pull-side). **L5:** L2's recipe with five tries of each verb toward each goal in play instead of three
+(`MU_PLAY_TRIALS=5`), lives 0–4 with L2's seeds, its own recorded experience and models, structure felt while
+acting. Against L2_act, paired by life.
+
+**Prediction:** L5_act > L2_act by +0.02 or more (uncertain: more babbling also means more failed tries remembered).
+
