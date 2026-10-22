@@ -9274,3 +9274,11 @@ designed verbs ran on lives 0–4. Run 19:50–20:12 UTC. Development split, 20 
   (0.632), at or above the old pipeline.
 - **Predictions (OBS 5.200):** H_act within 0.03 held; PH > SH did not (no effect, as the dissociation explains).
 
+### 5.204 Pre-registered: insight and the MU jump in the honest configuration (2026-10-23, written before the run)
+
+On H_act's ten lives (honest, designed verbs, own models, structure felt while acting), the development split:
+- **H_act_noins:** insight off (`MU_INSIGHT=0`). Prediction: insight still buys at least +0.02 (OBS 5.184: +0.025 on
+  the development split, +0.143 on ML45).
+- **H_act_jump:** the MU jump on (`MU_JUMP=1`; these minds never practised with it, so frames come in a fixed order).
+  Prediction: within ±0.02 of H_act (OBS 5.184: +0.018 when practised with it).
+
