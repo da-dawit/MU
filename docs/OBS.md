@@ -9224,3 +9224,22 @@ Per task (of 150, over lives):
 1. H_act stays within 0.03 of base over ten lives (uncertain).
 2. PH > SH, but by less than with learned motor skills (+0.087): with designed verbs the parent has no ways to show.
 
+### 5.201 Ten lives: the gut pays (+0.053, 8 of 10) and the parent pays (+0.081, 9 of 10) (2026-10-23, box 98.191.113.12)
+
+Lives 5–9 added to OBS 5.198's lives 0–4 with the same recipes. Honest play and practice, learned motor skills, each
+life's own models, structure felt while acting. The development split at 20 goals per life; 2,000 goals per arm.
+Lives 5–9 built 18:54–19:28 UTC, tested by 19:50.
+
+| comparison (ten lives) | means | difference (95% CI) | lives better |
+|---|---|---|---|
+| **the parent who shows how:** P_act against S_act | 0.632 against 0.551 | **+0.081 [+0.059, +0.104]** | **9 of 10** |
+| **the gut, choosing how:** L2_act against L2_gut_act | 0.580 against 0.527 | **+0.053 [+0.030, +0.076]** | **8 of 10** |
+| the parent's child (a third of the play) against a full-play child alone | 0.632 against 0.580 | +0.052 [+0.030, +0.074] | 8 of 10 |
+
+- **Emotion buys performance** once it has a choice that matters. The gut's felt ways of doing things (somatic
+  markers on how, OBS 5.190) are worth 0.053 over ten lives. As a ranking of three or four verbs that MU tries
+  anyway, it was worth 0.003 (OBS 5.184).
+- **The parent buys performance**: a child taught how by a grown mind beats the same child alone in 9 of 10 lives, and
+  beats a child with three times its play.
+- With five lives the gut's CI touched zero (+0.034 [+0.000, +0.067]); ten lives settle it.
+
