@@ -108,6 +108,30 @@ class Feel:
         self.told = None                                      # where a parent pointed: the goal's place, if shown
         self.search = None                                    # the near-miss search, across evaluation episodes
         self.insight = None                                   # a success to explain, by experiment (mw_insight)
+        self.impasse = None                                   # the feeling of being stuck (mw_jump)
+
+    _BELIEF = ("votes", "lvotes", "lmass", "cvotes", "count", "hand_pairs", "pairs", "explored", "level", "round_best",
+               "around", "cycled", "probe_r", "pattern", "won_at", "won_try", "told")
+
+    def beliefs(self):
+        """A copy of what MU believes about where the goal lies (to go back to, mw_jump's regret)."""
+        import copy
+        return {a: copy.deepcopy(getattr(self, a)) for a in self._BELIEF}
+
+    def believe(self, saved):
+        """Back to beliefs kept by beliefs(): the jump made things worse (regret)."""
+        for a, v in saved.items():
+            setattr(self, a, v)
+
+    def forget(self):
+        """Doubt all (the MU jump's `doubt`): what MU believed about where the goal lies, and what it had tried, is
+        let go, to be felt out again; the moments it remembers, what moves along a path, insight and the impasse stay."""
+        self.votes = {h: np.zeros(len(self.grid)) for h in self.hyp}
+        self.lvotes = {h: np.zeros(len(self.grid)) for h in self.hyp}; self.lmass = {h: 0.0 for h in self.hyp}
+        self.cvotes = {h: {} for h in self.hyp}; self.count = {h: 0 for h in self.hyp}
+        self.hand_pairs = []; self.pairs = {k: [] for k in range(self.n)}; self.explored = {}
+        self.level, self.round_best, self.around, self.cycled = 0, -np.inf, 0, 0
+        self.probe_r, self.pattern, self.won_at, self.won_try, self.told = {}, None, None, None, None
 
     def know(self, constrained):
         """Which things move only along a path (from MU's thought experiments)."""

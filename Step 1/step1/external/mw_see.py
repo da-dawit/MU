@@ -136,6 +136,32 @@ class SeenMap:
         return np.array(out)
 
 
+def structures(seen, k, n=4):
+    """Places on or in what MU sees of the scene, for thing k (the MU jump's `onto`): the top of each raised
+    structure and the bottom of each sunken one (joined cells 3 cm above or 2 cm below the table), the largest and
+    tallest first, none where the thing stands; the thing's point there, at its resting height."""
+    start, under, foot = seen.thing(k); lift = max(float(start[2]) - under, 0.005)
+    found = []
+    for mask, raised in ((seen.H > seen.table + 0.03, True), (seen.H < seen.table - 0.02, False)):
+        left = mask.copy()
+        while left.any():
+            a, b = np.argwhere(left)[0]; comp, todo = [], [(a, b)]; left[a, b] = False
+            while todo:
+                c, d = todo.pop(); comp.append((c, d))
+                for dc, dd in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    e, f = c + dc, d + dd
+                    if 0 <= e < left.shape[0] and 0 <= f < left.shape[1] and left[e, f]:
+                        left[e, f] = False; todo.append((e, f))
+            cells = np.array(comp); xs, ys = seen.xs[cells[:, 0]], seen.ys[cells[:, 1]]
+            h = seen.H[cells[:, 0], cells[:, 1]]; cx, cy = float(xs.mean()), float(ys.mean())
+            if np.min((xs - start[0]) ** 2 + (ys - start[1]) ** 2) < 0.04 ** 2:
+                continue                                                   # where the thing stands
+            z = (float(np.median(h)) if raised else float(np.median(h))) + lift
+            found.append((len(cells) * abs(float(np.median(h)) - seen.table), np.array([cx, cy, z])))
+    found.sort(key=lambda t: -t[0])
+    return [q for _, q in found[:n]]
+
+
 def _footprint(H, X, Y, p, under, reach=0.2):
     """The cells of the view that are the thing at p: raised above what it stands on, joined to its point, within
     `reach` of it."""

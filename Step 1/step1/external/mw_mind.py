@@ -132,6 +132,7 @@ INSIGHT = _os.environ.get("MU_INSIGHT", "1") == "1"   # a success MU did not und
                                                      # experiment, and only a cause that replicated is acted on
                                                      # (mw_insight, OBS 5.176: +0.038 [+0.010, +0.070], 200 goals)
 TEST_FULL = 400                 # ... an episode with fewer steps left than this to act is no fair test
+JUMP = _os.environ.get("MU_JUMP", "0") == "1"   # the MU jump: stuck, MU re-describes what the goal is (mw_jump)
 PLACES = _os.environ.get("MU_PLACES", "seen")   # where a free thing could go, at test time: "seen" (spots of what MU
                                                 # sees, mw_see), "learned" (the places that look like where things
                                                 # went, from the parent's pointing in practice), "sim" (imagined in a
@@ -336,6 +337,7 @@ class MWMind:
         self.debt = 0                       # steps of real experiments not yet paid from an episode's budget
         self.done = None                    # what "done" feels like, named by the parent in practice (mw_done)
         self.goal_places = None             # what places are for, from the parent's pointing in practice (mw_see)
+        self.jumps = None                   # the felt memory of MU's own jumps (mw_jump), kept for life
         self.seen = {}                      # what MU has seen of each scene (mw_see.SeenMap), by scene
         self.naming = False                 # practising now with the parent there to say "done!"
 
@@ -462,6 +464,67 @@ class MWMind:
         return self._episode(pool, i, O, g, lambda done=False: (k, goal), None, budget, watch, stop=True,
                              scene=scene_key)
 
+    def _jump(self, pool, i, feel, g, P, movable, key0, tries_for, ins):
+        """At the start of an adaptation episode: is MU stuck, and if so, which re-description acts now (mw_jump)?
+        Returns the frame acting in this episode (dict: frame, who, targets, j, x) or None."""
+        from step1.external import mw_jump as MJ
+        if self.jumps is None:
+            self.jumps = MJ.Jumps()
+        if getattr(feel, "impasse", None) is None:
+            feel.impasse = MJ.Impasse()
+        imp = feel.impasse; fs = self.felt_success
+        met = bool(fs and feel.R and max(feel.R) >= WON * fs) or (ins is not None and ins.snap is not None)
+        if met or (ins is not None and (ins.testing or ins.confirmed is not None)):
+            imp.frame = None; return None                                # insight's turn, or nothing to solve
+        if imp.frame is None and not imp.stuck(met):
+            return None
+        got = feel.guess()
+        k = got[0] if got is not None and got[0] != "hand" else movable[0]
+        x = MJ.situation(g.has("constrained", k), g.has("free", k), g.n > 1, imp.best, fs, imp.episodes)
+        if imp.frame is None:                                            # stuck: step outside the framing
+            app = {"doubt"} | ({"end"} if g.has("constrained", k) else set()) | \
+                ({"up", "onto"} if g.has("free", k) else set()) | ({"other"} if len(movable) > 1 else set())
+            frame = self.jumps.choose(x, app, imp.tried)
+            if frame is None:
+                return None
+            imp.frame, imp.before, imp.x = frame, imp.best, x; imp.tried.append(frame)
+            imp.log.append([imp.episodes, frame, None])
+            if frame == "doubt":
+                imp.kept = feel.beliefs(); feel.forget()                 # feel it out again from nothing
+        frame = imp.frame; targets = []
+        if frame == "end":
+            ax = np.asarray(g.axis[k], float); s = 1.0
+            if got is not None and got[0] == k:
+                s = 1.0 if float((np.asarray(got[1]) - P[k]) @ ax) >= 0 else -1.0
+            s = s if imp.tried.count("end") % 2 == 1 else -s             # the other way, the second time
+            targets = [P[k] + ax * s * MJ.REACH]
+        elif frame == "up":
+            base = np.asarray(got[1], float) if got is not None and got[0] == k else P[k]
+            targets = [base + np.array([0, 0, MJ.UP]), base + np.array([0, 0, 2 * MJ.UP])]
+        elif frame == "other":
+            k = next((j for j in movable if j != k), k); targets = list(tries_for(k))
+        elif frame == "onto" and key0 in self.seen:
+            from step1.external.mw_see import structures
+            targets = structures(self.seen[key0], k)
+        return dict(frame=frame, who=k, targets=[np.asarray(t, float) for t in targets], j=0)
+
+    def _jumped(self, feel, imp, jf, felt):
+        """After an adaptation episode: progress felt, and, if a re-description acted, what it did (kept if it took the
+        reward beyond what had been felt)."""
+        from step1.external import mw_jump as MJ
+        fs = self.felt_success; ep = feel.ep_best if np.isfinite(feel.ep_best) else -np.inf
+        met = bool(fs and feel.R and max(feel.R) >= WON * fs) or felt
+        if imp.frame is not None and jf is not None:
+            v = MJ.value_of(ep, imp.before, fs, felt)
+            self.jumps.remember(imp.x, imp.frame, v); imp.log[-1][2] = v
+            if v <= MJ.KEEP and imp.frame == "doubt" and getattr(imp, "kept", None) is not None:
+                feel.believe(imp.kept)                                   # regret: what it believed was better
+            if v <= MJ.KEEP or met:
+                imp.frame = None                                         # it did not help: the next impasse
+            else:                                                        # it helped: keep to it
+                imp.before = max(imp.before, ep)
+        imp.episode_end(ep, met, fs)
+
     def places_for(self, pool, i, key, P, k):
         """Where free thing k could be put, from what MU sees of the scene (mw_see): the places that look most like
         where things go (when the parent has taught what places are for, PLACES "learned"), else spots of the reach,
@@ -569,10 +632,26 @@ class MWMind:
             """(who, where) from insight (mw_insight): the cause under test, or the one confirmed; else None."""
             return ins.target(np.stack([_pos(u, j) for j in range(g.n)])) if ins is not None else None
 
+        jf = None                                                        # the MU jump (mw_jump): a re-description
+        imp = None                                                       # acting in this episode, if stuck
+        if JUMP and felt_reward and feel is not None:
+            jf = self._jump(pool, i, feel, g, P, movable, key0, tries_for, ins)
+            imp = feel.impasse
+
+        def jump_target():
+            """The re-description's next place: like exploring, the next one when the thing is there."""
+            who_, tg = jf["who"], jf["targets"]
+            now = O_now[0][0, 0:3] if who_ == "hand" else _pos(u, who_)
+            if np.linalg.norm(now - tg[jf["j"] % len(tg)]) < 0.03:
+                jf["j"] += 1
+            return who_, tg[jf["j"] % len(tg)].copy()
+
         def aim(done=False):
             got = explained()
             if got is not None:                                          # an experiment, or acting on what it
                 return got[0], got[1] + (0 if felt_reward else search["off"])   # found: no feeling around
+            if jf is not None and jf["targets"]:                         # stuck: acting on a re-description
+                return jump_target()
             if felt_reward and feel is not None:                         # a thing not yet moved might be what the
                 untried = [k for k in movable if feel.count[k] < MIN_VOTES and feel.explored.get(k, 0) < TRY_THING]
                 if untried:                                              # goal is about: go and move it
@@ -714,6 +793,8 @@ class MWMind:
             feel.end_episode()
         if ins is not None:
             ins.episode_end(clean)
+        if imp is not None:                                              # how it went: progress, and what the
+            self._jumped(feel, imp, jf, felt_any[0])                     # jump did, felt
         if SEARCH_KEEP and not felt_reward and feel is not None and out["success"]:
             feel.search.update(i=snapshot["i"], off=snapshot["off"])     # it worked: the same again next time
         out["felt"] = felt_any[0]                                        # some moment felt like success

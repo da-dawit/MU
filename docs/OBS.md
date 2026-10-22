@@ -8418,3 +8418,47 @@ scene (8,565 instances). In development scenes its first places were flat table 
 nearer the targets than random spots: assembly 9 vs 12 cm, pick-out-of-hole 27 vs 12, disassemble 16 vs 9. Most
 goals there are in the air or on a peg, unlike the training goals. A place's look does not carry its purpose across
 tasks. Not used.
+
+### 5.182 The MU jump, first steps: stuck, MU re-describes what the goal is; disassemble 15 → 24 (2026-10-22, on the Mac, one configuration)
+
+**The mechanism** (`mw_jump.py`, `MU_JUMP=1`; IDEA.md's jump, math/16 §3.4, math/19 §2.4 step 6). It follows
+Ohlsson's representational change at an impasse.
+- **The impasse** (emotion). After each adaptation episode MU feels its progress: how far the episode's best reward
+  went beyond the best felt before, against what success feels like. This is an average that forgets, counted from
+  the second episode. MU is stuck when progress stays near zero for two episodes and the task has not felt like
+  success.
+- **Re-descriptions**, each one episode, each a different account of what the goal is:
+  - `end`: the end of a path;
+  - `up`: higher than believed;
+  - `other`: another thing;
+  - `onto`: on or in a structure MU sees (mw_see);
+  - `doubt`: everything believed was wrong.
+  A frame that took the reward beyond what had been felt is kept for the next episode.
+- **Regret.** A doubt that brought nothing is undone: MU goes back to what it believed.
+- **The choice** is by a felt memory of MU's own jumps, keyed by the situation (the thing on a path or free, another
+  thing there, how near success, how late). Practice is where it learns this. The mind used here never practised with
+  the jump, so it chose in the order above.
+
+**The signature F5 appears.** Disassemble goal 2 was stuck at a reward of 2.3–2.9 for seven episodes. At the impasse
+MU jumped to `up` and met success in that episode (10.0). Insight then confirmed the cause, and evaluation went 3/3,
+where MU without the jump had 0/3. On nine stuck development goals the jump turned 0/3 into 3/3 in four of them
+(disassemble 2 and 3, pick-place-wall 0 and 8), and into 1/3 in one.
+
+**Development split, goals 0–9** (one configuration, honest pipeline; MU without the jump 168):
+
+| | of 300 | disassemble | hammer | pick-place-wall | assembly | handle-pull-side |
+|---|---|---|---|---|---|---|
+| without the jump | 168 | 15 | 15 | 10 | 4 | 16 |
+| with the jump | 180 | 27 | 19 | 15 | 6 | 5 |
+| with the jump and regret | 183 = 0.610 | 24 | 21 | 12 | 6 | 12 |
+
+- +0.050 [−0.017, +0.120]: not significant on one configuration, and MU's exploration is chaotic (OBS 5.181).
+- **The false impasse.** In handle-pull-side MU had met success in adaptation in 8 of 10 goals, at a reward of about
+  5 that does not feel like success. It felt stuck, jumped, and doubting all threw away a good belief (16 → 5).
+  Regret recovers most of that (12).
+- `end` never helped (−0.5 to −1.0). On handle-pull-side the handle cannot be pulled up reliably; seeking the stop
+  does not change that.
+- `up`, `onto` and `doubt` brought success where the framing was wrong: lifted off a peg, over a wall.
+- **Next, on a box:** lives that practise with the jump, so the choice comes from felt memory and can learn to
+  continue rather than jump where jumping did harm. Five lives per arm; the jump's memory lesioned
+  (`MU_JUMP_MEMORY=0`).

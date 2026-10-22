@@ -20,7 +20,7 @@ import numpy as np                                                              
 
 DEV_TEST = ['assembly-v3', 'button-press-v3', 'button-press-wall-v3', 'disassemble-v3', 'faucet-open-v3', 'hammer-v3',
             'handle-pull-side-v3', 'pick-out-of-hole-v3', 'pick-place-wall-v3', 'stick-push-v3']   # seed 2026, 2026-10-20
-SWITCHES = ("MU_LESION", "MU_NO_PLAY", "MU_NO_PRACTICE", "MU_PARENT", "MU_PARENT_REFER", "MU_NAMING", "MU_DONE", "MU_PLACES", "MU_GOAL_PLACES", "MU_PLAY_SEED", "MU_PRACTICE_SEED", "MU_PRACTICE_EPISODES", "MU_GUT_LOCAL", "MU_POINT", "MU_SIDES", "MU_FELT_STALL", "MU_AROUND_FIX", "MU_SATISFY", "MU_PATTERN", "MU_FEEL_RECENT", "MU_INSIGHT", "MU_INSIGHT_DOUBT", "MU_EVAL_SEARCH", "MU_REMEMBER", "MU_SEARCH_DOWN", "MU_SEARCH_HOLD", "MU_SEARCH_KEEP", "MU_REGRASP", "MU_AROUND_DONE", "MU_AROUND_KEEP", "MU_REAL_EXPERIMENT", "MU_TARGETED", "MU_TOUCH_WAY", "MU_FEEL_LEVEL", "MU_FEEL_TURN", "MU_FEEL_CELLS", "MU_FEEL_TWO", "MU_AROUND",
+SWITCHES = ("MU_LESION", "MU_NO_PLAY", "MU_NO_PRACTICE", "MU_PARENT", "MU_PARENT_REFER", "MU_NAMING", "MU_DONE", "MU_JUMP", "MU_JUMP_MEMORY", "MU_PLACES", "MU_GOAL_PLACES", "MU_PLAY_SEED", "MU_PRACTICE_SEED", "MU_PRACTICE_EPISODES", "MU_GUT_LOCAL", "MU_POINT", "MU_SIDES", "MU_FELT_STALL", "MU_AROUND_FIX", "MU_SATISFY", "MU_PATTERN", "MU_FEEL_RECENT", "MU_INSIGHT", "MU_INSIGHT_DOUBT", "MU_EVAL_SEARCH", "MU_REMEMBER", "MU_SEARCH_DOWN", "MU_SEARCH_HOLD", "MU_SEARCH_KEEP", "MU_REGRASP", "MU_AROUND_DONE", "MU_AROUND_KEEP", "MU_REAL_EXPERIMENT", "MU_TARGETED", "MU_TOUCH_WAY", "MU_FEEL_LEVEL", "MU_FEEL_TURN", "MU_FEEL_CELLS", "MU_FEEL_TWO", "MU_AROUND",
             "MU_STORY", "MU_END")
 _MIND = None
 
@@ -50,8 +50,7 @@ def build(path, valence, train="dev", only=None):
     if parent is not None:
         print(f"# the parent answered {parent.calls} calls, showed stories of {len(parent.shown)} tasks, "
               f"shared {parent.referred} felt instances", flush=True)
-    pickle.dump((mind.memory, mind.gut, mind.felt_success) + ((mind.done,) if mind.done is not None else ()),
-                open(path, "wb"))
+    pickle.dump((mind.memory, mind.gut, mind.felt_success, dict(done=mind.done, jumps=mind.jumps)), open(path, "wb"))
     return n, ps
 
 
@@ -84,8 +83,13 @@ def meta_test(job):
     mem, gut, felt_success = _MIND[:3]; t0 = time.time()
     m = MM.MWMind(copy.deepcopy(mem), copy.deepcopy(gut), valence=valence, felt_success=felt_success)
     m.models = _MODELS; m.goal_places = _PLACES
-    if len(_MIND) > 3 and os.environ.get("MU_DONE", "1") == "1":
-        m.done = _MIND[3]                               # what "done" feels like, taught by the parent (mw_done)
+    extra = _MIND[3] if len(_MIND) > 3 else {}
+    extra = extra if isinstance(extra, dict) else {"done": extra}
+    if os.environ.get("MU_DONE", "1") == "1":
+        m.done = extra.get("done")                      # what "done" feels like, taught by the parent (mw_done)
+    m.jumps = copy.deepcopy(extra.get("jumps"))         # the felt memory of its own jumps (mw_jump), if it has one
+    if os.environ.get("MU_JUMP_MEMORY", "1") == "0":
+        m.jumps = None                                  # (lesion: jumps chosen in a fixed order, nothing remembered)
     pool = MWPool(1, task, seed=seed, goal_hidden=True); pool.reset([seed]); pool.hold_task(); feel = None
     won = felt_eps = 0                                  # (analysis only: adaptation episodes that met Meta-World's
     for e in range(10):                                 # success; MU is never told) and that felt like success
@@ -101,7 +105,9 @@ def meta_test(job):
     why = "-" if ins is None or ins.snap is None else \
         "?%d" % len(ins.log) if ins.confirmed is None else "%s%s" % (ins.confirmed[0], "" if ins.confirmed[1] is None
                                                                       else ins.confirmed[1])   # causes refuted
-    return task, seed, ev, bel + (felt, why, won, felt_eps), time.time() - t0
+    imp = getattr(feel, "impasse", None)                # the jumps made: (episode, frame, what it did)
+    jl = [(e_, f_, None if v_ is None else round(v_, 2)) for e_, f_, v_ in imp.log] if imp is not None else []
+    return task, seed, ev, bel + (felt, why, won, felt_eps, jl), time.time() - t0
 
 
 def main():
@@ -139,7 +145,7 @@ def main():
     for t in tasks:
         v = [x for s in sorted(res[t]) for x in res[t][s][0]]; allv += v
         say(f"   {t:22s} evaluation {sum(v)}/{len(v)}; per goal {''.join(str(sum(res[t][s][0])) for s in sorted(res[t]))}; "
-            f"believed (about, error m, best felt, insight, adaptation episodes met success, felt success): {[res[t][s][1] for s in sorted(res[t])]}")
+            f"believed (about, error m, best felt, insight, adaptation episodes met success, felt success, jumps): {[res[t][s][1] for s in sorted(res[t])]}")
     say(f"\n== dev-test, goals hidden: {sum(allv)}/{len(allv)} evaluation episodes = {np.mean(allv):.3f} "
         f"({time.time() - t0:.0f} s)")
 
