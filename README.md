@@ -101,20 +101,24 @@ dot is the true goal, shown to the reader, never to MU.*
   then evaluation episodes without):
   - ML45's 45 training tasks, after reward-free play in their scenes: 0.84 of evaluation episodes (0.78 with the goal
     visible);
-  - ten of them never played in, set aside before development, after play and practice in the other 35: 0.65–0.68
-    (196–205 of 300 evaluation episodes, the protocol's ten goals per task), up from 0.57, **with nothing from the
-    simulator at test time**: MU sees through its own learned models, feels the scene's geometry by touch, and
-    experiments only in the benchmark's own steps (0.71 with the simulator's help). MU plays hot and cold warmest first,
+  - ten of them never played in, set aside before development, after play and practice in the other 35: about
+    0.56–0.62 with nothing from the simulator at test time. MU sees through its own learned models and a depth view of
+    the scene, feels by touch, and experiments only in the benchmark's own steps. Until 2026-10-22 the exploration of
+    free things still used imagined resting places from a copy of the simulator, and those runs scored 0.65–0.71
+    (`docs/OBS.md` 5.181). MU plays hot and cold warmest first,
     the way a person does, so rewards that come in stages no longer mislead it; and when it misses, it searches near
-    its belief and learns from how each evaluation episode ends (`docs/OBS.md` 5.170–5.172). With insight: 0.665
-    over 200 goals (+0.038 [+0.010, +0.070], `docs/OBS.md` 5.176).
-  - What each part buys there, removed one at a time (paired 95% CIs): isomorphic thinking +0.133 [+0.050, +0.213];
-    emotion, the gut's felt values +0.067 [+0.002, +0.132]; insight +0.038 [+0.010, +0.070]; disappointment
-    +0.023 [+0.005, +0.047]. Practice, play and the parent are not yet significant (`docs/OBS.md` 5.175, 5.177).
+    its belief and learns from how each evaluation episode ends (`docs/OBS.md` 5.170–5.172). With insight: +0.038
+    [+0.010, +0.070] over 200 goals (`docs/OBS.md` 5.176).
+  - What each part bought there, removed one at a time (paired 95% CIs, measured with the old exploration):
+    isomorphic thinking +0.133 [+0.050, +0.213]; emotion, the gut's felt values +0.067 [+0.002, +0.132]; insight
+    +0.038 [+0.010, +0.070]; disappointment +0.023 [+0.005, +0.047]. Practice, play and the parent are not yet
+    significant (`docs/OBS.md` 5.175, 5.177). These are being measured again with honest exploration and several
+    seeds: MU's exploration is chaotic, and one configuration's score moves by ±10/300 (`docs/OBS.md` 5.181).
 - **ML45's five never-seen test tasks** (Meta-World's meta-test protocol, ten goals each, nothing from the simulator
-  at test time): **0.633** with insight, in a third run registered in advance (`docs/OBS.md` 5.178). Against
-  insight off on the same mind: +0.100 [+0.040, +0.160]; bin-picking 7 → 22 of 30. Earlier runs: 0.50 and 0.52
-  (`docs/OBS.md` 5.173). Published meta-RL reaches about 0.40 after 50–400 million steps; MU played and practised
+  at test time): **0.633** with insight, in a third run registered in advance (`docs/OBS.md` 5.178), and the same
+  0.633 when rerun with the simulator's leftover help in exploration removed (`docs/OBS.md` 5.181). Against insight
+  off on the same mind: +0.100 [+0.040, +0.160]. Earlier runs, with that help: 0.50 and 0.52 (`docs/OBS.md`
+  5.173). Published meta-RL reaches about 0.40 after 50–400 million steps; MU played and practised
   for about 250,000. One life of the whole pipeline so far: seeds are next. Box-close is still 0.
 - **Not yet a paper claim.**
   - Reward-free play still runs its thought experiments in a copy of the simulator (training time only).
