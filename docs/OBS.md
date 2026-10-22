@@ -9205,3 +9205,16 @@ Per task (of 150, over lives):
 - **Predictions (OBS 5.198):** P45 > S45 held; box-close above 0 held; P45 ≥ 0.55 did not (0.505).
 - No choice of configuration is made from these numbers (as declared).
 
+### 5.200 Pre-registered: the honest pipeline on ten lives, and the parent with designed verbs (2026-10-23, written before the run)
+
+1. **H_act on ten lives** (lives 5–9 added to OBS 5.196's 0–4, same recipe: honest play and practice, designed verbs,
+   seeing through the learned lives' models of the same life, structure felt while acting). Non-inferiority to the
+   old pipeline at −0.03, pooled over ten lives. Ten lives is final: no more are added whatever the result.
+2. **The parent with designed verbs** (lives 0–4): a scarce child (one try per goal and verb, two lifts) with the
+   designed verbs, taught by H's grown mind of the same life (PH), against the same child alone (SH). Both see
+   through L's models, with structure felt while acting.
+
+**Predictions:**
+1. H_act stays within 0.03 of base over ten lives (uncertain).
+2. PH > SH, but by less than with learned motor skills (+0.087): with designed verbs the parent has no ways to show.
+
