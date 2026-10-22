@@ -9125,3 +9125,41 @@ Per task (of 300, over lives):
 - Timing (for planning): RL² ran about 4,400 environment steps per second here, about 5.7 h for 90M steps with
   evaluations, beside MU's batteries.
 
+### 5.198 The gut and the parent with structure felt while acting; ML45 declared for four honest configurations (2026-10-23, box 98.191.113.12; the ML45 part written before its run)
+
+**Development split, five lives, `MU_STRUCTURE=act`:**
+
+| arm | score | against | difference (95% CI) | lives better |
+|---|---|---|---|---|
+| **P_act:** scarce child taught by a parent (OBS 5.192's P minds) | **0.653** | S_act: the same child alone (0.566) | **+0.087 [+0.056, +0.118]** | **5 of 5** |
+| P_act | | L2_act: full play, alone (0.584) | +0.069 [+0.038, +0.101] | 4 of 5 |
+| P_act | | H_act: designed verbs (0.615) | +0.039 [+0.005, +0.072] | 3 of 5 |
+| P_act | | base: the old pipeline (0.626) | +0.028 [−0.006, +0.061] | 4 of 5 |
+| L2_act | | L2_gut_act: the gut lesioned (0.550) | +0.034 [+0.000, +0.067] | 3 of 5 |
+
+- **The parent pays most with honest training.** A child with a third of the play, taught by a grown mind, scores
+  0.653: above the same child alone in every life, above a full-play child alone, and at or above the old pipeline.
+  It does this with nothing from the simulator in training, learned motor skills, models of its own, and structure
+  felt while acting.
+- **The gut** buys +0.034 here (CI touching zero; +0.049 and +0.024 in OBS 5.192 and 5.194).
+
+**ML45, declared before its run** (Dawit, 2026-10-23: keep the box working through the night). Each further use of
+ML45's test tasks was to pass a gate fixed in advance. The honest configurations missed theirs (OBS 5.193–5.196), yet
+the paper needs their numbers. They are measured once, here, and reported whatever they are; no choice of
+configuration will be made from them.
+
+| configuration (all 45 training tasks, five lives, own models, `MU_STRUCTURE=act`) | minds |
+|---|---|
+| **P45:** a scarce child taught by a parent (the parent: L45, OBS 5.192) | built now (scarce play, seeds 3000+, 4000+) |
+| **S45:** the same child alone | built now |
+| **L45:** full play, learned motor skills, alone | OBS 5.192's L45 lives |
+| **H45:** full play, designed verbs | built now (honest, recorded, its own models) |
+
+P45 and S45 see through their parent's models (L45's), as P and S did on the development split. Five test tasks × 10
+goals per life.
+
+**Predictions:**
+1. P45 > S45 (the parent pays on never-seen tasks).
+2. P45 ≥ 0.55.
+3. Box-close above 0 in at least one configuration (uncertain).
+
