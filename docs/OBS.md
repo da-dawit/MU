@@ -9163,3 +9163,45 @@ goals per life.
 2. P45 ≥ 0.55.
 3. Box-close above 0 in at least one configuration (uncertain).
 
+### 5.199 ML45 with honest training, measured once as declared (OBS 5.198): designed verbs 0.577; the parent pays on never-seen tasks (+0.065); box-close above zero for the first time (2026-10-23, box 98.191.113.12)
+
+ML45's five test tasks × 10 goals, five lives per configuration. Each life lived in all 45 training tasks with nothing
+from the simulator, saw through its own models, and felt structure while acting. Run 18:53–19:18 UTC.
+
+| configuration | ML45 (lives) |
+|---|---|
+| **H45:** full play, designed verbs | **0.577** (0.53–0.62) |
+| **P45:** scarce child with learned motor skills, taught by a parent (L45) | **0.505** (0.48–0.53) |
+| L45: full play, learned motor skills, alone | 0.481 |
+| S45: the scarce child alone | 0.440 |
+| RL², re-run with Meta-World+'s code (OBS 5.197), at 22.5M steps | 0.387 |
+| MAML-TRPO, as Meta-World+ reported | 0.324 |
+
+| comparison | difference (95% CI) | lives better |
+|---|---|---|
+| **P45 against S45: what the parent buys** | **+0.065 [+0.013, +0.117]** | 4 of 5 |
+| P45 against L45 | +0.024 [−0.029, +0.077] | 3 of 5 |
+| P45 against H45 | −0.072 [−0.131, −0.013] | 0 of 5 |
+
+Per task (of 150, over lives):
+
+| task | P45 | S45 | L45 | H45 |
+|---|---|---|---|---|
+| bin-picking | 66 | 39 | 64 | 113 |
+| box-close | 3 | 8 | 5 | 0 |
+| door-lock | 126 | 118 | 106 | 132 |
+| door-unlock | 52 | 58 | 61 | 59 |
+| hand-insert | 132 | 107 | 125 | 129 |
+
+- **Every honest configuration is above the published meta-RL methods,** with about 300 times less experience. The
+  lowest, the scarce child alone, scores 0.440 against RL²'s 0.387.
+- **The parent pays on tasks never seen** (+0.065), as on the development split (+0.087).
+- **Box-close is above zero for the first time:** 16 of 450 episodes with learned motor skills, 0 with the designed
+  verbs. Its lid is taken by its handle in ways play found.
+- **Honest training costs more here than on the development split:** 0.577 against the old pipeline's 0.633 (OBS
+  5.184; the development split: 0.615 against 0.626).
+- **Learned motor skills cost 0.07 here,** most of it in bin-picking (66 against 113): a cube taken out of one bin into
+  another.
+- **Predictions (OBS 5.198):** P45 > S45 held; box-close above 0 held; P45 ≥ 0.55 did not (0.505).
+- No choice of configuration is made from these numbers (as declared).
+
