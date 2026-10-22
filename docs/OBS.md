@@ -8652,3 +8652,46 @@ brake off, the jump off.
 3. B > the jump without the brake (OBS 5.184's jump lives).
 4. If B is kept: on ML45, the jump with the brake ≥ the jump off, and box-close above 0 in at least 2 of 5 lives (the
    `onto` re-description: a lid onto the box MU sees).
+
+### 5.187 Isomorphic thinking with relations: the jump's analogy, from where goals stood against what MU saw (2026-10-22, on the Mac)
+
+**Why.** Over five lives, isomorphic thinking as built did not buy anything (+0.003, OBS 5.184). It ranks 3–4
+verbs, and every verb is tried within an episode anyway. A place's look did not carry its purpose either (OBS 5.181).
+Structure mapping prefers relations to attributes (Gentner 1983), and MU now sees the scene's structures (mw_see).
+
+**The mechanism** (`mw_relate.py`; the MU jump's frame `analogy`).
+- **A scene as MU sees it.** The joined raised or sunken regions of the depth view, the table's edge left out, each
+  a wall, a peg, a block or a hole, and how the thing stands to each (in front of or behind, beside, on or in).
+- **An explanation.** Where a goal stood against the structure nearest it, in the body's terms at that structure, or
+  against where the thing started.
+- **Shown by the parent.** In the training scenes the parent points to the goal. Nothing is practised: one look per
+  scene (`teach_relations_mw.py`, 70 goals in 21 s).
+- **Stuck, MU maps.** A structure of the new scene stands for the explanation's when it is of the same kind (a peg
+  may slip to a block) and the thing stands to it as it stood then. The relation puts the goal there.
+- **Lesion** (`MU_RELATE_LESION=1`): each relation put against a structure drawn at random.
+
+**Offline, the parent showing the 35 training scenes' goals (2 each), the never-played scenes (3 goals each):**
+- The nearest of the first four analogies lies 0.138 m from the goal on average, against 0.177 m for random spots of
+  what MU sees.
+- Better: assembly (0.03 m, against 0.05–0.22), button-press(-wall) (0.05–0.11 against 0.17–0.26), and pick-place-wall
+  0.07–0.12 against 0.12–0.25 ("behind the wall", carried from push-wall).
+- Worse: pick-out-of-hole (no training thing starts in a hole) and disassemble.
+
+**One life** (jump life 0 + done + relations, 8 goals × 5 tasks, the jump with the brake):
+
+| | handle-pull-side | hammer | disassemble | pick-place-wall | assembly | total |
+|---|---|---|---|---|---|---|
+| the jump with the brake | 22 | 21 | 18 | 16 | 8 | 85/120 |
+| + analogy | 22 | 24 | 18 | 19 | 12 | 95/120 |
+| + analogy, lesioned | 22 | 24 | 18 | 19 | 8 | 91/120 |
+
+Structure mapping itself accounts for assembly's +4 here. The other gains appear with random structures too: one more
+frame changes the whole sequence of tries. One life and 8 goals: the battery decides.
+
+**Amendment to OBS 5.186, before the run:**
+- Arms **C** (B's lives, shown goals in the training scenes, the jump's analogy) and **C_lesion** (the same, mapping
+  lesioned).
+- A second gate: C is kept only if, pooled against B, its 95% CI is above zero. Then ML45 runs on C's all-45 lives
+  (shown goals in all 45 training scenes), else on B's.
+- Predictions: C > B by +0.01 to +0.03 (uncertain); structure mapping (C against C_lesion) above zero (uncertain).
+  With the jump kept on ML45, box-close above 0 in at least 2 of 5 lives (a lid onto the box MU sees).

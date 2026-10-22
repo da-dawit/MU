@@ -138,7 +138,8 @@ DONE_USE = _os.environ.get("MU_DONE_USE", "felt")   # what "done" (mw_done) is f
                                                     # keeps MU from jumping when it may be done already (OBS 5.185)
                                 # ... a task maybe done: some moment felt like done by the concept's own standard
                                 # (mw_done.Done.feels: SURE of the named experience near it, enough of it near)
-JUMP_REGRET = _os.environ.get("MU_JUMP_REGRET", "0") == "1"   # ... and jumps that brought nothing are undone before
+JUMP_REGRET = _os.environ.get("MU_JUMP_REGRET", "0") == "1"
+RELATE_LESION = _os.environ.get("MU_RELATE_LESION", "0") == "1"   # the jump's analogy without structure mapping   # ... and jumps that brought nothing are undone before
                                                                # evaluation: back to what it believed before jumping
 PLACES = _os.environ.get("MU_PLACES", "seen")   # where a free thing could go, at test time: "seen" (spots of what MU
                                                 # sees, mw_see), "learned" (the places that look like where things
@@ -345,6 +346,7 @@ class MWMind:
         self.done = None                    # what "done" feels like, named by the parent in practice (mw_done)
         self.goal_places = None             # what places are for, from the parent's pointing in practice (mw_see)
         self.jumps = None                   # the felt memory of MU's own jumps (mw_jump), kept for life
+        self.explanations = []              # where goals stood against what MU saw (mw_relate), shown by the parent
         self.seen = {}                      # what MU has seen of each scene (mw_see.SeenMap), by scene
         self.naming = False                 # practising now with the parent there to say "done!"
 
@@ -491,7 +493,8 @@ class MWMind:
         k = got[0] if got is not None and got[0] != "hand" else movable[0]
         x = MJ.situation(g.has("constrained", k), g.has("free", k), g.n > 1, imp.best, fs, imp.episodes)
         if imp.frame is None:                                            # stuck: step outside the framing
-            app = {"doubt", "continue"} | ({"end"} if g.has("constrained", k) else set()) | \
+            app = {"doubt", "continue"} | ({"analogy"} if self.explanations and key0 in self.seen else set()) | \
+                ({"end"} if g.has("constrained", k) else set()) | \
                 ({"up", "onto"} if g.has("free", k) else set()) | ({"other"} if len(movable) > 1 else set())
             frame = self.jumps.choose(x, app, imp.tried)
             if frame is None:
@@ -517,6 +520,11 @@ class MWMind:
         elif frame == "onto" and key0 in self.seen:
             from step1.external.mw_see import structures
             targets = structures(self.seen[key0], k)
+        elif frame == "analogy" and key0 in self.seen:                   # isomorphic thinking with relations
+            from step1.external.mw_relate import Scene, analogies
+            sc = Scene.read(self.seen[key0], k, body=pool.body)
+            targets = [p_ for p_, _, _ in analogies(sc, self.explanations, n=4, lesion=RELATE_LESION,
+                                                     rng=np.random.default_rng(i + imp.episodes))]
         return dict(frame=frame, who=k, targets=[np.asarray(t, float) for t in targets], j=0)
 
     def _regret(self, feel, ins):

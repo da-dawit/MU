@@ -19,6 +19,8 @@ realised value against what the framing predicted, as an average that forgets (m
 second episode. MU is stuck when progress stays near zero for two episodes while the task has not felt like success.
 
 **Re-descriptions** (frames), each a different account of what the goal is:
+- `analogy`: the goal stands to what MU sees as goals stood in scenes it was shown (mw_relate: "behind the wall",
+  "on the peg", "in the hole", mapped structure onto structure);
 - `end`: the goal is the end of the path of the thing on a path (a mechanism is done at its stop);
 - `up`: the goal is higher than where MU believes (a thing lifted off, or out of something);
 - `other`: the goal is about another thing;
@@ -44,7 +46,7 @@ import numpy as np
 
 from step1.external.mu_gut import Gut
 
-FRAMES = ("end", "up", "other", "onto", "doubt", "continue")
+FRAMES = ("analogy", "end", "up", "other", "onto", "doubt", "continue")
 FORGET = 0.5          # progress is an average that forgets this much each episode
 FLAT = 0.02           # progress below this share of what success feels like is no progress
 PATIENCE = 2          # ... for this many episodes in a row: stuck
@@ -100,6 +102,8 @@ class Jumps:
         for i, f in enumerate(FRAMES):
             if f not in applicable or f in tried:
                 continue
+            if f not in self.mem:                                       # (a frame newer than this memory)
+                self.mem[f] = Gut(bandwidth=0.3, cap=5000); self.made[f] = 0
             v, mass, _ = self.mem[f].value(x[None])
             score = float(v[0]) if mass[0] >= MASS else -0.05 - 0.01 * i   # unknown: a little below indifferent,
             if score > best:                                                # in the order above
@@ -107,6 +111,8 @@ class Jumps:
         return pick
 
     def remember(self, x, frame, value):
+        if frame not in self.mem:
+            self.mem[frame] = Gut(bandwidth=0.3, cap=5000); self.made[frame] = 0
         self.mem[frame].write(x, float(np.clip(value, -1.0, 1.0))); self.made[frame] += 1
 
 

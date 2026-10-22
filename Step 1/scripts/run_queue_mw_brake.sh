@@ -7,8 +7,13 @@
 #           tested with the brake (MU_JUMP=1 MU_DONE_USE=brake) and without it (MU_JUMP=1 MU_DONE=0): the brake alone
 #   B       five new lives (seeds as before) that practise with the parent naming success (MU_NAMING=1), the jump and
 #           the brake, tested with the brake; and five all-45 lives of the same, for ML45
-#   gate    B against base (the seeds battery's base lives): kept only if the pooled 95% CI is above zero
-#   final   ML45's five test tasks x 10 goals on B's all-45 lives: MU, the brake off, the jump off
+#   C       B's lives, then shown by the parent where goals are in the training scenes (teach_relations_mw.py), tested
+#           with the brake and the jump's analogy (mw_relate); C_lesion the same with the analogy's structure mapping
+#           lesioned (MU_RELATE_LESION=1)
+#   gate    B against base (the seeds battery's base lives): kept only if the pooled 95% CI is above zero; then C
+#           against B: the analogy is kept only if its pooled 95% CI is above zero
+#   final   ML45's five test tasks x 10 goals on the kept configuration's all-45 lives (C45 or B45): MU, the brake
+#           off, the jump off
 # Rehearsal overrides: SEEDS, GOALS, WORKERS, JOBS, BUILD_TASKS, DEV_TASKS, FINAL_TASKS, PRACTICE_EPISODES, TEACH_EPISODES,
 # FINAL, NO_WB, PY, MW.
 set -u
@@ -59,7 +64,11 @@ for s in $SEEDS; do
     ( env MU_NAMING=1 MU_JUMP=1 MU_DONE_USE=brake MU_PLAY_SEED=$((1000 + 100 * s)) MU_PRACTICE_SEED=$((2000 + 100 * s)) \
         MU_PRACTICE_EPISODES=$PE $MW scripts/dev_eval_mw.py --train $train $B --build-only --mind $L/minds/${name}_s$s.pkl \
         --out $L/logs/build_${name}_s$s.txt > $L/logs/build_${name}_s$s.log 2>&1 && touch $L/minds/${name}_s$s.ok \
-        || log "build $name s$s FAILED" ) &
+        || log "build $name s$s FAILED"
+      cn=$([ $train = dev ] && echo C || echo C45)                      # then the parent shows where goals are
+      [ -f $L/minds/${name}_s$s.ok ] && $MW scripts/teach_relations_mw.py --mind $L/minds/${name}_s$s.pkl \
+        --out $L/minds/${cn}_s$s.pkl --train $train > $L/logs/teach_${cn}_s$s.txt 2>&1 && touch $L/minds/${cn}_s$s.ok \
+        || log "teach $cn s$s FAILED" ) &
   done
 done
 log "minds: teaching A and building B, B45 ($(echo $SEEDS | wc -w) lives each); dev runs start as minds appear"
@@ -74,6 +83,8 @@ for s in $SEEDS; do
   dev A_brake_s$s A_s$s MU_JUMP=1 MU_DONE_USE=brake
   dev A_nobrake_s$s A_s$s MU_JUMP=1 MU_DONE=0
   dev B_s$s B_s$s MU_JUMP=1 MU_DONE_USE=brake
+  dev C_s$s C_s$s MU_JUMP=1 MU_DONE_USE=brake
+  dev C_lesion_s$s C_s$s MU_JUMP=1 MU_DONE_USE=brake MU_RELATE_LESION=1
 done
 pool $JF
 mark dev
@@ -84,6 +95,14 @@ if $MW scripts/seeds_gate_mw.py --a "$S0/dev/base_s*.txt" --b "$L/dev/B_s*.txt" 
 else
   KEEP=0; log "gate: B is not kept ($(tail -1 $L/gate_B.txt))"
 fi
+CFG=B
+if [ $KEEP = 1 ] && $MW scripts/seeds_gate_mw.py --a "$L/dev/B_s*.txt" --b "$L/dev/C_s*.txt" --gate > $L/gate_C.txt 2>&1; then
+  CFG=C; log "gate: the analogy is kept ($(tail -1 $L/gate_C.txt))"
+else
+  [ $KEEP = 1 ] && log "gate: the analogy is not kept ($(tail -1 $L/gate_C.txt))"
+fi
+echo $CFG > $L/final_config.txt
+$MW scripts/seeds_gate_mw.py --a "$L/dev/C_lesion_s*.txt" --b "$L/dev/C_s*.txt" > $L/what_structure_mapping_buys.txt 2>&1
 $MW scripts/seeds_gate_mw.py --a "$L/dev/A_nobrake_s*.txt" --b "$L/dev/A_brake_s*.txt" > $L/what_the_brake_buys.txt 2>&1
 $MW scripts/seeds_gate_mw.py --a "$S0/dev/jump_s*.txt" --b "$L/dev/B_s*.txt" > $L/B_vs_jump.txt 2>&1
 mark gate
@@ -91,14 +110,14 @@ mark gate
 # ---- final: ML45's test tasks on B's all-45 lives (only if B was kept)
 if [ "${FINAL:-1}" = 1 ] && [ $KEEP = 1 ]; then
   T=${FINAL_TASKS:-$($MW -c "import metaworld.env_dict as E; print(','.join(E.ML45_V3['test']))")}
-  log "final (B): $T"
+  log "final ($CFG): $T"
   FJ=$L/final_jobs.txt; : > $FJ
   for s in $SEEDS; do
     wait                                                                 # (the all-45 builds)
-    m=$L/minds/B45_s$s.pkl; [ -f $L/minds/B45_s$s.ok ] || { log "no mind B45_s$s"; continue; }
-    echo "$L/minds/B45_s$s.ok|env MU_JUMP=1 MU_DONE_USE=brake $MW scripts/dev_eval_mw.py --tasks $T --goals 10 --workers $W --mind $m --models $M --out $L/ml45/mu_s$s.txt > $L/logs/ml45_mu_s$s.log 2>&1" >> $FJ
-    echo "$L/minds/B45_s$s.ok|env MU_JUMP=1 MU_DONE=0 $MW scripts/dev_eval_mw.py --tasks $T --goals 10 --workers $W --mind $m --models $M --out $L/ml45/brake_off_s$s.txt > $L/logs/ml45_brake_off_s$s.log 2>&1" >> $FJ
-    echo "$L/minds/B45_s$s.ok|env MU_JUMP=0 $MW scripts/dev_eval_mw.py --tasks $T --goals 10 --workers $W --mind $m --models $M --out $L/ml45/jump_off_s$s.txt > $L/logs/ml45_jump_off_s$s.log 2>&1" >> $FJ
+    m=$L/minds/${CFG}45_s$s.pkl; [ -f $L/minds/${CFG}45_s$s.ok ] || { log "no mind ${CFG}45_s$s"; continue; }
+    echo "$L/minds/${CFG}45_s$s.ok|env MU_JUMP=1 MU_DONE_USE=brake $MW scripts/dev_eval_mw.py --tasks $T --goals 10 --workers $W --mind $m --models $M --out $L/ml45/mu_s$s.txt > $L/logs/ml45_mu_s$s.log 2>&1" >> $FJ
+    echo "$L/minds/${CFG}45_s$s.ok|env MU_JUMP=1 MU_DONE=0 $MW scripts/dev_eval_mw.py --tasks $T --goals 10 --workers $W --mind $m --models $M --out $L/ml45/brake_off_s$s.txt > $L/logs/ml45_brake_off_s$s.log 2>&1" >> $FJ
+    echo "$L/minds/${CFG}45_s$s.ok|env MU_JUMP=0 $MW scripts/dev_eval_mw.py --tasks $T --goals 10 --workers $W --mind $m --models $M --out $L/ml45/jump_off_s$s.txt > $L/logs/ml45_jump_off_s$s.log 2>&1" >> $FJ
   done
   pool $FJ
   $MW scripts/seeds_gate_mw.py --a "$L/ml45/jump_off_s*.txt" --b "$L/ml45/mu_s*.txt" > $L/ml45_jump.txt 2>&1
