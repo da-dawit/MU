@@ -9,6 +9,10 @@
 #   L_analogy  L's minds, analogy lesioned (stories recalled whatever their structure)
 #   L_random   L's minds, a new way every try (the floor: what learning how buys)
 #   H          honest play and practice with the designed verbs, seeing through L's models of the same life
+#   P          a child with scarce play (one try per goal and verb, two lifts, no repeated pokes; its own seeds) who
+#              practises with the same life's grown L mind as its parent: it shows its stories (and the ways they were
+#              done), shares its felt instances, and shows how it takes hold of things like the child's (mw_parent)
+#   S          the same scarce child alone (what the parent buys: P against S; both through L's models)
 #   gates      H against the seeds battery's base lives (play in a copy of the simulator, designed verbs, the chosen
 #              model pair): kept if the pooled 95% CI's lower bound is above -0.03 (no worse by more than 0.03); then
 #              L against H, likewise
@@ -77,6 +81,17 @@ for s in $SEEDS; do
         && touch $L/minds/${name}_s$s.ok || { log "build $name s$s FAILED"; touch $L/models/${name}_s$s.failed; }
       [ -f $L/minds/${name}_s$s.ok ] && models ${name}_s$s $s ) &
   done
+  SCARCE="MU_HONEST=1 MU_MOTOR=learned MU_PLAY_TRIALS=1 MU_LIFT_TRIES=2 MU_POKE_REPEATS=0 MU_PLAY_SEED=$((3000 + 100 * s)) MU_PRACTICE_SEED=$((4000 + 100 * s)) MU_PRACTICE_EPISODES=$PE"
+  ( env $SCARCE $EXTRA $MW scripts/dev_eval_mw.py --train dev $B --build-only --mind $L/minds/S_s$s.pkl \
+      --out $L/logs/build_S_s$s.txt > $L/logs/build_S_s$s.log 2>&1 && touch $L/minds/S_s$s.ok || log "build S s$s FAILED"
+    while [ ! -f $L/models/L_s$s.ok ] && [ ! -f $L/models/L_s$s.failed ]; do sleep 10; done
+    [ -f $L/minds/S_s$s.ok ] && [ -f $L/models/L_s$s.ok ] && touch $L/minds/S_s$s.ready ) &
+  ( while [ ! -f $L/minds/L_s$s.ok ] && [ ! -f $L/models/L_s$s.failed ]; do sleep 10; done   # the parent: L, grown
+    [ -f $L/minds/L_s$s.ok ] && env $SCARCE $EXTRA MU_PARENT=$L/minds/L_s$s.pkl $MW scripts/dev_eval_mw.py --train dev $B \
+      --build-only --mind $L/minds/P_s$s.pkl --out $L/logs/build_P_s$s.txt > $L/logs/build_P_s$s.log 2>&1 \
+      && touch $L/minds/P_s$s.ok || log "build P s$s FAILED"
+    while [ ! -f $L/models/L_s$s.ok ] && [ ! -f $L/models/L_s$s.failed ]; do sleep 10; done
+    [ -f $L/minds/P_s$s.ok ] && [ -f $L/models/L_s$s.ok ] && touch $L/minds/P_s$s.ready ) &
   ( env $HON MU_MOTOR=designed MU_PLAY_SEED=$((1000 + 100 * s)) MU_PRACTICE_SEED=$((2000 + 100 * s)) \
       MU_PRACTICE_EPISODES=$PE $EXTRA $MW scripts/dev_eval_mw.py --train dev $B --build-only --mind $L/minds/H_s$s.pkl \
       --out $L/logs/build_H_s$s.txt > $L/logs/build_H_s$s.log 2>&1 && touch $L/minds/H_s$s.ok || log "build H s$s FAILED"
@@ -97,6 +112,8 @@ for s in $SEEDS; do
   dev L_analogy_s$s $L/models/L_s$s.ok L_s$s L_s$s MU_MOTOR=learned MU_LESION=analogy
   dev L_random_s$s $L/models/L_s$s.ok L_s$s L_s$s MU_MOTOR=random
   dev H_s$s $L/minds/H_s$s.ready H_s$s L_s$s MU_MOTOR=designed
+  dev P_s$s $L/minds/P_s$s.ready P_s$s L_s$s MU_MOTOR=learned
+  dev S_s$s $L/minds/S_s$s.ready S_s$s L_s$s MU_MOTOR=learned
 done
 pool $JF
 for s in $SEEDS; do        # (analysis) how well each life's models read structure, against the simulator's own reading
@@ -125,6 +142,8 @@ $MW scripts/seeds_gate_mw.py --a "$L/dev/L_gut_s*.txt" --b "$L/dev/L_s*.txt" > $
 $MW scripts/seeds_gate_mw.py --a "$L/dev/L_analogy_s*.txt" --b "$L/dev/L_s*.txt" > $L/what_analogy_buys.txt 2>&1
 $MW scripts/seeds_gate_mw.py --a "$L/dev/L_random_s*.txt" --b "$L/dev/L_s*.txt" > $L/what_learning_how_buys.txt 2>&1
 $MW scripts/seeds_gate_mw.py --a "$S0/dev/base_s*.txt" --b "$L/dev/L_s*.txt" > $L/L_vs_base.txt 2>&1
+$MW scripts/seeds_gate_mw.py --a "$L/dev/S_s*.txt" --b "$L/dev/P_s*.txt" > $L/what_the_parent_buys.txt 2>&1
+$MW scripts/seeds_gate_mw.py --a "$L/dev/S_s*.txt" --b "$L/dev/L_s*.txt" > $L/what_full_play_buys.txt 2>&1
 [ "${FORCE_FINAL:-0}" = 1 ] && KEEP=1                   # (rehearsal only)
 mark gate
 

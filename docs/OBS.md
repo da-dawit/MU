@@ -8834,3 +8834,19 @@ off; with D also structure mapping lesioned, and MU's own explanations only.
 - **Play tries each verb toward each goal three times** (both arms).
 - With these, the check: learned 14/18, designed 15/18. Good presses now come mostly from behind and its neighbour.
 
+**Added before the run: the parent shows how** (`mw_parent.show_how`). With learned motor skills a parent can teach what
+MU must otherwise find alone.
+- When the child calls in practice, the parent shows its stories (and the ways they were done) and shares its felt
+  instances, as before.
+- It also writes its felt ways of doing each verb on things like the child's into the child's motor gut, at the
+  child's trust.
+
+| arm | play | parent |
+|---|---|---|
+| P | scarce: one try per goal and verb, two lifts, no repeated pokes; its own seeds | the same life's grown L mind |
+| S | the same scarce play | none |
+
+Both see through L's models of the same life, so P against S isolates what the parent's teaching buys.
+
+7. **Prediction:** P > S by +0.03 to +0.08 (the parent makes up for scarce play); P below L.
+

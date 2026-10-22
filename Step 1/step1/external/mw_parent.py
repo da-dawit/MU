@@ -13,7 +13,11 @@ mu_parent for CausalWorld). MU is Dawit Chun's idea.
    gut's felt space, for every approach the child could take) are written into the child's gut at the child's trust:
    the child avoids what went badly for the parent before failing itself (social referencing: Sorce et al. 1985;
    vicarious fear learning: Olsson & Phelps 2007).
-4. **Alone at test time.** The parent teaches training tasks only; on the benchmark's test tasks the child is alone, as
+4. **Showing how** (with learned motor skills, mw_motor). Each time the child calls, the parent's felt ways of doing
+   each verb on things like the child's (near in the motor gut's situation: what the thing is, its shape, the way)
+   are written into the child's motor gut at the child's trust: how the parent takes hold of such a thing, and what
+   went wrong for it, before the child has found out alone (OBS 5.190).
+5. **Alone at test time.** The parent teaches training tasks only; on the benchmark's test tasks the child is alone, as
    the protocol requires. A grown child can be the next parent (generations).
 """
 from __future__ import annotations
@@ -31,9 +35,10 @@ REFER = os.environ.get("MU_PARENT_REFER", "1") == "1"   # the parent also shares
 
 
 class MWParent:
-    def __init__(self, memory, gut, trust=0.8, near=0.3):
+    def __init__(self, memory, gut, trust=0.8, near=0.3, motor=None):
         self.memory, self.gut, self.trust, self.near = memory, gut, trust, near
-        self.shown, self.calls, self.referred = set(), 0, 0
+        self.motor = motor                      # the parent's motor gut (mw_motor), with learned motor skills
+        self.shown, self.calls, self.referred, self.shown_how = set(), 0, 0, 0
 
     @staticmethod
     def _task_of(st):
@@ -67,13 +72,33 @@ class MWParent:
         self.referred += n
         return n
 
+    def show_how(self, child, g, k, w):
+        """Showing how: the parent's felt ways of doing each verb on things like the child's thing k (near in the motor
+        gut's situation), written into the child's motor gut at the child's trust. Returns how many were shared."""
+        if self.motor is None or child.motor is None or not self.motor.tried:
+            return 0
+        from step1.external.mw_motor import BANDWIDTH
+        n = 0
+        for verb in ("press", "carry", "carry_over"):
+            x = child.motor_x(g, k, w, verb)
+            for xs, vb, th, v in self.motor.tried:
+                if vb == verb and len(xs) == len(x) and \
+                        np.exp(-float(((xs - x) ** 2).sum()) / (2 * BANDWIDTH ** 2)) > self.near:
+                    child.motor.feel(xs, vb, th, v, self.trust); n += 1
+        self.shown_how += n
+        return n
+
     def answer(self, child, task, out):
-        """The child called after an episode of `task` (live()'s result `out`): show, then refer."""
+        """The child called after an episode of `task` (live()'s result `out`): show, show how, then refer."""
         from step1.external import mw_mind as MM
         self.calls += 1
         n = self.show(child.memory, task)
         g, k, w = out.get("scene"), out.get("target"), out.get("way")
-        if g is None or k is None or w is None or not REFER:
+        if g is None or k is None or w is None:
+            return n, 0
+        if isinstance(k, (int, np.integer)):
+            self.show_how(child, g, int(k), w)
+        if not REFER:
             return n, 0
         X = [MM.felt(g, k, w, v, fr) for v in MM.VERBS for fr in (True, False)]
         return n, self.refer(child.gut, X)
