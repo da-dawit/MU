@@ -8462,3 +8462,30 @@ where MU without the jump had 0/3. On nine stuck development goals the jump turn
 - **Next, on a box:** lives that practise with the jump, so the choice comes from felt memory and can learn to
   continue rather than jump where jumping did harm. Five lives per arm; the jump's memory lesioned
   (`MU_JUMP_MEMORY=0`).
+
+### 5.183 Pre-registered: the seeds battery (2026-10-22, written before the box run)
+
+`scripts/run_queue_mw_seeds.sh` (rehearsed end to end on the Mac at tiny settings), the honest pipeline (MU sees, no
+simulator at test time), five lives per arm, each with its own play and practice. Development split: the 10
+never-played tasks × 20 goals per life.
+
+| arm | lives | test-time switch |
+|---|---|---|
+| base (insight on) | own | |
+| jump (practised with the jump, so its felt memory of jumps is its own) | own | `MU_JUMP=1` |
+| jump without its felt memory | jump's | `MU_JUMP=1 MU_JUMP_MEMORY=0` |
+| gut lesion, analogy lesion, no play, no practice | own | the lesion |
+| insight off, disappointment off | base's | `MU_INSIGHT=0`, `MU_INSIGHT_DOUBT=0` |
+| child (2 practice episodes per task) alone, with a parent who shows only, with a parent who also shares felt instances (the parent: base life 0) | own | |
+
+**Gate, fixed now:** the jump is kept for ML45 only if, pooled over the lives and goals, its difference against base
+has a 95% paired bootstrap CI above zero. **Final:** ML45's five test tasks × 10 goals on the five all-45 lives of the
+kept configuration: MU, insight off, and (if kept) the jump off.
+
+**Predictions:**
+1. The jump gains +0.03 to +0.05 over base; the gate is uncertain.
+2. Its felt memory helps: jump > jump without memory (it should learn to continue where jumping did harm).
+3. With honest exploration and seeds: analogy, the gut, insight and disappointment each buy more than zero (CI above
+   zero); practice and play are uncertain.
+4. A parent who only shows ≈ the child alone; a parent who also shares its fears < the child alone.
+5. ML45, mean over five lives ≥ 0.55; insight's effect there above zero.

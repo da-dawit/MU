@@ -2171,3 +2171,16 @@ the simulator, at test time.
 3. **Decisions use seeds.** MU's exploration is chaotic. A change is kept when it wins over several exploration seeds
    or lives, not on one configuration's ±10/300.
 4. Learned goal places from the parent's pointing are off (no transfer of a place's look).
+
+## ADR-E72 — The MU jump is measured on five lives per arm; one box run settles the battery (2026-10-22)
+
+**Context:** OBS 5.181–5.183. MU's exploration is chaotic; one configuration's ±10/300 is noise. The jump looked
+positive on one configuration (+0.050 [−0.017, +0.120]).
+
+**Decision:**
+1. **Every claim from now on rests on five lives per arm** (own play and practice), pooled goal by goal
+   (`scripts/seeds_gate_mw.py`). Life-level differences are reported too.
+2. **The jump practises with the agent:** its felt memory of jumps is learned in training tasks only, kept for life,
+   and lesioned separately.
+3. **ML45's test runs only through the gate** in OBS 5.183, on the kept configuration's five lives.
+4. Box: `launch_mw_seeds.sh` + `watch_mw_seeds.sh`. CPU only: about 120 core-hours, about 1¾ h on 128 cores, ≥128 GB.

@@ -42,7 +42,7 @@ def build(path, valence, train="dev", only=None):
     parent = None
     if os.environ.get("MU_PARENT"):                                    # a grown MU answers the child's calls
         from step1.external.mw_parent import MWParent                  # while it practises (mw_parent)
-        pm, pg, _ = pickle.load(open(os.environ["MU_PARENT"], "rb")); parent = MWParent(pm, pg)
+        pm, pg = pickle.load(open(os.environ["MU_PARENT"], "rb"))[:2]; parent = MWParent(pm, pg)
     naming = os.environ.get("MU_NAMING") == "1"                        # the parent says "done!" (mw_done)
     ps = 0 if os.environ.get("MU_NO_PRACTICE") == "1" else \
         MM.practice(mind, dev_train, seed=int(os.environ.get("MU_PRACTICE_SEED", "2000")), parent=parent,
