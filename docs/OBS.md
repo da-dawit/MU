@@ -8982,3 +8982,38 @@ Per task (of 300, over lives):
 4. The gut still buys at least +0.03 (L2 against L2_gut).
 5. HPRAC loses handle-pull-side more than HPLAY (honest practice spends practice episodes on real experiments).
 
+### 5.194 The fix round: innate pokes do not make the models sure; each half of the honest minds costs about 0.025; the models' unanimity was the old pair's strength, not their correctness (2026-10-23, box 98.191.113.12)
+
+Five lives per arm, the development split at 20 goals per life. Run 17:14–17:42 UTC, beside the baselines.
+
+| arm | score | against | difference (pooled 95% CI) | lives better |
+|---|---|---|---|---|
+| L2: honest, learned motor skills, innate pokes ×10, own models | 0.530 | base 0.626 | −0.096 [−0.131, −0.060] | 0 of 5 |
+| L2 | | L (OBS 5.192) | +0.004 [−0.029, +0.037] | 3 of 5 |
+| L2 | | L2_gut | +0.024 [−0.010, +0.059] | 2 of 5 |
+| HPLAY: honest play, old practice, old models | 0.600 | base | −0.026 [−0.055, +0.003] | 1 of 5 |
+| HPRAC: old play, honest practice, old models | 0.602 | base | −0.024 [−0.053, +0.004] | 2 of 5 |
+
+- **Gate:** L2 not kept; ML45 not run.
+- **Each half of the honest minds costs about 0.025, within the margin.** Together they make the 0.04 of OBS 5.193.
+- **Innate pokes did not make each life's models sure:** 0 of 10 scenes in four lives, 2 in one. Pick-out-of-hole
+  stays low (129 against 279).
+- **The gut's effect is smaller in this round** (+0.024, 2 of 5). Over the two rounds' ten lives, about +0.036.
+
+**What the models' members say** (20 development scenes, kind of each thing; the simulator's own reading as the
+referee, for analysis only):
+
+| models | kind sure by all five agreeing (right) | by a majority of believable members (right) |
+|---|---|---|
+| old chosen pair | 14 of 20 (7) | 20 (9) |
+| L2, life 0 | 0 (0) | 15 (14) |
+| L2, lives 1–4 | 0–2 | 8–16 (4–9) |
+
+- The old pair reads nearly everything as free. Its members agree, but are right only half the time when sure.
+- The new models see constraints (a button, a faucet: three of five members of life 0 say constrained, correctly)
+  but are rarely unanimous. One member of life 1 is wild on every poke.
+- So the old pipeline's strength was **acting without experiments**, not reading structure right. With models that
+  are never sure, MU spends part of two adaptation episodes experimenting in every scene. In pick-out-of-hole the
+  lift experiment even takes the thing out of its hole.
+- Testing now: the same minds with experiments off (`MU_REAL_EXPERIMENT=0`: act on the members' majority).
+
