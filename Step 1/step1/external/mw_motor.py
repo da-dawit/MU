@@ -97,15 +97,43 @@ def features(verb, th):
     return f
 
 
-def situation(x, seen, k, body):
-    """A try's felt situation: the story's felt vector x (the thing's kind, the goal's, the way, the verb), and the
-    thing as seen from above: how far it reaches toward the arm and across, and how high it stands."""
+VERBS = ("press", "carry", "carry_over", "carry_around")
+
+
+def situation(kinds, way, verb, seen, k, body):
+    """A try's felt situation for the motor gut: what the thing is (its kinds), the way it must go (in the body's
+    terms, at half weight: how to take hold of a thing hardly depends on it), the verb, and the thing as seen from
+    above: how far it reaches toward the arm and across, and how high it stands. Not the goal's relations: how to take
+    hold of a thing is the same wherever it is taken."""
+    x = np.concatenate([np.asarray(kinds, float), 0.5 * np.asarray(way, float), [float(verb == v) for v in VERBS]])
     if seen is None:
-        return np.concatenate([np.asarray(x, float), np.zeros(3)])
+        return np.concatenate([x, np.zeros(3)])
     start, under, foot = seen.thing(k); F = frame(start, body)
     ext = [float(np.ptp(foot @ F[0][:2])) if len(foot) > 1 else 0.0, float(np.ptp(foot @ F[1][:2])) if len(foot) > 1
            else 0.0, max(float(start[2]) - under, 0.0)]
-    return np.concatenate([np.asarray(x, float), np.asarray(ext) / 0.05])
+    return np.concatenate([x, np.asarray(ext) / 0.05])
+
+
+def motor_value(verb, ex, disp, d, prog=0.0):
+    """How a motor act went, felt by its contact events (IDEA.md: manipulation is a sentence of contact events), not by
+    whether the task was done (that is the verb's and the story's): in [-1, 1].
+    - coming to the thing knocked it the wrong way: -1;
+    - a press: it never touched the thing (it missed, or slipped past): -1; it touched it: as much as the thing gave
+      the way it was pressed (0 when the thing does not go that way: not the way's fault);
+    - a grasp: the pads never closed on it: -1; closed, then lost it: 0; held: 0.5, up to 1 as it went where it was
+      carried."""
+    ev = ex.events[0]
+    if any(e.endswith("bumped") for e in ev):
+        return -1.0
+    if verb == "press":
+        if not ex.touched[0]:
+            return -1.0
+        return float(np.clip(float(np.asarray(disp) @ np.asarray(d)) / 0.03, 0.0, 1.0))
+    if "grasp done" not in ev:
+        return -1.0
+    if any(e.endswith("dropped") or e.endswith("slipped") for e in ev):
+        return 0.0
+    return 0.5 + 0.5 * float(np.clip(prog, 0.0, 1.0))
 
 
 class Motor:

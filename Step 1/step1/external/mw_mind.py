@@ -323,7 +323,7 @@ def play_honest(pool, seed, memory, gut, motor, task, rng, log=None):
     from step1.external.mw_felt import felt_goal_relations
     from step1.external.mw_probe import PUSH, _read_structure
     from step1.external.mu_probe import SceneGraph
-    from step1.external.mw_motor import frame, situation
+    from step1.external.mw_motor import frame, situation, motor_value
     n_obj = pool.layout.n_obj; u = pool.envs[0].unwrapped; steps = 0
     pool.reset([seed]); P = np.stack([_pos(u, j) for j in range(n_obj)]) if n_obj else np.zeros((0, 3))
     seen = SeenMap.look(pool, 0, things=P); fmap = _seen_fmap(seen); g = SceneGraph(n_obj); blank = SceneGraph(n_obj)
@@ -334,7 +334,7 @@ def play_honest(pool, seed, memory, gut, motor, task, rng, log=None):
     def go(k, verb, sentence, target, steps_, g_, w_, rests=False, fresh=True):
         nonlocal steps
         pool.reset([seed]); F = frame(P[k], pool.body)
-        x = situation(felt(g_, k, w_, verb, fresh), seen, k, pool.body)
+        x = situation([float(g_.has(q, k)) for q in KINDS], w_, verb, seen, k, pool.body)
         th = motor.babble(x, verb, rng) if learned else None
         v, n, f, ex = _try_real(pool, k, sentence, target, steps_, th, F, rests); steps += n
         return v, f, ex, x, th
@@ -344,7 +344,7 @@ def play_honest(pool, seed, memory, gut, motor, task, rng, log=None):
             v, f, ex, x, th = go(k, "press", VERBS["press"], P[k] + d * PUSH, POKE, blank, way(d, P[k], pool.body))
             disp.append(v); first.append(f)
             if learned:
-                motor.feel(x, "press", th, 2 * float(np.clip(v @ d / (0.8 * PUSH), 0, 1)) - 1)
+                motor.feel(x, "press", th, motor_value("press", ex, v, d))
         if any(np.linalg.norm(v) > 0.3 * PUSH for v in disp):
             for t in range(LIFT_TRIES if learned else 1):
                 up = np.array([0.0, 0.0, 1.0])
@@ -352,7 +352,7 @@ def play_honest(pool, seed, memory, gut, motor, task, rng, log=None):
                                      blank, way(up, P[k], pool.body))
                 rise = max(rise, float(v[2]))
                 if learned:
-                    motor.feel(x, "carry", th, 2 * float(np.clip(v[2] / 0.04, 0, 1)) - 1)
+                    motor.feel(x, "carry", th, motor_value("carry", ex, v, up, v[2] / 0.04))
                 if rise > 0.03:
                     break
         _read_structure(g, k, disp, first, rise)
@@ -361,7 +361,7 @@ def play_honest(pool, seed, memory, gut, motor, task, rng, log=None):
                 v, f, ex, x, th = go(k, "press", VERBS["press"], P[k] + d * PUSH, POKE, blank,
                                      way(d, P[k], pool.body))
                 if learned:
-                    motor.feel(x, "press", th, 2 * float(np.clip(v @ d / (0.8 * PUSH), 0, 1)) - 1)
+                    motor.feel(x, "press", th, motor_value("press", ex, v, d))
     for k in range(n_obj):                                            # 3. the verbs, on each thing
         if g.has("free", k):
             half = np.array([0.02, 0.02, max(P[k][2] - seen.under(P[k]), 0.01)])
@@ -381,7 +381,8 @@ def play_honest(pool, seed, memory, gut, motor, task, rng, log=None):
                         st.info = dict(way=w, verb=verb, goal=goal, reached=got, theta=th)
                         memory.write(st); gut.write(felt(gk, k, w, verb), 1.0 if got else -1.0)
                         if learned:
-                            motor.feel(x, verb, th, 2 * val - 1)
+                            motor.feel(x, verb, th, motor_value(verb, ex, v, Dg / max(d0, 1e-9),
+                                                                1 - dist / max(d0, 1e-9)))
         elif g.has("constrained", k):
             ax = np.asarray(g.axis[k], float)
             for d in (ax, -ax):
@@ -397,7 +398,7 @@ def play_honest(pool, seed, memory, gut, motor, task, rng, log=None):
                         st.info = dict(way=w, verb=verb, moved=moved, theta=th)
                         memory.write(st); gut.write(felt(g, k, w, verb), 2 * max(val, 0.0) - 1)
                         if learned:
-                            motor.feel(x, verb, th, 2 * max(val, 0.0) - 1)
+                            motor.feel(x, verb, th, motor_value(verb, ex, moved, d, val))
     if log:
         log(f"played in {task} (honest): " + "; ".join(g.describe()) + f"; {steps} steps")
     return g, steps
@@ -653,7 +654,8 @@ class MWMind:
     def motor_x(self, g, k, w, verb, fresh=True):
         """A try's felt situation for the motor gut (mw_motor.situation): the story's felt vector and the thing as seen."""
         from step1.external.mw_motor import situation
-        return situation(felt(g, k, w, verb, fresh), self.now.get("seen"), k, self.now.get("body", np.zeros(3)))
+        return situation([float(g.has(q, k)) for q in KINDS], w, verb, self.now.get("seen"), k,
+                         self.now.get("body", np.zeros(3)))
 
     def way_to(self, g, k, w, verb, fresh=True, remembered=()):
         """How to do `verb` on thing k now (mw_motor): a new way each time (MOTOR "random"), else the one the gut feels
@@ -1207,9 +1209,10 @@ class MWMind:
                 if behind_ or v > 0.5:                   # how it felt (a failed try is frustration); a side MU
                     self.gut.write(felt(g, k, w, verb, fresh=len(tried) == 1), 2 * v - 1,   # was only trying out
                                    MARK if bad else 1.0)                                    # is the thing's, not the verb's
-                if th_ is not None and self.motor is not None:   # ... and how it was done (a somatic marker on the way)
-                    self.motor.feel(self.motor_x(g, k, w, verb, fresh=len(tried) == 1), verb, th_, 2 * v - 1,
-                                    MARK if bad else 1.0)
+                if th_ is not None and self.motor is not None:   # ... and how it was done, felt by its contact
+                    from step1.external.mw_motor import motor_value    # events (a somatic marker on the way)
+                    mv = motor_value(verb, ex, x1 - x0, gdir[0], prog)
+                    self.motor.feel(self.motor_x(g, k, w, verb), verb, th_, mv, MARK if mv < 0 else 1.0)
                 if best_try is None or v > best_try[0]:
                     best_try = (v, st, verb, g, k, w, th_)
             still = 0                                    # after a failed try, let go and wait until things are still

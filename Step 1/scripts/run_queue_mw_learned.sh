@@ -54,7 +54,7 @@ $PY -c "import wandb, yaml" 2>/dev/null || uv pip install -q --python $PY wandb 
 [ "${NO_WB:-0}" = 1 ] || ( $PY scripts/wb_stream.py --name mw_learned --until $R/mwl_stage_MW.done $L $R/mwl_queue.log > $R/wb_stream_mwl.txt 2>&1 & )
 mark setup
 B=${BUILD_TASKS:+--train-tasks $BUILD_TASKS}; DT=${DEV_TASKS:+--tasks $DEV_TASKS}
-HON="MU_HONEST=1 MU_POKE_REPEATS=3"
+HON="MU_HONEST=1 MU_POKE_REPEATS=3 MU_PLAY_TRIALS=3"
 
 models() {  # name seed: the life's world and hand models, trained on its own recorded experience (GPU)
   local d=$L/data/$1 o=$L/models/$1 t

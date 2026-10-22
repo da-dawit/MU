@@ -88,6 +88,7 @@ class Executor:
         self.regrasps = np.zeros(E, int)           # times the thing slipped from the hand and was taken hold of again
         self.anchor = [None] * E; self.since = np.zeros(E, int)   # where the moved thing last gave, and since when
         self.d0 = np.full(E, np.nan)               # how far the thing was from the goal when the verb began
+        self.touched = np.zeros(E, bool)           # a pad has touched the bound thing (felt: mw_motor.motor_value)
 
     def _obj(self, ob, w, role):
         return ob["movable"][w, self.binding[role]]
@@ -113,6 +114,9 @@ class Executor:
                 continue
             verb, *roles = self.sentence[self.i[w]]
             a, end = getattr(self, "_" + verb)(ob, S, w, h[w], goal[w], *roles)
+            if S is not None and roles and roles[0] in self.binding and \
+                    S["touch_obj"][w, :2, self.binding[roles[0]]].max() > 0.05:
+                self.touched[w] = True
             if a[2] < -0.05:                                    # it means to go down (however gently)
                 self.wants_down[w] = True
             A[w] = a; self.t[w] += 1

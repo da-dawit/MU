@@ -8822,3 +8822,15 @@ off; with D also structure mapping lesioned, and MU's own explanations only.
 5. Learning how buys most: L > L_random by more than +0.2.
 6. If ML45 runs: at least 0.55 with each life's own models; the gut lesion below MU.
 
+**Amended before the run** (a check on the Mac: 8 training tasks, 3 development tasks × 2 goals, the first-run models):
+- **A motor act is felt by its contact events** (`mw_motor.motor_value`), not by whether the task moved forward.
+  - Before, a well-done press on a drawer poked the way it cannot go counted as a failure. Presses from behind then
+    felt no better than presses from the side (good 18% against 22%), and the check scored 10/18 against 15/18 for the
+    designed verbs.
+  - A press now feels good when the hand touched the thing and it gave the way it was pressed; a grasp, when the
+    pads closed on it and held it.
+- **The motor gut's similarity is the thing** (its kinds, its shape as seen, the way at half weight, the verb), not
+  the goal's relations.
+- **Play tries each verb toward each goal three times** (both arms).
+- With these, the check: learned 14/18, designed 15/18. Good presses now come mostly from behind and its neighbour.
+
