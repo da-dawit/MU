@@ -145,9 +145,13 @@ BRAKE_N = int(_os.environ.get("MU_BRAKE_N", "1"))   # the brake holds once "done
                                                   # ... and jumps that brought nothing are undone before
                                                   # evaluation: back to what it believed before jumping
 RELATE_LESION = _os.environ.get("MU_RELATE_LESION", "0") == "1"   # analogy without structure mapping (mw_relate)
-RELATE_PRIOR = _os.environ.get("MU_RELATE_PRIOR", "0") == "1"   # isomorphic thinking from the first episode: a free
-                                                 # thing is first brought where the goals of scenes like this one stood,
-                                                 # mapped onto this one (mw_relate), not only when MU is stuck
+RELATE_PRIOR = _os.environ.get("MU_RELATE_PRIOR", "0")   # isomorphic thinking from the first episode: a free thing
+                                                 # is brought where the goals of scenes like this one stood, mapped
+                                                 # onto this one (mw_relate), in turn with places seen: "1" every
+                                                 # episode anew (OBS 5.189: it misled); "2" each such place a
+                                                 # hypothesis tried once in the task, dropped if the thing cannot be
+                                                 # brought there (analogy proposes, experience disposes)
+HYP_GIVE_UP = 3                 # ... with "2": aims (REAIM steps each) at an analogy's place before it is dropped
 PLACES = _os.environ.get("MU_PLACES", "seen")   # where a free thing could go, at test time: "seen" (spots of what MU
                                                 # sees, mw_see), "learned" (the places that look like where things
                                                 # went, from the parent's pointing in practice), "sim" (imagined in a
@@ -784,19 +788,23 @@ class MWMind:
                 imp.before = max(imp.before, ep)                         # as much again
         imp.episode_end(ep, met, fs)
 
-    def places_for(self, pool, i, key, P, k):
+    def places_for(self, pool, i, key, P, k, feel=None):
         """Where free thing k could be put, from what MU sees of the scene (mw_see): the places that look most like
         where things go (when the parent has taught what places are for, PLACES "learned"), else spots of the reach,
         the most unusual surfaces first, and two in the air."""
         from step1.external.mw_see import seen_goals, LO, HI
         seen = self.seen[key]                                            # as MU saw the scene before acting
         first = []
-        if RELATE_PRIOR and self.explanations:                           # where the goals of scenes like this
+        if RELATE_PRIOR in ("1", "2") and self.explanations:            # where the goals of scenes like this
             from step1.external.mw_relate import Scene, analogies         # one stood, mapped onto this one, first
             sc = Scene.read(seen, k, body=pool.body)
             first = [p_ for p_, _, _ in analogies(sc, self.explanations, n=4, lesion=RELATE_LESION,
                                                    rng=np.random.default_rng(i + k))
                      if LO[0] <= p_[0] <= HI[0] and LO[1] <= p_[1] <= HI[1]]
+            if RELATE_PRIOR == "2" and feel is not None:                 # hypotheses already tried in this task
+                done_ = getattr(feel, "relate_done", set())                 # are not proposed again
+                first = [p_ for p_ in first if tuple(np.round(p_, 2)) not in done_]
+                feel.relate_hyp = getattr(feel, "relate_hyp", set()) | {tuple(np.round(p_, 2)) for p_ in first}
         def apart(got):                                                  # taken in turn with the places seen
             got = [q for q in got if all(np.linalg.norm(q - f) > 0.06 for f in first)]   # (analogy is not always
             out = []                                                     # nearer: a hole's "up" is seen, OBS 5.189)
@@ -859,7 +867,7 @@ class MWMind:
                     ax = np.asarray(g.axis[k], float)
                     cache[k] = [P[k] + ax * 0.15, P[k] - ax * 0.15, P[k] + ax * 0.3, P[k] - ax * 0.3]
                 elif g.has("free", k) and PLACES != "sim":                # where it could go, from what MU sees
-                    cache[k] = self.places_for(pool, i, key0, P, k)      # (mw_see: no simulator at test time)
+                    cache[k] = self.places_for(pool, i, key0, P, k, feel)   # (mw_see: no simulator at test time)
                 elif g.has("free", k) and _free(pool, i, k) is not None:  # (before OBS 5.181: imagined in a copy
                     cache[k] = own_goals(pool, i, k, np.random.default_rng(i + k), n=6)   # of the simulator)
                 else:
@@ -900,8 +908,12 @@ class MWMind:
 
         def explore(k):
             tr = tries_for(k); tgt = tr[state["j"] % len(tr)]               # the next place to try
-            if np.linalg.norm(_pos(u, k) - tgt) < 0.03:
-                state["j"] += 1; tgt = tr[state["j"] % len(tr)]
+            hyp = RELATE_PRIOR == "2" and tuple(np.round(tgt, 2)) in getattr(feel, "relate_hyp", set())
+            state["on"] = state.get("on", 0) + 1 if hyp else 0
+            if np.linalg.norm(_pos(u, k) - tgt) < 0.03 or (hyp and state["on"] > HYP_GIVE_UP):
+                if hyp:                                                  # an analogy's place, tried (reached, or
+                    feel.relate_done = getattr(feel, "relate_done", set()) | {tuple(np.round(tgt, 2))}   # the thing would
+                state["j"] += 1; state["on"] = 0; tgt = tr[state["j"] % len(tr)]               # not go): not again
             feel.explored[k] = feel.explored.get(k, 0) + REAIM
             return k, tgt
 
