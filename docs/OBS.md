@@ -8578,3 +8578,17 @@ models at the first run's recipe:
   scenes; the first run's pair, used in every result above, is at 50%.
 - The objects' motion is explained alike across seeds.
 - Training three times longer: 46 and 38% (the same seeds at the usual length: 50 and 38%). It does not help.
+
+**Follow-up on the same box** (08:46–09:05 UTC).
+- **The jump with end regret** (`MU_JUMP_REGRET=1`: jumps that brought nothing are undone before evaluation, back to
+  the beliefs from before the first jump), on the jump arm's five lives:
+  - 0.621 against the jump's 0.644: −0.023 [−0.034, −0.013], worse in 5 of 5 lives; −0.005 against full MU.
+  - handle-pull-side 0.41 (the jump 0.43, full MU 0.70): the false impasse's loss does not come from the beliefs
+    regret restores. Hammer 0.65 → 0.51. Off.
+- **Model variance.** Base lives 0 and 1 through the five new model pairs: 0.602 0.625 0.602 0.568 0.600 (life 0;
+  first-run pair 0.623) and 0.618 0.625 0.638 0.613 0.605 (life 1; first-run pair 0.648).
+  - A new model seed scores about 0.025 lower on average, and model seeds spread by about ±0.02, less than lives
+    (±0.05).
+  - The first-run pair, used in every number above, was chosen over a pair that read structure worse by an earlier
+    development gate (OBS 5.173). So the five-life ML45 0.633 is for that pair; with a model seed drawn fresh,
+    expect about 0.61.
