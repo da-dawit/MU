@@ -139,6 +139,9 @@ DONE_USE = _os.environ.get("MU_DONE_USE", "felt")   # what "done" (mw_done) is f
                                 # ... a task maybe done: some moment felt like done by the concept's own standard
                                 # (mw_done.Done.feels: SURE of the named experience near it, enough of it near)
 JUMP_REGRET = _os.environ.get("MU_JUMP_REGRET", "0") == "1"
+BRAKE_N = int(_os.environ.get("MU_BRAKE_N", "1"))   # the brake holds once "done" has been felt in this many
+                                                    # adaptation episodes (2: it must replicate, as a cause must for
+                                                    # insight; a one-off feeling of done does not stop a needed jump)
                                                   # ... and jumps that brought nothing are undone before
                                                   # evaluation: back to what it believed before jumping
 RELATE_LESION = _os.environ.get("MU_RELATE_LESION", "0") == "1"   # analogy without structure mapping (mw_relate)
@@ -820,6 +823,8 @@ class MWMind:
         key0 = tuple(np.round(P.ravel(), 2))
         if feel is not None:
             feel.key0 = key0                                             # (the scene, for what practice keeps)
+            if felt_reward:
+                feel.n_ep = getattr(feel, "n_ep", -1) + 1                # (adaptation episodes so far)
         if (PLACES != "sim" or MOTOR != "designed") and key0 not in self.seen:   # a new scene: look first
             from step1.external.mw_see import SeenMap                    # (mw_see: the depth view from above)
             self.seen[key0] = SeenMap.look(pool, i, things=P)
@@ -1007,7 +1012,8 @@ class MWMind:
                     if feel is not None:                                # how done the task has felt (analysis)
                         feel.done_felt = getattr(feel, "done_felt", []); feel.done_felt.append(pd)
                     if feel is not None and self.done.feels(x):         # it may be done already: the brake on
-                        feel.maybe_done = True                          # the MU jump (mw_jump)
+                        feel.done_eps = getattr(feel, "done_eps", set()); feel.done_eps.add(feel.n_ep)   # the jump
+                        feel.maybe_done = len(feel.done_eps) >= BRAKE_N     # (mw_jump), once it has replicated
                 elif not felt:
                     felt = self.done.feels(x)                           # alone: it feels like "done"
             if self.naming and info is not None and info["success"] > 0:
