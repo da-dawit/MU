@@ -9282,3 +9282,20 @@ On H_act's ten lives (honest, designed verbs, own models, structure felt while a
 - **H_act_jump:** the MU jump on (`MU_JUMP=1`; these minds never practised with it, so frames come in a fixed order).
   Prediction: within ±0.02 of H_act (OBS 5.184: +0.018 when practised with it).
 
+### 5.205 Insight under honest training: +0.061 in all ten lives (2026-10-23, box 98.191.113.12; the MU jump re-running)
+
+On H_act's ten lives (honest, designed verbs, own models, structure felt while acting), the development split:
+
+| comparison | means | difference (95% CI) | lives better |
+|---|---|---|---|
+| **insight on, against off** | 0.617 against 0.556 | **+0.061 [+0.050, +0.072]** | **10 of 10** |
+
+- Insight buys more under honest training than it did with play in a copy of the simulator (+0.025, OBS 5.184),
+  most in faucet-open (569 against 411 of 600), hammer (494 against 420) and pick-place-wall (248 against 179).
+  Understanding a lucky success by experiment matters more when nothing else knows the scene for MU.
+- **The MU jump:** six of ten lives crashed. With structure felt while acting, a thing believed constrained in one
+  episode can be felt free in the next. The jump kept its "end" frame, which then had no axis (`KeyError` in
+  `_jump`). A kept frame that no longer fits what the thing is felt to be is now dropped. All ten lives re-run with
+  the fix. The four that completed before it: +0.028 [+0.003, +0.055] (3 of 4); not reported as a result.
+- Prediction (OBS 5.204): insight at least +0.02 held.
+
