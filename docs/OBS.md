@@ -9124,6 +9124,12 @@ Per task (of 300, over lives):
   is quoted; patching their code and re-running is possible (about 4.5 h of box time).
 - Timing (for planning): RL² ran about 4,400 environment steps per second here, about 5.7 h for 90M steps with
   evaluations, beside MU's batteries.
+- **MAML-TRPO, fixed and restarted** (19:27 UTC). Its evaluation failed because two fields of the rollouts that
+  Meta-World's evaluation collects (`rnn_states`, `valids`) come out one-dimensional; MAML's MLP policy uses neither
+  (in training both are empty). One line in `MAMLTRPOWrapped.adapt` drops them:
+  `rollouts = rollouts._replace(rnn_states=None, valids=None)`. Nothing else of their code was changed. A test of
+  two iterations then evaluated cleanly (0.0 after one iteration, as expected), and the full run restarted: seed 1,
+  90M steps, evaluated every 22.5M, logged to W&B.
 
 ### 5.198 The gut and the parent with structure felt while acting; ML45 declared for four honest configurations (2026-10-23, box 98.191.113.12; the ML45 part written before its run)
 
