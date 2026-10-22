@@ -1,2 +1,0 @@
-# configuration: MU_NAMING=1 MU_JUMP=1 MU_DONE_USE=brake MU_PLAY_SEED=1300 MU_PRACTICE_SEED=2300 MU_PRACTICE_EPISODES=10; valence progress; goals 0..9; seeing through the simulator
-# played 70337 steps, practised 211350 steps in the all training tasks (1867 s)
