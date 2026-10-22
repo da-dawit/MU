@@ -119,22 +119,29 @@ dot is the true goal, shown to the reader, never to MU.*
       pick-place-wall 0.41 → 0.63, but handle-pull-side 0.70 → 0.43 (an impasse that was not real). A felt sense
       of "done", named by the parent, as a brake on it: +0.005, trading the two (`docs/OBS.md` 5.191).
   - **With motor skills learned in play** (how each verb is done, babbled and refined, felt into the gut by its
-    contact events; `docs/OBS.md` 5.190–5.192), five lives each:
-    - **the gut pays when it chooses how:** lesioned, MU loses 0.049 [0.016, 0.083] in every life (the same lesion
-      cost 0.003 with designed verbs);
+    contact events; `docs/OBS.md` 5.190–5.201), over ten lives with honest training:
+    - **the gut pays when it chooses how:** lesioned, MU loses 0.053 [0.030, 0.076], in 8 of 10 lives (the same
+      lesion cost 0.003 with designed verbs);
     - **the parent pays when it shows how:** a child with a third of the play, taught by a grown mind (its
-      stories, felt instances and felt ways), gains 0.063 [0.031, 0.095] in every life. It scores above a full-play
-      child alone;
-    - learned motor skills match the designed verbs (+0.014 [−0.018, +0.046]);
+      stories, felt instances and felt ways), gains 0.081 [0.059, 0.104] in 9 of 10 lives. It also beats a
+      child with three times its play (+0.052);
+    - learned motor skills come within about 0.03 of the designed verbs on the development split, and are much
+      better where an unusual way is needed (a button behind a wall: 272 against 125 of 300);
     - isomorphic thinking still buys nothing measurable: neither recalling stories by structure (−0.024), nor
       re-describing by analogy when stuck, nor guessing the goal by analogy from the start (−0.043; `docs/OBS.md`
       5.191).
   - **Nothing from the simulator in training:** play and practice experiment for real from the benchmark's resets,
-    and each life sees through models trained on its own experience (no model pair chosen). So far this costs 0.113
-    (0.513 against 0.626). About 0.075 of it is the new models, which are never sure of a scene; the rest is the
-    minds, mostly in handle-pull-side and hammer (`docs/OBS.md` 5.193). A fix is being tested.
-- **ML45's five never-seen test tasks** (Meta-World's meta-test protocol, ten goals each, nothing from the simulator
-  at test time): **0.633 over five lives** (0.593–0.653), each with its own play and practice (`docs/OBS.md` 5.184).
+    and each life sees through models trained on its own experience (no model pair chosen). MU now feels what each
+    thing is while acting (a drawer is felt to slide one way when pulled) instead of running experiments where its
+    models are unsure. With the designed verbs this scores 0.615 against the old pipeline's 0.626 (−0.011
+    [−0.039, +0.017]; `docs/OBS.md` 5.193–5.196).
+- **ML45's five never-seen test tasks with honest training** (nothing from the simulator in play, practice or test;
+  each life's own models; measured once, as declared in advance; `docs/OBS.md` 5.198–5.199), five lives each:
+  designed verbs **0.577**; a child with learned motor skills taught by a parent **0.505** (+0.065 [0.013, 0.117]
+  over the same child alone); box-close above zero for the first time (with learned motor skills). Re-run with
+  Meta-World+'s own code, RL² reaches 0.387 (their paper: 36.8%); MAML-TRPO is reported at 32.4%.
+- **ML45 with play and practice in a copy of the simulator** (the earlier pipeline): **0.633 over five lives**
+  (0.593–0.653), each with its own play and practice (`docs/OBS.md` 5.184).
   Insight buys +0.143 [+0.101, +0.188] there, in every life. Published meta-RL reaches about 0.40 after 50–400
   million steps; MU played and practised for about 250,000 per life. Earlier single-life runs: 0.50, 0.52 and 0.633
   (`docs/OBS.md` 5.173, 5.178, 5.181). Box-close is still 0 in every life.
