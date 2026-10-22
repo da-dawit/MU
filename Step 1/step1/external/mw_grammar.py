@@ -66,11 +66,14 @@ def _to(h, p, gain=GAIN):
 
 
 class Executor:
-    def __init__(self, sentence, binding, E=1, rests=False, via=None, side=None):
+    def __init__(self, sentence, binding, E=1, rests=False, via=None, side=None, theta=None, frame=None):
         """rests: the goal rests on something (MU imagined it: mw_probe.goal_relations), so a thing carried over is set
         down there until it is felt to rest, not held where the goal's point is. via: the point a thing carried around
-        passes on its way (mw_probe.detour)."""
+        passes on its way (mw_probe.detour). theta: how to do the verbs, learned in play (mw_motor; None: as designed),
+        with frame (3, 3): the body's directions at the thing (toward the arm's root, to its side, up)."""
         self.sentence, self.binding, self.E, self.rests = list(sentence), dict(binding), E, rests
+        self.theta = theta
+        self.F = None if frame is None else np.asarray(frame, float)
         self.via = None if via is None else np.asarray(via, float)
         self.side = None if side is None else np.asarray(side, float)   # press: the side the hand comes from (unit)
         self.zs = [[] for _ in range(E)]           # a thing's last heights while it is set down
@@ -172,19 +175,23 @@ class Executor:
 
     def _grasp(self, ob, S, w, h, goal, role):
         x = self._obj(ob, w, role); p = x[3:6]; a = np.zeros(4, np.float32)
-        above = p + np.array([0, 0, CLEAR])
+        if self.theta is not None and "off" in self.theta:              # learned: where the pads close, how high
+            c = p + np.asarray(self.theta["off"], float) @ self.F         # the hand comes over it (mw_motor)
+            above = c + np.array([0, 0, self.theta["clear"]])
+        else:
+            c = p + np.array([0, 0, 0.005]); above = p + np.array([0, 0, CLEAR])
         m = self.mode[w] or "over"
         if m == "over":
             a[0:3] = _to(h, above); a[3] = -1.0
-            if np.linalg.norm(h[0:2] - p[0:2]) < NEAR and abs(h[2] - above[2]) < 0.03:
+            if np.linalg.norm(h[0:2] - c[0:2]) < NEAR and abs(h[2] - above[2]) < 0.03:
                 m = "down"
         if m == "down":
-            low = p + np.array([0, 0, 0.005])
+            low = c
             a[0:3] = _to(h, low); a[3] = -1.0
             if h[2] - low[2] < 0.01 or self.still[w] >= 4:                 # there, or it stopped going down
                 m = "close"
         if m == "close":
-            a[0:3] = _to(h, p + np.array([0, 0, 0.005])); a[3] = 1.0
+            a[0:3] = _to(h, c); a[3] = 1.0
             self.mode[w] = m
             return a, self._touch(S, w, role) and ob["grip"][w] < 0.85
         self.mode[w] = m
@@ -206,12 +213,13 @@ class Executor:
         """Carry X to the goal from above: up until it is clear over the goal's height, across, then down onto it (a
         thing goes onto a shelf, or into a basket, from above)."""
         x = self._obj(ob, w, role); p = x[3:6]; a = np.zeros(4, np.float32); a[3] = 1.0
-        high = max(goal[2] + CLEAR, p[2]) if self.mode[w] in (None, "up") else self.z0[w]
+        lift = self.theta["lift"] if self.theta is not None and "lift" in self.theta else CLEAR   # (learned: mw_motor)
+        high = max(goal[2] + lift, p[2]) if self.mode[w] in (None, "up") else self.z0[w]
         m = self.mode[w] or "up"
         if m == "up":
             want = np.array([p[0], p[1], high])
-            if p[2] > goal[2] + CLEAR - 0.01:
-                m = "across"; self.z0[w] = max(goal[2] + CLEAR, p[2]); high = self.z0[w]
+            if p[2] > goal[2] + lift - 0.01:
+                m = "across"; self.z0[w] = max(goal[2] + lift, p[2]); high = self.z0[w]
         if m == "across":
             want = np.array([goal[0], goal[1], high])
             if np.linalg.norm(goal[0:2] - p[0:2]) < NEAR:
@@ -283,21 +291,28 @@ class Executor:
     def _press(self, ob, S, w, h, goal, role):
         x = self._obj(ob, w, role); a = np.zeros(4, np.float32); a[3] = 1.0
         d = goal - x[3:6]; n = np.linalg.norm(d); d = d / max(n, 1e-6)
-        side = self.side if self.side is not None else -d
-        start = x[3:6] + side * (0.03 if self.side is None else STANDOFF)   # by default: away from where it must go
+        th = self.theta if self.theta is not None and "side" in self.theta else None
+        if th is not None:                                      # learned (mw_motor): the side, how far, how high
+            from step1.external.mw_motor import side_world
+            side = side_world(th["side"], d); start = x[3:6] + side * th["stand"] + np.array([0, 0, th["dz"]])
+            over = th["clear"]
+        else:
+            side = self.side if self.side is not None else -d
+            start = x[3:6] + side * (0.03 if self.side is None else STANDOFF)   # by default: away from where it must go
+            over = CLEAR
         if self.floor[w] > 0:                                   # a low thing is pressed as low as the hand reaches
             start[2] = max(start[2], self.floor[w] + 0.002)
         m = self.mode[w] or "come"
-        below = d[2] > UP if self.side is None else side[2] < -0.5
+        below = (d[2] > UP if self.side is None else side[2] < -0.5) if th is None else side[2] < -0.5
         if m == "come" and below:                               # it must go up: come at it from below, never over it
-            back = start + side * CLEAR
+            back = start + side * over
             if self.floor[w] > 0:
                 back[2] = max(back[2], self.floor[w] + 0.002)
             a[0:3] = _to(h, back)
             if np.linalg.norm(h - back) < 0.015:
                 m = "in"
         elif m == "come":
-            a[0:3] = self._via(h, start, max(start[2], x[5]) + CLEAR)
+            a[0:3] = self._via(h, start, max(start[2], x[5]) + over)
             if np.linalg.norm(h[0:2] - start[0:2]) < 0.015 and (abs(h[2] - start[2]) < 0.015 or self.still[w] >= 4):
                 m = "press"
         if m == "in":                                           # along the way, until the hand meets it
@@ -315,7 +330,7 @@ class Executor:
             elif np.linalg.norm(moved) > 0.005 and float(moved @ d) > 0:
                 d = moved / np.linalg.norm(moved)
             a[0:3] = _to(h, x[3:6] + d * 0.03)
-            past = d if self.side is None else -self.side          # through it, from where the hand came
+            past = (d if self.side is None else -self.side) if th is None else -side   # through it, from where it came
             if float((h - x[3:6]) @ past) > 0.01:              # the hand slipped past it: come at it again
                 m = "come"; self.t0[w] = None
         self.mode[w] = m

@@ -20,7 +20,7 @@ import numpy as np                                                              
 
 DEV_TEST = ['assembly-v3', 'button-press-v3', 'button-press-wall-v3', 'disassemble-v3', 'faucet-open-v3', 'hammer-v3',
             'handle-pull-side-v3', 'pick-out-of-hole-v3', 'pick-place-wall-v3', 'stick-push-v3']   # seed 2026, 2026-10-20
-SWITCHES = ("MU_LESION", "MU_NO_PLAY", "MU_NO_PRACTICE", "MU_PARENT", "MU_PARENT_REFER", "MU_NAMING", "MU_DONE", "MU_JUMP", "MU_JUMP_MEMORY", "MU_JUMP_REGRET", "MU_DONE_USE", "MU_RELATE_LESION", "MU_RELATE_PRIOR", "MU_EXPLAIN", "MU_PLACES", "MU_GOAL_PLACES", "MU_PLAY_SEED", "MU_PRACTICE_SEED", "MU_PRACTICE_EPISODES", "MU_GUT_LOCAL", "MU_POINT", "MU_SIDES", "MU_FELT_STALL", "MU_AROUND_FIX", "MU_SATISFY", "MU_PATTERN", "MU_FEEL_RECENT", "MU_INSIGHT", "MU_INSIGHT_DOUBT", "MU_EVAL_SEARCH", "MU_REMEMBER", "MU_SEARCH_DOWN", "MU_SEARCH_HOLD", "MU_SEARCH_KEEP", "MU_REGRASP", "MU_AROUND_DONE", "MU_AROUND_KEEP", "MU_REAL_EXPERIMENT", "MU_TARGETED", "MU_TOUCH_WAY", "MU_FEEL_LEVEL", "MU_FEEL_TURN", "MU_FEEL_CELLS", "MU_FEEL_TWO", "MU_AROUND",
+SWITCHES = ("MU_LESION", "MU_NO_PLAY", "MU_NO_PRACTICE", "MU_PARENT", "MU_PARENT_REFER", "MU_NAMING", "MU_DONE", "MU_JUMP", "MU_JUMP_MEMORY", "MU_JUMP_REGRET", "MU_DONE_USE", "MU_RELATE_LESION", "MU_RELATE_PRIOR", "MU_EXPLAIN", "MU_MOTOR", "MU_HONEST", "MU_PLAY_TRIALS", "MU_LIFT_TRIES", "MU_POKE_REPEATS", "MU_PLACES", "MU_GOAL_PLACES", "MU_PLAY_SEED", "MU_PRACTICE_SEED", "MU_PRACTICE_EPISODES", "MU_GUT_LOCAL", "MU_POINT", "MU_SIDES", "MU_FELT_STALL", "MU_AROUND_FIX", "MU_SATISFY", "MU_PATTERN", "MU_FEEL_RECENT", "MU_INSIGHT", "MU_INSIGHT_DOUBT", "MU_EVAL_SEARCH", "MU_REMEMBER", "MU_SEARCH_DOWN", "MU_SEARCH_HOLD", "MU_SEARCH_KEEP", "MU_REGRASP", "MU_AROUND_DONE", "MU_AROUND_KEEP", "MU_REAL_EXPERIMENT", "MU_TARGETED", "MU_TOUCH_WAY", "MU_FEEL_LEVEL", "MU_FEEL_TURN", "MU_FEEL_CELLS", "MU_FEEL_TWO", "MU_AROUND",
             "MU_STORY", "MU_END")
 _MIND = None
 
@@ -36,9 +36,18 @@ def build(path, valence, train="dev", only=None):
         from step1.external import mu_story as MS
         from step1.external.mu_gut import Gut
         mem, gut, n = MS.StoryMemory(), Gut(bandwidth=0.5), 0
-    else:
-        mem, gut, n = MM.grow(dev_train, seed=int(os.environ.get("MU_PLAY_SEED", "1000")))
-    mind = MM.MWMind(mem, gut, valence=valence)
+    motor = None
+    if MM.MOTOR != "designed":                                         # how to do the verbs, learned in play
+        from step1.external.mw_motor import Motor                     # (mw_motor)
+        motor = Motor()
+    rec = None
+    if os.environ.get("MU_RECORD"):                                    # this life's experience, written down for
+        from collections import defaultdict                            # its own world and hand models (mw_record)
+        from step1.external.mw_record import Record
+        rec = defaultdict(Record)
+    if os.environ.get("MU_NO_PLAY") != "1":
+        mem, gut, n = MM.grow(dev_train, seed=int(os.environ.get("MU_PLAY_SEED", "1000")), motor=motor, recorder=rec)
+    mind = MM.MWMind(mem, gut, valence=valence); mind.motor = motor
     parent = None
     if os.environ.get("MU_PARENT"):                                    # a grown MU answers the child's calls
         from step1.external.mw_parent import MWParent                  # while it practises (mw_parent)
@@ -46,12 +55,19 @@ def build(path, valence, train="dev", only=None):
     naming = os.environ.get("MU_NAMING") == "1"                        # the parent says "done!" (mw_done)
     ps = 0 if os.environ.get("MU_NO_PRACTICE") == "1" else \
         MM.practice(mind, dev_train, seed=int(os.environ.get("MU_PRACTICE_SEED", "2000")), parent=parent,
-                    episodes=int(os.environ.get("MU_PRACTICE_EPISODES", "10")), naming=naming)   # (scarce: fewer)
+                    episodes=int(os.environ.get("MU_PRACTICE_EPISODES", "10")), naming=naming,   # (scarce: fewer)
+                    recorder=rec)
+    if rec is not None:
+        os.makedirs(os.environ["MU_RECORD"], exist_ok=True)
+        for task, r in rec.items():
+            for n_obj, d in r.arrays().items():
+                np.savez_compressed(os.path.join(os.environ["MU_RECORD"], f"{task}__{n_obj}obj.npz"), **d)
     if parent is not None:
         print(f"# the parent answered {parent.calls} calls, showed stories of {len(parent.shown)} tasks, "
               f"shared {parent.referred} felt instances", flush=True)
     pickle.dump((mind.memory, mind.gut, mind.felt_success, dict(done=mind.done, jumps=mind.jumps,
-                                                                 own_explanations=mind.own_explanations)), open(path, "wb"))
+                                                                 own_explanations=mind.own_explanations,
+                                                                 motor=mind.motor)), open(path, "wb"))
     return n, ps
 
 
@@ -89,6 +105,7 @@ def meta_test(job):
     if os.environ.get("MU_DONE", "1") == "1":
         m.done = extra.get("done")                      # what "done" feels like, taught by the parent (mw_done)
     m.jumps = copy.deepcopy(extra.get("jumps"))         # the felt memory of its own jumps (mw_jump), if it has one
+    m.motor = copy.deepcopy(extra.get("motor"))         # how it does its verbs, learned in play (mw_motor)
     who = os.environ.get("MU_EXPLAIN", "parent")         # where goals stood (mw_relate): shown by the parent, or
     m.explanations = (list(extra.get("explanations") or []) if who in ("parent", "both") else []) + \
         (list(extra.get("own_explanations") or []) if who in ("own", "both") else [])   # as MU understood them itself

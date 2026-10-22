@@ -8778,3 +8778,47 @@ off; with D also structure mapping lesioned, and MU's own explanations only.
 3. D > D_own: the parent's pointing buys +0.01 to +0.03.
 4. On ML45 with D, box-close above 0 in at least 2 of 5 lives (unchanged).
 
+### 5.190 Pre-registered: the learned-motor battery (2026-10-22, written before the box run)
+
+**Why** (ADR-E73):
+- play used a copy of the simulator;
+- the verbs' motor parameters were designed;
+- the model pair was chosen;
+- the gut and analogy only ranked verbs MU tries anyway.
+
+**What changed:**
+- **Honest play** (`mw_mind.play_honest`). MU looks, pokes each thing each way and tries to lift it, then tries its
+  verbs toward places it sees. Every try starts from the benchmark's reset and every step is counted. Practice's
+  experiments are real (`ProbeReal`).
+- **Learned motor skills** (`mw_motor`). How each verb is done is babbled and refined in play, and felt into a motor
+  gut; in a task the gut chooses. Before play the parameters are drawn from wide ranges, none centred on the designed
+  values.
+- Rehearsed on the Mac: with the designed values given as parameters, carry-over does exactly what the designed verb
+  did (0.89 of the way in 101 steps). 6 of 12 random grasps carried a puck most of the way. Honest play finds a puck
+  free and liftable, and a drawer constrained along its axis and not liftable.
+
+**Arms** (five lives, own play and practice, the development split at 20 goals per life):
+
+| arm | play and practice | verbs | models |
+|---|---|---|---|
+| L | honest | learned | its own (trained on its recorded experience, seed = life) |
+| L_gut | L's minds, the gut lesioned | the best recalled story's way | its own |
+| L_analogy | L's minds, analogy lesioned | learned | its own |
+| L_random | L's minds | a new way every try (the floor) | its own |
+| H | honest | designed | L's of the same life |
+
+**Gates (fixed in advance, non-inferiority at −0.03, pooled 95% CI over lives × goals):**
+1. H against the seeds battery's base lives (play in a copy of the simulator, designed verbs, the chosen model pair).
+2. Then L against H.
+3. Only if both pass: ML45's five test tasks × 10 goals on L45's lives (all 45 training tasks), each through its own
+   models: MU, and the gut lesioned.
+
+**Predictions:**
+1. H ≈ base, from −0.04 to +0.01: fresh models cost about 0.025 (OBS 5.184); honest play itself is about neutral.
+2. L ≈ H, from −0.03 to +0.03: better where a thing is held by a handle (assembly, hammer, disassemble), worse at
+   first touch elsewhere.
+3. **The gut buys something now:** L > L_gut by +0.03 to +0.10.
+4. Analogy: L > L_analogy by +0.01 to +0.05 (uncertain).
+5. Learning how buys most: L > L_random by more than +0.2.
+6. If ML45 runs: at least 0.55 with each life's own models; the gut lesion below MU.
+

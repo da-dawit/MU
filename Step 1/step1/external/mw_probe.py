@@ -292,11 +292,12 @@ class ProbeReal:
     ORDER = (0, 4, 1, 5, 2, 6, 3, 7, 8)          # opposite level pushes in pairs, then down
     FEW = (0, 4, 2, 6, 8)                        # targeted: +x, -x, +y, -y, and down (a thing on a vertical path)
 
-    def __init__(self, n_obj, dirs=8, steps=160, doubt=None, base=None):
+    def __init__(self, n_obj, dirs=8, steps=160, doubt=None, base=None, how=None):
         """doubt: {thing: {"kind": bool, "lift": bool}}, what MU's models were unsure of (mw_imagine.probe_learned):
         only that is tested (a lift, or four pushes), each group from the clean start of an episode, and `base` (the
         imagined graph) keeps the rest. Without it, every experiment of probe_world, chained."""
         self.n, self.steps, self.base = n_obj, steps, base
+        self.how = how            # how(k, verb, d, p) -> (theta, frame): the way to press or grasp, learned (mw_motor)
         D = [np.array([math.cos(2 * math.pi * j / dirs), math.sin(2 * math.pi * j / dirs), 0.0]) for j in range(dirs)]
         self.D = D + [np.array([0.0, 0.0, -1.0])]
         if doubt == "all":                       # everything tested again (models can be wrong and sure):
@@ -319,7 +320,11 @@ class ProbeReal:
 
     def _act(self, pool, i, k, sentence, goal, steps, budget, sense):
         u = pool.envs[i].unwrapped; pos = lambda: np.asarray(u._get_pos_objects())[3 * k:3 * k + 3].copy()
-        p0 = pos(); ex = Executor(sentence, {"target": k}); first = None; n = 0
+        p0 = pos(); th = F = None
+        if self.how is not None:                                           # with learned motor skills
+            d = np.asarray(goal, float) - p0; d = d / max(np.linalg.norm(d), 1e-9)
+            th, F = self.how(k, "press" if sentence[0][0] == "press" else "carry", d, p0)
+        ex = Executor(sentence, {"target": k}, theta=th, frame=F); first = None; n = 0
         O, S = pool._last[i]
         while n < min(steps, budget):
             Og = O.copy(); Og[0, MO.GOAL] = goal                           # the executor's view: its own target

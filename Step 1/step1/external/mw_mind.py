@@ -150,6 +150,18 @@ PLACES = _os.environ.get("MU_PLACES", "seen")   # where a free thing could go, a
                                                 # went, from the parent's pointing in practice), "sim" (imagined in a
                                                 # copy of the simulator: before OBS 5.181, not honest)
 RESTS = {"goal_level", "goal_raised", "goal_sunken", "goal_inside"}   # the goal rests on something: set things down
+MOTOR = _os.environ.get("MU_MOTOR", "designed")   # how the verbs are done: "designed" (mw_grammar's constants),
+                                                  # "learned" (in play, by felt trial and error, and chosen by the
+                                                  # gut: mw_motor, OBS 5.190), "random" (a new way every try: the floor)
+HONEST = _os.environ.get("MU_HONEST", "0") == "1"   # play and practice with nothing from the simulator's insides:
+                                                    # MU looks (mw_see), experiments for real, and starts each try
+                                                    # from the benchmark's reset (play_honest); without models,
+                                                    # practice's experiments are real too (see)
+PLAY_TRIALS = int(_os.environ.get("MU_PLAY_TRIALS", "2"))   # honest play: tries of each verb toward each goal
+LIFT_TRIES = int(_os.environ.get("MU_LIFT_TRIES", "6"))     # ... tries to lift a thing before it is unliftable
+POKE = 100                      # ... steps of a poke, each way, to see what a thing is
+POKE_REPEATS = int(_os.environ.get("MU_POKE_REPEATS", "0"))   # ... and how many more times each thing is poked
+                                # every way (recorded for the world models, which learn imagination from pokes: OBS 5.173)
 
 
 def _frame(p, body):
@@ -270,14 +282,142 @@ def play(pool, worlds, memory=None, gut=None, task=None, log=None, seed=0):
     return memory, gut, steps
 
 
-def grow(tasks, seed=1000, memory=None, gut=None, log=None, recorder=None):
+def _seen_fmap(seen):
+    """What MU saw from above as a felt map (mw_felt.FeltMap): the height at every spot, so the goal's relations are
+    read as touch reads them (mw_felt.felt_goal_relations)."""
+    from step1.external.mw_felt import FeltMap
+    f = FeltMap(); X, Y = np.meshgrid(seen.xs, seen.ys, indexing="ij")
+    f.P = np.stack([X.ravel(), Y.ravel()], 1); f.H = seen.H.ravel().astype(float).copy()
+    return f
+
+
+def _try_real(pool, k, sentence, goal, steps, theta=None, F=None, rests=False):
+    """One try for real, from the benchmark's reset, every step counted (honest play). Returns the thing's
+    displacement, the steps, its first motion (mw_probe.FIRST), and the executor."""
+    from step1.external.mw_probe import FIRST
+    u = pool.envs[0].unwrapped; p0 = _pos(u, k); first = None; n = 0
+    ex = Executor(sentence, {"target": k}, rests=rests, theta=theta, frame=F); O, S = pool._last[0]
+    while n < steps and not (ex.done[0] or ex.stuck[0]):
+        Og = O.copy(); Og[0, MO.GOAL] = goal
+        A = ex.act(MO.objects(Og, S, n_obj=pool.layout.n_obj), S)
+        O, R, d, info, S = pool.step_one(0, A[0]); n += 1
+        dd = _pos(u, k) - p0
+        if first is None and np.linalg.norm(dd) > FIRST:
+            first = dd.copy()
+        if d:
+            break
+    dd = _pos(u, k) - p0
+    return dd, n, (dd if first is None else first), ex
+
+
+def play_honest(pool, seed, memory, gut, motor, task, rng, log=None):
+    """Reward-free play in one scene with nothing from the simulator's insides (OBS 5.190). Every try starts from the
+    benchmark's reset and every step is counted. Returns the scene's structure and the steps.
+    1. MU looks (mw_see: the depth view from above).
+    2. It pokes each thing each way (8 around, and down), and tries to lift it: what moved, which ways, whether it
+       rose (mw_probe's rules read the structure).
+    3. It tries its verbs on each thing: a free thing toward places it sees (the most unusual surfaces, places in the
+       air), a constrained thing along its axis, both ways. The goal's relations are read from what it saw.
+    With learned motor skills (`motor`), every try's way is babbled (mw_motor) and felt; else the verbs as designed."""
+    from step1.external.mw_see import SeenMap, seen_goals
+    from step1.external.mw_felt import felt_goal_relations
+    from step1.external.mw_probe import PUSH, _read_structure
+    from step1.external.mu_probe import SceneGraph
+    from step1.external.mw_motor import frame, situation
+    n_obj = pool.layout.n_obj; u = pool.envs[0].unwrapped; steps = 0
+    pool.reset([seed]); P = np.stack([_pos(u, j) for j in range(n_obj)]) if n_obj else np.zeros((0, 3))
+    seen = SeenMap.look(pool, 0, things=P); fmap = _seen_fmap(seen); g = SceneGraph(n_obj); blank = SceneGraph(n_obj)
+    D = [np.array([math.cos(2 * math.pi * j / 8), math.sin(2 * math.pi * j / 8), 0.0]) for j in range(8)] + \
+        [np.array([0.0, 0.0, -1.0])]
+    learned = motor is not None
+
+    def go(k, verb, sentence, target, steps_, g_, w_, rests=False, fresh=True):
+        nonlocal steps
+        pool.reset([seed]); F = frame(P[k], pool.body)
+        x = situation(felt(g_, k, w_, verb, fresh), seen, k, pool.body)
+        th = motor.babble(x, verb, rng) if learned else None
+        v, n, f, ex = _try_real(pool, k, sentence, target, steps_, th, F, rests); steps += n
+        return v, f, ex, x, th
+    for k in range(n_obj):                                            # 2. what each thing is
+        disp, first, rise = [], [], 0.0
+        for d in D:
+            v, f, ex, x, th = go(k, "press", VERBS["press"], P[k] + d * PUSH, POKE, blank, way(d, P[k], pool.body))
+            disp.append(v); first.append(f)
+            if learned:
+                motor.feel(x, "press", th, 2 * float(np.clip(v @ d / (0.8 * PUSH), 0, 1)) - 1)
+        if any(np.linalg.norm(v) > 0.3 * PUSH for v in disp):
+            for t in range(LIFT_TRIES if learned else 1):
+                up = np.array([0.0, 0.0, 1.0])
+                v, f, ex, x, th = go(k, "carry", [("grasp", "target"), ("lift", "target")], P[k] + up * 0.1, 150,
+                                     blank, way(up, P[k], pool.body))
+                rise = max(rise, float(v[2]))
+                if learned:
+                    motor.feel(x, "carry", th, 2 * float(np.clip(v[2] / 0.04, 0, 1)) - 1)
+                if rise > 0.03:
+                    break
+        _read_structure(g, k, disp, first, rise)
+        for r in range(POKE_REPEATS):                                 # (poked again: experience for the models)
+            for d in D:
+                v, f, ex, x, th = go(k, "press", VERBS["press"], P[k] + d * PUSH, POKE, blank,
+                                     way(d, P[k], pool.body))
+                if learned:
+                    motor.feel(x, "press", th, 2 * float(np.clip(v @ d / (0.8 * PUSH), 0, 1)) - 1)
+    for k in range(n_obj):                                            # 3. the verbs, on each thing
+        if g.has("free", k):
+            half = np.array([0.02, 0.02, max(P[k][2] - seen.under(P[k]), 0.01)])
+            for goal in seen_goals(seen, k, rng, n=GOALS):
+                rel, _ = felt_goal_relations(fmap, P[k], half, goal); gk = with_goal(g, k, rel)
+                Dg = goal - P[k]; w = way(Dg / max(np.linalg.norm(Dg), 1e-9), P[k], pool.body)
+                d0 = float(np.linalg.norm(Dg))
+                for verb, sentence in VERBS.items():
+                    if verb == "carry_around":
+                        continue
+                    for t in range(PLAY_TRIALS):
+                        v, f, ex, x, th = go(k, verb, sentence, goal, GOAL_STEPS, gk, w, rests=RESTS & set(rel) != set())
+                        dist = float(np.linalg.norm(goal - (P[k] + v))); got = dist < REACHED
+                        val = 1.0 if got else 0.5 * float(np.clip(1 - dist / max(d0, 1e-9), 0, 1))
+                        st = MS.Story(gk, roles={"target": k}, sentence=sentence, valence=val,
+                                      source=f"{task} (play, honest)")
+                        st.info = dict(way=w, verb=verb, goal=goal, reached=got, theta=th)
+                        memory.write(st); gut.write(felt(gk, k, w, verb), 1.0 if got else -1.0)
+                        if learned:
+                            motor.feel(x, verb, th, 2 * val - 1)
+        elif g.has("constrained", k):
+            ax = np.asarray(g.axis[k], float)
+            for d in (ax, -ax):
+                w = way(d, P[k], pool.body)
+                for verb, sentence in VERBS.items():
+                    if verb == "carry_around":
+                        continue
+                    for t in range(PLAY_TRIALS):
+                        moved, f, ex, x, th = go(k, verb, sentence, P[k] + d * TRY, TRY_STEPS, g, w)
+                        val = float(np.clip(moved @ d / DONE, -1, 1))
+                        st = MS.Story(g, roles={"target": k}, sentence=sentence, valence=val,
+                                      source=f"{task} (play, honest)")
+                        st.info = dict(way=w, verb=verb, moved=moved, theta=th)
+                        memory.write(st); gut.write(felt(g, k, w, verb), 2 * max(val, 0.0) - 1)
+                        if learned:
+                            motor.feel(x, verb, th, 2 * max(val, 0.0) - 1)
+    if log:
+        log(f"played in {task} (honest): " + "; ".join(g.describe()) + f"; {steps} steps")
+    return g, steps
+
+
+def grow(tasks, seed=1000, memory=None, gut=None, log=None, recorder=None, motor=None, honest=None):
     """Reward-free play in one scene of each task, a scene MU is never tested in (`seed`). Returns the memory, the gut
     and the steps play took. recorder: an mw_record.Record that writes every step down."""
     from step1.external.mw_pool import MWPool
-    steps = 0
+    steps = 0; honest = HONEST if honest is None else honest
+    memory = memory if memory is not None else MS.StoryMemory()
+    gut = gut if gut is not None else Gut(bandwidth=0.5)
     for j, task in enumerate(tasks):
-        pool = MWPool(1, task, seed=seed); pool.recorder = recorder; pool.reset([seed])
-        memory, gut, n = play(pool, [0], memory, gut, log=log, seed=seed + j); steps += n; pool.close()
+        pool = MWPool(1, task, seed=seed); pool.recorder = recorder[task] if isinstance(recorder, dict) else recorder
+        pool.reset([seed])
+        if honest:
+            _, n = play_honest(pool, seed, memory, gut, motor, task, np.random.default_rng(seed + j), log=log)
+        else:
+            memory, gut, n = play(pool, [0], memory, gut, log=log, seed=seed + j)
+        steps += n; pool.close()
     return memory, gut, steps
 
 
@@ -296,7 +436,8 @@ def practice(mind, tasks, seed=2000, episodes=10, log=None, recorder=None, paren
         mind.done = Done()
     mind.naming = naming
     for j, task in enumerate(tasks):
-        pool = MWPool(1, task, seed=seed + j, goal_hidden=True); pool.recorder = recorder; pool.reset([seed + j])
+        pool = MWPool(1, task, seed=seed + j, goal_hidden=True); pool.reset([seed + j])
+        pool.recorder = recorder[task] if isinstance(recorder, dict) else recorder
         pool.hold_task(); feel = None; mind.gut_mark = len(mind.gut.v)   # what is felt from here on is first hand
         if parent is not None and POINT:                     # a parent who knows what it wants shows where
             told = pool.envs[0].unwrapped._target_pos.copy()
@@ -377,6 +518,9 @@ class MWMind:
         self.own_explanations = []          # ... and as MU itself understood them in practice (insight), no parent
         self.seen = {}                      # what MU has seen of each scene (mw_see.SeenMap), by scene
         self.naming = False                 # practising now with the parent there to say "done!"
+        self.motor = None                   # how MU does its verbs, learned in play (mw_motor), with MOTOR "learned"
+        self.now = {}                       # the scene MU is acting in: what it saw, where its body is (mw_motor)
+        self.rng = np.random.default_rng(0)
 
     def see(self, pool, i):
         """The scene's structure: remembered if MU has met this scene before (the same things in the same places);
@@ -387,6 +531,12 @@ class MWMind:
         key = tuple(np.round(np.asarray(u._get_pos_objects())[:3 * pool.layout.n_obj], 2))   # (not the task's name)
         if key in self.scenes:
             return self.scenes[key]
+        if self.models is None and HONEST:                   # honest, without models: experiment for real, in the
+            from step1.external.mw_probe import ProbeReal     # episodes' own steps, knowing nothing meanwhile
+            from step1.external.mu_probe import SceneGraph
+            blank = SceneGraph(pool.layout.n_obj)
+            self.probing.setdefault(key, ProbeReal(pool.layout.n_obj, doubt="all", base=blank, how=self._how(pool)))
+            return blank
         if self.models is None:
             g = probe_world(pool, i)
         else:
@@ -396,12 +546,26 @@ class MWMind:
             if not sure and REAL_EXPERIMENT == "honest":     # unsure: experiment for real, in the episodes'
                 from step1.external.mw_probe import ProbeReal    # own steps (live runs it), imagined meanwhile:
                 self.probing.setdefault(key, ProbeReal(pool.layout.n_obj, doubt=doubt if TARGETED == "doubt" else
-                                                       "all" if TARGETED == "all" else None, base=g))
+                                                       "all" if TARGETED == "all" else None, base=g,
+                                                       how=self._how(pool)))
                 return g
             if not sure and REAL_EXPERIMENT == "1":          # unsure: try it for real, and pay for it
                 g = probe_world(pool, i); self.real_probes += 1; self.real_steps += g.steps; self.debt += g.steps
         self.scenes[key] = g
         return g
+
+    def _how(self, pool):
+        """For experiments done for real (mw_probe.ProbeReal): how to press or grasp, with learned motor skills (None:
+        as designed). The thing's kind is not known yet."""
+        if MOTOR == "designed":
+            return None
+        from step1.external.mu_probe import SceneGraph
+        from step1.external.mw_motor import frame as _mframe
+
+        def how(k, verb, d, p):
+            th = self.way_to(SceneGraph(pool.layout.n_obj), k, way(d, p, pool.body), verb)
+            return th, _mframe(p, pool.body)
+        return how
 
     def press_side(self, key, d, tried):
         """The side to press a thing from, a motor schema's parameter learned by trial and error on this thing (key:
@@ -440,7 +604,7 @@ class MWMind:
         """One sentence per verb, best first. A verb's sentence comes from the story that best maps onto object k by
         structure, weighed by how well it went and by purpose (its way against the goal's way w); the gut's feeling
         about the verb here is added."""
-        best = {}
+        best, per = {}, {}
         for st in self.memory.stories:
             if st.valence < self.good or "verb" not in st.info:
                 continue
@@ -455,11 +619,22 @@ class MWMind:
             sc, verb = fit * st.valence * purpose, st.info["verb"]
             if verb not in best or sc > best[verb][0]:
                 best[verb] = (sc, st)
+            if MOTOR != "designed":                      # the ways the best recalled stories were done
+                per.setdefault(verb, []).append((sc, st.info.get("theta")))
         if not best:                                     # an impasse: no story maps. Every verb, on its record in
             for verb, sentence in VERBS.items():         # play alone, and the gut decides (math/19 §2.4 step 6)
                 vals = [st.valence for st in self.memory.stories if st.info.get("verb") == verb] or [0.0]
                 st = MS.Story(g, roles={"target": k}, sentence=sentence, valence=float(np.mean(vals)), source="impasse")
                 st.info = dict(way=w, verb=verb); best[verb] = (0.1 * st.valence, st)
+        if MOTOR != "designed" and k is not None:       # how to do each verb here (mw_motor): the gut chooses
+            for verb, (sc, st) in list(best.items()):
+                if verb not in ("press", "carry", "carry_over"):
+                    continue
+                rem = [th for _, th in sorted(per.get(verb, []), key=lambda r: -r[0])[:3]]
+                th = self.way_to(g, k, w, verb, fresh, rem)
+                st2 = MS.Story(st.graph, roles=dict(st.roles), sentence=list(st.sentence), valence=st.valence,
+                               source=st.source)
+                st2.info = dict(st.info, theta=th); best[verb] = (sc, st2)
         out = []
         for verb, (sc, st) in best.items():
             x = felt(g, k, w, verb, fresh)
@@ -474,6 +649,22 @@ class MWMind:
             v, near = float(v[0]), float(min(1.0, mass[0]))
             out.append((sc + (MARK * v * near if v < 0 else self.gut_w * v * near), st))
         return sorted(out, key=lambda x: -x[0])
+
+    def motor_x(self, g, k, w, verb, fresh=True):
+        """A try's felt situation for the motor gut (mw_motor.situation): the story's felt vector and the thing as seen."""
+        from step1.external.mw_motor import situation
+        return situation(felt(g, k, w, verb, fresh), self.now.get("seen"), k, self.now.get("body", np.zeros(3)))
+
+    def way_to(self, g, k, w, verb, fresh=True, remembered=()):
+        """How to do `verb` on thing k now (mw_motor): a new way each time (MOTOR "random"), else the one the gut feels
+        best among the remembered ways and new ones (lesioned: the best recalled story's way)."""
+        from step1.external.mw_motor import Motor
+        if self.motor is None:
+            self.motor = Motor()
+        if MOTOR == "random":
+            return Motor.sample(verb, self.rng)
+        return self.motor.choose(self.motor_x(g, k, w, verb, fresh), verb, self.rng, remembered=remembered,
+                                 lesion="gut" in LESION)
 
     def attempt(self, pool, i, O=None, budget=500, watch=None):
         """One episode of the task in world i, from its reset, as the benchmark sets it (see the module's docstring),
@@ -627,9 +818,10 @@ class MWMind:
         key0 = tuple(np.round(P.ravel(), 2))
         if feel is not None:
             feel.key0 = key0                                             # (the scene, for what practice keeps)
-        if PLACES != "sim" and key0 not in self.seen:                    # a new scene: look before acting
+        if (PLACES != "sim" or MOTOR != "designed") and key0 not in self.seen:   # a new scene: look first
             from step1.external.mw_see import SeenMap                    # (mw_see: the depth view from above)
             self.seen[key0] = SeenMap.look(pool, i, things=P)
+        self.now = dict(seen=self.seen.get(key0), body=pool.body)
         probed = key0 in self.probing and felt_reward            # (things moved before MU acts: no fair test)
         if key0 in self.probing and felt_reward:                 # experiments under way: go on with them first
             pr = self.probing[key0]
@@ -949,8 +1141,14 @@ class MWMind:
             side, behind_ = self.press_side((scene, k), gdir[0], sides_tried) if verb == "press" and k is not None \
                 and SIDES_ON else (None, True)
             manner = None if behind_ else side                      # behind: the press as it always was
+            th_ = st.info.get("theta") if MOTOR != "designed" and k is not None else None   # how (mw_motor)
+            if th_ is not None:
+                from step1.external.mw_motor import frame as _mframe
+                F_ = _mframe(_pos(u, k), pool.body); manner = None
+            else:
+                F_ = None
             ex = Executor(st.sentence, {"target": k} if k is not None else {}, rests=RESTS & set(rel) != set(),
-                          via=via_[0], side=manner)
+                          via=via_[0], side=manner, theta=th_, frame=F_)
             S = {key: x[None] for key, x in pool.sense_one(i).items()}
             x0 = _pos(u, k) if k is not None else O[0, 0:3].copy(); since = 0; moved_on = False; r_try = -np.inf
             while t < budget and not (ex.stuck[0] or (won and stop)):
@@ -973,7 +1171,8 @@ class MWMind:
                         goal = goal2; situation(who, goal)
                         if ex.done[0]:
                             ex = Executor(st.sentence, {"target": k} if k is not None else {},
-                                          rests=RESTS & set(rel) != set(), via=via_[0], side=manner)
+                                          rests=RESTS & set(rel) != set(), via=via_[0], side=manner, theta=th_,
+                                          frame=F_)
                 if ex.done[0] and stop and not won and since >= REAIM - 1:
                     nxt = search_next() if search_next is not None else None
                     if nxt is None:
@@ -983,7 +1182,7 @@ class MWMind:
                     if SEARCH_HOLD and k is not None and sent[0][0] == "grasp" and ex._touch(S, 0, "target"):
                         sent = [("carry", "target")]                 # still in the hand: just move it there
                     ex = Executor(sent, {"target": k} if k is not None else {},
-                                  rests=RESTS & set(rel) != set(), via=via_[0], side=manner)
+                                  rests=RESTS & set(rel) != set(), via=via_[0], side=manner, theta=th_, frame=F_)
             if moved_on:
                 continue
             x1 = _pos(u, k) if k is not None else O[0, 0:3]
@@ -1008,8 +1207,11 @@ class MWMind:
                 if behind_ or v > 0.5:                   # how it felt (a failed try is frustration); a side MU
                     self.gut.write(felt(g, k, w, verb, fresh=len(tried) == 1), 2 * v - 1,   # was only trying out
                                    MARK if bad else 1.0)                                    # is the thing's, not the verb's
+                if th_ is not None and self.motor is not None:   # ... and how it was done (a somatic marker on the way)
+                    self.motor.feel(self.motor_x(g, k, w, verb, fresh=len(tried) == 1), verb, th_, 2 * v - 1,
+                                    MARK if bad else 1.0)
                 if best_try is None or v > best_try[0]:
-                    best_try = (v, st, verb, g, k, w)
+                    best_try = (v, st, verb, g, k, w, th_)
             still = 0                                    # after a failed try, let go and wait until things are still
             while k is not None and not (won and stop) and t < budget and still < 3:
                 x_before = _pos(u, k)
@@ -1024,11 +1226,11 @@ class MWMind:
             if stop is False and who != "hand" and (not ex.stuck[0] or felt_won):
                 round_ = round_[:-1]                     # it went: keep to this approach for the next aim
         if STORY == "last" and last is not None and k is not None and who != "hand":
-            best_try = (v, last, tried[-1], g, k, w)                 # (ablation: the last try, as before 5.166)
+            best_try = (v, last, tried[-1], g, k, w, last.info.get("theta"))   # (ablation: the last try, before 5.166)
         if best_try is not None:                                    # the attempt becomes a story: its best try
-            v_, st_, verb_, g_, k_, w_ = best_try
+            v_, st_, verb_, g_, k_, w_, th_b = best_try
             st = MS.Story(g_, roles={"target": k_}, sentence=list(st_.sentence), valence=v_,
                           source=f"{pool.task} world {i}")
-            st.info = dict(way=w_, verb=verb_, moved=_pos(u, k_) - P0[k_]); self.memory.write(st)
+            st.info = dict(way=w_, verb=verb_, moved=_pos(u, k_) - P0[k_], theta=th_b); self.memory.write(st)
         return dict(success=won, first=first, steps=t, tried=tried, target=k, who=who, goal=goal, graph=g.describe(),
                     scene=g, imagined=g.steps, placed=placed, analog=last.source if last is not None else "", way=w)

@@ -2184,3 +2184,29 @@ positive on one configuration (+0.050 [−0.017, +0.120]).
    and lesioned separately.
 3. **ML45's test runs only through the gate** in OBS 5.183, on the kept configuration's five lives.
 4. Box: `launch_mw_seeds.sh` + `watch_mw_seeds.sh`. CPU only: about 120 core-hours, about 1¾ h on 128 cores, ≥128 GB.
+
+## ADR-E73 — Nothing from the simulator in training; motor skills learned in play; each life sees through its own models (2026-10-22)
+
+**Context:** OBS 5.184 and 5.188, and three objections a reviewer would raise. First, play ran its experiments in a
+copy of the simulator: saving and restoring the physics, and lowering things at places to find surfaces. Second, the
+verbs' motor parameters were designed. Third, the model pair used everywhere was chosen by a development gate (about
+0.025 above a fresh seed). Also, the gut and analogy ranked three or four verbs that MU tries anyway, so they could not
+matter.
+
+**Decision:**
+1. **Honest play** (`MU_HONEST=1`, `mw_mind.play_honest`). MU looks (the depth view, mw_see), pokes each thing each
+   way and tries to lift it, and tries its verbs toward places it sees. Every try starts from the benchmark's reset
+   and every step is counted. Without models, practice's experiments are real too (`mw_probe.ProbeReal`).
+2. **Learned motor skills** (`MU_MOTOR=learned`, `mw_motor`). The grammar of contact events stays innate: reach,
+   close on what both pads touch, carry what is held, let go. How each verb is done is learned in play, by babbling
+   and refining, and felt into a motor gut:
+   - where a grasp closes and how high the hand comes over;
+   - which side a press comes from, how far off it starts and how high it pushes;
+   - how high a thing is carried over.
+   In a task the gut chooses the way among the remembered ones and new ones, and a way that failed here is marked.
+   The gut and analogy now choose in a space too large to try exhaustively.
+3. **Each life sees through models trained on its own recorded experience** (model seed = life). No pair is chosen.
+4. **Gates (OBS 5.190):** non-inferiority at −0.03, pooled over five lives. First honest play against the old
+   pipeline, then learned motor skills against the designed verbs. ML45 runs only if both pass.
+5. Box: `launch_mw_learned.sh` + `watch_mw_learned.sh`. CPU for lives and tests, the GPU for each life's models.
+

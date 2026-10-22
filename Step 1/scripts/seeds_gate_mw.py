@@ -3,7 +3,8 @@
 
 Files pair by their seed suffix (_s0.._s4); within a pair, goals pair by task and goal. Prints each life's two scores,
 the pooled difference with a 95% paired bootstrap CI over (life, task, goal) units, and the life-level mean difference
-with its range. With --gate, exits 0 only when the pooled CI lies above zero (the gate fixed in advance).
+with its range. With --gate, exits 0 only when the pooled CI lies above zero (the gate fixed in advance); with
+--margin m as well, when it lies above -m (B no worse than A by more than m: a non-inferiority gate).
 """
 import argparse, glob, re, sys
 
@@ -28,6 +29,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--a", required=True); ap.add_argument("--b", required=True)
     ap.add_argument("--gate", action="store_true")
+    ap.add_argument("--margin", type=float, default=0.0)
     a = ap.parse_args()
     A = {seed_of(p): p for p in glob.glob(a.a)}; B = {seed_of(p): p for p in glob.glob(a.b)}
     seeds = sorted(set(A) & set(B))
@@ -53,7 +55,7 @@ def main():
           f"difference {d.mean():+.3f}, 95% CI [{lo:+.3f}, {hi:+.3f}]; per life {ld.mean():+.3f} "
           f"(min {ld.min():+.3f}, max {ld.max():+.3f}, better in {int((ld > 0).sum())} of {len(ld)})")
     if a.gate:
-        sys.exit(0 if lo > 0 else 1)
+        sys.exit(0 if lo > -a.margin else 1)
 
 
 if __name__ == "__main__":

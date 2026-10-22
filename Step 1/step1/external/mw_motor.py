@@ -1,0 +1,201 @@
+"""How MU does what its verbs say, learned in play by felt trial and error (OBS 5.190). MU is Dawit Chun's idea.
+
+  how = Motor()                                         # the mind's, for life
+  th = how.babble(x, verb, rng)                         # in play: a new way, or one near the best felt so far
+  th = how.choose(x, verb, rng, remembered=[...])       # in a task: the way that feels best here (the gut)
+  ex = Executor(sentence, binding, theta=th, frame=frame(p, body))
+  how.feel(x, verb, th, value, weight)                  # after the try: how it went
+  x = situation(felt_x, seen, k, body)                  # a thing as MU sees it, and the try's felt situation
+
+**Innate, as in an infant:** the grammar of contact events (reach, close the hand on what both pads touch, carry what
+is held, let go: Johansson & Flanagan 2009), and the felt events that end a verb (it was dropped, it would not go, the
+coming knocked it the wrong way).
+
+**Learned:** how to do each verb on each kind of thing, in the body's terms at the thing (toward the arm's root, to its
+side, up):
+- grasp (before carry, carry over): where the pads close against the thing's point, and how high above that the hand
+  comes before going down;
+- press: which side the hand comes from (eight around the way the thing must go, from below, from above), how far
+  from the thing it starts, how high against the thing's point it pushes, and how high it travels over things on its
+  way there;
+- carry over: how high over the goal the thing is carried across.
+
+Before play nothing is known. The parameters are drawn from wide ranges: a reach lands within a few centimetres of
+the thing, and any side, height and clearance may be tried. None of the ranges is centred on what the designed verbs
+used. Every try is felt: where it lies (the thing as seen, the way it had to go, the verb, the parameters) and how it
+went.
+
+**Babbling, then refining (play).** A way at random, or one near the way that has felt best on things like this, a
+little changed (Thorndike's trial and error; motor babbling: von Hofsten 2004).
+
+**Choosing (a task).** Candidates are the ways remembered with the stories analogy recalls, the ways that went best
+on things like this, and a few new ones. The gut picks the one that feels best; a way that failed here is felt
+MARK times as strongly (a somatic marker), so the next try is done differently. Lesioned (MU_LESION=gut), MU takes
+the way of the best recalled story, or a new one at random.
+"""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+
+from step1.external.mu_gut import Gut
+
+OFF = 0.03            # a grasp's pads close within this of the thing's point, each way (m)
+OFF_Z = (-0.02, 0.04)  # ... and this low or high against it (m)
+CLEAR = (0.02, 0.12)  # the hand comes this high over the grasp point, or over things on a press's way (m)
+STAND = (0.01, 0.07)  # a press starts this far from the thing (m)
+DZ = (-0.03, 0.04)    # ... this high against the thing's point (m)
+LIFT = (0.02, 0.14)   # a thing carried over goes this high over the goal (m)
+SIDES = 10            # a press comes from one of 8 sides around the way, from below (8), or from above (9)
+EXPLORE = 0.35        # in play: the share of tries that are new ways rather than refinements
+SPREAD = 0.3          # a refinement changes each parameter by this share of its range (s.d.)
+BANDWIDTH = 0.5       # the motor gut's felt space: ways this far apart feel alike
+GRASPS = ("carry", "carry_over", "carry_around")
+
+
+def side_vector(j):
+    """Side j in the press's own terms: (behind, across, up), behind meaning away from where the thing must go."""
+    if j == 8:
+        return np.array([0.0, 0.0, -1.0])
+    if j == 9:
+        return np.array([0.0, 0.0, 1.0])
+    a = 2 * math.pi * j / 8
+    return np.array([math.cos(a), math.sin(a), 0.0])
+
+
+def side_world(j, d):
+    """Side j as a world direction (unit), for a thing that must go the way d."""
+    v = side_vector(j)
+    if j >= 8:
+        return v
+    b = -np.array([d[0], d[1], 0.0]); n = np.linalg.norm(b)
+    b = b / n if n > 1e-6 else np.array([0.0, -1.0, 0.0])               # (straight up or down: behind is toward me)
+    c = np.array([-b[1], b[0], 0.0])
+    return v[0] * b + v[1] * c
+
+
+def frame(p, body):
+    """The body's directions at p: toward the arm's root (on the table), to its side, up."""
+    t = np.asarray(body, float) - np.asarray(p, float); t[2] = 0.0
+    t = t / max(np.linalg.norm(t), 1e-9)
+    return np.stack([t, np.array([-t[1], t[0], 0.0]), np.array([0.0, 0.0, 1.0])])
+
+
+def features(verb, th):
+    """Where a way of doing `verb` lies in the felt space (10,)."""
+    f = np.zeros(10)
+    if th is None:
+        return f
+    if verb in GRASPS:
+        f[0:3] = np.asarray(th["off"], float) / OFF; f[3] = th["clear"] / 0.05
+        if verb == "carry_over":
+            f[9] = th["lift"] / 0.05
+    elif verb == "press":
+        f[4:7] = side_vector(th["side"]) * 1.5; f[7] = th["stand"] / 0.03; f[8] = th["dz"] / 0.03
+        f[3] = th["clear"] / 0.05
+    return f
+
+
+def situation(x, seen, k, body):
+    """A try's felt situation: the story's felt vector x (the thing's kind, the goal's, the way, the verb), and the
+    thing as seen from above: how far it reaches toward the arm and across, and how high it stands."""
+    if seen is None:
+        return np.concatenate([np.asarray(x, float), np.zeros(3)])
+    start, under, foot = seen.thing(k); F = frame(start, body)
+    ext = [float(np.ptp(foot @ F[0][:2])) if len(foot) > 1 else 0.0, float(np.ptp(foot @ F[1][:2])) if len(foot) > 1
+           else 0.0, max(float(start[2]) - under, 0.0)]
+    return np.concatenate([np.asarray(x, float), np.asarray(ext) / 0.05])
+
+
+class Motor:
+    def __init__(self):
+        self.gut = Gut(bandwidth=BANDWIDTH, cap=60000)
+        self.tried = []                    # (situation, verb, way, felt value)
+
+    def __len__(self):
+        return len(self.tried)
+
+    @staticmethod
+    def sample(verb, rng):
+        """A new way of doing `verb`, from the wide ranges."""
+        u = lambda r: float(rng.uniform(*r))
+        if verb in GRASPS:
+            th = dict(off=np.array([rng.uniform(-OFF, OFF), rng.uniform(-OFF, OFF), u(OFF_Z)]), clear=u(CLEAR))
+            if verb == "carry_over":
+                th["lift"] = u(LIFT)
+            return th
+        if verb == "press":
+            return dict(side=int(rng.integers(SIDES)), stand=u(STAND), dz=u(DZ), clear=u(CLEAR))
+        return None
+
+    @staticmethod
+    def perturb(verb, th, rng, s=SPREAD):
+        """A way near th: each parameter changed a little (a press's side, now and then, to a neighbour)."""
+        th = {k_: (v.copy() if isinstance(v, np.ndarray) else v) for k_, v in th.items()}
+        cl = lambda v, r: float(np.clip(v + rng.normal(0, s * (r[1] - r[0])), *r))
+        if verb in GRASPS:
+            th["off"] = np.array([np.clip(th["off"][0] + rng.normal(0, s * 2 * OFF), -OFF, OFF),
+                                  np.clip(th["off"][1] + rng.normal(0, s * 2 * OFF), -OFF, OFF),
+                                  cl(th["off"][2], OFF_Z)])
+            th["clear"] = cl(th["clear"], CLEAR)
+            if verb == "carry_over":
+                th["lift"] = cl(th.get("lift", np.mean(LIFT)), LIFT)
+        elif verb == "press":
+            if th["side"] < 8 and rng.random() < s:
+                th["side"] = int((th["side"] + rng.choice([-1, 1])) % 8)
+            th["stand"] = cl(th["stand"], STAND); th["dz"] = cl(th["dz"], DZ); th["clear"] = cl(th["clear"], CLEAR)
+        return th
+
+    def _x(self, x, verb, th):
+        return np.concatenate([np.asarray(x, float), features(verb, th)])
+
+    def best_near(self, x, verb, n=4):
+        """The ways that went best on things like this (situation x), best first."""
+        if not self.tried:
+            return []
+        rows = [(s_, th, v) for s_, vb, th, v in self.tried if vb == verb and v > 0]
+        if not rows:
+            return []
+        S = np.stack([r[0] for r in rows]); x = np.asarray(x, float)
+        if S.shape[1] != len(x):
+            return []
+        w = np.exp(-((S - x[None]) ** 2).sum(1) / (2 * BANDWIDTH ** 2)) * np.array([r[2] for r in rows])
+        order = np.argsort(-w)[:n]
+        return [rows[j][1] for j in order if w[j] > 1e-3]
+
+    def babble(self, x, verb, rng, explore=EXPLORE):
+        """In play: a new way, or one near a way that has felt best on things like this."""
+        best = self.best_near(x, verb, n=3)
+        if not best or rng.random() < explore:
+            return self.sample(verb, rng)
+        return self.perturb(verb, best[int(rng.integers(len(best)))], rng)
+
+    def value(self, x, verb, ths):
+        """How each way feels here: the gut's value times its confidence, a bad feeling weighing MARK times."""
+        from step1.external.mu_mind import MARK
+        X = np.stack([self._x(x, verb, th) for th in ths])
+        v, mass, _ = self.gut.value(X); near = np.minimum(mass, 1.0)
+        return np.where(v < 0, MARK * v * near, v * near)
+
+    def choose(self, x, verb, rng, remembered=(), new=8, lesion=False):
+        """In a task: the way to do `verb` that feels best (see the module's docstring)."""
+        remembered = [th for th in remembered if th is not None]
+        if lesion:                                         # no felt values: the best recalled story's way, or new
+            return remembered[0] if remembered else self.sample(verb, rng)
+        cands = remembered + self.best_near(x, verb, n=4)
+        cands += [self.perturb(verb, c, rng, s=0.15) for c in cands[:2]] + [self.sample(verb, rng) for _ in range(new)]
+        if not cands:
+            return None
+        score = self.value(x, verb, cands)
+        known = np.array([1e-6 * (len(cands) - j) for j in range(len(cands))])   # ties: remembered ways first
+        return cands[int(np.argmax(score + known))]
+
+    def feel(self, x, verb, th, v, w=1.0):
+        """A try felt: its situation, the verb, the way, and how it went (v in [-1, 1])."""
+        if th is None:
+            return
+        self.gut.write(self._x(x, verb, th), float(v), float(w)); self.tried.append((np.asarray(x, float), verb, th,
+                                                                                       float(v)))
+        if len(self.tried) > 60000:
+            del self.tried[: len(self.tried) - 60000]

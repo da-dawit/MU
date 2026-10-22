@@ -61,13 +61,25 @@ class Gut:
         self.X.append(np.asarray(x, np.float64)); self.v.append(float(v)); self.w.append(float(w))
         if len(self.v) > self.cap:                                    # the oldest, weakest go first
             k = int(np.argmin(self.w[: len(self.w) // 2])); del self.X[k], self.v[k], self.w[k]
+        self._stack = None
+
+    def __getstate__(self):
+        d = dict(self.__dict__); d.pop("_stack", None)              # (saved and copied without the cache)
+        return d
+
+    def _arrays(self):
+        """The instances as arrays, kept until the next write (the same numbers, without re-stacking every call)."""
+        st = getattr(self, "_stack", None)
+        if st is None or len(st[1]) != len(self.v):
+            st = self._stack = (np.stack(self.X), np.asarray(self.v), np.asarray(self.w))
+        return st
 
     def value(self, X):
         """Gut value (n,), and its confidence: (kernel mass (n,), agreement (n,))."""
         X = np.atleast_2d(np.asarray(X, np.float64))
         if not self.v:
             z = np.zeros(len(X)); return z, z, z
-        M = np.stack(self.X); v = np.asarray(self.v); w = np.asarray(self.w)
+        M, v, w = self._arrays()
         d2 = ((X[:, None, :] - M[None]) ** 2).sum(-1)
         k = w[None] * np.exp(-d2 / (2 * self.bw ** 2))
         mass = k.sum(1)
