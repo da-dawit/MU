@@ -9337,3 +9337,36 @@ jump, taught by a parent), ten lives each, the development split, structure felt
 
 **Prediction:** each part's removal costs at least +0.02, paired over ten lives.
 
+### 5.208 The night's end: the whole honest MU on seven lives; the baselines' evaluations from W&B; the box stopped (2026-10-23)
+
+The box (98.191.113.12) stopped answering by 01:20 UTC, most likely with its credits spent (Dawit: "keep running
+until we use up all credits"). Every result that finished was pulled to the Mac or logged to W&B first.
+- **Lost:** lives 7–9 of the whole MU (cut off mid-run), and OBS 5.207's ablation table (it waited for those lives and
+  never started).
+- **The whole honest MU** (OBS 5.206's PJ_act: parent-taught, learned motor skills, the gut, insight, the jump),
+  seven lives:
+
+| comparison (seven lives) | means | difference (95% CI) | lives better |
+|---|---|---|---|
+| PJ_act against the old pipeline | 0.642 against 0.620 | +0.022 [−0.006, +0.051] | 6 of 7 |
+| PJ_act against P_act (the jump's share in the whole) | 0.642 against 0.639 | +0.003 [−0.016, +0.022] | 5 of 7 |
+| PJ_act against H_act_jump (designed verbs, no parent) | 0.642 against 0.637 | +0.005 [−0.023, +0.033] | 4 of 7 |
+
+  Prediction 1 of OBS 5.206 (the jump adds at least +0.01 to the parent's children) did not hold. Prediction 2 (at
+  least +0.02 above the old pipeline) holds in the mean but not in the interval, with seven lives.
+
+**The baselines, as W&B logged their evaluations** (ML45's test tasks, 45 goals each, single seed, Meta-World+'s
+paper-era code; MAML with OBS 5.197's one-line fix):
+
+| method | 22.5M steps | 45M | 67.5M |
+|---|---|---|---|
+| RL² | 0.387 | 0.373 | 0.293 |
+| MAML-TRPO | 0.467 | (the box stopped at 37M) | |
+
+- Per task, RL² solves door-unlock (1.00 at 22.5M) and never bin-picking (0.00).
+- MAML solves both door tasks (1.00, 1.00) and neither bin-picking nor box-close.
+- Both runs fluctuate (RL² 0.39 → 0.29), as single seeds do. Meta-World+'s ten-seed numbers (RL² 36.8%, MAML 32.4%)
+  stay the reference.
+- MU with honest training: 0.577 (designed verbs) and 0.505 (parent-taught learned motor skills), at 10 goals per
+  task.
+

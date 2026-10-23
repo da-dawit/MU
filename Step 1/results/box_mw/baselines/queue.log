@@ -1,0 +1,16 @@
+13:51:41 installed 
+13:54:29 trial done (300 s each)
+14:07:13 running: seeds 1 2 3
+14:08:51 maml_trpo seed 2 FAILED
+14:08:51 maml_trpo seed 1 FAILED
+14:08:59 rl2 seed 1 FAILED
+14:08:59 rl2 seed 2 FAILED
+14:09:19 maml_trpo seed 3 FAILED
+14:09:27 rl2 seed 3 FAILED
+14:09:27 all done
+14:12:53 installed 
+14:13:09 trial done: 
+14:15:51 trial done: exit 1 after 109 s exit 1 after 118 s 
+17:01:56 running: seeds 1
+18:16:24 maml_trpo seed 1 FAILED
+19:27:09 maml_trpo seed 1 restarted with the evaluation fix (rnn_states, valids dropped)
