@@ -92,6 +92,9 @@ STRUCTURE = _os.environ.get("MU_STRUCTURE", "probe")   # how MU comes to know wh
 BOUT = 0.015                    # ... a bout of motion: the thing went this far in one go (m)
 BOUTS = 3                       # ... and this many bouts, all along one line, make it constrained (if they disagree: free)
 ALIGN = 0.9                     # ... along one line: each bout within this cosine of the common axis
+SEEN_CLEAR = _os.environ.get("MU_SEEN_CLEAR", "0") == "1"   # a thing carried over goes above the highest thing MU
+                                                           # sees under its way (a bin's rim, a wall), not only above
+                                                           # the goal (mw_see.SeenMap.path_top, OBS 5.209)
 UNSURE = _os.environ.get("MU_UNSURE", "experiment")   # with learned models, unsure of a scene: "experiment" (as
                                                        # REAL_EXPERIMENT says), or "free": no experiment; a thing is
                                                        # constrained or fixed only if 4 of 5 believable members say so,
@@ -549,6 +552,7 @@ class MWMind:
         self.motor = None                   # how MU does its verbs, learned in play (mw_motor), with MOTOR "learned"
         self.now = {}                       # the scene MU is acting in: what it saw, where its body is (mw_motor)
         self.rng = np.random.default_rng(0)
+        self.trace = None                   # a list to record every try into (analysis, figures), or None
 
     def see(self, pool, i):
         """The scene's structure: remembered if MU has met this scene before (the same things in the same places);
@@ -1191,6 +1195,7 @@ class MWMind:
         g, k, w, placed, rel = g0, None, None, 0, {}
         best_try = None                                              # (worth, story, verb, g, k, w) of the best try
         via_ = [None]                                                # the way around, when there is one
+        over_ = [None]                                               # what a carried thing must pass over (SEEN_CLEAR)
         gdir = [np.zeros(3)]; sides_tried = []                       # the goal's direction; press sides tried
         if scene is None:
             scene = tuple(np.round(np.asarray(u._get_pos_objects())[:3 * pool.layout.n_obj], 2))
@@ -1214,6 +1219,10 @@ class MWMind:
                 rel, n_ = {}, 0
             placed += n_; g = with_goal(g0, k, rel)
             via_[0] = None
+            seen_ = self.now.get("seen")
+            if SEEN_CLEAR and seen_ is not None:                     # the highest thing seen in its way, cleared
+                half_ = max(float(p[2]) - seen_.under(p), 0.01)
+                over_[0] = seen_.path_top(p, goal_) + half_ + 0.02
         situation(who, goal)
         while t < budget and not (won and stop):
             if who == "hand":                                       # the goal is the hand's own: go there
@@ -1246,7 +1255,8 @@ class MWMind:
             else:
                 F_ = None
             ex = Executor(st.sentence, {"target": k} if k is not None else {}, rests=RESTS & set(rel) != set(),
-                          via=via_[0], side=manner, theta=th_, frame=F_)
+                          via=via_[0], side=manner, theta=th_, frame=F_,
+                          over_z=over_[0])
             S = {key: x[None] for key, x in pool.sense_one(i).items()}
             x0 = _pos(u, k) if k is not None else O[0, 0:3].copy(); since = 0; moved_on = False; r_try = -np.inf
             while t < budget and not (ex.stuck[0] or (won and stop)):
@@ -1270,7 +1280,7 @@ class MWMind:
                         if ex.done[0]:
                             ex = Executor(st.sentence, {"target": k} if k is not None else {},
                                           rests=RESTS & set(rel) != set(), via=via_[0], side=manner, theta=th_,
-                                          frame=F_)
+                                          frame=F_, over_z=over_[0])
                 if ex.done[0] and stop and not won and since >= REAIM - 1:
                     nxt = search_next() if search_next is not None else None
                     if nxt is None:
@@ -1280,7 +1290,8 @@ class MWMind:
                     if SEARCH_HOLD and k is not None and sent[0][0] == "grasp" and ex._touch(S, 0, "target"):
                         sent = [("carry", "target")]                 # still in the hand: just move it there
                     ex = Executor(sent, {"target": k} if k is not None else {},
-                                  rests=RESTS & set(rel) != set(), via=via_[0], side=manner, theta=th_, frame=F_)
+                                  rests=RESTS & set(rel) != set(), via=via_[0], side=manner, theta=th_, frame=F_,
+                          over_z=over_[0])
             if moved_on:
                 continue
             x1 = _pos(u, k) if k is not None else O[0, 0:3]
@@ -1298,6 +1309,9 @@ class MWMind:
             else:                                                    # believes the goal is got there; it did not fail
                 v = 1.0 if known else 0.0 if ex.stuck[0] else float(np.clip(prog, 0.0, 1.0))
                 bad = ex.stuck[0] and not known
+            if self.trace is not None:                   # (analysis: every try, as it went)
+                self.trace.append(dict(verb=verb, theta=th_, events=list(ex.events[0]), prog=float(prog), v=float(v),
+                                       who=who, won=bool(won), t=t, touched=bool(ex.touched[0])))
             if k is not None and who != "hand":
                 if side is not None:                     # how pressing this thing from that side went (its own)
                     sides_tried.append(side)

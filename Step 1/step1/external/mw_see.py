@@ -104,6 +104,12 @@ class SeenMap:
                 return u
         return self.height(p[0], p[1])
 
+    def path_top(self, a, b, step=0.01):
+        """The highest surface seen under the straight way from a to b (in plan): what a thing carried along it must
+        pass over (the things MU can move left out, as in the view)."""
+        a, b = np.asarray(a, float)[:2], np.asarray(b, float)[:2]; n = max(2, int(np.linalg.norm(b - a) / step) + 1)
+        return max(self.height(*(a + (b - a) * t)) for t in np.linspace(0.0, 1.0, n))
+
     def height(self, x, y):
         """The seen height at (x, y)."""
         a = int(np.clip(np.round((x - LO[0]) / STEP), 0, len(self.xs) - 1))

@@ -52,6 +52,10 @@ BUMP = 0.03           # coming to a thing pushed it this much farther from the g
 UP = 0.3              # a press whose way rises more than this comes at the thing from below (a lever lifted)
 STANDOFF = 0.045      # a press from a chosen side starts this far from the thing's point, on that side (m)
 REGRASP = os.environ.get("MU_REGRASP", "0") == "1"   # a held thing that slips from the hand is taken hold of again
+FELT_DESCENT = os.environ.get("MU_FELT_DESCENT", "0") == "1"   # a learned grasp goes on down past its learned point
+                                                    # until the hand is felt to stop (on the thing, or below it), as a
+                                                    # hand lowered for a cup goes on until it meets it (OBS 5.209)
+DEEPER = 0.05         # ... at most this far below the learned point (m)
 REGRASPS = 2          # ... at most this many times in one try
 SET = 0.05            # set down, a thing is lowered toward this far below the goal's point, until it rests (m)
 SETTLED = 8           # ... and it rests when it has not gone 2 mm lower in this many steps
@@ -66,7 +70,7 @@ def _to(h, p, gain=GAIN):
 
 
 class Executor:
-    def __init__(self, sentence, binding, E=1, rests=False, via=None, side=None, theta=None, frame=None):
+    def __init__(self, sentence, binding, E=1, rests=False, via=None, side=None, theta=None, frame=None, over_z=None):
         """rests: the goal rests on something (MU imagined it: mw_probe.goal_relations), so a thing carried over is set
         down there until it is felt to rest, not held where the goal's point is. via: the point a thing carried around
         passes on its way (mw_probe.detour). theta: how to do the verbs, learned in play (mw_motor; None: as designed),
@@ -74,6 +78,8 @@ class Executor:
         self.sentence, self.binding, self.E, self.rests = list(sentence), dict(binding), E, rests
         self.theta = theta
         self.F = None if frame is None else np.asarray(frame, float)
+        self.over_z = over_z        # carried over, a thing goes at least this high (what MU sees in its way: mw_see)
+        self.held_at = [None] * E   # where a felt descent stopped (the grasp closes there)
         self.via = None if via is None else np.asarray(via, float)
         self.side = None if side is None else np.asarray(side, float)   # press: the side the hand comes from (unit)
         self.zs = [[] for _ in range(E)]           # a thing's last heights while it is set down
@@ -189,13 +195,16 @@ class Executor:
             a[0:3] = _to(h, above); a[3] = -1.0
             if np.linalg.norm(h[0:2] - c[0:2]) < NEAR and abs(h[2] - above[2]) < 0.03:
                 m = "down"
+        felt = FELT_DESCENT and self.theta is not None and "off" in self.theta
         if m == "down":
-            low = c
+            low = c - np.array([0, 0, DEEPER]) if felt else c                # (felt: on until the hand stops)
+            if felt and self.floor[w] > 0:
+                low[2] = max(low[2], self.floor[w] + 0.002)
             a[0:3] = _to(h, low); a[3] = -1.0
             if h[2] - low[2] < 0.01 or self.still[w] >= 4:                 # there, or it stopped going down
-                m = "close"
+                m = "close"; self.held_at[w] = h.copy() if felt else None
         if m == "close":
-            a[0:3] = _to(h, c); a[3] = 1.0
+            a[0:3] = _to(h, self.held_at[w] if self.held_at[w] is not None else c); a[3] = 1.0
             self.mode[w] = m
             return a, self._touch(S, w, role) and ob["grip"][w] < 0.85
         self.mode[w] = m
@@ -218,12 +227,13 @@ class Executor:
         thing goes onto a shelf, or into a basket, from above)."""
         x = self._obj(ob, w, role); p = x[3:6]; a = np.zeros(4, np.float32); a[3] = 1.0
         lift = self.theta["lift"] if self.theta is not None and "lift" in self.theta else CLEAR   # (learned: mw_motor)
-        high = max(goal[2] + lift, p[2]) if self.mode[w] in (None, "up") else self.z0[w]
+        need = max(goal[2] + lift, self.over_z if self.over_z is not None else -np.inf)   # (and above what is seen
+        high = max(need, p[2]) if self.mode[w] in (None, "up") else self.z0[w]            # in the way)
         m = self.mode[w] or "up"
         if m == "up":
             want = np.array([p[0], p[1], high])
-            if p[2] > goal[2] + lift - 0.01:
-                m = "across"; self.z0[w] = max(goal[2] + lift, p[2]); high = self.z0[w]
+            if p[2] > need - 0.01:
+                m = "across"; self.z0[w] = max(need, p[2]); high = self.z0[w]
         if m == "across":
             want = np.array([goal[0], goal[1], high])
             if np.linalg.norm(goal[0:2] - p[0:2]) < NEAR:

@@ -9370,3 +9370,38 @@ paper-era code; MAML with OBS 5.197's one-line fix):
 - MU with honest training: 0.577 (designed verbs) and 0.505 (parent-taught learned motor skills), at 10 goals per
   task.
 
+### 5.209 Two motor rules that did not help, and the next box run pre-registered: the ablation table, generations, ML45 through gates (2026-10-24, on the Mac; written before the run)
+
+**Felt descent** (`MU_FELT_DESCENT=1`): a learned grasp goes on down past its learned point until the hand is felt to
+stop. On the Mac (life 0, 3 goals each) the learned mind fell from 6 to 3 of 9 in pick-place-wall and from 9 to 6 in
+pick-out-of-hole. The learned closing height is better than "lower until stopped". Off.
+
+**Seen clearance** (`MU_SEEN_CLEAR=1`): a thing carried over goes above the highest thing seen under its way. No
+change on those goals (identical tries). Off, untested at scale.
+
+**The next box run** (`run_queue_mw_box3.sh`; the development split at 20 goals per life unless said):
+
+A. **The ablation table** (OBS 5.207, unchanged): lives 7–9 of PJ_act; then PJ_gut, PJ_noins and SJ for lives 0–9.
+
+B. **Generations** (IDEA.md: the parent across generations). Each generation is a scarce child (one try per goal and
+verb, two lifts), taught by the one before. G1 is OBS 5.192's L (full play, alone). G2 is P (taught by G1, OBS
+5.201). G3 is taught by G2 (seeds 5000+, 6000+). G4 is taught by G3 (seeds 7000+, 8000+). Each sees through its
+lineage's models (G1's) with structure felt while acting, no jump, ten lives each.
+
+   **Prediction:** G3 > G2 by at least +0.02, and G4 ≥ G3: what worked accumulates across generations.
+
+C. **ML45, through gates fixed in advance:**
+   - C1: PJ_act non-inferior to the old pipeline over ten lives (CI lower bound above −0.03). If kept, ML45 (five
+     test tasks × 10 goals, five all-45 lives, each through its own lineage's models) for:
+     - PJ45 (P45 with the jump);
+     - PJ45 with the gut lesioned;
+     - PJ45 with insight off;
+     - SJ45 (S45, the child alone, with the jump).
+     This is the whole MU and each part's share, on never-seen tasks.
+   - C2: G3_act above G2 (P_act) over ten lives (CI above zero). If kept, G3_45 (taught by P45) is built and runs on
+     ML45 with the jump.
+
+**Predictions:**
+1. On ML45, each of the gut, insight and the parent buys something (each removal costs at least +0.02).
+2. PJ45 ≥ 0.50.
+
