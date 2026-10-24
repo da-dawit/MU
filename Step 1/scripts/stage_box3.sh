@@ -11,11 +11,15 @@ for s in 0 1 2 3 4; do
   for k in P45 S45; do ln_ $B/ml45_honest/minds/${k}_s$s.pkl $T/minds/${k}_s$s.pkl; done
   for k in L L45; do ln_ $B/mw_learned/models/${k}_s$s $T/models/${k}_s$s; done
   ln_ $B/mw_seeds/dev/base_s$s.txt $T/prior/base_s$s.txt
+  ln_ $B/mw_fix/minds/L2_s$s.pkl $T/minds/L2_s$s.pkl; ln_ $B/mw_fix/models/L2_s$s $T/models/L2_s$s
+  ln_ $B/mw_fix/act/L2_act_s$s.txt $T/prior/L2_act_s$s.txt
 done
 for s in 5 6 7 8 9; do
   for k in L P S; do ln_ $B/lives10/runs/minds/${k}_s$s.pkl $T/minds/${k}_s$s.pkl; done
   ln_ $B/lives10/runs/models/L_s$s $T/models/L_s$s
   ln_ $B/honest10/dev/base_s$s.txt $T/prior/base_s$s.txt
+  ln_ $B/lives10/runs/minds/L2_s$s.pkl $T/minds/L2_s$s.pkl; ln_ $B/lives10/runs/models/L2_s$s $T/models/L2_s$s
+  ln_ $B/lives10/runs/dev/L2_act_s$s.txt $T/prior/L2_act_s$s.txt
 done
 for s in 0 1 2 3 4 5 6; do ln_ $B/whole10/dev/PJ_act_s$s.txt $T/prior/PJ_act_s$s.txt; done
 for s in 0 1 2 3 4 5 6 7 8 9; do ln_ $B/lives10/all/P_act_s$s.txt $T/prior/P_act_s$s.txt; done

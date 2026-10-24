@@ -52,6 +52,14 @@ EXPLORE = 0.35        # in play: the share of tries that are new ways rather tha
 SPREAD = 0.3          # a refinement changes each parameter by this share of its range (s.d.)
 BANDWIDTH = 0.5       # the motor gut's felt space: ways this far apart feel alike
 GRASPS = ("carry", "carry_over", "carry_around")
+import os as _os
+ANALOGY = _os.environ.get("MU_MOTOR_ANALOGY", "0") == "1"   # when nothing that looks like this thing has been felt,
+                             # how to act comes from things alike in structure (what they are, the way, the verb),
+                             # whatever their shape: the relational shift (IDEA.md; Gentner 1988), OBS 5.210
+SIDE3D = _os.environ.get("MU_SIDE3D", "0") == "1"   # a press's "behind" is away from the way in 3D (a thing pushed up is
+                             # pressed from below), as the designed press; else away from its way on the table (OBS 5.210)
+STRUCT = 12                  # the situation's structural part: kinds (5), the way (3), the verb (4); then its shape (3)
+UNFELT = 0.5                 # ... felt mass below this near the thing as it looks: nothing alike has been felt
 
 
 def side_vector(j):
@@ -69,6 +77,9 @@ def side_world(j, d):
     v = side_vector(j)
     if j >= 8:
         return v
+    if j == 0 and SIDE3D:                                                # behind, in 3D
+        n = np.linalg.norm(d)
+        return -np.asarray(d, float) / n if n > 1e-6 else np.array([0.0, -1.0, 0.0])
     b = -np.array([d[0], d[1], 0.0]); n = np.linalg.norm(b)
     b = b / n if n > 1e-6 else np.array([0.0, -1.0, 0.0])               # (straight up or down: behind is toward me)
     c = np.array([-b[1], b[0], 0.0])
@@ -178,8 +189,9 @@ class Motor:
     def _x(self, x, verb, th):
         return np.concatenate([np.asarray(x, float), features(verb, th)])
 
-    def best_near(self, x, verb, n=4):
-        """The ways that went best on things like this (situation x), best first."""
+    def best_near(self, x, verb, n=4, structure=False):
+        """The ways that went best on things like this (situation x), best first; with structure, things alike in
+        what they are, the way and the verb, whatever they look like."""
         if not self.tried:
             return []
         rows = [(s_, th, v) for s_, vb, th, v in self.tried if vb == verb and v > 0]
@@ -188,7 +200,8 @@ class Motor:
         S = np.stack([r[0] for r in rows]); x = np.asarray(x, float)
         if S.shape[1] != len(x):
             return []
-        w = np.exp(-((S - x[None]) ** 2).sum(1) / (2 * BANDWIDTH ** 2)) * np.array([r[2] for r in rows])
+        dims = slice(0, STRUCT) if structure else slice(None)
+        w = np.exp(-((S[:, dims] - x[None, dims]) ** 2).sum(1) / (2 * BANDWIDTH ** 2)) * np.array([r[2] for r in rows])
         order = np.argsort(-w)[:n]
         return [rows[j][1] for j in order if w[j] > 1e-3]
 
@@ -199,12 +212,20 @@ class Motor:
             return self.sample(verb, rng)
         return self.perturb(verb, best[int(rng.integers(len(best)))], rng)
 
-    def value(self, x, verb, ths):
-        """How each way feels here: the gut's value times its confidence, a bad feeling weighing MARK times."""
+    def value(self, x, verb, ths, structure=False, with_mass=False):
+        """How each way feels here: the gut's value times its confidence, a bad feeling weighing MARK times. With
+        structure, the situation's shape is left out (things alike in structure, whatever they look like)."""
         from step1.external.mu_mind import MARK
         X = np.stack([self._x(x, verb, th) for th in ths])
-        v, mass, _ = self.gut.value(X); near = np.minimum(mass, 1.0)
-        return np.where(v < 0, MARK * v * near, v * near)
+        if structure and self.gut.v:
+            M, vv, ww = self.gut._arrays(); keep = np.r_[np.arange(STRUCT), np.arange(len(x), X.shape[1])]
+            d2 = ((X[:, None, keep] - M[None][:, :, keep]) ** 2).sum(-1)
+            k = ww[None] * np.exp(-d2 / (2 * self.gut.bw ** 2)); mass = k.sum(1)
+            v = np.where(mass > 1e-9, (k * vv[None]).sum(1) / np.maximum(mass, 1e-12), 0.0)
+        else:
+            v, mass, _ = self.gut.value(X)
+        near = np.minimum(mass, 1.0); out = np.where(v < 0, MARK * v * near, v * near)
+        return (out, mass) if with_mass else out
 
     def choose(self, x, verb, rng, remembered=(), new=8, lesion=False):
         """In a task: the way to do `verb` that feels best (see the module's docstring)."""
@@ -215,7 +236,11 @@ class Motor:
         cands += [self.perturb(verb, c, rng, s=0.15) for c in cands[:2]] + [self.sample(verb, rng) for _ in range(new)]
         if not cands:
             return None
-        score = self.value(x, verb, cands)
+        score, mass = self.value(x, verb, cands, with_mass=True)
+        if ANALOGY and float(np.max(mass)) < UNFELT:          # nothing that looks like it has been felt: by analogy,
+            alike = self.best_near(x, verb, n=4, structure=True)   # what worked on things alike in structure
+            cands = alike + [self.perturb(verb, c, rng, s=0.15) for c in alike[:2]] + cands
+            score = self.value(x, verb, cands, structure=True)
         known = np.array([1e-6 * (len(cands) - j) for j in range(len(cands))])   # ties: remembered ways first
         return cands[int(np.argmax(score + known))]
 

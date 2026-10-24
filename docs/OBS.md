@@ -9406,3 +9406,41 @@ C. **ML45, through gates fixed in advance:**
 1. On ML45, each of the gut, insight and the parent buys something (each removal costs at least +0.02).
 2. PJ45 ≥ 0.50.
 
+### 5.210 Why learned motor skills lose where they lose, and isomorphic thinking's job in how to act, pre-registered (2026-10-24, on the Mac; written before the run)
+
+**What each life's motor gut chooses** (L2's five lives, offline):
+- **Upward presses are wrong in every life.** To push handle-pull-side's handle up, the five lives choose sides f+45,
+  b+45, side', front and b+45; none comes from below. The cause is the parameterization: a press's "behind" was away
+  from its way on the table, so for a way straight up it points (0, −1, 0), sideways. The designed press comes from
+  behind in 3D, from below. Up and down presses could only be learned through two explicit sides (below, above)
+  that play rarely tried. This fits handle-pull-side's loss (106 against 155 of 300) and other vertical presses.
+- **For a thing MU never touched, the learned grasp is a random draw.** Four of five lives chose the identical
+  hammer grasp. No felt experience lies near the hammer's shape, so every candidate scores zero and the tie goes to
+  the first sample of the same random sequence. The designed verb has a default; the learned mind had nothing.
+
+**Two changes:**
+- **Isomorphic thinking in how to act** (`MU_MOTOR_ANALOGY=1`, `mw_motor.Motor.choose`). When nothing that looks like
+  the thing has been felt (felt mass below 0.5), the way comes from things alike in structure: what they are, the way
+  they must go, the verb, but not their shape. This is the relational shift of IDEA.md, the gut's "alike" moving from
+  appearance to structure. Offline, the hammer's grasp is then drawn from each life's own experience of free,
+  liftable things carried that way; things already felt (pick-out-of-hole, mass 1.5–3) are unchanged.
+- **The press's behind in 3D** (`MU_SIDE3D=1`): side 0 is away from the way in 3D, as in the designed press. Minds
+  must be rebuilt to learn with it.
+
+**Added to the next box run (`run_queue_mw_box3.sh`, stage D):**
+
+| arm | lives | against |
+|---|---|---|
+| L2A_act: L2 with structural analogy in the motor gut | 0–9 | L2_act (earlier results) |
+| PJA_act: the whole MU with it | 0–9 | PJ_act |
+| L3_act: L2's recipe rebuilt with the 3D press; L3A_act, also with analogy | 0–4 | L2_act; L3_act |
+| L2FD_act: felt descent; L2SC_act: seen clearance (OBS 5.209 judged them on 3 goals: too few) | 0–4 | L2_act |
+
+**Gate C3** (fixed in advance): PJA_act above PJ_act over ten lives (CI above zero). If kept, ML45 PJA45 (the whole MU
+with analogy), against C1's PJ45: what isomorphic thinking buys on never-seen tasks.
+
+**Predictions:**
+1. Analogy in the motor gut buys at least +0.02 (hammer, and other things unlike anything played with).
+2. The 3D press buys at least +0.02 (handle-pull-side back above 150 of 300).
+3. Felt descent and seen clearance: within ±0.02.
+
