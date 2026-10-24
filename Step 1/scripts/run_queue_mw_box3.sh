@@ -79,6 +79,7 @@ for s in $LIVES; do
   dev G1_act_s$s L_s$s L_s$s
   dev G3_act_s$s G3_s$s L_s$s
   dev G4_act_s$s G4_s$s L_s$s
+  dev G3J_act_s$s G3_s$s L_s$s MU_JUMP=1
 done
 pool $JF
 wait
@@ -90,6 +91,7 @@ rep() { $MW scripts/seeds_gate_mw.py --a "$D/$1_s*.txt" --b "$D/$2_s*.txt" > $B3
 rep PJ_gut_act PJ_act what_the_gut_buys; rep PJ_noins_act PJ_act what_insight_buys; rep P_act PJ_act what_the_jump_buys
 rep SJ_act PJ_act what_the_parent_buys; rep base PJ_act PJ_vs_base
 rep G1_act P_act G2_vs_G1; rep P_act G3_act G3_vs_G2; rep G3_act G4_act G4_vs_G3; rep G1_act G4_act G4_vs_G1
+rep PJ_act G3J_act whole_G3_vs_G2
 
 # ---- C: ML45 through the gates
 T=${FINAL_TASKS:-$($MW -c "import metaworld.env_dict as E; print(','.join(E.ML45_V3['test']))")}

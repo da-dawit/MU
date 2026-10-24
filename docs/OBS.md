@@ -9389,6 +9389,7 @@ verb, two lifts), taught by the one before. G1 is OBS 5.192's L (full play, alon
 lineage's models (G1's) with structure felt while acting, no jump, ten lives each.
 
    **Prediction:** G3 > G2 by at least +0.02, and G4 ≥ G3: what worked accumulates across generations.
+   Added before the run: **G3J_act**, G3 with the jump, against PJ_act (the whole MU one generation later).
 
 C. **ML45, through gates fixed in advance:**
    - C1: PJ_act non-inferior to the old pipeline over ten lives (CI lower bound above −0.03). If kept, ML45 (five
