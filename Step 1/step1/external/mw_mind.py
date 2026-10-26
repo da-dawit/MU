@@ -148,6 +148,9 @@ INSIGHT = _os.environ.get("MU_INSIGHT", "1") == "1"   # a success MU did not und
                                                      # experiment, and only a cause that replicated is acted on
                                                      # (mw_insight, OBS 5.176: +0.038 [+0.010, +0.070], 200 goals)
 TEST_FULL = 400                 # ... an episode with fewer steps left than this to act is no fair test
+REPEAT = _os.environ.get("MU_REPEAT", "0") == "1"   # in evaluation, MU first does again the adaptation episode
+                                                   # that felt best, motion for motion (mw_repeat: the circular
+                                                   # reaction, OBS 5.213); if that does not work, as before
 JUMP = _os.environ.get("MU_JUMP", "0") == "1"   # the MU jump: stuck, MU re-describes what the goal is (mw_jump)
 DONE_USE = _os.environ.get("MU_DONE_USE", "felt")   # what "done" (mw_done) is for: "felt" a moment that feels done
                                                     # is success for insight (OBS 5.180: no gain); "brake" it only
@@ -895,6 +898,27 @@ class MWMind:
         return apart(seen_goals(seen, k, np.random.default_rng(i + k), n=6))
 
     def live(self, pool, i, feel, O=None, budget=500, felt_reward=True, watch=None):
+        """One episode with the goal hidden (_live). With MU_REPEAT, every adaptation episode's motions are kept, and an
+        evaluation episode first does again the one that felt best (mw_repeat)."""
+        if not REPEAT or feel is None or getattr(feel, "repeat_off", False):
+            return self._live(pool, i, feel, O, budget, felt_reward, watch)
+        from step1.external.mw_repeat import Repeat
+        if getattr(feel, "repeat", None) is None:
+            feel.repeat = Repeat()
+        rep = feel.repeat
+        if felt_reward:
+            with rep.recording(pool, i):
+                return self._live(pool, i, feel, O, budget, felt_reward, watch)
+        opt = rep.choose()
+        if opt is not None and opt[0] == "repeat":
+            out = rep.replay(pool, i, opt[1], budget, watch)
+        else:
+            out = self._live(pool, i, feel, O, budget, felt_reward, watch)
+        if opt is not None:
+            rep.done(out["success"])
+        return out
+
+    def _live(self, pool, i, feel, O=None, budget=500, felt_reward=True, watch=None):
         """One episode with the goal hidden, as the ML benchmarks set it (mw_feel). MU acts toward where it believes the
         goal is, and, while it feels the reward (the benchmark's adaptation episodes), updates that belief from every
         step and re-aims. Without the reward (evaluation episodes) it acts on what it believes. While a thing has not
@@ -1311,7 +1335,9 @@ class MWMind:
                 bad = ex.stuck[0] and not known
             if self.trace is not None:                   # (analysis: every try, as it went)
                 self.trace.append(dict(verb=verb, theta=th_, events=list(ex.events[0]), prog=float(prog), v=float(v),
-                                       who=who, won=bool(won), t=t, touched=bool(ex.touched[0])))
+                                       who=who, won=bool(won), t=t, touched=bool(ex.touched[0]),
+                                       goal=np.asarray(goal, float).round(3).tolist(), x0=np.asarray(x0).round(3).tolist(),
+                                       x1=np.asarray(x1).round(3).tolist(), r=float(r_try)))
             if k is not None and who != "hand":
                 if side is not None:                     # how pressing this thing from that side went (its own)
                     sides_tried.append(side)

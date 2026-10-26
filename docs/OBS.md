@@ -9497,3 +9497,106 @@ their structure), lives 0–9, against PJ_act.
    parent).
 2. The rest as in OBS 5.209–5.210.
 
+
+### 5.213 Where the whole MU loses; the bar; doing again what felt best, pre-registered (2026-10-26, on the Mac; written before the run)
+
+**Where the whole MU loses** (PJ_act, 7 lives × 200 development goals = 1400 goals, from the result files):
+
+| goal | share |
+|---|---|
+| solved (3 of 3 evaluation episodes) | 56% |
+| partly (1–2 of 3) | 16% |
+| **met Meta-World's success in adaptation, lost in evaluation (0 of 3)** | **16%** |
+| the goal found (belief within 5 cm), not done | 2% |
+| **the goal never found** | **11%** |
+
+- Met and lost, by task: stick-push 41% of its goals, assembly 34%, hammer 28%, handle-pull-side 26%,
+  pick-place-wall 14%. Never found: assembly 39%, pick-place-wall 24%, stick-push 16%.
+- Of the 222 goals met and lost, 145 felt the success, but insight confirmed no cause: every cause tested failed to
+  bring it back, or adaptation ran out first. 73 never felt it: the reward stayed below what success felt like in
+  practice, so nothing marked it. 4 had a cause confirmed.
+- In the assembly goals never met, MU knew the thing (the ring) but its belief of the goal stayed 16 cm off (median),
+  the best reward 6.3.
+
+**MU meets success far more often than it feels it** (keeping every success met is the ceiling of any way of
+keeping it):
+
+| | met success in adaptation | felt it | now | if every success met were kept |
+|---|---|---|---|---|
+| development, the whole MU (1400 goals) | 85% | 56% | 0.642 | 0.879 |
+| ML45, H45 (designed skills; 250 goals) | 68% | 32% | 0.577 | 0.701 |
+| ML45, P45 (learned skills, the parent) | 75% | 33% | 0.505 | 0.765 |
+
+- door-unlock (an ML45 test task): met in 80–94% of goals, kept in 35–39%. Hammer (development): met in every goal,
+  kept 0.62.
+- Meta-World's success does not always reach the reward that felt like success in practice: one button-press goal
+  succeeded at a reward of 8.47.
+- When adaptation never met success, MU's own way still scores 0.18 (development) and 0.05–0.08 (ML45): worth keeping
+  as the fallback.
+- The best reward felt separates the two: goals that met success peaked at 9.8–10 (median; 8.2–8.8 at the lower
+  quartile on ML45), goals that never did at 3.6–5.8 (median).
+
+**Meta-World is exact.** The same actions from the same start bring the same states and rewards back, bit for bit
+(stick-push, door-unlock, assembly: 300 random actions, three times each). The meta-test holds each goal's task, so
+every episode of a goal starts the same way.
+
+**The change: doing again what felt best** (`MU_REPEAT=1`, `step1/external/mw_repeat.py`). An infant who kicks and
+sees the mobile shake kicks again, the same way: Piaget's secondary circular reaction (stage 3 of sensorimotor
+intelligence), the reproduction of an interesting result by repeating the movement that brought it, before the
+infant understands why it worked (insight, stage 5).
+- In every adaptation episode MU keeps every motion it makes (the hand's place before each step, the action) and the
+  reward it felt.
+- The episode that felt best is the one whose best moment felt best, the earliest first. There is no threshold: what
+  felt best is relative to this task's rewards, not to what success felt like in practice.
+- In evaluation MU first does that episode again: the same motions, the hand pulled back toward its old path if it
+  strays (`MU_REPEAT_GAIN`). In an exact world the pull is exactly zero.
+- If it does not work (the episode ends without success; the benchmark's evaluation ends an episode at success, as
+  before), MU does not repeat it again and acts as before. A repeat that worked is repeated.
+- Checks (`scripts/check_mw_repeat.py`, 1 s): the world is exact; an episode recorded while acting (Meta-World's
+  scripted policy) and done again through `MWMind.live` succeeds at the same step (71); the episode that felt best is
+  chosen over the last; a repeat that failed is not repeated, and MU's own way follows.
+
+**Measured both ways from one adaptation** (`MU_EVAL_BOTH=1`, `--out-own`). After the 10 adaptation episodes the
+mind is copied. Evaluation runs with the repeat (NAME) and, on the copy, MU's own way as before (NAME_own). The
+adaptation is the same, so the difference is the repeat's alone. NAME_own reproduces the earlier arms: PJR_own
+against PJ_act checks that MU is deterministic.
+
+**Honest limits.**
+- The repeat uses only the reward felt in adaptation and MU's own motions; success is never told in adaptation.
+- It relies on each episode of a goal starting the same way, as the benchmark does. In a world that starts
+  differently the hand is pulled back to its path, but things may lie elsewhere: a repeat is not understanding
+  (insight's job stays).
+- Any meta-RL method could repeat its best adaptation episode. A baseline's share of goals that met success in
+  adaptation is its ceiling with the repeat; to be measured before it is claimed as MU's alone.
+
+**The bar** (Meta-World ML45's five held-out test tasks):
+- GLiBRL ([Meta-RL with Bayesian Linear Task Models](https://arxiv.org/pdf/2512.20974)): IQM test success about 0.43
+  after 5e7 steps (Meta-World V3 with V2 rewards, McLean et al. 2025's protocol, 10 seeds). Read from their Figure 1:
+  MAML about 0.40, TrMRL about 0.35, RL² about 0.32, VariBAD about 0.25, AMAGO about 0.2.
+- Metta ([arXiv 2610.31656](https://arxiv.org/html/2610.31656)): "over 50%" on held-out ML10/45, numbers only in a
+  figure. Its ML10/ML45 observations include the goal's coordinates, so the setting is easier than ours.
+- Our re-runs (one seed, their code, the meta-test protocol MU is held to): RL² 0.387, MAML-TRPO 0.467 (22.5M steps).
+
+**Pre-registered: the next box run** (`run_queue_mw_box4.sh`; every test both ways):
+
+| stage | what | lives |
+|---|---|---|
+| T | traces: every step of 49 goals the whole never met success in, or lost (assembly, pick-place-wall, stick-push, hammer, handle-pull-side) | 0, 1 |
+| R | PJR: the whole MU (PJ_act's recipe) with the repeat | 0–9 |
+| X | if gate C: ML45, PJ45R, H45R, PJ45R_gut, PJ45R_noins, SJ45R | 0–4 |
+| A | PJR_gut, PJR_noins, SJR (the child alone), PR (no jump), PJR_noan (structure mapping lesioned) | 0–9 |
+| B | G3 and G4 built; G1R, G3R, G4R, G3JR | 0–9 |
+
+- **Gate R** (fixed in advance): PJR above PJR_own, pooled 95% CI above zero. If it holds, the repeat is MU's
+  evaluation from now on.
+- **Gate C** (box3's gate C1): PJR_own non-inferior to the old pipeline (base) at −0.03.
+- **ML45's headline**, declared now: PJ45R if gate R holds, else PJ45R_own. Nothing on ML45 is tuned.
+- Dropped from box3's plan: L3 (the 3D press), felt descent, seen clearance (OBS 5.209–5.212: speculative, judged on
+  few goals).
+
+**Predictions:**
+1. The repeat buys at least +0.15 on development (PJR at least 0.79, against PJR_own about 0.64); PJ45R at least 0.70
+   on ML45.
+2. PJR_own reproduces PJ_act for lives 0–6 within ±0.01 (exactly, if MU is deterministic).
+3. With the repeat, insight buys less than before (keeping a success was its job; the repeat now does it). The gut
+   and the parent, which help find success, keep at least +0.02.

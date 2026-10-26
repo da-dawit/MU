@@ -2210,3 +2210,25 @@ matter.
    pipeline, then learned motor skills against the designed verbs. ML45 runs only if both pass.
 5. Box: `launch_mw_learned.sh` + `watch_mw_learned.sh`. CPU for lives and tests, the GPU for each life's models.
 
+
+## ADR-E74 — Doing again what felt best: MU repeats its best adaptation episode first; every test measured both ways (2026-10-26)
+
+**Context:** OBS 5.213. The whole MU meets Meta-World's success in adaptation in 85% of development goals (68–75% of
+ML45's test goals), but keeps it in evaluation far less often. In evaluation it acts on what it believes, and in most
+such goals the success was not understood (insight confirmed no cause) or not felt at all (the reward stayed below what
+success felt like in practice). Meta-World is exact: the same motions from the same start bring the same moments back.
+
+**Decision:**
+1. **The circular reaction** (`MU_REPEAT=1`, `mw_repeat`): MU keeps every motion of every adaptation episode and the
+   reward it felt. In evaluation it first does again the episode whose best moment felt best (no threshold), the hand
+   pulled back to its old path if it strays. If that episode ends without success, MU acts as before (belief,
+   insight, the near-miss search); a repeat that worked is repeated.
+2. **Both ways from one adaptation** (`MU_EVAL_BOTH=1`): every test copies the mind after adaptation and evaluates
+   with the repeat and without it. The repeat's effect is then paired goal by goal with no variance from adaptation,
+   and every earlier comparison (each part removed, generations) is reported both ways.
+3. **Kept only through gate R** (OBS 5.213): PJR above PJR_own over ten lives, CI above zero. ML45's headline is
+   declared before the run: PJ45R if gate R holds, else PJ45R_own.
+4. **Reported as what it is:** a motor memory that relies on each episode of a goal starting the same way, not
+   understanding. Any method could repeat its best adaptation episode, so baselines' share of goals that met success in
+   adaptation is to be reported beside MU's.
+5. Box: `launch_mw_box4.sh` + `watch_mw_box4.sh` (`run_queue_mw_box4.sh`), traces first (`trace_mw_goals.py`).

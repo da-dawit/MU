@@ -21,7 +21,7 @@ import numpy as np                                                              
 DEV_TEST = ['assembly-v3', 'button-press-v3', 'button-press-wall-v3', 'disassemble-v3', 'faucet-open-v3', 'hammer-v3',
             'handle-pull-side-v3', 'pick-out-of-hole-v3', 'pick-place-wall-v3', 'stick-push-v3']   # seed 2026, 2026-10-20
 SWITCHES = ("MU_LESION", "MU_NO_PLAY", "MU_NO_PRACTICE", "MU_PARENT", "MU_PARENT_REFER", "MU_NAMING", "MU_DONE", "MU_JUMP", "MU_JUMP_MEMORY", "MU_JUMP_REGRET", "MU_DONE_USE", "MU_BRAKE_N", "MU_RELATE_LESION", "MU_RELATE_PRIOR", "MU_EXPLAIN", "MU_MOTOR", "MU_HONEST", "MU_PARENT_HOW", "MU_PLAY_TRIALS", "MU_LIFT_TRIES", "MU_POKE_REPEATS", "MU_POKE_INNATE", "MU_HONEST_PLAY", "MU_HONEST_PRACTICE", "MU_PLACES", "MU_GOAL_PLACES", "MU_PLAY_SEED", "MU_PRACTICE_SEED", "MU_PRACTICE_EPISODES", "MU_GUT_LOCAL", "MU_POINT", "MU_SIDES", "MU_FELT_STALL", "MU_AROUND_FIX", "MU_SATISFY", "MU_PATTERN", "MU_FEEL_RECENT", "MU_INSIGHT", "MU_INSIGHT_DOUBT", "MU_EVAL_SEARCH", "MU_REMEMBER", "MU_SEARCH_DOWN", "MU_SEARCH_HOLD", "MU_SEARCH_KEEP", "MU_REGRASP", "MU_AROUND_DONE", "MU_AROUND_KEEP", "MU_REAL_EXPERIMENT", "MU_UNSURE", "MU_STRUCTURE", "MU_SEEN_CLEAR", "MU_MOTOR_ANALOGY", "MU_SIDE3D", "MU_FELT_DESCENT", "MU_TARGETED", "MU_TOUCH_WAY", "MU_FEEL_LEVEL", "MU_FEEL_TURN", "MU_FEEL_CELLS", "MU_FEEL_TWO", "MU_AROUND",
-            "MU_STORY", "MU_END")
+            "MU_STORY", "MU_END", "MU_REPEAT", "MU_REPEAT_GAIN", "MU_EVAL_BOTH")
 _MIND = None
 
 
@@ -93,13 +93,10 @@ def _init(path, models=None):
         _MODELS = load_models(models)
 
 
-def meta_test(job):
-    """One goal of one task, by the meta-test protocol. Returns the evaluation successes and the belief."""
-    task, seed, valence = job
+def mind_for_test(valence):
+    """A fresh copy of the loaded mind, as it starts each goal of the meta-test."""
     from step1.external import mw_mind as MM
-    from step1.external.mw_feel import Feel
-    from step1.external.mw_pool import MWPool
-    mem, gut, felt_success = _MIND[:3]; t0 = time.time()
+    mem, gut, felt_success = _MIND[:3]
     m = MM.MWMind(copy.deepcopy(mem), copy.deepcopy(gut), valence=valence, felt_success=felt_success)
     m.models = _MODELS; m.goal_places = _PLACES
     extra = _MIND[3] if len(_MIND) > 3 else {}
@@ -113,26 +110,52 @@ def meta_test(job):
         (list(extra.get("own_explanations") or []) if who in ("own", "both") else [])   # as MU understood them itself
     if os.environ.get("MU_JUMP_MEMORY", "1") == "0":
         m.jumps = None                                  # (lesion: jumps chosen in a fixed order, nothing remembered)
+    return m
+
+
+def meta_test(job):
+    """One goal of one task, by the meta-test protocol. Returns the evaluation successes and the belief."""
+    task, seed, valence = job
+    from step1.external.mw_feel import Feel
+    from step1.external.mw_pool import MWPool
+    t0 = time.time(); m = mind_for_test(valence)
     pool = MWPool(1, task, seed=seed, goal_hidden=True); pool.reset([seed]); pool.hold_task(); feel = None
     won = felt_eps = 0                                  # (analysis only: adaptation episodes that met Meta-World's
     for e in range(10):                                 # success; MU is never told) and that felt like success
         O, _ = pool.reset([seed]); feel = feel or Feel(pool.layout.n_obj)
         out = m.live(pool, 0, feel, O[0], felt_reward=True); won += bool(out["success"]); felt_eps += bool(out["felt"])
+    both = os.environ.get("MU_EVAL_BOTH", "0") == "1"   # (and MU's own way as before, from the same adaptation:
+    if both:                                            # evaluated on a copy of the mind after it, OBS 5.213)
+        u = pool.envs[0].unwrapped
+        memo = {id(x): x for x in (_MODELS, _PLACES, pool, u, u.model, u.data) + tuple(pool.envs) if x is not None}
+        m_own, feel_own = copy.deepcopy((m, feel), memo); feel_own.repeat_off = True
     ev = []
     for e in range(3):
         O, _ = pool.reset([seed]); ev.append(bool(m.live(pool, 0, feel, O[0], felt_reward=False)["success"]))
-    u = pool.envs[0].unwrapped; g = feel.guess(); pool.close()
-    bel = (g[0], round(float(np.linalg.norm(g[1] - u._target_pos)), 3)) if g else (None, -1.0)
-    felt = round(float(max(feel.R)) if feel.R else 0.0, 2)   # the best reward felt in adaptation (10: success)
-    ins = feel.insight                                     # what insight found: "-" no success to explain, "?n" n
-    why = "-" if ins is None or ins.snap is None else \
-        "?%d" % len(ins.log) if ins.confirmed is None else "%s%s" % (ins.confirmed[0], "" if ins.confirmed[1] is None
-                                                                      else ins.confirmed[1])   # causes refuted
-    imp = getattr(feel, "impasse", None)                # the jumps made: (episode, frame, what it did)
-    jl = [(e_, f_, None if v_ is None else round(v_, 2)) for e_, f_, v_ in imp.log] if imp is not None else []
-    df = np.array(getattr(feel, "done_felt", []) or [0.0])          # (analysis: how done the task felt)
-    jl = jl + [("done", round(float(df.max()), 2), int((df >= 0.7).sum()), int((df >= 0.9).sum()))]
-    return task, seed, ev, bel + (felt, why, won, felt_eps, jl), time.time() - t0
+    ev_own = []
+    for e in range(3 if both else 0):
+        O, _ = pool.reset([seed]); ev_own.append(bool(m_own.live(pool, 0, feel_own, O[0], felt_reward=False)["success"]))
+    u = pool.envs[0].unwrapped; target = u._target_pos.copy(); pool.close()
+
+    def belief(feel):
+        g = feel.guess()
+        bel = (g[0], round(float(np.linalg.norm(g[1] - target)), 3)) if g else (None, -1.0)
+        felt = round(float(max(feel.R)) if feel.R else 0.0, 2)   # the best reward felt in adaptation (10: success)
+        ins = feel.insight                                 # what insight found: "-" no success to explain, "?n" n
+        why = "-" if ins is None or ins.snap is None else \
+            "?%d" % len(ins.log) if ins.confirmed is None else "%s%s" % (ins.confirmed[0], "" if ins.confirmed[1] is None
+                                                                          else ins.confirmed[1])   # causes refuted
+        imp = getattr(feel, "impasse", None)            # the jumps made: (episode, frame, what it did)
+        jl = [(e_, f_, None if v_ is None else round(v_, 2)) for e_, f_, v_ in imp.log] if imp is not None else []
+        df = np.array(getattr(feel, "done_felt", []) or [0.0])      # (analysis: how done the task felt)
+        jl = jl + [("done", round(float(df.max()), 2), int((df >= 0.7).sum()), int((df >= 0.9).sum()))]
+        rep = getattr(feel, "repeat", None) if not getattr(feel, "repeat_off", False) else None
+        if rep is not None and rep.order:               # (what was done again: the episode's best moment, and
+            best = rep.order[0][1]                      # each evaluation episode's option, R repeat or O own, and
+            jl = jl + [("again", round(best["peak"], 2), best["t_peak"],   # whether it worked)
+                        "".join(o[0].upper() + str(int(w_)) for o, w_ in rep.log))]
+        return bel + (felt, why, won, felt_eps, jl)
+    return task, seed, ev, belief(feel), time.time() - t0, ev_own, belief(feel_own) if both else None
 
 
 def main():
@@ -148,6 +171,8 @@ def main():
                                                    "simulator (real experiments, paid for, where they are unsure)")
     ap.add_argument("--train", default="dev", choices=["dev", "all"], help="the tasks MU plays and practises in")
     ap.add_argument("--build-only", action="store_true", help="only play and practise, and save the mind")
+    ap.add_argument("--out-own", default=None, help="with MU_EVAL_BOTH=1: MU's own way as before (no repeat), from the "
+                                                    "same adaptation, written here")
     ap.add_argument("--train-tasks", default=None, help="(rehearsal) play and practise only in these tasks")
     a = ap.parse_args()
     cfg = " ".join(f"{k}={os.environ[k]}" for k in SWITCHES if k in os.environ) or "defaults"
@@ -162,10 +187,22 @@ def main():
         return
     tasks = a.tasks.split(",")
     jobs = [(t, s, a.valence) for t in tasks for s in range(a.first, a.first + a.goals)]
-    res = {t: {} for t in tasks}
+    res = {t: {} for t in tasks}; own = {t: {} for t in tasks}
     with mp.get_context("spawn").Pool(a.workers, initializer=_init, initargs=(a.mind, a.models)) as pool:
-        for task, seed, ev, bel, dt in pool.imap_unordered(meta_test, jobs):
+        for task, seed, ev, bel, dt, ev_own, bel_own in pool.imap_unordered(meta_test, jobs):
             res[task][seed] = (ev, bel)
+            if bel_own is not None:
+                own[task][seed] = (ev_own, bel_own)
+    report(res, tasks, say, t0)
+    if a.out_own and any(own[t] for t in tasks):
+        out2 = open(a.out_own, "w"); say2 = lambda s: (out2.write(s + "\n"), out2.flush())
+        say2(f"# configuration: {cfg} (MU's own way, from the same adaptation as {a.out}); valence {a.valence}; "
+             f"goals {a.first}..{a.first + a.goals - 1}; seeing through "
+             f"{'learned models ' + a.models if a.models else 'the simulator'}")
+        report(own, tasks, say2, t0)
+
+
+def report(res, tasks, say, t0):
     allv = []
     for t in tasks:
         v = [x for s in sorted(res[t]) for x in res[t][s][0]]; allv += v
@@ -173,7 +210,6 @@ def main():
             f"believed (about, error m, best felt, insight, adaptation episodes met success, felt success, jumps): {[res[t][s][1] for s in sorted(res[t])]}")
     say(f"\n== dev-test, goals hidden: {sum(allv)}/{len(allv)} evaluation episodes = {np.mean(allv):.3f} "
         f"({time.time() - t0:.0f} s)")
-
 
 if __name__ == "__main__":
     main()
