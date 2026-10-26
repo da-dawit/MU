@@ -9603,3 +9603,77 @@ against PJ_act checks that MU is deterministic.
 2. PJR_own reproduces PJ_act for lives 0–6 within ±0.01 (exactly, if MU is deterministic).
 3. With the repeat, insight buys less than before (keeping a success was its job; the repeat now does it). The gut
    and the parent, which help find success, keep at least +0.02.
+
+### 5.214 Doing again what felt best: +0.177 on development, ML45 0.749 (2026-10-26, box 81.166.173.12; stopped by choice at 16:52 UTC)
+
+Run 15:21–16:52 UTC: 184 CPUs, 241 GB, 4 tests at once, then up to 11 from 16:08. The queue was restarted at 16:08
+without losing a test: finished and running tests were skipped, and builds went on. At about 0.5 GB per worker,
+memory was never the limit. Stopped by choice with the ablation table and generations partly done; everything
+finished was pulled (`results/box_mw/box4`).
+
+**Traces** (49 goals the whole MU never met or lost; `trace_mw_goals.py`, `report_traces_mw.py`):
+- Where success came with a peak of the reward, the repeat brought it back in every evaluation episode
+  (handle-pull-side, assembly, stick-push, pick-place-wall, one hammer goal).
+- **Meta-World's success can fire with no reward felt.**
+  - Hammer drove the nail in at rewards of 0.0–3.6; the episode that felt best (5.7) never drove it.
+  - Stick-push's success needs the container near the target and the stick held, but its reward checks the hold
+    differently: success at a reward of 0.03.
+  - No learner that only feels the reward can know such successes. OBS 5.213's ceilings count them, so they
+    overstate what keeping a success can recover.
+- **Goals never found:**
+  - handle-pull-side believes the handle goes down (belief height 0.06–0.09 m, goal 0.172 m): a thing on a path
+    has its goal believed among the places it was felt to pass;
+  - pick-place-wall's belief is often about the hand;
+  - assembly three times brought the ring within 2–5 cm of the peg without going down over it.
+
+**R, gate R** (pre-registered): **PJR 0.814 against PJR_own 0.636: +0.177 [+0.161, +0.194], better in 10 of 10 lives**
+(2000 goals; per life +0.115 to +0.243). Gate R holds: the repeat is MU's evaluation from now on.
+- PJR_own reproduces PJ_act for lives 0–6 exactly (difference 0.000): MU is deterministic (prediction 2).
+- Gate C: PJR_own 0.636 against the old pipeline's 0.618, +0.018 [−0.006, +0.042]: non-inferior at −0.03.
+- The repeat worked in 78% of goals (+0.25 there) and failed in 22% (−0.08 there: one evaluation episode spent
+  before MU's own way).
+- By task, with the repeat / as before: handle-pull-side 0.85 / 0.36, stick-push 0.65 / 0.35, assembly 0.47 / 0.17,
+  faucet-open 0.98 / 0.81, hammer 0.74 / 0.61, pick-place-wall 0.71 / 0.60, disassemble 0.93 / 0.82,
+  button-press-wall 1.00 / 0.89, button-press 1.00 / 0.95, pick-out-of-hole 0.79 / 0.79.
+- Prediction 1 held on development (+0.177; PJR at least 0.79).
+
+**ML45's five test tasks** (the headline declared before the run: PJ45R), five lives:
+
+| | mean (95% CI over lives) | IQM over (life, task) |
+|---|---|---|
+| **PJ45R: the whole MU (learned motor skills, taught by the parent, the jump), with the repeat** | **0.749 [0.724, 0.773]** | 0.918 |
+| H45R: designed motor skills, with the repeat | 0.688 [0.653, 0.717] | 0.805 |
+| PJ45R_own: the whole MU as before | 0.492 [0.452, 0.525] | 0.500 |
+| H45R_own: designed as before (= H45, exactly) | 0.577 [0.547, 0.609] | 0.659 |
+
+- The repeat buys +0.257 [+0.215, +0.301] (5 of 5 lives); with designed skills +0.111 [+0.072, +0.153].
+- With the repeat, learned skills with the parent beat designed skills: +0.061 [+0.015, +0.108], 4 of 5 lives.
+- By task (PJ45R, of 150 evaluation episodes): door-lock 150, door-unlock 148, hand-insert 148, bin-picking 109,
+  box-close 7. Box-close is what is left.
+- The IQM trims box-close away, so the mean is the fair headline.
+- Prediction 1 held on ML45 (0.749, at least 0.70).
+
+**Each part, removed** (paired; each test both ways from one adaptation):
+
+| part removed | development, with the repeat | as before | ML45, with the repeat | ML45, as before |
+|---|---|---|---|---|
+| the gut | +0.069 [+0.039, +0.099] (5 lives) | +0.055 [+0.022, +0.088] | +0.025 [−0.024, +0.075] | +0.085 [+0.025, +0.145] (5 of 5) |
+| the parent (the child alone) | +0.085 [+0.051, +0.118] (4 lives) | +0.064 [+0.029, +0.100] | +0.027 [−0.016, +0.068] | +0.045 [−0.007, +0.096] |
+| insight | 0.000 (1 life: identical) | +0.020 (1 life) | 0.000 (5 lives: identical) | +0.009 [−0.019, +0.039] |
+
+- **With the repeat, insight changes nothing:** the repeat does insight's job, keeping a success, wherever the world
+  starts the same. Prediction 3 held: the gut and the parent keep their effects on development, each at least +0.02.
+- Not finished (stopped): the jump (one life), isomorphic thinking (none), generations G3 and G4. Five G3 minds were
+  built and pulled (`results/box_mw/box4/minds`).
+
+**The bar:** GLiBRL about 0.43 on ML45's test tasks (IQM, 5e7 steps), MAML about 0.40, RL² about 0.32 (their
+Figure 1); our re-runs RL² 0.387 and MAML-TRPO 0.467. MU: 0.749, with about 300,000 parameters and about 250,000 steps of
+play and practice per life.
+- **Caveat (ADR-E74, 4.):** any method could repeat its best adaptation episode. The baselines' share of goals that met
+  success in adaptation, their ceiling with the repeat, is still to be measured.
+
+**Next:**
+- finish the ablation table and the generations (the queue restarts where it stopped);
+- the baselines' share of goals that met success in adaptation;
+- box-close, through general ways of finding (traces);
+- a test with the start perturbed, where the repeat alone cannot work and insight should matter again.

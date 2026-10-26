@@ -136,6 +136,14 @@ dot is the true goal, shown to the reader, never to MU.*
     models are unsure. With the designed verbs this scores 0.617 against the old pipeline's 0.618 over ten paired lives (−0.001
     [−0.021, +0.019]: non-inferior, the gate fixed in advance; `docs/OBS.md` 5.193–5.203). The parent's effect comes
     through how to move: with designed verbs a parent buys nothing (−0.004).
+- **ML45's five never-seen test tasks, doing again what felt best: 0.749 [0.724, 0.773] over five lives** (honest
+  training; learned motor skills; taught by a parent; declared before the run; `docs/OBS.md` 5.213–5.214). MU meets
+  success in most adaptation episodes but used to keep it far less often. Now, in evaluation, it first repeats the
+  adaptation episode that felt best (Piaget's circular reaction). If that does not work, it acts as before. That
+  buys +0.257 on ML45 and +0.177 on the development split (0.814 against 0.636, ten of ten lives). Per task:
+  door-lock 1.00, door-unlock 0.99, hand-insert 0.99, bin-picking 0.73, box-close 0.05. Published meta-RL reaches about
+  0.40–0.47 on these tasks (GLiBRL 0.43, MAML 0.40–0.47, RL² 0.32–0.39). Any method could repeat its best adaptation
+  episode, and the baselines' share of goals that met success in adaptation is still to be measured.
 - **ML45's five never-seen test tasks with honest training** (nothing from the simulator in play, practice or test;
   each life's own models; measured once, as declared in advance; `docs/OBS.md` 5.198–5.199), five lives each:
   designed verbs **0.577**; a child with learned motor skills taught by a parent **0.505** (+0.065 [0.013, 0.117]
