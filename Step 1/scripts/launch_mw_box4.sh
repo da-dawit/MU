@@ -16,6 +16,7 @@ MEM=$($SSH root@"$IP" 'm=$(cat /sys/fs/cgroup/memory.max 2>/dev/null); [ -z "$m"
   t=$(awk "/^MemTotal:/ {print \$2 * 1024}" /proc/meminfo)
   if [ -n "$m" ] && [ "$m" != max ] && [ "$m" -lt "$t" ]; then echo $(( m / 1073741824 )); else echo $(( t / 1073741824 )); fi' 2>/dev/null | tail -1)
 J=$(( CPUS / 16 )); [ $J -lt 1 ] && J=1   # (how many run at once is then set by the memory free: run_queue_mw_box4.sh)
+[ -n "${JMAX:-}" ] && [ $J -gt $JMAX ] && J=$JMAX   # (a host that failed before: JMAX=4, FORCE=1)
 echo "box: $CPUS CPUs usable, $MEM GB of memory -> up to $J runs of 16 workers, each started once 34 GB is free"
 ST=$(mktemp -d)/stage; bash scripts/stage_box4.sh "$ST"
 $SSH root@"$IP" "mkdir -p ~/igen_q/'Step 1'/results" > /dev/null

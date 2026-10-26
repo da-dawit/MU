@@ -21,7 +21,7 @@
 # FORCE_GC.
 set -u
 cd "$(dirname "$0")/.."
-export PYTHONPATH=. OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+export PYTHONPATH=. OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MALLOC_ARENA_MAX=2   # (fewer malloc arenas: less memory)
 [ -f ~/.wandb_env ] && . ~/.wandb_env
 PY=${PY:-/venv/main/bin/python}; MW=${MW:-/tmp/mw312/bin/python}
 LIVES=${LIVES:-"0 1 2 3 4 5 6 7 8 9"}; LIVES45=${LIVES45:-"0 1 2 3 4"}
