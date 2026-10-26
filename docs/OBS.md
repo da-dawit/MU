@@ -9474,3 +9474,26 @@ gates.
     structure alone. A better choice was replaced by a worse one.
   - The analogy arms were to be stopped at 07:41; the box stopped first.
 
+### 5.212 Pre-registered: the rest of the next run, and isomorphic thinking measured where it already acts (2026-10-26, written before the run)
+
+The run of OBS 5.209–5.210 is redone where the box stopped (`run_queue_mw_box3.sh`). Every test already pulled
+(OBS 5.211) is skipped. The motor gut's structural fallback is dropped (OBS 5.211: it replaced better ways).
+
+**Isomorphic thinking, measured where it already acts.** In a task MU recalls stories by structure mapping, and they
+give the verb and the way: for a thing it never touched, the recalled story's way is the one tried first. That was
+measured only before honest training and the parent (OBS 5.192: L against L_analogy, −0.024). Now in the whole:
+**PJ_noan** is the whole MU with structure mapping lesioned in recall (`MU_LESION=analogy`: stories recalled whatever
+their structure), lives 0–9, against PJ_act.
+
+**Still to run:**
+- the ablation table's remaining lives;
+- generations G3, G4 and G3J;
+- L3 (the 3D press, rebuilt);
+- felt descent and seen clearance (five lives each);
+- the ML45 gates C1 and C2 as in OBS 5.209 (C3 is dropped with the motor analogy).
+
+**Predictions:**
+1. Structure mapping in recall buys at least +0.01 in the whole (uncertain: OBS 5.192 saw −0.024 without the
+   parent).
+2. The rest as in OBS 5.209–5.210.
+

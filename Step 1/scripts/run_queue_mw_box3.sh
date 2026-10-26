@@ -8,10 +8,11 @@
 #      (= L) without the jump, through the lineage's models (L's)
 #   C1 PJ_act against the old pipeline, ten lives, non-inferior at -0.03 -> ML45: PJ45, PJ45_gut, PJ45_noins, SJ45
 #   C2 G3_act above P_act (CI above zero) -> G3_45 built (taught by P45) -> ML45 G3J45 (with the jump)
-#   D  (OBS 5.210) structural analogy in the motor gut (MU_MOTOR_ANALOGY=1) on L2 (lives 0-9) and on the whole (PJA);
-#      L3: L2's recipe rebuilt with the press's behind in 3D (MU_SIDE3D=1), lives 0-4, with and without analogy;
-#      felt descent and seen clearance on L2 (lives 0-4)
-#   C3 PJA_act above PJ_act (CI above zero) -> ML45 PJA45 (the whole with analogy; its lesion is C1's PJ45)
+#   D  (OBS 5.210, 5.212) L3: L2's recipe rebuilt with the press's behind in 3D (MU_SIDE3D=1), lives 0-4; felt
+#      descent and seen clearance on L2 (lives 0-4); the whole with story recall's structure mapping lesioned
+#      (PJ_noan: MU_LESION=analogy), lives 0-9: what isomorphic thinking buys in the whole. (The motor gut's structural
+#      fallback, MU_MOTOR_ANALOGY, was stopped: OBS 5.211.)
+#   Every test whose result was pulled before (results/box3/prior) is not run again.
 # Overrides (rehearsal): LIVES, LIVES45, LIVES5, GOALS, WORKERS, JOBS, DEV_TASKS, BUILD_TASKS, FINAL_TASKS, PE, NO_WB, PY,
 # MW, FORCE_C1, FORCE_C2, FORCE_C3.
 set -u
@@ -80,10 +81,11 @@ log "builds: G3, G4 for lives $LIVES; L3 for lives $LIVES5"
 JF=$B3/dev_jobs.txt; : > $JF
 dev() {   # out mind models envs...
   local out=$1 mind=$2 mo=$3; shift 3
+  [ -f $P0/$out.txt ] && return                    # (pulled from an earlier run)
   echo "$M/$mind.ok|env $ACT $* $MW scripts/dev_eval_mw.py $DT --goals $GOALS --workers $W --mind $M/$mind.pkl --models $MO/$mo --out $D/$out.txt > $L/dev_$out.log 2>&1 || echo \$(date -u +%H:%M:%S) dev $out FAILED >> $R/box3_queue.log" >> $JF
 }
 for s in $LIVES; do
-  [ -f $P0/PJ_act_s$s.txt ] || dev PJ_act_s$s P_s$s L_s$s MU_JUMP=1
+  dev PJ_act_s$s P_s$s L_s$s MU_JUMP=1
   dev PJ_gut_act_s$s P_s$s L_s$s MU_JUMP=1 MU_LESION=gut
   dev PJ_noins_act_s$s P_s$s L_s$s MU_JUMP=1 MU_INSIGHT=0
   dev SJ_act_s$s S_s$s L_s$s MU_JUMP=1
@@ -91,13 +93,11 @@ for s in $LIVES; do
   dev G3_act_s$s G3_s$s L_s$s
   dev G4_act_s$s G4_s$s L_s$s
   dev G3J_act_s$s G3_s$s L_s$s MU_JUMP=1
-  [ -f $P0/L2_act_s$s.txt ] || dev L2_act_s$s L2_s$s L2_s$s                  # (D: L2, beside its analogy arm)
-  dev L2A_act_s$s L2_s$s L2_s$s MU_MOTOR_ANALOGY=1
-  dev PJA_act_s$s P_s$s L_s$s MU_JUMP=1 MU_MOTOR_ANALOGY=1
+  dev L2_act_s$s L2_s$s L2_s$s                                             # (D: L2, beside L3, FD, SC)
+  dev PJ_noan_act_s$s P_s$s L_s$s MU_JUMP=1 MU_LESION=analogy
 done
 for s in $LIVES5; do
   dev L3_act_s$s L3_s$s L2_s$s MU_SIDE3D=1
-  dev L3A_act_s$s L3_s$s L2_s$s MU_SIDE3D=1 MU_MOTOR_ANALOGY=1
   dev L2FD_act_s$s L2_s$s L2_s$s MU_FELT_DESCENT=1
   dev L2SC_act_s$s L2_s$s L2_s$s MU_SEEN_CLEAR=1
 done
@@ -112,8 +112,8 @@ rep PJ_gut_act PJ_act what_the_gut_buys; rep PJ_noins_act PJ_act what_insight_bu
 rep SJ_act PJ_act what_the_parent_buys; rep base PJ_act PJ_vs_base
 rep G1_act P_act G2_vs_G1; rep P_act G3_act G3_vs_G2; rep G3_act G4_act G4_vs_G3; rep G1_act G4_act G4_vs_G1
 rep PJ_act G3J_act whole_G3_vs_G2
-rep L2_act L2A_act what_motor_analogy_buys; rep PJ_act PJA_act what_motor_analogy_buys_whole
-rep L2_act L3_act what_side3d_buys; rep L3_act L3A_act what_motor_analogy_buys_L3
+rep PJ_noan_act PJ_act what_story_analogy_buys_whole
+rep L2_act L3_act what_side3d_buys
 rep L2_act L2FD_act what_felt_descent_buys; rep L2_act L2SC_act what_seen_clearance_buys
 
 # ---- C: ML45 through the gates
@@ -123,12 +123,10 @@ fin() {   # out mind models envs...
   local out=$1 mind=$2 mo=$3; shift 3
   echo "$M/$mind.ok|env $ACT $* $MW scripts/dev_eval_mw.py --tasks $T --goals 10 --workers $W --mind $M/$mind.pkl --models $MO/$mo --out $X/$out.txt > $L/ml45_$out.log 2>&1 || echo \$(date -u +%H:%M:%S) ml45 $out FAILED >> $R/box3_queue.log" >> $FJ
 }
-C1=0; C2=0; C3=0
+C1=0; C2=0
 $MW scripts/seeds_gate_mw.py --a "$D/base_s*.txt" --b "$D/PJ_act_s*.txt" --gate --margin 0.03 > $B3/gate_C1.txt 2>&1 && C1=1
 $MW scripts/seeds_gate_mw.py --a "$D/P_act_s*.txt" --b "$D/G3_act_s*.txt" --gate > $B3/gate_C2.txt 2>&1 && C2=1
-$MW scripts/seeds_gate_mw.py --a "$D/PJ_act_s*.txt" --b "$D/PJA_act_s*.txt" --gate > $B3/gate_C3.txt 2>&1 && C3=1
-[ "${FORCE_C1:-0}" = 1 ] && C1=1; [ "${FORCE_C2:-0}" = 1 ] && C2=1; [ "${FORCE_C3:-0}" = 1 ] && C3=1   # (rehearsal only)
-log "gate C3 (PJA_act above PJ_act): $C3 ($(tail -1 $B3/gate_C3.txt))"
+[ "${FORCE_C1:-0}" = 1 ] && C1=1; [ "${FORCE_C2:-0}" = 1 ] && C2=1             # (rehearsal only)
 log "gate C1 (PJ_act vs base, -0.03): $C1 ($(tail -1 $B3/gate_C1.txt))"
 log "gate C2 (G3_act above P_act): $C2 ($(tail -1 $B3/gate_C2.txt))"
 mark gate
@@ -146,15 +144,11 @@ if [ $C2 = 1 ]; then
     fin G3J45_s$s G3_45_s$s L45_s$s MU_JUMP=1
   done
 fi
-if [ $C3 = 1 ]; then
-  for s in $LIVES45; do fin PJA45_s$s P45_s$s L45_s$s MU_JUMP=1 MU_MOTOR_ANALOGY=1; done
-fi
 [ -s $FJ ] && pool $FJ
 wait
 if [ $C1 = 1 ]; then
   rx() { $MW scripts/seeds_gate_mw.py --a "$X/$1_s*.txt" --b "$X/$2_s*.txt" > $B3/$3.txt 2>&1; }
   rx PJ45_gut PJ45 ml45_what_the_gut_buys; rx PJ45_noins PJ45 ml45_what_insight_buys; rx SJ45 PJ45 ml45_what_the_parent_buys
   [ $C2 = 1 ] && rx PJ45 G3J45 ml45_G3_vs_PJ
-  [ $C3 = 1 ] && rx PJ45 PJA45 ml45_what_motor_analogy_buys
 fi
 mark MW

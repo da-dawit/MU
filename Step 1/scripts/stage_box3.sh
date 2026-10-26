@@ -23,4 +23,8 @@ for s in 5 6 7 8 9; do
 done
 for s in 0 1 2 3 4 5 6; do ln_ $B/whole10/dev/PJ_act_s$s.txt $T/prior/PJ_act_s$s.txt; done
 for s in 0 1 2 3 4 5 6 7 8 9; do ln_ $B/lives10/all/P_act_s$s.txt $T/prior/P_act_s$s.txt; done
+for f in $B/box3/devkeep/*.txt; do                 # what the stopped run (OBS 5.211) finished, not run again
+  case $(basename $f) in L2A_act_*|PJA_act_*) continue;; esac
+  [ -e $T/prior/$(basename $f) ] || ln -sf "$PWD/$f" $T/prior/$(basename $f)
+done
 echo "staged in $T: $(ls $T/minds | wc -l) minds, $(ls $T/models | wc -l) model folders, $(ls $T/prior | wc -l) earlier results; missing $miss"
