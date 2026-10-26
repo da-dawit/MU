@@ -9593,6 +9593,9 @@ against PJ_act checks that MU is deterministic.
 - **ML45's headline**, declared now: PJ45R if gate R holds, else PJ45R_own. Nothing on ML45 is tuned.
 - Dropped from box3's plan: L3 (the 3D press), felt descent, seen clearance (OBS 5.209–5.212: speculative, judged on
   few goals).
+- Memory (the box of 2026-10-26 most likely ran out of it): a test of 16 workers starts only while 34 GB is free,
+  read from the container's own limit (its cgroup; a container's `free` shows the host's), a minute apart; at most
+  five generation builds at once. One worker measured 0.9 GB on the Mac with short episodes.
 
 **Predictions:**
 1. The repeat buys at least +0.15 on development (PJR at least 0.79, against PJR_own about 0.64); PJ45R at least 0.70

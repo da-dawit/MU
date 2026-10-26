@@ -16,6 +16,7 @@
 #   B   generations: G3 (taught by G2 = P, seeds 5000+/6000+) then G4 (taught by G3, 7000+/8000+) built; tested G1R
 #       (= L, no jump), G3R, G4R, G3JR (G3 with the jump), through the lineage's models (L's)
 #   Every test whose result was pulled before (results/box4/prior) is not run again.
+# Memory: a test starts only with NEED_GB free (default 34), RAMP s apart; at most BUILD_JOBS builds (default 5).
 # Overrides (rehearsal): LIVES, LIVES45, GOALS, WORKERS, JOBS, DEV_TASKS, BUILD_TASKS, FINAL_TASKS, PE, NO_WB, PY, MW,
 # FORCE_GC.
 set -u
@@ -32,19 +33,46 @@ log() { echo "$(date -u +%H:%M:%S) $*" >> $R/box4_queue.log; }
 mark() { touch "$R/box4_stage_$1.done"; log "stage $1 done"; }
 PIDS=()
 alive() { local n=0 p; for p in "${PIDS[@]:-}"; do [ -n "$p" ] && kill -0 "$p" 2>/dev/null && n=$((n + 1)); done; echo $n; }
-pool() {    # run the commands of file $1, $J at once, each as soon as its marker exists (marker|command)
-  local left next line mark_ cmd
+NEED=${NEED_GB:-34}; RAMP=${RAMP:-60}   # a test of 16 workers starts only with this much memory free (GB); after a
+                                        # start, the next waits until the new one has grown (s): the box of
+                                        # 2026-10-26 most likely ran out of memory
+mem_free() {   # GB this box may still use: its cgroup's limit less what it uses (the page cache left out), else
+  local max="" cur="" ina="" avail c      # MemAvailable (a container's /proc/meminfo shows the host's)
+  if [ -f /sys/fs/cgroup/memory.max ]; then
+    max=$(cat /sys/fs/cgroup/memory.max); cur=$(cat /sys/fs/cgroup/memory.current)
+    ina=$(awk '/^inactive_file / {print $2}' /sys/fs/cgroup/memory.stat 2>/dev/null)
+  elif [ -f /sys/fs/cgroup/memory/memory.limit_in_bytes ]; then
+    max=$(cat /sys/fs/cgroup/memory/memory.limit_in_bytes); cur=$(cat /sys/fs/cgroup/memory/memory.usage_in_bytes)
+    ina=$(awk '/^total_inactive_file / {print $2}' /sys/fs/cgroup/memory/memory.stat 2>/dev/null)
+  fi
+  avail=$(awk '/^MemAvailable:/ {print int($2 / 1048576)}' /proc/meminfo 2>/dev/null); [ -z "$avail" ] && avail=100000
+  if [ -n "$max" ] && [ "$max" != max ] && [ "$max" -lt 1000000000000000 ]; then
+    c=$(( (max - cur + ${ina:-0}) / 1073741824 )); [ $c -lt $avail ] && avail=$c
+  fi
+  echo $avail
+}
+pool() {    # run the commands of file $1, at most $J at once, each once its marker exists and memory allows
+  local left next line mark_ cmd started waited=0 free_
   left=$(cat "$1")
   while [ -n "$left" ]; do
-    next=""
+    next=""; started=0
     while IFS= read -r line; do
       [ -z "$line" ] && continue
       mark_=${line%%|*}; cmd=${line#*|}
       if [ -f "${mark_%.ok}.failed" ]; then log "skipped (its mind or gate failed): ${cmd:0:80}"; continue; fi
-      if [ -f "$mark_" ] && [ "$(alive)" -lt "$J" ]; then bash -c "$cmd" & PIDS+=($!); else next="$next$line"$'\n'; fi
+      if [ $started = 0 ] && [ -f "$mark_" ] && [ "$(alive)" -lt "$J" ]; then
+        free_=$(mem_free)
+        if [ "$free_" -ge "$NEED" ] || [ "$(alive)" = 0 ]; then
+          bash -c "$cmd" & PIDS+=($!); started=1; waited=0
+          log "started: $(echo "$cmd" | grep -o -- '--out [^ ]*' | head -1 | sed 's#.*/##') (memory free ${free_} GB; $(alive) running)"
+          continue
+        fi
+        waited=$((waited + 1)); [ $((waited % 60)) = 1 ] && log "waiting for memory: ${free_} GB free, $(alive) running"
+      fi
+      next="$next$line"$'\n'
     done <<< "$left"
     left=$(printf "%s" "$next" | sed '/^$/d')
-    [ -n "$left" ] && sleep 10
+    [ -n "$left" ] && { if [ $started = 1 ]; then sleep $RAMP; else sleep 10; fi; }
   done
   local p; for p in "${PIDS[@]:-}"; do [ -n "$p" ] && wait "$p" 2>/dev/null; done; PIDS=()
 }
@@ -67,11 +95,16 @@ scarce() {  # name parent playseed practiceseed train: a scarce child taught by 
     && touch $M/$1.ok || { log "build $1 FAILED"; touch $M/$1.failed; }
 }
 
-# ---- B's builds start at once (single processes), G4 after its G3
-for s in $LIVES; do
-  ( if [ -f $M/P_s$s.ok ]; then [ -f $M/G3_s$s.ok ] || scarce G3_s$s P_s$s $((5000 + 100 * s)) $((6000 + 100 * s)) dev; else touch $M/G3_s$s.failed; fi
-    if [ -f $M/G3_s$s.ok ]; then [ -f $M/G4_s$s.ok ] || scarce G4_s$s G3_s$s $((7000 + 100 * s)) $((8000 + 100 * s)) dev; else touch $M/G4_s$s.failed; fi ) &
-done
+# ---- B's builds start at once (single processes, at most BUILD_JOBS lives at a time), G4 after its G3
+chain() {
+  local s=$1
+  if [ -f $M/P_s$s.ok ]; then [ -f $M/G3_s$s.ok ] || scarce G3_s$s P_s$s $((5000 + 100 * s)) $((6000 + 100 * s)) dev; else touch $M/G3_s$s.failed; fi
+  if [ -f $M/G3_s$s.ok ]; then [ -f $M/G4_s$s.ok ] || scarce G4_s$s G3_s$s $((7000 + 100 * s)) $((8000 + 100 * s)) dev; else touch $M/G4_s$s.failed; fi
+}
+( for s in $LIVES; do
+    while [ "$(jobs -rp | wc -l)" -ge "${BUILD_JOBS:-5}" ]; do sleep 30; done
+    chain $s &
+  done; wait ) &
 log "builds: G3, G4 for lives $LIVES"
 
 # ---- the tests, in order of priority
