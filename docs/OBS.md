@@ -9444,3 +9444,33 @@ with analogy), against C1's PJ45: what isomorphic thinking buys on never-seen ta
 2. The 3D press buys at least +0.02 (handle-pull-side back above 150 of 300).
 3. Felt descent and seen clearance: within ±0.02.
 
+### 5.211 The ablation table on six to seven lives; motor analogy hurts and is stopped; the box stopped at 07:41 UTC (2026-10-26, box 85.195.201.222)
+
+Run 06:01–07:41 UTC (122 usable CPUs). The box refused connections from about 07:41, most likely its credits spent or
+its memory exhausted: 7 tests × 16 workers plus 15 builds came near its 251 GB. Results were pulled up to 07:40.
+Lost: G3, G4, G3J (their builds had not finished), L3 (the 3D press), felt descent, seen clearance, and the ML45
+gates.
+
+**The whole honest MU (PJ_act) with each part removed** (OBS 5.207's table), paired over the lives that finished:
+
+| part removed | the whole | without it | difference (95% CI) | lives better |
+|---|---|---|---|---|
+| **the gut** | 0.642 | 0.594 | **+0.048 [+0.020, +0.076]** | **7 of 7** |
+| **insight** | 0.642 | 0.615 | **+0.035 [+0.018, +0.052]** | 5 of 6 |
+| **the parent** (the same child alone) | 0.642 | 0.585 | **+0.056 [+0.029, +0.085]** | 5 of 7 |
+| the jump (OBS 5.208) | 0.642 | 0.639 | +0.003 [−0.016, +0.022] | 5 of 7 |
+
+- In the whole, each of the gut, insight and the parent buys something, each with its CI above zero. The prediction
+  of OBS 5.207 (each at least +0.02) held for these three, not for the jump.
+- **Generations, first step:** taught once (G2 = P) against learning alone (G1 = L): +0.056 [+0.028, +0.082], 6 of 7
+  lives.
+- **Structural analogy in the motor gut** (OBS 5.210): L2A against L2, −0.023 [−0.044, −0.002], 2 of 7 lives; PJA
+  against PJ, −0.007 [−0.030, +0.017], 3 of 5. Prediction 1 of OBS 5.210 did not hold.
+  - **Why** (the code, re-read). In a task a never-touched thing does not get a random grasp. Its way comes from the
+    stories MU recalls, ranked by structure mapping, purpose and how they went (`candidates` passes their ways to
+    `Motor.choose` as remembered, first in ties). The offline check of OBS 5.210 called `choose` without them, so
+    the "random draw" seen there does not happen in a task.
+  - The fallback put ways from things alike only in structure ahead of the recalled stories' ways, and scored them by
+    structure alone. A better choice was replaced by a worse one.
+  - The analogy arms were to be stopped at 07:41; the box stopped first.
+
