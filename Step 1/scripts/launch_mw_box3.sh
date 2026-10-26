@@ -12,8 +12,10 @@ SSH="ssh -p $PORT -i $KEY -o StrictHostKeyChecking=no -o ConnectTimeout=20 -o Se
 CPUS=$($SSH root@"$IP" 'q=$(cat /sys/fs/cgroup/cpu.max 2>/dev/null | cut -d" " -f1); p=$(cat /sys/fs/cgroup/cpu.max 2>/dev/null | cut -d" " -f2)
   [ -z "$q" ] && { q=$(cat /sys/fs/cgroup/cpu/cpu.cfs_quota_us 2>/dev/null); p=$(cat /sys/fs/cgroup/cpu/cpu.cfs_period_us 2>/dev/null); }
   if [ -n "$q" ] && [ "$q" != "max" ] && [ "$q" != "-1" ]; then echo $(( q / p )); else nproc; fi' 2>/dev/null | tail -1)
-J=$(( CPUS / 16 )); [ $J -lt 3 ] && J=3
-echo "box: $CPUS CPUs usable -> $J runs at once, 16 workers each"
+MEM=$($SSH root@"$IP" "free -g | awk '/^Mem:/ {print \$2}'" 2>/dev/null | tail -1)
+J=$(( CPUS / 16 )); JM=$(( (MEM - 60) / 30 ))       # (each run of 16 workers ~25-30 GB, builds and the rest ~60 GB:
+[ $JM -lt $J ] && J=$JM; [ $J -lt 3 ] && J=3          #  the box of 2026-10-26 likely ran out of memory)
+echo "box: $CPUS CPUs usable, $MEM GB -> $J runs at once, 16 workers each"
 ST=$(mktemp -d)/stage; bash scripts/stage_box3.sh "$ST"
 $SSH root@"$IP" "mkdir -p ~/igen_q/'Step 1'/results" > /dev/null
 rsync -az --exclude results --exclude figures --exclude wandb --exclude '__pycache__' --exclude '*.pt' --exclude '*.npz' \
