@@ -17,6 +17,8 @@
 #       (= L, no jump), G3R, G4R, G3JR (G3 with the jump), through the lineage's models (L's)
 #   Every test whose result was pulled before (results/box4/prior) is not run again.
 # Memory: a test starts only with NEED_GB free (default 34), RAMP s apart; at most BUILD_JOBS builds (default 5).
+# Restart: tests finished or running are skipped, JOBS counts every test running on the box; NO_BUILDS=1 leaves an
+# earlier queue's builds to finish.
 # Overrides (rehearsal): LIVES, LIVES45, GOALS, WORKERS, JOBS, DEV_TASKS, BUILD_TASKS, FINAL_TASKS, PE, NO_WB, PY, MW,
 # FORCE_GC.
 set -u
@@ -32,7 +34,9 @@ mkdir -p $M $MO $P0 $D $X $L
 log() { echo "$(date -u +%H:%M:%S) $*" >> $R/box4_queue.log; }
 mark() { touch "$R/box4_stage_$1.done"; log "stage $1 done"; }
 PIDS=()
-alive() { local n=0 p; for p in "${PIDS[@]:-}"; do [ -n "$p" ] && kill -0 "$p" 2>/dev/null && n=$((n + 1)); done; echo $n; }
+alive() {   # tests running on this box: this queue's and any an earlier queue left running (a restart)
+  pgrep -fa "scripts/dev_eval_mw.py|scripts/trace_mw_goals.py" | grep -v -- "--build-only" | grep -v "bash -c" | grep -vc pgrep
+}
 NEED=${NEED_GB:-34}; RAMP=${RAMP:-60}   # a test of 16 workers starts only with this much memory free (GB); after a
                                         # start, the next waits until the new one has grown (s): the box of
                                         # 2026-10-26 most likely ran out of memory
@@ -55,19 +59,19 @@ pool() {    # run the commands of file $1, at most $J at once, each once its mar
   local left next line mark_ cmd started waited=0 free_
   left=$(cat "$1")
   while [ -n "$left" ]; do
-    next=""; started=0
+    next=""; started=0; n_alive=$(alive)
     while IFS= read -r line; do
       [ -z "$line" ] && continue
       mark_=${line%%|*}; cmd=${line#*|}
       if [ -f "${mark_%.ok}.failed" ]; then log "skipped (its mind or gate failed): ${cmd:0:80}"; continue; fi
-      if [ $started = 0 ] && [ -f "$mark_" ] && [ "$(alive)" -lt "$J" ]; then
+      if [ $started = 0 ] && [ -f "$mark_" ] && [ "$n_alive" -lt "$J" ]; then
         free_=$(mem_free)
-        if [ "$free_" -ge "$NEED" ] || [ "$(alive)" = 0 ]; then
+        if [ "$free_" -ge "$NEED" ] || [ "$n_alive" = 0 ]; then
           bash -c "$cmd" & PIDS+=($!); started=1; waited=0
-          log "started: $(echo "$cmd" | grep -o -- '--out [^ ]*' | head -1 | sed 's#.*/##') (memory free ${free_} GB; $(alive) running)"
+          log "started: $(echo "$cmd" | grep -o -- '--out [^ ]*' | head -1 | sed 's#.*/##') (memory free ${free_} GB; $((n_alive + 1)) running)"
           continue
         fi
-        waited=$((waited + 1)); [ $((waited % 60)) = 1 ] && log "waiting for memory: ${free_} GB free, $(alive) running"
+        waited=$((waited + 1)); [ $((waited % 60)) = 1 ] && log "waiting for memory: ${free_} GB free, $n_alive running"
       fi
       next="$next$line"$'\n'
     done <<< "$left"
@@ -83,8 +87,9 @@ if [ ! -x "$MW" ]; then
 fi
 $MW -c "import metaworld, mujoco, torch" >> $R/box4_setup.log 2>&1 || { log "setup FAILED"; mark MW; exit 1; }
 $PY -c "import wandb, yaml" 2>/dev/null || uv pip install -q --python $PY wandb pyyaml >> $R/box4_setup.log 2>&1
-[ "${NO_WB:-0}" = 1 ] || ( $PY scripts/wb_stream.py --name box4 --until $R/box4_stage_MW.done $B4 $R/box4_queue.log > $R/wb_stream_box4.txt 2>&1 & )
-for f in $M/*.pkl; do [ -f "$f" ] && touch "${f%.pkl}.ok"; done             # what was uploaded is ready
+[ "${NO_WB:-0}" = 1 ] || pgrep -f "wb_stream.py --name box4" > /dev/null || ( $PY scripts/wb_stream.py --name box4 --until $R/box4_stage_MW.done $B4 $R/box4_queue.log > $R/wb_stream_box4.txt 2>&1 & )
+for f in $M/*.pkl; do [ -f "$f" ] && ! pgrep -f -- "--mind $f" > /dev/null && touch "${f%.pkl}.ok"; done   # ready (not in the making)
+START_LINE=$(wc -l < $R/box4_queue.log 2>/dev/null || echo 0)   # (failures logged before this queue began do not count)
 mark setup
 DT=${DEV_TASKS:+--tasks $DEV_TASKS}; BT=${BUILD_TASKS:+--train-tasks $BUILD_TASKS}
 ACT="MU_HONEST=1 MU_STRUCTURE=act MU_MOTOR=learned MU_REPEAT=1 MU_EVAL_BOTH=1"
@@ -101,7 +106,7 @@ chain() {
   if [ -f $M/P_s$s.ok ]; then [ -f $M/G3_s$s.ok ] || scarce G3_s$s P_s$s $((5000 + 100 * s)) $((6000 + 100 * s)) dev; else touch $M/G3_s$s.failed; fi
   if [ -f $M/G3_s$s.ok ]; then [ -f $M/G4_s$s.ok ] || scarce G4_s$s G3_s$s $((7000 + 100 * s)) $((8000 + 100 * s)) dev; else touch $M/G4_s$s.failed; fi
 }
-( for s in $LIVES; do
+[ "${NO_BUILDS:-0}" = 1 ] || ( for s in $LIVES; do        # (NO_BUILDS=1: an earlier queue's builds go on)
     while [ "$(jobs -rp | wc -l)" -ge "${BUILD_JOBS:-5}" ]; do sleep 30; done
     chain $s &
   done; wait ) &
@@ -109,9 +114,12 @@ log "builds: G3, G4 for lives $LIVES"
 
 # ---- the tests, in order of priority
 JF=$B4/jobs.txt; : > $JF
-done_before() {   # out dir: pulled from an earlier run (both ways): put beside the new ones, not run again
-  [ -f $P0/$1.txt ] && [ -f $P0/${1%_s*}_own_s${1##*_s}.txt ] || return 1
-  cp $P0/$1.txt $P0/${1%_s*}_own_s${1##*_s}.txt $2/; log "pulled before: $1"
+done_before() {   # out dir: finished before (pulled from an earlier run, or here before a restart, both ways), or
+  local own=${1%_s*}_own_s${1##*_s}   # running now (a restart): not run again
+  if [ -f $P0/$1.txt ] && [ -f $P0/$own.txt ]; then cp $P0/$1.txt $P0/$own.txt $2/; log "pulled before: $1"; return 0; fi
+  grep -q "^== " $2/$1.txt 2>/dev/null && grep -q "^== " $2/$own.txt 2>/dev/null && return 0
+  pgrep -f -- "--out $2/$1.txt" > /dev/null && { log "running already: $1"; return 0; }
+  return 1
 }
 dev() {   # out mind models envs...: the development split, both ways (out, and out's _own twin)
   local out=$1 mind=$2 mo=$3; shift 3
@@ -162,7 +170,7 @@ done
   while :; do
     n=0
     for s in $LIVES; do
-      { [ -f $D/PJR_s$s.txt ] && grep -q "^== " $D/PJR_s$s.txt; } || grep -q "dev PJR_s$s FAILED" $R/box4_queue.log && n=$((n + 1))
+      { [ -f $D/PJR_s$s.txt ] && grep -q "^== " $D/PJR_s$s.txt; } || tail -n +$((START_LINE + 1)) $R/box4_queue.log | grep -q "dev PJR_s$s FAILED" && n=$((n + 1))
     done
     [ $n -ge $n_all ] && break; sleep 30
   done
