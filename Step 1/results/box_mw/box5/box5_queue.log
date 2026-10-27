@@ -1,0 +1,200 @@
+12:54:53 stage setup done
+12:54:53 builds: G3, G4, G3X, G4X for lives 0 1 2 3 4 5 6 7 8 9; the parent's pointing for P_rel
+12:54:53 pulled before: PJR_s0
+12:54:53 pulled before: PJR_s1
+12:54:53 pulled before: PJR_s2
+12:54:53 pulled before: PJR_s3
+12:54:53 pulled before: PJR_s4
+12:54:53 pulled before: PJR_s5
+12:54:53 pulled before: PJR_s6
+12:54:53 pulled before: PJR_s7
+12:54:53 pulled before: PJR_s8
+12:54:53 pulled before: PJR_s9
+12:54:53 pulled before: PJRP_s0
+12:54:53 pulled before: PJRP_noins_s0
+12:54:53 pulled before: PJRP_s1
+12:54:53 pulled before: PJRP_noins_s1
+12:54:53 pulled before: PJRP_s2
+12:54:53 pulled before: PJRP_noins_s2
+12:54:53 pulled before: PJRP_s3
+12:54:53 pulled before: PJRP_noins_s3
+12:54:53 pulled before: PJRP_s4
+12:54:53 pulled before: PJRP_noins_s4
+12:54:53 pulled before: PJRP_s5
+12:54:53 pulled before: PJRP_noins_s5
+12:54:53 pulled before: PJRP_s6
+12:54:53 pulled before: PJRP_noins_s6
+12:54:53 pulled before: PJRP_s7
+12:54:53 pulled before: PJRP_noins_s7
+12:54:53 pulled before: PJRP_s8
+12:54:53 pulled before: PJRP_noins_s8
+12:54:53 pulled before: PJRP_s9
+12:54:53 pulled before: PJRP_noins_s9
+12:54:53 pulled before: PJ45RP_s0
+12:54:53 pulled before: PJ45RP_noins_s0
+12:54:53 pulled before: PJ45RP_s1
+12:54:53 pulled before: PJ45RP_noins_s1
+12:54:53 pulled before: PJ45RP_s2
+12:54:53 pulled before: PJ45RP_noins_s2
+12:54:54 pulled before: PJ45RP_s3
+12:54:54 pulled before: PJ45RP_noins_s3
+12:54:54 pulled before: PJ45RP_s4
+12:54:54 pulled before: PJ45RP_noins_s4
+12:54:54 pulled before: PJR_noan_s0
+12:54:54 pulled before: PJRA_s0
+12:54:54 pulled before: PJR_noan_s1
+12:54:54 pulled before: PJRA_s1
+12:54:54 pulled before: PJR_noan_s2
+12:54:54 pulled before: PJRA_s2
+12:54:54 pulled before: PJR_noan_s3
+12:54:54 pulled before: PJR_noan_s4
+12:54:54 pulled before: PJRA_s4
+12:54:54 pulled before: PJR_noan_s5
+12:54:54 pulled before: PR_s0
+12:54:54 pulled before: G1R_s5
+12:54:54 pulled before: PJR_gut_s0
+12:54:54 pulled before: PJR_noins_s0
+12:54:54 pulled before: SJR_s0
+12:54:54 pulled before: PJR_gut_s1
+12:54:54 pulled before: SJR_s1
+12:54:54 pulled before: PJR_gut_s2
+12:54:54 pulled before: SJR_s2
+12:54:54 pulled before: PJR_gut_s3
+12:54:54 pulled before: SJR_s3
+12:54:54 pulled before: PJR_gut_s4
+12:54:55 started: PJS_s0.txt (memory free 388 GB; 1 running)
+12:55:25 started: PJS_lesion_s0.txt (memory free 378 GB; 2 running)
+12:55:55 started: PJA_s0.txt (memory free 368 GB; 3 running)
+12:56:25 started: PJS_s1.txt (memory free 346 GB; 4 running)
+12:56:55 started: PJS_lesion_s1.txt (memory free 323 GB; 5 running)
+12:57:26 started: PJA_s1.txt (memory free 314 GB; 6 running)
+12:57:56 started: PJS_s2.txt (memory free 305 GB; 7 running)
+13:05:01 started: PJS_lesion_s2.txt (memory free 297 GB; 7 running)
+13:07:04 started: PJA_s2.txt (memory free 296 GB; 7 running)
+13:08:45 started: PJS_s3.txt (memory free 297 GB; 7 running)
+13:09:16 started: PJS_lesion_s3.txt (memory free 304 GB; 6 running)
+13:09:46 started: PJA_s3.txt (memory free 302 GB; 6 running)
+13:10:16 started: PJS_s4.txt (memory free 299 GB; 6 running)
+13:10:46 started: PJS_lesion_s4.txt (memory free 291 GB; 7 running)
+13:18:59 started: PJA_s4.txt (memory free 287 GB; 7 running)
+13:21:22 started: PJS_s5.txt (memory free 288 GB; 7 running)
+13:28:54 started: PJS_lesion_s5.txt (memory free 289 GB; 7 running)
+13:29:55 started: PJA_s5.txt (memory free 291 GB; 7 running)
+13:30:25 started: PJS_s6.txt (memory free 290 GB; 7 running)
+13:32:18 started: PJS_lesion_s6.txt (memory free 293 GB; 7 running)
+13:34:20 started: PJA_s6.txt (memory free 292 GB; 7 running)
+13:36:43 started: PJS_s7.txt (memory free 291 GB; 7 running)
+13:38:14 started: PJS_lesion_s7.txt (memory free 291 GB; 7 running)
+13:46:59 started: PJA_s7.txt (memory free 290 GB; 7 running)
+13:47:29 started: PJS_s8.txt (memory free 291 GB; 7 running)
+13:47:59 started: PJS_lesion_s8.txt (memory free 292 GB; 7 running)
+13:49:31 started: PJA_s8.txt (memory free 293 GB; 7 running)
+13:53:57 started: PJS_s9.txt (memory free 295 GB; 7 running)
+13:58:02 started: PJS_lesion_s9.txt (memory free 296 GB; 7 running)
+13:58:32 started: PJA_s9.txt (memory free 297 GB; 7 running)
+14:02:27 started: PJRA_s3.txt (memory free 294 GB; 7 running)
+14:02:57 started: PJRA_s5.txt (memory free 293 GB; 7 running)
+14:03:58 started: PJR_noan_s6.txt (memory free 292 GB; 7 running)
+14:08:44 started: PJRA_s6.txt (memory free 293 GB; 7 running)
+14:11:17 started: PJR_noan_s7.txt (memory free 294 GB; 7 running)
+14:15:02 started: PJRA_s7.txt (memory free 293 GB; 7 running)
+14:16:23 started: PJR_noan_s8.txt (memory free 292 GB; 7 running)
+14:21:50 started: PJRA_s8.txt (memory free 295 GB; 7 running)
+14:22:20 started: PJR_noan_s9.txt (memory free 293 GB; 7 running)
+14:28:38 started: PJRA_s9.txt (memory free 294 GB; 7 running)
+14:29:32 ml45 schema: PJ45S s0 done
+14:31:21 started: G1R_s0.txt (memory free 293 GB; 7 running)
+14:32:42 started: G3R_s0.txt (memory free 298 GB; 7 running)
+14:34:54 started: G3XR_s0.txt (memory free 297 GB; 7 running)
+14:35:21 ml45 schema: PJ45S_lesion s0 done
+14:35:24 started: G4XR_s0.txt (memory free 301 GB; 7 running)
+14:38:07 started: G1R_s1.txt (memory free 290 GB; 7 running)
+14:41:06 ml45 schema: PJ45A s0 done
+14:41:10 started: PR_s1.txt (memory free 293 GB; 7 running)
+14:41:40 started: G3R_s1.txt (memory free 293 GB; 7 running)
+14:44:43 started: G4R_s1.txt (memory free 292 GB; 7 running)
+14:45:34 started: G3XR_s1.txt (memory free 288 GB; 7 running)
+14:55:03 ml45 schema: PJ45S s1 done
+14:57:17 started: G4XR_s1.txt (memory free 299 GB; 6 running)
+14:57:47 started: G1R_s2.txt (memory free 289 GB; 7 running)
+14:58:17 started: PR_s2.txt (memory free 292 GB; 7 running)
+15:01:02 ml45 schema: PJ45S_lesion s1 done
+15:04:54 started: G4R_s0.txt (memory free 291 GB; 7 running)
+15:05:24 started: G3R_s2.txt (memory free 289 GB; 7 running)
+15:07:10 ml45 schema: PJ45A s1 done
+15:07:16 started: G4R_s2.txt (memory free 300 GB; 6 running)
+15:07:46 started: G3XR_s2.txt (memory free 292 GB; 7 running)
+15:08:16 started: G4XR_s2.txt (memory free 291 GB; 7 running)
+15:12:42 started: G1R_s3.txt (memory free 289 GB; 7 running)
+15:20:28 ml45 schema: PJ45S s2 done
+15:21:38 started: PR_s3.txt (memory free 289 GB; 7 running)
+15:26:13 started: G3R_s3.txt (memory free 288 GB; 7 running)
+15:27:33 ml45 schema: PJ45S_lesion s2 done
+15:29:46 started: G4R_s3.txt (memory free 289 GB; 7 running)
+15:30:26 started: G3XR_s3.txt (memory free 289 GB; 7 running)
+15:30:57 started: G1R_s4.txt (memory free 292 GB; 7 running)
+15:31:57 started: PR_s4.txt (memory free 293 GB; 7 running)
+15:33:34 ml45 schema: PJ45A s2 done
+15:33:39 started: G3R_s4.txt (memory free 293 GB; 7 running)
+15:39:05 started: G4R_s4.txt (memory free 289 GB; 7 running)
+15:46:31 ml45 schema: PJ45S s3 done
+15:47:56 started: G3XR_s4.txt (memory free 288 GB; 7 running)
+15:49:47 started: G4XR_s3.txt (memory free 287 GB; 7 running)
+15:52:53 ml45 schema: PJ45S_lesion s3 done
+15:53:40 started: G4XR_s4.txt (memory free 292 GB; 7 running)
+15:54:11 started: PR_s5.txt (memory free 289 GB; 7 running)
+15:56:22 started: G3R_s5.txt (memory free 289 GB; 7 running)
+16:00:19 ml45 schema: PJ45A s3 done
+16:00:26 started: G3XR_s5.txt (memory free 291 GB; 7 running)
+16:01:27 started: G1R_s6.txt (memory free 289 GB; 7 running)
+16:10:18 started: PR_s6.txt (memory free 302 GB; 6 running)
+16:10:48 started: G3R_s6.txt (memory free 301 GB; 6 running)
+16:11:04 ml45 schema: PJ45S s4 done
+16:11:18 started: G3XR_s6.txt (memory free 289 GB; 7 running)
+16:17:03 started: G1R_s7.txt (memory free 300 GB; 7 running)
+16:17:19 ml45 schema: PJ45S_lesion s4 done
+16:17:34 started: PR_s7.txt (memory free 294 GB; 7 running)
+16:22:28 started: G1R_s8.txt (memory free 292 GB; 7 running)
+16:23:26 ml45 schema: PJ45A s4 done
+16:23:26 ml45 schema: all done
+16:23:29 started: G3R_s7.txt (memory free 297 GB; 7 running)
+16:24:19 started: PR_s8.txt (memory free 293 GB; 7 running)
+16:27:11 started: G1R_s9.txt (memory free 294 GB; 7 running)
+16:29:23 started: PR_s9.txt (memory free 293 GB; 7 running)
+16:30:44 started: PJR_noins_s1.txt (memory free 296 GB; 7 running)
+16:31:44 started: PJR_noins_s2.txt (memory free 296 GB; 7 running)
+16:33:46 started: PJR_noins_s3.txt (memory free 296 GB; 7 running)
+16:35:57 started: PJR_noins_s4.txt (memory free 294 GB; 7 running)
+16:37:29 started: SJR_s4.txt (memory free 293 GB; 7 running)
+16:43:06 started: PJR_gut_s5.txt (memory free 298 GB; 7 running)
+16:43:46 started: PJR_noins_s5.txt (memory free 299 GB; 7 running)
+16:44:16 started: SJR_s5.txt (memory free 305 GB; 6 running)
+16:44:46 started: PJR_gut_s6.txt (memory free 298 GB; 7 running)
+16:45:47 started: PJR_noins_s6.txt (memory free 298 GB; 7 running)
+16:48:40 started: G4XR_s5.txt (memory free 297 GB; 7 running)
+16:50:01 started: SJR_s6.txt (memory free 295 GB; 7 running)
+16:50:31 started: PJR_gut_s7.txt (memory free 296 GB; 7 running)
+16:51:01 started: PJR_noins_s7.txt (memory free 296 GB; 7 running)
+16:52:02 started: SJR_s7.txt (memory free 296 GB; 7 running)
+16:55:27 started: PJR_gut_s8.txt (memory free 295 GB; 7 running)
+16:56:17 started: PJR_noins_s8.txt (memory free 297 GB; 7 running)
+16:56:47 started: SJR_s8.txt (memory free 298 GB; 7 running)
+16:58:08 started: PJR_gut_s9.txt (memory free 298 GB; 7 running)
+16:59:19 started: PJR_noins_s9.txt (memory free 298 GB; 7 running)
+17:01:21 started: SJR_s9.txt (memory free 297 GB; 7 running)
+17:06:23 started: G4R_s5.txt (memory free 343 GB; 2 running)
+17:10:54 started: G4R_s6.txt (memory free 341 GB; 2 running)
+17:14:56 started: G3XR_s7.txt (memory free 341 GB; 2 running)
+17:17:06 started: G4XR_s6.txt (memory free 342 GB; 2 running)
+17:23:18 started: G3R_s8.txt (memory free 342 GB; 2 running)
+17:31:10 started: G3XR_s8.txt (memory free 351 GB; 1 running)
+17:39:33 started: G4R_s7.txt (memory free 352 GB; 1 running)
+17:45:14 started: G3R_s9.txt (memory free 353 GB; 2 running)
+17:46:15 started: G3XR_s9.txt (memory free 365 GB; 2 running)
+18:10:50 started: G4R_s8.txt (memory free 386 GB; 1 running)
+18:11:50 started: G4XR_s7.txt (memory free 376 GB; 2 running)
+18:20:42 started: G4XR_s8.txt (memory free 367 GB; 1 running)
+18:34:25 started: G4XR_s9.txt (memory free 363 GB; 1 running)
+18:37:56 started: G4R_s9.txt (memory free 356 GB; 2 running)
+18:43:21 stage tests done
+18:43:31 stage MW done

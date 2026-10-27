@@ -1,0 +1,6 @@
+life 0: A 0.573  B 0.580  (50 goals)
+life 1: A 0.520  B 0.527  (50 goals)
+life 2: A 0.513  B 0.547  (50 goals)
+life 3: A 0.533  B 0.540  (50 goals)
+life 4: A 0.567  B 0.607  (50 goals)
+pooled over 5 lives, 250 goals: A 0.541, B 0.560; difference +0.019, 95% CI [+0.000, +0.039]; per life +0.019 (min +0.007, max +0.040, better in 5 of 5)

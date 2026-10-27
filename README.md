@@ -143,6 +143,12 @@ dot is the true goal, shown to the reader, never to MU.*
   - the MU jump +0.029 [+0.013, +0.044] (8 of 10);
   - insight adds nothing when every episode starts alike (the repeat brings a success back), and pays when the
     world is moved (below).
+- **Generations** (ten lineages, each child with a third of its parent's play; `docs/OBS.md` 5.226):
+  - a child taught by a grown parent surpasses it: 0.785 against 0.735 (+0.050 [+0.028, +0.072], 8 of 10 lives);
+  - the gain is not carried on: its own child falls back to 0.729, and the fourth generation holds the founder's
+    level (0.754);
+  - passing stories on at full weight (a ratchet) changes nothing (−0.001 at the fourth generation). A parent
+    shows its *own* ways of moving, and a scarce child's are less refined: the next thing to test.
 - **Isomorphic thinking pays** (`docs/OBS.md` 5.221–5.222).
   - When two successes in different tasks share a relational structure ("the goal stood behind the wall, at some
     height"), MU forms a schema.
