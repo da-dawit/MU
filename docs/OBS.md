@@ -9895,3 +9895,36 @@ The second benchmark counts as proven (ADR-E75) only with stage 2, learned grips
 1. The parent at least +0.02 with learned grips (within ±0.02 with the designed clip, OBS 5.218).
 2. The gut at least +0.02.
 3. Learned grips non-inferior to the designed clip at −0.03 on pushing; on picking, unknown.
+
+### 5.220 Insight pays when the world moves (gate I holds); box 71.249.3.8 lost after the run's first half (2026-10-27)
+
+Box5 ran on 71.249.3.8 (122 CPUs; an engineering-sample CPU at 1.75 GHz) from 09:14 to 11:44 UTC. At 11:44 the box
+stopped answering SSH:
+- six baseline runs had been started at once; JAX sized its thread pools to the 384 CPUs it saw;
+- with 90 simulators a run, the container most likely ran out of processes, SSH included.
+- Everything finished up to 11:42 was pulled. The box was deleted, and the baselines moved to a box with faster cores.
+- The baseline runner now limits each run to one XLA and BLAS thread pool (`run_baselines_fair.sh`).
+
+**Gate I** (OBS 5.217: PJRP above PJRP_noins, the CI above zero) **holds**. Before every evaluation episode each free
+thing slid 5 cm, the goal kept:
+
+| | with insight | without | difference (95% CI) | lives |
+|---|---|---|---|---|
+| development, with the repeat | 0.643 | 0.632 | **+0.011 [+0.004, +0.018]** | 9 of 10 |
+| development, MU's own way | 0.613 | 0.577 | **+0.037 [+0.024, +0.050]** | 9 of 10 |
+| ML45 (declared), with the repeat | 0.560 | 0.541 | +0.019 [+0.000, +0.039] | 5 of 5 |
+| ML45, MU's own way | 0.455 | 0.440 | +0.015 [−0.005, +0.035] | 4 of 5 |
+
+- **Insight is understanding, not memory.** It changes nothing where the world starts the same, since the repeat does its
+  job there (OBS 5.214). It pays where the world moved, in 9 of 10 lives.
+- Prediction 1 (at least +0.02) holds for MU's own way (+0.037), not with the repeat (+0.011).
+- **Moving things is hard:** the whole MU drops from 0.814 to 0.643 on development and from 0.749 to 0.560 on ML45.
+- **The repeat still pays** where things moved: +0.029 [+0.014, +0.045] on development, +0.105 [+0.060, +0.153] on
+  ML45. Things on paths (doors, buttons) are not moved, and a failed repeat hands over to MU's own way.
+- Prediction 2 holds: the repeat buys something, but less than +0.177.
+- **Isomorphic thinking so far** (lives finished before the box was lost):
+  - story recall's structure mapping lesioned (PJR_noan, 6 lives): −0.003 [−0.026, +0.020];
+  - relational analogy switched on (PJRA, 4 lives): +0.005 [−0.019, +0.028].
+  - The schema experiments did not start.
+- **Still to run:** the rest of T (the schema arms first), G (generations with and without the ratchet; 13 of 40
+  minds built, pulled), and the rest of the ablation table.
