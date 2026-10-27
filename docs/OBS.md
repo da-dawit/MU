@@ -9976,3 +9976,25 @@ experiments (`run_ml45_schema.sh`).
   the lives' felt memories). Rehearsed: 58 jobs.
 - **Revised before the run:** each box runs both grips in one queue, all seeds' learned-grip lives and tests first,
   then the designed ones, as long as credit lasts. Each seed's plays are kept until all six of its lives are done.
+
+### 5.222 result: schemas transfer to ML45's never-seen tasks (declared measurement) (2026-10-28, box 108.222.121.112)
+
+| | ML45 test, mean (95% CI over lives) | against PJ45R (paired) |
+|---|---|---|
+| **PJ45S: the whole MU with schemas** | **0.817 [0.792, 0.835]** (IQM 0.954) | **+0.068 [+0.031, +0.107], 5 of 5 lives** |
+| PJ45A: the parent's pointing, no schemas | 0.781 | +0.032 [−0.004, +0.068], 3 of 5 |
+| PJ45S_lesion: as many places, at random | 0.757 | |
+| PJ45R: no schemas (the declared headline, OBS 5.214) | 0.749 | |
+
+- **Schemas against random places:** +0.060 [+0.023, +0.100], 4 of 5 lives. **Against the pointing alone:** +0.036
+  [−0.005, +0.079], 4 of 5.
+- **MU's own way** (without the repeat): +0.012 [−0.028, +0.052]. The schema experiments find successes in
+  adaptation, and the repeat keeps them.
+- **By task** (of 150):
+  - **box-close 7 → 37**: the lid's goal found by a schema learned in other tasks;
+  - bin-picking 109 → 132;
+  - door-lock, door-unlock and hand-insert unchanged.
+- **The prediction** (within ±0.02: no test scene would bind a schema) **was wrong:** isomorphic thinking transfers to
+  tasks never seen.
+- **ML45's declared headline stays PJ45R (0.749)**; PJ45S is a declared measurement. A paper headline with schemas
+  needs its own declaration before a fresh measurement, or PJ45S reported as what it is, measured once after gate S.
