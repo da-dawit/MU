@@ -27,7 +27,8 @@ case "${1:-}" in
 install)
   [ -d $B ] || git clone -q https://github.com/rainx0r/metaworld-algorithms $B
   ( cd $B && git checkout -q e6a4738 && git rev-parse HEAD > "$OUT/commit.txt" && rm -rf .venv \
-      && uv sync -q --frozen --python 3.12 --extra cuda12 ) > "$OUT/install.log" 2>&1 \
+      && UV_NO_CACHE=1 uv sync -q --frozen --python 3.12 --extra cuda12 ) > "$OUT/install.log" 2>&1 \   # (no cache: a
+                                                                                             # 16 GB disk)
     && $B/.venv/bin/python -c "import jax, metaworld, metaworld_algorithms; print(jax.devices())" >> "$OUT/install.log" 2>&1 \
     && log "installed $(cat "$OUT/commit.txt")" || log "install FAILED"
   ;;
