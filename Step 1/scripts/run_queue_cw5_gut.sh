@@ -48,6 +48,8 @@
 # about 11-17 h at LIFE_JOBS 2 (8-12 h at 3, on 192 CPUs or more); LIFE_TASKS=pushing,picking makes the lives about four
 # times cheaper; HARD=1 adds about 4-5 h a grip. The smoke's and the first life's logs give the real pace (each
 # episode's line ends with the seconds so far).
+# Disk: a play starts only with DISK_GB free (default 4); a seed's raw plays are removed once its lives are done
+# (KEEP_PLAYS=1 keeps them).
 # Overrides (rehearsal): SEEDS, ROUNDS, WORKERS, FINAL, LOCK, TASKS, LIFE_TASKS, PLAY_EP, PLAY_EP2, CHILD_EP, CHILD_EP2,
 # MODEL_STEPS, HABIT, HEADLINE, HEADLINE_L, HARD, GRIPS, GRIP_PLAY, CHILD_GRIP_PLAY, PLAY_TASKS, JOBS, LIFE_JOBS,
 # MODEL_JOBS, NEED_GB, RAMP, IDLE, PY, CWPY, NO_WB, NO_SMOKE.
@@ -124,6 +126,13 @@ can_start() {  # kind: whether a job of this kind may start now
   box=$(heavy_box); n=$own; [ "$box" -gt "$n" ] && n=$box
   [ "$n" -lt "$J" ] || return 1
   [ "$1" = life ] && [ $(( $(running life_) + $(running smoke) )) -ge "$LJ" ] && return 1
+  if [ "$1" = play ]; then          # a play writes about 1-3 GB: only with DISK_GB free (a box's disk may be 16 GB)
+    local dfree; dfree=$(df -BG --output=avail . 2>/dev/null | tail -1 | tr -dc 0-9); dfree=${dfree:-1000}
+    if [ "$dfree" -lt "${DISK_GB:-4}" ]; then
+      waited=$((waited + 1)); [ $((waited % 60)) = 1 ] && log "waiting for disk: ${dfree} GB free"
+      return 1
+    fi
+  fi
   free_=$(mem_free)
   if [ "$free_" -lt "$NEED" ] && [ "$n" -gt 0 ]; then
     waited=$((waited + 1)); [ $((waited % 60)) = 1 ] && log "waiting for memory: ${free_} GB free, $n running"
@@ -229,6 +238,11 @@ for s in $SEEDS; do               # the lives, life by life (life 0's comparison
   done
 done
 test_arms() { case " $GRIPS " in *" designed "*) echo -n "P P_nogut S G1 ";; esac; case " $GRIPS " in *" learned "*) echo -n "PL PL_nogut SL G1L";; esac; }
+for s in $SEEDS; do               # a seed's raw plays, once every life that reads them is done (and the smoke):
+  deps=""; for arm in $ARMS; do deps="$deps life_${arm}_s$s"; done      # the tests read the lives' felt memories
+  [ "$s" = "$S0" ] && deps="$deps $SMOKE"
+  [ "${KEEP_PLAYS:-0}" = 1 ] || job clean_s$s report "$deps" "rm -r -- $PD/G_s$s $PD/C_s$s 2>/dev/null; true"
+done
 for s in $SEEDS; do               # the development worlds
   for task in $TASKS; do
     for arm in $(test_arms); do
