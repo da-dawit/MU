@@ -47,6 +47,9 @@ run)        # in waves that fit the GPU: MAML-TRPO needs about NEED_MAML GB, RL2
   TOT=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null | head -1); TOT=${TOT:-24000}
   TOT=$(( TOT / 1024 ))                                                    # (GB)
   need() { [ $1 = maml_trpo ] && echo ${NEED_MAML:-18} || echo ${NEED_RL2:-6}; }
+  if [ "${ONDEMAND:-0}" = 1 ]; then                       # the GPU's memory taken as needed, not reserved up front:
+    export XLA_PYTHON_CLIENT_PREALLOCATE=false             # every run at once on one card (their real use is small;
+  fi                                                       # NEED_* then set how many start together)
   todo=""; for s in ${SEEDS:-1 2 3}; do for a in rl2 maml_trpo; do todo="$todo $a:$s"; done; done
   log "running: ${TOTAL:-45_000_000} steps each, evaluated every $EVERY, GPU ${TOT} GB, runs:$todo"
   used=0; declare -A RUN
@@ -57,7 +60,7 @@ run)        # in waves that fit the GPU: MAML-TRPO needs about NEED_MAML GB, RL2
     for job in $todo; do
       a=${job%%:*}; s=${job##*:}; n=$(need $a)
       if [ $(( used + n )) -le $(( TOT * 9 / 10 )) ] || [ ${#RUN[@]} -eq 0 ]; then
-        frac=$(python3 -c "print(min(0.9, $n / $TOT + 0.02))")
+        frac=$(python3 -c "print(min(0.9, $n / $TOT + 0.02))"); [ "${ONDEMAND:-0}" = 1 ] && frac=0.9   # (a cap only)
         ( cd $B && XLA_PYTHON_CLIENT_MEM_FRACTION=$frac nice -n ${NICE:-5} .venv/bin/python "$STEP1/scripts/baseline_fair_eval.py" \
             --algo $a --examples examples/meta_learning_fair --log "$OUT/fair_${a}_s$s.jsonl" -- --seed $s \
             --data-dir "$OUT/${a}_s$s" --evaluation-frequency $EVERY $WB > "$OUT/${a}_s$s.log" 2>&1 \
