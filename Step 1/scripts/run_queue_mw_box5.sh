@@ -101,10 +101,11 @@ gen() {     # life lineage: G3 then G4 of a lineage ("" as before; "X" the ratch
       gen $s "$x" &
     done
   done; wait ) &
-if [ "$SCHEMA" = 1 ]; then       # the parent's pointing in the training scenes, added to each P mind (about 20 s each)
+if [ "$SCHEMA" = 1 ]; then       # the parent's pointing in the training scenes, five goals a task (OBS 5.217: two
+                                 # left the wall schema's heights too narrow), added to each P mind
   ( for s in $LIVES; do
       [ -f $M/P_rel_s$s.ok ] && continue
-      $MW scripts/teach_relations_mw.py --mind $M/P_s$s.pkl --out $M/P_rel_s$s.pkl --train dev > $L/teach_P_rel_s$s.log 2>&1 \
+      $MW scripts/teach_relations_mw.py --mind $M/P_s$s.pkl --out $M/P_rel_s$s.pkl --train dev --goals 5 > $L/teach_P_rel_s$s.log 2>&1 \
         && touch $M/P_rel_s$s.ok || { log "teach P_rel_s$s FAILED"; touch $M/P_rel_s$s.failed; }
     done ) &
 fi
