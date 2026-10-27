@@ -36,7 +36,7 @@ smoke)      # one short run each, one after the other (2 iterations, then an eva
   TOT=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null | head -1); TOT=$(( ${TOT:-24000} / 1024 ))
   for a in rl2 maml_trpo; do
     n=$([ $a = maml_trpo ] && echo ${NEED_MAML:-18} || echo ${NEED_RL2:-6}); frac=$(python3 -c "print(min(0.9, $n / $TOT + 0.02))")
-    ( cd $B && XLA_PYTHON_CLIENT_MEM_FRACTION=$frac .venv/bin/python $STEP1/scripts/baseline_fair_eval.py --algo $a \
+    ( cd $B && XLA_PYTHON_CLIENT_MEM_FRACTION=$frac .venv/bin/python "$STEP1/scripts/baseline_fair_eval.py" --algo $a \
         --examples examples/meta_learning_fair --log "$OUT/smoke_$a.jsonl" -- --seed 1 --data-dir "$OUT/smoke_$a" \
         --evaluation-frequency 450000 > "$OUT/smoke_$a.log" 2>&1; echo "exit $?" >> "$OUT/smoke_$a.log" )
   done
@@ -58,7 +58,7 @@ run)        # in waves that fit the GPU: MAML-TRPO needs about NEED_MAML GB, RL2
       a=${job%%:*}; s=${job##*:}; n=$(need $a)
       if [ $(( used + n )) -le $(( TOT * 9 / 10 )) ] || [ ${#RUN[@]} -eq 0 ]; then
         frac=$(python3 -c "print(min(0.9, $n / $TOT + 0.02))")
-        ( cd $B && XLA_PYTHON_CLIENT_MEM_FRACTION=$frac nice -n ${NICE:-5} .venv/bin/python $STEP1/scripts/baseline_fair_eval.py \
+        ( cd $B && XLA_PYTHON_CLIENT_MEM_FRACTION=$frac nice -n ${NICE:-5} .venv/bin/python "$STEP1/scripts/baseline_fair_eval.py" \
             --algo $a --examples examples/meta_learning_fair --log "$OUT/fair_${a}_s$s.jsonl" -- --seed $s \
             --data-dir "$OUT/${a}_s$s" --evaluation-frequency $EVERY $WB > "$OUT/${a}_s$s.log" 2>&1 \
             && log "$a seed $s done" || log "$a seed $s FAILED" ) &
