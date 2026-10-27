@@ -25,6 +25,21 @@ The life:
 At the end, a committee of 5 bootstrap refits of its heads is pooled (OBS 5.148). It is saved with the life's mean
 feeling (for the z_mean lesion) and the life's bodies in mind3.pt; the lives go in lives.npz. Tests:
 cw_think_test5.py --mind3 <out>.
+
+**The life with the gut** (`--mind gut`; cw_gut, the ideas that pay on Meta-World). MU-3 lives the same worlds, with
+no body and no emotion fitted:
+- every try becomes a story and felt instances, in one memory for the whole life;
+- the parent is a grown MU (`--parent <its life>`). When a try goes badly the child calls; the parent shows its good
+  stories of the task (the first time) and shares its felt instances near the options the child had. It is there for
+  every call (`--away_p` 0, as on Meta-World).
+- The life's mind is saved after every round (gut_mind.pkl, with felt_memory.pkl beside it). Tests:
+  cw_think_test5.py --gut <out> (frozen; --lesion gut).
+
+  PYTHONPATH=. /venv/main/bin/python scripts/cw_think_life5.py --mind gut --out <life> --plays <play dir> \\
+      --model <models>/objworld.pt --hand <models>/hand.pt --seed <s> --world_seed0 <seed> [--parent <grown life>]
+
+Each life has its own seeds (`--seed`: the choices' variation, shifts, presence; `--world_seed0`: its worlds, CausalWorld
+protocol seeds from there on, never a test seed). Five lives, five seeds, as on Meta-World.
 """
 from __future__ import annotations
 
@@ -40,7 +55,7 @@ from step1.external.cw_objects import objects                                   
 from cw_think_test5 import EPISODE, felt_memory                                 # noqa: E402
 
 MASS_A, FRICTION_A = (0.015, 0.045), (0.3, 0.6)                                 # CausalWorld's space A
-LIFE_SEED0 = 7_000_000
+LIFE_SEED0 = 7_000_000                                                          # (7,000,000-7,999,999: lives' worlds)
 BODY = dict(delta0=0.001, k_m=0.000665, k_t=0.0001, k_c=0.03, phi_comfort=1.67, phi_ref=1.67)   # MU v4's (OBS 5.118)
 FOOD0 = {"pushing": 0.0044, "picking": 0.0093, "pick_and_place": 0.018, "stacking2": 0.039}
 # the first round's food, by the same break-even rule from MU-3 v7's success (OBS 5.155): (delta0 + k_m x MU v4's
@@ -170,6 +185,78 @@ def save_lives(path, segs):
                         dead=np.array([sg["dead"] for sg in segs]))
 
 
+# ------------------------------------------------------------------------------------- the life with the gut (cw_gut)
+def shift_world(pool, ob, sh, rng, st, log):
+    """The world shifts under robots sh: the blocks' mass and the frictions drawn anew within space A."""
+    d = [{**{n: {"mass": float(rng.uniform(*MASS_A))} for n in ob["movable_names"]},
+          "floor_friction": float(rng.uniform(*FRICTION_A)), "stage_friction": float(rng.uniform(*FRICTION_A))}
+         for _ in sh]
+    try:
+        okk, _ = pool.intervene_subset(list(sh), d); st["refused"] += int((~np.asarray(okk, bool)).sum())
+    except Exception as e:                                                      # a refused intervention is not fatal
+        log(f"shift refused: {e}")
+
+
+def live_gut(pool, lay, task, mind, rng, names, seeds, ep_len, shift_p=0.3, away_p=0.0, log=print):
+    """One episode of the life with the gut for every robot of a pool: MU-3 thinks and acts, every try becomes a story
+    and felt instances, a try that went badly calls the parent (who answers if it has one and is there), the world may
+    shift. Returns fractional success (E, T) and what happened."""
+    E = len(pool); O = pool.protocol(task, names, seeds); ob = objects(O, lay)
+    mind.reset(ob); mind.present = rng.uniform(0, 1, E) >= away_p
+    lo = max(1, ep_len // 5); hi = max(lo + 1, ep_len - ep_len // 5)            # a shift in the middle fifths
+    shift_t = np.where(rng.uniform(size=E) < shift_p, rng.integers(lo, hi, E), -1)
+    F = np.zeros((E, ep_len), np.float32); st = dict(shifts=int((shift_t >= 0).sum()), refused=0)
+    c0 = (mind.n_calls, mind.n_answered, mind.n_shown, mind.n_shared)
+    for t in range(ep_len):
+        sh = np.nonzero(shift_t == t)[0]
+        if len(sh):
+            shift_world(pool, ob, sh, rng, st, log)
+        O2, _, _, I = pool.step(mind.act(ob)); ob = objects(O2, lay)
+        F[:, t] = [i_.get("fractional_success", 0.0) for i_ in I]
+    mind.finish(ob)                                                             # the last tries are stories too
+    ev = {k: sum(e_.count(k) for e_ in mind.events) for k in ("lift-off", "slip", "tilt", "drop", "stuck", "dread")}
+    dec = max(mind.n_fast + mind.n_slow, 1)
+    st.update(F_last=float(F[:, -1].mean()), fs_mean=float(F.mean()), attempts=float(mind.attempts.mean()),
+              fast=round(mind.n_fast / dec, 3), events=ev,
+              **{k: int(v - v0) for k, v, v0 in zip(("calls", "answered", "shown", "shared"),
+                                                     (mind.n_calls, mind.n_answered, mind.n_shown, mind.n_shared), c0)})
+    return F, st
+
+
+def lifetime_gut(pools, lays, tasks, wm, hand, memory, out, rounds, W, seed, world_seed0, parent=None, hold_i=0.0,
+                 tilt_grip=False, shift_p=0.3, away_p=0.0, ep_len=None, dev="cpu", log=print, report=None, info=None):
+    """MU-3's life with the gut: `rounds` rounds of one episode per task for W robots, on fresh space-A worlds (P10 and
+    P10d) from world_seed0 on; one story memory and one gut for the whole life, saved after every round with its
+    history (out/gut_mind.pkl, out/history.json). parent: a cw_gut.LifeParent. Returns (history, stories, gut)."""
+    from step1.external import cw_gut as CG
+    from step1.external import mu_gut as MG
+    from step1.external import mu_story as MS
+    rng = np.random.default_rng(seed)
+    stories, gut = MS.StoryMemory(), MG.Gut()
+    hist, seed_ctr, t0 = [], [world_seed0], time.time()
+    for r in range(rounds):
+        for ti, t in enumerate(tasks):
+            mind = CG.GutMind(wm, hand, memory, W, stories=stories, gut=gut, task=t, parent=parent, device=dev,
+                              rng=np.random.default_rng(seed + 100 * r + ti), hold_i=hold_i, tilt_grip=tilt_grip)
+            s = list(range(seed_ctr[0], seed_ctr[0] + W)); seed_ctr[0] += W
+            names = ["P10" if i % 2 else "P10d" for i in range(W)]
+            F, st = live_gut(pools[t], lays[t], t, mind, rng, names, s, ep_len or EPISODE.get(t, 250), shift_p,
+                             away_p, log)
+            row = dict(st, task=t, round=r + 1, stories=len(stories), gut=len(gut), seed0=s[0])
+            hist.append(row)
+            if report is not None:
+                report(row)
+            log(f"[life {r + 1}] {t:15s} last fs {st['F_last']:.3f} (mean {st['fs_mean']:.3f}) | attempts "
+                f"{st['attempts']:.1f}, the gut alone {st['fast']:.0%} | {len(stories)} stories, {len(gut)} felt "
+                f"instances | calls {st['calls']}" + (f", answered {st['answered']} (shown {st['shown']}, shared "
+                f"{st['shared']})" if parent is not None else "") + f" | events {st['events']} | shifts "
+                f"{st['shifts']} ({st['refused']} refused) | {time.time() - t0:.0f}s")
+        json.dump(hist, open(os.path.join(out, "history.json"), "w"), indent=1)
+        CG.save_mind(os.path.join(out, "gut_mind.pkl"), stories, gut, rounds=r + 1, tasks=list(tasks), W=W, seed=seed,
+                     world_seed0=world_seed0, hold_i=hold_i, tilt_grip=bool(tilt_grip), **(info or {}))
+    return hist, stories, gut
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tasks", default="pushing,picking,pick_and_place,stacking2")
@@ -184,14 +271,20 @@ def main():
     ap.add_argument("--q_exp", type=float, default=0.1)
     ap.add_argument("--q_exp_young", type=float, default=None, help="a newborn's chance of an experiment (OBS 5.149)")
     ap.add_argument("--shift_p", type=float, default=0.3)
-    ap.add_argument("--away_p", type=float, default=0.3)
+    ap.add_argument("--away_p", type=float, default=None, help="how often the parent is away (default 0.3; gut: 0)")
     ap.add_argument("--caregiver", default="answer", choices=["answer", "none"])
     ap.add_argument("--hold_i", type=float, default=0.0, help="the felt weight's rate (cw_think; 0: MU-3 v8)")
     ap.add_argument("--tilt_grip", type=int, default=0)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--world_seed0", type=int, default=LIFE_SEED0, help="the life's first world seed (each life its own)")
+    ap.add_argument("--mind", default="mind3", choices=["mind3", "gut"],
+                    help="mind3: the body and emotion (cw_mind3); gut: stories, the gut and the parent (cw_gut)")
+    ap.add_argument("--parent", default="", help="gut: a grown MU's life directory (gut_mind.pkl) that raises this child")
     ap.add_argument("--wandb", type=int, default=0)
     ap.add_argument("--smoke", action="store_true", help="8 robots, 40-step episodes, 2 rounds: a check that it runs")
     a = ap.parse_args()
+    if a.away_p is None:
+        a.away_p = 0.3 if a.mind == "mind3" else 0.0
     if a.smoke:
         a.workers, a.rounds, a.affect_steps, a.committee = 8, 2, 50, 2
     torch.set_num_threads(int(os.environ.get("MU3_THREADS", "4")))
@@ -214,12 +307,34 @@ def main():
     wm, hand = T.load_model(a.model, dev), T.load_hand(a.hand, dev)
     pools = {t: CWPool(W, {"task_generator_id": t}, P.WORLD) for t in tasks}
     lays = {t: pools[t].describe() for t in tasks}
+    if a.mind == "gut":                                                         # the life with the gut (cw_gut)
+        from step1.external import cw_gut as CG
+        parent = None
+        if a.parent:
+            ps, pg, pinfo = CG.load_mind(os.path.join(a.parent, "gut_mind.pkl")); parent = CG.LifeParent(ps, pg)
+            log(f"the parent: {a.parent} ({len(ps)} stories, {len(pg)} felt instances; {pinfo.get('rounds')} rounds)")
+        log(f"MU-3's life with the gut: tasks {tasks}, {W} robots each, {a.rounds} rounds, seed {a.seed}, worlds from "
+            f"{a.world_seed0}, hold_i {a.hold_i}, tilt_grip {a.tilt_grip}, shifts {a.shift_p}, the parent "
+            f"{'away ' + str(a.away_p) if parent is not None else 'none'}; {len(memory)} felt lifts from play")
+        lifetime_gut(pools, lays, tasks, wm, hand, memory, a.out, a.rounds, W, a.seed, a.world_seed0, parent=parent,
+                     hold_i=a.hold_i, tilt_grip=bool(a.tilt_grip), shift_p=a.shift_p, away_p=a.away_p,
+                     ep_len=40 if a.smoke else None, dev=dev, log=log, info=dict(parent=a.parent, plays=a.plays,
+                                                                                 model=a.model, hand=a.hand),
+                     report=lambda row: wb_log(wb, {f"{row['task']}/{k}": float(row[k]) for k in
+                                                    ("F_last", "fs_mean", "attempts", "fast", "calls", "stories", "gut")}))
+        for p_ in pools.values():
+            p_.close()
+        log("life lived; gut_mind.pkl, felt_memory.pkl, history.json saved")
+        wb_save(wb, [os.path.join(a.out, f) for f in ("history.json", "log.txt", "gut_mind.pkl")])
+        if wb is not None:
+            wb.finish()
+        return
     bps = {t: M4.BodyParams(**{**BODY, "k_f": FOOD0.get(t, 0.01)}) for t in tasks}
     bodies = {t: M4.Body(W, bps[t]) for t in tasks}
     recs = {t: M4.LifeRecorder(W) for t in tasks}
     affect = M4.Affect(nx=M3.NX3, nc=1, eff_kc=BODY["k_c"]).to(dev)
     care = M4.Caregiver(rng=rng, guide_ok=False) if a.caregiver == "answer" else None
-    carry = {t: None for t in tasks}; hist = []; seed_ctr = [LIFE_SEED0]; z_sum, z_n = 0.0, 0
+    carry = {t: None for t in tasks}; hist = []; seed_ctr = [a.world_seed0]; z_sum, z_n = 0.0, 0
     log(f"MU-3 life: tasks {tasks}, {W} robots each, {a.rounds} rounds, parent {a.caregiver}, hold_i {a.hold_i}, "
         f"tilt_grip {a.tilt_grip}; {len(memory)} felt lifts from play; bodies " + "; ".join(f"{t} {bps[t]}" for t in tasks))
     t0 = time.time()

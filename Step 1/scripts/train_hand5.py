@@ -84,7 +84,7 @@ def main():
     for task in va:
         log(f"{task}: the hand model explains {explained(hm, va[task]):.0%} of how the fingertips depart from their "
             f"commands on held-out play")
-    torch.save({"state": hm.state_dict(), "K": hm.K, "h": 128, "m": 64, "tasks": list(va)}, a.out)
+    torch.save({"state": hm.state_dict(), "K": hm.K, "h": 128, "m": 64, "tasks": list(va), "seed": a.seed}, a.out)
     log(f"saved {a.out}")
 
 

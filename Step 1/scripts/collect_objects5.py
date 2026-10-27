@@ -1,15 +1,21 @@
 """Play for the object-centric world model (ADR-E54, items 1-2): any CausalWorld task, its objects from its own keys.
 
   PYTHONPATH=. /venv/main/bin/python scripts/collect_objects5.py --tasks pushing,picking,stacking2,pick_and_place \\
-      --out results/cw_objects5 [--n 64] [--episodes 20] [--ep 250]
+      --out results/cw_objects5 [--n 64] [--episodes 20] [--ep 250] [--seed 5150] [--world_seed0 2000000]
 
-Each episode starts from a P10 or P11 world (every variable drawn in space A or B), and its physics is drawn anew
-within that space (every movable object's mass 15-45 g or 45-100 g, floor and stage friction 0.3-0.6 or 0.6-0.8), so
-the model meets light and heavy, sticky and slippery objects. A task without protocols (towers, general,
-creative_stacked_blocks) starts from its default structure with the robot at its rest pose, as the benchmark tasks do
-(their generators start it raised, where the fingertips' inverse kinematics is singular and play never reached a block),
-and its physics is set directly (OBS 5.151). The hand babbles around
-one movable object chosen per episode (ObjectBabble): it gathers the fingertips about it, wanders smoothly, and now and
+Each episode starts from a P10 world (every variable drawn in space A), and its physics is drawn anew within space A
+(every movable object's mass 15-45 g, floor and stage friction 0.3-0.6), so the model meets light and heavy, sticky
+and slippery objects within what the published agents trained on. Space B (45-100 g, 0.6-0.8) is the benchmark's
+held-out space: until 2026-10-27 half of play started from P11 (space B) and the tasks without protocols drew B's
+physics half the time, so the tests' held-out values were seen in play (plays 1-2 and the hard play behind MU-3 v7's
+felt memory, objworld7 and hand7). They are seen only when asked for now (--worlds P10,P11; --spaces A,B).
+
+A task without protocols (towers, general, creative_stacked_blocks) starts from its default structure with the robot
+at its rest pose, as the benchmark tasks do (their generators start it raised, where the fingertips' inverse kinematics
+is singular and play never reached a block), and its physics is set directly (OBS 5.151). Each life plays its own
+worlds: --seed seeds the hand's babble and the physics drawn, --world_seed0 the protocol worlds (2,000,000 + 10,000 x
+life for the grown MU, 2,500,000 + 10,000 x life for the child: run_queue_cw5_gut.sh). The hand babbles around one
+movable object chosen per episode (ObjectBabble): it gathers the fingertips about it, wanders smoothly, and now and
 then a grasp reflex closes on it and rises, so held, lifted and slipping objects are all in the record.
 Writes <out>/<task>.npz: mov, fix, tips, cmd, mov2, tips2 (one row per step and world) and the objects' names.
 """
@@ -24,6 +30,8 @@ from step1.external.cw_objects import objects                                   
 
 SPACE = {"A": ((0.015, 0.045), (0.3, 0.6)), "B": ((0.045, 0.1), (0.6, 0.8))}   # CausalWorld's mass, friction ranges
 WORLD_SPACE = {"P10": "A", "P11": "B"}                     # a protocol's world allows only its own space's values
+WORLDS, SPACES = "P10", "A"                                # play's worlds and physics: space A only (the docstring)
+WORLD_SEED0 = 2_000_000                                    # play's protocol worlds: 2,000,000-2,999,999
 BENCH = {"pushing", "picking", "pick_and_place", "stacking2"}   # tasks with CausalWorld's benchmark protocols
 LOW = np.array([-0.5, -0.5, 0.0] * 3, np.float32); HIGH = np.array([0.5, 0.5, 0.5] * 3, np.float32)
 STEP = 0.02                                               # the largest fingertip move per control step (m)
@@ -93,22 +101,23 @@ def physics_draws(lay, n, rng, spaces=None):
     return out
 
 
-def collect(pool, lay, rng, episodes, ep_len, log=print, task=None, worlds=None):
+def collect(pool, lay, rng, episodes, ep_len, log=print, task=None, worlds=None, spaces=SPACES, seed0=WORLD_SEED0):
     """Play `episodes` episodes in every world of `pool`; returns the record (dict of arrays). worlds: CausalWorld
-    protocols to start each episode from (e.g. P10, P11: everything varies; seeds 2,000,000+, apart from the tests')."""
+    protocols to start each episode from (P10: everything varies within space A; seeds from seed0, apart from the
+    tests'). spaces: the spaces a task without protocols draws its physics from ("A", or "A,B" as before)."""
     n = len(pool); babble = ObjectBabble(n, rng); rec = {k: [] for k in ("mov", "fix", "tips", "cmd", "mov2", "tips2")}
-    refused = 0
+    refused = 0; spaces = [s for s in (spaces.split(",") if isinstance(spaces, str) else spaces) if s]
     for ep in range(episodes):
-        seeds = [2_000_000 + ep * n + i for i in range(n)]
+        seeds = [seed0 + ep * n + i for i in range(n)]
         names = [str(w) for w in rng.choice(worlds, n)] if (worlds and task in BENCH) else None   # plain str: the
         if names:                                                               # simulator's numpy 1 cannot unpickle
             O = pool.protocol(task, names, seeds)                               # numpy 2's str_
-            spaces = [WORLD_SPACE.get(w, "A") for w in names]
-            ok, O2 = pool.intervene_subset(list(range(n)), physics_draws(lay, n, rng, spaces))
+            own = [WORLD_SPACE.get(w, "A") for w in names]                     # each world its protocol's space
+            ok, O2 = pool.intervene_subset(list(range(n)), physics_draws(lay, n, rng, own))
         else:                                                                   # no protocols (towers, general, ...):
             pool.reset(); O = pool.rest()                                       # the default structure (a new goal is a
-            spaces = list(rng.choice(["A", "B"], n))                            # new structure with another number of
-            ok, O2 = pool.physics_subset(list(range(n)), physics_draws(lay, n, rng, spaces))   # blocks), the robot
+            drawn = [str(s) for s in rng.choice(spaces, n)]                     # new structure with another number of
+            ok, O2 = pool.physics_subset(list(range(n)), physics_draws(lay, n, rng, drawn))    # blocks), the robot
                                                                                 # at rest, physics set directly: OBS 5.151
         refused += int((~np.asarray(ok, bool)).sum())
         O = np.where(np.asarray(ok, bool)[:, None], O2, O) if O2 is not None else O
@@ -133,8 +142,11 @@ def main():
     ap.add_argument("--n", type=int, default=64)
     ap.add_argument("--episodes", type=int, default=20)
     ap.add_argument("--ep", type=int, default=250)
-    ap.add_argument("--seed", type=int, default=5150)
-    ap.add_argument("--worlds", default="P10,P11", help="protocols to start episodes from ('' = the task's default)")
+    ap.add_argument("--seed", type=int, default=5150, help="the babble's and the physics' seed (each life its own)")
+    ap.add_argument("--world_seed0", type=int, default=WORLD_SEED0, help="the first protocol world's seed (each life its own)")
+    ap.add_argument("--worlds", default=WORLDS, help="protocols to start episodes from ('' = the task's default; "
+                                                     "P10,P11 as before 2026-10-27: half of play in space B)")
+    ap.add_argument("--spaces", default=SPACES, help="spaces a task without protocols draws physics from (A,B as before)")
     a = ap.parse_args()
     from step1.external.cw_client import CWPool
     import cw_pilot as P
@@ -147,7 +159,7 @@ def main():
         log(f"{task}: movable {lay.names('movable')}, fixed {lay.names('fixed')}, goals {lay.names('goal')}")
         t0 = time.time()
         rec = collect(pool, lay, rng, a.episodes, a.ep, log=lambda *x: None, task=task,
-                      worlds=[w for w in a.worlds.split(",") if w]); pool.close()
+                      worlds=[w for w in a.worlds.split(",") if w], spaces=a.spaces, seed0=a.world_seed0); pool.close()
         np.savez_compressed(os.path.join(a.out, f"{task}.npz"), **rec, movable=np.array(lay.names("movable")),
                             fixed=np.array(lay.names("fixed")), goals=np.array(lay.names("goal")))
         moved = float(np.abs(rec["mov2"][..., 3:6] - rec["mov"][..., 3:6]).sum(-1).mean() * 1000)

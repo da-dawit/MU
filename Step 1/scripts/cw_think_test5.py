@@ -21,6 +21,18 @@ felt, never obeyed (TestBody: the hand is CausalWorld's, as the published agents
 standard body. Arms: emotion (the acts its pooled committee is sure of, kappa --safe), fixed (the habit, with the same
 body and feeling beside it), z_mean (the feeling held at the life's mean), z_shuffle (the feelings swapped between
 robots). Without it: MU-3 alone, as before (--hold_i, --tilt_grip: cw_think's options; default MU-3 v8).
+
+With --gut <life dir> (cw_think_life5 --mind gut): MU-3 with the stories and the gut grown in that life (cw_gut),
+frozen: nothing is written while it is tested, so every world meets the same mind. --plays defaults to
+<life>/felt_memory.pkl, the felt memory it lived with. --lesion gut (or MU_LESION=gut) removes the gut's say, as on Meta-World.
+
+**Worlds.** Protocol i's world j is CausalWorld's protocol under numpy seed 10,000 i + j: the development worlds, the
+same in every test since OBS 5.85 (P0's first 20 were MU-3 v1-v8's development worlds). A D-world's is
+3,000,000 + 1,000 k + j. With --lockbox, the lockbox worlds: 9,000,000 + 10,000 i + j and 9,500,000 + 1,000 k + j.
+No script or queue in the repository drew a seed in 9,000,000-9,999,999 before 2026-10-27 (play 2,000,000+, D-worlds
+3,000,000+, MU v2's practice 1,000,000+ and 4,000,000+, MU v4's lives 6,000,000+, MU-3's lives 7,000,000+, MU v2's
+parent's draws up to 8,100,000).
+Lockbox results go to their own file (<out>/think_<task><tag>_lockbox.json), so they never mix with development ones.
 """
 from __future__ import annotations
 
@@ -39,6 +51,25 @@ import cw_objplan_test5 as T                                                    
 EPISODE = {"pushing": 250, "picking": 250, "pick_and_place": 500, "stacking2": 500, "towers": 1250}
 # CausalWorld's own episode length per task at 25 Hz (skip_frame 10), read from each task's default (2026-10-19,
 # results/cw_think5/episode_lengths.txt): the time the published agents had. Other tasks: 250 steps.
+LOCKBOX, LOCKBOX_D = 9_000_000, 9_500_000             # the lockbox worlds' seeds start here (see the docstring)
+
+
+def world_seeds(pr, n, lockbox=False):
+    """The numpy seeds of a protocol's (or a D-world's) first n test worlds: development, or the lockbox."""
+    if pr in T.PROTOCOLS:
+        return [(LOCKBOX if lockbox else 0) + 10_000 * T.PROTOCOLS.index(pr) + j for j in range(n)]
+    return [(LOCKBOX_D if lockbox else 3_000_000) + 1_000 * T.GOALS.index(pr) + j for j in range(n)]
+
+
+def gut_mind(life, wm, hand, mem, E, device="cpu", lesion=None, task="", hold_i=None, tilt_grip=None, **kw):
+    """A life's grown mind (cw_think_life5 --mind gut) for testing: its stories and gut, frozen; the life's hold_i and
+    tilt_grip unless given. Returns the mind and the life's notes."""
+    from step1.external import cw_gut as CG
+    stories, gut, info = CG.load_mind(os.path.join(life, "gut_mind.pkl"))
+    mind = CG.GutMind(wm, hand, mem, E, stories=stories, gut=gut, frozen=True, lesion=lesion, task=task, device=device,
+                      hold_i=info.get("hold_i") if hold_i is None else hold_i,
+                      tilt_grip=info.get("tilt_grip") if tilt_grip is None else tilt_grip, **kw)
+    return mind, info
 
 
 def felt_memory(dirs, log, min_rise=0.03):
@@ -67,7 +98,8 @@ def main():
     ap.add_argument("--task", default="pick_and_place")
     ap.add_argument("--model", default="results/cw_objects5/objworld7.pt")
     ap.add_argument("--hand", default="results/cw_objects5/hand7.pt")
-    ap.add_argument("--plays", default="results/cw_objects5,results/cw_objects5/play2")
+    ap.add_argument("--plays", default="", help="play records or a felt memory (.pkl); default: the --gut life's own, "
+                    "else results/cw_objects5,results/cw_objects5/play2 (MU-3 v7's, whose play saw space B)")
     ap.add_argument("--protocols", default="P0")
     ap.add_argument("--final", type=int, default=20)
     ap.add_argument("--ep", type=int, default=0, help="steps per episode; 0: the task's own (EPISODE)")
@@ -80,8 +112,12 @@ def main():
     ap.add_argument("--safe", type=float, default=2.0)
     ap.add_argument("--hold_i", type=float, default=None, help="cw_think's felt weight (default: the life's, else off)")
     ap.add_argument("--tilt_grip", type=int, default=None)
+    ap.add_argument("--gut", default="", help="a life with the gut (cw_think_life5 --mind gut): its stories and gut, frozen")
+    ap.add_argument("--lesion", default=None, help="gut: the gut's say removed (default: the environment's MU_LESION)")
+    ap.add_argument("--lockbox", action="store_true", help="the lockbox worlds (seeds 9,000,000+), touched once")
     a = ap.parse_args()
     a.ep = a.ep or EPISODE.get(a.task, 250)
+    a.plays = a.plays or (os.path.join(a.gut, "felt_memory.pkl") if a.gut else "results/cw_objects5,results/cw_objects5/play2")
     torch.set_num_threads(int(os.environ.get("MU3_THREADS", "2")))   # tiny CPU geometry: threads only contend (2026-10-19:
                                                                      # 24 threads a process made hard protocols crawl)
     from step1.external.cw_client import CWPool
@@ -102,8 +138,14 @@ def main():
         aff = M3.load_affect3(ck, dev)
         bt = ck["body_task"]; bp = M4.BodyParams(**(bt[a.task] if a.task in bt else {**next(iter(bt.values())), "k_f": 0.01}))
         log(f"MU-3 with its body and emotion from {a.mind3}: arm {a.arm}, kappa {a.safe}, {aff.heads} heads; body {bp}")
+    if a.gut:                                       # the grown mind, frozen: loaded once, never written
+        g_mind, g_info = gut_mind(a.gut, wm, hand, mem, a.final, device=dev, lesion=a.lesion, task=a.task, hold_i=hold_i,
+                                  tilt_grip=tilt_grip, H=a.H, imagine_on=bool(a.imagine))
+        log(f"MU-3 with the stories and the gut grown in {a.gut} ({len(g_mind.stories)} stories, {len(g_mind.intuition)} "
+            f"felt instances, {g_info.get('rounds')} rounds), frozen; lesions {sorted(g_mind.lesion) or 'none'}; "
+            f"hold_i {g_mind.hold_i}, tilt_grip {g_mind.tilt_grip}")
     pool = CWPool(a.final, {"task_generator_id": a.task}, P.WORLD); lay = pool.describe()
-    out_f = os.path.join(a.out, f"think_{a.task}{a.tag}.json")
+    out_f = os.path.join(a.out, f"think_{a.task}{a.tag}{'_lockbox' if a.lockbox else ''}.json")
     res = json.load(open(out_f)) if os.path.exists(out_f) else {}
     asked = a.protocols.split(",")
     worlds = ([p for p in asked if p in T.PROTOCOLS and not (a.task == "stacking2" and p == "P3")] if a.task in T.BENCH
@@ -112,8 +154,7 @@ def main():
         if pr in res:
             continue
         t0 = time.time()
-        seeds = ([10_000 * T.PROTOCOLS.index(pr) + j for j in range(a.final)] if pr in T.PROTOCOLS
-                 else [3_000_000 + 1_000 * T.GOALS.index(pr) + j for j in range(a.final)])
+        seeds = world_seeds(pr, a.final, a.lockbox)
         O = T.start(pool, lay, a.task, [pr] * a.final, seeds)
         ob = objects(O, lay)
         if ck:
@@ -122,6 +163,8 @@ def main():
                             explore=False, H=a.H, imagine_on=bool(a.imagine), rng=np.random.default_rng(0),
                             hold_i=hold_i, tilt_grip=tilt_grip)
             body = M3.TestBody(a.final, bp); body.standard()
+        elif a.gut:                                 # every protocol thought from the same seed, as the others are
+            mind = g_mind; mind.rng = np.random.default_rng(0); mind.n_fast = mind.n_slow = 0
         else:
             mind = TK.Thinker(wm, hand, mem, a.final, device=dev, H=a.H, imagine_on=bool(a.imagine),
                               rng=np.random.default_rng(0), hold_i=hold_i, tilt_grip=tilt_grip)
@@ -147,12 +190,16 @@ def main():
             res[pr].update(departed=(mind.departed / max(mind.n_dec, 1)).mean(0).round(4).tolist(),
                            energy=[float(x) for x in body.e], wear=[float(x) for x in body.w.max(1)],
                            calls=n_calls, starved_steps=int(body.deaths))
+        if a.gut:                                   # how many decisions the gut took alone; the worlds' first seed
+            res[pr].update(fast=int(mind.n_fast), slow=int(mind.n_slow), lent=sum(bool(x) for x in mind.lent))
+        res[pr]["seed0"] = int(seeds[0])
         json.dump(res, open(out_f, "w"))
         ft = mind.first_try[mind.first_try >= 0]
         log(f"{a.task} think {pr:4s}: last fs {fs.mean():.3f} | lifted {mind.lifted_once.mean():.0%}, highest "
             f"{np.median(mind.max_rise) * 100:.1f} cm (median), held 3 cm up {np.median(mind.held_steps):.0f} steps, nearest the "
             f"goal {np.median(mind.near_goal) * 100:.1f} cm | first try met "
             f"{ft.mean() if len(ft) else float('nan'):.0%} of {len(ft)} | attempts {mind.attempts.mean():.1f} | {dict(ev)} | "
+            + (f"the gut alone {mind.n_fast}/{mind.n_fast + mind.n_slow} | " if a.gut else "") +
             f"{time.time() - t0:.0f}s")
     pool.close()
     done = [p for p in res if p in T.PROTOCOLS or p in T.GOALS]

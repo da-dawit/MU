@@ -1,7 +1,7 @@
 """One object-centric world model from play in several tasks (ADR-E54, items 1-2).
 
   PYTHONPATH=. /venv/main/bin/python scripts/train_objworld5.py --data results/cw_objects5 \\
-      --tasks pushing,picking,stacking2,pick_and_place --out results/cw_objects5/objworld.pt [--steps 20000]
+      --tasks pushing,picking,stacking2,pick_and_place --out results/cw_objects5/objworld.pt [--steps 20000] [--seed 0]
 
 Every task's record (collect_objects5; --data takes several folders, each a play) trains the same model: batches alternate between tasks (their object counts
 differ), in proportion to their size. Reported per task on held-out play (its last tenth): how much of the objects'
@@ -73,6 +73,7 @@ def main():
     ap.add_argument("--out", default="results/cw_objects5/objworld.pt")
     ap.add_argument("--steps", type=int, default=20000)
     ap.add_argument("--K", type=int, default=5)
+    ap.add_argument("--seed", type=int, default=0, help="a model seed: its own initial weights and batches (each life its own)")
     a = ap.parse_args()
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     log = lambda *x: print(time.strftime("%H:%M:%S"), *x, flush=True)
@@ -84,11 +85,11 @@ def main():
         va[task] = {k: torch.cat([p_[1][k] for p_ in parts]) for k in parts[0][1]}
         log(f"{task}: {len(tr[task]['mov'])} training transitions from {len(parts)} plays, {tr[task]['mov'].shape[1]} "
             f"movable, {tr[task]['fix'].shape[1]} fixed objects")
-    wm = train(tr, a.steps, dev, K=a.K, log=log)
+    wm = train(tr, a.steps, dev, K=a.K, seed=a.seed, log=log)
     for task in va:
         e_all, e_lift = explained(wm, va[task])
         log(f"{task}: the model explains {e_all:.0%} of the objects' motion on held-out play, {e_lift:.0%} of lifts")
-    torch.save({"state": wm.state_dict(), "K": a.K, "h": 128, "m": 64, "tasks": list(va)}, a.out)
+    torch.save({"state": wm.state_dict(), "K": a.K, "h": 128, "m": 64, "tasks": list(va), "seed": a.seed}, a.out)
     log(f"saved {a.out}")
 
 
