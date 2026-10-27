@@ -220,33 +220,41 @@ episodes_of() {  # arm: the episodes of its whole life (its rounds, and with lea
 life_done() {  # a life saved whole after its last round, even if its marker was lost (a restart never lives it again)
   [ -f $LV/$1_s$2/gut_mind.pkl ] && [ "$(grep -c '"round"' $LV/$1_s$2/history.json 2>/dev/null)" = "$(episodes_of $1)" ]
 }
-ARMS=""; LOCKS=""                 # the lives and the tests of the grips asked for
-case " $GRIPS " in *" designed "*) ARMS="G1 S P"; LOCKS="$HEADLINE";; esac
-case " $GRIPS " in *" learned "*) ARMS="$ARMS G1L SL PL"; LOCKS="$LOCKS $HEADLINE_L";; esac
+GRIP_ORDER=""                         # the grips asked for, the learned first (the headline: OBS 5.219), so that if the
+case " $GRIPS " in *" learned "*) GRIP_ORDER="learned";; esac      # box's credit ends, what decides the proof is in
+case " $GRIPS " in *" designed "*) GRIP_ORDER="$GRIP_ORDER designed";; esac
+arms_of() { [ $1 = learned ] && echo "G1L SL PL" || echo "G1 S P"; }
+tarms_of() { [ $1 = learned ] && echo "PL PL_nogut SL G1L" || echo "P P_nogut S G1"; }
+locks_of() { [ $1 = learned ] && echo "$HEADLINE_L" || echo "$HEADLINE"; }
+ARMS=""; LOCKS=""; for g in $GRIP_ORDER; do ARMS="$ARMS $(arms_of $g)"; LOCKS="$LOCKS $(locks_of $g)"; done
 ARMS=${ARMS# }; LOCKS=${LOCKS# }
 for s in $SEEDS; do
   for arm in $ARMS; do life_done $arm $s && [ ! -f $MK/life_${arm}_s$s.ok ] && touch $MK/life_${arm}_s$s.ok && log "life ${arm}_s$s found whole"; done
 done
-for s in $SEEDS; do               # the lives, life by life (life 0's comparisons land first); a child after its parent
-  for arm in $ARMS; do
-    case $arm in
-      G1|G1L) job life_${arm}_s$s life "models_s$s $SMOKE" "$(life_cmd $arm $s)";;
-      S|SL)   job life_${arm}_s$s life "models_s$s play_C_s$s $SMOKE" "$(life_cmd $arm $s)";;
-      P)      job life_P_s$s life "models_s$s play_C_s$s life_G1_s$s $SMOKE" "$(life_cmd P $s)";;
-      PL)     job life_PL_s$s life "models_s$s play_C_s$s life_G1L_s$s $SMOKE" "$(life_cmd PL $s)";;
-    esac
+for g in $GRIP_ORDER; do              # the lives: a grip's lives across the seeds before the next grip's; a child after
+  for s in $SEEDS; do             # its parent
+    for arm in $(arms_of $g); do
+      case $arm in
+        G1|G1L) job life_${arm}_s$s life "models_s$s $SMOKE" "$(life_cmd $arm $s)";;
+        S|SL)   job life_${arm}_s$s life "models_s$s play_C_s$s $SMOKE" "$(life_cmd $arm $s)";;
+        P)      job life_P_s$s life "models_s$s play_C_s$s life_G1_s$s $SMOKE" "$(life_cmd P $s)";;
+        PL)     job life_PL_s$s life "models_s$s play_C_s$s life_G1L_s$s $SMOKE" "$(life_cmd PL $s)";;
+      esac
+    done
   done
 done
-test_arms() { case " $GRIPS " in *" designed "*) echo -n "P P_nogut S G1 ";; esac; case " $GRIPS " in *" learned "*) echo -n "PL PL_nogut SL G1L";; esac; }
+test_arms() { for g in $GRIP_ORDER; do echo -n "$(tarms_of $g) "; done; }
 for s in $SEEDS; do               # a seed's raw plays, once every life that reads them is done (and the smoke):
   deps=""; for arm in $ARMS; do deps="$deps life_${arm}_s$s"; done      # the tests read the lives' felt memories
   [ "$s" = "$S0" ] && deps="$deps $SMOKE"
   [ "${KEEP_PLAYS:-0}" = 1 ] || job clean_s$s report "$deps" "rm -r -- $PD/G_s$s $PD/C_s$s 2>/dev/null; true"
 done
-for s in $SEEDS; do               # the development worlds
-  for task in $TASKS; do
-    for arm in $(test_arms); do
-      job test_${arm}_${task}_s$s test "life_${arm%_nogut}_s$s" "$(test_cmd $arm $task $s $FINAL "" test_${arm}_${task}_s$s)"
+for g in $GRIP_ORDER; do              # the development worlds, a grip's tests across the seeds before the next grip's
+  for s in $SEEDS; do
+    for task in $TASKS; do
+      for arm in $(tarms_of $g); do
+        job test_${arm}_${task}_s$s test "life_${arm%_nogut}_s$s" "$(test_cmd $arm $task $s $FINAL "" test_${arm}_${task}_s$s)"
+      done
     done
   done
 done
