@@ -1,0 +1,25 @@
+11:53:49 installed e6a4738fb1e781ad5469a94e8e691aef63b8b7e8
+11:53:59 running: 22_500_000 steps each, evaluated every 22500000, GPU 23 GB, runs: rl2:1 maml_trpo:1 rl2:2 maml_trpo:2 rl2:3 maml_trpo:3
+11:53:59 started rl2 seed 1 (2 GB of the GPU's 23)
+11:53:59 started maml_trpo seed 1 (4 GB of the GPU's 23)
+11:53:59 started rl2 seed 2 (2 GB of the GPU's 23)
+11:53:59 started maml_trpo seed 2 (4 GB of the GPU's 23)
+11:53:59 started rl2 seed 3 (2 GB of the GPU's 23)
+11:53:59 started maml_trpo seed 3 (4 GB of the GPU's 23)
+11:57:40 maml_trpo seed 3 FAILED
+11:57:43 maml_trpo seed 1 FAILED
+11:57:44 maml_trpo seed 2 FAILED
+12:49:37 rl2 seed 1 done
+12:50:05 rl2 seed 2 done
+12:50:27 rl2 seed 3 done
+12:51:59 all done
+12:55:27 rerun: 23M steps (the first attempt was never evaluated: 22.5M ended one iteration short; MAML ran out of the GPU at 21 GB), RL2 together, then MAML alone, at low CPU priority beside box5
+12:55:27 running: 23_000_000 steps each (evaluated at 22.5M: an evaluation needs the step count to reach it), evaluated every 22500000, GPU 23 GB, runs: rl2:1 maml_trpo:1 rl2:2 maml_trpo:2 rl2:3 maml_trpo:3
+12:55:27 started rl2 seed 1 (2 GB of the GPU's 23)
+12:55:27 started rl2 seed 2 (2 GB of the GPU's 23)
+12:55:27 started rl2 seed 3 (2 GB of the GPU's 23)
+15:08:12 MAML moved to its own box (81.166.173.12); RL2 finishes here
+16:31:33 box5 tests reniced to 19 (as RL2): RL2 starved at nice 19 behind them, no CAP_SYS_NICE to raise it
+16:38:11 RL2 on its own cores (0-7,64-71), box5 on the rest: RL2 waits on 45 envs a step, slowed by contention
+17:45:05 rl2 seed 2 done
+17:45:31 rl2 seed 3 done

@@ -161,21 +161,23 @@ dot is the true goal, shown to the reader, never to MU.*
   adaptation episode that felt best (Piaget's circular reaction). If that does not work, it acts as before. That
   buys +0.257 on ML45 and +0.177 on the development split (0.814 against 0.636, ten of ten lives). Per task:
   door-lock 1.00, door-unlock 0.99, hand-insert 0.99, bin-picking 0.73, box-close 0.05.
-- **Against the published meta-RL agents, every goal counted, both with the repeat** (`docs/OBS.md` 5.215, 5.223).
-  MAML-TRPO was re-trained with Meta-World+'s own code (three seeds), and every goal's three evaluation episodes were
-  counted, as MU's are:
+- **Against the published meta-RL agents, every goal counted, both with the repeat** (`docs/OBS.md` 5.215,
+  5.223–5.225). RL² and MAML-TRPO were re-trained with Meta-World+'s own code (three seeds each), and every goal's
+  three evaluation episodes were counted, as MU's are:
 
-  | ML45 test tasks | own way | with the repeat | met success in adaptation |
-  |---|---|---|---|
-  | **MU** | 0.492 | **0.749** | **0.77** |
-  | MAML-TRPO | 0.098 | 0.427 | 0.43 |
+  | ML45 test tasks | own way | with the repeat | Meta-World's own count | met success in adaptation |
+  |---|---|---|---|---|
+  | **MU** | 0.492 | **0.749** | | **0.77** |
+  | MAML-TRPO | 0.098 | 0.427 | 0.240 | 0.43 |
+  | RL² | 0.049 | 0.313 | 0.213 | 0.31 |
 
-  - **MU leads by +0.323 [+0.257, +0.387] with the repeat.**
-  - **Meta-World's own evaluation overstates MAML-TRPO 2.4-fold** (0.240 against 0.098 per goal). It counts each
-    task's first three episodes to end, and successes end first.
-  - For MAML-TRPO the repeat succeeds exactly where adaptation once did. MU's lead is in what it finds while adapting:
-    success in 77% of goals against 43%.
-  - RL² (three seeds) is still running.
+  - **MU leads with the repeat by +0.323 [+0.257, +0.387] over MAML-TRPO and +0.436 [+0.372, +0.498] over RL²**
+    (with schemas: +0.391 and +0.504).
+  - **Meta-World's own evaluation overstates them 2.4- and 4.3-fold.** It counts each task's first three episodes
+    to end, and successes end first. Counted that way, RL²'s second seed scores 0.387, as published (36.8%);
+    per goal, 0.089.
+  - With the repeat, a baseline succeeds almost exactly where its adaptation once did. MU's lead is in what it
+    finds while adapting: success in 77% of goals, against 43% and 31%.
 - **ML45's five never-seen test tasks with honest training** (nothing from the simulator in play, practice or test;
   each life's own models; measured once, as declared in advance; `docs/OBS.md` 5.198–5.199), five lives each:
   designed verbs **0.577**; a child with learned motor skills taught by a parent **0.505** (+0.065 [0.013, 0.117]

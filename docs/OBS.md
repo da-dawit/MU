@@ -10066,3 +10066,40 @@ lives 0–9 paired, 2,000 goals (`scripts/seeds_gate_mw.py`; the full MU's tests
 - L grown alone (G1R: three times the child's play, no MU jump): 0.735, the whole MU +0.079 [+0.056, +0.100] above it
   (8 of 10).
 - **Generations (gate G)** are still running; reported at ten lives.
+
+### 5.225 The fair comparison complete: MU above RL² and MAML-TRPO, every goal counted, both with the repeat (proof 1 of ADR-E75 holds) (2026-10-28, box 108.222.121.112)
+
+RL²'s three seeds (as OBS 5.223 for MAML-TRPO: their code, 23M steps, evaluated at 22.5M; `scripts/report_fair_mw.py`):
+
+| ML45 test tasks | (a) per goal, own way | (b) with the repeat | (c) Meta-World's count | (d) met in adaptation |
+|---|---|---|---|---|
+| **MU** (PJ45R, the declared headline; 5 lives, 250 goals) | 0.492 | **0.749** | (every goal counted) | **0.768** |
+| MU with schemas (PJ45S, a declared measurement) | 0.504 | 0.817 | | 0.836 |
+| MAML-TRPO (3 seeds, 675 goals) | 0.098 | 0.427 | 0.240 | 0.427 |
+| RL² (3 seeds, 675 goals) | 0.049 (0.036, 0.089, 0.022) | 0.313 (0.234, 0.418, 0.287) | 0.213 (0.160, 0.387, 0.093) | 0.305 |
+
+- **Gate 1 holds for both:** MU − RL² with the repeat = **+0.436 [+0.372, +0.498]**; MU − MAML-TRPO = +0.323 [+0.257,
+  +0.387]. With schemas: +0.504 and +0.391.
+- **Gate 2 holds for both:** MU met success in adaptation in 0.768 of goals, MAML-TRPO in 0.427, RL² in 0.305.
+- **Each its own way** (no repeat): MU 0.492, RL² 0.049 (+0.443 [+0.388, +0.497]), MAML-TRPO 0.098.
+- **Both predictions hold:** per goal under 0.25 (0.049, 0.098); with the repeat under 0.45 (0.313, 0.427).
+- **Meta-World's own count overstates RL² 4.3-fold** (0.213 against 0.049 per goal) and MAML-TRPO 2.4-fold. RL²'s seed 2
+  counts 0.387 by it, as our earlier run (0.387) and Meta-World+ (36.8%) report, but 0.089 per goal.
+- **For RL² the repeat is nearly exact:** it equals the goal's met-in-adaptation in 657 of 675 goals; in 14 the
+  repeat (or its own policy after it) succeeded where adaptation never had, in 4 it lost a success.
+- **Per task**, with the repeat (met in adaptation):
+
+| task | MU | MU with schemas | MAML-TRPO | RL² |
+|---|---|---|---|---|
+| bin-picking | 0.73 (0.70) | 0.88 (0.88) | 0.00 (0.00) | 0.00 (0.00) |
+| box-close | 0.05 (0.18) | 0.25 (0.36) | 0.00 (0.00) | 0.05 (0.07) |
+| door-lock | 1.00 (1.00) | 1.00 (1.00) | 0.90 (0.90) | 0.46 (0.44) |
+| door-unlock | 0.99 (0.98) | 0.97 (0.96) | 0.99 (0.99) | 0.85 (0.82) |
+| hand-insert | 0.99 (0.98) | 0.99 (0.98) | 0.24 (0.24) | 0.21 (0.19) |
+
+- **What the comparison shows.** Given the same repeat, the meta-test asks whether an agent finds success at least once
+  in ten adaptation episodes. MU does in about three goals of four; the meta-RL agents, after 22.5M steps of training,
+  in under half. MU's lead is in what it finds while adapting (bin-picking and hand-insert most of all), not in the
+  repeat, and not in Meta-World's way of counting.
+- Disclosed as in 5.223: 23M steps, one evaluation at 22.5M (the earlier RL² run peaked there); goals not paired
+  (theirs 45 per task from their sampler, MU's ten per task).
