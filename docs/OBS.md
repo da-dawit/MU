@@ -9827,3 +9827,37 @@ Box5 (`run_queue_mw_box5.sh`, rehearsed with stand-ins; launched with ML10 and t
   - The experiment runs first at the impasse over its six places, writes nothing, and is let go when its peak does
     not pass KEEP.
 - **Watch:** with the switch on, the single-explanation analogy no longer acts where no schema binds (PJA keeps it).
+
+### 5.218 CausalWorld, stage 1 of the second benchmark: fairness fixed, the gut and the parent built in (2026-10-27, on the Mac; written before any run)
+
+**What a reviewer would have found** in the CausalWorld numbers so far (OBS 5.155, MU-3 v7: pushing 0.800):
+- They come from a sibling mind, with none of the ideas that pay on Meta-World.
+- Its play saw held-out physics:
+  - `collect_objects5.py` started half of play in P11 (space B);
+  - towers, general and creative stacking drew space-B physics half the time.
+  - So v7's felt memory and its models (`objworld7.pt`, `hand7.pt`) are not reused.
+- Its test worlds were its development worlds.
+
+**Fixed** (`run_queue_cw5_gut.sh`, rehearsed; `check_cw5_gut.py`, 9 of 9; every earlier check unchanged):
+- **Play in space A only.**
+- **A lockbox:** `cw_think_test5.py --lockbox` draws worlds from seeds 9,000,000 + 10,000·protocol + j, a range nothing in the repository or its results ever used. Lockbox results are kept apart.
+- **Each life its own seeds** for play, models and life.
+
+**Built in** (`step1/external/cw_gut.py`):
+- **The gut:** MU-3's life writes stories and felt instances of its tries; at test the mind is frozen and the gut chooses among its candidate actions. The lesion (`--lesion gut`) removes the felt values.
+- **Recall over a whole life:** `StoryMemory.recall` looked at only 8 stories, and in CausalWorld thousands tie on structure. Recall now ranks every story by structure, then block size.
+- **The parent** (`LifeParent`): a child with a third of the play, taught by a grown MU of the same seed. The parent shows its good stories of a task at the child's first call in it, and shares its felt instances near the child's options, each once.
+- **The grip stays the designed clip.** Learned grips are stage 2, and without a "how" to show the parent paid nothing on Meta-World (OBS 5.203).
+
+**Run:**
+- Five seeds; per seed G1 (grown, alone), P (taught by G1), P_nogut, S (the child alone).
+- Pushing and picking on 12 protocols × 20 worlds; P and G1 also on the lockbox (50 worlds a protocol).
+- **Declared now:** the lockbox headline is P; G1 is secondary.
+
+**Predictions:**
+1. The gut at least 0 (P against P_nogut).
+2. The parent within ±0.02 (designed grip: nothing to show how).
+3. G1 at least P.
+4. Pushing on the lockbox may fall below v7's 0.800, now that play never sees space B.
+
+The second benchmark counts as proven (ADR-E75) only with stage 2, learned grips the parent can show.
