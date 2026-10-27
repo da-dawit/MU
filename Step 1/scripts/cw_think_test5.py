@@ -24,7 +24,8 @@ robots). Without it: MU-3 alone, as before (--hold_i, --tilt_grip: cw_think's op
 
 With --gut <life dir> (cw_think_life5 --mind gut): MU-3 with the stories and the gut grown in that life (cw_gut),
 frozen: nothing is written while it is tested, so every world meets the same mind. --plays defaults to
-<life>/felt_memory.pkl, the felt memory it lived with. --lesion gut (or MU_LESION=gut) removes the gut's say, as on Meta-World.
+<life>/felt_memory.pkl, the felt memory it lived with. --lesion gut (or MU_LESION=gut) removes the gut's say, as on Meta-World. A life that
+learned its grips (cw_think_life5 --grip learned) is tested with its motor gut, frozen too (cw_motor.GripMind).
 
 **Worlds.** Protocol i's world j is CausalWorld's protocol under numpy seed 10,000 i + j: the development worlds, the
 same in every test since OBS 5.85 (P0's first 20 were MU-3 v1-v8's development worlds). A D-world's is
@@ -61,15 +62,20 @@ def world_seeds(pr, n, lockbox=False):
     return [(LOCKBOX_D if lockbox else 3_000_000) + 1_000 * T.GOALS.index(pr) + j for j in range(n)]
 
 
-def gut_mind(life, wm, hand, mem, E, device="cpu", lesion=None, task="", hold_i=None, tilt_grip=None, **kw):
+def gut_mind(life, wm, hand, mem, E, device="cpu", lesion=None, task="", hold_i=None, tilt_grip=None, grip="", **kw):
     """A life's grown mind (cw_think_life5 --mind gut) for testing: its stories and gut, frozen; the life's hold_i and
-    tilt_grip unless given. Returns the mind and the life's notes."""
+    tilt_grip unless given. A life that learned its grips is tested with its motor gut (cw_motor.GripMind, frozen too);
+    grip "designed" or "learned" overrides that. Returns the mind and the life's notes."""
     from step1.external import cw_gut as CG
-    stories, gut, info = CG.load_mind(os.path.join(life, "gut_mind.pkl"))
-    mind = CG.GutMind(wm, hand, mem, E, stories=stories, gut=gut, frozen=True, lesion=lesion, task=task, device=device,
-                      hold_i=info.get("hold_i") if hold_i is None else hold_i,
-                      tilt_grip=info.get("tilt_grip") if tilt_grip is None else tilt_grip, **kw)
-    return mind, info
+    path = os.path.join(life, "gut_mind.pkl")
+    stories, gut, info = CG.load_mind(path); motor = CG.load_motor(path)
+    kw.update(stories=stories, gut=gut, frozen=True, lesion=lesion, task=task, device=device,
+              hold_i=info.get("hold_i") if hold_i is None else hold_i,
+              tilt_grip=info.get("tilt_grip") if tilt_grip is None else tilt_grip)
+    if (grip or ("learned" if motor is not None else "designed")) == "learned":
+        from step1.external import cw_motor as CM
+        return CM.GripMind(wm, hand, mem, E, motor=motor, **kw), dict(info, grip="learned")
+    return CG.GutMind(wm, hand, mem, E, **kw), info
 
 
 def felt_memory(dirs, log, min_rise=0.03):
@@ -115,6 +121,8 @@ def main():
     ap.add_argument("--gut", default="", help="a life with the gut (cw_think_life5 --mind gut): its stories and gut, frozen")
     ap.add_argument("--lesion", default=None, help="gut: the gut's say removed (default: the environment's MU_LESION)")
     ap.add_argument("--lockbox", action="store_true", help="the lockbox worlds (seeds 9,000,000+), touched once")
+    ap.add_argument("--grip", default="", choices=["", "designed", "learned"],
+                    help="gut: the grip (default: the life's own; learned if it holds a motor gut)")
     a = ap.parse_args()
     a.ep = a.ep or EPISODE.get(a.task, 250)
     a.plays = a.plays or (os.path.join(a.gut, "felt_memory.pkl") if a.gut else "results/cw_objects5,results/cw_objects5/play2")
@@ -140,10 +148,11 @@ def main():
         log(f"MU-3 with its body and emotion from {a.mind3}: arm {a.arm}, kappa {a.safe}, {aff.heads} heads; body {bp}")
     if a.gut:                                       # the grown mind, frozen: loaded once, never written
         g_mind, g_info = gut_mind(a.gut, wm, hand, mem, a.final, device=dev, lesion=a.lesion, task=a.task, hold_i=hold_i,
-                                  tilt_grip=tilt_grip, H=a.H, imagine_on=bool(a.imagine))
+                                  tilt_grip=tilt_grip, grip=a.grip, H=a.H, imagine_on=bool(a.imagine))
         log(f"MU-3 with the stories and the gut grown in {a.gut} ({len(g_mind.stories)} stories, {len(g_mind.intuition)} "
             f"felt instances, {g_info.get('rounds')} rounds), frozen; lesions {sorted(g_mind.lesion) or 'none'}; "
-            f"hold_i {g_mind.hold_i}, tilt_grip {g_mind.tilt_grip}")
+            f"hold_i {g_mind.hold_i}, tilt_grip {g_mind.tilt_grip}; grip {g_info.get('grip', 'designed')}"
+            + (f" ({len(g_mind.motor)} felt grips)" if hasattr(g_mind, "motor") else ""))
     pool = CWPool(a.final, {"task_generator_id": a.task}, P.WORLD); lay = pool.describe()
     out_f = os.path.join(a.out, f"think_{a.task}{a.tag}{'_lockbox' if a.lockbox else ''}.json")
     res = json.load(open(out_f)) if os.path.exists(out_f) else {}
@@ -165,6 +174,8 @@ def main():
             body = M3.TestBody(a.final, bp); body.standard()
         elif a.gut:                                 # every protocol thought from the same seed, as the others are
             mind = g_mind; mind.rng = np.random.default_rng(0); mind.n_fast = mind.n_slow = 0
+            if hasattr(mind, "motor"):
+                mind.n_motor_fast = 0
         else:
             mind = TK.Thinker(wm, hand, mem, a.final, device=dev, H=a.H, imagine_on=bool(a.imagine),
                               rng=np.random.default_rng(0), hold_i=hold_i, tilt_grip=tilt_grip)
@@ -192,6 +203,8 @@ def main():
                            calls=n_calls, starved_steps=int(body.deaths))
         if a.gut:                                   # how many decisions the gut took alone; the worlds' first seed
             res[pr].update(fast=int(mind.n_fast), slow=int(mind.n_slow), lent=sum(bool(x) for x in mind.lent))
+            if hasattr(mind, "motor"):                # the decisions the motor gut took alone (learned grips)
+                res[pr]["motor_fast"] = int(mind.n_motor_fast)
         res[pr]["seed0"] = int(seeds[0])
         json.dump(res, open(out_f, "w"))
         ft = mind.first_try[mind.first_try >= 0]

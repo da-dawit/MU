@@ -20,8 +20,19 @@
 #   reports  report_cw5_gut.py: what the gut buys (P - P_nogut), what the parent buys (P - S), the taught child against
 #            the grown (P - G1), per protocol and pooled, paired bootstrap; the lockbox headline against the nine
 #            published agents
+# Stage 2, learned grips (cw_motor; GRIPS "designed learned", either alone too): the same lives with grips learned by
+# felt trial and error, no designed clip. The same plays and models; each life's worlds the upper half of its seeds
+# (+5,000).
+#   G1L      the grown MU's life with learned grips: GRIP_PLAY (3) rounds of play in PLAY_TASKS (pushing, picking),
+#            every grip babbled, then the rounds; every try felt, a bad mark on a grip whose block swung, slipped or
+#            dropped
+#   SL       the child alone, learned grips: a third of the grip play (CHILD_GRIP_PLAY, 1 round)
+#   PL       the same child taught by G1L: at its calls G1L also shows how (its felt grips near the child's)
+#   tests    PL, PL_nogut, SL, G1L as the designed arms; PL and G1L (HEADLINE_L) on the lockbox. The report adds PL
+#            against PL_nogut (the gut, learned grips), PL against SL (the parent, showing how) and PL against P
+#            (learned against designed grips)
 # First a smoke (after life 0's play and models): an 8-robot life and its child with it as parent, tested and
-# lesioned, reported. If it fails, the queue starts nothing more.
+# lesioned, reported, with each grip in GRIPS. If it fails, the queue starts nothing more.
 # Restartable: a job that finished before (its .ok) is skipped; a test resumes from its JSON (the protocols done). A
 # failure is logged, its dependants are skipped; a restart tries them again.
 # Load: a heavy job (play, life, test) starts only with NEED_GB free (default 40), RAMP s apart; at most JOBS heavy
@@ -32,10 +43,14 @@
 # own Python 3.8 is set up here if /tmp/cw38 is missing (check_causalworld.sh: uv, causal_world, numpy 1.23.5).
 # Time, estimated from MU-3 v7's tests (the gut mind's own compute is about 1.8x v8's; not yet measured on the
 # simulator): play 13 min and models 4 min a life; a life 35-55 min (3 rounds; pick_and_place and stacking2 are three
-# quarters of it); the tests about 80 min a life. In all about 6-9 h at the defaults; HARD=1 adds about 4-5 h. The
-# smoke's and the first life's logs give the real pace (each episode's line ends with the seconds so far).
+# quarters of it); a life with learned grips about the same (its mind's compute equals stage 1's) plus its play, 5-10
+# min; the tests about 80 min a life and grip. With the designed grip alone about 6-9 h; with both grips (the default)
+# about 11-17 h at LIFE_JOBS 2 (8-12 h at 3, on 192 CPUs or more); LIFE_TASKS=pushing,picking makes the lives about four
+# times cheaper; HARD=1 adds about 4-5 h a grip. The smoke's and the first life's logs give the real pace (each
+# episode's line ends with the seconds so far).
 # Overrides (rehearsal): SEEDS, ROUNDS, WORKERS, FINAL, LOCK, TASKS, LIFE_TASKS, PLAY_EP, PLAY_EP2, CHILD_EP, CHILD_EP2,
-# MODEL_STEPS, HABIT, HEADLINE, HARD, JOBS, LIFE_JOBS, MODEL_JOBS, NEED_GB, RAMP, IDLE, PY, CWPY, NO_WB, NO_SMOKE.
+# MODEL_STEPS, HABIT, HEADLINE, HEADLINE_L, HARD, GRIPS, GRIP_PLAY, CHILD_GRIP_PLAY, PLAY_TASKS, JOBS, LIFE_JOBS,
+# MODEL_JOBS, NEED_GB, RAMP, IDLE, PY, CWPY, NO_WB, NO_SMOKE.
 #   bash scripts/run_queue_cw5_gut.sh            (on the box, from "Step 1")
 set -u
 cd "$(dirname "$0")/.."
@@ -46,17 +61,20 @@ SEEDS=${SEEDS:-"0 1 2 3 4"}; ROUNDS=${ROUNDS:-3}; W=${WORKERS:-64}; FINAL=${FINA
 TASKS=${TASKS:-"pushing picking"}; LIFE_TASKS=${LIFE_TASKS:-pushing,picking,pick_and_place,stacking2}
 PE=${PLAY_EP:-40}; PE2=${PLAY_EP2:-20}; CE=${CHILD_EP:-13}; CE2=${CHILD_EP2:-7}; MS=${MODEL_STEPS:-20000}
 HABIT=${HABIT:-"--hold_i 0 --tilt_grip 0"}; HEADLINE=${HEADLINE:-"P G1"}; HARD=${HARD:-0}
+GRIPS=${GRIPS:-"designed learned"}; GP=${GRIP_PLAY:-3}; CGP=${CHILD_GRIP_PLAY:-1}; PLAY_TASKS=${PLAY_TASKS:-pushing,picking}
+HEADLINE_L=${HEADLINE_L:-"PL G1L"}
 J=${JOBS:-4}; LJ=${LIFE_JOBS:-2}; MJ=${MODEL_JOBS:-2}; NEED=${NEED_GB:-40}; RAMP=${RAMP:-30}; IDLE=${IDLE:-10}
 BENCH=pushing,picking,stacking2,pick_and_place; OTHER=towers,general,creative_stacked_blocks; ALL7=$BENCH,$OTHER
 PROT=P0,P1,P2,P3,P4,P5,P6,P7,P8,P9,P10,P11
-R=results; G=$R/cw5_gut; PL=$G/play; MO=$G/models; LV=$G/lives; TS=$G/tests; RP=$G/reports; LG=$G/logs; MK=$G/marks
+R=results; G=$R/cw5_gut; PD=$G/play; MO=$G/models; LV=$G/lives; TS=$G/tests; RP=$G/reports; LG=$G/logs; MK=$G/marks
 SM=$G/smoke
-mkdir -p $PL $MO $LV $TS $RP $LG $MK $SM
+mkdir -p $PD $MO $LV $TS $RP $LG $MK $SM
 log() { echo "$(date -u +%H:%M:%S) $*" >> $LG/queue.log; }
 mark() { touch "$R/cw5_gut_stage_$1.done"; log "stage $1 done"; }
-n_lt=$(echo $LIFE_TASKS | tr , '\n' | grep -c .)          # each life's worlds within its own 10,000 seeds
-if [ $((ROUNDS * n_lt * W)) -gt 10000 ] || [ $((PE * 64)) -gt 10000 ] || [ $((CE * 64)) -gt 10000 ]; then
-  log "a life would draw more than 10,000 worlds (ROUNDS x tasks x WORKERS, or play episodes x 64): its seeds would meet the next life's"
+n_lt=$(echo $LIFE_TASKS | tr , '\n' | grep -c .); n_pt=$(echo $PLAY_TASKS | tr , '\n' | grep -c .)
+GPMAX=$GP; [ $CGP -gt $GPMAX ] && GPMAX=$CGP                # each life's worlds within its half of its 10,000 seeds
+if [ $(((ROUNDS * n_lt + GPMAX * n_pt) * W)) -gt 5000 ] || [ $((PE * 64)) -gt 10000 ] || [ $((CE * 64)) -gt 10000 ]; then
+  log "a life would draw more than 5,000 worlds (ROUNDS x tasks + grip play x play tasks, x WORKERS), or a play more than 10,000 (episodes x 64): its seeds would meet another life's"
   exit 1
 fi
 if [ -f $G/queue.pid ] && kill -0 "$(cat $G/queue.pid)" 2>/dev/null; then echo "the queue runs already"; exit 1; fi
@@ -149,52 +167,76 @@ job() {        # name kind "dependencies" command: one job, unless it finished b
   [ -f $MK/$1.ok ] && return
   echo "$1|$2|$3|$4" >> $JF
 }
-life_cmd() {   # life arm s: the command of one life
-  local arm=$1 s=$2 plays seed ws parent=""
+life_cmd() {   # life arm s: the command of one life (designed grip: G1, S, P; learned grips: G1L, SL, PL)
+  local arm=$1 s=$2 plays seed ws parent="" grip=""
   case $arm in
-    G1) plays=$PL/G_s$s; seed=$s; ws=$((7000000 + 10000 * s));;
-    *)  plays=$PL/C_s$s; seed=$((1000 + s)); ws=$((7500000 + 10000 * s));;
+    G1|G1L) plays=$PD/G_s$s; seed=$s; ws=$((7000000 + 10000 * s));;
+    *)      plays=$PD/C_s$s; seed=$((1000 + s)); ws=$((7500000 + 10000 * s));;
+  esac
+  case $arm in            # learned grips: the upper half of the life's seeds; the grown plays three times the child
+    *L) ws=$((ws + 5000)); grip="--grip learned --play_tasks $PLAY_TASKS --grip_play $([ $arm = G1L ] && echo $GP || echo $CGP)";;
   esac
   [ $arm = P ] && parent="--parent $LV/G1_s$s"
-  echo "$PY scripts/cw_think_life5.py --mind gut --tasks $LIFE_TASKS --workers $W --rounds $ROUNDS --model $MO/s$s/objworld.pt --hand $MO/s$s/hand.pt $HABIT --out $LV/${arm}_s$s --plays $plays --seed $seed --world_seed0 $ws $parent > $LG/life_${arm}_s$s.txt 2>&1 && test -f $LV/${arm}_s$s/gut_mind.pkl"
+  [ $arm = PL ] && parent="--parent $LV/G1L_s$s"
+  echo "$PY scripts/cw_think_life5.py --mind gut --tasks $LIFE_TASKS --workers $W --rounds $ROUNDS --model $MO/s$s/objworld.pt --hand $MO/s$s/hand.pt $HABIT $grip --out $LV/${arm}_s$s --plays $plays --seed $seed --world_seed0 $ws $parent > $LG/life_${arm}_s$s.txt 2>&1 && test -f $LV/${arm}_s$s/gut_mind.pkl"
 }
-test_cmd() {   # arm task s worlds extra name: one test of an arm's frozen mind
+test_cmd() {   # arm task s worlds extra name: one test of an arm's frozen mind (*_nogut: its gut lesioned)
   local arm=$1 task=$2 s=$3 n=$4 extra=$5 name=$6 life=${1%_nogut} les=""
-  [ "$arm" = P_nogut ] && les="MU_LESION=gut"
+  case $arm in *_nogut) les="MU_LESION=gut";; esac
   echo "env $les $PY scripts/cw_think_test5.py --task $task --protocols $PROT --final $n --model $MO/s$s/objworld.pt --hand $MO/s$s/hand.pt --gut $LV/${life}_s$s --plays $LV/${life}_s$s/felt_memory.pkl --out $TS --tag _${arm}_s$s $extra > $LG/$name.txt 2>&1"
 }
 
 S0=$(echo $SEEDS | awk '{print $1}')
 for s in $SEEDS; do               # play and models first (each life its own seeds)
-  job play_G_s$s play "" "$PY scripts/collect_objects5.py --tasks $BENCH --out $PL/G_s$s --n 64 --worlds P10 --spaces A --episodes $PE --seed $((5150 + 100 * s)) --world_seed0 $((2000000 + 10000 * s)) > $LG/play_G_s$s.txt 2>&1 && $PY scripts/collect_objects5.py --tasks $OTHER --out $PL/G_s$s --n 64 --worlds P10 --spaces A --episodes $PE2 --seed $((5150 + 100 * s)) --world_seed0 $((2000000 + 10000 * s)) >> $LG/play_G_s$s.txt 2>&1"
-  job play_C_s$s play "" "$PY scripts/collect_objects5.py --tasks $BENCH --out $PL/C_s$s --n 64 --worlds P10 --spaces A --episodes $CE --seed $((5650 + 100 * s)) --world_seed0 $((2500000 + 10000 * s)) > $LG/play_C_s$s.txt 2>&1 && $PY scripts/collect_objects5.py --tasks $OTHER --out $PL/C_s$s --n 64 --worlds P10 --spaces A --episodes $CE2 --seed $((5650 + 100 * s)) --world_seed0 $((2500000 + 10000 * s)) >> $LG/play_C_s$s.txt 2>&1"
-  job models_s$s models "play_G_s$s" "mkdir -p $MO/s$s && $PY scripts/train_objworld5.py --data $PL/G_s$s --tasks $ALL7 --out $MO/s$s/objworld.pt --steps $MS --seed $s > $LG/models_s$s.txt 2>&1 && $PY scripts/train_hand5.py --data $PL/G_s$s --tasks $ALL7 --out $MO/s$s/hand.pt --steps $MS --seed $s >> $LG/models_s$s.txt 2>&1"
+  job play_G_s$s play "" "$PY scripts/collect_objects5.py --tasks $BENCH --out $PD/G_s$s --n 64 --worlds P10 --spaces A --episodes $PE --seed $((5150 + 100 * s)) --world_seed0 $((2000000 + 10000 * s)) > $LG/play_G_s$s.txt 2>&1 && $PY scripts/collect_objects5.py --tasks $OTHER --out $PD/G_s$s --n 64 --worlds P10 --spaces A --episodes $PE2 --seed $((5150 + 100 * s)) --world_seed0 $((2000000 + 10000 * s)) >> $LG/play_G_s$s.txt 2>&1"
+  job play_C_s$s play "" "$PY scripts/collect_objects5.py --tasks $BENCH --out $PD/C_s$s --n 64 --worlds P10 --spaces A --episodes $CE --seed $((5650 + 100 * s)) --world_seed0 $((2500000 + 10000 * s)) > $LG/play_C_s$s.txt 2>&1 && $PY scripts/collect_objects5.py --tasks $OTHER --out $PD/C_s$s --n 64 --worlds P10 --spaces A --episodes $CE2 --seed $((5650 + 100 * s)) --world_seed0 $((2500000 + 10000 * s)) >> $LG/play_C_s$s.txt 2>&1"
+  job models_s$s models "play_G_s$s" "mkdir -p $MO/s$s && $PY scripts/train_objworld5.py --data $PD/G_s$s --tasks $ALL7 --out $MO/s$s/objworld.pt --steps $MS --seed $s > $LG/models_s$s.txt 2>&1 && $PY scripts/train_hand5.py --data $PD/G_s$s --tasks $ALL7 --out $MO/s$s/hand.pt --steps $MS --seed $s >> $LG/models_s$s.txt 2>&1"
 done
 SMOKE=smoke                       # the smoke: life 0's play and models, a tiny life and its child, tested and reported
 if [ "${NO_SMOKE:-0}" = 1 ]; then SMOKE=""; else
   SL="$PY scripts/cw_think_life5.py --mind gut --smoke --tasks pushing,picking --model $MO/s$S0/objworld.pt --hand $MO/s$S0/hand.pt $HABIT"
   ST="$PY scripts/cw_think_test5.py --protocols P0 --final 4 --ep 40 --model $MO/s$S0/objworld.pt --hand $MO/s$S0/hand.pt --out $SM"
-  job smoke life "models_s$S0 play_C_s$S0" "{ $SL --out $SM/G1 --plays $PL/G_s$S0 --seed 0 --world_seed0 7950000 > $LG/smoke.txt 2>&1 && $SL --out $SM/P --plays $PL/C_s$S0 --seed 1000 --world_seed0 7960000 --parent $SM/G1 >> $LG/smoke.txt 2>&1 && $ST --task pushing --gut $SM/G1 --plays $SM/G1/felt_memory.pkl --tag _G1_s0 >> $LG/smoke.txt 2>&1 && $ST --task pushing --gut $SM/P --plays $SM/P/felt_memory.pkl --tag _P_s0 >> $LG/smoke.txt 2>&1 && MU_LESION=gut $ST --task pushing --gut $SM/P --plays $SM/P/felt_memory.pkl --tag _P_nogut_s0 >> $LG/smoke.txt 2>&1 && $PY scripts/report_cw5_gut.py $SM > $LG/smoke_report.txt 2>&1; } || { touch $MK/STOP; false; }"
+  SC=": > $LG/smoke.txt"
+  case " $GRIPS " in *" designed "*)
+    SC="$SC && $SL --out $SM/G1 --plays $PD/G_s$S0 --seed 0 --world_seed0 7950000 >> $LG/smoke.txt 2>&1 && $SL --out $SM/P --plays $PD/C_s$S0 --seed 1000 --world_seed0 7960000 --parent $SM/G1 >> $LG/smoke.txt 2>&1 && $ST --task pushing --gut $SM/G1 --plays $SM/G1/felt_memory.pkl --tag _G1_s0 >> $LG/smoke.txt 2>&1 && $ST --task pushing --gut $SM/P --plays $SM/P/felt_memory.pkl --tag _P_s0 >> $LG/smoke.txt 2>&1 && MU_LESION=gut $ST --task pushing --gut $SM/P --plays $SM/P/felt_memory.pkl --tag _P_nogut_s0 >> $LG/smoke.txt 2>&1";;
+  esac
+  case " $GRIPS " in *" learned "*)
+    SC="$SC && $SL --grip learned --grip_play 1 --play_tasks pushing --out $SM/G1L --plays $PD/G_s$S0 --seed 0 --world_seed0 7970000 >> $LG/smoke.txt 2>&1 && $SL --grip learned --grip_play 1 --play_tasks pushing --out $SM/PL --plays $PD/C_s$S0 --seed 1000 --world_seed0 7980000 --parent $SM/G1L >> $LG/smoke.txt 2>&1 && $ST --task pushing --gut $SM/PL --plays $SM/PL/felt_memory.pkl --tag _PL_s0 >> $LG/smoke.txt 2>&1 && MU_LESION=gut $ST --task pushing --gut $SM/PL --plays $SM/PL/felt_memory.pkl --tag _PL_nogut_s0 >> $LG/smoke.txt 2>&1";;
+  esac
+  job smoke life "models_s$S0 play_C_s$S0" "{ $SC && $PY scripts/report_cw5_gut.py $SM > $LG/smoke_report.txt 2>&1; } || { touch $MK/STOP; false; }"
 fi
-life_done() {  # a life saved whole after its last round, even if its marker was lost (a restart never lives it again)
-  [ -f $LV/$1/gut_mind.pkl ] && [ "$(grep -c '"round"' $LV/$1/history.json 2>/dev/null)" = $((ROUNDS * n_lt)) ]
+episodes_of() {  # arm: the episodes of its whole life (its rounds, and with learned grips its play first)
+  case $1 in G1L) echo $((ROUNDS * n_lt + GP * n_pt));; SL|PL) echo $((ROUNDS * n_lt + CGP * n_pt));; *) echo $((ROUNDS * n_lt));; esac
 }
+life_done() {  # a life saved whole after its last round, even if its marker was lost (a restart never lives it again)
+  [ -f $LV/$1_s$2/gut_mind.pkl ] && [ "$(grep -c '"round"' $LV/$1_s$2/history.json 2>/dev/null)" = "$(episodes_of $1)" ]
+}
+ARMS=""; LOCKS=""                 # the lives and the tests of the grips asked for
+case " $GRIPS " in *" designed "*) ARMS="G1 S P"; LOCKS="$HEADLINE";; esac
+case " $GRIPS " in *" learned "*) ARMS="$ARMS G1L SL PL"; LOCKS="$LOCKS $HEADLINE_L";; esac
+ARMS=${ARMS# }; LOCKS=${LOCKS# }
 for s in $SEEDS; do
-  for arm in G1 S P; do life_done ${arm}_s$s && [ ! -f $MK/life_${arm}_s$s.ok ] && touch $MK/life_${arm}_s$s.ok && log "life ${arm}_s$s found whole"; done
+  for arm in $ARMS; do life_done $arm $s && [ ! -f $MK/life_${arm}_s$s.ok ] && touch $MK/life_${arm}_s$s.ok && log "life ${arm}_s$s found whole"; done
 done
-for s in $SEEDS; do               # the lives, life by life (life 0's comparison lands first)
-  job life_G1_s$s life "models_s$s $SMOKE" "$(life_cmd G1 $s)"
-  job life_S_s$s life "models_s$s play_C_s$s $SMOKE" "$(life_cmd S $s)"
-  job life_P_s$s life "models_s$s play_C_s$s life_G1_s$s $SMOKE" "$(life_cmd P $s)"
+for s in $SEEDS; do               # the lives, life by life (life 0's comparisons land first); a child after its parent
+  for arm in $ARMS; do
+    case $arm in
+      G1|G1L) job life_${arm}_s$s life "models_s$s $SMOKE" "$(life_cmd $arm $s)";;
+      S|SL)   job life_${arm}_s$s life "models_s$s play_C_s$s $SMOKE" "$(life_cmd $arm $s)";;
+      P)      job life_P_s$s life "models_s$s play_C_s$s life_G1_s$s $SMOKE" "$(life_cmd P $s)";;
+      PL)     job life_PL_s$s life "models_s$s play_C_s$s life_G1L_s$s $SMOKE" "$(life_cmd PL $s)";;
+    esac
+  done
 done
+test_arms() { case " $GRIPS " in *" designed "*) echo -n "P P_nogut S G1 ";; esac; case " $GRIPS " in *" learned "*) echo -n "PL PL_nogut SL G1L";; esac; }
 for s in $SEEDS; do               # the development worlds
   for task in $TASKS; do
-    for arm in P P_nogut S G1; do
+    for arm in $(test_arms); do
       job test_${arm}_${task}_s$s test "life_${arm%_nogut}_s$s" "$(test_cmd $arm $task $s $FINAL "" test_${arm}_${task}_s$s)"
     done
   done
 done
-for arm in $HEADLINE; do          # the lockbox, touched once
+for arm in $LOCKS; do             # the lockbox, touched once
   for s in $SEEDS; do
     for task in $TASKS; do
       job test_lock_${arm}_${task}_s$s test "life_${arm%_nogut}_s$s" "$(test_cmd $arm $task $s $LOCK --lockbox test_lock_${arm}_${task}_s$s)"
@@ -204,7 +246,7 @@ done
 if [ "$HARD" = 1 ]; then          # pick-and-place and stacking2, last
   for s in $SEEDS; do
     for task in pick_and_place stacking2; do
-      for arm in P P_nogut S G1; do
+      for arm in $(test_arms); do
         job test_${arm}_${task}_s$s test "life_${arm%_nogut}_s$s" "$(test_cmd $arm $task $s $FINAL "" test_${arm}_${task}_s$s)"
       done
     done
@@ -212,7 +254,7 @@ if [ "$HARD" = 1 ]; then          # pick-and-place and stacking2, last
 fi
 CPUS=$(awk '$1 != "max" {print int($1 / $2)}' /sys/fs/cgroup/cpu.max 2>/dev/null); CPUS=${CPUS:-$(nproc 2>/dev/null || echo "?")}
 log "box: $CPUS CPUs (quota), $(mem_free 2>/dev/null || echo '?') GB free; $LJ lives of $W simulators at once, $J heavy jobs$([ "$CPUS" != "?" ] && [ "$CPUS" -lt $((LJ * W + 32)) ] && echo " (fewer CPUs than they want: slower)")"
-log "jobs: $(wc -l < $JF | tr -d ' ') to run (lives $SEEDS: play, models, G1, S, P; tests $TASKS$([ "$HARD" = 1 ] && echo " + pick_and_place stacking2"); lockbox $HEADLINE)"
+log "jobs: $(wc -l < $JF | tr -d ' ') to run (lives $SEEDS: play, models, $ARMS; tests $TASKS$([ "$HARD" = 1 ] && echo " + pick_and_place stacking2"); lockbox $LOCKS)"
 run_pool $JF
 mark tests
 

@@ -9,7 +9,11 @@ models and lives.
 2. **The comparisons** (pre-registered), B - A per task:
    - what the gut buys: P - P_nogut;
    - what the parent buys: P - S;
-   - the taught child against the grown: P - G1.
+   - the taught child against the grown: P - G1;
+   with learned grips (stage 2, cw_motor; arms G1L, PL, PL_nogut, SL):
+   - what the gut buys: PL - PL_nogut;
+   - what the parent buys by showing how: PL - SL;
+   - learned against designed grips: PL - P.
    Each pooled over lives, protocols and worlds, with two 95% intervals: a paired bootstrap over the (life, protocol,
    world) units, resampled within each protocol (as seeds_gate_mw does on Meta-World), and a cluster bootstrap that
    resamples lives too. Also per life (better in k of n) and per protocol, with its interval over (life, world).
@@ -24,9 +28,12 @@ _<arm>_s<life>). A missing arm or life is left out, never guessed.
 import argparse, csv, glob, json, os, re
 import numpy as np
 
-ARMS = ("G1", "P", "P_nogut", "S")
+ARMS = ("G1", "P", "P_nogut", "S", "G1L", "PL", "PL_nogut", "SL")      # designed grip; learned grips (cw_motor)
 COMPARE = (("P_nogut", "P", "what the gut buys (P - P_nogut)"), ("S", "P", "what the parent buys (P - S)"),
-           ("G1", "P", "the taught child against the grown (P - G1)"))
+           ("G1", "P", "the taught child against the grown (P - G1)"),
+           ("PL_nogut", "PL", "what the gut buys, grips learned (PL - PL_nogut)"),
+           ("SL", "PL", "what the parent buys, showing how (PL - SL)"),
+           ("P", "PL", "learned against designed grips (PL - P)"))
 SPACE_B = ("P2", "P6", "P8", "P9", "P11")                      # code labels: block mass, poses, friction in space B
 EXT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "external",
                    "causalworld_fig10_bar_values.csv")
@@ -94,10 +101,13 @@ def arms_table(d, task, lock=False):
         m, lo, hi = boot(units)
         per = {l: np.mean([np.mean(v["last"]) for v in ps.values()]) for l, ps in r.items()}
         fast = [v.get("fast", 0) / max(v.get("fast", 0) + v.get("slow", 0), 1) for ps in r.values() for v in ps.values()]
+        motor = [v["motor_fast"] / max(v.get("fast", 0) + v.get("slow", 0), 1) for ps in r.values() for v in ps.values()
+                 if "motor_fast" in v]
         rows[arm] = r
         print(f"   {arm:8s} {m:.3f} [{lo:.3f}, {hi:.3f}] over {len(r)} lives x {len({p for ps in r.values() for p in ps})} "
               f"protocols | per life " + " ".join(f"s{l} {x:.3f}" for l, x in sorted(per.items()))
-              + f" | the gut alone {np.mean(fast):.0%} of decisions")
+              + f" | the gut alone {np.mean(fast):.0%} of decisions"
+              + (f" (the motor gut {np.mean(motor):.0%})" if motor else ""))
     return rows
 
 

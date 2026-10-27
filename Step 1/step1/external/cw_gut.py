@@ -130,13 +130,14 @@ class GutMind(MG.GutThinker):
     def reset(self, ob):
         super().reset(ob)
         self.options = [None] * self.E                 # where each world's last options lay in the felt space
+        self.recalled = [[] for _ in range(self.E)]    # the stories each world's last recall brought back
 
     # ------------------------------------------------------------------ recall: structure, then surface
     def _recall(self, ob, w, block):
         """Felt parameters for world w's block from the stories that fit (mu_mind.StoryThinker._recall's lending), the
         stories chosen from the whole life: those that map onto this scene, ranked by mapping score x feeling x
         strength x size likeness (see the module's docstring)."""
-        self.lent[w] = {}; self.bad[w] = []; self.analog[w] = None
+        self.lent[w] = {}; self.bad[w] = []; self.analog[w] = None; self.recalled[w] = []
         g = self.graph[w]
         if g is None or not len(self.stories):
             return
@@ -154,6 +155,7 @@ class GutMind(MG.GutThinker):
             return
         rank = np.where(ok, score * (0.5 + 0.5 * ix.val[:n]) * ix.strength[:n] * sim, -np.inf)
         top = [i for i in np.argsort(-rank, kind="stable")[:K_RECALL] if np.isfinite(rank[i])]
+        self.recalled[w] = top
         best_w, depth, load = 0.0, [], []
         for i in top:
             st = self.stories.stories[i]; f = st.info["felt"]
@@ -246,12 +248,12 @@ class LifeParent:
 
 
 # ------------------------------------------------------------------------------------------------- a life's mind
-def save_mind(path, stories, gut, **info):
-    """What a life grew (its stories and its gut, with notes on the life), written whole or not at all: a child's
-    life may read it as its parent."""
+def save_mind(path, stories, gut, motor=None, **info):
+    """What a life grew (its stories and its gut, with notes on the life; with learned grips its motor gut, cw_motor),
+    written whole or not at all: a child's life may read it as its parent."""
     tmp = f"{path}.tmp"
     with open(tmp, "wb") as f:
-        pickle.dump(dict(stories=stories, gut=gut, info=info), f)
+        pickle.dump(dict(stories=stories, gut=gut, info=info, **({} if motor is None else {"motor": motor})), f)
     os.replace(tmp, path)
 
 
@@ -259,3 +261,9 @@ def load_mind(path):
     with open(path, "rb") as f:
         d = pickle.load(f)
     return d["stories"], d["gut"], d.get("info", {})
+
+
+def load_motor(path):
+    """A life's motor gut (cw_motor.GripMotor), or None for a life with the designed grip."""
+    with open(path, "rb") as f:
+        return pickle.load(f).get("motor")

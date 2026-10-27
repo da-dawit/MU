@@ -34,6 +34,10 @@ no body and no emotion fitted:
   every call (`--away_p` 0, as on Meta-World).
 - The life's mind is saved after every round (gut_mind.pkl, with felt_memory.pkl beside it). Tests:
   cw_think_test5.py --gut <out> (frozen; --lesion gut).
+- `--grip learned` (stage 2, cw_motor): grips learned by felt trial and error, with no designed clip. First
+  `--grip_play` rounds of play in `--play_tasks`, every grip babbled; then the rounds, grips chosen by the motor gut
+  (or thought through where it is unsure), every try felt. A parent that learned its grips also shows how. The
+  default, `--grip designed`, is stage 1 exactly.
 
   PYTHONPATH=. /venv/main/bin/python scripts/cw_think_life5.py --mind gut --out <life> --plays <play dir> \\
       --model <models>/objworld.pt --hand <models>/hand.pt --seed <s> --world_seed0 <seed> [--parent <grown life>]
@@ -224,36 +228,56 @@ def live_gut(pool, lay, task, mind, rng, names, seeds, ep_len, shift_p=0.3, away
 
 
 def lifetime_gut(pools, lays, tasks, wm, hand, memory, out, rounds, W, seed, world_seed0, parent=None, hold_i=0.0,
-                 tilt_grip=False, shift_p=0.3, away_p=0.0, ep_len=None, dev="cpu", log=print, report=None, info=None):
+                 tilt_grip=False, shift_p=0.3, away_p=0.0, ep_len=None, dev="cpu", log=print, report=None, info=None,
+                 grip="designed", grip_play=0, play_tasks=("pushing", "picking")):
     """MU-3's life with the gut: `rounds` rounds of one episode per task for W robots, on fresh space-A worlds (P10 and
     P10d) from world_seed0 on; one story memory and one gut for the whole life, saved after every round with its
-    history (out/gut_mind.pkl, out/history.json). parent: a cw_gut.LifeParent. Returns (history, stories, gut)."""
+    history (out/gut_mind.pkl, out/history.json). parent: a cw_gut.LifeParent (cw_motor.GripParent with learned
+    grips). Returns (history, stories, gut).
+
+    grip "learned" (cw_motor): MU-3 grips as its motor gut has learned. First `grip_play` rounds of play, one episode
+    per play task, every grip babbled; then the rounds, grips chosen; every try felt; the motor gut saved with the
+    mind. "designed": MU-3's designed grip, exactly as before."""
     from step1.external import cw_gut as CG
     from step1.external import mu_gut as MG
     from step1.external import mu_story as MS
     rng = np.random.default_rng(seed)
     stories, gut = MS.StoryMemory(), MG.Gut()
+    motor = None
+    if grip == "learned":
+        from step1.external import cw_motor as CM
+        motor = CM.GripMotor()
     hist, seed_ctr, t0 = [], [world_seed0], time.time()
-    for r in range(rounds):
-        for ti, t in enumerate(tasks):
-            mind = CG.GutMind(wm, hand, memory, W, stories=stories, gut=gut, task=t, parent=parent, device=dev,
-                              rng=np.random.default_rng(seed + 100 * r + ti), hold_i=hold_i, tilt_grip=tilt_grip)
+    stages = ([("play", r, list(play_tasks)) for r in range(grip_play)] if motor is not None else []) + \
+        [("life", r, tasks) for r in range(rounds)]
+    for stage, r, ts in stages:
+        for ti, t in enumerate(ts):
+            kw = dict(stories=stories, gut=gut, task=t, parent=parent, device=dev, hold_i=hold_i, tilt_grip=tilt_grip,
+                      rng=np.random.default_rng(seed + 100 * r + ti + (50 if stage == "play" else 0)))
+            mind = (CM.GripMind(wm, hand, memory, W, motor=motor, playing=stage == "play", **kw) if motor is not None
+                    else CG.GutMind(wm, hand, memory, W, **kw))
             s = list(range(seed_ctr[0], seed_ctr[0] + W)); seed_ctr[0] += W
             names = ["P10" if i % 2 else "P10d" for i in range(W)]
             F, st = live_gut(pools[t], lays[t], t, mind, rng, names, s, ep_len or EPISODE.get(t, 250), shift_p,
                              away_p, log)
             row = dict(st, task=t, round=r + 1, stories=len(stories), gut=len(gut), seed0=s[0])
+            if motor is not None:                                       # how the grips went, and what was shown how
+                row.update(stage=stage, felt=mind.n_felt, grip_v=round(float(np.mean(mind.felt_v)), 3) if mind.felt_v
+                           else 0.0, motor_fast=mind.n_motor_fast, how=mind.n_how, motor=len(motor))
             hist.append(row)
             if report is not None:
                 report(row)
-            log(f"[life {r + 1}] {t:15s} last fs {st['F_last']:.3f} (mean {st['fs_mean']:.3f}) | attempts "
-                f"{st['attempts']:.1f}, the gut alone {st['fast']:.0%} | {len(stories)} stories, {len(gut)} felt "
-                f"instances | calls {st['calls']}" + (f", answered {st['answered']} (shown {st['shown']}, shared "
-                f"{st['shared']})" if parent is not None else "") + f" | events {st['events']} | shifts "
-                f"{st['shifts']} ({st['refused']} refused) | {time.time() - t0:.0f}s")
+            log(f"[{'play' if stage == 'play' else 'life'} {r + 1}] {t:15s} last fs {st['F_last']:.3f} (mean "
+                f"{st['fs_mean']:.3f}) | attempts {st['attempts']:.1f}, the gut alone {st['fast']:.0%} | {len(stories)} "
+                f"stories, {len(gut)} felt instances | calls {st['calls']}" + (f", answered {st['answered']} (shown "
+                f"{st['shown']}, shared {st['shared']}{', shown how ' + str(row['how']) if motor is not None else ''})"
+                if parent is not None else "") + (f" | grips felt {row['felt']} (mean {row['grip_v']:+.2f}), the motor "
+                f"gut alone {row['motor_fast']}, {len(motor)} grips remembered" if motor is not None else "")
+                + f" | events {st['events']} | shifts {st['shifts']} ({st['refused']} refused) | {time.time() - t0:.0f}s")
         json.dump(hist, open(os.path.join(out, "history.json"), "w"), indent=1)
-        CG.save_mind(os.path.join(out, "gut_mind.pkl"), stories, gut, rounds=r + 1, tasks=list(tasks), W=W, seed=seed,
-                     world_seed0=world_seed0, hold_i=hold_i, tilt_grip=bool(tilt_grip), **(info or {}))
+        extra = dict(grip=grip, grip_play=grip_play, play_tasks=list(play_tasks)) if motor is not None else {}
+        CG.save_mind(os.path.join(out, "gut_mind.pkl"), stories, gut, motor=motor, rounds=r + 1, tasks=list(tasks), W=W,
+                     seed=seed, world_seed0=world_seed0, hold_i=hold_i, tilt_grip=bool(tilt_grip), **extra, **(info or {}))
     return hist, stories, gut
 
 
@@ -280,6 +304,10 @@ def main():
     ap.add_argument("--mind", default="mind3", choices=["mind3", "gut"],
                     help="mind3: the body and emotion (cw_mind3); gut: stories, the gut and the parent (cw_gut)")
     ap.add_argument("--parent", default="", help="gut: a grown MU's life directory (gut_mind.pkl) that raises this child")
+    ap.add_argument("--grip", default="designed", choices=["designed", "learned"],
+                    help="gut: MU-3's designed grip (stage 1, unchanged) or grips learned by felt trial and error (cw_motor)")
+    ap.add_argument("--grip_play", type=int, default=1, help="learned: rounds of play first, every grip babbled")
+    ap.add_argument("--play_tasks", default="pushing,picking", help="learned: the tasks played in")
     ap.add_argument("--wandb", type=int, default=0)
     ap.add_argument("--smoke", action="store_true", help="8 robots, 40-step episodes, 2 rounds: a check that it runs")
     a = ap.parse_args()
@@ -311,15 +339,26 @@ def main():
         from step1.external import cw_gut as CG
         parent = None
         if a.parent:
-            ps, pg, pinfo = CG.load_mind(os.path.join(a.parent, "gut_mind.pkl")); parent = CG.LifeParent(ps, pg)
-            log(f"the parent: {a.parent} ({len(ps)} stories, {len(pg)} felt instances; {pinfo.get('rounds')} rounds)")
+            pf = os.path.join(a.parent, "gut_mind.pkl"); ps, pg, pinfo = CG.load_mind(pf); pm = CG.load_motor(pf)
+            if pm is not None:                                                  # a parent who learned its grips
+                from step1.external import cw_motor as CM                       # also shows how
+                parent = CM.GripParent(ps, pg, pm)
+            else:
+                parent = CG.LifeParent(ps, pg)
+            log(f"the parent: {a.parent} ({len(ps)} stories, {len(pg)} felt instances"
+                + (f", {len(pm)} felt grips" if pm is not None else "") + f"; {pinfo.get('rounds')} rounds)")
+        play_tasks = [t for t in a.play_tasks.split(",") if t]
+        if a.grip == "learned" and not set(play_tasks) <= set(tasks):
+            raise SystemExit(f"--play_tasks {play_tasks} must be among --tasks {tasks}")
         log(f"MU-3's life with the gut: tasks {tasks}, {W} robots each, {a.rounds} rounds, seed {a.seed}, worlds from "
             f"{a.world_seed0}, hold_i {a.hold_i}, tilt_grip {a.tilt_grip}, shifts {a.shift_p}, the parent "
-            f"{'away ' + str(a.away_p) if parent is not None else 'none'}; {len(memory)} felt lifts from play")
+            f"{'away ' + str(a.away_p) if parent is not None else 'none'}; {len(memory)} felt lifts from play; grip "
+            f"{a.grip}" + (f" ({a.grip_play} rounds of play in {play_tasks} first)" if a.grip == "learned" else ""))
         lifetime_gut(pools, lays, tasks, wm, hand, memory, a.out, a.rounds, W, a.seed, a.world_seed0, parent=parent,
                      hold_i=a.hold_i, tilt_grip=bool(a.tilt_grip), shift_p=a.shift_p, away_p=a.away_p,
                      ep_len=40 if a.smoke else None, dev=dev, log=log, info=dict(parent=a.parent, plays=a.plays,
                                                                                  model=a.model, hand=a.hand),
+                     grip=a.grip, grip_play=a.grip_play if a.grip == "learned" else 0, play_tasks=play_tasks,
                      report=lambda row: wb_log(wb, {f"{row['task']}/{k}": float(row[k]) for k in
                                                     ("F_last", "fs_mean", "attempts", "fast", "calls", "stories", "gut")}))
         for p_ in pools.values():
