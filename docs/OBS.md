@@ -9677,3 +9677,51 @@ play and practice per life.
 - the baselines' share of goals that met success in adaptation;
 - box-close, through general ways of finding (traces);
 - a test with the start perturbed, where the repeat alone cannot work and insight should matter again.
+
+### 5.215 Meta-World's own evaluation overstates per-goal success; the fair comparison, pre-registered (2026-10-27, on the Mac; written before the run)
+
+**The finding.** Meta-World's `evaluation()` (`metaworld/evaluation.py`) counts the wrong episodes. It is identical in
+Meta-World 3.1.1 and in the fork that metaworld-algorithms pins (`reginald-mclean/Metaworld@37c8785`), and its
+`metalearning_evaluation` calls it for the meta-test.
+- It steps all of a task's goals (vector envs) together and counts, per task, the first `evaluation_episodes`
+  episodes to *finish*.
+- Evaluation episodes end at success (`terminate_on_success`), so successes finish first: one goal solved quickly fills
+  the task's three counted episodes.
+- RL² and MAML-TRPO on ML45 (meta batch 45: nine goals per test task) are evaluated this way.
+- With known outcomes (`scripts/check_baseline_fair_eval.py`, Meta-World's own function on a stand-in vector env):
+
+| goals per task | per-goal success | evaluation() reports |
+|---|---|---|
+| 4 | 0.10 / 0.26 / 0.50 | 0.36 / 0.70 / 0.93 |
+| 9 (RL², MAML-TRPO on ML45) | 0.10 / 0.26 / 0.50 | 0.63 / 0.94 / 1.00 |
+
+- The stand-in ends successes at step 150; real successes end later and less often, so the real overstatement is
+  smaller, but always upward.
+- Numbers computed with it are likely overstated: Meta-World+ (2025) reports MAML 32.4% and RL² 36.8%; our re-runs
+  gave 0.467 and 0.387; GLiBRL follows the same protocol. To be measured, not assumed.
+- MU is unaffected: every goal's three evaluation episodes are counted (`dev_eval_mw.meta_test`).
+
+**The fair comparison** (`scripts/baseline_fair_eval.py`, `scripts/run_baselines_fair.sh`):
+- RL² and MAML-TRPO re-trained with Meta-World+'s own code (metaworld-algorithms e6a4738, their lock file), three seeds
+  each, 45M steps, evaluated at 22.5M and 45M.
+- At each evaluation, from the same adapted agent:
+  - (a) every goal evaluated on exactly three episodes, all counted (the agent's own policy);
+  - (b) MU's repeat beside it: the adaptation episode whose best moment felt best done again first, the agent's
+    policy after a failed repeat;
+  - (c) Meta-World's own count, from the same episodes;
+  - (d) the share of goals that met success in adaptation.
+- Checked: the repeat does a recorded episode again exactly through their vector envs (rewards equal step for step).
+  The actions must keep their dtype: Meta-World's physics computes in it, and a float32 action stored as float64
+  diverged within a few steps.
+- Each baseline's number is its better evaluation (22.5M or 45M): the comparison favours the baselines.
+- Goals: theirs are drawn from 45 per test task (five rounds of nine), MU's are 10 per task (seeds 0–9): the same
+  distribution, not paired.
+
+**Proven if** (fixed now):
+1. MU's ML45 score with the repeat (PJ45R, 0.749 over five lives) is above each baseline with the repeat (b), the
+   difference's 95% CI above zero (bootstrap over goals within lives and seeds).
+2. MU met success in adaptation in more goals than each baseline (d).
+
+**Predictions:**
+1. The baselines' per-goal success (a) is well below their reported numbers: under 0.25.
+2. With the repeat (b) they stay under 0.45.
