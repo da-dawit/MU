@@ -9796,3 +9796,34 @@ Box5 (`run_queue_mw_box5.sh`, rehearsed with stand-ins; launched with ML10 and t
   2. With it, G4X is at least G3X and at least PR.
 
 **4. The rest of the ablation table** (PJR_gut, PJR_noins, SJR, PR; lives 0–9), both ways.
+
+**Addendum to 5.217, before the run: the schema experiments built and checked** (`MU_SCHEMA`, `mw_relate.induce` and
+`schema_places`, `scripts/check_mw_schema.py`, 27 s).
+- **Schemas.** Explanations of where goals stood, from at least two tasks that share a relational skeleton, become a
+  schema:
+  - the skeleton is the structure's kind, how the thing stood to it at the start, and how the goal stood to it;
+  - offsets agreeing within 0.12 m on all but one axis are averaged; the other axis is free over its observed range.
+  - Single explanations are dropped.
+  - From the parent's pointing (five goals a training task) and P_s0's own explanations: a wall schema ("behind the
+    wall, at a height in [−0.10, +0.16] m of its top", from push-wall and reach-wall), a block schema from seven
+    tasks, and two button schemas.
+  - With the parent's two goals a task the wall schema's heights stopped too low (check b failed on goals 1–2), so the
+    queue now teaches five.
+- **Binding.** Only to structures of the same kind, where the thing stands as it stood; places in the structure's own
+  frame, the free axis swept 6 cm apart, highest first; free things only; places below the table dropped.
+  - Pick-place-wall: a place within 0.07 m (its success radius) in all 20 development goals (0.015–0.053 m).
+  - The hammer and the stick in stick-push bind too (0.15–0.18 m off); assembly, pick-out-of-hole, disassemble and
+    things on paths stay unbound.
+- **When.** At the jump's impasse, the analogy frame first while a schema binds, at most two episodes; the next place
+  when the thing gets there or after three aims; it stays at a place that felt like success.
+- **Quarantine.** The experiment's felt moments reach goals from feel only if its peak beat the best felt before by the
+  jump's KEEP, or it felt like success. Nothing is written to the gut, the motor gut or stories during it. Insight
+  watches, and the repeat records it like any episode.
+- **The lesion** (`MU_SCHEMA=lesion`): as many places, tried in the same order, drawn at random in reach and away from
+  the bound ones. A random structure was no control: each bound scene has one.
+- **Checks.**
+  - With `MU_SCHEMA` off, MU's actions and rewards are those of the mind before it, step for step (300 steps; with
+    and without the parent's explanations).
+  - The experiment runs first at the impasse over its six places, writes nothing, and is let go when its peak does
+    not pass KEEP.
+- **Watch:** with the switch on, the single-explanation analogy no longer acts where no schema binds (PJA keeps it).
