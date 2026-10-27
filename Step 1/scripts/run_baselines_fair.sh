@@ -12,6 +12,10 @@ cd "$(dirname "$0")/.."
 STEP1=$PWD; B=${BASE_DIR:-$HOME/mwalgos_paper}; OUT=$PWD/results/baselines_fair; mkdir -p "$OUT"
 log() { echo "$(date -u +%H:%M:%S) $*" >> "$OUT/queue.log"; }
 export OMP_NUM_THREADS=1 PYTHONPATH=$B
+export XLA_FLAGS="--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1" TF_NUM_INTRAOP_THREADS=1 \
+       TF_NUM_INTEROP_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1   # (few threads a run: six runs of JAX sized
+                                                                        # their pools to every CPU and the box of
+                                                                        # 2026-10-27 ran out of processes, SSH with it)
 [ -f ~/.wandb_env ] && . ~/.wandb_env
 WB=$(python3 -c "import re; t = open('configs/step1.yaml').read(); print('--track --wandb-project', re.search(r'project: (\S+)', t).group(1), '--wandb-entity', re.search(r'entity: (\S+)', t).group(1))" 2>/dev/null)
 EVERY=${EVAL_EVERY:-22500000}
