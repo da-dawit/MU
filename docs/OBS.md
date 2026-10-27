@@ -9998,3 +9998,47 @@ experiments (`run_ml45_schema.sh`).
   tasks never seen.
 - **ML45's declared headline stays PJ45R (0.749)**; PJ45S is a declared measurement. A paper headline with schemas
   needs its own declaration before a fresh measurement, or PJ45S reported as what it is, measured once after gate S.
+
+### 5.223 The fair comparison, MAML-TRPO: MU above it per goal and with the repeat (gates 1 and 2 hold); RL² running (2026-10-28, box 81.166.173.12)
+
+As pre-registered in OBS 5.215: MAML-TRPO re-trained with Meta-World+'s own code (metaworld-algorithms e6a4738, their
+lock file and their Meta-World), three seeds, one after the other alone on the GPU. At evaluation, from the same adapted
+agent: (a) every goal on exactly three episodes, all counted; (b) MU's repeat beside it; (c) Meta-World's own count of
+the same episodes; (d) the share of goals that met success in adaptation (`scripts/baseline_fair_eval.py`; report:
+`scripts/report_fair_mw.py`).
+
+| ML45 test tasks | (a) per goal, own way | (b) with the repeat | (c) Meta-World's count | (d) met in adaptation |
+|---|---|---|---|---|
+| **MU** (PJ45R, the declared headline; 5 lives, 250 goals) | 0.492 | **0.749** | (every goal counted) | **0.768** |
+| MU with schemas (PJ45S, a declared measurement) | 0.504 | 0.817 | | 0.836 |
+| MAML-TRPO (3 seeds, 675 goals) | 0.098 (0.142, 0.027, 0.124) | 0.427 (0.382, 0.449, 0.449) | 0.240 (0.400, 0.107, 0.213) | 0.427 |
+
+- **Gate 1 holds:** MU − MAML-TRPO with the repeat = **+0.323 [+0.257, +0.387]** (bootstrap over goals within lives and
+  seeds); with schemas +0.391 [+0.330, +0.450].
+- **Gate 2 holds:** MU met success in adaptation in 0.768 of goals, MAML-TRPO in 0.427.
+- **Each its own way** (no repeat): MU 0.492, MAML-TRPO 0.098: +0.394 [+0.336, +0.452].
+- **Both predictions hold:** MAML-TRPO's per-goal success is under 0.25 (0.098), and under 0.45 with the repeat (0.427).
+- **Meta-World's own count overstates MAML-TRPO 2.4-fold** (0.240 against 0.098 per goal; 1.7- to 4-fold by seed): with
+  nine goals per test task it fills each task's three counted episodes with the goals that succeed first.
+- **For MAML-TRPO the repeat is exact:** in all 675 goals, a goal scores 3 of 3 with the repeat exactly when one of its
+  adaptation episodes met success, otherwise 0. With the repeat, the meta-test asks one thing: does the agent find
+  success at least once in ten adaptation episodes? MU does in 77% of goals, MAML-TRPO in 43%. MU's lead is in what it
+  finds while adapting, not in the repeat, which both use.
+- **Per task**, with the repeat (met in adaptation):
+
+| task | MU | MU with schemas | MAML-TRPO |
+|---|---|---|---|
+| bin-picking | 0.73 (0.70) | 0.88 (0.88) | 0.00 (0.00) |
+| box-close | 0.05 (0.18) | 0.25 (0.36) | 0.00 (0.00) |
+| door-lock | 1.00 (1.00) | 1.00 (1.00) | 0.90 (0.90) |
+| door-unlock | 0.99 (0.98) | 0.97 (0.96) | 0.99 (0.99) |
+| hand-insert | 0.99 (0.98) | 0.99 (0.98) | 0.24 (0.24) |
+
+- **One change from the pre-registration, disclosed:** each run trained 23M steps and was evaluated once, at 22.5M
+  (the night's credit), not also at 45M. It should not shortchange the baselines: the earlier single-seed RL² run peaked
+  at its 22.5M evaluation (0.387, then 0.373 at 45M, 0.293 at 67.5M; OBS 5.208), and MAML-TRPO's 22.5M count
+  here (0.240) and before (0.467) brackets Meta-World+'s final 32.4%.
+- Goals are not paired: theirs are 45 per test task drawn by their sampler, MU's are ten per task (seeds 0–9).
+- **RL²** (three seeds) is running on 108.222.121.112; first at nice 19 behind MU's tests it ran at 700–900 steps per
+  second (each step waits on all 45 environment processes), so it was given its own eight cores: 2,400–2,800 steps per
+  second. Reported when it lands.

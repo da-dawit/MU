@@ -1,0 +1,16 @@
+15:04:35 installed e6a4738fb1e781ad5469a94e8e691aef63b8b7e8
+15:05:01 running: 23_000_000 steps each (evaluated at 22.5M: an evaluation needs the step count to reach it), evaluated every 22500000, GPU 24 GB, runs: maml_trpo:1 maml_trpo:2 maml_trpo:3
+15:06:56 running: 23_000_000 steps each (evaluated at 22.5M: an evaluation needs the step count to reach it), evaluated every 22500000, GPU 24 GB, runs: maml_trpo:1 maml_trpo:2 maml_trpo:3
+15:06:56 started maml_trpo seed 1 (22 GB of the GPU's 24)
+15:09:08 maml_trpo seed 1 FAILED
+15:09:56 started maml_trpo seed 2 (22 GB of the GPU's 24)
+15:12:02 maml_trpo seed 2 FAILED
+15:12:57 restarted: MAML with the GPU reserved up front (22 GB of 24; on demand its 20.6 GB block did not fit)
+15:12:57 running: 23_000_000 steps each (evaluated at 22.5M: an evaluation needs the step count to reach it), evaluated every 22500000, GPU 24 GB, runs: maml_trpo:1 maml_trpo:2 maml_trpo:3
+15:12:57 started maml_trpo seed 1 (22 GB of the GPU's 24)
+15:48:03 maml_trpo seed 1 done
+15:48:57 started maml_trpo seed 2 (22 GB of the GPU's 24)
+16:24:47 maml_trpo seed 2 done
+16:24:57 started maml_trpo seed 3 (22 GB of the GPU's 24)
+17:00:25 maml_trpo seed 3 done
+17:00:57 all done

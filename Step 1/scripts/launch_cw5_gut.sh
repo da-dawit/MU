@@ -3,7 +3,8 @@
 # parent on CausalWorld, five lives). Write ~/.wandb_env on the box first. Nothing of an earlier play or model travels:
 # every life makes its own.
 #   bash "Step 1/scripts/launch_cw5_gut.sh" <ip> <port>   [env: SEEDS ROUNDS HARD JOBS LIFE_JOBS HEADLINE NEED_GB GRIPS
-#        GRIP_PLAY CHILD_GRIP_PLAY PLAY_TASKS HEADLINE_L LIFE_TASKS]
+#        GRIP_PLAY CHILD_GRIP_PLAY PLAY_TASKS HEADLINE_L LIFE_TASKS; NICE: the queue's nice level, as other work
+#        on the box has, so neither starves the other]
 #   then: bash "Step 1/scripts/watch_cw5_gut.sh" <ip> <port>   (pulls as results land; says when to release the box)
 set -eu
 IP=$1; PORT=$2; KEY="$HOME/.ssh/vast_ed25519"
@@ -19,5 +20,5 @@ $SSH root@"$IP" "mkdir -p ~/igen_q/'Step 1'/results/external"
 rsync -az --exclude results --exclude figures --exclude wandb --exclude '__pycache__' --exclude '*.pt' --exclude '*.npz' \
       -e "$SSH" ./ "root@$IP:~/igen_q/Step\ 1/"
 rsync -az -e "$SSH" results/external/causalworld_fig10_bar_values.csv "root@$IP:~/igen_q/Step\ 1/results/external/"
-$SSH root@"$IP" "cd ~/igen_q/'Step 1' && (env $QENV nohup bash scripts/run_queue_cw5_gut.sh > results/cw5_gut_stdout.txt 2>&1 < /dev/null &) && sleep 5 && cat results/cw5_gut/queue.pid && nvidia-smi --query-gpu=name,memory.total --format=csv,noheader; echo nproc \$(nproc); cat /sys/fs/cgroup/cpu.max 2>/dev/null; free -g | sed -n 2p"
+$SSH root@"$IP" "cd ~/igen_q/'Step 1' && (env $QENV nohup nice -n ${NICE:-0} bash scripts/run_queue_cw5_gut.sh > results/cw5_gut_stdout.txt 2>&1 < /dev/null &) && sleep 5 && cat results/cw5_gut/queue.pid && nvidia-smi --query-gpu=name,memory.total --format=csv,noheader; echo nproc \$(nproc); cat /sys/fs/cgroup/cpu.max 2>/dev/null; free -g | sed -n 2p"
 echo "run_queue_cw5_gut.sh started on $IP:$PORT ($QENV); now: bash \"Step 1/scripts/watch_cw5_gut.sh\" $IP $PORT"

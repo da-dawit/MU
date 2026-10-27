@@ -153,9 +153,22 @@ dot is the true goal, shown to the reader, never to MU.*
   success in most adaptation episodes but used to keep it far less often. Now, in evaluation, it first repeats the
   adaptation episode that felt best (Piaget's circular reaction). If that does not work, it acts as before. That
   buys +0.257 on ML45 and +0.177 on the development split (0.814 against 0.636, ten of ten lives). Per task:
-  door-lock 1.00, door-unlock 0.99, hand-insert 0.99, bin-picking 0.73, box-close 0.05. Published meta-RL reaches about
-  0.40–0.47 on these tasks (GLiBRL 0.43, MAML 0.40–0.47, RL² 0.32–0.39). Any method could repeat its best adaptation
-  episode, and the baselines' share of goals that met success in adaptation is still to be measured.
+  door-lock 1.00, door-unlock 0.99, hand-insert 0.99, bin-picking 0.73, box-close 0.05.
+- **Against the published meta-RL agents, every goal counted, both with the repeat** (`docs/OBS.md` 5.215, 5.223).
+  MAML-TRPO was re-trained with Meta-World+'s own code (three seeds), and every goal's three evaluation episodes were
+  counted, as MU's are:
+
+  | ML45 test tasks | own way | with the repeat | met success in adaptation |
+  |---|---|---|---|
+  | **MU** | 0.492 | **0.749** | **0.77** |
+  | MAML-TRPO | 0.098 | 0.427 | 0.43 |
+
+  - **MU leads by +0.323 [+0.257, +0.387] with the repeat.**
+  - **Meta-World's own evaluation overstates MAML-TRPO 2.4-fold** (0.240 against 0.098 per goal). It counts each
+    task's first three episodes to end, and successes end first.
+  - For MAML-TRPO the repeat succeeds exactly where adaptation once did. MU's lead is in what it finds while adapting:
+    success in 77% of goals against 43%.
+  - RL² (three seeds) is still running.
 - **ML45's five never-seen test tasks with honest training** (nothing from the simulator in play, practice or test;
   each life's own models; measured once, as declared in advance; `docs/OBS.md` 5.198–5.199), five lives each:
   designed verbs **0.577**; a child with learned motor skills taught by a parent **0.505** (+0.065 [0.013, 0.117]
@@ -173,8 +186,8 @@ dot is the true goal, shown to the reader, never to MU.*
     reported. Each further run must pass a gate fixed in advance on the development split.
   - Learned motor skills now match the designed verbs (`docs/OBS.md` 5.192); the headline still uses the designed
     ones.
-  - Published meta-RL methods reach about 30–40% on ML45's test tasks. Meta-World+ (2025) re-ran MAML and RL² with
-    this protocol: 32.4% and 36.8% over 10 seeds. We are re-running both with their code (one seed each).
+  - Published meta-RL methods report about 30–40% on ML45's test tasks (Meta-World+ 2025: MAML 32.4%, RL² 36.8%,
+    10 seeds), counted by Meta-World's own evaluation, which overstates per-goal success (`docs/OBS.md` 5.215, 5.223).
   - Tools and some precise placements still fail (`docs/OBS.md` 5.160–5.164).
 
 | the MU jump: stuck, it re-describes the goal | insight: a lucky success, explained by experiment |
