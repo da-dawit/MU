@@ -136,6 +136,13 @@ dot is the true goal, shown to the reader, never to MU.*
     models are unsure. With the designed verbs this scores 0.617 against the old pipeline's 0.618 over ten paired lives (−0.001
     [−0.021, +0.019]: non-inferior, the gate fixed in advance; `docs/OBS.md` 5.193–5.203). The parent's effect comes
     through how to move: with designed verbs a parent buys nothing (−0.004).
+- **What each part buys in the whole MU, with the repeat** (development split, ten lives, each part removed in turn;
+  `docs/OBS.md` 5.224):
+  - the gut +0.060 [+0.038, +0.082] (8 of 10 lives);
+  - the parent +0.060 [+0.039, +0.081] (9 of 10);
+  - the MU jump +0.029 [+0.013, +0.044] (8 of 10);
+  - insight adds nothing when every episode starts alike (the repeat brings a success back), and pays when the
+    world is moved (below).
 - **Isomorphic thinking pays** (`docs/OBS.md` 5.221–5.222).
   - When two successes in different tasks share a relational structure ("the goal stood behind the wall, at some
     height"), MU forms a schema.
