@@ -9953,3 +9953,14 @@ Development split, 10 lives × 200 goals, each test both ways from one adaptatio
     episode (no schema binds there, as check b found).
 - The prediction (+0.010 to +0.025) was exceeded.
 - **Story recall's structure mapping and relational analogy** (more lives since 5.220) are reported at the run's end.
+
+### 5.222 Declared before the run: ML45 with schemas (2026-10-27)
+
+Gate S held on development (OBS 5.221), so ML45's five test tasks get one declared measurement of the schema
+experiments (`run_ml45_schema.sh`).
+- Each ML45 life's P45 mind is given the parent's pointing in all 45 training tasks (five goals a task).
+- Arms, five lives, both ways: PJ45S (schemas), PJ45S_lesion (as many places at random), PJ45A (the pointing, no
+  schemas). Compared with PJ45R (0.749, OBS 5.214).
+- ML45's headline stays PJ45R, as declared before box4. Nothing on ML45 is tuned.
+- **Prediction:** within ±0.02 of PJ45R. A test scene may bind no schema supported by two training tasks; box-close's
+  lid on its box is the one candidate.
