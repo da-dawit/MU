@@ -5,8 +5,8 @@
 # records in results/baselines_fair/fair_<algo>_s<seed>.jsonl). On a box with a GPU, from "Step 1":
 #   bash scripts/run_baselines_fair.sh install      # clone at e6a4738; their uv.lock exactly (jax[cuda12])
 #   bash scripts/run_baselines_fair.sh smoke        # one short run of each: the evaluation runs end to end
-#   bash scripts/run_baselines_fair.sh run          # SEEDS (default "1 2 3") x {rl2, maml_trpo}, all at once
-# GPU memory per run: MEM_RL2 (default .12) and MEM_MAML (default .30) of the GPU (MAML-TRPO needed about 18 GB).
+#   bash scripts/run_baselines_fair.sh run          # SEEDS (default "1 2 3") x {rl2, maml_trpo}, in waves that
+#                                                   # fit the GPU (NEED_MAML 18 GB, NEED_RL2 6 GB a run), seed 1 first
 set -u
 cd "$(dirname "$0")/.."
 STEP1=$PWD; B=${BASE_DIR:-$HOME/mwalgos_paper}; OUT=$PWD/results/baselines_fair; mkdir -p "$OUT"
@@ -31,28 +31,44 @@ install)
     && $B/.venv/bin/python -c "import jax, metaworld, metaworld_algorithms; print(jax.devices())" >> "$OUT/install.log" 2>&1 \
     && log "installed $(cat "$OUT/commit.txt")" || log "install FAILED"
   ;;
-smoke)      # one short run each (2 iterations, then an evaluation of 1 goal-batch): the code runs end to end
+smoke)      # one short run each, one after the other (2 iterations, then an evaluation): the code runs end to end
   TOTAL=900_000 make_examples
+  TOT=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null | head -1); TOT=$(( ${TOT:-24000} / 1024 ))
   for a in rl2 maml_trpo; do
-    mem=$([ $a = maml_trpo ] && echo ${MEM_MAML:-.30} || echo ${MEM_RL2:-.12})
-    ( cd $B && XLA_PYTHON_CLIENT_MEM_FRACTION=$mem .venv/bin/python $STEP1/scripts/baseline_fair_eval.py --algo $a \
+    n=$([ $a = maml_trpo ] && echo ${NEED_MAML:-18} || echo ${NEED_RL2:-6}); frac=$(python3 -c "print(min(0.9, $n / $TOT + 0.02))")
+    ( cd $B && XLA_PYTHON_CLIENT_MEM_FRACTION=$frac .venv/bin/python $STEP1/scripts/baseline_fair_eval.py --algo $a \
         --examples examples/meta_learning_fair --log "$OUT/smoke_$a.jsonl" -- --seed 1 --data-dir "$OUT/smoke_$a" \
-        --evaluation-frequency 450000 > "$OUT/smoke_$a.log" 2>&1; echo "exit $?" >> "$OUT/smoke_$a.log" ) &
+        --evaluation-frequency 450000 > "$OUT/smoke_$a.log" 2>&1; echo "exit $?" >> "$OUT/smoke_$a.log" )
   done
-  wait; log "smoke: $(grep -h '^exit' "$OUT"/smoke_*.log | tr '\n' ' '); $(grep -h 'per-goal evaluation' "$OUT"/smoke_*.log | head -2 | tr '\n' ' ')"
+  log "smoke: $(grep -h '^exit' "$OUT"/smoke_rl2.log "$OUT"/smoke_maml_trpo.log | tr '\n' ' '); $(grep -h 'per-goal evaluation' "$OUT"/smoke_*.log | head -2 | tr '\n' ' ')"
   ;;
-run)
+run)        # in waves that fit the GPU: MAML-TRPO needs about NEED_MAML GB, RL2 about NEED_RL2 GB (seed 1 of both first)
   make_examples
-  for s in ${SEEDS:-1 2 3}; do
-    for a in rl2 maml_trpo; do
-      mem=$([ $a = maml_trpo ] && echo ${MEM_MAML:-.30} || echo ${MEM_RL2:-.12})
-      ( cd $B && XLA_PYTHON_CLIENT_MEM_FRACTION=$mem nice -n ${NICE:-5} .venv/bin/python $STEP1/scripts/baseline_fair_eval.py \
-          --algo $a --examples examples/meta_learning_fair --log "$OUT/fair_${a}_s$s.jsonl" -- --seed $s \
-          --data-dir "$OUT/${a}_s$s" --evaluation-frequency $EVERY $WB > "$OUT/${a}_s$s.log" 2>&1 \
-          && log "$a seed $s done" || log "$a seed $s FAILED" ) &
+  TOT=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null | head -1); TOT=${TOT:-24000}
+  TOT=$(( TOT / 1024 ))                                                    # (GB)
+  need() { [ $1 = maml_trpo ] && echo ${NEED_MAML:-18} || echo ${NEED_RL2:-6}; }
+  todo=""; for s in ${SEEDS:-1 2 3}; do for a in rl2 maml_trpo; do todo="$todo $a:$s"; done; done
+  log "running: ${TOTAL:-45_000_000} steps each, evaluated every $EVERY, GPU ${TOT} GB, runs:$todo"
+  used=0; declare -A RUN
+  while [ -n "$todo" ] || [ ${#RUN[@]} -gt 0 ]; do
+    for k in "${!RUN[@]}"; do                                              # finished runs free their memory
+      if ! kill -0 ${RUN[$k]} 2>/dev/null; then used=$(( used - $(need ${k%%:*}) )); unset RUN[$k]; fi
     done
+    for job in $todo; do
+      a=${job%%:*}; s=${job##*:}; n=$(need $a)
+      if [ $(( used + n )) -le $(( TOT * 9 / 10 )) ] || [ ${#RUN[@]} -eq 0 ]; then
+        frac=$(python3 -c "print(min(0.9, $n / $TOT + 0.02))")
+        ( cd $B && XLA_PYTHON_CLIENT_MEM_FRACTION=$frac nice -n ${NICE:-5} .venv/bin/python $STEP1/scripts/baseline_fair_eval.py \
+            --algo $a --examples examples/meta_learning_fair --log "$OUT/fair_${a}_s$s.jsonl" -- --seed $s \
+            --data-dir "$OUT/${a}_s$s" --evaluation-frequency $EVERY $WB > "$OUT/${a}_s$s.log" 2>&1 \
+            && log "$a seed $s done" || log "$a seed $s FAILED" ) &
+        RUN[$job]=$!; used=$(( used + n )); todo=$(echo $todo | tr ' ' '\n' | grep -vx "$job" | tr '\n' ' ')
+        log "started $a seed $s ($n GB of the GPU's $TOT)"
+      fi
+    done
+    sleep 60
   done
-  log "running: seeds ${SEEDS:-1 2 3}, ${TOTAL:-45_000_000} steps, evaluated every $EVERY"; wait; touch "$OUT/done"; log "all done"
+  touch "$OUT/done"; log "all done"
   ;;
 *) echo "usage: run_baselines_fair.sh install|smoke|run"; exit 1;;
 esac
