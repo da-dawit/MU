@@ -9748,3 +9748,51 @@ meta-learning split:
 - **Predictions:**
   1. PJ10R at least 0.60, the repeat at least +0.10.
   2. The gut and the parent each at least +0.02 with the repeat.
+
+### 5.217 Pre-registered: insight where the world starts differently, isomorphic thinking switched on, generations with a ratchet (2026-10-27, on the Mac; written before the run)
+
+Box5 (`run_queue_mw_box5.sh`, rehearsed with stand-ins; launched with ML10 and the fair comparison by
+`launch_box5.sh`). Every test is both ways from one adaptation; box4's finished tests are carried over, not rerun.
+
+**1. Insight where the world starts differently** (`mw_perturb`, `MU_PERTURB=0.05`).
+- Before each evaluation episode each free thing slides 5 cm along what it rests on, in a direction drawn from the
+  goal's and episode's seed, so every arm meets the same changed world. The goal stays.
+- A direction that would push the thing into anything is not taken (a contact deeper than 3 mm beyond how deep it
+  already was). Disassemble's ring (on its peg) and things on paths stay.
+- Checked on every development and ML45 test task (`check_mw_perturb.py`): a recorded episode done again in the moved
+  world no longer brings the same rewards.
+- Arms: PJRP and PJRP_noins (insight off), lives 0–9; on ML45, PJ45RP and PJ45RP_noins, lives 0–4 (a declared
+  measurement).
+- **Gate I:** PJRP above PJRP_noins, CI above zero.
+- **Predictions:**
+  1. Insight buys at least +0.02 when the world moves (it bought +0.035 to +0.061 before the repeat).
+  2. The repeat still buys something, but less than +0.177.
+
+**2. Isomorphic thinking**, measured where it acts:
+- **PJR_noan:** story recall's structure mapping lesioned.
+- **PJRA:** relational analogy switched on, from MU's own explanations (`MU_EXPLAIN=own`; it never acted before,
+  OBS 5.216).
+- **With SCHEMA=1, only if its offline checks pass:**
+  - PJS: schema experiments on minds given the parent's pointing (P_rel, `teach_relations_mw.py`);
+  - PJS_lesion: the schema's places bound to a random structure;
+  - PJA: the pointing without schemas.
+- Lives 0–9 each.
+- **Gate S:** PJS above PJR and above PJS_lesion, each CI above zero.
+- **Predictions:**
+  1. Structure mapping in recall at least +0.0 (uncertain).
+  2. Relational analogy within ±0.02 (uncertain).
+  3. Schemas +0.010 to +0.025, mostly pick-place-wall.
+
+**3. Generations, and a ratchet** (`MU_RATCHET`, `check_mw_ratchet.py`).
+- Without the ratchet, a story or felt instance the parent was taught reaches the child at 0.8 of the parent's own
+  weight, again each generation (0.8, 0.64, 0.51).
+- With it, the parent passes on all it holds as its own: the child's trust applies once (high-fidelity
+  transmission: Tennie, Call & Tomasello 2009).
+- Lineages from P (G2), with box3's seeds: G3, G4 as before; G3X, G4X with the ratchet. Tests G1R (= L, alone), PR, G3R,
+  G4R, G3XR, G4XR; lives 0–9.
+- **Gate G:** G4XR above G4R, CI above zero.
+- **Predictions:**
+  1. Without the ratchet no generation after G2 is worse by more than 0.01.
+  2. With it, G4X is at least G3X and at least PR.
+
+**4. The rest of the ablation table** (PJR_gut, PJR_noins, SJR, PR; lives 0–9), both ways.
