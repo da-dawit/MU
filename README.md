@@ -136,6 +136,18 @@ dot is the true goal, shown to the reader, never to MU.*
     models are unsure. With the designed verbs this scores 0.617 against the old pipeline's 0.618 over ten paired lives (−0.001
     [−0.021, +0.019]: non-inferior, the gate fixed in advance; `docs/OBS.md` 5.193–5.203). The parent's effect comes
     through how to move: with designed verbs a parent buys nothing (−0.004).
+- **Isomorphic thinking pays** (`docs/OBS.md` 5.221–5.222).
+  - When two successes in different tasks share a relational structure ("the goal stood behind the wall, at some
+    height"), MU forms a schema.
+  - When stuck in a new task, it tests the places the schema binds; what works, it keeps.
+  - On the development split: +0.032 [+0.022, +0.042] over no schemas *and* over as many random places, ten of ten
+    lives.
+  - On ML45's never-seen test tasks (a declared measurement): **0.817 [0.792, 0.835]**, +0.068 in five of five lives.
+    Box-close rose from 7 to 37 of 150.
+- **Insight is understanding, not memory** (`docs/OBS.md` 5.220). Where the things are moved before evaluation (the goal
+  kept), insight pays in nine of ten lives (+0.011 with the repeat, +0.037 without). Where the world starts the same, the
+  repeat does its job.
+- **ML10, the same mind on Meta-World's other split:** 0.889 over five lives (`docs/OBS.md` 5.216).
 - **ML45's five never-seen test tasks, doing again what felt best: 0.749 [0.724, 0.773] over five lives** (honest
   training; learned motor skills; taught by a parent; declared before the run; `docs/OBS.md` 5.213–5.214). MU meets
   success in most adaptation episodes but used to keep it far less often. Now, in evaluation, it first repeats the
