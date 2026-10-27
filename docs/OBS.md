@@ -9974,3 +9974,5 @@ experiments (`run_ml45_schema.sh`).
   and RL²). Pooled locally for the report.
 - **Disk:** a play starts only with 4 GB free, and a seed's raw plays are removed once its lives are done (tests read
   the lives' felt memories). Rehearsed: 58 jobs.
+- **Revised before the run:** each box runs both grips in one queue, all seeds' learned-grip lives and tests first,
+  then the designed ones, as long as credit lasts. Each seed's plays are kept until all six of its lives are done.
