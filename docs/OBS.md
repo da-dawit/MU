@@ -9861,3 +9861,37 @@ Box5 (`run_queue_mw_box5.sh`, rehearsed with stand-ins; launched with ML10 and t
 4. Pushing on the lockbox may fall below v7's 0.800, now that play never sees space B.
 
 The second benchmark counts as proven (ADR-E75) only with stage 2, learned grips the parent can show.
+
+### 5.219 CausalWorld, stage 2: grips learned by feel, and a parent that shows how; pre-registered (2026-10-27, on the Mac; written before any run)
+
+**Built** (`step1/external/cw_motor.py`; `check_cw5_motor.py`, 7 of 7; every earlier check unchanged, line for line):
+- **The grip in the body's terms:** which fingers pinch and whether the third grips; which faces; the place along each
+  face; the height over the whole reachable range (the designed clip of 0.2–0.5 removed); the squeeze; the rate.
+- **Babbled in play and felt:**
+  - fingers never closed, or the block dropped: −1;
+  - slipped or swung: −0.5;
+  - held but it would not come up: 0;
+  - a level, held lift: +0.5 to +1;
+  - bad feelings weigh MARK.
+- **At test,** the frozen motor gut chooses among remembered grips, the best felt nearby, small variations and new
+  ones. Where nothing has felt good yet, MU-3's imagination tests the candidates. `MU_LESION=gut` removes the felt
+  values.
+- **The parent shows how** (`GripParent`): its felt grips near the child's situation, at the child's trust, each once.
+- **`--grip designed`** reproduces stage 1 bit for bit (a stand-in life, a taught child and a frozen test, recorded
+  before).
+
+**Run (`run_queue_cw5_gut.sh`, both grips):**
+- Per seed (five): G1L (grown, learned grips), PL (the child taught by G1L, shown how), PL_nogut, SL (the child alone),
+  beside stage 1's designed arms.
+- Pushing and picking, 12 protocols × 20 worlds. PL and G1L also on the lockbox (50 worlds a protocol).
+- **Declared now:** the second benchmark's headline is PL on the lockbox.
+
+**Proven if** (ADR-E75, fixed now):
+1. **The parent:** PL above SL, the paired CI above zero, at least 4 of 5 seeds.
+2. **The gut:** PL above PL_nogut, likewise.
+3. **Pushing:** PL on the lockbox at least the published oracle (0.804), its CI above the best single agent (SAC 0.723).
+
+**Predictions:**
+1. The parent at least +0.02 with learned grips (within ±0.02 with the designed clip, OBS 5.218).
+2. The gut at least +0.02.
+3. Learned grips non-inferior to the designed clip at −0.03 on pushing; on picking, unknown.
