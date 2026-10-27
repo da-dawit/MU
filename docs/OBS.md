@@ -9964,3 +9964,13 @@ experiments (`run_ml45_schema.sh`).
 - ML45's headline stays PJ45R, as declared before box4. Nothing on ML45 is tuned.
 - **Prediction:** within ±0.02 of PJ45R. A test scene may bind no schema supported by two training tasks; box-close's
   lid on its box is the one candidate.
+
+**Addendum to 5.219, before the run: CausalWorld on two boxes with 16 GB disks.**
+- **Learned grips first** (GRIPS=learned: G1L, SL, PL, PL_nogut and PL, G1L on the lockbox). The designed arms follow
+  if credit allows. The decision rules of 5.219 are unchanged.
+- **Lives in pushing and picking only** (LIFE_TASKS), the two tested tasks: about four times cheaper. Play still covers
+  all seven tasks, for the models.
+- **Seeds split:** 0–2 on 81.166.173.12 (Threadripper PRO 7995WX, after MAML), 3–4 on 108.222.121.112 (after box5
+  and RL²). Pooled locally for the report.
+- **Disk:** a play starts only with 4 GB free, and a seed's raw plays are removed once its lives are done (tests read
+  the lives' felt memories). Rehearsed: 58 jobs.

@@ -7,7 +7,7 @@ set -u
 IP=$1; PORT=$2; KEY="$HOME/.ssh/vast_ed25519"
 cd "$(dirname "$0")/.."
 SSH="ssh -p $PORT -i $KEY -o StrictHostKeyChecking=no -o ConnectTimeout=20 -o ServerAliveInterval=10"
-DST=results/box_cw/cw5_gut; mkdir -p $DST
+DST=${DST:-results/box_cw/cw5_gut}; mkdir -p $DST     # (DST: one folder a box when the seeds are split)
 pull() {
   rsync -az -e "$SSH" --exclude 'play/' --include '*/' --include '*.json' --include '*.txt' --include '*.log' --include '*.pkl' \
         --include '*.pt' --include '*.ok' --include '*.failed' --exclude '*' \
