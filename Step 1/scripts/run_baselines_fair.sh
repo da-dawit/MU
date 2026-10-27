@@ -58,24 +58,27 @@ run)        # in waves that fit the GPU: MAML-TRPO needs about NEED_MAML GB, RL2
   todo=""; for s in ${SEEDS:-1 2 3}; do for a in ${ALGOS:-rl2 maml_trpo}; do todo="$todo $a:$s"; done; done   # (ALGOS:
                                                                   # one algorithm on its own box)
   log "running: ${TOTAL:-23_000_000} steps each (evaluated at 22.5M: an evaluation needs the step count to reach it), evaluated every $EVERY, GPU ${TOT} GB, runs:$todo"
-  used=0; declare -A RUN
-  while [ -n "$todo" ] || [ ${#RUN[@]} -gt 0 ]; do
-    for k in "${!RUN[@]}"; do                                              # finished runs free their memory
-      if ! kill -0 ${RUN[$k]} 2>/dev/null; then used=$(( used - $(need ${k%%:*}) )); unset RUN[$k]; fi
+  used=0; running=""                                      # (running: "algo:seed=pid" entries; plain strings,
+  while [ -n "$todo" ] || [ -n "${running// /}" ]; do     # an empty associative array is unset under set -u in
+    still=""                                              # older bash)
+    for e in $running; do                                 # finished runs free their memory
+      k=${e%%=*}; p=${e##*=}
+      if kill -0 $p 2>/dev/null; then still="$still $e"; else used=$(( used - $(need ${k%%:*}) )); fi
     done
+    running=$still
     for job in $todo; do
       a=${job%%:*}; s=${job##*:}; n=$(need $a)
-      if [ $(( used + n )) -le $(( TOT * 9 / 10 )) ] || [ ${#RUN[@]} -eq 0 ]; then
+      if [ $(( used + n )) -le $(( TOT * 9 / 10 )) ] || [ -z "${running// /}" ]; then
         frac=$(python3 -c "print(min(0.9, $n / $TOT + 0.02))"); [ "${ONDEMAND:-0}" = 1 ] && frac=0.9   # (a cap only)
         ( cd $B && XLA_PYTHON_CLIENT_MEM_FRACTION=$frac nice -n ${NICE:-5} .venv/bin/python "$STEP1/scripts/baseline_fair_eval.py" \
             --algo $a --examples examples/meta_learning_fair --log "$OUT/fair_${a}_s$s.jsonl" -- --seed $s \
             --data-dir "$OUT/${a}_s$s" --evaluation-frequency $EVERY $WB > "$OUT/${a}_s$s.log" 2>&1 \
             && log "$a seed $s done" || log "$a seed $s FAILED" ) &
-        RUN[$job]=$!; used=$(( used + n )); todo=$(echo $todo | tr ' ' '\n' | grep -vx "$job" | tr '\n' ' ')
+        running="$running $job=$!"; used=$(( used + n )); todo=$(echo $todo | tr ' ' '\n' | grep -vx "$job" | tr '\n' ' ')
         log "started $a seed $s ($n GB of the GPU's $TOT)"
       fi
     done
-    sleep 60
+    [ -n "$todo" ] || [ -n "${running// /}" ] && sleep ${POLL:-60}
   done
   touch "$OUT/done"; log "all done"
   ;;
