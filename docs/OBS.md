@@ -10103,3 +10103,29 @@ RL²'s three seeds (as OBS 5.223 for MAML-TRPO: their code, 23M steps, evaluated
   repeat, and not in Meta-World's way of counting.
 - Disclosed as in 5.223: 23M steps, one evaluation at 22.5M (the earlier RL² run peaked there); goals not paired
   (theirs 45 per task from their sampler, MU's ten per task).
+
+### 5.226 Generations on ten lives: a child taught by a grown parent surpasses it, the gain is not carried on, and the ratchet changes nothing (gate G fails) (2026-10-28, box 108.222.121.112)
+
+OBS 5.217 part 3, as registered: lineages from P (G2), each child a scarce learner (a third of L's play) taught by the
+generation before; G3X and G4X with the ratchet (the parent passes on all it holds as its own). Development split,
+with the repeat, lives 0–9 paired, 2,000 goals (`results/box_mw/box5`; the queue's own reports beside the tests).
+
+| with the repeat (own way) | G1: L, grown alone | G2: P, taught by L | G3 | G4 |
+|---|---|---|---|---|
+| without the ratchet | 0.735 (0.583) | **0.785** (0.632) | 0.729 (0.595) | 0.754 (0.606) |
+| with the ratchet | | | 0.730 (0.587) | 0.753 (0.611) |
+
+- **Gate G fails:** G4XR − G4R = −0.001 [−0.023, +0.020] (own way +0.004 [−0.017, +0.026]). At G3: +0.001
+  [−0.020, +0.023].
+- **Prediction 1 fails** (no generation after G2 worse by more than 0.01 without the ratchet): G3 −0.057 [−0.078,
+  −0.035] (1 of 10 lives better), G4 −0.031 [−0.052, −0.009].
+- **Prediction 2 half holds:** G4X is above G3X (+0.023 [+0.001, +0.044]) but below G2 (−0.032 [−0.054, −0.010]).
+- **What holds:** G2 surpasses the parent that taught it, with a third of its play (+0.050 [+0.028, +0.072], 8 of 10
+  lives, both ways). And the lineage keeps its founder's level for four generations of scarce children (G4 against G1:
+  +0.019 [−0.003, +0.041]; with the ratchet +0.018 [−0.005, +0.040], +0.028 [+0.006, +0.050] its own way).
+- **What does not:** G2's gain is not carried on. G3, taught by G2, falls back to G1's level whether or not stories
+  and felt instances pass at full weight. So the loss is not in how faithfully a parent's stories pass on (what the
+  ratchet changes). A likely place, to be tested: the parent's effect comes through how to move (OBS 5.193–5.203), and
+  a parent shows its *own* felt ways. L's were refined over full play; G2's over a third of it. A ratchet for how to
+  move (a parent also shows the ways it was shown) would be the test; it is not run.
+- G4 is above G3 in both lineages (+0.025, +0.023): not predicted, not explained.
