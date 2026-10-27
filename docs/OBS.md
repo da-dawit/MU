@@ -10042,3 +10042,27 @@ the same episodes; (d) the share of goals that met success in adaptation (`scrip
 - **RL²** (three seeds) is running on 108.222.121.112; first at nice 19 behind MU's tests it ran at 700–900 steps per
   second (each step waits on all 45 environment processes), so it was given its own eight cores: 2,400–2,800 steps per
   second. Reported when it lands.
+
+### 5.224 The ablation table on ten lives, with the repeat: the gut, the parent and the MU jump each pay; insight pays without it (2026-10-28, box 108.222.121.112)
+
+OBS 5.217 part 4, as registered: each part removed from the whole MU (PJR: the parent-taught child with learned motor
+skills, the gut, insight, the MU jump and the repeat; 0.814 with the repeat, 0.636 its own way), development split,
+lives 0–9 paired, 2,000 goals (`scripts/seeds_gate_mw.py`; the full MU's tests in `results/box_mw/box5/prior`).
+
+| removed | with the repeat | lives better | own way (no repeat) | lives better |
+|---|---|---|---|---|
+| the gut (PJR_gut) | **+0.060 [+0.038, +0.082]** | 8 of 10 | +0.029 [+0.006, +0.052] | 8 of 10 |
+| the parent (SJR: the same scarce child alone) | **+0.060 [+0.039, +0.081]** | 9 of 10 | +0.059 [+0.037, +0.082] | 7 of 10 |
+| the MU jump (PR) | **+0.029 [+0.013, +0.044]** | 8 of 10 | +0.004 [−0.012, +0.020] | 6 of 10 |
+| insight (PJR_noins) | −0.000 [−0.002, +0.001] | 1 of 10 | +0.035 [+0.022, +0.048] | 9 of 10 |
+
+- **The gut pays twice as much with the repeat** (+0.060 against +0.029): a way the gut chose that worked is now done
+  again.
+- **The MU jump pays now** (+0.029 in 8 of 10 lives). Before the repeat it bought +0.018 [−0.011, +0.046] (OBS 5.184)
+  and +0.003 in the whole MU (OBS 5.208): what a re-described goal finds in adaptation is now kept.
+- **Insight with the repeat buys nothing where every episode starts alike:** the repeat brings a success back motion
+  for motion, and there is nothing left to explain. Where the things are moved before evaluation it pays (OBS 5.220:
+  +0.011 with the repeat, +0.037 its own way, 9 of 10 lives).
+- L grown alone (G1R: three times the child's play, no MU jump): 0.735, the whole MU +0.079 [+0.056, +0.100] above it
+  (8 of 10).
+- **Generations (gate G)** are still running; reported at ten lives.
