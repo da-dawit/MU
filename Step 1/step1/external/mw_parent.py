@@ -32,6 +32,12 @@ from step1.external import mu_story as MS
 
 REFER = os.environ.get("MU_PARENT_REFER", "1") == "1"   # the parent also shares its felt instances (its fears and
                                                        # likings); 0: it only shows its good stories (OBS 5.179)
+RATCHET = os.environ.get("MU_RATCHET", "0") == "1"     # the parent passes on all it holds as its own (OBS 5.217):
+                                                       # a story or a felt instance it was taught reaches its child at
+                                                       # the child's trust once, not at that trust again for every
+                                                       # generation before (high-fidelity transmission, the ratchet of
+                                                       # culture: Tennie, Call & Tomasello 2009). 0: each generation
+                                                       # discounts it again (0.8, then 0.64, 0.51, ...)
 
 
 class MWParent:
@@ -54,7 +60,8 @@ class MWParent:
             if st.valence < good or self._task_of(st) != task:
                 continue
             c = copy.deepcopy(st)
-            c.source = f"the parent: {st.source}"; c.strength = getattr(st, "strength", 1.0) * self.trust
+            c.source = f"the parent: {st.source}"
+            c.strength = (1.0 if RATCHET else getattr(st, "strength", 1.0)) * self.trust
             child_memory.write(c); n += 1
         return n
 
@@ -67,8 +74,12 @@ class MWParent:
         M = np.stack(self.gut.X); X = np.atleast_2d(np.asarray(situations, float))
         d2 = ((M[:, None, :] - X[None]) ** 2).sum(-1).min(1)
         k = np.exp(-d2 / (2 * self.gut.bw ** 2)); n = 0
+        from step1.external.mu_mind import MARK
         for j in np.flatnonzero(k > self.near):
-            child_gut.write(self.gut.X[j], self.gut.v[j], self.gut.w[j] * self.trust); n += 1
+            w = self.gut.w[j]
+            if RATCHET:                                  # as the parent's own: a bad feeling at MARK, a good one at 1
+                w = MARK if w > 1.0 + 1e-9 else 1.0      # (own weights are 1 or MARK, each generation's trust a factor)
+            child_gut.write(self.gut.X[j], self.gut.v[j], w * self.trust); n += 1
         self.referred += n
         return n
 

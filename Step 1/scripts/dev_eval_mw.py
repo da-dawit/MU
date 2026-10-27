@@ -21,7 +21,8 @@ import numpy as np                                                              
 DEV_TEST = ['assembly-v3', 'button-press-v3', 'button-press-wall-v3', 'disassemble-v3', 'faucet-open-v3', 'hammer-v3',
             'handle-pull-side-v3', 'pick-out-of-hole-v3', 'pick-place-wall-v3', 'stick-push-v3']   # seed 2026, 2026-10-20
 SWITCHES = ("MU_LESION", "MU_NO_PLAY", "MU_NO_PRACTICE", "MU_PARENT", "MU_PARENT_REFER", "MU_NAMING", "MU_DONE", "MU_JUMP", "MU_JUMP_MEMORY", "MU_JUMP_REGRET", "MU_DONE_USE", "MU_BRAKE_N", "MU_RELATE_LESION", "MU_RELATE_PRIOR", "MU_EXPLAIN", "MU_MOTOR", "MU_HONEST", "MU_PARENT_HOW", "MU_PLAY_TRIALS", "MU_LIFT_TRIES", "MU_POKE_REPEATS", "MU_POKE_INNATE", "MU_HONEST_PLAY", "MU_HONEST_PRACTICE", "MU_PLACES", "MU_GOAL_PLACES", "MU_PLAY_SEED", "MU_PRACTICE_SEED", "MU_PRACTICE_EPISODES", "MU_GUT_LOCAL", "MU_POINT", "MU_SIDES", "MU_FELT_STALL", "MU_AROUND_FIX", "MU_SATISFY", "MU_PATTERN", "MU_FEEL_RECENT", "MU_INSIGHT", "MU_INSIGHT_DOUBT", "MU_EVAL_SEARCH", "MU_REMEMBER", "MU_SEARCH_DOWN", "MU_SEARCH_HOLD", "MU_SEARCH_KEEP", "MU_REGRASP", "MU_AROUND_DONE", "MU_AROUND_KEEP", "MU_REAL_EXPERIMENT", "MU_UNSURE", "MU_STRUCTURE", "MU_SEEN_CLEAR", "MU_MOTOR_ANALOGY", "MU_SIDE3D", "MU_FELT_DESCENT", "MU_TARGETED", "MU_TOUCH_WAY", "MU_FEEL_LEVEL", "MU_FEEL_TURN", "MU_FEEL_CELLS", "MU_FEEL_TWO", "MU_AROUND",
-            "MU_STORY", "MU_END", "MU_REPEAT", "MU_REPEAT_GAIN", "MU_EVAL_BOTH")
+            "MU_STORY", "MU_END", "MU_REPEAT", "MU_REPEAT_GAIN", "MU_EVAL_BOTH", "MU_SCHEMA", "MU_PERTURB",
+            "MU_RATCHET")
 _MIND = None
 
 
@@ -129,12 +130,23 @@ def meta_test(job):
         u = pool.envs[0].unwrapped
         memo = {id(x): x for x in (_MODELS, _PLACES, pool, u, u.model, u.data) + tuple(pool.envs) if x is not None}
         m_own, feel_own = copy.deepcopy((m, feel), memo); feel_own.repeat_off = True
+    perturb = float(os.environ.get("MU_PERTURB", "0"))     # the things moved before each evaluation episode, the
+    moved = []                                             # goal kept (mw_perturb, OBS 5.217): the same moves for
+                                                           # both ways of evaluating
+
+    def start(e):
+        O, _ = pool.reset([seed])
+        if perturb > 0:
+            from step1.external.mw_perturb import move_things
+            O, mv = move_things(pool, 0, np.random.default_rng(1_000_003 * seed + 7919 * e + 17), perturb)
+            moved.append(len(mv))
+        return O
     ev = []
     for e in range(3):
-        O, _ = pool.reset([seed]); ev.append(bool(m.live(pool, 0, feel, O[0], felt_reward=False)["success"]))
+        O = start(e); ev.append(bool(m.live(pool, 0, feel, O[0], felt_reward=False)["success"]))
     ev_own = []
     for e in range(3 if both else 0):
-        O, _ = pool.reset([seed]); ev_own.append(bool(m_own.live(pool, 0, feel_own, O[0], felt_reward=False)["success"]))
+        O = start(e); ev_own.append(bool(m_own.live(pool, 0, feel_own, O[0], felt_reward=False)["success"]))
     u = pool.envs[0].unwrapped; target = u._target_pos.copy(); pool.close()
 
     def belief(feel):
@@ -154,6 +166,8 @@ def meta_test(job):
             best = rep.order[0][1]                      # each evaluation episode's option, R repeat or O own, and
             jl = jl + [("again", round(best["peak"], 2), best["t_peak"],   # whether it worked)
                         "".join(o[0].upper() + str(int(w_)) for o, w_ in rep.log))]
+        if moved:                                       # (how many things the start moved, each evaluation)
+            jl = jl + [("moved", moved[:3])]
         return bel + (felt, why, won, felt_eps, jl)
     return task, seed, ev, belief(feel), time.time() - t0, ev_own, belief(feel_own) if both else None
 
