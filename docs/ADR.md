@@ -2232,3 +2232,34 @@ success felt like in practice). Meta-World is exact: the same motions from the s
    understanding. Any method could repeat its best adaptation episode, so baselines' share of goals that met success in
    adaptation is to be reported beside MU's.
 5. Box: `launch_mw_box4.sh` + `watch_mw_box4.sh` (`run_queue_mw_box4.sh`), traces first (`trace_mw_goals.py`).
+
+## ADR-E75 — Three proofs before the paper: a fair comparison, a second benchmark, isomorphic thinking or an honest claim without it (2026-10-27)
+
+**Context:** OBS 5.213–5.216.
+- MU reaches 0.749 on ML45's test tasks with the repeat.
+- Any method could repeat its best adaptation episode.
+- Meta-World's own evaluation overstates per-goal success (OBS 5.215).
+- The CausalWorld numbers come from a sibling mind without the gut, the parent, the repeat or learned grips. Its play
+  saw held-out (space B) physics, and its test worlds were also its development worlds.
+- Isomorphic thinking has not paid, and relational analogy never acted in the whole MU (OBS 5.216).
+
+**Decision** (each criterion fixed before its run):
+1. **The fair comparison** (OBS 5.215): RL² and MAML-TRPO re-trained with their own code, three seeds, per goal and
+   with MU's repeat. Proven if MU is above each with the repeat (CI above zero), and MU meets success in adaptation
+   more often.
+2. **A second benchmark:**
+   - (a) ML10 with the same mind (OBS 5.216): a replication, not a second benchmark.
+   - (b) CausalWorld with the ideas that pay on Meta-World, built into its mind: the gut, the teaching parent, learned
+     grips (the designed clip kept as the comparison). Five seeds, each its own play in space A only, its own models
+     and life. Tests on every protocol; the headline on lockbox worlds never used in development.
+   - Proven if removing the gut and removing the parent each cost at least 0.02 (paired CI above zero, at least 4 of 5
+     seeds), and pushing stays at least at the published oracle with its CI above the best single agent.
+3. **Isomorphic thinking:** first story recall's structure mapping lesioned in the whole MU with the repeat (PJR_noan,
+   ten lives). Then schema experiments (`MU_SCHEMA`):
+   - two successes from different tasks that share a relational skeleton become a schema;
+   - when stuck, MU tests the places a schema binds in the new scene, quarantined from its votes;
+   - the repeat keeps what works.
+   - Gate S: PJS above PJR (CI above zero), and above the schema bound to a random structure.
+   - If neither pays, the paper says so: isomorphic thinking was built and measured, and bought nothing on Meta-World.
+4. **One box run for 1, 2a and the rest of box4** (ablations, generations, PJR_noan): a GPU and at least 128 CPUs.
+   CausalWorld follows once its code is built and rehearsed.

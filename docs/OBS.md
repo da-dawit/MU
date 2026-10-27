@@ -9725,3 +9725,26 @@ Meta-World 3.1.1 and in the fork that metaworld-algorithms pins (`reginald-mclea
 **Predictions:**
 1. The baselines' per-goal success (a) is well below their reported numbers: under 0.25.
 2. With the repeat (b) they stay under 0.45.
+
+### 5.216 ML10 pre-registered; relational analogy never acted in the whole MU's runs (2026-10-27, on the Mac; written before the run)
+
+**Relational analogy was off in every whole-MU test.**
+- The parent-taught minds (P_s0–9, P45_s0–4) hold only their own explanations of where goals stood (16–20 each) and
+  none of the parent's.
+- The meta-test reads the parent's by default (`MU_EXPLAIN=parent`), so the jump's analogy frame had nothing to map
+  in PJ_act, PJR and PJ45R.
+- What acted: story recall by structure mapping (its lesion, PJR_noan, did not run before the box stopped) and the
+  designed frames.
+- OBS 5.184–5.192's analogy results were measured on minds that held the parent's 70 explanations (the C/D arms).
+
+**ML10** (`scripts/run_queue_mw_ml10.sh`; rehearsed with stand-ins), the same mind and settings on Meta-World's other
+meta-learning split:
+- Five lives grown in ML10's ten training tasks only: L10 (OBS 5.190's L recipe, recorded, its own models), P10 (a
+  scarce child taught by L10), S10 (the same child alone).
+- Tested on ML10's five test tasks (drawer-open, door-close, shelf-place, sweep-into, lever-pull), 10 goals each,
+  every test both ways: PJ10R (P10 with the jump: the headline, declared now), PJ10R_gut, SJ10R, L10R.
+- Disclosed: ML10's test tasks were used in development once (OBS 5.160–5.161: oracle thought experiments, visible
+  goals; shelf-place suggested the carry-over verb).
+- **Predictions:**
+  1. PJ10R at least 0.60, the repeat at least +0.10.
+  2. The gut and the parent each at least +0.02 with the repeat.
