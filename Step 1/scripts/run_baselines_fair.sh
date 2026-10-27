@@ -22,9 +22,9 @@ EVERY=${EVAL_EVERY:-22500000}
 make_examples() {   # their example scripts, with the total steps set (TOTAL, default 45M) and checkpoints off
   mkdir -p $B/examples/meta_learning_fair
   for a in rl2 maml_trpo; do
-    sed -e "s/total_steps=int(2_000_000 \* num_tasks)/total_steps=int(${TOTAL:-45_000_000})/" -e "s/checkpoint=True/checkpoint=False/" \
+    sed -e "s/total_steps=int(2_000_000 \* num_tasks)/total_steps=int(${TOTAL:-23_000_000})/" -e "s/checkpoint=True/checkpoint=False/" \
         $B/examples/meta_learning/${a}_ml45.py > $B/examples/meta_learning_fair/${a}_ml45.py
-    grep -q "total_steps=int(${TOTAL:-45_000_000})" $B/examples/meta_learning_fair/${a}_ml45.py || { log "could not set total steps for $a"; exit 1; }
+    grep -q "total_steps=int(${TOTAL:-23_000_000})" $B/examples/meta_learning_fair/${a}_ml45.py || { log "could not set total steps for $a"; exit 1; }
   done
 }
 case "${1:-}" in
@@ -50,12 +50,13 @@ run)        # in waves that fit the GPU: MAML-TRPO needs about NEED_MAML GB, RL2
   make_examples
   TOT=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null | head -1); TOT=${TOT:-24000}
   TOT=$(( TOT / 1024 ))                                                    # (GB)
-  need() { [ $1 = maml_trpo ] && echo ${NEED_MAML:-18} || echo ${NEED_RL2:-6}; }
+  need() { [ $1 = maml_trpo ] && echo ${NEED_MAML:-22} || echo ${NEED_RL2:-6}; }   # (MAML-TRPO's outer step
+                                                   # takes one 21 GB block: alone on a 24 GB card)
   if [ "${ONDEMAND:-0}" = 1 ]; then                       # the GPU's memory taken as needed, not reserved up front:
     export XLA_PYTHON_CLIENT_PREALLOCATE=false             # every run at once on one card (their real use is small;
   fi                                                       # NEED_* then set how many start together)
   todo=""; for s in ${SEEDS:-1 2 3}; do for a in rl2 maml_trpo; do todo="$todo $a:$s"; done; done
-  log "running: ${TOTAL:-45_000_000} steps each, evaluated every $EVERY, GPU ${TOT} GB, runs:$todo"
+  log "running: ${TOTAL:-23_000_000} steps each (evaluated at 22.5M: an evaluation needs the step count to reach it), evaluated every $EVERY, GPU ${TOT} GB, runs:$todo"
   used=0; declare -A RUN
   while [ -n "$todo" ] || [ ${#RUN[@]} -gt 0 ]; do
     for k in "${!RUN[@]}"; do                                              # finished runs free their memory
