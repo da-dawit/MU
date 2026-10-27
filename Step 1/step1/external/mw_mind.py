@@ -171,6 +171,13 @@ RELATE_PRIOR = _os.environ.get("MU_RELATE_PRIOR", "0")   # isomorphic thinking f
                                                  # hypothesis tried once in the task, dropped if the thing cannot be
                                                  # brought there (analogy proposes, experience disposes)
 HYP_GIVE_UP = 3                 # ... with "2": aims (REAIM steps each) at an analogy's place before it is dropped
+SCHEMA = _os.environ.get("MU_SCHEMA", "0")   # schema experiments (mw_relate.induce): stuck, MU first tries where what
+                                # the goals of different tasks shared puts this goal (the jump's `analogy`), as an
+                                # experiment in quarantine (_live): "1"; "lesion" as many places, at random in reach;
+                                # "0" off (the jump's analogy as before: single explanations, mw_relate.analogies)
+SCHEMA_EPISODES = 2             # ... an experiment lasts at most this many adaptation episodes
+SCHEMA_AIMS = 3                 # ... and leaves a place after this many aims at it (REAIM steps each), or when the
+                                # thing is there; once the reward has felt like success, it stays where it is
 PLACES = _os.environ.get("MU_PLACES", "seen")   # where a free thing could go, at test time: "seen" (spots of what MU
                                                 # sees, mw_see), "learned" (the places that look like where things
                                                 # went, from the parent's pointing in practice), "sim" (imagined in a
@@ -518,6 +525,25 @@ def own_explanation(mind, feel, pool, task):
                           source=f"{task} (own)")
 
 
+def believe_experiment(feel, jf, felt_success, felt):
+    """The end of an episode of a schema's experiment (SCHEMA). Its felt moments, kept apart while it ran (jf: the
+    jump's frame, its buffer and peak), are believed, fed to goals from feel in order as if felt then, only if its best
+    took the reward beyond the best felt before it by the jump's KEEP (mw_jump.value_of), or it felt like success
+    (felt). Else they are let go, and what MU believes of the goal is as before: an analogy proposes, experience
+    disposes, and a wrong analogy leaves no trace in the votes. Returns whether they were believed."""
+    from step1.external import mw_jump as MJ
+    before = max(feel.R) if feel.R else -np.inf
+    if not jf["buffer"] or MJ.value_of(jf["peak"], before, felt_success, felt) <= MJ.KEEP:
+        return False
+    for m in jf["buffer"]:
+        feel.sense(*m)
+    if jf.get("won_at") is not None:                     # (where it felt like success, and the try then)
+        feel.won_at = jf["won_at"]
+    if jf.get("won_try") is not None:
+        feel.won_try = jf["won_try"]
+    return True
+
+
 def merge(minds):
     """One mind from lives lived apart, in parallel (collect_mw groups): their stories and felt instances together.
     minds: [(memory, gut, ...)]."""
@@ -550,6 +576,8 @@ class MWMind:
         self.jumps = None                   # the felt memory of MU's own jumps (mw_jump), kept for life
         self.explanations = []              # where goals stood against what MU saw (mw_relate), shown by the parent
         self.own_explanations = []          # ... and as MU itself understood them in practice (insight), no parent
+        self.schemas = None                 # what explanations of different tasks share (mw_relate.induce), induced
+                                            # when first needed: (from how many explanations, the schemas)
         self.seen = {}                      # what MU has seen of each scene (mw_see.SeenMap), by scene
         self.naming = False                 # practising now with the parent there to say "done!"
         self.motor = None                   # how MU does its verbs, learned in play (mw_motor), with MOTOR "learned"
@@ -777,9 +805,22 @@ class MWMind:
         return self._episode(pool, i, O, g, lambda done=False: (k, goal), None, budget, watch, stop=True,
                              scene=scene_key)
 
+    def _schema_places(self, pool, key0, k, g):
+        """Where the schemas put the goal of thing k in the scene as MU saw it before acting (mw_relate.schema_places;
+        SCHEMA "lesion": as many places, at random in reach): none for a thing on a path (it keeps the jump's `end`),
+        or where no schema binds. The schemas are induced from MU's explanations when first needed."""
+        if not g.has("free", k) or key0 not in self.seen or not self.explanations:
+            return []
+        from step1.external.mw_relate import Scene, induce, schema_places
+        if self.schemas is None or self.schemas[0] != len(self.explanations):
+            self.schemas = (len(self.explanations), induce(self.explanations))
+        sc = Scene.read(self.seen[key0], k, body=pool.body)
+        return [p_ for p_, _, _ in schema_places(sc, self.schemas[1], lesion=SCHEMA == "lesion", key=key0)]
+
     def _jump(self, pool, i, feel, g, P, movable, key0, tries_for, ins):
         """At the start of an adaptation episode: is MU stuck, and if so, which re-description acts now (mw_jump)?
-        Returns the frame acting in this episode (dict: frame, who, targets, j, x) or None."""
+        Returns the frame acting in this episode (dict: frame, who, targets, j, x) or None. A schema's experiment
+        (SCHEMA) is in quarantine (sandbox): its moments are kept apart (buffer, peak) until _live judges them."""
         from step1.external import mw_jump as MJ
         if self.jumps is None:
             self.jumps = MJ.Jumps()
@@ -797,10 +838,13 @@ class MWMind:
         k = got[0] if got is not None and got[0] != "hand" else movable[0]
         x = MJ.situation(g.has("constrained", k), g.has("free", k), g.n > 1, imp.best, fs, imp.episodes)
         if imp.frame is None:                                            # stuck: step outside the framing
-            app = {"doubt", "continue"} | ({"analogy"} if self.explanations and key0 in self.seen else set()) | \
+            places = self._schema_places(pool, key0, k, g) if SCHEMA != "0" else []   # (SCHEMA: does one bind here?)
+            can = bool(places) if SCHEMA != "0" else bool(self.explanations and key0 in self.seen)
+            app = {"doubt", "continue"} | ({"analogy"} if can else set()) | \
                 ({"end"} if g.has("constrained", k) else set()) | \
                 ({"up", "onto"} if g.has("free", k) else set()) | ({"other"} if len(movable) > 1 else set())
-            frame = self.jumps.choose(x, app, imp.tried)
+            frame = "analogy" if places and "analogy" not in imp.tried else \
+                self.jumps.choose(x, app, imp.tried)                     # (a schema that binds is tried first)
             if frame is None:
                 return None
             if getattr(imp, "first", None) is None:                    # what it believed before it ever jumped
@@ -809,9 +853,15 @@ class MWMind:
             imp.log.append([imp.episodes, frame, None])
             if frame == "doubt":
                 imp.kept = feel.beliefs(); feel.forget()                 # feel it out again from nothing
+            if frame == "analogy" and places:                            # a schema's experiment: its places in turn,
+                imp.schema = dict(who=k, places=places, j=0, episodes=0)  # each episode from where the last left off
         frame = imp.frame; targets = []
+        sch = getattr(imp, "schema", None) if frame == "analogy" and SCHEMA != "0" else None
+        k = sch["who"] if sch is not None else k                         # (the thing it is about, all along)
         fits = {"end": g.has("constrained", k) and k in g.axis, "up": g.has("free", k), "onto": g.has("free", k),
                 "other": len(movable) > 1}
+        if sch is not None:
+            fits["analogy"] = g.has("free", k)
         if not fits.get(frame, True):                                    # what the thing is was felt anew (STRUCTURE
             imp.frame = None; return None                                # "act"): the frame no longer applies
         if frame == "end":
@@ -828,6 +878,9 @@ class MWMind:
         elif frame == "onto" and key0 in self.seen:
             from step1.external.mw_see import structures
             targets = structures(self.seen[key0], k)
+        elif frame == "analogy" and sch is not None:                     # a schema's experiment, in quarantine (_live)
+            return dict(frame=frame, who=k, targets=[q.copy() for q in sch["places"]], j=sch["j"], sandbox=True,
+                        buffer=[], peak=-np.inf, aims=0, won=False, won_at=None, won_try=None)
         elif frame == "analogy" and key0 in self.seen:                   # isomorphic thinking with relations
             from step1.external.mw_relate import Scene, analogies
             sc = Scene.read(self.seen[key0], k, body=pool.body)
@@ -853,16 +906,25 @@ class MWMind:
 
     def _jumped(self, feel, imp, jf, felt):
         """After an adaptation episode: progress felt, and, if a re-description acted, what it did (kept if it took the
-        reward beyond what had been felt)."""
+        reward beyond what had been felt). A schema's experiment is judged on what it felt in quarantine, believed or
+        not, and goes on while places remain, for at most SCHEMA_EPISODES."""
         from step1.external import mw_jump as MJ
         fs = self.felt_success; ep = feel.ep_best if np.isfinite(feel.ep_best) else -np.inf
+        box = jf is not None and jf.get("sandbox", False)
+        if box:
+            ep = jf["peak"]
         met = bool(fs and feel.R and max(feel.R) >= WON * fs) or felt
         if imp.frame is not None and jf is not None:
             v = MJ.value_of(ep, imp.before, fs, felt)
-            self.jumps.remember(imp.x, imp.frame, v); imp.log[-1][2] = v
+            self.jumps.remember(imp.x, imp.frame, v)
+            imp.log[-1][2] = v if not box or imp.log[-1][2] is None else max(imp.log[-1][2], v)   # (its best episode)
             if v <= MJ.KEEP and imp.frame == "doubt" and getattr(imp, "kept", None) is not None:
                 feel.believe(imp.kept)                                   # regret: what it believed was better
-            if v <= MJ.KEEP or met:
+            if box:                                                      # the experiment: on while places remain
+                imp.schema["episodes"] += 1; imp.schema["j"] = jf["j"]
+                if met or imp.schema["episodes"] >= SCHEMA_EPISODES or jf["j"] >= len(jf["targets"]):
+                    imp.frame = None
+            elif v <= MJ.KEEP or met:
                 imp.frame = None                                         # it did not help: the next impasse
             else:                                                        # it helped: keep to it, and expect
                 imp.before = max(imp.before, ep)                         # as much again
@@ -1031,9 +1093,15 @@ class MWMind:
             imp = feel.impasse
 
         def jump_target():
-            """The re-description's next place: like exploring, the next one when the thing is there."""
+            """The re-description's next place: like exploring, the next one when the thing is there. A schema's
+            experiment also gives up on a place after SCHEMA_AIMS aims at it, and stays once it felt like success."""
             who_, tg = jf["who"], jf["targets"]
             now = O_now[0][0, 0:3] if who_ == "hand" else _pos(u, who_)
+            if jf.get("sandbox"):
+                jf["aims"] += 1
+                if not jf["won"] and (np.linalg.norm(now - tg[jf["j"] % len(tg)]) < 0.03 or jf["aims"] > SCHEMA_AIMS):
+                    jf["j"] += 1; jf["aims"] = 1
+                return who_, tg[jf["j"] % len(tg)].copy()
             if np.linalg.norm(now - tg[jf["j"] % len(tg)]) < 0.03:
                 jf["j"] += 1
             return who_, tg[jf["j"] % len(tg)].copy()
@@ -1135,14 +1203,22 @@ class MWMind:
             if self.naming and info is not None and info["success"] > 0:
                 felt = True                                             # "done!": the parent says so
             rs.append(R)
+            box = jf is not None and jf.get("sandbox")                   # a schema's experiment: felt, not believed yet
             if felt_reward and feel is not None and self.felt_success and R >= WON * self.felt_success:
-                feel.won_at = (O_[0, 0:3].copy(), things)               # it felt like success
-            if felt_reward and ins is not None:
+                if box:
+                    jf["won_at"] = (O_[0, 0:3].copy(), things)
+                else:
+                    feel.won_at = (O_[0, 0:3].copy(), things)           # it felt like success
+            if felt_reward and ins is not None:                          # (insight watches experiments too)
                 ins.see(O_[0, 0:3], things, start[0], R, WON * self.felt_success if self.felt_success else None,
                         felt=felt if self.done is not None or self.naming else None)
             if felt_reward and feel is not None:
-                feel.sense(O_[0, 0:3], things, R, O_[0, 3],
-                           np.stack([O_[0, MO.OBJ[j][1]] for j in range(g.n)]) if g.n <= len(MO.OBJ) else None)
+                turns = np.stack([O_[0, MO.OBJ[j][1]] for j in range(g.n)]) if g.n <= len(MO.OBJ) else None
+                if box:                                                  # kept apart: believed after the episode only
+                    jf["buffer"].append((O_[0, 0:3].copy(), things, R, O_[0, 3], turns))   # if it beat what was felt
+                    jf["peak"] = max(jf["peak"], R); jf["won"] = jf["won"] or felt     # before (believe_experiment)
+                else:
+                    feel.sense(O_[0, 0:3], things, R, O_[0, 3], turns)
             felt_any[0] = felt_any[0] or felt
             return felt
         pay = min(self.debt, budget); self.debt -= pay; budget -= pay   # real experiments are paid for in steps
@@ -1177,6 +1253,8 @@ class MWMind:
             return (got[1] if mine is not None else place(got[0], got[1])) + search["off"]
         won = (lambda t_: setattr(feel, "won_try", t_)) if felt_reward and feel is not None and REMEMBER == "try" and \
             self.felt_success else None
+        if won is not None and jf is not None and jf.get("sandbox"):     # (in quarantine too)
+            won = (lambda t_: jf.__setitem__("won_try", t_))
         prefer = feel.won_try["verb"] if REMEMBER == "try" and not felt_reward and feel is not None and \
             feel.won_try is not None else None
         if ins is not None and ins.verb() is not None:                   # how the cause was brought about (or,
@@ -1190,9 +1268,11 @@ class MWMind:
                             search_next=search_next if EVAL_SEARCH and not felt_reward else None, on_won=won,
                             prefer=prefer,
                             felt_best=(lambda: max(feel.R) if feel.R else 0.0) if felt_reward and feel is not None
-                            else None)
+                            else None, sandbox=bool(jf is not None and jf.get("sandbox")))
         if feel is not None:
             feel.end_episode()
+        if jf is not None and jf.get("sandbox"):                         # the experiment's moments: believed only if
+            jf["believed"] = believe_experiment(feel, jf, self.felt_success, felt_any[0])   # it beat all felt before
         if STRUCTURE == "act" and len(path_) > 20:
             self._feel_structure(key0, np.stack(path_))
         if ins is not None:
@@ -1205,14 +1285,16 @@ class MWMind:
         return out
 
     def _episode(self, pool, i, O, g0, aim, sense, budget, watch, stop, felt_best=None, search_next=None, on_won=None,
-                 prefer=None, scene=None):
+                 prefer=None, scene=None, sandbox=False):
         """The loop of one episode: choose an approach for what the goal is about and where (aim() gives both, and is
         asked again every REAIM steps), act it, feel failure and change approach (see the module's docstring). stop:
         the episode ends at Meta-World's success, as the benchmark's evaluation does, so MU knows it succeeded; else it
         goes on to the end and MU is never told (the meta-test's adaptation episodes): what it learns then comes only
         from what it felt. Meta-World's success flag is otherwise used only to report the result. felt_best(): the best
         reward MU has felt in this task, when it feels the reward: then a try is worth the best reward it brought,
-        relative to that (what felt best is what MU keeps), and the episode's story is the try that felt best."""
+        relative to that (what felt best is what MU keeps), and the episode's story is the try that felt best.
+        sandbox: a schema's experiment (SCHEMA): nothing it does is written into the gut, the motor gut, the sides
+        felt, or a story (quarantine: an experiment's tries are not experience of the approach)."""
         u = pool.envs[i].unwrapped
         who, goal = aim(); tried, t, won, first, last, v, round_ = [], 0, False, -1, None, 0.0, []
         P0 = np.stack([_pos(u, j) for j in range(g0.n)]) if g0.n else np.zeros((0, 3))
@@ -1341,12 +1423,13 @@ class MWMind:
             if k is not None and who != "hand":
                 if side is not None:                     # how pressing this thing from that side went (its own)
                     sides_tried.append(side)
-                    self.manners.setdefault((scene, k), []).append((side, 2 * v - 1, MARK if bad else 1.0))
-                if behind_ or v > 0.5:                   # how it felt (a failed try is frustration); a side MU
+                    if not sandbox:
+                        self.manners.setdefault((scene, k), []).append((side, 2 * v - 1, MARK if bad else 1.0))
+                if (behind_ or v > 0.5) and not sandbox:   # how it felt (a failed try is frustration); a side MU
                     self.gut.write(felt(g, k, w, verb, fresh=len(tried) == 1), 2 * v - 1,   # was only trying out
                                    MARK if bad else 1.0)                                    # is the thing's, not the verb's
-                if th_ is not None and self.motor is not None:   # ... and how it was done, felt by its contact
-                    from step1.external.mw_motor import motor_value    # events (a somatic marker on the way)
+                if th_ is not None and self.motor is not None and not sandbox:   # ... and how it was done, felt
+                    from step1.external.mw_motor import motor_value    # by its contact events (a somatic marker)
                     mv = motor_value(verb, ex, x1 - x0, gdir[0], prog)
                     self.motor.feel(self.motor_x(g, k, w, verb), verb, th_, mv, MARK if mv < 0 else 1.0)
                 if best_try is None or v > best_try[0]:
@@ -1366,7 +1449,7 @@ class MWMind:
                 round_ = round_[:-1]                     # it went: keep to this approach for the next aim
         if STORY == "last" and last is not None and k is not None and who != "hand":
             best_try = (v, last, tried[-1], g, k, w, last.info.get("theta"))   # (ablation: the last try, before 5.166)
-        if best_try is not None:                                    # the attempt becomes a story: its best try
+        if best_try is not None and not sandbox:                    # the attempt becomes a story: its best try
             v_, st_, verb_, g_, k_, w_, th_b = best_try
             st = MS.Story(g_, roles={"target": k_}, sentence=list(st_.sentence), valence=v_,
                           source=f"{pool.task} world {i}")

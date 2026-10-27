@@ -21,6 +21,26 @@ front of or behind, beside, how high against its top), or, with no structure nea
 block, at a cost) and the thing stands to it as the thing stood to the explanation's (in front of the wall, in the
 hole). The goal is then put where the relation puts it: the same offsets, in the new scene's body frame at the mapped
 structure. The best-mapped explanations give the places first.
+
+  schemas = induce(explanations)                # what explanations of different tasks share (comparison)
+  places = schema_places(sc, schemas)           # where a schema puts the goal in a new scene: (place, schema, structure)
+
+**Schemas.** One explanation carried alone put wrong places first (OBS 5.211): a single case does not say which of its
+relations matter. People who compare two cases that share a structure keep what they share, a schema, and only that
+carries (Gick & Holyoak 1983; Gentner's structural alignment). Explanations of at least two tasks make a schema when
+they share a skeleton: the structure's kind, how the thing stood to it at the start (in front of it, toward the arm;
+behind it; beside it; over it) and how the goal stood to it; and their offsets agree (AGREE) on all but at most one
+axis. The offsets that agree are averaged; the one that differed is free, over the range seen. Push-wall's goal (behind
+the wall, on the table) and reach-wall's (behind it, in the air) make "behind the wall, at a height in the range
+seen". Explanations of one task alone make none (nothing was compared), nor do relations to where the thing started
+(no structure to map).
+
+**Binding.** In a new scene a schema binds to every structure of its kind (no slippage across kinds) that the thing
+stands to as it stood in the schema. Its places are its offsets in the body's terms at that structure: the
+structure's size and where it stands do not count. The free axis is swept every SWEEP, highest first, so the first
+carry clears what MU sees and each later place is a short move down. No place is below the table's top. Lesioned,
+the schemas give as many places, tried in the same order, but each drawn at random within reach, bound to nothing:
+what the experiment does without the relation that chose its places.
 """
 from __future__ import annotations
 
@@ -31,6 +51,14 @@ import numpy as np
 EDGE = 0.8            # a region this wide is the table's edge, in every scene: not a structure (m)
 NEAR = 0.15           # a goal this near a structure (in plan) stands against it (m)
 SLIP = {("peg", "block"): 0.5, ("block", "peg"): 0.5, ("wall", "block"): 0.3, ("block", "wall"): 0.3}
+BESIDE = 0.03         # a place this near a structure's middle, toward the arm or away, is beside it, not in front (m)
+AGREE = 0.12          # a schema: explanations whose offsets agree this well on all but at most one axis (m)
+SWEEP = 0.06          # ... the axis that differed is swept this finely (m)
+APART = 0.03          # schema places nearer than this to an earlier one are the same place (m)
+AXES = ("toward the arm", "to the side", "up")
+FLOOR = 0.0           # the table's top (Meta-World's frame): no place below it (m)
+REACH = (np.array([-0.5, 0.35, FLOOR]), np.array([0.5, 1.0, 0.3]))   # lesioned schemas: places at random in the
+                      # table seen from above (mw_see), up to as high as goals are seen to stand (m)
 
 
 def _frame(p, body):
@@ -155,3 +183,106 @@ def analogies(sc, explanations, n=4, apart=0.06, lesion=False, rng=None):
         if len(out) >= n:
             break
     return out
+
+
+def stance(rel, over):
+    """How a place stands to a structure, in words, from its offset in the body's terms there and whether it is over
+    the structure in plan: over it, in front of it (toward the arm), behind it, or beside it."""
+    return "over" if over else "in front of" if rel[0] > BESIDE else "behind" if rel[0] < -BESIDE else "beside"
+
+
+def task_of(ex):
+    """The task an explanation is of, whoever explained it (the parent pointing, or MU itself: " (own)")."""
+    return ex.source.replace(" (own)", "")
+
+
+@dataclass
+class Schema:
+    kind: str                 # the structure's kind
+    thing: str                # how the thing stood to it at the start (stance)
+    goal: str                 # ... and how the goal stood to it
+    rel: np.ndarray           # the goal's offset in the body's terms at the structure: the mean where they agreed
+    free: int | None = None   # the axis on which they differed (AXES), or None
+    lo: float = 0.0           # ... the range seen on it
+    hi: float = 0.0
+    tasks: tuple = ()         # the tasks compared
+    n: int = 0                # the explanations compared
+
+    def offsets(self):
+        """Its offsets, the free axis swept every SWEEP at most, both ends of the range seen included, highest first."""
+        if self.free is None:
+            return [self.rel.copy()]
+        out = []
+        for v in np.linspace(self.hi, self.lo, int(np.ceil((self.hi - self.lo) / SWEEP - 1e-9)) + 1):
+            r = self.rel.copy(); r[self.free] = v; out.append(r)
+        return out
+
+    def describe(self):
+        at = ", ".join(f"{AXES[a]} " + ("free in [%+.3f, %+.3f]" % (self.lo, self.hi) if a == self.free else
+                                        "%+.3f" % self.rel[a]) for a in range(3))
+        return f"the goal {self.goal} the {self.kind}, the thing {self.thing} it: {at} m " \
+               f"(from {', '.join(self.tasks)}; {self.n} explanations)"
+
+
+def induce(explanations, agree=AGREE):
+    """Schemas, by comparing explanations (see the module's docstring), the best supported first (the most tasks, then
+    the most explanations). Within a skeleton, explanations are joined the closest first: first those that agree on
+    every axis, then those that agree on all but one; what comes from one task alone is dropped."""
+    groups = {}
+    for ex in explanations:
+        if ex.kind == "start":                                         # a relation to nothing seen: nothing to map
+            continue
+        groups.setdefault((ex.kind, stance(ex.thing_rel, ex.thing_over), stance(ex.rel, ex.over)), []).append(ex)
+    out = []
+    for (kind, thing, goal), exs in groups.items():
+        cl = [[e] for e in exs]
+        for allow in (0, 1):                                           # alike on every axis first, then on all but one
+            while True:
+                best = None
+                for a in range(len(cl)):
+                    for b in range(a + 1, len(cl)):
+                        R = np.stack([e.rel for e in cl[a] + cl[b]]); spread = R.max(0) - R.min(0)
+                        wide = spread > agree
+                        if wide.sum() <= allow and (best is None or spread[~wide].max() < best[0]):
+                            best = (float(spread[~wide].max()), a, b)
+                if best is None:
+                    break
+                cl[best[1]] += cl.pop(best[2])
+        for c in cl:
+            tasks = sorted({task_of(e) for e in c})
+            if len(tasks) < 2:                                         # one task alone: nothing was compared
+                continue
+            R = np.stack([e.rel for e in c]); spread = R.max(0) - R.min(0)
+            free = int(np.argmax(spread)) if spread.max() > agree else None
+            lo, hi = (float(R[:, free].min()), float(R[:, free].max())) if free is not None else (0.0, 0.0)
+            out.append(Schema(kind, thing, goal, R.mean(0), free, lo, hi, tuple(tasks), len(c)))
+    return sorted(out, key=lambda s: (-len(s.tasks), -s.n))
+
+
+def schema_places(sc, schemas, lesion=False, key=(), apart=APART):
+    """Where the schemas put the goal in a new scene (see the module's docstring): [(place, schema, structure)], the
+    best supported schema first; of its bindings, the structure nearest the thing first; each swept highest first.
+    Places out of the reach seen, or below the table's top, are left out. lesion: as many places, tried in the same
+    order, each drawn at random in reach (REACH), bound to no structure (None) and none where a bound place is; drawn
+    the same way every time in the same scene (key: the scene, as MU knows it) by the same schema."""
+    from step1.external.mw_see import LO, HI
+    out, js = [], []
+    for j, sch in enumerate(schemas):
+        bound = [s for s in sc.structures if s.kind == sch.kind and stance(*sc.relation(sc.start, s)) == sch.thing]
+        for s in sorted(bound, key=lambda s_: float(np.min(np.linalg.norm(s_.cells - sc.start[None, :2], axis=1)))):
+            for rel in sch.offsets():
+                p = _place(sc, s, rel)
+                if LO[0] <= p[0] <= HI[0] and LO[1] <= p[1] <= HI[1] and p[2] >= FLOOR and \
+                        all(np.linalg.norm(p - q) > apart for q, _, _ in out):
+                    out.append((p, sch, s)); js.append(j)
+    if not lesion:
+        return out
+    rngs, drawn = {}, []                                               # the same tries, at places drawn at random
+    for (_, sch, _), j in zip(out, js):
+        rng = rngs.setdefault(j, np.random.default_rng([int(round(100 * float(v))) % 2 ** 32 for v in key] + [j]))
+        while True:
+            q = rng.uniform(*REACH)
+            if all(np.linalg.norm(q - p) > apart for p, _, _ in out + drawn):
+                break
+        drawn.append((q, sch, None))
+    return drawn

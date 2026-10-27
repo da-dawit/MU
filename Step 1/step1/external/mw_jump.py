@@ -20,7 +20,8 @@ second episode. MU is stuck when progress stays near zero for two episodes while
 
 **Re-descriptions** (frames), each a different account of what the goal is:
 - `analogy`: the goal stands to what MU sees as goals stood in scenes it was shown (mw_relate: "behind the wall",
-  "on the peg", "in the hole", mapped structure onto structure);
+  "on the peg", "in the hole", mapped structure onto structure); with schemas (MU_SCHEMA, mw_mind), as what the goals
+  of different tasks shared puts it, tried first where a schema binds, as an experiment in quarantine;
 - `end`: the goal is the end of the path of the thing on a path (a mechanism is done at its stop);
 - `up`: the goal is higher than where MU believes (a thing lifted off, or out of something);
 - `other`: the goal is about another thing;

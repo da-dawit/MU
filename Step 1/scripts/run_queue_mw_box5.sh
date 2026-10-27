@@ -8,22 +8,22 @@
 #      lives 0-4 (declared measurement)
 #   T  isomorphic thinking: PJR_noan (story recall's structure mapping lesioned), PJRA (relational analogy on, from MU's
 #      own explanations: MU_EXPLAIN=own), and with SCHEMA=1 the schema experiments on minds with the parent's pointing
-#      (P_rel, teach_relations_mw.py): PJS (MU_SCHEMA=1), PJS_lesion (schema places on a random structure), PJA (the
-#      pointing without schemas); lives 0-9
+#      (P_rel, teach_relations_mw.py --goals 5): PJS (MU_SCHEMA=1), PJS_lesion (as many places, tried in the same
+#      order, at random in reach: bound to no structure), PJA (the pointing without schemas); lives 0-9
 #   G  generations: G3, G4 (as before) and the ratchet's lineage G3X, G4X (MU_RATCHET=1: the parent passes on all it
 #      holds as its own); G1R (= L, alone), G3R, G4R, G3XR, G4XR; lives 0-9
 #   A  the rest of the ablation table: PJR_gut, PJR_noins, SJR (the child alone), PR (no jump); lives 0-9
 #   Every test pulled before (results/box5/prior: box4's) or finished here is not run again.
 # Memory: a test starts only with NEED_GB free (default 34), RAMP s apart; at most BUILD_JOBS builds (default 6).
 # Overrides (rehearsal): LIVES, LIVES45, GOALS, WORKERS, JOBS, DEV_TASKS, BUILD_TASKS, FINAL_TASKS, PE, NO_WB, PY, MW,
-# SCHEMA (1: the schema arms), NO_BUILDS.
+# SCHEMA (0: without the schema arms), NO_BUILDS.
 set -u
 cd "$(dirname "$0")/.."
 export PYTHONPATH=. OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MALLOC_ARENA_MAX=2
 [ -f ~/.wandb_env ] && . ~/.wandb_env
 PY=${PY:-/venv/main/bin/python}; MW=${MW:-/tmp/mw312/bin/python}
 LIVES=${LIVES:-"0 1 2 3 4 5 6 7 8 9"}; LIVES45=${LIVES45:-"0 1 2 3 4"}
-GOALS=${GOALS:-20}; W=${WORKERS:-16}; J=${JOBS:-6}; PE=${PE:-10}; SCHEMA=${SCHEMA:-0}
+GOALS=${GOALS:-20}; W=${WORKERS:-16}; J=${JOBS:-6}; PE=${PE:-10}; SCHEMA=${SCHEMA:-1}
 R=results; B5=$R/box5; M=$B5/minds; MO=$B5/models; P0=$B5/prior; D=$B5/dev; X=$B5/ml45; L=$B5/logs
 mkdir -p $M $MO $P0 $D $X $L
 log() { echo "$(date -u +%H:%M:%S) $*" >> $R/box5_queue.log; }
