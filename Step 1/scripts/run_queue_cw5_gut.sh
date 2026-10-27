@@ -274,7 +274,10 @@ if [ "$HARD" = 1 ]; then          # pick-and-place and stacking2, last
     done
   done
 fi
-CPUS=$(awk '$1 != "max" {print int($1 / $2)}' /sys/fs/cgroup/cpu.max 2>/dev/null); CPUS=${CPUS:-$(nproc 2>/dev/null || echo "?")}
+CPUS=$(awk '$1 != "max" {print int($1 / $2)}' /sys/fs/cgroup/cpu.max 2>/dev/null)    # (cgroup v2; v1 below; nproc
+[ -z "$CPUS" ] && CPUS=$(cat /sys/fs/cgroup/cpu/cpu.cfs_quota_us /sys/fs/cgroup/cpu/cpu.cfs_period_us 2>/dev/null \
+  | paste -sd' ' - | awk '$1 > 0 {print int($1 / $2)}')                                   # without OMP_NUM_THREADS,
+CPUS=${CPUS:-$(env -u OMP_NUM_THREADS nproc 2>/dev/null || echo "?")}                       # which it obeys)
 log "box: $CPUS CPUs (quota), $(mem_free 2>/dev/null || echo '?') GB free; $LJ lives of $W simulators at once, $J heavy jobs$([ "$CPUS" != "?" ] && [ "$CPUS" -lt $((LJ * W + 32)) ] && echo " (fewer CPUs than they want: slower)")"
 log "jobs: $(wc -l < $JF | tr -d ' ') to run (lives $SEEDS: play, models, $ARMS; tests $TASKS$([ "$HARD" = 1 ] && echo " + pick_and_place stacking2"); lockbox $LOCKS)"
 run_pool $JF
