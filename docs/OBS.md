@@ -9928,3 +9928,28 @@ thing slid 5 cm, the goal kept:
   - The schema experiments did not start.
 - **Still to run:** the rest of T (the schema arms first), G (generations with and without the ratchet; 13 of 40
   minds built, pulled), and the rest of the ablation table.
+
+### 5.221 Isomorphic thinking pays: schemas from compared successes (gate S holds) (2026-10-27, box 108.222.121.112)
+
+Development split, 10 lives × 200 goals, each test both ways from one adaptation (OBS 5.217's arms):
+
+| comparison | with the repeat | MU's own way |
+|---|---|---|
+| **PJS (schemas) against PJR (none)** | **+0.032 [+0.022, +0.042], 10 of 10 lives** | +0.021 [+0.010, +0.032], 9 of 10 |
+| **PJS against PJS_lesion (as many places, at random)** | **+0.032 [+0.022, +0.042], 10 of 10** | +0.019 [+0.009, +0.029], 8 of 10 |
+| PJS against PJA (the pointing, single explanations, no schemas) | +0.050 [+0.035, +0.065], 10 of 10 | +0.035 [+0.018, +0.051], 9 of 10 |
+| PJA against PJR | −0.018 [−0.033, −0.004], 2 of 10 | |
+
+- **Gate S holds** (PJS above PJR and above PJS_lesion, each CI above zero). The whole MU with schemas: **0.845**
+  (PJR 0.814).
+- **The structure is what pays, not more tries:** the same number of places drawn at random in reach buys nothing.
+- **Single explanations from the parent hurt** (PJA, −0.018), as in OBS 5.191. Comparing two successes first is what
+  makes analogy useful (Gick & Holyoak 1983; Gentner).
+- **By task** (of 600 evaluation episodes):
+  - pick-place-wall 440 → **532**;
+  - stick-push 387 → **453**;
+  - hammer 429 → 461;
+  - assembly, the buttons, disassemble, faucet-open, handle-pull-side and pick-out-of-hole are unchanged, episode for
+    episode (no schema binds there, as check b found).
+- The prediction (+0.010 to +0.025) was exceeded.
+- **Story recall's structure mapping and relational analogy** (more lives since 5.220) are reported at the run's end.
