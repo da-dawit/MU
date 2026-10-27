@@ -5,7 +5,7 @@
 # records in results/baselines_fair/fair_<algo>_s<seed>.jsonl). On a box with a GPU, from "Step 1":
 #   bash scripts/run_baselines_fair.sh install      # clone at e6a4738; their uv.lock exactly (jax[cuda12])
 #   bash scripts/run_baselines_fair.sh smoke        # one short run of each: the evaluation runs end to end
-#   bash scripts/run_baselines_fair.sh run          # SEEDS (default "1 2 3") x {rl2, maml_trpo}, in waves that
+#   bash scripts/run_baselines_fair.sh run          # SEEDS (default "1 2 3") x ALGOS (rl2 maml_trpo), in waves that
 #                                                   # fit the GPU (NEED_MAML 18 GB, NEED_RL2 6 GB a run), seed 1 first
 set -u
 cd "$(dirname "$0")/.."
@@ -55,7 +55,8 @@ run)        # in waves that fit the GPU: MAML-TRPO needs about NEED_MAML GB, RL2
   if [ "${ONDEMAND:-0}" = 1 ]; then                       # the GPU's memory taken as needed, not reserved up front:
     export XLA_PYTHON_CLIENT_PREALLOCATE=false             # every run at once on one card (their real use is small;
   fi                                                       # NEED_* then set how many start together)
-  todo=""; for s in ${SEEDS:-1 2 3}; do for a in rl2 maml_trpo; do todo="$todo $a:$s"; done; done
+  todo=""; for s in ${SEEDS:-1 2 3}; do for a in ${ALGOS:-rl2 maml_trpo}; do todo="$todo $a:$s"; done; done   # (ALGOS:
+                                                                  # one algorithm on its own box)
   log "running: ${TOTAL:-23_000_000} steps each (evaluated at 22.5M: an evaluation needs the step count to reach it), evaluated every $EVERY, GPU ${TOT} GB, runs:$todo"
   used=0; declare -A RUN
   while [ -n "$todo" ] || [ ${#RUN[@]} -gt 0 ]; do
