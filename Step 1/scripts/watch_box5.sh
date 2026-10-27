@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # On the Mac: follow box5 (MU tests, ML10, the fair comparison); pull every result at every poll, built minds and ML10's
 # models as they come; say when everything is done and pulled, so the box can be released.
-#   bash "Step 1/scripts/watch_box5.sh" <ip> <port>
+#   [ONLY=box5] bash "Step 1/scripts/watch_box5.sh" <ip> <port>
 set -u
 IP=$1; PORT=$2; KEY="$HOME/.ssh/vast_ed25519"
 cd "$(dirname "$0")/.."
@@ -23,6 +23,9 @@ while true; do
   echo "$(date +%H:%M:%S) $last"
   [ $first = 1 ] && { echo "(first poll ok: the watcher works)"; first=0; }
   pull
+  if [ "${ONLY:-all}" = box5 ] && $SSH root@"$IP" "test -f ~/igen_q/'Step 1'/results/box5_stage_MW.done" 2>/dev/null; then
+    pull; echo "ALL DONE and pulled into $DST/box5: release the box now."; break
+  fi
   if $SSH root@"$IP" "cd ~/igen_q/'Step 1'/results && test -f box5_stage_MW.done && test -f ml10_stage_MW.done && { test -f baselines_fair/done || grep -q 'stopped before the runs' baselines_fair/queue.log; }" 2>/dev/null; then
     pull; echo "ALL DONE and pulled into $DST/{box5,ml10,baselines_fair}: release the box now."; break
   fi

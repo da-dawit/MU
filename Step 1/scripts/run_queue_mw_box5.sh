@@ -141,17 +141,17 @@ for s in $LIVES45; do
   fin PJ45RP_s$s P45_s$s L45_s$s MU_JUMP=1 MU_PERTURB=0.05
   fin PJ45RP_noins_s$s P45_s$s L45_s$s MU_JUMP=1 MU_PERTURB=0.05 MU_INSIGHT=0
 done
-for s in $LIVES; do                                                                # T
-  dev PJR_noan_s$s P_s$s L_s$s MU_JUMP=1 MU_LESION=analogy
-  dev PJRA_s$s P_s$s L_s$s MU_JUMP=1 MU_EXPLAIN=own
-done
-if [ "$SCHEMA" = 1 ]; then
+if [ "$SCHEMA" = 1 ]; then                                                         # T: the schemas first
   for s in $LIVES; do
     dev PJS_s$s P_rel_s$s L_s$s MU_JUMP=1 MU_EXPLAIN=both MU_SCHEMA=1
     dev PJS_lesion_s$s P_rel_s$s L_s$s MU_JUMP=1 MU_EXPLAIN=both MU_SCHEMA=lesion
     dev PJA_s$s P_rel_s$s L_s$s MU_JUMP=1 MU_EXPLAIN=both
   done
 fi
+for s in $LIVES; do
+  dev PJR_noan_s$s P_s$s L_s$s MU_JUMP=1 MU_LESION=analogy
+  dev PJRA_s$s P_s$s L_s$s MU_JUMP=1 MU_EXPLAIN=own
+done
 for s in $LIVES; do                                                                # G
   dev G1R_s$s L_s$s L_s$s
   dev PR_s$s P_s$s L_s$s
