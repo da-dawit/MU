@@ -210,6 +210,19 @@ def main():
             if hasattr(mind, "motor"):                # the decisions the motor gut took alone (learned grips)
                 res[pr]["motor_fast"] = int(mind.n_motor_fast)
         res[pr]["seed0"] = int(seeds[0])
+        if os.environ.get("CW_YAW_LOG", "0") == "1":     # (a diagnosis only, OBS 5.235: how each block ends turned
+            yl = []                                       # against its goal, its top's symmetry counted)
+            for w in range(a.final):
+                gl_, mv = ob["goal"][w], ob["movable"][w]
+                if not len(gl_) or not len(mv):
+                    yl.append(None); continue
+                k = int(np.argmin(np.linalg.norm(mv[:, 3:6] - gl_[0, 3:6], axis=-1)))
+                gy, by = float(TK.yaw_of(gl_[0, 6:10])), float(TK.yaw_of(mv[k, 6:10])); sym = TK.top_symmetry(mv[k, 0:3])
+                cover = lambda y: abs(np.cos(y)) + abs(np.sin(y))          # an axis-aligned box's width, per side
+                yl.append(dict(goal=round(float(np.degrees(TK.turn_left(gy, 0.0, sym))), 1),
+                               err=round(float(np.degrees(TK.turn_left(gy, by, sym))), 1),
+                               cover=round(cover(by) / cover(gy), 3), dist=round(float(np.linalg.norm(mv[k, 3:6] - gl_[0, 3:6])), 4)))
+            res[pr]["yaw"] = yl
         json.dump(res, open(out_f, "w"))
         ft = mind.first_try[mind.first_try >= 0]
         log(f"{a.task} think {pr:4s}: last fs {fs.mean():.3f} | lifted {mind.lifted_once.mean():.0%}, highest "

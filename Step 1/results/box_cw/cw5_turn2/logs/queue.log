@@ -1,0 +1,22 @@
+08:13:52 P with MU_TURN=2 (tag PT2), seeds 0 1 2 3 4, 3 at once
+08:13:52 started test_PT2_pushing_s1
+08:13:52 started test_PT2_pushing_s0
+08:13:52 started test_PT2_pushing_s2
+08:18:30 test_PT2_pushing_s0 done
+08:18:30 started test_PT2_pushing_s3
+08:19:57 test_PT2_pushing_s1 done
+08:19:57 started test_PT2_pushing_s4
+08:20:16 test_PT2_pushing_s2 done
+08:20:16 started test_PT2_picking_s0
+08:25:08 test_PT2_picking_s0 done
+08:25:08 started test_PT2_picking_s1
+08:25:21 test_PT2_pushing_s3 done
+08:25:21 started test_PT2_picking_s2
+08:25:22 test_PT2_pushing_s4 done
+08:25:22 started test_PT2_picking_s3
+08:29:55 test_PT2_picking_s1 done
+08:29:55 started test_PT2_picking_s4
+08:32:59 test_PT2_picking_s3 done
+08:33:20 test_PT2_picking_s2 done
+08:35:56 test_PT2_picking_s4 done
+08:35:56 all done

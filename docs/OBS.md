@@ -10406,3 +10406,12 @@ picking, paired with their own tests).
 **Gate T2:** P_T2 above P on pushing, paired CI above zero, better in at least 4 of 5 lives.
 **Predictions:** pushing +0.03 or more, most on P5, P7, P10; attempts per episode within 0.3 of P's; picking within
 ±0.03.
+
+### 5.235 result: turned while carried, nothing gained (gate T2 fails) (2026-10-28, box 81.166.173.12, port 11332)
+
+- **Gate T2 fails:** P_T2 − P on pushing −0.010 [−0.026, +0.007] (lives resampled [−0.030, +0.011]), better in 2 of
+  5 lives (P 0.676, P_T2 0.667); full success 27% → 22%. Most on P5 (+0.04 [−0.00, +0.09]), least on P10 (−0.07).
+- Predictions: +0.03 fails; attempts within 0.3 holds (2.79 → 2.75: no more grasping again); picking within ±0.03
+  holds (−0.008).
+- A diagnosis follows, before any third turn: how each block ends turned against its goal, with and without the turn
+  (`CW_YAW_LOG=1` in `cw_think_test5.py`: recorded only).
