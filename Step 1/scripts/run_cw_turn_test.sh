@@ -4,26 +4,27 @@
 # _PT. The comparison is their own tests without it (results/cw5_gut/tests/think_<task>_P_s<s>.json). On the box, from
 # "Step 1":
 #   nohup nice -n 5 bash scripts/run_cw_turn_test.sh > results/cw5_turn/stdout.txt 2>&1 &
-# Env: SEEDS (default "0 1 2 3 4"), CHAINS (tests at once, default 3), NEED_GB (memory free to start one, default 40).
+# Env: SEEDS (default "0 1 2 3 4"), CHAINS (tests at once, default 3), NEED_GB (memory free to start one, default 40),
+# TURN (default 1; OBS 5.235: 2), TAG (default PT; PT2), OUTD (default cw5_turn; cw5_turn2).
 set -u
 cd "$(dirname "$0")/.."
 export PYTHONPATH=. OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MALLOC_ARENA_MAX=2
 PY=${PY:-/venv/main/bin/python}; export CW_PY=${CWPY:-/tmp/cw38/bin/python}
-G=results/cw5_gut; O=results/cw5_turn; mkdir -p $O/tests $O/logs $O/marks
+TURN=${TURN:-1}; TAG=${TAG:-PT}; G=results/cw5_gut; O=results/${OUTD:-cw5_turn}; mkdir -p $O/tests $O/logs $O/marks
 SEEDS=${SEEDS:-"0 1 2 3 4"}; CH=${CHAINS:-3}; NEED=${NEED_GB:-40}
 PROT=P0,P1,P2,P3,P4,P5,P6,P7,P8,P9,P10,P11
 log() { echo "$(date -u +%H:%M:%S) $*" >> $O/logs/queue.log; }
 mem_free() { awk '/^MemAvailable:/ {print int($2 / 1048576)}' /proc/meminfo; }
 one() {        # s task
-  local s=$1 t=$2 name=test_PT_$2_s$1
+  local s=$1 t=$2 name=test_${TAG}_$2_s$1
   [ -f $O/marks/$name.ok ] && return 0
   while [ "$(mem_free)" -lt "$NEED" ]; do sleep 30; done
   log "started $name"
-  if env MU_TURN=1 $PY scripts/cw_think_test5.py --task $t --protocols $PROT --final 20 --model $G/models/s$s/objworld.pt \
+  if env MU_TURN=$TURN $PY scripts/cw_think_test5.py --task $t --protocols $PROT --final 20 --model $G/models/s$s/objworld.pt \
        --hand $G/models/s$s/hand.pt --gut $G/lives/P_s$s --plays $G/lives/P_s$s/felt_memory.pkl --out $O/tests \
-       --tag _PT_s$s > $O/logs/$name.txt 2>&1; then touch $O/marks/$name.ok; log "$name done"; else log "$name FAILED"; fi
+       --tag _${TAG}_s$s > $O/logs/$name.txt 2>&1; then touch $O/marks/$name.ok; log "$name done"; else log "$name FAILED"; fi
 }
-log "P with MU_TURN=1 (OBS 5.234), seeds $SEEDS, $CH at once"
+log "P with MU_TURN=$TURN (tag $TAG), seeds $SEEDS, $CH at once"
 running=0
 for t in pushing picking; do
   for s in $SEEDS; do

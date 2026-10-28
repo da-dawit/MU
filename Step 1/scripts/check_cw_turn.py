@@ -8,7 +8,9 @@ b. on, the goal a quarter of 30 degrees off: the gripping fingers go round the b
 c. the nearest way round: a square top repeats every 90 degrees, an oblong one every 180;
 d. carried to its place, the block is lowered only once turned (or after TURN_WAIT steps);
 e. a subgoal at its place but turned wrong is not met with the turn, and is without it;
-f. the felt progress counts the turn still to make.
+f. the felt progress counts the turn still to make;
+g. MU_TURN=2 (OBS 5.235): turned as with 1, lowered after TURN_WAIT2 steps however it is turned;
+h. MU_TURN=2: a subgoal at its place is met, however it is turned (a placed block is not taken up again).
 """
 import importlib
 import math
@@ -22,7 +24,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 
 def think(turn):
-    os.environ["MU_TURN"] = "1" if turn else "0"
+    os.environ["MU_TURN"] = str(int(turn))
     from step1.external import cw_think
     return importlib.reload(cw_think)
 
@@ -98,5 +100,15 @@ _, _, ma = run(on, scene(on, goal_yaw=math.radians(30), at_goal=False))
 _, _, mb = run(on, scene(on, goal_yaw=math.radians(10), at_goal=False))
 counts = mb > ma + 0.9 * on.TURN_W * math.radians(20)
 print(f"f. progress: 10 degrees still to turn feels {mb - ma:+.4f} better than 30: {counts}"); ok &= counts
+two = think(2)
+_, n2w, _ = run(two, scene(two, goal_yaw=math.radians(30), n_in=5))
+_, n2t, _ = run(two, scene(two, goal_yaw=math.radians(30), n_in=two.TURN_WAIT2))
+t4, _, _ = run(two, scene(two, goal_yaw=math.radians(30)))
+g_ok = n2w == two.CARRY and n2t == two.LOWER and np.allclose(t4, t3)
+print(f"g. MU_TURN=2: turned as with 1 ({np.allclose(t4, t3)}), lowered after TURN_WAIT2 = {two.TURN_WAIT2} steps however "
+      f"turned ({two.PHASES[n2t]}): {g_ok}"); ok &= g_ok
+met2 = two.subgoals(mov, goals, np.zeros((0, 16)))
+h_ok = met2 == []
+print(f"h. MU_TURN=2: at its place, turned 30 degrees wrong, the subgoal is met by its place ({len(met2)} left): {h_ok}"); ok &= h_ok
 print("ALL PASS" if ok else "FAILED")
 sys.exit(0 if ok else 1)

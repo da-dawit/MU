@@ -42,11 +42,13 @@ STEP = 0.02            # the largest fingertip move per control step, as in play
 CLEAR = 0.02           # how far outside a face the fingertips gather before closing (m)
 VIGOR = float(os.environ.get("MU3_VIGOR", "0.15"))   # how fast the pull grows while a block will not rise
 COUPLE = float(os.environ.get("MU3_COUPLE", "0.5"))  # how much the squeeze grows with the pull (grip-load coupling)
-TURN = os.environ.get("MU_TURN", "0") == "1"   # a goal is a pose: a carried block is turned to the goal's yaw
-                                              # (OBS 5.234). 0: carried to its place only
+TURN = int(os.environ.get("MU_TURN", "0") or 0)   # a goal is a pose: a carried block is turned to the goal's yaw
+                                              # (1: OBS 5.234, a subgoal met only once turned; 2: OBS 5.235, turned
+                                              # while carried, met by its place). 0: carried to its place only
 TURN_STEP = 0.05       # the most a held block is turned in one control step (rad)
 TURN_TOL = math.radians(4.0)   # turned near enough to look as the goal does (its symmetry counted)
 TURN_WAIT = 60         # control steps of carrying, after which it is lowered however it is turned
+TURN_WAIT2 = 20        # (MU_TURN=2: a 45-degree turn takes 16 steps)
 TURN_W = 0.05          # a radian still to turn weighs as this much distance (m) in the felt progress
 APPROACH, CLOSE, LIFT, CARRY, LOWER, RELEASE, DONE = range(7)
 PHASES = ("approach", "close", "lift", "carry", "lower", "release", "done")
@@ -313,7 +315,7 @@ def subgoals(mov, goals, fix, done_tol=0.01):
         safe_z = max([mov[k, 5] + mov[k, 2] / 2 + 0.015] + [t + 0.025 for t in near])         # reach over, then down
         gy = float(yaw_of(goals[g, 6:10])) if goals.shape[1] >= 10 else 0.0; sym = top_symmetry(mov[k, 0:3])
         met = bool(np.linalg.norm(mov[k, 3:6] - gp) < done_tol)
-        if TURN and met and mov.shape[1] >= 10:                                              # a goal is a pose
+        if TURN == 1 and met and mov.shape[1] >= 10:                                         # a goal is a pose
             met = abs(float(turn_left(gy, float(yaw_of(mov[k, 6:10])), sym))) < TURN_TOL
         out.append(dict(block=k, goal=gp.copy(), release=supported, carry_z=float(carry_z), safe_z=float(safe_z),
                         yaw=gy, sym=sym, met=met))
@@ -425,7 +427,7 @@ def controller(phase, n_in, plan, blk, tips, home, rest_z, stall=None, speed=Non
                                                  torch.clamp(left, -TURN_STEP, TURN_STEP) if TURN else None), target)
     there = (gap_goal[:, 0:2].norm(dim=-1) < 0.012) | ((gap_goal[:, 0:2].norm(dim=-1) < 0.03) & (n_in >= 25))
     if TURN:                                                                        # lowered once turned (or long
-        there = there & ((left.abs() < TURN_TOL) | (n_in >= TURN_WAIT))            # tried)
+        there = there & ((left.abs() < TURN_TOL) | (n_in >= (TURN_WAIT if TURN == 1 else TURN_WAIT2)))   # tried)
     nxt = torch.where(ca & there & plan.release, torch.full_like(phase, LOWER), nxt)            # held goals stay here
     lo = phase == LOWER
     down = plan.goal[:, 2] - c[:, 2]

@@ -10383,3 +10383,26 @@ own tests without it. The lockbox untouched. Beside OBS 5.233's run on the same 
 **Gate T:** P_T above P on pushing, paired CI above zero, better in at least 4 of 5 lives.
 **Predictions:** pushing +0.05 or more, most where the goal's pose varies (P5, P7, P10, P11), little on P0; picking
 +0.02 or more (a goal held in the air is a pose too).
+
+### 5.234 result: turning to the goal's yaw costs (gate T fails): a goal unmet until turned makes MU grasp placed blocks again (2026-10-28, box 81.166.173.12, port 11332)
+
+- **Gate T fails:** P_T − P on pushing **−0.099 [−0.118, −0.078]**, worse in 5 of 5 lives (P 0.676, P_T 0.577);
+  episodes at full success 27% → 7%. Worse on every protocol but P9 and P11, even P0 (−0.14). Picking, seed 0 only
+  (the run was stopped once the gate had failed): −0.210.
+- **Why:** the blocks end nearer their goals (median 0.72 → 0.14 cm on P0), but the attempts double (P0 2.2 → 4.4) and
+  "stuck" goes from 1 to 228. A subgoal met only within 4° of the goal's yaw is seldom met after the release, so MU
+  takes up placed blocks again, and each new grasp can move them.
+- **The score asked for less:** a block turned further from square than its goal still covers the goal's box. Only
+  one turned less loses overlap. A strict yaw tolerance after the release is not what the task needs.
+
+### 5.235 Pre-registered: turned while carried, judged by its place once let go (2026-10-28, on the Mac; written before the run)
+
+**The change** (`MU_TURN=2`; `MU_TURN=1` stays OBS 5.234's exactly): the block is turned toward the goal's yaw while it
+is carried, for at most 20 control steps (a 45° turn takes 16), and then lowered however far it turned. A subgoal is
+met by its place, as without the turn: a placed block is never taken up again for its yaw.
+
+**The test:** P_T2, as P_T (OBS 5.219's designed-clip children, all five lives, development worlds of pushing and
+picking, paired with their own tests).
+**Gate T2:** P_T2 above P on pushing, paired CI above zero, better in at least 4 of 5 lives.
+**Predictions:** pushing +0.03 or more, most on P5, P7, P10; attempts per episode within 0.3 of P's; picking within
+±0.03.
