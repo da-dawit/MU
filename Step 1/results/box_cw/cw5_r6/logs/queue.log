@@ -1,0 +1,40 @@
+04:10:19 G1L6 (rounds 6) for seeds 0 1 2 3, 2 at once
+04:10:19 started play_G_s0 (memory free 198 GB)
+04:10:19 started play_G_s1 (memory free 198 GB)
+04:11:25 runner restarted for seeds 2 3 (all four seeds at once: the box had 90 CPUs free); chains s0 s1 go on
+04:11:25 G1L6 (rounds 6) for seeds 2 3, 2 at once
+04:11:25 started play_G_s3 (memory free 197 GB)
+04:11:25 started play_G_s2 (memory free 197 GB)
+04:26:28 play_G_s1 done
+04:26:28 started life_G1L6_s1 (memory free 205 GB)
+04:26:28 play_G_s0 done
+04:26:28 started life_G1L6_s0 (memory free 206 GB)
+04:27:28 play_G_s2 done
+04:27:28 started life_G1L6_s2 (memory free 196 GB)
+04:27:29 play_G_s3 done
+04:27:29 started life_G1L6_s3 (memory free 198 GB)
+04:39:27 life_G1L6_s0 done
+04:39:27 play G_s0 removed (disk)
+04:39:27 started test_G1L6_pushing_s0 (memory free 186 GB)
+04:39:41 life_G1L6_s1 done
+04:39:41 play G_s1 removed (disk)
+04:39:41 started test_G1L6_pushing_s1 (memory free 195 GB)
+04:41:09 life_G1L6_s3 done
+04:41:09 play G_s3 removed (disk)
+04:41:09 started test_G1L6_pushing_s3 (memory free 199 GB)
+04:41:33 life_G1L6_s2 done
+04:41:33 play G_s2 removed (disk)
+04:41:33 started test_G1L6_pushing_s2 (memory free 207 GB)
+04:43:25 test_G1L6_pushing_s0 done
+04:43:25 started test_G1L6_picking_s0 (memory free 207 GB)
+04:44:36 test_G1L6_pushing_s1 done
+04:44:36 started test_G1L6_picking_s1 (memory free 207 GB)
+04:45:37 test_G1L6_pushing_s3 done
+04:45:37 started test_G1L6_picking_s3 (memory free 207 GB)
+04:46:29 test_G1L6_pushing_s2 done
+04:46:29 started test_G1L6_picking_s2 (memory free 207 GB)
+04:49:29 test_G1L6_picking_s0 done
+04:50:20 test_G1L6_picking_s1 done
+04:50:50 test_G1L6_picking_s3 done
+04:52:09 test_G1L6_picking_s2 done
+04:52:09 all done

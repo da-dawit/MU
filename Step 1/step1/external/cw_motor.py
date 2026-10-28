@@ -57,6 +57,7 @@ each once. The child then tries what worked for its parent, and avoids what fail
 from __future__ import annotations
 
 import math
+import os
 
 import numpy as np
 import torch
@@ -72,6 +73,9 @@ HFRAC = (-0.7, 0.95)               # how high (share of the half-height above th
 DEPTH = (0.002, 0.03)              # how far past the faces the fingers press (m)
 RATE = (0.001, TK.STEP)            # how fast the block is first raised (m a step)
 EXPLORE = 0.35                     # in play: the share of tries that are new grips rather than refinements
+REFINE = os.environ.get("MU_GRIP_REFINE", "0") == "1"   # in play, before any grip has felt good on blocks
+                                   # like this: refine the best felt so far among those that closed on the block
+                                   # (OBS 5.228). 0: a new grip each time until one feels good
 SPREAD = 0.3                       # a refinement changes each parameter by this share of its range (s.d.)
 BANDWIDTH = 0.5                    # the motor gut's felt space: grips this far apart feel alike
 NEW = 8                            # new grips among a task's candidates
@@ -193,7 +197,7 @@ class GripMotor:
         self.tried = []                    # (situation, grip, felt value)
 
     def __getstate__(self):
-        d = dict(self.__dict__); d.pop("_good", None)                # (saved and copied without the cache)
+        d = dict(self.__dict__); d.pop("_good", None); d.pop("_closed", None)   # (saved and copied without caches)
         return d
 
     def __len__(self):
@@ -242,9 +246,32 @@ class GripMotor:
         order = np.argsort(-w, kind="stable")[:n]
         return [dict(self.tried[j[o]][1]) for o in order if w[o] > 1e-3]
 
+    def _closed_tries(self):
+        """The tries that closed on the block (felt above -1: it slipped, swung, held but would not come up, or went
+        well), as arrays (situations, values, their places in `tried`), kept until the next try."""
+        g = getattr(self, "_closed", None)
+        if g is None or g[3] != len(self.tried):
+            j = np.array([i for i, t in enumerate(self.tried) if t[2] > -1.0 + 1e-9], int)
+            g = self._closed = (np.stack([self.tried[i][0] for i in j]) if len(j) else np.zeros((0, 0)),
+                                np.array([self.tried[i][2] for i in j]), j, len(self.tried))
+        return g
+
+    def best_felt_near(self, x, n=3):
+        """The grips that felt best so far on blocks like this among those that closed on it, best first: nearness
+        times how much better than -1 each felt (a hill-climb from the least bad, OBS 5.228)."""
+        S, v, j, _ = self._closed_tries()
+        if not len(j):
+            return []
+        w = np.exp(-((S - np.asarray(x, float)[None]) ** 2).sum(1) / (2 * BANDWIDTH ** 2)) * (v + 1.0)
+        order = np.argsort(-w, kind="stable")[:n]
+        return [dict(self.tried[j[o]][1]) for o in order if w[o] > 1e-3]
+
     def babble(self, x, rng, explore=EXPLORE):
-        """In play: a new grip, or one near a grip that has felt best on blocks like this."""
+        """In play: a new grip, or one near a grip that has felt best on blocks like this (with REFINE, before any has
+        felt good here: near the best felt so far among those that closed on the block)."""
         best = self.best_near(x, n=3)
+        if not best and REFINE:
+            best = self.best_felt_near(x, n=3)
         if not best or rng.random() < explore:
             return self.sample(rng)
         return self.perturb(best[int(rng.integers(len(best)))], rng)
