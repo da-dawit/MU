@@ -42,6 +42,12 @@ STEP = 0.02            # the largest fingertip move per control step, as in play
 CLEAR = 0.02           # how far outside a face the fingertips gather before closing (m)
 VIGOR = float(os.environ.get("MU3_VIGOR", "0.15"))   # how fast the pull grows while a block will not rise
 COUPLE = float(os.environ.get("MU3_COUPLE", "0.5"))  # how much the squeeze grows with the pull (grip-load coupling)
+TURN = os.environ.get("MU_TURN", "0") == "1"   # a goal is a pose: a carried block is turned to the goal's yaw
+                                              # (OBS 5.234). 0: carried to its place only
+TURN_STEP = 0.05       # the most a held block is turned in one control step (rad)
+TURN_TOL = math.radians(4.0)   # turned near enough to look as the goal does (its symmetry counted)
+TURN_WAIT = 60         # control steps of carrying, after which it is lowered however it is turned
+TURN_W = 0.05          # a radian still to turn weighs as this much distance (m) in the felt progress
 APPROACH, CLOSE, LIFT, CARRY, LOWER, RELEASE, DONE = range(7)
 PHASES = ("approach", "close", "lift", "carry", "lower", "release", "done")
 
@@ -53,6 +59,28 @@ def bearing(v):
 
 def wrap(a):
     return (a + math.pi) % (2 * math.pi) - math.pi
+
+
+def yaw_of(q):
+    """The yaw of quaternions (..., 4) as (x, y, z, w), normalized first; numpy or torch."""
+    if torch.is_tensor(q):
+        q = q / q.norm(dim=-1, keepdim=True).clamp(min=1e-8)
+        return torch.atan2(2 * (q[..., 3] * q[..., 2] + q[..., 0] * q[..., 1]), 1 - 2 * (q[..., 1] ** 2 + q[..., 2] ** 2))
+    q = np.asarray(q, float); q = q / np.maximum(np.linalg.norm(q, axis=-1, keepdims=True), 1e-8)
+    return np.arctan2(2 * (q[..., 3] * q[..., 2] + q[..., 0] * q[..., 1]), 1 - 2 * (q[..., 1] ** 2 + q[..., 2] ** 2))
+
+
+def turn_left(goal_yaw, yaw, sym):
+    """How far a block at `yaw` is still to turn to look as its goal does from above: its top repeats every `sym`
+    radians (a square a quarter turn, an oblong a half), so the nearest way, in [-sym/2, sym/2]."""
+    d = goal_yaw - yaw
+    return d - sym * torch.round(d / sym) if torch.is_tensor(d) else d - sym * np.round(d / sym)
+
+
+def top_symmetry(size):
+    """How often a block's top repeats as it turns (rad): a quarter turn for a square top, else a half."""
+    sx, sy = float(size[0]), float(size[1])
+    return math.pi / 2 if abs(sx - sy) < 0.05 * max(sx, sy, 1e-6) else math.pi
 
 
 # ---------------------------------------------------------------------------------------------- felt episodes, memory
@@ -283,8 +311,12 @@ def subgoals(mov, goals, fix, done_tol=0.01):
         carry_z = max([gp[2]] + [t + mov[k, 2] / 2 + 0.02 for t in tops])                       # over whatever stands
         near = [mov[j, 5] + mov[j, 2] / 2 for j in range(N) if j != k and np.linalg.norm(mov[j, 3:5] - mov[k, 3:5]) < 0.15]
         safe_z = max([mov[k, 5] + mov[k, 2] / 2 + 0.015] + [t + 0.025 for t in near])         # reach over, then down
+        gy = float(yaw_of(goals[g, 6:10])) if goals.shape[1] >= 10 else 0.0; sym = top_symmetry(mov[k, 0:3])
+        met = bool(np.linalg.norm(mov[k, 3:6] - gp) < done_tol)
+        if TURN and met and mov.shape[1] >= 10:                                              # a goal is a pose
+            met = abs(float(turn_left(gy, float(yaw_of(mov[k, 6:10])), sym))) < TURN_TOL
         out.append(dict(block=k, goal=gp.copy(), release=supported, carry_z=float(carry_z), safe_z=float(safe_z),
-                        met=bool(np.linalg.norm(mov[k, 3:6] - gp) < done_tol)))
+                        yaw=gy, sym=sym, met=met))
     return [s for s in out if not s["met"]]
 
 
@@ -303,6 +335,8 @@ class Plan:
     block: torch.Tensor       # (B,) long: which movable object
     safe_z: torch.Tensor      # (B,) the height the hand reaches over at (above whatever stands near)
     use: torch.Tensor         # (B, 3) bool: the fingers that grip (those that touched in the felt lift)
+    yaw: torch.Tensor         # (B,) the goal's yaw (a goal is a pose: OBS 5.234; used with MU_TURN)
+    sym: torch.Tensor         # (B,) how often the block's top repeats as it turns (rad)
 
 
 def _clip(x, b):
@@ -351,10 +385,15 @@ def controller(phase, n_in, plan, blk, tips, home, rest_z, stall=None, speed=Non
                                                                                  # on an adjacent face only steadies
     hold = torch.zeros_like(c[:, 0]) if load is None else load.to(tips.dtype)  # the felt weight's lead, while borne
 
-    def held(dxy, dz):
+    def held(dxy, dz, dth=None):
         """A held block is raised and carried with it, never outrun: each gripping finger keeps its felt height on
-        the block (plus dz) and moves from where it is horizontally (plus dxy), squeezing into its own face."""
-        xy = tips[..., 0:2] + press_xy + dxy[:, None]
+        the block (plus dz) and moves from where it is horizontally (plus dxy), squeezing into its own face. With dth
+        (MU_TURN), the fingers also go round the block's centre by dth, turning it."""
+        xy = tips[..., 0:2] + press_xy
+        if dth is not None:
+            rel = xy - c[:, None, 0:2]; cs, sn = torch.cos(dth)[:, None], torch.sin(dth)[:, None]
+            xy = c[:, None, 0:2] + torch.stack([cs * rel[..., 0] - sn * rel[..., 1], sn * rel[..., 0] + cs * rel[..., 1]], -1)
+        xy = xy + dxy[:, None]
         return torch.where(use[..., None], torch.cat([xy, (hfz + dz[:, None])[..., None]], -1), free)
     target = tips.clone(); nxt = phase.clone()
     a = phase == APPROACH
@@ -380,9 +419,13 @@ def controller(phase, n_in, plan, blk, tips, home, rest_z, stall=None, speed=Non
     hz = torch.where(plan.release, plan.carry_z, plan.goal[:, 2])
     nxt = torch.where(li & (c[:, 2] >= hz - 0.005), torch.full_like(phase, CARRY), nxt)
     ca = phase == CARRY
+    left = turn_left(plan.yaw, yaw_of(blk[:, Q]), plan.sym) if TURN else None       # still to turn (a goal is a pose)
     target = torch.where(ca[:, None, None], held(_clip(gap_goal[:, 0:2], c_xy),
-                                                 torch.clamp(_clip(hz - c[:, 2], c_s) + hold, max=STEP)), target)
+                                                 torch.clamp(_clip(hz - c[:, 2], c_s) + hold, max=STEP),
+                                                 torch.clamp(left, -TURN_STEP, TURN_STEP) if TURN else None), target)
     there = (gap_goal[:, 0:2].norm(dim=-1) < 0.012) | ((gap_goal[:, 0:2].norm(dim=-1) < 0.03) & (n_in >= 25))
+    if TURN:                                                                        # lowered once turned (or long
+        there = there & ((left.abs() < TURN_TOL) | (n_in >= TURN_WAIT))            # tried)
     nxt = torch.where(ca & there & plan.release, torch.full_like(phase, LOWER), nxt)            # held goals stay here
     lo = phase == LOWER
     down = plan.goal[:, 2] - c[:, 2]
@@ -401,7 +444,7 @@ def controller(phase, n_in, plan, blk, tips, home, rest_z, stall=None, speed=Non
     metric = torch.where(a, -near,                                                              # progress on the phase:
              torch.where(cl, (touching & use).float().sum(-1) * 0.01,                            # nearer the grip, more
              torch.where(li, c[:, 2],                                                            # fingers on, higher,
-             torch.where(ca, -gap_goal.norm(dim=-1),                                             # nearer the goal,
+             torch.where(ca, -gap_goal.norm(dim=-1) - (TURN_W * left.abs() if TURN else 0.0),    # nearer the goal,
              torch.where(lo, -(plan.goal[:, 2] - c[:, 2]).abs(), zero)))))                      # lower
     return (tips + step).reshape(-1, 9), nxt, touching, metric
 
@@ -602,7 +645,8 @@ class Thinker:
                     release=torch.as_tensor([s["release"] for s in sgs], device=self.dev),
                     block=torch.as_tensor([s["block"] for s in sgs], dtype=torch.long, device=self.dev),
                     safe_z=T([p["safe_z"] for p in ps]),
-                    use=torch.as_tensor(np.array([p["use"] for p in ps]), dtype=torch.bool, device=self.dev))
+                    use=torch.as_tensor(np.array([p["use"] for p in ps]), dtype=torch.bool, device=self.dev),
+                    yaw=T([s.get("yaw", 0.0) for s in sgs]), sym=T([s.get("sym", math.pi / 2) for s in sgs]))
 
     def _adopt(self, w, P, i, ob):
         if self.plan is None:                                       # a plan for every world, filled as chosen

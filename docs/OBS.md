@@ -10359,3 +10359,27 @@ picking; PL and G1L on the lockbox.
 **Predictions:** 1 and 2 hold on pushing (+0.02 or more each), as with the old learner; picking within ±0.02 for
 both; 3 fails (PL about 0.60–0.70: the designed clip reached 0.697); learned grips within −0.05 of the designed clip
 on pushing's development worlds (PL against P).
+
+### 5.234 Pre-registered: a goal is a pose — the carried block turned to the goal's yaw (2026-10-28, on the Mac; written before the run)
+
+**Why** (OBS 5.232's lockbox, the designed clip P, per protocol): CausalWorld scores pushing by the overlap of the
+block's and the goal's axis-aligned bounding boxes (`base_task._goal_reward`), so a goal turned φ has a larger box
+that an unturned block cannot fill (φ = 30°: at most 0.54 of it). MU's subgoals use the goal's place and never its
+yaw (`cw_think.subgoals`). MU ends near its goal (median 0.6–0.9 cm on P0–P5, P7, P10) yet, where the goal's pose
+varies, seldom reaches 1: P5 has 60% of its episodes above 0.9 and 4% at 1 (P0: 84% at 1).
+
+**The change** (`MU_TURN=1`, `cw_think`; off by default and identical off; `scripts/check_cw_turn.py` a–f,
+`check_cw5_motor` 7/7, `check_cw5_gut` 9/9): the goal's yaw is part of the subgoal, and a subgoal is met only once the
+block looks as the goal does from above (within 4°, its top's symmetry counted: a square repeats every 90°, an oblong
+every 180°). While carrying, the gripping fingers also go round the block's centre, at most 0.05 rad a step, by the
+turn still to make (closed loop on the block's own yaw); the block is lowered once turned, or after 60 steps of
+carrying however it is turned. The felt progress counts the turn still to make (0.05 m a radian), so turning in place
+is not felt as being stuck. The same rule acts in imagination.
+
+**The test:** P_T, OBS 5.219's designed-clip children (P, all five lives, grown without the turn), tested with
+`MU_TURN=1` on the development worlds of pushing and picking (12 protocols × 20 worlds), paired by world with their
+own tests without it. The lockbox untouched. Beside OBS 5.233's run on the same box.
+
+**Gate T:** P_T above P on pushing, paired CI above zero, better in at least 4 of 5 lives.
+**Predictions:** pushing +0.05 or more, most where the goal's pose varies (P5, P7, P10, P11), little on P0; picking
++0.02 or more (a goal held in the air is a pose too).
