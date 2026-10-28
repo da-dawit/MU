@@ -5,7 +5,8 @@
 # "Step 1":
 #   nohup nice -n 5 bash scripts/run_cw_turn_test.sh > results/cw5_turn/stdout.txt 2>&1 &
 # Env: SEEDS (default "0 1 2 3 4"), CHAINS (tests at once, default 3), NEED_GB (memory free to start one, default 40),
-# TURN (default 1; OBS 5.235: 2), TAG (default PT; PT2), OUTD (default cw5_turn; cw5_turn2).
+# TURN (default 1; OBS 5.235: 2), TAG (default PT; PT2), OUTD (default cw5_turn; cw5_turn2), ARM_ENV (more settings;
+# OBS 5.237: TURN=0 ARM_ENV=MU_PLACE=1 TAG=PP OUTD=cw5_place).
 set -u
 cd "$(dirname "$0")/.."
 export PYTHONPATH=. OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MALLOC_ARENA_MAX=2
@@ -20,11 +21,11 @@ one() {        # s task
   [ -f $O/marks/$name.ok ] && return 0
   while [ "$(mem_free)" -lt "$NEED" ]; do sleep 30; done
   log "started $name"
-  if env MU_TURN=$TURN $PY scripts/cw_think_test5.py --task $t --protocols $PROT --final 20 --model $G/models/s$s/objworld.pt \
+  if env MU_TURN=$TURN ${ARM_ENV:-} $PY scripts/cw_think_test5.py --task $t --protocols $PROT --final 20 --model $G/models/s$s/objworld.pt \
        --hand $G/models/s$s/hand.pt --gut $G/lives/P_s$s --plays $G/lives/P_s$s/felt_memory.pkl --out $O/tests \
        --tag _${TAG}_s$s > $O/logs/$name.txt 2>&1; then touch $O/marks/$name.ok; log "$name done"; else log "$name FAILED"; fi
 }
-log "P with MU_TURN=$TURN (tag $TAG), seeds $SEEDS, $CH at once"
+log "P with MU_TURN=$TURN ${ARM_ENV:-} (tag $TAG), seeds $SEEDS, $CH at once"
 running=0
 for t in pushing picking; do
   for s in $SEEDS; do

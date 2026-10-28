@@ -10439,3 +10439,22 @@ distance (`results/box_cw/cw5_yawdiag`).
   not a designed rule. P5's misses on the lockbox (4% at full success) are not about turned goals: its goals are
   never turned.
 - No third turn is tried. `MU_TURN` stays off.
+
+### 5.237 Pre-registered: placed where the goal is, not near it (2026-10-28, on the Mac; written before the run)
+
+**Why** (OBS 5.232, 5.236): on pushing's protocols whose goals are never turned (P0, P5), what MU loses is position.
+A block about 10° off square covers its goal's box only within about 0.5 cm, and MU ends 0.4–0.9 cm from its goal
+(median). The controller stops carrying at 1.2 cm and lets go anywhere within 2 cm of the place: tolerances, not a
+lack of skill.
+
+**The change** (`MU_PLACE=1`, `cw_think.controller`; off by default and identical off; `scripts/check_cw_place.py`
+a–d, with `check_cw_turn`, `check_cw5_motor` 7/7 and `check_cw5_gut` 9/9 unchanged): carried until within 4 mm of the
+goal's place (1.2 cm after 40 steps, 3 cm after 60); at the bottom, held and corrected while within 2 cm, let go
+within 4 mm or after 40 steps (2 cm or more off, taken up again, as before). The felt progress at the bottom counts
+how near the place is, so correcting is not felt as being stuck. The same rule acts in imagination.
+
+**The test:** P_place, OBS 5.219's designed-clip children (P, all five lives), tested with `MU_PLACE=1` on the
+development worlds of pushing and picking, paired with their own tests (the turn off).
+**Gate PL:** P_place above P on pushing, paired CI above zero, better in at least 4 of 5 lives.
+**Predictions:** pushing +0.02 or more, with full success up on P0–P5; the median distance at the end below 0.4 cm;
+attempts within 0.3 of P's; picking within ±0.02 (a goal held in the air is not let go).

@@ -50,6 +50,11 @@ TURN_TOL = math.radians(4.0)   # turned near enough to look as the goal does (it
 TURN_WAIT = 60         # control steps of carrying, after which it is lowered however it is turned
 TURN_WAIT2 = 20        # (MU_TURN=2: a 45-degree turn takes 16 steps)
 TURN_W = 0.05          # a radian still to turn weighs as this much distance (m) in the felt progress
+PLACE = os.environ.get("MU_PLACE", "0") == "1"   # placed where the goal is, not near it (OBS 5.237): carried
+                                              # until within PLACE_TOL, and corrected at the bottom before
+                                              # it is let go. 0: within 1.2 cm carried, within 2 cm let go
+PLACE_TOL = 0.004      # near enough to the goal's place (m)
+PLACE_WAIT = 40        # control steps in a phase, after which the old tolerances apply
 APPROACH, CLOSE, LIFT, CARRY, LOWER, RELEASE, DONE = range(7)
 PHASES = ("approach", "close", "lift", "carry", "lower", "release", "done")
 
@@ -425,7 +430,10 @@ def controller(phase, n_in, plan, blk, tips, home, rest_z, stall=None, speed=Non
     target = torch.where(ca[:, None, None], held(_clip(gap_goal[:, 0:2], c_xy),
                                                  torch.clamp(_clip(hz - c[:, 2], c_s) + hold, max=STEP),
                                                  torch.clamp(left, -TURN_STEP, TURN_STEP) if TURN else None), target)
-    there = (gap_goal[:, 0:2].norm(dim=-1) < 0.012) | ((gap_goal[:, 0:2].norm(dim=-1) < 0.03) & (n_in >= 25))
+    gxy = gap_goal[:, 0:2].norm(dim=-1)
+    there = (gxy < 0.012) | ((gxy < 0.03) & (n_in >= 25))
+    if PLACE:                                                                       # where the goal is, then down
+        there = (gxy < PLACE_TOL) | ((gxy < 0.012) & (n_in >= PLACE_WAIT)) | ((gxy < 0.03) & (n_in >= PLACE_WAIT + 20))
     if TURN:                                                                        # lowered once turned (or long
         there = there & ((left.abs() < TURN_TOL) | (n_in >= (TURN_WAIT if TURN == 1 else TURN_WAIT2)))   # tried)
     nxt = torch.where(ca & there & plan.release, torch.full_like(phase, LOWER), nxt)            # held goals stay here
@@ -435,8 +443,10 @@ def controller(phase, n_in, plan, blk, tips, home, rest_z, stall=None, speed=Non
                                                                                          torch.zeros_like(down))
     target = torch.where(lo[:, None, None], held(_clip(gap_goal[:, 0:2], l_xy), down + hold), target)
     at = gap_goal[:, 0:2].norm(dim=-1) < 0.02
-    nxt = torch.where(lo & (c[:, 2] <= plan.goal[:, 2] + 0.004) & at, torch.full_like(phase, RELEASE), nxt)
-    nxt = torch.where(lo & (c[:, 2] <= plan.goal[:, 2] + 0.004) & ~at, torch.full_like(phase, APPROACH), nxt)  # fell
+    bottom = c[:, 2] <= plan.goal[:, 2] + 0.004
+    let_go = at if not PLACE else (gxy < PLACE_TOL) | (at & (n_in >= PLACE_WAIT))  # (MU_PLACE: corrected at the
+    nxt = torch.where(lo & bottom & let_go, torch.full_like(phase, RELEASE), nxt)   # bottom while near, then let go)
+    nxt = torch.where(lo & bottom & ~at, torch.full_like(phase, APPROACH), nxt)  # fell
     re = phase == RELEASE
     away = tips + cn * 0.02 + torch.tensor([0.0, 0.0, 0.02], device=tips.device)               # open, then up
     target = torch.where(re[:, None, None], away, target)
@@ -447,7 +457,8 @@ def controller(phase, n_in, plan, blk, tips, home, rest_z, stall=None, speed=Non
              torch.where(cl, (touching & use).float().sum(-1) * 0.01,                            # nearer the grip, more
              torch.where(li, c[:, 2],                                                            # fingers on, higher,
              torch.where(ca, -gap_goal.norm(dim=-1) - (TURN_W * left.abs() if TURN else 0.0),    # nearer the goal,
-             torch.where(lo, -(plan.goal[:, 2] - c[:, 2]).abs(), zero)))))                      # lower
+             torch.where(lo, -(plan.goal[:, 2] - c[:, 2]).abs() - (gxy if PLACE else 0.0), zero)))))   # lower (and
+                                                                                                 # nearer, MU_PLACE)
     return (tips + step).reshape(-1, 9), nxt, touching, metric
 
 
