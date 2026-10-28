@@ -10151,3 +10151,39 @@ seeds.
 **Predictions:** pushing +0.05 or more (G1L 0.437, the designed clip's G1 0.611); picking within ±0.02.
 If gate R holds, learned grips are under-practised, and longer practice (or play that chooses as the life does) is
 compared with the designed clip next. If not, the grip learner itself has to change.
+
+### 5.227 result: practice alone does not close the gap (gate R fails); play never refines a grip before one feels good (2026-10-28, box 81.166.173.12, port 11332)
+
+| development worlds (seeds 0–3) | pushing | picking |
+|---|---|---|
+| G1, the designed clip (seeds 0–2) | 0.611 | 0.361 |
+| G1L, learned grips, three life rounds | 0.437 | 0.129 |
+| G1L6, learned grips, six life rounds | 0.460 | 0.147 |
+
+- **Gate R fails:** G1L6 − G1L on pushing +0.024 [−0.004, +0.051] (lives resampled [−0.024, +0.078]), better in 2 of
+  4 seeds. The prediction (+0.05 or more) fails; picking +0.018 [−0.001, +0.038] (within ±0.02, as predicted).
+- Twice the practice closes a sixth of the gap to the designed clip (pushing −0.193 → −0.159).
+- **Why, from the code:** in grip play `GripMotor.babble` refines only grips that felt good (felt value above 0;
+  `best_near` reads `_good_tries`). Until one does, every try is a grip drawn from the whole range: play is a random
+  search, which is why its felt value never rises (OBS 5.227's −0.6 to −0.9). A grip that closed and slipped (−0.5),
+  or held a block that would not come up (0), is never tried again a little changed. The module's own description says
+  play refines "one near the best felt so far"; the code does so only once something has felt good.
+- The regenerated plays matched: life G1_s4 again loaded 1,599 felt lifts from play.
+
+### 5.228 Pre-registered: play that refines the best grip felt so far (2026-10-28, on the Mac; written before the run)
+
+**The change** (`MU_GRIP_REFINE=1`, `cw_motor.GripMotor.babble`; off by default, and off it is identical): in grip
+play, where no grip has felt good on blocks like this yet, MU refines the best it has felt here so far among the grips
+that closed on the block (felt above −1: it slipped, swung, or held but would not come up), best first, the kernel's
+nearness times how much better than −1 it felt. A grip that never closed or dropped stays a dead end; new grips are
+still drawn with chance EXPLORE. Nothing else changes: the life's tasks, the tests and the frozen motor gut at test.
+Babbling, then refining (von Hofsten 2004); a hill-climb from the least bad, not a random search.
+
+**The test** (`scripts/run_cw_grip_arm.sh`): G1Lr, the grown learned-grip life with the change (three life rounds, as
+G1L), seeds 0–3, everything else as G1L; tested on the development worlds of pushing and picking (the lockbox
+untouched). Beside the queue on the same box, at nice 10.
+
+**Gate F:** G1Lr above G1L on pushing, paired CI above zero, better in at least 3 of 4 seeds.
+**Predictions:** pushing +0.05 or more; the felt grip value in play rises across the play rounds (it was flat).
+If gate F holds, the learned-grip arms (PL, SL, PL_nogut) are re-run with the change before any claim about learned
+grips; the queue's pre-registered results (OBS 5.219) are reported as they are either way.
