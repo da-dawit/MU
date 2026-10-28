@@ -10276,8 +10276,9 @@ three life rounds (as G1L), seeds 0–3, the development worlds of pushing and p
 ### 5.231 Pre-registered: parts by situation, each finger's place, and enough proposals (2026-10-28, on the Mac; written before the run)
 
 **The change** (`MU_GRIP_PARTS=2`; `MU_GRIP_PARTS=1` stays OBS 5.230's exactly):
-- each finger's distance from its face's middle is a part of its own (three parts of six bins, not the farthest
-  finger's);
+- each finger's distance from its face's middle is a part of its own (three parts of six bins), beside the farthest
+  finger's (kept: with it alone gone, 64 draws found a face's middle in only 61% of proposals where only such grips
+  went well, `check_cw_grip_parts` h; with both, 90%);
 - the parts' table is kept for the two situations apart: a block its goal places, and one its goal holds in the air
   (the motor situation's own flag). Each situation's value of a part is shrunk to the part's value over both, as if
   two tries;

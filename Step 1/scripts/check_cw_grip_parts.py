@@ -4,7 +4,12 @@ a. off (the default): play and a task's new candidates draw grips exactly as bef
 b. on: the parts' table, grown try by try, equals one made from all tries at once, also after old tries are let go;
 c. on: where only grips near a face's middle went well, the grips proposed are near the middle far more often;
 d. a saved motor gut carries no cache, and the table comes back the same;
-e. on: 2,000 proposals after 20,000 tries take seconds, not minutes (the table grows, it is not remade).
+e. on: 2,000 proposals after 20,000 tries take seconds, not minutes (the table grows, it is not remade);
+MU_GRIP_PARTS=2 (OBS 5.231):
+f. the two situations' tables, grown try by try, equal ones made at once, also after old tries are let go;
+g. where a placed block went well near a face's middle and a block held in the air went well low, the grips proposed
+   differ by situation the same way;
+h. with 64 draws, the grips proposed are near a face's middle most of the time where only those went well.
 """
 import importlib
 import os
@@ -18,7 +23,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 
 def motor(parts):
-    os.environ["MU_GRIP_PARTS"] = "1" if parts else "0"
+    os.environ["MU_GRIP_PARTS"] = str(int(parts))
     from step1.external import cw_motor
     return importlib.reload(cw_motor)
 
@@ -95,5 +100,43 @@ for _ in range(2000):
 dt = time.time() - t0
 fast = dt < 15.0                                  # (a table remade at every try: minutes)
 print(f"e. on: 2,000 proposals and tries after 20,000 tries in {dt:.1f} s: {fast}"); ok &= fast
+CM = motor(2)
+def table2_from_scratch(CM, m):
+    nb = 7 + 7 * CM.PART_BINS; s_ = np.zeros((3, nb)); n = np.zeros((3, nb))
+    for x, th, v in m.tried:
+        k = 1 + int(x[3] > 0.5)
+        for j in CM.GripMotor.parts2(th):
+            s_[0, j] += v; n[0, j] += 1; s_[k, j] += v; n[k, j] += 1
+    return s_, n
+m = CM.GripMotor(); rng = np.random.default_rng(2)
+xp, xh = np.zeros(8), np.zeros(8); xp[3] = 1.0                   # a placed block; one held in the air
+low = lambda th: th["h"] < -0.2
+for i in range(600):
+    th = m.sample(rng); placed = i % 2 == 0
+    m.feel(xp if placed else xh, th, (1.0 if middle(th) else -1.0) if placed else (1.0 if low(th) else -1.0))
+s1, n1, _, _ = m._parts_table2(); s0, n0 = table2_from_scratch(CM, m)
+grown = np.allclose(s1, s0) and np.allclose(n1, n0)
+CM.CAP = 500
+for i in range(30):
+    th = m.sample(rng); m.feel(xp, th, 1.0 if middle(th) else -1.0)
+s2, n2, _, _ = m._parts_table2(); s3, n3 = table2_from_scratch(CM, m)
+trimmed = len(m.tried) == 500 and np.allclose(s2, s3) and np.allclose(n2, n3)
+print(f"f. two situations' tables grown try by try equal ones made at once ({grown}), after old tries went ({trimmed}): "
+      f"{grown and trimmed}"); ok &= grown and trimmed
+CM = motor(2)
+m = CM.GripMotor(); rng = np.random.default_rng(2)
+for i in range(600):
+    th = m.sample(rng); placed = i % 2 == 0
+    m.feel(xp if placed else xh, th, (1.0 if middle(th) else -1.0) if placed else (1.0 if low(th) else -1.0))
+pp = m.propose(rng, 300, CM.GripMotor.sample, xp); ph = m.propose(rng, 300, CM.GripMotor.sample, xh)
+mid_p, mid_h = np.mean([middle(g) for g in pp]), np.mean([middle(g) for g in ph])
+low_p, low_h = np.mean([low(g) for g in pp]), np.mean([low(g) for g in ph])
+apart = mid_p > mid_h + 0.2 and low_h > low_p + 0.2
+print(f"g. by situation: placed, near the middle {mid_p:.0%} (held {mid_h:.0%}); held, low {low_h:.0%} (placed {low_p:.0%}): "
+      f"{apart}"); ok &= apart
+m, x = taught(CM)
+on2 = np.mean([middle(g) for g in m.propose(np.random.default_rng(5), 300, CM.GripMotor.sample, x)])
+many = on2 > 0.7
+print(f"h. 64 draws: proposals near a face's middle {on2:.0%} (16 draws gave 48%): {many}"); ok &= many
 print("ALL PASS" if ok else "FAILED")
 sys.exit(0 if ok else 1)

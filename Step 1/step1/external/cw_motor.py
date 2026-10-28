@@ -77,12 +77,14 @@ REFINE = os.environ.get("MU_GRIP_REFINE", "0") == "1"   # in play, before any gr
                                    # like this: refine the best felt so far among those that closed on the block
                                    # (OBS 5.228). 0: a new grip each time until one feels good
 SPREAD = 0.3                       # a refinement changes each parameter by this share of its range (s.d.)
-PARTS = os.environ.get("MU_GRIP_PARTS", "0") == "1"   # the motor gut also learns what each part of a grip does
+PARTS = int(os.environ.get("MU_GRIP_PARTS", "0") or 0)   # the motor gut also learns what each part of a grip does
+                                   # (1: OBS 5.230; 2: OBS 5.231, by situation, each finger, 64 proposals)
                                    # (OBS 5.230): new grips are proposed by it, in play and in a task. 0: drawn blind
 PART_BINS = 6                      # each continuous part's range in this many bins
 PART_PRIOR = 2.0                   # a part's felt value is shrunk to the mean of all tries, as if this many more
 PART_BONUS = 0.3                   # a part little tried is worth this much more (falling as 1/sqrt(1 + tries))
 PART_DRAWS = 16                    # proposals drawn for each grip proposed (the best by the parts' value)
+PART_DRAWS2 = 64                   # (MU_GRIP_PARTS=2: a grip near a face's middle among them 86% of the time)
 BANDWIDTH = 0.5                    # the motor gut's felt space: grips this far apart feel alike
 NEW = 8                            # new grips among a task's candidates
 SURE = 1.0                         # felt mass at the gut's pick for it to choose alone (where its confidence is full)
@@ -203,7 +205,7 @@ class GripMotor:
         self.tried = []                    # (situation, grip, felt value)
 
     def __getstate__(self):
-        d = dict(self.__dict__); d.pop("_good", None); d.pop("_closed", None); d.pop("_parts", None)   # (no caches)
+        d = dict(self.__dict__); [d.pop(c, None) for c in ("_good", "_closed", "_parts", "_parts2")]   # (no caches)
         return d
 
     def __len__(self):
@@ -285,6 +287,32 @@ class GripMotor:
                 b(float(th["h"]), HFRAC, off + PART_BINS), b(float(th["depth"]), DEPTH, off + 2 * PART_BINS),
                 b(float(th["rate"]), RATE, off + 3 * PART_BINS)]
 
+    @staticmethod
+    def parts2(th):
+        """MU_GRIP_PARTS=2's parts (10 indices into 49 bins): as parts' (the farthest finger's distance from its
+        face's middle among them: all fingers near the middle), and each finger's distance a part of its own too."""
+        def b(v, r, k):
+            return k + int(np.clip((v - r[0]) / (r[1] - r[0]) * PART_BINS, 0, PART_BINS - 1))
+        lat = np.abs(np.asarray(th["lat"], float)); B = PART_BINS
+        return [int(th["pair"]), 3 + int(th["third"]), 5 + int(th["axis"]), b(float(lat.max()), (0.0, LAT[1]), 7)] \
+            + [b(float(lat[f]), (0.0, LAT[1]), 7 + (1 + f) * B) for f in range(3)] \
+            + [b(float(th["h"]), HFRAC, 7 + 4 * B), b(float(th["depth"]), DEPTH, 7 + 5 * B), b(float(th["rate"]), RATE, 7 + 6 * B)]
+
+    def _parts_table2(self):
+        """MU_GRIP_PARTS=2's table: each part's sums and counts over all tries and for the two situations apart (the
+        goal places the block: the motor situation's flag x[3]; or holds it in the air), grown with each try."""
+        N = len(self.tried); g = getattr(self, "_parts2", None); nb = 7 + 7 * PART_BINS
+        if g is None or g[2] > N or (N and g[3] is not self.tried[0]):
+            g = [np.zeros((3, nb)), np.zeros((3, nb)), 0, None, np.zeros(3), np.zeros(3)]
+        s_, n, k, _, tot, cnt = g
+        for x, th, v in self.tried[k:]:
+            key = 1 + int(float(x[3]) > 0.5)
+            for j in self.parts2(th):
+                s_[0, j] += v; n[0, j] += 1; s_[key, j] += v; n[key, j] += 1
+            tot[0] += v; cnt[0] += 1; tot[key] += v; cnt[key] += 1
+        self._parts2 = [s_, n, N, self.tried[0] if N else None, tot, cnt]
+        return s_, n, tot, cnt
+
     def _parts_table(self):
         """Each part's felt value (its tries' mean, shrunk to all tries' mean by PART_PRIOR, less that mean) and how
         often it was tried. The sums grow with each new try (from the start again once old tries were let go)."""
@@ -300,19 +328,28 @@ class GripMotor:
         m = tot / N if N else 0.0
         return (s_ + PART_PRIOR * m) / (n + PART_PRIOR) - m, n
 
-    def parts_value(self, ths, bonus=PART_BONUS):
+    def parts_value(self, ths, bonus=PART_BONUS, x=None):
         """How good each grip should be by what its parts have felt like (summed), and how much it would teach: a
-        part little tried is worth `bonus` more (as 1/sqrt(1 + its tries))."""
-        w, n = self._parts_table()
-        J = np.array([self.parts(th) for th in ths])
-        return w[J].sum(1) + bonus * (1.0 / np.sqrt(1.0 + n[J])).mean(1)
+        part little tried is worth `bonus` more (as 1/sqrt(1 + its tries)). MU_GRIP_PARTS=2: in situation x's own
+        table (a placed block, or one held in the air), each part's value shrunk to its value over both."""
+        if PARTS != 2:
+            w, n = self._parts_table()
+            J = np.array([self.parts(th) for th in ths])
+            return w[J].sum(1) + bonus * (1.0 / np.sqrt(1.0 + n[J])).mean(1)
+        s_, n, tot, cnt = self._parts_table2()
+        m = tot[0] / max(cnt[0], 1.0); pooled = (s_[0] + PART_PRIOR * m) / (n[0] + PART_PRIOR)
+        key = 0 if x is None else 1 + int(float(x[3]) > 0.5)
+        w = (s_[key] + PART_PRIOR * pooled) / (n[key] + PART_PRIOR) - m if key else pooled - m
+        J = np.array([self.parts2(th) for th in ths])
+        return w[J].sum(1) + bonus * (1.0 / np.sqrt(1.0 + n[key][J])).mean(1)
 
-    def propose(self, rng, k, make):
-        """k proposals made by `make(rng)`, each the best of PART_DRAWS drawn, by the parts' value."""
-        out = []
+    def propose(self, rng, k, make, x=None):
+        """k proposals made by `make(rng)`, each the best of PART_DRAWS drawn (PART_DRAWS2 with MU_GRIP_PARTS=2), by
+        the parts' value (in situation x)."""
+        out = []; draws = PART_DRAWS2 if PARTS == 2 else PART_DRAWS
         for _ in range(k):
-            c = [make(rng) for _ in range(PART_DRAWS)]
-            out.append(c[int(np.argmax(self.parts_value(c)))])
+            c = [make(rng) for _ in range(draws)]
+            out.append(c[int(np.argmax(self.parts_value(c, x=x)))])
         return out
 
     def babble(self, x, rng, explore=EXPLORE):
@@ -322,9 +359,9 @@ class GripMotor:
         if not best and REFINE:
             best = self.best_felt_near(x, n=3)
         if not best or rng.random() < explore:
-            return self.propose(rng, 1, self.sample)[0] if PARTS and self.tried else self.sample(rng)
+            return self.propose(rng, 1, self.sample, x)[0] if PARTS and self.tried else self.sample(rng)
         if PARTS and self.tried:
-            return self.propose(rng, 1, lambda r: self.perturb(best[int(r.integers(len(best)))], r))[0]
+            return self.propose(rng, 1, lambda r: self.perturb(best[int(r.integers(len(best)))], r), x)[0]
         return self.perturb(best[int(rng.integers(len(best)))], rng)
 
     def value(self, x, ths, with_mass=False):
@@ -337,7 +374,7 @@ class GripMotor:
         """A task's candidate grips (Motor.choose's): the remembered, the best felt near and two of them changed a
         little, and new ones."""
         cands = [dict(th) for th in remembered if th is not None] + self.best_near(x, n=4)
-        fresh = self.propose(rng, new, self.sample) if PARTS and self.tried else [self.sample(rng) for _ in range(new)]
+        fresh = self.propose(rng, new, self.sample, x) if PARTS and self.tried else [self.sample(rng) for _ in range(new)]
         return cands + [self.perturb(c, rng, s=0.15) for c in cands[:2]] + fresh
 
     def choose(self, x, rng, remembered=(), new=NEW, lesion=False):
