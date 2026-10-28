@@ -10513,3 +10513,24 @@ unchanged.
 worlds of pushing and picking, paired with their own tests (`run_cw_turn_test.sh`, TURN=0, TAG=PN).
 **Gate N:** P_nudge above P on pushing, paired CI above zero, better in at least 4 of 5 lives.
 **Predictions:** pushing +0.03 or more; the median end distance below 0.5 cm; picking within ±0.02.
+
+### 5.239 Pre-registered: the felt weight held — picking's goal in the air is held as the task (2026-10-28, on the Mac; written before the run)
+
+**Why** (OBS 5.232's designed-clip children P on picking's development worlds): MU lifts the block in every world
+of P0–P4 (to about 12 cm) and comes within about 1 cm of the goal, yet P0 ends at full success in only 31% of its
+episodes and the block is borne a median of 116 of the episode's 250 steps. OBS 5.156 diagnosed it: a goal in the air,
+once reached, looks like a stall; after 40 steps MU grows frustrated, thinks again, finds its subgoal met, goes idle
+and stops squeezing. The fix built then, `hold_i` (the borne block's weight felt and made up for online, and holding a
+goal in the air counted as the task), was never measured: every queue since ran MU-3 v8's habit (`--hold_i 0
+--tilt_grip 0`), and the A/B that was to decide it (stage H, `pick_habit5.py`) never ran.
+
+**The test** (`run_cw_turn_test.sh` with `TEST_ARGS`; the lives unchanged, the habit given at test): OBS 5.219's
+designed-clip children P, five lives, the development worlds of pushing and picking:
+- P_hold: `--hold_i 0.3`;
+- P_both: `--hold_i 0.3 --tilt_grip 1` (a held block twisting more than 20° off level squeezed 1 mm harder).
+
+**Gate H** (`pick_habit5.py`'s rule, fixed on 2026-10-19 before any of these runs): an arm is eligible if, over every
+(task, protocol) cell, it gains at least 0.02 on average against P and loses no more than 0.02 on either task's P0;
+the eligible arm with the largest gain is chosen, with none eligible, v8. For a claim in the paper, the chosen arm on
+picking also needs its paired CI above zero, better in at least 4 of 5 lives.
+**Predictions:** P_hold picking +0.05 or more, the block borne longer; pushing within ±0.02.
