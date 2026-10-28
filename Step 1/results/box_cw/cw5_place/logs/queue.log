@@ -1,0 +1,22 @@
+08:42:31 P with MU_TURN=0 MU_PLACE=1 (tag PP), seeds 0 1 2 3 4, 3 at once
+08:42:31 started test_PP_pushing_s0
+08:42:31 started test_PP_pushing_s2
+08:42:31 started test_PP_pushing_s1
+08:47:03 test_PP_pushing_s0 done
+08:47:03 started test_PP_pushing_s3
+08:48:06 test_PP_pushing_s1 done
+08:48:06 started test_PP_pushing_s4
+08:48:23 test_PP_pushing_s2 done
+08:48:23 started test_PP_picking_s0
+08:53:07 test_PP_pushing_s4 done
+08:53:07 started test_PP_picking_s1
+08:53:15 test_PP_pushing_s3 done
+08:53:15 started test_PP_picking_s2
+08:53:17 test_PP_picking_s0 done
+08:53:17 started test_PP_picking_s3
+08:57:51 test_PP_picking_s1 done
+08:57:51 started test_PP_picking_s4
+09:01:17 test_PP_picking_s3 done
+09:01:27 test_PP_picking_s2 done
+09:04:00 test_PP_picking_s4 done
+09:04:00 all done

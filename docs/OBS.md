@@ -10458,3 +10458,16 @@ development worlds of pushing and picking, paired with their own tests (the turn
 **Gate PL:** P_place above P on pushing, paired CI above zero, better in at least 4 of 5 lives.
 **Predictions:** pushing +0.02 or more, with full success up on P0–P5; the median distance at the end below 0.4 cm;
 attempts within 0.3 of P's; picking within ±0.02 (a goal held in the air is not let go).
+
+### 5.237 result: placing more exactly helps a little, not enough (gate PL fails) (2026-10-28, box 81.166.173.12, port 11332)
+
+- **Gate PL fails:** P_place − P on pushing +0.013 [−0.002, +0.028] (lives resampled [−0.006, +0.034]), better in 4 of
+  5 lives (P 0.676, P_place 0.690). Most on P1, P2, P4, P9 (+0.04 to +0.07); P10 −0.07.
+- **Predictions:** +0.02 fails (+0.013); the median end distance below 0.4 cm fails (0.91 → 0.75 cm); attempts within
+  0.3 fails the other way (2.79 → 2.19: placed better, fewer retries); picking within ±0.02 holds (−0.001).
+- Held at the bottom, the block is not brought within 4 mm before the 40 steps run out: the fingers' correction does
+  not slide a resting block that finely.
+- **Where this leaves CausalWorld's pushing:** with the designed clip MU is 0.70 on the lockbox against the published
+  0.80. Neither turning (OBS 5.234–5.236) nor placing more exactly closes it. What is missing is fine control of a
+  held block (turning it in the hand, sliding it the last millimetres), a motor skill to be learned in play as grips
+  now are, not a designed rule.
