@@ -10,7 +10,7 @@ DST=results/box_mw; mkdir -p $DST/box5 $DST/ml10 $DST/baselines_fair
 pull() {
   for d in box5 ml10; do
     rsync -az -e "$SSH" --include '*/' --include '*.txt' --include '*.log' --include '*.json' --include '*.ok' --include '*.failed' \
-          --include 'minds/G*.pkl' --include 'minds/P_rel*.pkl' --include 'minds/*10_s*.pkl' --include 'models/**.pt' \
+          --include 'minds/*.pkl' --include 'models/**.pt' \
           --exclude 'data/***' --exclude '*' "root@$IP:~/igen_q/Step\ 1/results/$d/" "$DST/$d/" 2>/dev/null
     rsync -az -e "$SSH" "root@$IP:~/igen_q/Step\ 1/results/${d}_queue.log" "$DST/$d/" 2>/dev/null
   done
