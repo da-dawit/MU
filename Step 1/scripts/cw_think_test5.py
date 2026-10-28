@@ -53,13 +53,17 @@ EPISODE = {"pushing": 250, "picking": 250, "pick_and_place": 500, "stacking2": 5
 # CausalWorld's own episode length per task at 25 Hz (skip_frame 10), read from each task's default (2026-10-19,
 # results/cw_think5/episode_lengths.txt): the time the published agents had. Other tasks: 250 steps.
 LOCKBOX, LOCKBOX_D = 9_000_000, 9_500_000             # the lockbox worlds' seeds start here (see the docstring)
+LOCK_FROM = int(os.environ.get("CW_LOCK_FROM", "0"))   # a fresh lockbox: its worlds from the j-th on (OBS 5.233: 50,
+                                                       # never touched; 0: the lockbox of OBS 5.219)
 
 
 def world_seeds(pr, n, lockbox=False):
-    """The numpy seeds of a protocol's (or a D-world's) first n test worlds: development, or the lockbox."""
+    """The numpy seeds of a protocol's (or a D-world's) first n test worlds: development, or the lockbox (from its
+    LOCK_FROM-th world on)."""
+    j0 = LOCK_FROM if lockbox else 0
     if pr in T.PROTOCOLS:
-        return [(LOCKBOX if lockbox else 0) + 10_000 * T.PROTOCOLS.index(pr) + j for j in range(n)]
-    return [(LOCKBOX_D if lockbox else 3_000_000) + 1_000 * T.GOALS.index(pr) + j for j in range(n)]
+        return [(LOCKBOX if lockbox else 0) + 10_000 * T.PROTOCOLS.index(pr) + j for j in range(j0, j0 + n)]
+    return [(LOCKBOX_D if lockbox else 3_000_000) + 1_000 * T.GOALS.index(pr) + j for j in range(j0, j0 + n)]
 
 
 def gut_mind(life, wm, hand, mem, E, device="cpu", lesion=None, task="", hold_i=None, tilt_grip=None, grip="", **kw):

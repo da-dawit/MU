@@ -10338,3 +10338,24 @@ regenerated from their seeds). `results/box_cw/cw5_gut_r/reports/report.txt`.
   unseen protocols).
 - The learned-grip arms here used the old grip learner. OBS 5.231's learner closes most of the gap to the clip on
   the development worlds; it has not been measured on the lockbox.
+
+### 5.233 Pre-registered: CausalWorld's learned-grip arms again, with the grip learner that learns parts, on a fresh lockbox (2026-10-28, on the Mac; written before the run)
+
+**The run** (`run_queue_cw5_gut.sh`, GRIPS=learned, CW_OUT=cw5_gut2, `MU_GRIP_PARTS=2` for every life and test):
+OBS 5.219's learned-grip arms, five seeds, everything else as there: G1L (grown), PL (the child it teaches and
+shows how), PL_nogut (PL, the gut lesioned at test), SL (the child alone); the development worlds of pushing and
+picking; PL and G1L on the lockbox.
+- **A fresh lockbox:** worlds 50–99 of each protocol (`CW_LOCK_FROM=50`; seeds 9,000,050+), never touched. Worlds
+  0–49 were OBS 5.219's lockbox.
+- Reused, not rerun: each seed's models (OBS 5.219's), and for seeds 0–3 the grown lives and their development tests
+  of OBS 5.231 (G1Lp2: the same command, seeds, worlds and models, the plays regenerated from their seeds). Seed 4's
+  grown life, every child life and every other test run here.
+
+**Proven if** (OBS 5.219's criteria, unchanged):
+1. the parent: PL above SL, paired CI above zero, at least 4 of 5 seeds;
+2. the gut: PL above PL_nogut, likewise;
+3. pushing: PL on the lockbox at least the published oracle (0.804), its CI above SAC (0.723).
+
+**Predictions:** 1 and 2 hold on pushing (+0.02 or more each), as with the old learner; picking within ±0.02 for
+both; 3 fails (PL about 0.60–0.70: the designed clip reached 0.697); learned grips within −0.05 of the designed clip
+on pushing's development worlds (PL against P).

@@ -52,7 +52,8 @@
 # (KEEP_PLAYS=1 keeps them).
 # Overrides (rehearsal): SEEDS, ROUNDS, WORKERS, FINAL, LOCK, TASKS, LIFE_TASKS, PLAY_EP, PLAY_EP2, CHILD_EP, CHILD_EP2,
 # MODEL_STEPS, HABIT, HEADLINE, HEADLINE_L, HARD, GRIPS, GRIP_PLAY, CHILD_GRIP_PLAY, PLAY_TASKS, JOBS, LIFE_JOBS,
-# MODEL_JOBS, NEED_GB, RAMP, IDLE, PY, CWPY, NO_WB, NO_SMOKE.
+# MODEL_JOBS, NEED_GB, RAMP, IDLE, PY, CWPY, NO_WB, NO_SMOKE; CW_OUT (the results folder under results/, default
+# cw5_gut; OBS 5.233: cw5_gut2).
 #   bash scripts/run_queue_cw5_gut.sh            (on the box, from "Step 1")
 set -u
 cd "$(dirname "$0")/.."
@@ -68,11 +69,11 @@ HEADLINE_L=${HEADLINE_L:-"PL G1L"}
 J=${JOBS:-4}; LJ=${LIFE_JOBS:-2}; MJ=${MODEL_JOBS:-2}; NEED=${NEED_GB:-40}; RAMP=${RAMP:-30}; IDLE=${IDLE:-10}
 BENCH=pushing,picking,stacking2,pick_and_place; OTHER=towers,general,creative_stacked_blocks; ALL7=$BENCH,$OTHER
 PROT=P0,P1,P2,P3,P4,P5,P6,P7,P8,P9,P10,P11
-R=results; G=$R/cw5_gut; PD=$G/play; MO=$G/models; LV=$G/lives; TS=$G/tests; RP=$G/reports; LG=$G/logs; MK=$G/marks
+R=results; CO=${CW_OUT:-cw5_gut}; G=$R/$CO; PD=$G/play; MO=$G/models; LV=$G/lives; TS=$G/tests; RP=$G/reports; LG=$G/logs; MK=$G/marks
 SM=$G/smoke
 mkdir -p $PD $MO $LV $TS $RP $LG $MK $SM
 log() { echo "$(date -u +%H:%M:%S) $*" >> $LG/queue.log; }
-mark() { touch "$R/cw5_gut_stage_$1.done"; log "stage $1 done"; }
+mark() { touch "$R/${CO}_stage_$1.done"; log "stage $1 done"; }
 n_lt=$(echo $LIFE_TASKS | tr , '\n' | grep -c .); n_pt=$(echo $PLAY_TASKS | tr , '\n' | grep -c .)
 GPMAX=$GP; [ $CGP -gt $GPMAX ] && GPMAX=$CGP                # each life's worlds within its half of its 10,000 seeds
 if [ $(((ROUNDS * n_lt + GPMAX * n_pt) * W)) -gt 5000 ] || [ $((PE * 64)) -gt 10000 ] || [ $((CE * 64)) -gt 10000 ]; then
@@ -94,8 +95,8 @@ $PY -c "import torch; assert torch.cuda.is_available()" 2>/dev/null || log "no G
 { echo "nproc $(nproc 2>/dev/null)"; cat /sys/fs/cgroup/cpu.max 2>/dev/null; lscpu 2>/dev/null | grep -E "Model name|MHz"
   free -g 2>/dev/null | sed -n 2p; cat /sys/fs/cgroup/memory.max 2>/dev/null; } >> $LG/cw_setup.log
 rm -f $MK/*.failed $MK/*.run $MK/STOP                       # a restart tries every failure again
-[ "${NO_WB:-0}" = 1 ] || pgrep -f "wb_stream.py --name cw5_gut" > /dev/null || \
-  ( $PY scripts/wb_stream.py --name cw5_gut --until $R/cw5_gut_stage_ALL.done $MO $LV $TS $RP $LG $SM > $LG/wb_stream.txt 2>&1 & )
+[ "${NO_WB:-0}" = 1 ] || pgrep -f "wb_stream.py --name $CO " > /dev/null || \
+  ( $PY scripts/wb_stream.py --name $CO --until $R/${CO}_stage_ALL.done $MO $LV $TS $RP $LG $SM > $LG/wb_stream.txt 2>&1 & )
 mark setup
 
 # ---- the pool: each job once its dependencies are done, as the load allows
