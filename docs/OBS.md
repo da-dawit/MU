@@ -10252,3 +10252,42 @@ three life rounds (as G1L), seeds 0–3, the development worlds of pushing and p
 - So refining whole grips does not find where good grips lie, with three steps or eleven. This is what OBS 5.230
   predicts: in eleven dimensions a refinement of a bad grip is rarely near a good one, while what makes a grip good
   lies in its parts one by one. OBS 5.230 (G1Lp) is running.
+
+### 5.230 result: the parts help, and play learns for the first time, but not in 3 of 4 seeds (gate P fails) (2026-10-28, box 81.166.173.12, port 11332)
+
+| development worlds (seeds 0–3) | pushing | picking |
+|---|---|---|
+| G1, the designed clip | 0.615 | 0.326 |
+| G1L, learned grips | 0.437 | 0.129 |
+| G1Lp, the motor gut learns each part | **0.501** | **0.172** |
+
+- **Gate P fails:** pushing +0.065 [+0.031, +0.100] (lives resampled [−0.099, +0.240]), better in 2 of 4 seeds (s1
+  +0.323, s2 +0.125; s0 −0.092, s3 −0.098). The predicted +0.05 holds in the mean.
+- **Picking** +0.043 [+0.018, +0.068], better in 3 of 4 seeds (0.129 → 0.172).
+- **Play learns for the first time:** its felt grip value rises in every seed (pushing s1 −0.69 → −0.50 → −0.25, s3
+  −0.80 → −0.62 → −0.40), where without the parts it stayed flat. Good grips over the life: 5.0 → 8.5% (s0), 9.2 →
+  15.0% (s1), 4.8 → 9.6% (s3), 11.2 → 9.9% (s2): prediction 2 (above G1L's in every seed) fails in s2.
+- **What it learned, and what not:** the third finger falls from 33–64% of grips to 19–32%, the worse pair of faces
+  from 28–43% to 6–15%. Pressing near a face's middle, the strongest part of all, rises only from 9–14% to 12–16%: a
+  grip drawn blind is near the middle 3% of the time, so the best of 16 seldom has one to choose. And the parts are
+  pooled over two different situations: a block to be set down (13–27% good grips) and one to be held in the air
+  (1–3%).
+
+### 5.231 Pre-registered: parts by situation, each finger's place, and enough proposals (2026-10-28, on the Mac; written before the run)
+
+**The change** (`MU_GRIP_PARTS=2`; `MU_GRIP_PARTS=1` stays OBS 5.230's exactly):
+- each finger's distance from its face's middle is a part of its own (three parts of six bins, not the farthest
+  finger's);
+- the parts' table is kept for the two situations apart: a block its goal places, and one its goal holds in the air
+  (the motor situation's own flag). Each situation's value of a part is shrunk to the part's value over both, as if
+  two tries;
+- each proposal is the best of 64 drawn, not 16 (a grip near a face's middle is then among them 86% of the time where
+  it is 3% of grips drawn blind).
+Everything else as OBS 5.230 (the bonus, the prior, play and a task's new candidates; the rest unchanged).
+
+**The test:** G1Lp2, as G1Lp with the change, seeds 0–3, the development worlds of pushing and picking, the lockbox
+untouched (`scripts/run_cw_grip_arm.sh`, ARM=G1Lp2).
+
+**Gate P2:** G1Lp2 above G1L on pushing, paired CI above zero, better in at least 3 of 4 seeds.
+**Predictions:** pushing at least G1Lp's (+0.065); grips near a face's middle at least twice G1L's share in every
+seed; picking above G1L in at least 3 of 4.
