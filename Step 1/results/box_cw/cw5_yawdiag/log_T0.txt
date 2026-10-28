@@ -1,0 +1,7 @@
+08:38:21 memory: 527 felt lifts from results/cw5_gut/lives/P_s0/felt_memory.pkl
+08:38:21 memory: 527 felt lifts in all; best rose 27 cm
+08:38:22 MU-3 with the stories and the gut grown in results/cw5_gut/lives/P_s0 (1174 stories, 20000 felt instances, 3 rounds), frozen; lesions none; hold_i 0.0, tilt_grip False; grip designed
+08:38:33 pushing think P0  : last fs 0.993 | lifted 100%, highest 1.1 cm (median), held 3 cm up 0 steps, nearest the goal 0.4 cm | first try met 100% of 20 | attempts 1.0 | {'lift-off': 20} | the gut alone 0/20 | 11s
+08:38:48 pushing think P5  : last fs 0.952 | lifted 65%, highest 0.7 cm (median), held 3 cm up 0 steps, nearest the goal 0.3 cm | first try met 100% of 19 | attempts 1.2 | {'lift-off': 13, 'slip': 3, 'stuck': 4} | the gut alone 0/25 | 15s
+08:39:21 pushing think P10 : last fs 0.742 | lifted 50%, highest 0.5 cm (median), held 3 cm up 0 steps, nearest the goal 0.8 cm | first try met 94% of 18 | attempts 2.2 | {'slip': 4, 'stuck': 15, 'lift-off': 10, 'drop': 1, 'tilt': 28} | the gut alone 0/44 | 33s
+08:39:21 pushing think: mean last fs 0.896 over 3

@@ -10415,3 +10415,27 @@ picking, paired with their own tests).
   holds (−0.008).
 - A diagnosis follows, before any third turn: how each block ends turned against its goal, with and without the turn
   (`CW_YAW_LOG=1` in `cw_think_test5.py`: recorded only).
+
+### 5.236 Why the turn did not help: P0 and P5 never turn their goals, and the fingers do not turn a held block (2026-10-28, box 81.166.173.12, port 11332)
+
+A diagnosis (`CW_YAW_LOG=1`, recorded only): P_s0 on pushing's P0, P5 and P10, 20 worlds each, without the turn and
+with `MU_TURN=2`. Per world, at the episode's end: the goal's yaw and the block's error against it (its top's
+symmetry counted), how wide the block's axis-aligned box is against the goal's ("cover", ≥ 1 covers it), and the
+distance (`results/box_cw/cw5_yawdiag`).
+
+| | goal yaw | error, without → with | cover, without → with | full success, without → with |
+|---|---|---|---|---|
+| P0 | always 0° | 10.2° → 5.2° | 1.16 → 1.08 | 80% → 25% |
+| P5 | always 0° | 10.4° → 4.8° | 1.16 → 1.08 | 55% → 40% |
+| P10 | mean 32°, up to 89° | 26.4° → 25.2° | 0.93 → 0.94 | 5% → 15% |
+
+- **Where no turn is needed, the turn costs.** MU's blocks end about 10° off square from carrying. Under an
+  axis-aligned overlap, a block turned a little has a wider box and covers its goal even a few millimetres off
+  centre. Squared to the goal, it covers it only when exactly placed.
+- **Where a turn is needed, MU does not make it.** Going round the block's centre with the fingertips' targets barely
+  turns a held cube (P10: 26.4° → 25.2° from goals turned up to 89°).
+- So pushing's lost overlap on goals that are turned (P10's 5% at full success) needs a way to turn a block in the
+  hand that MU does not have: a motor skill of its own, to be learned in play as grips now are (OBS 5.230–5.231),
+  not a designed rule. P5's misses on the lockbox (4% at full success) are not about turned goals: its goals are
+  never turned.
+- No third turn is tried. `MU_TURN` stays off.
