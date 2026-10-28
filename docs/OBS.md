@@ -10187,3 +10187,31 @@ untouched). Beside the queue on the same box, at nice 10.
 **Predictions:** pushing +0.05 or more; the felt grip value in play rises across the play rounds (it was flat).
 If gate F holds, the learned-grip arms (PL, SL, PL_nogut) are re-run with the change before any claim about learned
 grips; the queue's pre-registered results (OBS 5.219) are reported as they are either way.
+
+### 5.228 result: refining in play helps a little, not enough (gate F fails); play has only two steps to refine in (2026-10-28, box 81.166.173.12, port 11332)
+
+| development worlds (seeds 0–3) | pushing | picking |
+|---|---|---|
+| G1, the designed clip | 0.615 | 0.326 |
+| G1L, learned grips | 0.437 | 0.129 |
+| G1L6, six life rounds (5.227) | 0.460 | 0.147 |
+| G1Lr, play refines the best felt so far | 0.471 | 0.122 |
+
+- **Gate F fails:** G1Lr − G1L on pushing +0.034 [+0.004, +0.065] (lives resampled [−0.017, +0.093]), better in 2 of 4
+  seeds (s1 +0.050, s2 +0.107; s0 −0.014, s3 −0.007). Picking −0.007 [−0.028, +0.014].
+- **Prediction 2 fails too:** play's felt grip value is still flat (s1 −0.72 → −0.60 → −0.62, s3 −0.78 → −0.75 →
+  −0.78), as without the change.
+- **Why:** each play round is 64 robots at once, and the motor gut learns from a round only after it. Three rounds
+  give a hill-climb two steps. The change refines from the best felt so far, but there is almost no "so far".
+
+### 5.229 Pre-registered: refining with room to refine — twelve play rounds (2026-10-28, on the Mac; written before the run)
+
+**The test** (`scripts/run_cw_grip_arm.sh`, ARM=G1Lq): G1Lq, the grown learned-grip life with `MU_GRIP_REFINE=1` and
+twelve grip-play rounds instead of three (`--grip_play 12`: eleven steps to refine in; a round's 64 robots as before,
+1,920 worlds a life, within its half of its seeds); everything else as G1L (three life rounds). Seeds 0–3, the
+development worlds of pushing and picking, the lockbox untouched; beside the queue, at nice 10.
+
+**Gate Q:** G1Lq above G1L on pushing, paired CI above zero, better in at least 3 of 4 seeds.
+**Predictions:** play's felt grip value rises: the mean of its last three rounds above its first three by 0.1 or
+more in at least 3 of 4 seeds (the mechanism); pushing +0.05 or more. Confounded by design with more play (four times
+the grip tries): if gate Q holds, the next test separates the two (the same tries in fewer robots a round).
