@@ -2263,3 +2263,26 @@ success felt like in practice). Meta-World is exact: the same motions from the s
    - If neither pays, the paper says so: isomorphic thinking was built and measured, and bought nothing on Meta-World.
 4. **One box run for 1, 2a and the rest of box4** (ablations, generations, PJR_noan): a GPU and at least 128 CPUs.
    CausalWorld follows once its code is built and rehearsed.
+
+## ADR-E76 — CausalWorld's fine control is learned, as grips now are; designed rules only where they mirror innate control (2026-10-28)
+
+**Context:** OBS 5.223–5.238.
+- Proof 2 fails on its headline: the designed clip reaches 0.697 on pushing's lockbox, learned grips 0.528, against
+  the published 0.804 (OBS 5.232, 5.233).
+- The grip learner was fixed by letting the motor gut learn what each part of a grip does (`MU_GRIP_PARTS=2`: pushing
+  0.437 → 0.583 on the development worlds; with it the gut buys +0.163 in 5 of 5 lives). More practice, refining whole
+  grips and more play rounds did not help (OBS 5.227–5.229).
+- Designed fine-control rules did not help: turning the block to the goal's yaw (−0.099, then −0.010; the fingers
+  cannot turn a held cube, and squaring a block loses the axis-aligned overlap's margin), placing within 4 mm (+0.013,
+  CI touching zero).
+
+**Decision:**
+1. What pushing still lacks (sliding a held block the last millimetres, turning it in the hand) is to be learned in
+   play, with felt values over the parts of the movement, as grips now are, not designed.
+2. A designed rule is tried only where it is the body's innate control (the lift's VIGOR: effort grows while a block
+   will not rise). `MU_NUDGE` (the push grows while a block will not slide) is that rule for the last millimetres
+   (OBS 5.238), and the last designed rule tried.
+3. Every CausalWorld change keeps the pre-registration: development worlds first, the lockbox only for a declared
+   headline, on worlds never touched (`CW_LOCK_FROM`).
+4. Meta-World's one weak task, box-close (0.05; 0.25 with schemas), is diagnosed from traces before any change: MU's
+   belief of the lid's goal is 35 cm off, and its "onto" jump seldom finds the box.
