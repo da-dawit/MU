@@ -235,7 +235,8 @@ for g in $GRIP_ORDER; do              # the lives: a grip's lives across the see
   for s in $SEEDS; do             # its parent
     for arm in $(arms_of $g); do
       case $arm in
-        G1|G1L) job life_${arm}_s$s life "models_s$s $SMOKE" "$(life_cmd $arm $s)";;
+        G1|G1L) job life_${arm}_s$s life "models_s$s play_G_s$s $SMOKE" "$(life_cmd $arm $s)";;   # (it reads
+                                   # the grown play itself: on a resume the play is redone after its models)
         S|SL)   job life_${arm}_s$s life "models_s$s play_C_s$s $SMOKE" "$(life_cmd $arm $s)";;
         P)      job life_P_s$s life "models_s$s play_C_s$s life_G1_s$s $SMOKE" "$(life_cmd P $s)";;
         PL)     job life_PL_s$s life "models_s$s play_C_s$s life_G1L_s$s $SMOKE" "$(life_cmd PL $s)";;
