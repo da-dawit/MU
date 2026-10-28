@@ -16,29 +16,30 @@ positions; P11, everything unseen). One episode of each, the first of its protoc
 Predictions are written down before every run, and every result, pass or fail, is logged in
 [`docs/OBS.md`](docs/OBS.md).
 
-### Pushing: above the published agents, most of all in unfamiliar worlds
+### CausalWorld: below the published agents once training is fair
 
-![CausalWorld pushing on its 12 evaluation protocols](figures/causalworld_life/pushing_protocols.png)
+Measured as pre-registered (`docs/OBS.md` 5.218–5.219, 5.232):
+- **The setup:** five lives, each with its own play in the training space only, its own models and a parent. The
+  headline is on a lockbox of worlds never used in development.
+- **Pushing:** MU with the designed grip scores **0.697** [0.686, 0.708]. The best published agent per protocol scores
+  0.804, and SAC, the best single agent, 0.723.
+- **Picking:** MU scores 0.318, against 0.626. MU is above the published agents on 4 of the 12 protocols, all of them
+  outside their training distribution.
+- **An earlier number withdrawn:** 0.892 on pushing came from an earlier mind whose play saw the held-out physics and
+  whose test worlds were also its development worlds (ADR-E75).
 
-Mean final fractional success over CausalWorld's 12 pushing protocols, 100 episodes each:
+**What holds there:**
+- A child taught by a grown parent beats that parent: +0.068 [+0.047, +0.090], 4 of 5 lives.
+- With grips MU learns itself, the gut buys +0.072 and the parent, by showing how, +0.058, each in 4 of 5 lives.
 
-| agent | all 12 protocols | space B (values never seen in training) |
-|---|---|---|
-| **MU** | **0.892** (95% CI 0.881–0.902) | **0.792** |
-| best published agent, chosen separately for each protocol | 0.804 | 0.490 |
-| SAC, the best single published agent | 0.723 | 0.490 |
+**What failed:** the pre-registered headline, learned grips on the lockbox at the published best (0.804). They scored
+0.467.
 
-- **Margins.** MU's largest margins over the best published agent come where the world is least familiar: +0.43,
-  +0.33, +0.28 and +0.18 on P6, P8, P9 and P11.
-- **Data.** MU learned from about 7.8 hours of simulated robot experience per task (704k transitions), in one life
-  spent learning both pushing and picking. The published SAC agents trained on 10M steps, and PPO on 100M.
-- **No policy trained on a reward.** MU learns how its body and the world move, and plans toward the goal in
-  imagination.
-
-### Picking: not solved
-
-MU averages 0.065 on picking, against 0.626 for the best published agent per protocol. Its model predicts what lifting
-does, but it cannot yet keep a cube in its grip while lifting. This is the main open problem.
+**Learning to grip:** the grip learner valued a grip only by whole grips near it in all eleven of its dimensions. Its
+play never improved. The motor gut now also learns what each part of a grip does: the fingers, the faces, where on a
+face, how high, and the squeeze. On pushing's development worlds this lifts learned grips from 0.437 to 0.583, close to
+the designed clip's 0.615 (+0.147 [+0.116, +0.178], 4 of 4 lives; `docs/OBS.md` 5.227–5.231). It has not yet been
+measured on the lockbox.
 
 ### Emotion grown from a body (latest version)
 
