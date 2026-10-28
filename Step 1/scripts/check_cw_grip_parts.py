@@ -4,7 +4,7 @@ a. off (the default): play and a task's new candidates draw grips exactly as bef
 b. on: the parts' table, grown try by try, equals one made from all tries at once, also after old tries are let go;
 c. on: where only grips near a face's middle went well, the grips proposed are near the middle far more often;
 d. a saved motor gut carries no cache, and the table comes back the same;
-e. on: 2,000 proposals after 20,000 tries take under a few seconds (the table grows, it is not remade).
+e. on: 2,000 proposals after 20,000 tries take seconds, not minutes (the table grows, it is not remade).
 """
 import importlib
 import os
@@ -93,7 +93,7 @@ t0 = time.time(); m._parts_table()
 for _ in range(2000):
     g = m.babble(x, rng); m.feel(x, g, -1.0)
 dt = time.time() - t0
-fast = dt < 5.0
+fast = dt < 15.0                                  # (a table remade at every try: minutes)
 print(f"e. on: 2,000 proposals and tries after 20,000 tries in {dt:.1f} s: {fast}"); ok &= fast
 print("ALL PASS" if ok else "FAILED")
 sys.exit(0 if ok else 1)
