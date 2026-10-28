@@ -10129,3 +10129,25 @@ with the repeat, lives 0–9 paired, 2,000 goals (`results/box_mw/box5`; the que
   a parent shows its *own* felt ways. L's were refined over full play; G2's over a third of it. A ratchet for how to
   move (a parent also shows the ways it was shown) would be the test; it is not run.
 - G4 is above G3 in both lineages (+0.025, +0.023): not predicted, not explained.
+
+### 5.227 Pre-registered: are learned grips under-practised? (2026-10-28, on the Mac; written before the run)
+
+**What the lives show** (OBS 5.219's learned-grip lives, seeds 0–4; each try's felt grip value, `cw_motor.grip_value`
+in [−1, +1]):
+- in grip play (babbling) it stays flat, −0.6 to −0.9, over the three play rounds, in every life;
+- in the life's tasks, where the gut chooses, it rises on pushing in every life and is still rising when the life
+  ends: −0.47 → −0.21 → −0.01 (seed 1), −0.52 → −0.08 (seed 2), −0.41 → −0.28 → −0.08 (seed 4), −0.64 → −0.41 (seed 0);
+- on picking it stays flat (−0.6 to −0.85).
+- The learned-grip arms score far below the designed clip (PL − P −0.335 on pushing, interim): the gap may be practice,
+  not the learner.
+
+**The test** (`scripts/run_cw_rounds6.sh`): G1L6, the grown learned-grip life (G1L) with six rounds in its tasks
+instead of three, everything else the same (seeds, worlds, models, its play regenerated from the same seeds), seeds
+0–3, tested on the development worlds of pushing and picking (12 protocols × 20 worlds; the lockbox untouched).
+Beside the resumed queue on the same box, at nice 10.
+
+**Gate R:** G1L6 above G1L on pushing, paired CI above zero (over life, protocol, world), better in at least 3 of 4
+seeds.
+**Predictions:** pushing +0.05 or more (G1L 0.437, the designed clip's G1 0.611); picking within ±0.02.
+If gate R holds, learned grips are under-practised, and longer practice (or play that chooses as the life does) is
+compared with the designed clip next. If not, the grip learner itself has to change.
