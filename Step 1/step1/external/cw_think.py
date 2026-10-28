@@ -55,6 +55,9 @@ PLACE = os.environ.get("MU_PLACE", "0") == "1"   # placed where the goal is, not
                                               # it is let go. 0: within 1.2 cm carried, within 2 cm let go
 PLACE_TOL = 0.004      # near enough to the goal's place (m)
 PLACE_WAIT = 40        # control steps in a phase, after which the old tolerances apply
+NUDGE = float(os.environ.get("MU_NUDGE", "0") or 0)   # the push grows while a held block will not slide
+                                              # (OBS 5.238): the lift's own rule (VIGOR) for the last
+                                              # millimetres. 0: as before; MU_NUDGE=0.25 a stalled step
 APPROACH, CLOSE, LIFT, CARRY, LOWER, RELEASE, DONE = range(7)
 PHASES = ("approach", "close", "lift", "carry", "lower", "release", "done")
 
@@ -427,7 +430,8 @@ def controller(phase, n_in, plan, blk, tips, home, rest_z, stall=None, speed=Non
     nxt = torch.where(li & (c[:, 2] >= hz - 0.005), torch.full_like(phase, CARRY), nxt)
     ca = phase == CARRY
     left = turn_left(plan.yaw, yaw_of(blk[:, Q]), plan.sym) if TURN else None       # still to turn (a goal is a pose)
-    target = torch.where(ca[:, None, None], held(_clip(gap_goal[:, 0:2], c_xy),
+    push = 1.0 if (not NUDGE or stall is None) else (1.0 + NUDGE * stall.float())[:, None]   # grows while it will
+    target = torch.where(ca[:, None, None], held(_clip(gap_goal[:, 0:2] * push, c_xy),        # not slide (MU_NUDGE)
                                                  torch.clamp(_clip(hz - c[:, 2], c_s) + hold, max=STEP),
                                                  torch.clamp(left, -TURN_STEP, TURN_STEP) if TURN else None), target)
     gxy = gap_goal[:, 0:2].norm(dim=-1)
@@ -441,7 +445,7 @@ def controller(phase, n_in, plan, blk, tips, home, rest_z, stall=None, speed=Non
     down = plan.goal[:, 2] - c[:, 2]
     down = torch.clamp(down, -l_z, 0.0) if not torch.is_tensor(l_z) else torch.minimum(torch.maximum(down, -l_z),
                                                                                          torch.zeros_like(down))
-    target = torch.where(lo[:, None, None], held(_clip(gap_goal[:, 0:2], l_xy), down + hold), target)
+    target = torch.where(lo[:, None, None], held(_clip(gap_goal[:, 0:2] * push, l_xy), down + hold), target)
     at = gap_goal[:, 0:2].norm(dim=-1) < 0.02
     bottom = c[:, 2] <= plan.goal[:, 2] + 0.004
     let_go = at if not PLACE else (gxy < PLACE_TOL) | (at & (n_in >= PLACE_WAIT))  # (MU_PLACE: corrected at the

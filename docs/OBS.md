@@ -10495,3 +10495,21 @@ OBS 5.219's learned-grip arms with `MU_GRIP_PARTS=2`, five seeds, a fresh lockbo
   (5 of 5 lives); a taught child beats its parent with the designed clip (OBS 5.232); MU beats the published agents
   only on unseen protocols of picking (designed clip). Pushing's headline needs fine control of a held block (OBS
   5.236–5.237).
+
+### 5.238 Pre-registered: the push grows while a held block will not slide (2026-10-28, on the Mac; written before the run)
+
+**Why** (OBS 5.237): on pushing MU barely lifts the block and slides it, held, to its goal (its highest rise about
+1 cm). Each step the hand is sent the gap that is left, so near the goal the step it is sent is a few millimetres,
+too little to overcome the block's friction: with `MU_PLACE` the end distance fell only from 0.91 to 0.75 cm, short of
+the 4 mm asked.
+
+**The change** (`MU_NUDGE=0.25`, with `MU_PLACE=1`; off by default and identical off; `scripts/check_cw_nudge.py`
+a–d; `check_cw_place`, `check_cw_turn`, `check_cw5_motor` 7/7, `check_cw5_gut` 9/9 unchanged): while carrying and at
+the bottom, the hand is sent the gap times 1 + 0.25 per step without progress (the lift's own rule, VIGOR: effort
+grows while a block will not rise), never more than the controller's step. Imagination, which has no stalls, is
+unchanged.
+
+**The test:** P_nudge, OBS 5.219's designed-clip children (P, five lives) with `MU_PLACE=1 MU_NUDGE=0.25`, development
+worlds of pushing and picking, paired with their own tests (`run_cw_turn_test.sh`, TURN=0, TAG=PN).
+**Gate N:** P_nudge above P on pushing, paired CI above zero, better in at least 4 of 5 lives.
+**Predictions:** pushing +0.03 or more; the median end distance below 0.5 cm; picking within ±0.02.
