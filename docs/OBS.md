@@ -10471,3 +10471,27 @@ attempts within 0.3 of P's; picking within ±0.02 (a goal held in the air is not
   0.80. Neither turning (OBS 5.234–5.236) nor placing more exactly closes it. What is missing is fine control of a
   held block (turning it in the hand, sliding it the last millimetres), a motor skill to be learned in play as grips
   now are, not a designed rule.
+
+### 5.233 result: with grips learned by their parts, the gut pays strongly (+0.163, 5 of 5); the parent no longer does; the headline fails (2026-10-28, box 81.166.173.12, port 11332)
+
+OBS 5.219's learned-grip arms with `MU_GRIP_PARTS=2`, five seeds, a fresh lockbox (worlds 50–99),
+`results/box_cw/cw5_gut2/reports/report.txt`.
+
+| proven if (OBS 5.219) | pushing | picking |
+|---|---|---|
+| 1. the parent: PL above SL, paired CI above zero, 4 of 5 | **fails:** +0.015 [−0.017, +0.047], 3 of 5 | fails: +0.007 [−0.020, +0.032], 2 of 5 |
+| 2. the gut: PL above PL_nogut, likewise | **holds: +0.163 [+0.131, +0.193], 5 of 5** (lives resampled [+0.102, +0.245]) | +0.021 [−0.003, +0.044], 3 of 5 |
+| 3. PL on the lockbox at least 0.804, CI above SAC 0.723 | **fails: 0.528** [0.514, 0.542] | |
+
+- **Against the old learner** (OBS 5.232): pushing, development worlds, G1L 0.487 → 0.560, PL 0.459 → 0.521; lockbox G1L
+  0.511 → 0.585, PL 0.467 → 0.528. The gut's share more than doubles (+0.072 → +0.163) and now holds with lives
+  resampled. The parent's falls (+0.058 → +0.015): a child that learns grips by their parts gains little from being
+  shown its parent's.
+- **Predictions:** the gut ≥ +0.02 on pushing holds; the parent ≥ +0.02 fails; picking within ±0.02 holds for the
+  parent (+0.007) and narrowly not for the gut (+0.021); the lockbox headline fails as predicted, lower than predicted
+  (0.528, predicted 0.60–0.70); learned grips within −0.05 of the designed clip on pushing's development worlds fails
+  (PL 0.521 against P 0.676).
+- **Proof 2 stays failed.** What CausalWorld shows: with grips MU learns itself, the gut is what makes them work
+  (5 of 5 lives); a taught child beats its parent with the designed clip (OBS 5.232); MU beats the published agents
+  only on unseen protocols of picking (designed clip). Pushing's headline needs fine control of a held block (OBS
+  5.236–5.237).
