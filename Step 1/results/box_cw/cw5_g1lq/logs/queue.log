@@ -1,0 +1,38 @@
+05:48:24 G1Lq (MU_GRIP_REFINE=1, rounds 3, grip play 12) for seeds 0 1 2 3, 4 at once
+05:48:25 started play_G_s2 (memory free 180 GB)
+05:48:25 started play_G_s0 (memory free 180 GB)
+05:48:25 started play_G_s3 (memory free 180 GB)
+05:48:25 started play_G_s1 (memory free 180 GB)
+06:05:04 play_G_s2 done
+06:05:04 started life_G1Lq_s2 (memory free 172 GB)
+06:05:04 play_G_s3 done
+06:05:04 started life_G1Lq_s3 (memory free 173 GB)
+06:05:05 play_G_s1 done
+06:05:05 started life_G1Lq_s1 (memory free 177 GB)
+06:05:05 play_G_s0 done
+06:05:05 started life_G1Lq_s0 (memory free 178 GB)
+06:26:53 life_G1Lq_s2 done
+06:26:53 play G_s2 removed (disk)
+06:26:53 started test_G1Lq_pushing_s2 (memory free 141 GB)
+06:27:58 life_G1Lq_s3 done
+06:27:58 play G_s3 removed (disk)
+06:27:58 started test_G1Lq_pushing_s3 (memory free 150 GB)
+06:28:24 life_G1Lq_s0 done
+06:28:24 play G_s0 removed (disk)
+06:28:24 started test_G1Lq_pushing_s0 (memory free 159 GB)
+06:28:57 life_G1Lq_s1 done
+06:28:57 play G_s1 removed (disk)
+06:28:57 started test_G1Lq_pushing_s1 (memory free 168 GB)
+06:33:11 test_G1Lq_pushing_s2 done
+06:33:11 started test_G1Lq_picking_s2 (memory free 176 GB)
+06:35:09 test_G1Lq_pushing_s3 done
+06:35:09 started test_G1Lq_picking_s3 (memory free 197 GB)
+06:35:41 test_G1Lq_pushing_s0 done
+06:35:41 started test_G1Lq_picking_s0 (memory free 197 GB)
+06:37:41 test_G1Lq_pushing_s1 done
+06:37:41 started test_G1Lq_picking_s1 (memory free 199 GB)
+06:42:51 test_G1Lq_picking_s2 done
+06:44:58 test_G1Lq_picking_s0 done
+06:45:04 test_G1Lq_picking_s3 done
+06:47:23 test_G1Lq_picking_s1 done
+06:47:23 all done

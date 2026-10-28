@@ -10241,3 +10241,14 @@ three life rounds (as G1L), seeds 0–3, the development worlds of pushing and p
 
 **Gate P:** G1Lp above G1L on pushing, paired CI above zero, better in at least 3 of 4 seeds.
 **Predictions:** pushing +0.05 or more; the share of good grips in play above G1L's in every seed.
+
+### 5.229 result: twelve rounds of refining whole grips do not learn either (gate Q fails) (2026-10-28, box 81.166.173.12, port 11332)
+
+- **Gate Q fails:** G1Lq − G1L on pushing +0.010 [−0.026, +0.048] (lives resampled [−0.103, +0.172]), better in 1 of 4
+  seeds (s2 +0.249; s0 −0.073, s1 −0.105, s3 −0.029). Picking −0.007 [−0.030, +0.017]. G1Lq: pushing 0.447, picking
+  0.122.
+- **The mechanism fails too:** over twelve play rounds the felt grip value rises by +0.03 to +0.09 (last three
+  rounds against the first three; pushing s0 −0.80 → −0.69 at best), under the 0.1 predicted in every seed.
+- So refining whole grips does not find where good grips lie, with three steps or eleven. This is what OBS 5.230
+  predicts: in eleven dimensions a refinement of a bad grip is rarely near a good one, while what makes a grip good
+  lies in its parts one by one. OBS 5.230 (G1Lp) is running.
