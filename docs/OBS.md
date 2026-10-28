@@ -10292,3 +10292,49 @@ untouched (`scripts/run_cw_grip_arm.sh`, ARM=G1Lp2).
 **Gate P2:** G1Lp2 above G1L on pushing, paired CI above zero, better in at least 3 of 4 seeds.
 **Predictions:** pushing at least G1Lp's (+0.065); grips near a face's middle at least twice G1L's share in every
 seed; picking above G1L in at least 3 of 4.
+
+### 5.231 result: learned grips nearly match the designed clip (gate P2 holds) (2026-10-28, box 81.166.173.12, port 11332)
+
+| development worlds (seeds 0–3) | pushing | picking |
+|---|---|---|
+| G1, the designed clip | 0.615 | 0.326 |
+| G1L, learned grips | 0.437 | 0.129 |
+| G1Lp, parts (5.230) | 0.501 | 0.172 |
+| **G1Lp2, parts by situation, each finger, 64 proposals** | **0.583** | **0.194** |
+
+- **Gate P2 holds:** G1Lp2 − G1L on pushing **+0.147 [+0.116, +0.178]** (lives resampled [+0.040, +0.257]), better in
+  4 of 4 seeds (s1 +0.299, s2 +0.161, s3 +0.127; s0 +0.000, a tie that counts as better by a hair).
+- **Picking** +0.065 [+0.039, +0.092] (lives resampled [+0.019, +0.118]), 4 of 4 (0.129 → 0.194).
+- **Against the designed clip:** pushing −0.031 [−0.061, −0.001] (from −0.178); picking −0.133.
+- Over v1: pushing +0.082 [+0.048, +0.115], picking +0.022 [−0.005, +0.050].
+- **Predictions:** 1 holds (pushing above v1's +0.065); 2 fails (grips near a face's middle twice G1L's in 2 of 4
+  seeds: 22/12%, 21/10%, 15/14%, 20/9%); 3 holds (picking above G1L in 4 of 4). Good grips over the life: 7.6–16.0%
+  (G1L 4.8–11.2%).
+- Development worlds only; the lockbox has not seen this learner. The queue's learned-grip arms (OBS 5.219) were
+  measured with the old one, and are reported as they are (5.232).
+
+### 5.232 CausalWorld, five seeds: the gut and the parent pay with learned grips on pushing; the lockbox headline fails (proof 2 fails) (2026-10-28; boxes 81.166.173.12 and 108.222.121.112, finished on 81.166.173.12:11332)
+
+The pre-registered run (OBS 5.218–5.219), all five seeds, 171 jobs (two boxes until their credit ran out, then
+resumed on a third from what was pulled: OBS 5.222's addenda; one life redone after it started early, seed 4's plays
+regenerated from their seeds). `results/box_cw/cw5_gut_r/reports/report.txt`.
+
+| proven if (OBS 5.219) | pushing | picking |
+|---|---|---|
+| 1. the parent: PL above SL, paired CI above zero, 4 of 5 seeds | **holds:** +0.058 [+0.028, +0.086], 4 of 5 | fails: +0.008 [−0.010, +0.026], 3 of 5 |
+| 2. the gut: PL above PL_nogut, likewise | **holds:** +0.072 [+0.041, +0.101], 4 of 5 | fails: −0.003 [−0.025, +0.019], 2 of 5 |
+| 3. PL on the lockbox at least the oracle (0.804), CI above SAC (0.723) | **fails: 0.467** [0.452, 0.482] | |
+
+- **Proof 2 fails** on its headline. With seeds resampled, 1 and 2 on pushing are [−0.060, +0.175] and [−0.025,
+  +0.178]: they hold by the pre-registered (paired) test, and the lives vary widely.
+- **Predictions:** the parent ≥ +0.02 with learned grips holds (+0.058) but with the designed clip it costs
+  (P − S −0.053 [−0.069, −0.036], the prediction was ±0.02); the gut ≥ +0.02 holds with learned grips (+0.072) and
+  costs a little with the designed clip (−0.026); learned grips non-inferior at −0.03 fails (PL − P −0.217).
+- **The designed clip on the lockbox:** P 0.697 [0.686, 0.708] (IQM 0.720), G1 0.621: below the oracle (0.804) and
+  just below SAC's 0.723; above the oracle on 1 of 12 protocols (P6). Picking P 0.318 (oracle 0.626), above the
+  oracle on 4 of 12, all out of the training distribution (P6, P8, P9, P10; space B 0.221 against 0.309).
+- **What holds on CausalWorld:** the taught child beats the grown parent that taught it (P − G1 +0.068 [+0.047,
+  +0.090], 4 of 5), as on Meta-World (OBS 5.226); and MU generalizes where the published agents do not (picking's
+  unseen protocols).
+- The learned-grip arms here used the old grip learner. OBS 5.231's learner closes most of the gap to the clip on
+  the development worlds; it has not been measured on the lockbox.
