@@ -38,8 +38,14 @@ Measured as pre-registered (`docs/OBS.md` 5.218–5.219, 5.232):
 **Learning to grip:** the grip learner valued a grip only by whole grips near it in all eleven of its dimensions. Its
 play never improved. The motor gut now also learns what each part of a grip does: the fingers, the faces, where on a
 face, how high, and the squeeze. On pushing's development worlds this lifts learned grips from 0.437 to 0.583, close to
-the designed clip's 0.615 (+0.147 [+0.116, +0.178], 4 of 4 lives; `docs/OBS.md` 5.227–5.231). It has not yet been
-measured on the lockbox.
+the designed clip's 0.615 (+0.147 [+0.116, +0.178], 4 of 4 lives; `docs/OBS.md` 5.227–5.231).
+
+Rerun through the whole pre-registered pipeline on a fresh lockbox (`docs/OBS.md` 5.233), the learned grips:
+- **the gut now pays strongly:** +0.163 [+0.131, +0.193], 5 of 5 lives;
+- the parent's showing how no longer adds (+0.015);
+- the lockbox rises from 0.467 to 0.528, still far from 0.804. What pushing lacks is fine control of a held block:
+  turning it in the hand and sliding it the last millimetres. Designed rules for both did not help
+  (`docs/OBS.md` 5.234–5.237).
 
 ### Emotion grown from a body (latest version)
 
