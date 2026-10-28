@@ -1,0 +1,14 @@
+== pushing: the development worlds
+   G1       0.970 [0.909, 1.000] over 1 lives x 1 protocols | per life s0 0.970 | the gut alone 0% of decisions
+   P        0.974 [0.950, 0.994] over 1 lives x 1 protocols | per life s0 0.974 | the gut alone 0% of decisions
+   P_nogut  0.995 [0.992, 0.997] over 1 lives x 1 protocols | per life s0 0.995 | the gut alone 0% of decisions
+   PL       0.593 [0.186, 1.000] over 1 lives x 1 protocols | per life s0 0.593 | the gut alone 0% of decisions (the motor gut 0%)
+   PL_nogut 0.351 [0.351, 0.351] over 1 lives x 1 protocols | per life s0 0.351 | the gut alone 0% of decisions (the motor gut 0%)
+   what the gut buys (P - P_nogut): -0.021 [-0.042, -0.003] over 4 paired worlds; lives resampled [-0.042, -0.003]; per life s0 -0.021 (better in 0 of 1)
+     per protocol: P0 -0.02 [-0.04, -0.00]
+   the taught child against the grown (P - G1): +0.004 [-0.023, +0.040] over 4 paired worlds; lives resampled [-0.023, +0.040]; per life s0 +0.004 (better in 1 of 1)
+     per protocol: P0 +0.00 [-0.02, +0.04]
+   what the gut buys, grips learned (PL - PL_nogut): +0.242 [-0.165, +0.649] over 4 paired worlds; lives resampled [-0.165, +0.649]; per life s0 +0.242 (better in 1 of 1)
+     per protocol: P0 +0.24 [-0.16, +0.65]
+   learned against designed grips (PL - P): -0.380 [-0.803, +0.042] over 4 paired worlds; lives resampled [-0.803, +0.042]; per life s0 -0.380 (better in 0 of 1)
+     per protocol: P0 -0.38 [-0.80, +0.04]

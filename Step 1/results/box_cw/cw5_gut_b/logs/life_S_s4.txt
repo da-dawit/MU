@@ -1,0 +1,8 @@
+18:49:56 memory: 0 felt lifts from results/cw5_gut/play/C_s4/creative_stacked_blocks.npz
+18:49:56 memory: 2 felt lifts from results/cw5_gut/play/C_s4/general.npz
+18:49:56 memory: 50 felt lifts from results/cw5_gut/play/C_s4/pick_and_place.npz
+18:49:56 memory: 152 felt lifts from results/cw5_gut/play/C_s4/picking.npz
+18:49:56 memory: 189 felt lifts from results/cw5_gut/play/C_s4/pushing.npz
+18:49:57 memory: 65 felt lifts from results/cw5_gut/play/C_s4/stacking2.npz
+18:49:57 memory: 1 felt lifts from results/cw5_gut/play/C_s4/towers.npz
+18:49:58 MU-3's life with the gut: tasks ['pushing', 'picking'], 64 robots each, 3 rounds, seed 1004, worlds from 7540000, hold_i 0.0, tilt_grip 0, shifts 0.3, the parent none; 459 felt lifts from play; grip designed

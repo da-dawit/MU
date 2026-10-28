@@ -1,0 +1,56 @@
+18:07:16 pushing: 576000 training transitions from 1 plays, 1 movable, 0 fixed objects
+18:07:16 picking: 576000 training transitions from 1 plays, 1 movable, 0 fixed objects
+18:07:17 stacking2: 576000 training transitions from 1 plays, 2 movable, 0 fixed objects
+18:07:18 pick_and_place: 576000 training transitions from 1 plays, 1 movable, 1 fixed objects
+18:07:18 towers: 288000 training transitions from 1 plays, 5 movable, 0 fixed objects
+18:07:19 general: 288000 training transitions from 1 plays, 5 movable, 0 fixed objects
+18:07:23 creative_stacked_blocks: 288000 training transitions from 1 plays, 24 movable, 0 fixed objects
+/root/igen_q/Step 1/scripts/train_objworld5.py:65: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  log(f"  step {step + 1}/{steps}: loss {float(loss):.4f} ({time.time() - t0:.0f}s)")
+18:07:45   step 2000/20000: loss 0.5445 (19s)
+18:08:05   step 4000/20000: loss 0.6264 (39s)
+18:08:25   step 6000/20000: loss 0.1268 (58s)
+18:08:45   step 8000/20000: loss 0.5836 (78s)
+18:09:05   step 10000/20000: loss 0.2367 (98s)
+18:09:25   step 12000/20000: loss 0.7472 (118s)
+18:09:45   step 14000/20000: loss 0.4743 (138s)
+18:10:05   step 16000/20000: loss 0.5561 (158s)
+18:10:25   step 18000/20000: loss 0.5270 (178s)
+18:10:45   step 20000/20000: loss 0.5470 (199s)
+18:10:45 pushing: the model explains 80% of the objects' motion on held-out play, 82% of lifts
+18:10:45 picking: the model explains 86% of the objects' motion on held-out play, 83% of lifts
+18:10:45 stacking2: the model explains 84% of the objects' motion on held-out play, 76% of lifts
+18:10:45 pick_and_place: the model explains 68% of the objects' motion on held-out play, 68% of lifts
+18:10:45 towers: the model explains 53% of the objects' motion on held-out play, 23% of lifts
+18:10:45 general: the model explains 87% of the objects' motion on held-out play, 88% of lifts
+18:10:46 creative_stacked_blocks: the model explains 95% of the objects' motion on held-out play, 66% of lifts
+18:10:46 saved results/cw5_gut/models/s3/objworld.pt
+18:10:49 pushing: 576000 training transitions from 1 plays
+18:10:49 picking: 576000 training transitions from 1 plays
+18:10:50 stacking2: 576000 training transitions from 1 plays
+18:10:50 pick_and_place: 576000 training transitions from 1 plays
+18:10:51 towers: 288000 training transitions from 1 plays
+18:10:51 general: 288000 training transitions from 1 plays
+18:10:53 creative_stacked_blocks: 288000 training transitions from 1 plays
+/root/igen_q/Step 1/scripts/train_hand5.py:62: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  log(f"  step {step + 1}/{steps}: loss {float(loss):.4f} ({time.time() - t0:.0f}s)")
+18:11:08   step 2000/20000: loss 0.3651 (14s)
+18:11:23   step 4000/20000: loss 0.2909 (28s)
+18:11:34   step 6000/20000: loss 0.2119 (39s)
+18:11:47   step 8000/20000: loss 0.2056 (53s)
+18:12:01   step 10000/20000: loss 0.1626 (66s)
+18:12:15   step 12000/20000: loss 0.3178 (80s)
+18:12:28   step 14000/20000: loss 0.1759 (94s)
+18:12:42   step 16000/20000: loss 0.2907 (108s)
+18:12:56   step 18000/20000: loss 0.2829 (121s)
+18:13:10   step 20000/20000: loss 0.2566 (136s)
+18:13:10 pushing: the hand model explains 98% of how the fingertips depart from their commands on held-out play
+18:13:10 picking: the hand model explains 98% of how the fingertips depart from their commands on held-out play
+18:13:10 stacking2: the hand model explains 98% of how the fingertips depart from their commands on held-out play
+18:13:10 pick_and_place: the hand model explains 98% of how the fingertips depart from their commands on held-out play
+18:13:10 towers: the hand model explains 98% of how the fingertips depart from their commands on held-out play
+18:13:10 general: the hand model explains 99% of how the fingertips depart from their commands on held-out play
+18:13:10 creative_stacked_blocks: the hand model explains 99% of how the fingertips depart from their commands on held-out play
+18:13:10 saved results/cw5_gut/models/s3/hand.pt

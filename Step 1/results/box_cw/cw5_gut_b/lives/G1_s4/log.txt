@@ -1,0 +1,13 @@
+18:44:55 memory: 0 felt lifts from results/cw5_gut/play/G_s4/creative_stacked_blocks.npz
+18:44:55 memory: 4 felt lifts from results/cw5_gut/play/G_s4/general.npz
+18:44:56 memory: 217 felt lifts from results/cw5_gut/play/G_s4/pick_and_place.npz
+18:44:56 memory: 510 felt lifts from results/cw5_gut/play/G_s4/picking.npz
+18:44:57 memory: 673 felt lifts from results/cw5_gut/play/G_s4/pushing.npz
+18:44:58 memory: 195 felt lifts from results/cw5_gut/play/G_s4/stacking2.npz
+18:44:58 memory: 0 felt lifts from results/cw5_gut/play/G_s4/towers.npz
+18:44:59 MU-3's life with the gut: tasks ['pushing', 'picking'], 64 robots each, 3 rounds, seed 4, worlds from 7040000, hold_i 0.0, tilt_grip 0, shifts 0.3, the parent none; 1599 felt lifts from play; grip designed
+18:45:43 [life 1] pushing         last fs 0.599 (mean 0.550) | attempts 2.4, the gut alone 0% | 156 stories, 2652 felt instances | calls 59 | events {'lift-off': 38, 'slip': 12, 'tilt': 61, 'drop': 6, 'stuck': 60, 'dread': 21} | shifts 17 (0 refused) | 44s
+18:46:38 [life 1] picking         last fs 0.239 (mean 0.217) | attempts 2.8, the gut alone 0% | 337 stories, 5729 felt instances | calls 129 | events {'lift-off': 61, 'slip': 46, 'tilt': 1078, 'drop': 10, 'stuck': 128, 'dread': 121} | shifts 15 (0 refused) | 99s
+18:47:43 [life 2] pushing         last fs 0.478 (mean 0.450) | attempts 3.2, the gut alone 0% | 542 stories, 9214 felt instances | calls 101 | events {'lift-off': 41, 'slip': 11, 'tilt': 284, 'drop': 2, 'stuck': 97, 'dread': 52} | shifts 20 (0 refused) | 164s
+18:48:39 [life 2] picking         last fs 0.218 (mean 0.232) | attempts 2.7, the gut alone 0% | 716 stories, 12172 felt instances | calls 119 | events {'lift-off': 57, 'slip': 41, 'tilt': 663, 'drop': 7, 'stuck': 122, 'dread': 174} | shifts 17 (0 refused) | 220s
+18:49:45 [life 3] pushing         last fs 0.454 (mean 0.431) | attempts 3.1, the gut alone 0% | 916 stories, 15572 felt instances | calls 100 | events {'lift-off': 41, 'slip': 8, 'tilt': 124, 'drop': 2, 'stuck': 98, 'dread': 71} | shifts 17 (0 refused) | 286s

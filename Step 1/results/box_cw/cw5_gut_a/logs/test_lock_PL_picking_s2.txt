@@ -1,0 +1,5 @@
+18:48:37 memory: 480 felt lifts from results/cw5_gut/lives/PL_s2/felt_memory.pkl
+18:48:37 memory: 480 felt lifts in all; best rose 27 cm
+18:48:37 MU-3 with the stories and the gut grown in results/cw5_gut/lives/PL_s2 (2299 stories, 20000 felt instances, 3 rounds), frozen; lesions none; hold_i 0.0, tilt_grip False; grip learned (3676 felt grips)
+18:49:29 picking think P0  : last fs 0.044 | lifted 98%, highest 9.5 cm (median), held 3 cm up 46 steps, nearest the goal 7.5 cm | first try met nan% of 0 | attempts 3.7 | {'dread': 183, 'lift-off': 49, 'tilt': 1853, 'stuck': 138, 'slip': 77, 'drop': 22} | the gut alone 0/183 | 52s
+18:50:21 picking think P1  : last fs 0.040 | lifted 98%, highest 11.0 cm (median), held 3 cm up 47 steps, nearest the goal 8.0 cm | first try met nan% of 0 | attempts 3.6 | {'dread': 182, 'lift-off': 49, 'tilt': 1855, 'stuck': 134, 'slip': 80, 'drop': 23} | the gut alone 0/182 | 52s

@@ -1,0 +1,102 @@
+[
+ {
+  "shifts": 17,
+  "refused": 0,
+  "F_last": 0.599213719367981,
+  "fs_mean": 0.5504128336906433,
+  "attempts": 2.4375,
+  "fast": 0.0,
+  "events": {
+   "lift-off": 38,
+   "slip": 12,
+   "tilt": 61,
+   "drop": 6,
+   "stuck": 60,
+   "dread": 21
+  },
+  "calls": 59,
+  "answered": 0,
+  "shown": 0,
+  "shared": 0,
+  "task": "pushing",
+  "round": 1,
+  "stories": 156,
+  "gut": 2652,
+  "seed0": 7040000
+ },
+ {
+  "shifts": 15,
+  "refused": 0,
+  "F_last": 0.23859946429729462,
+  "fs_mean": 0.21731863915920258,
+  "attempts": 2.828125,
+  "fast": 0.0,
+  "events": {
+   "lift-off": 61,
+   "slip": 46,
+   "tilt": 1078,
+   "drop": 10,
+   "stuck": 128,
+   "dread": 121
+  },
+  "calls": 129,
+  "answered": 0,
+  "shown": 0,
+  "shared": 0,
+  "task": "picking",
+  "round": 1,
+  "stories": 337,
+  "gut": 5729,
+  "seed0": 7040064
+ },
+ {
+  "shifts": 20,
+  "refused": 0,
+  "F_last": 0.478129506111145,
+  "fs_mean": 0.4503940939903259,
+  "attempts": 3.203125,
+  "fast": 0.0,
+  "events": {
+   "lift-off": 41,
+   "slip": 11,
+   "tilt": 284,
+   "drop": 2,
+   "stuck": 97,
+   "dread": 52
+  },
+  "calls": 101,
+  "answered": 0,
+  "shown": 0,
+  "shared": 0,
+  "task": "pushing",
+  "round": 2,
+  "stories": 542,
+  "gut": 9214,
+  "seed0": 7040128
+ },
+ {
+  "shifts": 17,
+  "refused": 0,
+  "F_last": 0.21826374530792236,
+  "fs_mean": 0.2315817028284073,
+  "attempts": 2.71875,
+  "fast": 0.0,
+  "events": {
+   "lift-off": 57,
+   "slip": 41,
+   "tilt": 663,
+   "drop": 7,
+   "stuck": 122,
+   "dread": 174
+  },
+  "calls": 119,
+  "answered": 0,
+  "shown": 0,
+  "shared": 0,
+  "task": "picking",
+  "round": 2,
+  "stories": 716,
+  "gut": 12172,
+  "seed0": 7040192
+ }
+]

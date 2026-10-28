@@ -1,0 +1,15 @@
+17:38:34 memory: 0 felt lifts from results/cw5_gut/play/G_s0/creative_stacked_blocks.npz
+17:38:35 memory: 2 felt lifts from results/cw5_gut/play/G_s0/general.npz
+17:38:35 memory: 163 felt lifts from results/cw5_gut/play/G_s0/pick_and_place.npz
+17:38:36 memory: 512 felt lifts from results/cw5_gut/play/G_s0/picking.npz
+17:38:36 memory: 645 felt lifts from results/cw5_gut/play/G_s0/pushing.npz
+17:38:36 memory: 209 felt lifts from results/cw5_gut/play/G_s0/stacking2.npz
+17:38:37 memory: 1 felt lifts from results/cw5_gut/play/G_s0/towers.npz
+17:38:38 MU-3's life with the gut: tasks ['pushing', 'picking'], 64 robots each, 3 rounds, seed 0, worlds from 7000000, hold_i 0.0, tilt_grip 0, shifts 0.3, the parent none; 1532 felt lifts from play; grip designed
+17:39:02 [life 1] pushing         last fs 0.742 (mean 0.668) | attempts 1.6, the gut alone 0% | 102 stories, 1734 felt instances | calls 27 | events {'lift-off': 42, 'slip': 17, 'tilt': 30, 'drop': 5, 'stuck': 25, 'dread': 16} | shifts 16 (0 refused) | 25s
+17:39:39 [life 1] picking         last fs 0.466 (mean 0.392) | attempts 2.1, the gut alone 0% | 237 stories, 4029 felt instances | calls 87 | events {'lift-off': 58, 'slip': 42, 'tilt': 770, 'drop': 9, 'stuck': 103, 'dread': 71} | shifts 15 (0 refused) | 62s
+17:40:01 [life 2] pushing         last fs 0.752 (mean 0.674) | attempts 1.6, the gut alone 0% | 338 stories, 5746 felt instances | calls 20 | events {'lift-off': 47, 'slip': 6, 'tilt': 32, 'drop': 1, 'stuck': 22, 'dread': 39} | shifts 15 (0 refused) | 83s
+17:40:30 [life 2] picking         last fs 0.510 (mean 0.427) | attempts 1.9, the gut alone 0% | 457 stories, 7769 felt instances | calls 69 | events {'lift-off': 58, 'slip': 43, 'tilt': 1519, 'drop': 8, 'stuck': 86, 'dread': 117} | shifts 17 (0 refused) | 113s
+17:41:14 [life 3] pushing         last fs 0.666 (mean 0.591) | attempts 2.5, the gut alone 0% | 616 stories, 10472 felt instances | calls 40 | events {'lift-off': 45, 'slip': 5, 'tilt': 150, 'drop': 2, 'stuck': 70, 'dread': 53} | shifts 17 (0 refused) | 156s
+17:41:45 [life 3] picking         last fs 0.516 (mean 0.401) | attempts 1.8, the gut alone 0% | 734 stories, 12478 felt instances | calls 70 | events {'lift-off': 55, 'slip': 39, 'tilt': 1138, 'drop': 3, 'stuck': 86, 'dread': 118} | shifts 19 (0 refused) | 187s
+17:41:45 life lived; gut_mind.pkl, felt_memory.pkl, history.json saved

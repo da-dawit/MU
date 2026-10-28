@@ -1,0 +1,14 @@
+17:05:12 pushing: movable ['tool_block'], fixed [], goals ['goal_block']
+17:06:56 pushing: 640000 transitions in 104s; objects moved 1.99 mm a step on average; physics refused 0
+17:06:57 picking: movable ['tool_block'], fixed [], goals ['goal_block']
+17:08:47 picking: 640000 transitions in 110s; objects moved 2.36 mm a step on average; physics refused 0
+17:08:47 stacking2: movable ['tool_block_1', 'tool_block_2'], fixed [], goals ['goal_block_1', 'goal_block_2']
+17:10:47 stacking2: 640000 transitions in 120s; objects moved 1.46 mm a step on average; physics refused 151
+17:10:48 pick_and_place: movable ['tool_block'], fixed ['obstacle'], goals ['goal_block']
+17:12:37 pick_and_place: 640000 transitions in 109s; objects moved 1.72 mm a step on average; physics refused 0
+17:12:39 towers: movable ['tool_level_0_col_0_row_0', 'tool_level_1_col_0_row_0', 'tool_level_2_col_0_row_0', 'tool_level_3_col_0_row_0', 'tool_level_4_col_0_row_0'], fixed [], goals ['goal_level_0_col_0_row_0', 'goal_level_1_col_0_row_0', 'goal_level_2_col_0_row_0', 'goal_level_3_col_0_row_0', 'goal_level_4_col_0_row_0']
+17:14:02 towers: 320000 transitions in 83s; objects moved 0.22 mm a step on average; physics refused 0
+17:14:02 general: movable ['tool_0', 'tool_1', 'tool_2', 'tool_3', 'tool_4'], fixed [], goals ['goal_0', 'goal_1', 'goal_2', 'goal_3', 'goal_4']
+17:15:31 general: 320000 transitions in 89s; objects moved 0.59 mm a step on average; physics refused 0
+17:15:32 creative_stacked_blocks: movable ['tool_level_0_num_0', 'tool_level_0_num_1', 'tool_level_0_num_2', 'tool_level_1_num_0', 'tool_level_1_num_1', 'tool_level_1_num_2', 'tool_level_2_num_0', 'tool_level_2_num_1', 'tool_level_2_num_2', 'tool_level_3_num_0', 'tool_level_3_num_1', 'tool_level_3_num_2', 'tool_level_4_num_0', 'tool_level_4_num_1', 'tool_level_4_num_2', 'tool_level_5_num_0', 'tool_level_5_num_1', 'tool_level_5_num_2', 'tool_level_6_num_0', 'tool_level_6_num_1', 'tool_level_6_num_2', 'tool_level_7_num_0', 'tool_level_7_num_1', 'tool_level_7_num_2'], fixed [], goals ['goal_level_0_num_0', 'goal_level_0_num_1', 'goal_level_0_num_2', 'goal_level_7_num_0', 'goal_level_7_num_1', 'goal_level_7_num_2']
+17:18:38 creative_stacked_blocks: 320000 transitions in 187s; objects moved 0.95 mm a step on average; physics refused 0

@@ -1,0 +1,14 @@
+17:23:02 memory: 0 felt lifts from results/cw5_gut/play/C_s0/creative_stacked_blocks.npz
+17:23:02 memory: 1 felt lifts from results/cw5_gut/play/C_s0/general.npz
+17:23:02 memory: 76 felt lifts from results/cw5_gut/play/C_s0/pick_and_place.npz
+17:23:02 memory: 168 felt lifts from results/cw5_gut/play/C_s0/picking.npz
+17:23:03 memory: 198 felt lifts from results/cw5_gut/play/C_s0/pushing.npz
+17:23:03 memory: 83 felt lifts from results/cw5_gut/play/C_s0/stacking2.npz
+17:23:03 memory: 1 felt lifts from results/cw5_gut/play/C_s0/towers.npz
+17:23:04 the parent: results/cw5_gut/smoke/G1 (31 stories, 495 felt instances; 2 rounds)
+17:23:04 MU-3's life with the gut: tasks ['pushing', 'picking'], 8 robots each, 2 rounds, seed 1000, worlds from 7960000, hold_i 0.0, tilt_grip 0, shifts 0.3, the parent away 0.0; 527 felt lifts from play; grip designed
+17:23:06 [life 1] pushing         last fs 0.384 (mean 0.203) | attempts 1.0, the gut alone 0% | 8 stories, 136 felt instances | calls 0, answered 0 (shown 0, shared 0) | events {'lift-off': 2, 'slip': 3, 'tilt': 10, 'drop': 0, 'stuck': 0, 'dread': 0} | shifts 3 (0 refused) | 3s
+17:23:09 [life 1] picking         last fs 0.163 (mean 0.035) | attempts 1.0, the gut alone 0% | 22 stories, 487 felt instances | calls 6, answered 6 (shown 6, shared 215) | events {'lift-off': 5, 'slip': 4, 'tilt': 33, 'drop': 1, 'stuck': 0, 'dread': 0} | shifts 4 (0 refused) | 6s
+17:23:12 [life 2] pushing         last fs 0.616 (mean 0.222) | attempts 1.0, the gut alone 0% | 45 stories, 805 felt instances | calls 1, answered 1 (shown 15, shared 182) | events {'lift-off': 2, 'slip': 0, 'tilt': 0, 'drop': 0, 'stuck': 0, 'dread': 3} | shifts 3 (0 refused) | 8s
+17:23:15 [life 2] picking         last fs 0.180 (mean 0.085) | attempts 1.0, the gut alone 0% | 53 stories, 961 felt instances | calls 6, answered 6 (shown 0, shared 20) | events {'lift-off': 7, 'slip': 2, 'tilt': 3, 'drop': 1, 'stuck': 0, 'dread': 8} | shifts 2 (0 refused) | 11s
+17:23:15 life lived; gut_mind.pkl, felt_memory.pkl, history.json saved

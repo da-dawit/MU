@@ -1,0 +1,3 @@
+18:50:41 memory: 1532 felt lifts from results/cw5_gut/lives/G1L_s0/felt_memory.pkl
+18:50:41 memory: 1532 felt lifts in all; best rose 27 cm
+18:50:41 MU-3 with the stories and the gut grown in results/cw5_gut/lives/G1L_s0 (2628 stories, 20000 felt instances, 3 rounds), frozen; lesions none; hold_i 0.0, tilt_grip False; grip learned (2135 felt grips)
