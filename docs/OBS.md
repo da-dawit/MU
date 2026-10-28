@@ -10215,3 +10215,29 @@ development worlds of pushing and picking, the lockbox untouched; beside the que
 **Predictions:** play's felt grip value rises: the mean of its last three rounds above its first three by 0.1 or
 more in at least 3 of 4 seeds (the mechanism); pushing +0.05 or more. Confounded by design with more play (four times
 the grip tries): if gate Q holds, the next test separates the two (the same tries in fewer robots a round).
+
+### 5.230 Pre-registered: the motor gut learns what each part of a grip does (2026-10-28, on the Mac; written before the run)
+
+**What the tries show** (all 21,140 grips the five G1L lives tried, OBS 5.219; felt values: −1 63%, −0.5 22%, 0 7%,
+good 6%). Each part of a grip matters on its own:
+- how far from a face's middle the fingers press: within 0.2 of the half-width 28% good, beyond 0.6 5%;
+- the third finger: without it 12% good, with it 2%; the faces: one pair 11%, the other 2%;
+- the height: the middle 13–14%, the lowest 1%.
+An additive model of these parts, made from four lives' tries, ranks a fifth life's: AUC 0.69–0.87, its top tenth 2–5
+times the base rate of good grips (from a life's own first half, 0.57–0.81). The motor gut cannot learn this: it
+values a grip by whole grips near it in all eleven dimensions at once, and among random tries a new grip has almost
+none.
+
+**The change** (`MU_GRIP_PARTS=1`, `cw_motor.GripMotor.parts_value` and `propose`; off by default and identical off;
+`scripts/check_cw_grip_parts.py` a–e): the motor gut also keeps what each part of a grip has felt like (the tries'
+mean felt value per part, shrunk to the mean of all tries as if two more; seven parts, the continuous ones in six
+bins), and how often each was tried. Each new grip MU proposes, in play and among a task's new candidates, is the
+best of 16 drawn by that value plus a bonus for parts little tried (0.3 / √(1 + tries)). Remembered grips, the gut's
+own choice, imagination and the frozen gut at test are unchanged. Set before any CausalWorld result with it: 16
+draws, because with 4 a proposal can find a face's middle at most about as often as 1 − 0.96⁴ (check c).
+
+**The test** (`scripts/run_cw_grip_arm.sh`, ARM=G1Lp): the grown learned-grip life with the change, three play and
+three life rounds (as G1L), seeds 0–3, the development worlds of pushing and picking, the lockbox untouched.
+
+**Gate P:** G1Lp above G1L on pushing, paired CI above zero, better in at least 3 of 4 seeds.
+**Predictions:** pushing +0.05 or more; the share of good grips in play above G1L's in every seed.
