@@ -6,7 +6,8 @@
 #       (teach_relations_mw.py --train all --goals 5 on each life's P45 mind), then every step of box-close's ten
 #       goals in each of five lives traced with PJ45S's switches (trace_mw_goals.py; results/next/trace/s<life>);
 #   (c) OBS 5.239: the same children tested with the felt weight held (--hold_i 0.3: results/cw5_hold, tag PH), and with
-#       the twist's squeeze too (--hold_i 0.3 --tilt_grip 1: results/cw5_both, tag PB).
+#       the twist's squeeze too (--hold_i 0.3 --tilt_grip 1: results/cw5_both, tag PB); and OBS 5.233's learned-grip
+#       children (PL, MU_GRIP_PARTS=2) with the felt weight held (results/cw5_hold_pl, tag PLH).
 # Env: PY, MW, CWPY, CHAINS (each arm's tests at once, default 4), TRACE_WORKERS (default 10).
 set -u
 cd "$(dirname "$0")/.."
@@ -30,6 +31,8 @@ log "setup done"
     bash scripts/run_cw_turn_test.sh; log "the hold's tests done" ) &                  # (c) OBS 5.239
 ( CWPY=$CWPY TURN=0 TEST_ARGS="--hold_i 0.3 --tilt_grip 1" TAG=PB OUTD=cw5_both CHAINS=${CHAINS:-4} \
     bash scripts/run_cw_turn_test.sh; log "hold and tilt's tests done" ) &
+( CWPY=$CWPY TURN=0 GDIR=results/cw5_gut2 LIFE=PL ARM_ENV="MU_GRIP_PARTS=2" TEST_ARGS="--hold_i 0.3" TAG=PLH \
+    OUTD=cw5_hold_pl CHAINS=${CHAINS:-4} bash scripts/run_cw_turn_test.sh; log "the hold's tests on learned grips done" ) &
 ACT="MU_HONEST=1 MU_STRUCTURE=act MU_MOTOR=learned MU_REPEAT=1 MU_JUMP=1 MU_EXPLAIN=both MU_SCHEMA=1"   # (PJ45S)
 for s in 0 1 2 3 4; do
   ( if [ ! -f $N/minds/P45_rel_s$s.pkl ]; then

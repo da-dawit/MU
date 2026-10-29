@@ -10534,3 +10534,5 @@ designed-clip children P, five lives, the development worlds of pushing and pick
 the eligible arm with the largest gain is chosen, with none eligible, v8. For a claim in the paper, the chosen arm on
 picking also needs its paired CI above zero, better in at least 4 of 5 lives.
 **Predictions:** P_hold picking +0.05 or more, the block borne longer; pushing within ±0.02.
+- **Addendum to 5.239, before the run:** the same hold on OBS 5.233's learned-grip children (PL, `MU_GRIP_PARTS=2`,
+  five lives; tag PLH), against their own tests there. Not a gate: reported beside gate H.

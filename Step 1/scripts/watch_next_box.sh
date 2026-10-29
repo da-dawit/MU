@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 SSH="ssh -p $PORT -i $KEY -o StrictHostKeyChecking=no -o ConnectTimeout=20 -o ServerAliveInterval=10"
 D=results/box_next; mkdir -p $D
 pull() {
-  for a in cw5_nudge cw5_hold cw5_both; do
+  for a in cw5_nudge cw5_hold cw5_both cw5_hold_pl; do
     rsync -az -e "$SSH" --include '*/' --include '*.json' --include '*.txt' --include '*.log' --include '*.ok' --include 'done' \
           --exclude '*' "root@$IP:~/igen_q/Step\ 1/results/$a/" "$D/$a/" 2>/dev/null
   done

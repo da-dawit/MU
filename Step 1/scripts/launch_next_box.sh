@@ -11,13 +11,15 @@ BAD_HOSTS="81.166.173.12"
 case " $BAD_HOSTS " in *" $IP "*) [ "${FORCE:-0}" = 1 ] || { echo "refusing $IP: a host that failed before (FORCE=1 overrides)"; exit 1; };; esac
 SSH="ssh -p $PORT -i $KEY -o StrictHostKeyChecking=no -o ConnectTimeout=20 -o ServerAliveInterval=10"
 R="root@$IP:~/igen_q/Step\ 1"
-$SSH root@"$IP" "mkdir -p ~/igen_q/'Step 1'/results/cw5_gut/lives ~/igen_q/'Step 1'/results/cw5_gut/models ~/igen_q/'Step 1'/results/next/minds ~/igen_q/'Step 1'/results/next/models ~/igen_q/'Step 1'/results/external"
+$SSH root@"$IP" "mkdir -p ~/igen_q/'Step 1'/results/cw5_gut/lives ~/igen_q/'Step 1'/results/cw5_gut/models ~/igen_q/'Step 1'/results/cw5_gut2/lives ~/igen_q/'Step 1'/results/cw5_gut2/models ~/igen_q/'Step 1'/results/next/minds ~/igen_q/'Step 1'/results/next/models ~/igen_q/'Step 1'/results/external"
 rsync -az --exclude results --exclude figures --exclude wandb --exclude '__pycache__' --exclude '*.pt' --exclude '*.npz' \
       -e "$SSH" ./ "$R/"
 rsync -az -e "$SSH" results/external/causalworld_fig10_bar_values.csv "$R/results/external/"
 for s in 0 1 2 3 4; do
   rsync -az -e "$SSH" results/box_cw/cw5_gut_r/lives/P_s$s "$R/results/cw5_gut/lives/"
   rsync -az -e "$SSH" results/box_cw/cw5_gut_r/models/s$s "$R/results/cw5_gut/models/"
+  rsync -az -e "$SSH" results/box_cw/cw5_gut2/lives/PL_s$s "$R/results/cw5_gut2/lives/"
+  rsync -az -e "$SSH" results/box_cw/cw5_gut_r/models/s$s "$R/results/cw5_gut2/models/"
   rsync -az -e "$SSH" results/box_mw/ml45_honest/minds/P45_s$s.pkl "$R/results/next/minds/"
   rsync -az -e "$SSH" results/box_mw/mw_learned/models/L45_s$s "$R/results/next/models/"
 done
