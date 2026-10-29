@@ -1,0 +1,22 @@
+06:51:26 P with MU_TURN=0 MU_GRIP_PARTS=2 --hold_i 0.3 (tag PLH), seeds 0 1 2 3 4, 4 at once
+06:51:26 started test_PLH_pushing_s2
+06:51:26 started test_PLH_pushing_s1
+06:51:26 started test_PLH_pushing_s0
+06:51:26 started test_PLH_pushing_s3
+07:02:18 test_PLH_pushing_s3 done
+07:02:18 started test_PLH_pushing_s4
+07:04:18 test_PLH_pushing_s2 done
+07:04:18 started test_PLH_picking_s0
+07:04:21 test_PLH_pushing_s1 done
+07:04:21 started test_PLH_picking_s1
+07:06:46 test_PLH_pushing_s0 done
+07:06:46 started test_PLH_picking_s2
+07:13:12 test_PLH_pushing_s4 done
+07:13:12 started test_PLH_picking_s3
+07:18:13 test_PLH_picking_s0 done
+07:18:13 started test_PLH_picking_s4
+07:18:36 test_PLH_picking_s1 done
+07:19:11 test_PLH_picking_s2 done
+07:23:01 test_PLH_picking_s3 done
+07:26:14 test_PLH_picking_s4 done
+07:26:14 all done

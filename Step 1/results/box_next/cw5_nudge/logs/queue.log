@@ -1,0 +1,22 @@
+06:51:26 P with MU_TURN=0 MU_PLACE=1 MU_NUDGE=0.25  (tag PN), seeds 0 1 2 3 4, 4 at once
+06:51:26 started test_PN_pushing_s0
+06:51:26 started test_PN_pushing_s2
+06:51:26 started test_PN_pushing_s3
+06:51:26 started test_PN_pushing_s1
+07:00:17 test_PN_pushing_s0 done
+07:00:17 started test_PN_pushing_s4
+07:01:21 test_PN_pushing_s1 done
+07:01:21 started test_PN_picking_s0
+07:01:23 test_PN_pushing_s2 done
+07:01:23 started test_PN_picking_s1
+07:03:27 test_PN_pushing_s3 done
+07:03:27 started test_PN_picking_s2
+07:07:30 test_PN_pushing_s4 done
+07:07:30 started test_PN_picking_s3
+07:08:21 test_PN_picking_s1 done
+07:08:21 started test_PN_picking_s4
+07:08:34 test_PN_picking_s0 done
+07:16:03 test_PN_picking_s2 done
+07:17:14 test_PN_picking_s4 done
+07:18:56 test_PN_picking_s3 done
+07:18:56 all done

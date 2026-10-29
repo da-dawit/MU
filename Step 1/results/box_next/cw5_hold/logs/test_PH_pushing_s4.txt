@@ -1,0 +1,16 @@
+07:02:08 memory: 459 felt lifts from results/cw5_gut/lives/P_s4/felt_memory.pkl
+07:02:08 memory: 459 felt lifts in all; best rose 27 cm
+07:02:08 MU-3 with the stories and the gut grown in results/cw5_gut/lives/P_s4 (1347 stories, 20000 felt instances, 3 rounds), frozen; lesions none; hold_i 0.3, tilt_grip False; grip designed
+07:02:29 pushing think P0  : last fs 1.000 | lifted 100%, highest 0.8 cm (median), held 3 cm up 0 steps, nearest the goal 0.7 cm | first try met 100% of 20 | attempts 1.9 | {'lift-off': 20} | the gut alone 0/39 | 20s
+07:02:54 pushing think P1  : last fs 0.992 | lifted 35%, highest 0.3 cm (median), held 3 cm up 0 steps, nearest the goal 0.8 cm | first try met 100% of 20 | attempts 2.1 | {'lift-off': 7} | the gut alone 0/43 | 25s
+07:03:11 pushing think P2  : last fs 0.991 | lifted 0%, highest 0.2 cm (median), held 3 cm up 0 steps, nearest the goal 0.8 cm | first try met 100% of 20 | attempts 1.2 | {} | the gut alone 0/25 | 17s
+07:04:06 pushing think P3  : last fs 0.719 | lifted 100%, highest 0.8 cm (median), held 3 cm up 0 steps, nearest the goal 1.1 cm | first try met 94% of 18 | attempts 4.0 | {'lift-off': 20, 'slip': 5, 'drop': 2, 'dread': 29, 'stuck': 8, 'tilt': 29} | the gut alone 0/79 | 55s
+07:04:45 pushing think P4  : last fs 0.837 | lifted 65%, highest 0.7 cm (median), held 3 cm up 0 steps, nearest the goal 0.7 cm | first try met 100% of 19 | attempts 2.1 | {'lift-off': 13, 'stuck': 6} | the gut alone 0/43 | 40s
+07:05:29 pushing think P5  : last fs 0.813 | lifted 75%, highest 0.6 cm (median), held 3 cm up 0 steps, nearest the goal 0.6 cm | first try met 100% of 19 | attempts 1.9 | {'lift-off': 15, 'slip': 3, 'stuck': 8, 'tilt': 5} | the gut alone 0/39 | 44s
+07:06:11 pushing think P6  : last fs 0.619 | lifted 65%, highest 0.7 cm (median), held 3 cm up 0 steps, nearest the goal 1.0 cm | first try met 100% of 9 | attempts 2.3 | {'lift-off': 13, 'tilt': 6, 'stuck': 19, 'slip': 6, 'drop': 4} | the gut alone 0/46 | 42s
+07:07:06 pushing think P7  : last fs 0.623 | lifted 35%, highest 0.4 cm (median), held 3 cm up 0 steps, nearest the goal 1.1 cm | first try met 100% of 14 | attempts 2.8 | {'lift-off': 7, 'stuck': 30} | the gut alone 0/56 | 54s
+07:08:21 pushing think P8  : last fs 0.419 | lifted 40%, highest 0.4 cm (median), held 3 cm up 0 steps, nearest the goal 1.6 cm | first try met 100% of 8 | attempts 3.5 | {'slip': 5, 'stuck': 36, 'lift-off': 8, 'tilt': 3} | the gut alone 0/70 | 76s
+07:09:31 pushing think P9  : last fs 0.304 | lifted 85%, highest 1.2 cm (median), held 3 cm up 0 steps, nearest the goal 4.4 cm | first try met 83% of 6 | attempts 3.7 | {'lift-off': 17, 'slip': 11, 'drop': 2, 'tilt': 56, 'stuck': 46} | the gut alone 0/74 | 70s
+07:10:08 pushing think P10 : last fs 0.687 | lifted 60%, highest 0.6 cm (median), held 3 cm up 0 steps, nearest the goal 0.6 cm | first try met 94% of 18 | attempts 1.9 | {'lift-off': 12, 'stuck': 11, 'dread': 7, 'slip': 2} | the gut alone 0/38 | 37s
+07:11:27 pushing think P11 : last fs 0.301 | lifted 65%, highest 0.8 cm (median), held 3 cm up 0 steps, nearest the goal 2.5 cm | first try met 100% of 5 | attempts 3.6 | {'lift-off': 13, 'tilt': 50, 'stuck': 40, 'dread': 31, 'slip': 7, 'drop': 3} | the gut alone 0/73 | 79s
+07:11:27 pushing think: mean last fs 0.692 over 12

@@ -10536,3 +10536,28 @@ picking also needs its paired CI above zero, better in at least 4 of 5 lives.
 **Predictions:** P_hold picking +0.05 or more, the block borne longer; pushing within ±0.02.
 - **Addendum to 5.239, before the run:** the same hold on OBS 5.233's learned-grip children (PL, `MU_GRIP_PARTS=2`,
   five lives; tag PLH), against their own tests there. Not a gate: reported beside gate H.
+
+### 5.238 and 5.239 results: the growing push pays (gate N holds); holding the goal in the air does not (gate H fails) (2026-10-29, box 38.247.78.9)
+
+OBS 5.219's designed-clip children (P, five lives), development worlds, paired with their own tests
+(`results/box_next`):
+
+| | pushing | picking |
+|---|---|---|
+| P | 0.676 (full success 27%) | 0.312 |
+| **P_nudge** (`MU_PLACE=1 MU_NUDGE=0.25`) | **0.716** (34%) | **0.346** |
+| P_hold (`--hold_i 0.3`) | 0.680 | 0.330 |
+| P_both (`--hold_i 0.3 --tilt_grip 1`) | 0.675 | 0.316 |
+
+- **Gate N holds:** P_nudge − P on pushing **+0.040 [+0.023, +0.057]** (lives resampled [+0.019, +0.063]), better in
+  **5 of 5 lives**; most on P2 (+0.13), P9 (+0.09), P4, P7, P11 (+0.07). Picking **+0.034 [+0.012, +0.056]**, 4 of 5.
+- **Predictions:** pushing +0.03 or more holds; the median end distance below 0.5 cm holds (0.88 → 0.45 cm); picking
+  within ±0.02 fails the good way (+0.034).
+- **Gate H fails** (`pick_habit5.py`'s rule): over the 24 (task, protocol) cells the hold gains +0.011 and hold with
+  tilt +0.002, under 0.02: MU-3 v8's habit stays. Picking alone: hold +0.018 [−0.003, +0.039], 3 of 5. The
+  prediction (+0.05) fails.
+- The hold on OBS 5.233's learned-grip children (the addendum, not a gate): pushing −0.004, picking +0.014 [−0.003,
+  +0.032], 4 of 5.
+- **The lockbox has not seen the nudge.** On the development worlds the designed clip with it (0.716) is where the
+  published agents' best single one stands on the lockbox (SAC 0.723). A declared lockbox measurement on worlds never
+  touched (100–149) is the next CausalWorld step.
