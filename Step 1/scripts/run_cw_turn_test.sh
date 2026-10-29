@@ -8,7 +8,8 @@
 # TURN (default 1; OBS 5.235: 2), TAG (default PT; PT2), OUTD (default cw5_turn; cw5_turn2), ARM_ENV (more settings;
 # OBS 5.237: TURN=0 ARM_ENV=MU_PLACE=1 TAG=PP OUTD=cw5_place), TEST_ARGS (more arguments to cw_think_test5.py;
 # OBS 5.239: --hold_i 0.3), TASKS (default "pushing picking"), GDIR and LIFE (the lives tested: default
-# results/cw5_gut and P; OBS 5.239's addendum: results/cw5_gut2 and PL).
+# results/cw5_gut and P; OBS 5.239's addendum: results/cw5_gut2 and PL), FINAL (worlds a protocol, default 20; the
+# lockbox: FINAL=50 TEST_ARGS=--lockbox, CW_LOCK_FROM in ARM_ENV).
 set -u
 cd "$(dirname "$0")/.."
 export PYTHONPATH=. OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MALLOC_ARENA_MAX=2
@@ -23,7 +24,7 @@ one() {        # s task
   [ -f $O/marks/$name.ok ] && return 0
   while [ "$(mem_free)" -lt "$NEED" ]; do sleep 30; done
   log "started $name"
-  if env MU_TURN=$TURN ${ARM_ENV:-} $PY scripts/cw_think_test5.py --task $t --protocols $PROT --final 20 --model $G/models/s$s/objworld.pt \
+  if env MU_TURN=$TURN ${ARM_ENV:-} $PY scripts/cw_think_test5.py --task $t --protocols $PROT --final ${FINAL:-20} --model $G/models/s$s/objworld.pt \
        --hand $G/models/s$s/hand.pt --gut $G/lives/${LF}_s$s --plays $G/lives/${LF}_s$s/felt_memory.pkl --out $O/tests \
        --tag _${TAG}_s$s ${TEST_ARGS:-} > $O/logs/$name.txt 2>&1; then touch $O/marks/$name.ok; log "$name done"; else log "$name FAILED"; fi
 }
