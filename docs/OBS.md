@@ -10561,3 +10561,19 @@ OBS 5.219's designed-clip children (P, five lives), development worlds, paired w
 - **The lockbox has not seen the nudge.** On the development worlds the designed clip with it (0.716) is where the
   published agents' best single one stands on the lockbox (SAC 0.723). A declared lockbox measurement on worlds never
   touched (100–149) is the next CausalWorld step.
+
+### 5.240 Why box-close fails: the lid is grasped and then dropped (2026-10-29, box 38.247.78.9; traces analysed on the Mac)
+
+Every step of box-close's ten goals in each of five ML45 lives (`trace_mw_goals.py`, PJ45S's switches; the schema
+minds rebuilt as `run_ml45_schema.sh` made them; `results/box_next/next/trace`). The traces reproduce the measured
+task: success in adaptation in 36% of goals (PJ45S: 0.36), evaluation 0.25 (0.25).
+- **The lid is dropped.** Of 1,761 carries (carry, carry over), the lid was grasped in 48%, and of those it was
+  dropped while carried in **93%**. In only 56 tries (3%) MU kept hold of it.
+- **So the goal is not found.** Carried only a few centimetres before it falls, the lid never brings the reward near
+  its peak (best felt ~2–5 of 10). MU's belief of the goal ends a median 32 cm off; within 5 cm in 2% of goals. The
+  lid comes within 8 cm of its goal in 40% of goals, mostly in the episode it was held.
+- **The same flaw as CausalWorld's grips** (OBS 5.230): the Sawyer's motor gut (`mw_motor.Motor`) values a way by whole
+  ways near it in situation, verb and way at once. With about 35 carries a goal, the few that kept the lid tell it
+  little about which part of the way (where it takes hold, how it clears, how high it lifts) kept it.
+- **Next:** the motor gut learns what each part of a way does, as `MU_GRIP_PARTS=2` does for the TriFinger, tested on
+  the development split before ML45.
