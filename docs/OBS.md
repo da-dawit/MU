@@ -10577,3 +10577,38 @@ task: success in adaptation in 36% of goals (PJ45S: 0.36), evaluation 0.25 (0.25
   little about which part of the way (where it takes hold, how it clears, how high it lifts) kept it.
 - **Next:** the motor gut learns what each part of a way does, as `MU_GRIP_PARTS=2` does for the TriFinger, tested on
   the development split before ML45.
+
+### 5.241 Pre-registered: the Sawyer's motor gut learns what each part of a way does (2026-10-29, on the Mac; written before the run)
+
+**Why** (OBS 5.240): on box-close the lid is grasped and then dropped in 93% of carries. The Sawyer's motor gut values
+a way by whole ways near it, as the TriFinger's did before OBS 5.231.
+
+**The change** (`MU_MOTOR_PARTS=1`, `mw_motor.Motor.parts_value` and `propose`; off by default and identical off;
+`scripts/check_mw_motor_parts.py` a–f; `check_mw` 6/6, `check_mw_learn` 2/2, `check_mw_mind` 5/5, `check_mw_repeat`,
+`check_mw_perturb`, `check_mw_ratchet` unchanged): for each verb the motor gut also keeps each part of a way's felt
+value: for a grasp, where the pads close against the thing's point (each way, and how far from it across), how high
+the hand comes over it, and how high a thing carried over goes; for a press, its side, how far it stands, how high it
+pushes and travels. Each try counts by how alike its situation is to this one (the motor gut's own kernel, at least
+0.05: what holds for most things carries over), shrunk to the mean near as if two more tries, with a bonus for parts
+little tried. Each new way MU proposes, in play and among a task's new candidates, is the best of 64 by that value,
+best first. The motor gut learns in the meta-test's adaptation episodes as before (every try felt), so a new thing's
+own tries teach it within the task.
+
+**The tests** (test-time; the minds unchanged):
+1. **Gate MP, the development split:** PJR_mp, box5's PJR (P_s0–9, L_s0–9's models, the whole MU with the repeat and
+   the MU jump) with `MU_MOTOR_PARTS=1`, paired with PJR's own tests (`results/box_mw/box5/prior/PJR_s*`). Gate MP:
+   above PJR, paired CI above zero, better in at least 7 of 10 lives.
+2. **A declared measurement on ML45:** PJ45S_mp, PJ45S (P45_rel_s0–4, L45's models, schemas) with `MU_MOTOR_PARTS=1`,
+   paired with PJ45S (`results/box_mw/box5/ml45`). Reported whatever gate MP shows; a headline only if gate MP holds.
+**Predictions:** development +0.02 or more; ML45 box-close above 0.25 (PJ45S), the lid dropped in fewer carries;
+ML45 overall within ±0.02 elsewhere.
+
+### 5.242 Declared before the run: CausalWorld's pushing headline with the growing push, on a fresh lockbox (2026-10-29, on the Mac; written before the run)
+
+- **The measurement:** OBS 5.219's designed-clip children (P, five lives) on the lockbox's worlds 100–149 of each
+  protocol (`CW_LOCK_FROM=100`; never touched: 0–49 were OBS 5.219's lockbox, 50–99 OBS 5.233's), 50 worlds a
+  protocol, pushing and picking, with `MU_PLACE=1 MU_NUDGE=0.25` (P_nudge), and without (P) on the same worlds.
+- **Declared now:** CausalWorld pushing's headline is P_nudge on these worlds, against the published agents (Ahmed et
+  al. 2021, Fig. 10): the best single agent, SAC (0.723), and the best of nine chosen per protocol (0.804).
+- **Predictions:** P_nudge above SAC's 0.723 with its CI above it; below the oracle's 0.804; P_nudge − P +0.03 or more
+  (paired, same worlds).

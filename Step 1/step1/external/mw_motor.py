@@ -60,6 +60,15 @@ SIDE3D = _os.environ.get("MU_SIDE3D", "0") == "1"   # a press's "behind" is away
                              # pressed from below), as the designed press; else away from its way on the table (OBS 5.210)
 STRUCT = 12                  # the situation's structural part: kinds (5), the way (3), the verb (4); then its shape (3)
 UNFELT = 0.5                 # ... felt mass below this near the thing as it looks: nothing alike has been felt
+MPARTS = int(_os.environ.get("MU_MOTOR_PARTS", "0") or 0)   # the motor gut also learns what each part of a
+                             # way does (OBS 5.241; CausalWorld's MU_GRIP_PARTS=2 for the Sawyer): each part's felt
+                             # value near this situation, and new ways proposed by it. 0: drawn blind
+MP_BINS = 6                  # each continuous part's range in this many bins
+MP_PRIOR = 2.0               # a part's value shrunk to the mean of the tries near, as if this many more
+MP_BONUS = 0.3               # a part little tried near is worth this much more (falling as 1/sqrt(1 + tries))
+MP_DRAWS = 64                # ways drawn for each one proposed (the best by the parts' value)
+MP_FLOOR = 0.05              # a try on a thing unlike this one still counts this much (what holds for most
+                             # things: transfer)
 
 
 def side_vector(j):
@@ -152,6 +161,10 @@ class Motor:
         self.gut = Gut(bandwidth=BANDWIDTH, cap=60000)
         self.tried = []                    # (situation, verb, way, felt value)
 
+    def __getstate__(self):
+        d = dict(self.__dict__); d.pop("_mparts", None)               # (saved and copied without the parts' cache)
+        return d
+
     def __len__(self):
         return len(self.tried)
 
@@ -205,11 +218,78 @@ class Motor:
         order = np.argsort(-w)[:n]
         return [rows[j][1] for j in order if w[j] > 1e-3]
 
+    @staticmethod
+    def parts(verb, th):
+        """Which bin of each part a way falls in (MU_MOTOR_PARTS): for a grasp, where the pads close against the
+        thing's point (each way, and how far from it across), how high the hand comes over it, and (carry over) how
+        high the thing goes over the goal; for a press, its side, how far it stands, how high it pushes and travels."""
+        B = MP_BINS
+        def b(v, r, k):
+            return k + int(np.clip((float(v) - r[0]) / (r[1] - r[0]) * B, 0, B - 1))
+        if verb in GRASPS:
+            o = np.asarray(th["off"], float)
+            return [b(o[0], (-OFF, OFF), 0), b(o[1], (-OFF, OFF), B), b(o[2], OFF_Z, 2 * B),
+                    b(math.hypot(o[0], o[1]), (0.0, OFF * math.sqrt(2)), 3 * B), b(th["clear"], CLEAR, 4 * B),
+                    b(th.get("lift", LIFT[0]), LIFT, 5 * B)]
+        if verb == "press":
+            return [int(th["side"]), b(th["stand"], STAND, SIDES), b(th["dz"], DZ, SIDES + B),
+                    b(th["clear"], CLEAR, SIDES + 2 * B)]
+        return []
+
+    def _rows(self, verb):
+        """A verb's tries as arrays (situations, each part's bin, felt values), grown with each try (made again from
+        the start once old tries were let go)."""
+        cache = getattr(self, "_mparts", None)
+        if cache is None or cache["n"] > len(self.tried) or (self.tried and cache["first"] is not self.tried[0]):
+            cache = self._mparts = dict(n=0, first=self.tried[0] if self.tried else None, rows={})
+        for x_, vb, th, v in self.tried[cache["n"]:]:
+            J = self.parts(vb, th)
+            if J:
+                cache["rows"].setdefault(vb, []).append((np.asarray(x_, float), J, float(v)))
+        cache["n"] = len(self.tried)
+        rows = cache["rows"].get(verb, [])
+        if not rows:
+            return None
+        key = ("arr", verb)
+        if cache.get(key, (0,))[0] != len(rows):
+            cache[key] = (len(rows), np.stack([r[0] for r in rows]), np.array([r[1] for r in rows]),
+                          np.array([r[2] for r in rows]))
+        return cache[key][1:]
+
+    def parts_value(self, x, verb, ths, bonus=MP_BONUS):
+        """How good each way should be here by what its parts have felt like on things like this one (each try
+        weighed by how alike its situation is, at least MP_FLOOR), and how much it would teach."""
+        R = self._rows(verb); J = np.array([self.parts(verb, th) for th in ths])
+        if R is None or not J.size:
+            return np.zeros(len(ths))
+        X, JJ, V = R; x = np.asarray(x, float)
+        if X.shape[1] != len(x):
+            return np.zeros(len(ths))
+        w = np.maximum(np.exp(-((X - x[None]) ** 2).sum(1) / (2 * BANDWIDTH ** 2)), MP_FLOOR)
+        nb = int(max(JJ.max(), J.max())) + 1
+        S = np.bincount(JJ.ravel(), weights=np.repeat(w * V, JJ.shape[1]), minlength=nb)
+        N = np.bincount(JJ.ravel(), weights=np.repeat(w, JJ.shape[1]), minlength=nb)
+        m = float((w * V).sum() / w.sum())
+        val = (S + MP_PRIOR * m) / (N + MP_PRIOR) - m
+        return val[J].sum(1) + bonus * (1.0 / np.sqrt(1.0 + N[J])).mean(1)
+
+    def propose(self, x, verb, rng, k, make):
+        """k ways made by `make(rng)`, each the best of MP_DRAWS drawn by the parts' value here, best first."""
+        out = []
+        for _ in range(k):
+            c = [make(rng) for _ in range(MP_DRAWS)]
+            sc = self.parts_value(x, verb, c); j = int(np.argmax(sc)); out.append((sc[j], c[j]))
+        return [th for _, th in sorted(out, key=lambda t: -t[0])]
+
     def babble(self, x, verb, rng, explore=EXPLORE):
-        """In play: a new way, or one near a way that has felt best on things like this."""
+        """In play: a new way, or one near a way that has felt best on things like this (MU_MOTOR_PARTS: each the
+        best of MP_DRAWS by the parts' value)."""
         best = self.best_near(x, verb, n=3)
         if not best or rng.random() < explore:
-            return self.sample(verb, rng)
+            return self.propose(x, verb, rng, 1, lambda r: self.sample(verb, r))[0] if MPARTS and self.tried \
+                else self.sample(verb, rng)
+        if MPARTS and self.tried:
+            return self.propose(x, verb, rng, 1, lambda r: self.perturb(verb, best[int(r.integers(len(best)))], r))[0]
         return self.perturb(verb, best[int(rng.integers(len(best)))], rng)
 
     def value(self, x, verb, ths, structure=False, with_mass=False):
@@ -233,7 +313,9 @@ class Motor:
         if lesion:                                         # no felt values: the best recalled story's way, or new
             return remembered[0] if remembered else self.sample(verb, rng)
         cands = remembered + self.best_near(x, verb, n=4)
-        cands += [self.perturb(verb, c, rng, s=0.15) for c in cands[:2]] + [self.sample(verb, rng) for _ in range(new)]
+        fresh = (self.propose(x, verb, rng, new, lambda r: self.sample(verb, r)) if MPARTS and self.tried
+                 else [self.sample(verb, rng) for _ in range(new)])          # (MU_MOTOR_PARTS: by their parts, best first)
+        cands += [self.perturb(verb, c, rng, s=0.15) for c in cands[:2]] + fresh
         if not cands:
             return None
         score, mass = self.value(x, verb, cands, with_mass=True)
