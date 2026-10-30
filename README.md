@@ -16,23 +16,28 @@ positions; P11, everything unseen). One episode of each, the first of its protoc
 Predictions are written down before every run, and every result, pass or fail, is logged in
 [`docs/OBS.md`](docs/OBS.md).
 
-### CausalWorld: on pushing, level with the best published agents on worlds never seen
+### CausalWorld: on pushing, above the best published agents on worlds never seen
 
-Measured as pre-registered (`docs/OBS.md` 5.218–5.219, 5.232, 5.242–5.247):
+Measured as pre-registered (`docs/OBS.md` 5.218–5.219, 5.232, 5.242–5.263):
 - **The setup:** five lives, each with its own play in the training space only, its own models and a parent. Each
-  declared headline is measured once, on a fresh lockbox of worlds never used before.
-- **Pushing: 0.803** [0.793, 0.812] (IQM 0.830). SAC, the best single published agent, scores 0.723. The best of nine
-  agents chosen per protocol (an oracle no single agent reaches) scores 0.804. MU is above that oracle on 5 of the 12
-  protocols.
-- **Picking: 0.503** [0.488, 0.518], against PPO's 0.614 (the oracle: 0.626). MU is ahead of every published agent on
-  the five protocols outside their training space, and behind inside it, most of all with heavy blocks.
-- **What did it: the body's grip-force control.** Squeezed hard, the robot's position-controlled fingers spend their
-  torque squeezing and cannot move what they hold. In most failed worlds a carry stalled about 10 cm from its goal.
-  MU now grips harder only when a held block slips or sinks, and holds it more lightly while it will not come. A human
-  hand does the same, keeping its grip a small margin above slipping. Holding lighter added +0.097 on pushing and
-  +0.138 on picking (5 of 5 lives each; `docs/OBS.md` 5.243–5.246).
-- **With grips MU learns itself,** the same control adds +0.105 on pushing and +0.092 on picking (5 of 5 lives each).
-  Pushing reaches 0.730 on the development worlds (`docs/OBS.md` 5.247); its own lockbox is next.
+  declared measurement runs once, on a fresh lockbox of worlds never used before. The paper's numbers will come from
+  one final declared run (ADR-E78); every earlier one is reported beside it.
+- **Pushing: 0.825** [0.815, 0.834] (IQM 0.862; worlds 300–349). SAC, the best single published agent, scores 0.723.
+  The best of nine agents chosen per protocol (an oracle no single agent reaches) scores 0.804, below MU's whole
+  interval. MU is above that oracle on 8 of the 12 protocols.
+- **Picking: 0.557** [0.543, 0.571] (IQM 0.593), against PPO's 0.614 (the oracle: 0.626). MU is ahead of every published
+  agent on the five protocols outside their training space, and still behind inside it, most of all with heavy blocks.
+- **What did it: the body's grip-force control, and a squeeze chosen by feel.**
+  - Squeezed hard, the robot's position-controlled fingers spend their torque squeezing and cannot move what they hold.
+    MU now grips harder only when a held block slips or sinks, and holds it more lightly while it will not come
+    (+0.097 on pushing, +0.138 on picking; `docs/OBS.md` 5.243–5.246).
+  - Some lives still squeezed too hard from their first grip. Two things pinned the squeeze: a floor lent by the
+    life's stories, which ratcheted up over the life, and imagination preferring hard grips because it looked only as
+    far as the lift. Now a squeeze recalled from other tasks is no floor, the gentler of grips imagined alike is taken,
+    the lightest squeeze that held a block starts its next grip, and imagination looks through the carry. On worlds
+    never seen this added +0.049 on picking and +0.022 on pushing (`docs/OBS.md` 5.250–5.263).
+- **With grips MU learns itself,** the body's grip control adds +0.105 on pushing and +0.092 on picking. On a fresh
+  lockbox, pushing reaches 0.716, level with SAC (`docs/OBS.md` 5.247, 5.249).
 - **An earlier number withdrawn:** 0.892 on pushing came from an earlier mind whose play saw the held-out physics and
   whose test worlds were also its development worlds (ADR-E75).
 
@@ -166,6 +171,10 @@ dot is the true goal, shown to the reader, never to MU.*
     lives.
   - On ML45's never-seen test tasks (a declared measurement): **0.817 [0.792, 0.835]**, +0.068 in five of five lives.
     Box-close rose from 7 to 37 of 150.
+- **Looking for another hold when the first ones fail** (`docs/OBS.md` 5.240–5.251). Box-close's lid can only be held
+  by its handle, well above where the lid is seen. The Sawyer now looks higher for a hold only once holding low has
+  failed on a thing in the task. ML45 (a declared measurement): **0.847**, +0.033 [+0.001, +0.068] over the same minds
+  without it; the development split unchanged (−0.003).
 - **Insight is understanding, not memory** (`docs/OBS.md` 5.220). Where the things are moved before evaluation (the goal
   kept), insight pays in nine of ten lives (+0.011 with the repeat, +0.037 without). Where the world starts the same, the
   repeat does its job.
