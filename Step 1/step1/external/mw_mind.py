@@ -579,6 +579,7 @@ class MWMind:
         self.schemas = None                 # what explanations of different tasks share (mw_relate.induce), induced
                                             # when first needed: (from how many explanations, the schemas)
         self.seen = {}                      # what MU has seen of each scene (mw_see.SeenMap), by scene
+        self.grasp_tally = {}               # (scene, thing) -> [grasps tried, held, widened] (MU_GRASP_SEEN_AFTER)
         self.naming = False                 # practising now with the parent there to say "done!"
         self.motor = None                   # how MU does its verbs, learned in play (mw_motor), with MOTOR "learned"
         self.now = {}                       # the scene MU is acting in: what it saw, where its body is (mw_motor)
@@ -774,7 +775,12 @@ class MWMind:
         from step1.external.mw_motor import Motor, grasp_top
         if self.motor is None:
             self.motor = Motor()
-        hi = grasp_top(self.now.get("seen"), k)                       # (MU_GRASP_SEEN: as high as its top)
+        hi = grasp_top(self.now.get("seen"), k)                       # (MU_GRASP_SEEN: as high as its top,
+        if hi is not None:                                             # MU_GRASP_SEEN_AFTER: once holding low
+            from step1.external.mw_motor import widen_now                # has failed on it in this task)
+            tally = getattr(self, "grasp_tally", {}).setdefault((self.now.get("scene"), k), [0, 0, False])
+            tally[2] = widen_now(tally)
+            hi = hi if tally[2] else None
         if MOTOR == "random":
             return Motor.sample(verb, self.rng, hi=hi)
         return self.motor.choose(self.motor_x(g, k, w, verb, fresh), verb, self.rng, remembered=remembered,
@@ -1000,7 +1006,7 @@ class MWMind:
         if (PLACES != "sim" or MOTOR != "designed") and key0 not in self.seen:   # a new scene: look first
             from step1.external.mw_see import SeenMap                    # (mw_see: the depth view from above)
             self.seen[key0] = SeenMap.look(pool, i, things=P)
-        self.now = dict(seen=self.seen.get(key0), body=pool.body)
+        self.now = dict(seen=self.seen.get(key0), body=pool.body, scene=key0)
         probed = key0 in self.probing and felt_reward            # (things moved before MU acts: no fair test)
         if key0 in self.probing and felt_reward:                 # experiments under way: go on with them first
             pr = self.probing[key0]
@@ -1433,6 +1439,11 @@ class MWMind:
                     from step1.external.mw_motor import motor_value    # by its contact events (a somatic marker)
                     mv = motor_value(verb, ex, x1 - x0, gdir[0], prog)
                     self.motor.feel(self.motor_x(g, k, w, verb), verb, th_, mv, MARK if mv < 0 else 1.0)
+                    if verb in ("carry", "carry_over", "carry_around"):   # (each grasp of this thing in the
+                        if not hasattr(self, "grasp_tally"):                # task: tried, held; MU_GRASP_SEEN_AFTER)
+                            self.grasp_tally = {}
+                        tl = self.grasp_tally.setdefault(((self.now or {}).get("scene"), k), [0, 0, False])
+                        tl[0] += 1; tl[1] += int(mv >= 0.5)
                 if best_try is None or v > best_try[0]:
                     best_try = (v, st, verb, g, k, w, th_)
             still = 0                                    # after a failed try, let go and wait until things are still

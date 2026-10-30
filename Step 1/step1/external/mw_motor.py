@@ -124,6 +124,21 @@ def features(verb, th):
 VERBS = ("press", "carry", "carry_over", "carry_around")
 
 
+SEEN_AFTER = int(__import__("os").environ.get("MU_GRASP_SEEN_AFTER", "0") or 0)   # OBS 5.251: look higher only
+                       # after this many grasps of a thing in the task, fewer than half of them held (0: at once)
+
+
+def widen_now(tally, after=None):
+    """Whether a hand may now look higher on a thing (MU_GRASP_SEEN_AFTER): tally = [grasps tried on it in this task,
+    how many held, widened already]. Holding low has failed when `after` grasps or more were tried and fewer than half
+    held; once widened it stays so in the task (a hold found higher is then refined, not clipped back)."""
+    after = SEEN_AFTER if after is None else after
+    if after <= 0:
+        return True
+    n, held, wide = tally
+    return bool(wide) or (n >= after and held < 0.5 * n)
+
+
 def grasp_top(seen, k):
     """How high above thing k's point a hand may close (MU_GRASP_SEEN): up to the top of it as seen closely from
     above (a lid by its handle), at least as high as before, at most a hand's length. None: as before (off, or

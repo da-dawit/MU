@@ -10971,3 +10971,23 @@ child, without the gut). In CausalWorld imagination takes every decision (the gu
 **Decision rule:** if lives 2–4 gain at least +0.10 on picking with life 0's models (paired), and lives 0–1 lose with
 life 2's, the world model is why lives differ: the next change is the world model of held things, and imagination
 weighed by its own uncertainty. If neither moves, it is the life's play or memory, read from the grips logged.
+
+### 5.251 Pre-registered: a hand looks higher for a hold only once holding low has failed (2026-10-31, on the Mac; written before the run)
+
+**Why** (OBS 5.245, 5.248): grasping higher lifts box-close (0.21 → 0.47–0.55) and ML45 (0.868–0.872), but each version
+cost the development split −0.016. With the seen top, every task whose things kept their old reach was unchanged goal by
+goal; the cost was all in things seen tall but held well low (hammer −0.070, handle-pull-side −0.062, stick-push's
+thermos −0.047).
+**The change** (`MU_GRASP_SEEN=1 MU_GRASP_SEEN_AFTER=3`, `mw_motor.widen_now`, `mw_mind.way_to`; off by default and
+identical off; `scripts/check_mw_grasp_after.py` a–c; `check_mw_grasp_seen`, `_grasp_high`, `_motor_parts`, `_ratchet`
+unchanged): MU counts, from its own felt grasps (`motor_value`: held, or not), how each thing's grasps have gone in the
+task. Only once 3 or more were tried and fewer than half held may new and changed grasps of it reach as high as its
+seen top; then it stays so in the task, so a hold found higher is refined. A thing held well low is never grasped high.
+**The tests** (box E, `scripts/run_box_e_mw.sh`, OBS 5.241's configuration plus the switches):
+0. a determinism probe: box C's baseline (PJR_mp, life 0) again; if equal goal by goal, the new arm pairs with box C's
+   PJR_mp and PJ45S_mp; else the baseline arm is re-run on box E and paired there;
+1. **ML45, a declared measurement:** PJ45S_mpsa, five lives;
+2. **Development split:** PJR_mpsa, ten lives. **Gate GA (no harm):** with the repeat at least −0.01 (mean), its own
+   way likewise.
+**Predictions:** development within ±0.01 (hammer, handle-pull-side and stick-push's losses gone); box-close with the
+repeat above 0.40 (fewer high tries than OBS 5.248's: below its 0.47 is possible); ML45 above 0.85.

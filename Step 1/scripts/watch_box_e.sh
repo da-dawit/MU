@@ -12,8 +12,8 @@ pull() {
     rsync -az -e "$SSH" --include '*/' --include '*.json' --include '*.txt' --include '*.log' --include '*.ok' --include 'done' \
           --exclude '*' "root@$IP:~/igen_q/Step\ 1/results/$a/" "$D/$a/" 2>/dev/null
   done
-  rsync -az -e "$SSH" --include '*/' --include '*.txt' --include '*.log' --include 'done' \
-        --exclude '*' "root@$IP:~/igen_q/Step\ 1/results/boxe/" "$D/boxe/" 2>/dev/null
+  rsync -az -e "$SSH" --include '*/' --include '*.txt' --include '*.log' --include '*done' --exclude 'minds/***' \
+        --exclude 'models/***' --exclude '*' "root@$IP:~/igen_q/Step\ 1/results/boxe/" "$D/boxe/" 2>/dev/null
 }
 fails=0
 while true; do
@@ -22,7 +22,7 @@ while true; do
     fails=$((fails + 1)); echo "$(date +%H:%M:%S) (no answer, $fails)"; [ $fails -ge 10 ] && { echo "no answer for 10 polls"; exit 1; }
   else
     fails=0; echo "$(date +%H:%M:%S) $last"; pull
-    if $SSH root@"$IP" "test -f ~/igen_q/'Step 1'/results/boxe/done" 2>/dev/null; then
+    if $SSH root@"$IP" "test -f ~/igen_q/'Step 1'/results/boxe/all_done" 2>/dev/null; then
       pull; echo "ALL DONE and pulled into $D: release the box now."; break
     fi
   fi

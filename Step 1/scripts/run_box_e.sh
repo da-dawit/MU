@@ -6,7 +6,8 @@
 #   (2) OBS 5.250, why lives differ (development worlds): lives 2-4 with life 0's world and hand models (tag PSW0,
 #       results/cw5_swap0), lives 0-1 with life 2's (tag PSW2, results/cw5_swap2), each with its own memory and gut;
 #       and picking's steps logged with the chosen grips for all five lives (tag PGX, results/cw5_grip_rich).
-# Env: CWPY, CHAINS (tests at once per arm, default 5), NO_WB=1 (no W&B stream).
+#   (3) OBS 5.251 on the Meta-World side, with 96 CPUs or more (run_box_e_mw.sh; MWTEST=0 leaves it out).
+# Env: CWPY, CHAINS (tests at once per arm, default 5), MWTEST, NO_WB=1 (no W&B stream).
 set -u
 cd "$(dirname "$0")/.."
 export PYTHONPATH=. OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MALLOC_ARENA_MAX=2
@@ -17,9 +18,16 @@ log() { echo "$(date -u +%H:%M:%S) $*" >> $C/logs/queue.log; }
 $CWPY -c "import causal_world" >> $C/logs/cw_setup.log 2>&1 || log "CausalWorld setup FAILED"
 $PY -c "import wandb, yaml" 2>/dev/null || $PY -m pip install -q wandb pyyaml >> $C/logs/cw_setup.log 2>&1
 log "setup done"
-OUTS="results/cw5_lock_pl_ease results/cw5_lock_ease2 results/cw5_swap0 results/cw5_swap2 results/cw5_grip_rich"; mkdir -p $OUTS
+NCPU=$(env -u OMP_NUM_THREADS nproc); Q=$(cat /sys/fs/cgroup/cpu.max 2>/dev/null | awk '$1 != "max" {print int($1 / $2)}')
+[ -n "$Q" ] && [ "$Q" -lt "$NCPU" ] && NCPU=$Q
+if [ "${MWTEST:-1}" = 1 ] && [ "$NCPU" -ge 96 ]; then                      # (3) OBS 5.251 on the CPUs beside it
+  log "Meta-World part started ($NCPU CPUs)"; ( bash scripts/run_box_e_mw.sh > $C/logs/mw_stdout.txt 2>&1 & )
+else
+  log "Meta-World part skipped ($NCPU CPUs; it needs 96)"
+fi
+OUTS="results/cw5_lock_pl_ease results/cw5_lock_ease2 results/cw5_swap0 results/cw5_swap2 results/cw5_grip_rich"; mkdir -p $OUTS $C/dev $C/ml45
 [ "${NO_WB:-0}" = 1 ] || pgrep -f "^$PY scripts/wb_stream.py --name boxe " > /dev/null || \
-  ( $PY scripts/wb_stream.py --name boxe --until $C/done $OUTS $C/logs > $C/logs/wb_stream.txt 2>&1 & )   # one stream
+  ( $PY scripts/wb_stream.py --name boxe --until $C/all_done $OUTS $C/logs $C/dev $C/ml45 > $C/logs/wb_stream.txt 2>&1 & )   # one stream
 BODY="MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25"; CH=${CHAINS:-5}
 ( CWPY=$CWPY TURN=0 GDIR=results/cw5_gut2 LIFE=PL ARM_ENV="CW_LOCK_FROM=250 MU_GRIP_PARTS=2 $BODY" TEST_ARGS="--lockbox" \
     FINAL=50 TAG=PLEL OUTD=cw5_lock_pl_ease CHAINS=$CH bash scripts/run_cw_turn_test.sh; log "PL_ease's lockbox done" ) &
@@ -32,4 +40,6 @@ BODY="MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25"; CH=${CHAINS:-5}
 ( CWPY=$CWPY TURN=0 ARM_ENV="$BODY CW_STEP_LOG=2" TASKS=picking TAG=PGX OUTD=cw5_grip_rich CHAINS=5 \
     bash scripts/run_cw_turn_test.sh; log "picking's steps with the grips done" ) &
 wait
-log "all done"; touch $C/done
+log "CausalWorld done"; touch $C/done
+if grep -q "Meta-World part started" $C/logs/queue.log; then while [ ! -f $C/mw_done ]; do sleep 30; done; fi
+log "all done"; touch $C/all_done
