@@ -11184,3 +11184,23 @@ where the stories' floor (OBS 5.250) still raises every plan to the lent squeeze
 OBS 5.252's step log (no floor: imagination still chose 2.18 and 2.42 cm), **two mechanisms each pin the squeeze, and
 either alone is enough**: the floor lent by the stories, and imagination's choice among hard recalled lifts. Each
 single test removed only one. Predictions all fail. Not adopted alone.
+
+**The turning diagnosis (pushing, lives 0–1, `results/box_e/cw5_turn_rich`):** with the light grip the fingers now turn a
+held block, which OBS 5.236 found they could not (P10 26.4° → 25.2° then). Final yaw error against the goal, without →
+with `MU_TURN=2`: P11 28.2° → 15.3°, P10 18.5° → 13.1°, P5 13.7° → 5.3°, P6 13.1° → 7.7°, P0 13.6° → 12.4°; final success
+P11 0.57 → 0.60, P10 0.72 → 0.73, P5 0.82 → 0.87, P0 0.99 → 0.94 (squaring a block loses the overlap's margin where no
+turn is needed); all protocols 0.821 → 0.808. Turning is now possible but still coarse (13–15° left on goals turned
+20–23°): an accurate in-hand turn remains a skill to be learned, now with a hand that can do it.
+
+### 5.257 Pre-registered: the squeeze chosen by feel, both pins removed at once (2026-10-31, box 76.71.171.67; written before the run)
+
+**Why** (OBS 5.250–5.255): the weak lives' squeeze is pinned twice, by the floor the stories lend and by imagination's
+choice among hard recalled lifts, either alone enough; each single change removed one and failed.
+**The change** (all three switches tested before, each off by default and identical off): `MU_LEND_FLOOR=0` (no floor
+from other tasks' stories), `MU_EFFORT=0.5` (of grips imagined alike, the gentler), `MU_GRIP_MEMORY=1` (the lightest that
+held this block starts its next grip); the slip and sinking reflexes still raise the squeeze when a block needs it.
+**The test** (development worlds, five lives, pushing and picking, box E): P_feel (ADR-E77's body plus the three),
+paired with P_ease on the same machine (PEE); picking's steps logged for lives 2 and 3.
+**Gate S:** picking above P_ease, paired CI above zero, better in at least 3 of 5 lives; pushing not below −0.01.
+**Predictions:** the weak lives' first-plan squeeze below 1.9 cm (median); picking +0.04 or more, more in lives 2–4;
+pushing at or above.
