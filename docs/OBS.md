@@ -10899,4 +10899,5 @@ Development worlds, five lives, paired with PL_nudge (`scripts/report_box_d.py`,
 - **Gate L holds;** the predictions all hold (pushing and picking each +0.05 or more; both below P_ease).
 - Per protocol, pushing gains most on P5, P7, P8, P9 (+0.16 to +0.18); picking on P0 (+0.16), P3 (+0.18), P10 (+0.14).
 - With grips MU learned itself, pushing on the development worlds (0.730) now passes the best single published
-  agent's lockbox score (SAC 0.723); the gap to the designed clip halves on pushing (−0.177 → −0.072).
+  agent's lockbox score (SAC 0.723); the gap to the designed clip narrows on pushing, like for like, from −0.092
+  (both with the push) to −0.072 (both easing).
