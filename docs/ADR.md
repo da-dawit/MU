@@ -2286,3 +2286,28 @@ success felt like in practice). Meta-World is exact: the same motions from the s
    headline, on worlds never touched (`CW_LOCK_FROM`).
 4. Meta-World's one weak task, box-close (0.05; 0.25 with schemas), is diagnosed from traces before any change: MU's
    belief of the lid's goal is 35 cm off, and its "onto" jump seldom finds the box.
+
+## ADR-E77 — The body's grip-force control is innate and adopted: grip harder when a held block slips or sinks, hold it lighter when it will not come (2026-10-30)
+
+**Context:** OBS 5.243–5.247.
+- Picking's blocks reached their goal and were lost: sinking in the grip, or let go while held at the goal. The grip
+  reflexes (`MU_GRIP_REFLEX`: holding a goal in the air is the task; a sinking block is squeezed harder at once) paid
+  +0.044 on picking's development worlds and +0.029 on a fresh lockbox (OBS 5.244).
+- The rich step log showed most carries failing for another reason: squeezed hard, the position-controlled fingers
+  spent their torque squeezing and could not move the block (P0: final success 0.92 below a 1.8 cm squeeze, 0.23
+  above). Nothing ever lowered a squeeze chosen with the grip.
+- Loosening to move (`MU_GRIP_EASE`: while a borne block will not come, the squeeze eases, and the reflexes raise it
+  again if it slips or sinks) paid on both tasks, with the designed clip and with grips MU learned itself, in 5 of 5
+  lives each (OBS 5.246, 5.247). On a fresh lockbox (worlds 200–249): pushing **0.803 [0.793, 0.812]**, above SAC
+  (0.723) and level with the best of nine per protocol (0.804); picking 0.503 (PPO 0.614).
+
+**Decision:**
+1. **MU's CausalWorld body** is `MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25`, one configuration for every
+   task. Its declared headline is OBS 5.246's (lockbox 200–249).
+2. **ADR-E76's point 2 is revised, not dropped.** "`MU_NUDGE` is the last designed rule tried" was premature. The grip
+   reflexes and the easing are added under its own principle: they are the body's innate control. Grip force rises
+   within ~70 ms of a slip and is kept a small margin above the slip limit (Johansson & Westling 1984). What MU must
+   learn (grips, how to move a thing) stays learned.
+3. **Proof 2** is met on pushing by the designed clip with that body. With grips MU learns itself the development worlds
+   reach 0.730 (OBS 5.247); their own declared lockbox (fresh worlds 250–299) is next, as is picking's heavy-block gap
+   (P2: 0.18 against 0.66).
