@@ -11323,3 +11323,19 @@ from its goal. MU v4's emotion weighed the same quantity in its risk act (`cw_mi
 **Gate C:** picking above P_far, paired CI above zero, better in at least 3 of 5 lives; pushing not below −0.01.
 **Predictions:** life 0's first-plan squeeze above 0.5 cm and its heavy blocks recover (P2 above 0.20); picking +0.01 or
 more.
+
+### 5.262 result: caution does not see the light grip's danger (gate C fails) (2026-10-31, box 76.71.171.67)
+
+P_cautious against P_far on box E: picking **+0.005** [−0.006, +0.016] (4 of 5 lives), pushing +0.005 [−0.001, +0.010]
+(5 of 5). **Gate C fails.** Life 0 still starts at 0.32 cm: the five members agree that the light grip works, since all
+learned from the same play, where light lifts held. An ensemble cannot flag a blind spot its members share. Predictions
+fail. Not adopted. **What would cure it is data:** experience of light grips slipping under real loads (play that
+carries; or learning from the test's own episodes).
+
+### 5.263 Declared before the run: an interim CausalWorld lockbox for tonight's configuration (2026-10-31, box 76.71.171.67)
+
+**What** (reported beside the final run, ADR-E78): P_far, ADR-E80's body with `--H 150` (the night's adopted
+configuration), and, for the pairing, P_ease (ADR-E77's body, OBS 5.246's headline configuration), on **the lockbox's
+worlds 300–349** (`CW_LOCK_FROM=300`, never touched), pushing and picking, 50 worlds a protocol, five lives.
+**Predictions:** picking P_far above P_ease, paired CI above zero, by +0.03 or more (development: +0.054); pushing within
+±0.02 of P_ease; pushing at or above SAC (0.723); picking still below PPO (0.614).
