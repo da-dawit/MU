@@ -10930,3 +10930,12 @@ The addendum's measurement, lockbox worlds 200–249 (never touched), 50 worlds 
   (5.238). One configuration for both tasks. **Proof 2's pushing bar (the published best, 0.804) is met by the designed
   clip** (CI [0.793, 0.812]); with grips MU learns itself the development worlds reach 0.730 (OBS 5.247), not yet
   measured on a lockbox.
+
+### 5.249 Declared before the run: CausalWorld's headline with grips MU learned itself (2026-10-30, on the Mac)
+
+**What:** OBS 5.233's learned-grip children (PL, `MU_GRIP_PARTS=2`) with ADR-E77's body (`MU_GRIP_REFLEX=1
+MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25`), on **the lockbox's worlds 250–299** (`CW_LOCK_FROM=250`, never touched),
+pushing and picking, 50 worlds a protocol, five lives (`scripts/run_box_e.sh`); beside it, for the pairing, the designed
+clip with the same body on the same worlds.
+**Predictions:** pushing with learned grips at or above SAC (0.723), its CI not below it; picking above 0.25; both below
+the designed clip on the same worlds (development: −0.072 and −0.233).
