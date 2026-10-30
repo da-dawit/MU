@@ -65,6 +65,8 @@ NUDGE = float(os.environ.get("MU_NUDGE", "0") or 0)   # the push grows while a h
                                               # millimetres. 0: as before; MU_NUDGE=0.25 a stalled step
 EASE = os.environ.get("MU_GRIP_EASE", "0") == "1"   # a borne block that will not come is held more lightly
 EASE_EVERY = 5; EASE_FLOOR = 0.010                  # (OBS 5.246): 1 mm every 5 stalled steps, down to 1 cm
+GRIP_MEMORY = os.environ.get("MU_GRIP_MEMORY", "0") == "1"   # OBS 5.256: the lightest squeeze that held and moved
+                       # this block is its next grip's (sensorimotor memory of the same object)
 EFFORT = float(os.environ.get("MU_EFFORT", "0") or 0)   # OBS 5.255: the effort of a squeeze, weighed in imagination
                        # (m of imagined distance per m of squeeze): of grips imagined alike, the gentler (0: none)
 RECRUIT = os.environ.get("MU_GRIP_RECRUIT", "0") == "1"   # OBS 5.253: a block that keeps sinking in the
@@ -113,6 +115,25 @@ def ease_squeeze(stall, depth, plast=1.0):
     if stall <= 0 or stall % EASE_EVERY or depth <= EASE_FLOOR:
         return depth, False
     return max(depth - 0.001 * plast, EASE_FLOOR), True
+
+
+def remember_light(light, felt, key, d):
+    """MU_GRIP_MEMORY: a squeeze eased to d held and the block then came: it is what this block needs, so it is kept
+    as its lightest working grip (light) and lowers the floor a slip left (felt), which meant "as firmly as it
+    needed" (Johansson & Westling 1988: the next lift of the same object starts with the force the last one needed)."""
+    light[key] = min(light.get(key, np.inf), d)
+    if key in felt:
+        felt[key] = min(felt[key], d)
+
+
+def start_depth(depth, key, felt, light):
+    """A new grip's squeeze for this block: at least the floor a slip left (felt), and with MU_GRIP_MEMORY at most the
+    lightest squeeze that held and moved it (light)."""
+    if key in felt:
+        depth = max(depth, felt[key])
+    if light is not None and key in light:
+        depth = min(depth, light[key])
+    return depth
 
 
 def imagined_score(d, lifted, gut, depth, effort=None):
@@ -590,6 +611,7 @@ class Thinker:
         self.rose = np.zeros(E, bool)                                    # this attempt's block has risen
         self.lost = np.zeros(E, int)                                     # steps a gripping finger has been off
         self.felt_depth = {}                                             # (world, block) -> the squeeze it needed
+        self.light = {}; self.eased_to = [None] * E                    # (MU_GRIP_MEMORY) the lightest that held
         self.gut = {}                                                    # (world, block) -> {grip (faces): how badly it
                                                                          # went}: the drops it felt (Damasio)
         self.load = np.zeros(E)                                          # the felt weight's lead while borne (hold_i)
@@ -738,8 +760,9 @@ class Thinker:
             getattr(self.plan, f)[w] = getattr(P, f)[i]
         self.phase[w] = APPROACH; self.n_in[w] = 0
         key = (w, int(P.block[i]))
-        if key in self.felt_depth:                                       # one slip is enough: grip as firmly as it needed
-            self.plan.depth[w] = max(float(self.plan.depth[w]), self.felt_depth[key])
+        self.plan.depth[w] = start_depth(float(self.plan.depth[w]), key, self.felt_depth,   # one slip is enough: grip
+                                         getattr(self, "light", None) if GRIP_MEMORY else None)   # as firmly as it
+                                                                          # needed (and, remembered, no harder)
         self.load[w] = self.felt_load.get(key, 0.0)                      # and hold it as heavy as it felt
         self.rest_z[w] = float(ob["movable"][w, int(P.block[i]), 5])
         self.best_dist[w] = -np.inf; self.stall[w] = 0; self.attempts[w] += 1; self.idle[w] = False
@@ -853,6 +876,9 @@ class Thinker:
             self.rose[w] |= bool(up and p in (LIFT, CARRY))
             keep = holding_is_the_task(self.hold_i, REFLEX, p, bool(self.plan.release[w]), dist[w])
             if int(ph[w]) != int(cur[w]) or mt[w] > self.best_dist[w] + 0.002 or keep:      # progress (holding a
+                if GRIP_MEMORY and hasattr(self, "eased_to") and self.eased_to[w] is not None and p in (CARRY, LOWER) \
+                        and int(ph[w]) == int(cur[w]) and not keep:      # eased, and the block came: remembered
+                    remember_light(self.light, self.felt_depth, key, self.eased_to[w]); self.eased_to[w] = None
                 self.best_dist[w] = -np.inf if int(ph[w]) != int(cur[w]) else mt[w]; self.stall[w] = 0  # goal held in
                 self.frustration[w] = max(self.frustration[w] - 0.05, 0)                   # the air is its task)
             else:
@@ -861,6 +887,8 @@ class Thinker:
                     d_, eased = ease_squeeze(self.stall[w], float(self.plan.depth[w]), self._plast(w))
                     if eased:
                         self.plan.depth[w] = d_; self.events[w].append("ease")
+                        if hasattr(self, "eased_to"):
+                            self.eased_to[w] = d_
             if self.stall[w] >= self.patience:                                                  # no progress: frustration
                 self.frustration[w] += 1; self.stall[w] = 0; self.events[w].append("stuck")
                 self.temperature[w] = min(1.0, 0.25 * self.frustration[w])                     # the temperature of thought

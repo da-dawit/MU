@@ -11143,3 +11143,19 @@ sinking reflexes raise it when a block needs more.
 paired with P_ease on the same machine (OBS 5.252's PEE); picking's steps logged for lives 2 and 3.
 **Gate M:** picking above P_ease, paired CI above zero, better in at least 3 of 5 lives; pushing not below −0.01.
 **Predictions:** picking +0.03 or more; the weak lives' first-plan squeeze below 2.0 cm (median); pushing at or above.
+
+### 5.256 Pre-registered: the hand remembers the lightest squeeze that held this block (2026-10-31, box 76.71.171.67; written before the run)
+
+**Why** (OBS 5.246, 5.252): loosening to move finds, within a carry, a lighter squeeze that holds and moves the block,
+but every new grip of the same block in the episode (after a drop, a rethink) starts again from the hard squeeze its
+recalled lifts and the slips' floor give. The weak lives make 2–3 grips an episode.
+**The change** (`MU_GRIP_MEMORY=1`, `cw_think.remember_light`, `start_depth`; off by default and identical off;
+`scripts/check_cw_memory.py` a–c; every CW check unchanged): when a squeeze eased while carrying is followed by the
+block coming nearer, that squeeze is kept as the block's lightest working grip (only ever lowered) and lowers the floor a
+slip left to it; a new grip for that block then starts no harder than it. The slip and sinking reflexes raise it if the
+block needs more. The next lift of the same object starts with the force the last one needed (Johansson & Westling
+1988).
+**The test** (development worlds, five lives, pushing and picking, box E): P_memory (ADR-E77's body plus
+`MU_GRIP_MEMORY=1`), paired with P_ease on the same machine (OBS 5.252's PEE).
+**Gate G:** picking above P_ease, paired CI above zero, better in at least 3 of 5 lives; pushing not below −0.01.
+**Predictions:** picking +0.02 or more; more in the weak lives (2–4) than in lives 0–1; pushing at or above.
