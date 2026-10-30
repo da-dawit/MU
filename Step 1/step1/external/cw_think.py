@@ -65,6 +65,9 @@ NUDGE = float(os.environ.get("MU_NUDGE", "0") or 0)   # the push grows while a h
                                               # millimetres. 0: as before; MU_NUDGE=0.25 a stalled step
 EASE = os.environ.get("MU_GRIP_EASE", "0") == "1"   # a borne block that will not come is held more lightly
 EASE_EVERY = 5; EASE_FLOOR = 0.010                  # (OBS 5.246): 1 mm every 5 stalled steps, down to 1 cm
+RECRUIT = os.environ.get("MU_GRIP_RECRUIT", "0") == "1"   # OBS 5.253: a block that keeps sinking in the
+RECRUIT_AFTER = 3     # grip is borne from below by the free finger, after this many sinks in one hold
+SUPPORT_IN = 0.004    # ... its tip set this far into the block's bottom (it bears the weight) (m)
 APPROACH, CLOSE, LIFT, CARRY, LOWER, RELEASE, DONE = range(7)
 PHASES = ("approach", "close", "lift", "carry", "lower", "release", "done")
 
@@ -108,6 +111,21 @@ def ease_squeeze(stall, depth, plast=1.0):
     if stall <= 0 or stall % EASE_EVERY or depth <= EASE_FLOOR:
         return depth, False
     return max(depth - 0.001 * plast, EASE_FLOOR), True
+
+
+def support_point(blk, tip, home):
+    """Where the free finger goes to bear a sinking block from below (MU_GRIP_RECRUIT): under the block's bottom,
+    reached from its own side (toward its home) by first going down beside the block, then in under it, so it never
+    pushes through a side. blk (16,), tip (3,), home (3,) numpy; returns the target (3,)."""
+    c = np.asarray(blk[3:6], float); size = np.asarray(blk[0:3], float); tip = np.asarray(tip, float)
+    bottom = c[2] - size[2] / 2
+    under = np.array([c[0], c[1], bottom - TIP_R + SUPPORT_IN])
+    n = np.asarray(home[:2], float) - c[:2]; n = n / max(np.linalg.norm(n), 1e-9)
+    reach = float(np.hypot(size[0], size[1])) / 2 + TIP_R + 0.015
+    beside = np.array([c[0] + n[0] * reach, c[1] + n[1] * reach, bottom - TIP_R - 0.005])
+    below = tip[2] <= bottom - TIP_R + 0.002
+    inside = np.linalg.norm(tip[:2] - c[:2]) < reach - TIP_R
+    return under if (below or inside) else beside
 
 
 def sink_squeeze(prev_rel, rel, depth, plast=1.0):
@@ -568,6 +586,7 @@ class Thinker:
         self.prev_dz = np.zeros((E, 3)); self.prev_tz = None              # last step's commanded rise and tip heights
         self.tilted = np.zeros(E, bool)                                  # the held block is twisting in the grip now
         self.prev_rel = [None] * E                                       # the block's height in the grip (MU_GRIP_REFLEX)
+        self.support = np.full(E, -1); self.sinks = np.zeros(E, int)      # (MU_GRIP_RECRUIT) the finger bearing it
         self.tilt = np.zeros(E)                                          # how far it is from lying level (degrees)
         self.expect = np.zeros(E); self.unc = np.zeros(E)                # the adopted plan's imagined end distance and
                                                                          # its members' disagreement
@@ -699,6 +718,8 @@ class Thinker:
                     yaw=T([s.get("yaw", 0.0) for s in sgs]), sym=T([s.get("sym", math.pi / 2) for s in sgs]))
 
     def _adopt(self, w, P, i, ob):
+        if hasattr(self, "support"):                                # a new grip: no finger bears it yet
+            self.support[w] = -1; self.sinks[w] = 0
         if self.plan is None:                                       # a plan for every world, filled as chosen
             z = lambda x: x[:1].expand(self.E, *x.shape[1:]).clone()
             self.plan = Plan(*[z(getattr(P, f)) for f in Plan.__dataclass_fields__])
@@ -741,6 +762,14 @@ class Thinker:
                 got = tips + self.hand(m_, f_, tips, tgt - tips.reshape(E, 9)).mean(0)
                 short = (tgt.view(E, 3, 3) - got)[..., 2].clamp(-0.01, 0.01)
                 tgt = (tgt.view(E, 3, 3) + torch.stack([torch.zeros_like(short), torch.zeros_like(short), short], -1)).reshape(E, 9)
+        if RECRUIT and hasattr(self, "support") and (self.support >= 0).any():   # (MU_GRIP_RECRUIT) the finger
+            tg = tgt.view(E, 3, 3).clone(); tp = np.asarray(ob["tips"], float); bl = blk.cpu().numpy()   # bearing
+            for w in np.flatnonzero(self.support >= 0):                              # a sinking block from below
+                f = int(self.support[w])
+                if int(self.phase[w]) in (LIFT, CARRY):
+                    aim = support_point(bl[w], tp[w, f], self.home_np[w, f])
+                    tg[w, f] = T(tp[w, f] + np.clip(aim - tp[w, f], -STEP, STEP))
+            tgt = tg.reshape(E, 9)
         self._feel(ob, blk, nxt, touching, metric)
         self.prev_tz = np.asarray(ob["tips"])[..., 2].copy()                    # what was commanded, to feel how far
         self.prev_dz = tgt.view(E, 3, 3)[..., 2].cpu().numpy() - self.prev_tz   # the hand falls short of it
@@ -791,6 +820,11 @@ class Thinker:
                     if sank:
                         self.plan.depth[w] = d_; self.felt_depth[key] = max(self.felt_depth.get(key, 0.0), d_)
                         self.surprise[w] += 1; self.events[w].append("sink")
+                        if RECRUIT and hasattr(self, "support"):             # it keeps sinking: the free
+                            self.sinks[w] += 1                                  # finger comes to bear it
+                            free = [f for f in range(3) if not bool(self.plan.use[w, f])]
+                            if self.sinks[w] >= RECRUIT_AFTER and self.support[w] < 0 and free:
+                                self.support[w] = free[0]; self.events[w].append("recruit")
                     self.prev_rel[w] = rel
                 else:
                     self.prev_rel[w] = None

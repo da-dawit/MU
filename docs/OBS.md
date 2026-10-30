@@ -11024,3 +11024,19 @@ body), paired with P_ease re-run on the same box (a different GPU may decide dif
 light squeezes already); pushing not below −0.01.
 **Predictions:** picking +0.05 or more pooled; lives 2–4 +0.08 or more on average, lives 0–1 within ±0.03; pushing at
 or above P_ease; the squeeze at the first plan in the weak lives near the strong lives' (below 1.9 cm median).
+
+### 5.253 Pre-registered: a block that keeps sinking is borne from below by the free finger (2026-10-31, box 76.71.171.67; written before the run)
+
+**Why** (OBS 5.250's logs, picking): heavy blocks (P2) are lifted (median 11.9 cm), but in the two-finger pinch they sink
+911 times (262 on P0), are dropped 39 times (13) and carried 66 steps (206): the episode ends with the block on the table
+(0.12). Every plan grips with two fingers by design (`Episode.essence`: a third finger squeezing an adjacent face twists
+the block, OBS 5.154), though 73% of the lifts each life felt in play were three-finger.
+**The change** (`MU_GRIP_RECRUIT=1`, `cw_think.support_point`, `_feel`, `act`; off by default and identical off;
+`scripts/check_cw_recruit.py` a–c; every CW check unchanged): after 3 sinks in one hold, the free finger comes to bear
+the block from below: down beside it on its own side, then in under the middle of its bottom, set 4 mm into it, while
+lifting and carrying (it withdraws before a block is lowered). It does not squeeze a side, so it cannot twist the block;
+a hand adds support as the load grows. Imagination is unchanged.
+**The test** (development worlds, five lives, pushing and picking, on box E): P_recruit (ADR-E77's body plus the switch),
+paired with P_ease run on the same machine (OBS 5.252's PEE); picking's steps logged for lives 0 and 2.
+**Gate R2:** picking above P_ease, paired CI above zero, better in at least 3 of 5 lives; pushing not below −0.01.
+**Predictions:** picking +0.02 or more pooled, P2 (heavy blocks) +0.10 or more, P8 above P_ease; fewer drops on P2.
