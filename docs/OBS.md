@@ -11259,3 +11259,23 @@ zero, better in at least 3 of 5 lives; pushing not below −0.01. **Prediction:*
 fits 67–70% of held-out lifts; its errors may grow faster than what more steps show). **A diagnosis beside it:** life
 0's picking steps logged with `--H 60` and `--H 150` (tags PL0A, PL0B), to see why the strongest life lost with the
 longer look.
+
+### 5.259 result: imagining the whole episode helps the weak lives more and costs the strong lives more (gate H3 fails) (2026-10-31, box 76.71.171.67)
+
+P_whole (`--H 250`) against P_far (`--H 150`) on box E: picking **−0.010** [−0.032, +0.012] (3 of 5 lives: s0 −0.100,
+s1 −0.101, s2 +0.069, s3 +0.036, s4 +0.047); pushing +0.001. **Gate H3 fails;** the prediction (within ±0.02) holds. Per
+life, picking at H 60 / 150 / 250: s0 0.692 / 0.592 / 0.491, s1 0.667 / 0.658 / 0.557, s2 0.396 / 0.483 / 0.552, s3 0.486 /
+0.524 / 0.561, s4 0.443 / 0.563 / 0.610: a longer look helps the weak lives, steadily, and costs the strong ones, steadily.
+**Why life 0 loses (its step logs at H 60 and 150):** with the longer look its first plans squeeze **0.33 cm** (median;
+1.54 cm at H 60): it recalls two very light lifts from play (0.30, 0.33 cm), and seeing the carry, imagination finds them
+as good, so the effort term chooses them. Too light for anything heavier: P2 0.37 → 0.00, P4 0.99 → 0.69, P8 0.39 →
+0.23, P11 0.31 → 0.18 (light blocks keep 1.00). The effort term and the longer look work against each other where
+imagination does not foresee a light grip slipping.
+
+### 5.260 Pre-registered: the longer look without the effort term (2026-10-31, box 76.71.171.67; written before the run)
+
+**The test** (development worlds, five lives, pushing and picking, box E): P_far0 (`--H 150`, `MU_LEND_FLOOR=0
+MU_GRIP_MEMORY=1`, no `MU_EFFORT`, on ADR-E77's body), paired with P_far (OBS 5.258, with `MU_EFFORT=0.5`) on the same
+machine; life 0's picking steps logged. **Gate E2:** picking above P_far, paired CI above zero, better in at least 3 of 5
+lives; pushing not below −0.01. **Predictions:** life 0 recovers (its first-plan squeeze back above 1.2 cm); the weak
+lives keep most of their gain; picking +0.01 or more.
