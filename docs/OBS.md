@@ -10939,3 +10939,18 @@ pushing and picking, 50 worlds a protocol, five lives (`scripts/run_box_e.sh`); 
 clip with the same body on the same worlds.
 **Predictions:** pushing with learned grips at or above SAC (0.723), its CI not below it; picking above 0.25; both below
 the designed clip on the same worlds (development: −0.072 and −0.233).
+
+### 5.248 results: the seen top keeps ML45's gain but still costs the development split (gate GS fails) (2026-10-30, box 141.0.85.223)
+
+`results/box_d/boxc5` (`MU_GRASP_SEEN=1` with OBS 5.241's configuration), paired by goal:
+- **ML45 (declared), with the repeat: 0.868**, +0.055 [+0.021, +0.089] over PJ45S_mp (**5 of 5 lives**), +0.051
+  [+0.007, +0.095] over the headline PJ45S (0.817); box-close 0.47, bin-picking 0.90 (no loss now), door-lock 1.00,
+  door-unlock 1.00, hand-insert 0.97. Predictions: box-close above 0.45 holds; ML45 above 0.85 holds.
+- **Gate GS fails:** the development split −0.016 [−0.029, −0.004] with the repeat (2 of 10 lives better), −0.021
+  [−0.035, −0.006] its own way.
+- **Where:** every task whose things kept their old reach is exactly unchanged (assembly, faucet-open, pick-out-of-hole,
+  pick-place-wall: identical goal by goal). The cost is all in things seen tall but not held high: hammer −0.070 (8 of
+  10 lives worse), handle-pull-side −0.062, stick-push −0.047 (its tall thermos); disassemble +0.013.
+- **So 0.817 stays the ML45 headline,** and what the top shows is not where a hand should look first. **Next:** a hand
+  looks higher for a hold only when holding low has failed on that thing in the task (frustration widens the search),
+  so a thing held well low is never grasped high.
