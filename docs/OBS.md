@@ -11301,3 +11301,10 @@ a slip rises in proportion to what the load needs (Johansson & Westling 1984).
 `MU_SLIP_GAIN=0.25`), paired with P_far (OBS 5.258) on the same machine; life 0's picking steps logged.
 **Gate SG:** picking above P_far, paired CI above zero, better in at least 3 of 5 lives; pushing not below −0.01.
 **Predictions:** life 0's heavy-block protocols recover (P2 above 0.20); picking +0.01 or more; pushing at or above.
+
+### 5.261 result: a faster slip rescue over-squeezes again (gate SG fails) (2026-10-31, box 76.71.171.67)
+
+P_rescue (`MU_SLIP_GAIN=0.25`) against P_far on box E: picking **−0.042** [−0.056, −0.028], 0 of 5 lives; pushing
+**−0.026** [−0.037, −0.015], 0 of 5. Life 0's heavy blocks barely recover (P2 0.00 → 0.06; predicted above 0.20). A
+quarter more squeeze at every small slip brings back the over-squeeze that stalls carries (OBS 5.246). **Gate SG fails;**
+every prediction fails. Not adopted.
