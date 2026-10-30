@@ -10782,3 +10782,11 @@ lockbox and OBS 5.245):
 below −0.01.
 **Predictions:** picking +0.05 or more; pushing at or above P_reflex_nudge; carries stalled far from the goal in fewer
 worlds, the squeeze while carrying lower.
+
+**Addendum to 5.246, declared before gate E is known (2026-10-30, 14:35 UTC; written after a partial look at P_ease's
+first protocols: pushing P0–P3, +0.002 so far, and its picking step log's P0–P1):** if gate E holds, box C then
+measures **the declared CausalWorld headline with the ease**: P_ease and, for the pairing, P_reflex_nudge on **the
+lockbox's worlds 200–249** (`CW_LOCK_FROM=200`, never touched), pushing and picking, 50 worlds a protocol, five lives
+(`scripts/run_box_c4.sh`; gate E computed on the box by `report_box_d.py --gate-e`). If gate E fails, there is no
+lockbox measurement. **Predictions** for the lockbox: picking P_ease above P_reflex_nudge, paired CI above zero, and
+above 0.45; pushing at or above SAC (0.723).

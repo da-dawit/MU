@@ -1,7 +1,7 @@
 """OBS 5.244's results (box D; run_box_d.sh): the body's grip reflexes, paired by world with the lives' own tests.
 
-  python scripts/report_box_d.py [results/box_d] [--gate]     (--gate: exit 0 only if gate R holds; on the box, with
-                                                             results as the directory: run_box_d2.sh)
+  python scripts/report_box_d.py [results/box_d] [--gate | --gate-e]     (--gate: exit 0 only if gate R holds;
+      --gate-e: only if OBS 5.246's gate E holds; on the box, with results as the directory: run_box_d2/c4.sh)
 
 1. **Gate R** (pre-registered): P_reflex - P on picking's development worlds, paired over (life, protocol, world), above
    zero (95% CI) and better in at least 4 of 5 lives. Pushing beside it (predicted within +-0.02).
@@ -23,13 +23,14 @@ from report_cw5_gut import load, compare, boot      # noqa: E402
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results")
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 D = ARGS[0] if ARGS else os.path.join(R, "box_d")
-GATE = []
+GATE = []; GATE_E = []
 ARMS = {"P": (os.path.join(R, "box_cw/cw5_gut_r/tests"), "P"),
         "P_nudge": (os.path.join(R, "box_next/cw5_nudge/tests"), "PN"),
         "P_reflex": (os.path.join(D, "cw5_reflex/tests"), "PR"),
         "P_reflex_nudge": (os.path.join(D, "cw5_reflex_nudge/tests"), "PRN"),
         "PL": (os.path.join(R, "box_cw/cw5_gut2/tests"), "PL"),
-        "PL_nudge": (os.path.join(D, "cw5_pl_nudge/tests"), "PLN")}
+        "PL_nudge": (os.path.join(D, "cw5_pl_nudge/tests"), "PLN"),
+        "P_ease": (os.path.join(D, "cw5_ease/tests"), "PE")}
 DIAG = {"without (box C, OBS 5.243)": (os.path.join(R, "box_c/cw5_pickdiag/tests"), "PD"),
         "with the reflexes": (os.path.join(D, "cw5_reflex_diag/tests"), "PRD")}
 
@@ -66,6 +67,31 @@ def gate(rows):
           f"of {len(lives)} lives (needs CI above zero and at least 4 of 5)")
 
 
+def gate_e(rows_pick, rows_push):
+    """OBS 5.246's gate E: P_ease above P_reflex_nudge on picking (paired CI above zero, better in at least 4 of 5 lives)
+    and pushing not below -0.01."""
+    def diff(rows):
+        A, B = rows.get("P_reflex_nudge"), rows.get("P_ease")
+        if not A or not B:
+            return None
+        units = {}
+        for l in sorted(set(A) & set(B)):
+            for p in set(A[l]) & set(B[l]):
+                x, y = np.asarray(A[l][p]["last"], float), np.asarray(B[l][p]["last"], float); n = min(len(x), len(y))
+                units[l, p] = y[:n] - x[:n]
+        m, lo, hi = boot(units); lives = sorted({l for l, _ in units})
+        k = sum(np.mean(np.concatenate([v for (l2, _), v in units.items() if l2 == l])) > 0 for l in lives)
+        return m, lo, hi, k, len(lives)
+    a, b = diff(rows_pick), diff(rows_push)
+    if a is None or b is None:
+        print("   gate E: not yet (P_ease's or P_reflex_nudge's tests missing)"); GATE_E.append(False); return
+    ok = a[1] > 0 and a[3] >= 4 and a[4] == 5 and b[0] >= -0.01 and b[4] == 5
+    GATE_E.append(ok)
+    print(f"   GATE E {'HOLDS' if ok else 'FAILS'}: P_ease - P_reflex_nudge on picking {a[0]:+.3f} [{a[1]:+.3f}, {a[2]:+.3f}], "
+          f"better in {a[3]} of {a[4]} lives; pushing {b[0]:+.3f} [{b[1]:+.3f}, {b[2]:+.3f}] (needs picking's CI above zero and "
+          f"4 of 5, pushing at least -0.01)")
+
+
 def mechanism():
     print("\n4. The mechanism (picking, lives 0-1, every step logged; per protocol pooled over the two lives)")
     for name, (d, tag) in DIAG.items():
@@ -92,9 +118,10 @@ def mechanism():
 
 
 def main():
+    rows_of = {}
     for task in ("picking", "pushing"):
         print(f"\n{task}: development worlds, five lives (mean last fractional success, 95% CI over worlds)")
-        rows = arms(task)
+        rows = arms(task); rows_of[task] = rows
         if task == "picking":
             print("1."); gate(rows)
         print(" the comparisons (B - A, paired by world; lives resampled in the second interval):")
@@ -103,8 +130,10 @@ def main():
                            ("P_nudge", "P_reflex_nudge", "what the reflexes add to the push (P_reflex_nudge - P_nudge)"),
                            ("P_reflex", "P_reflex_nudge", "what the push adds to the reflexes"),
                            ("PL", "PL_nudge", "the push on learned grips (PL_nudge - PL)"),
-                           ("P_nudge", "PL_nudge", "learned against designed grips, both pushing (PL_nudge - P_nudge)")):
+                           ("P_nudge", "PL_nudge", "learned against designed grips, both pushing (PL_nudge - P_nudge)"),
+                           ("P_reflex_nudge", "P_ease", "loosen to move (P_ease - P_reflex_nudge, OBS 5.246)")):
             compare(rows, a, b, what)
+    print("\nOBS 5.246:"); gate_e(rows_of["picking"], rows_of["pushing"])
     mechanism()
 
 
@@ -112,3 +141,5 @@ if __name__ == "__main__":
     main()
     if "--gate" in sys.argv:
         sys.exit(0 if GATE and GATE[0] else 1)
+    if "--gate-e" in sys.argv:
+        sys.exit(0 if GATE_E and GATE_E[0] else 1)
