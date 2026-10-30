@@ -362,7 +362,7 @@ def play_honest(pool, seed, memory, gut, motor, task, rng, log=None):
     from step1.external.mw_felt import felt_goal_relations
     from step1.external.mw_probe import PUSH, _read_structure
     from step1.external.mu_probe import SceneGraph
-    from step1.external.mw_motor import frame, situation, motor_value
+    from step1.external.mw_motor import frame, situation, motor_value, grasp_top
     n_obj = pool.layout.n_obj; u = pool.envs[0].unwrapped; steps = 0
     pool.reset([seed]); P = np.stack([_pos(u, j) for j in range(n_obj)]) if n_obj else np.zeros((0, 3))
     seen = SeenMap.look(pool, 0, things=P); fmap = _seen_fmap(seen); g = SceneGraph(n_obj); blank = SceneGraph(n_obj)
@@ -374,7 +374,7 @@ def play_honest(pool, seed, memory, gut, motor, task, rng, log=None):
         nonlocal steps
         pool.reset([seed]); F = frame(P[k], pool.body)
         x = situation([float(g_.has(q, k)) for q in KINDS], w_, verb, seen, k, pool.body)
-        th = motor.babble(x, verb, rng) if learned and not innate else None
+        th = motor.babble(x, verb, rng, hi=grasp_top(seen, k)) if learned and not innate else None
         v, n, f, ex = _try_real(pool, k, sentence, target, steps_, th, F, rests); steps += n
         return v, f, ex, x, th
     for k in range(n_obj):                                            # 2. what each thing is
@@ -771,13 +771,14 @@ class MWMind:
     def way_to(self, g, k, w, verb, fresh=True, remembered=()):
         """How to do `verb` on thing k now (mw_motor): a new way each time (MOTOR "random"), else the one the gut feels
         best among the remembered ways and new ones (lesioned: the best recalled story's way)."""
-        from step1.external.mw_motor import Motor
+        from step1.external.mw_motor import Motor, grasp_top
         if self.motor is None:
             self.motor = Motor()
+        hi = grasp_top(self.now.get("seen"), k)                       # (MU_GRASP_SEEN: as high as its top)
         if MOTOR == "random":
-            return Motor.sample(verb, self.rng)
+            return Motor.sample(verb, self.rng, hi=hi)
         return self.motor.choose(self.motor_x(g, k, w, verb, fresh), verb, self.rng, remembered=remembered,
-                                 lesion="gut" in LESION)
+                                 lesion="gut" in LESION, hi=hi)
 
     def attempt(self, pool, i, O=None, budget=500, watch=None):
         """One episode of the task in world i, from its reset, as the benchmark sets it (see the module's docstring),

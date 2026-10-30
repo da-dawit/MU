@@ -36,6 +36,9 @@ LO, HI, STEP = np.array([-0.5, 0.35]), np.array([0.5, 1.0]), 0.02   # the table 
 TOP = 1.0             # the rays start this high (m)
 SCALE = 0.1           # heights are felt in tenths of a metre
 THING = 0.05          # a thing MU can move hides this much of the view around it (m)
+import os as _os
+SEEN_TOP = _os.environ.get("MU_GRASP_SEEN", "0") == "1"   # each thing's top, seen closely (OBS 5.248): how high a
+FINE = 0.005          # hand may close on it (mw_motor.grasp_top); the close look's spacing (m)
 RING = (0.03, 0.07)   # what is around a place: this far from it (m)
 NEAR = 0.12           # the highest thing near a place: within this (m)
 HEIGHTS = (0.02, 0.1, 0.2, 0.3)   # places tried at each spot: resting on what is there, and held this high above it
@@ -43,8 +46,9 @@ APART = 0.06          # the places MU tries first are at least this far apart (m
 
 
 class SeenMap:
-    def __init__(self, H, table, unders=(), shapes=()):
+    def __init__(self, H, table, unders=(), shapes=(), tops=()):
         self.H, self.table, self.unders = H, table, list(unders)   # unders: (thing's place, what it stands on)
+        self.tops = list(tops)                                     # (MU_GRASP_SEEN) each thing's top, seen closely
         self.shapes = list(shapes)                                 # (thing's place, its footprint: offsets (m, 2))
         self.xs = np.arange(LO[0], HI[0] + 1e-9, STEP); self.ys = np.arange(LO[1], HI[1] + 1e-9, STEP)
 
@@ -69,17 +73,19 @@ class SeenMap:
             m.geom_group[:] = groups
         table = float(np.nanpercentile(H, 30)) if np.isfinite(H).any() else 0.0   # the lowest wide surface (a
         H = np.where(np.isfinite(H), H, table)                                    # block may cover half the view)
-        X, Y = np.meshgrid(xs, ys, indexing="ij"); unders, shapes = [], []
+        X, Y = np.meshgrid(xs, ys, indexing="ij"); unders, shapes, tops = [], [], []
         for p in things:                                                   # what MU can move is not the scene:
             d2 = (X - p[0]) ** 2 + (Y - p[1]) ** 2                         # under it is what it stands on, seen
             ring = H[(d2 >= THING ** 2) & (d2 <= (THING + 0.03) ** 2)]     # beside it (lower than it), or else
             low = ring[ring < p[2] - 0.005]                                # the table (in a hole)
             under = float(low.max()) if len(low) else table
             cells = _footprint(H, X, Y, p, under)                          # its shape, seen from above
+            if SEEN_TOP:                                                   # (its top, seen closely)
+                tops.append(_close_top(m, d, see, X[cells | (d2 < THING ** 2)], Y[cells | (d2 < THING ** 2)], p))
             H[cells] = under; H[d2 < THING ** 2] = under
             unders.append((np.asarray(p, float).copy(), under))
             shapes.append((np.asarray(p, float).copy(), np.stack([X[cells] - p[0], Y[cells] - p[1]], 1)))
-        return cls(H, table, unders, shapes)
+        return cls(H, table, unders, shapes, tops)
 
     def shape(self, p):
         """The footprint of the thing at p (offsets from its point, (m, 2)): what of it MU saw from above."""
@@ -87,6 +93,11 @@ class SeenMap:
             if np.linalg.norm(np.asarray(p[:2]) - q[:2]) < 0.02 and len(f):
                 return f
         return np.zeros((1, 2))
+
+    def top(self, k):
+        """Thing k's top as seen closely when it was looked at (MU_GRASP_SEEN), or None."""
+        tops = getattr(self, "tops", [])
+        return tops[k] if k < len(tops) and tops[k] is not None else None
 
     def thing(self, k):
         """Thing k as first seen: where it stood, what it stood on, its footprint."""
@@ -166,6 +177,28 @@ def structures(seen, k, n=4):
             found.append((len(cells) * abs(float(np.median(h)) - seen.table), np.array([cx, cy, z])))
     found.sort(key=lambda t: -t[0])
     return [q for _, q in found[:n]]
+
+
+def _close_top(m, d, see, fx, fy, p):
+    """The highest point of a thing seen closely from above (every FINE m over its footprint fx, fy, and a cell
+    around it), the robot's own body left out as in the view; its point's height if nothing is hit."""
+    import mujoco
+    if not len(fx):
+        return float(p[2])
+    gx = np.arange(fx.min() - STEP, fx.max() + STEP + 1e-9, FINE); gy = np.arange(fy.min() - STEP, fy.max() + STEP + 1e-9, FINE)
+    G = np.stack(np.meshgrid(gx, gy, indexing="ij"), -1).reshape(-1, 2)
+    G = G[((G[:, None, 0] - fx[None]) ** 2 + (G[:, None, 1] - fy[None]) ** 2).min(1) <= STEP ** 2]
+    root = m.body_rootid[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "hand")]
+    mine = np.flatnonzero(m.body_rootid[m.geom_bodyid] == root)
+    groups = m.geom_group.copy(); m.geom_group[mine] = 5; gid = np.zeros(1, np.int32); top = -np.inf
+    try:
+        for x, y in G:
+            r = mujoco.mj_ray(m, d, np.array([x, y, TOP]), np.array([0.0, 0.0, -1.0]), see, 1, -1, gid)
+            if r >= 0:
+                top = max(top, TOP - r)
+    finally:
+        m.geom_group[:] = groups
+    return float(top) if np.isfinite(top) else float(p[2])
 
 
 def _footprint(H, X, Y, p, under, reach=0.2):

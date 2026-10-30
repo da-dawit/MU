@@ -10864,3 +10864,23 @@ The addendum's measurement, lockbox worlds 150–199 (never touched), 50 worlds 
 - **So the switch is not adopted, and 0.817 stays the ML45 headline.** How high a hand may close must follow the
   thing, not a wider range for every thing: a hand closes somewhere between a thing's base and its top as seen.
   The next change bounds the grasp's height by the top MU sees of the thing (`mw_see`), not by a number.
+
+### 5.248 Pre-registered: a hand may close as high as the thing's top, as seen (2026-10-30, box 141.0.85.223; written before the run)
+
+**Why** (OBS 5.245): a grasp range up to 10 cm for every thing lifts box-close (0.21 → 0.55) but costs the
+development split (−0.016, gate GH failed): on small things new ways close far above them.
+**The change** (`MU_GRASP_SEEN=1`, `mw_see.SeenMap.top`, `mw_motor.grasp_top`; off by default and identical off;
+`scripts/check_mw_grasp_seen.py` a–c; `check_mw_grasp_high`, `check_mw_motor_parts` unchanged): when MU looks at a scene
+it also looks closely (every 5 mm, from above, its own body left out) over each movable thing's footprint and keeps the
+thing's top; a learned grasp may close up to that top above the thing's point (at least +4 cm as before, at most +10
+cm, a hand's length). The motor gut's height part keeps bins 1 cm wide over the whole reach. Only new and changed ways
+use the range; the minds keep their play (made with the old range).
+**What MU sees** (`scripts/probe_mw_seen_top.py`, three goals each): box-close's lid +0.09; pick-place-wall, assembly,
+pick-out-of-hole, bin-picking, hand-insert, stick-push's stick +0.04 (as before); hammer +0.05; disassemble's nut +0.09
+(it stands on its peg, one thing from above: the motor gut must learn that high grasps fail there); the things pressed
+or pulled (buttons, doors, the side handle) are not grasped.
+**The tests** (box C, OBS 5.241's configuration plus the switch):
+1. **ML45, a declared measurement:** PJ45S_mpsn (five lives), paired with PJ45S_mp (0.813) and PJ45S (0.817);
+2. **Development split:** PJR_mpsn (ten lives), paired with PJR_mp. **Gate GS (no harm):** with the repeat at least
+   −0.01 (mean), its own way likewise.
+**Predictions:** development within ±0.01; box-close with the repeat above 0.45; ML45 above 0.85.

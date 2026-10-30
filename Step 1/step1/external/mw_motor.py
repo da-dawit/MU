@@ -45,6 +45,8 @@ OFF = 0.03            # a grasp's pads close within this of the thing's point, e
 OFF_Z = (-0.02, 0.04)  # ... and this low or high against it (m); with MU_GRASP_HIGH=1 up to a hand's length above
 if __import__("os").environ.get("MU_GRASP_HIGH", "0") == "1":   # it (OBS 5.245: a thing may be held well above
     OFF_Z = (-0.02, 0.10)                                       # the point it is seen at, as a lid by its handle)
+SEEN = __import__("os").environ.get("MU_GRASP_SEEN", "0") == "1"   # OBS 5.248: a grasp may close as high as the
+OFF_Z_MAX = 0.10      # thing's top as seen closely (mw_see.SeenMap.top), at most a hand's length above its point
 CLEAR = (0.02, 0.12)  # the hand comes this high over the grasp point, or over things on a press's way (m)
 STAND = (0.01, 0.07)  # a press starts this far from the thing (m)
 DZ = (-0.03, 0.04)    # ... this high against the thing's point (m)
@@ -122,6 +124,18 @@ def features(verb, th):
 VERBS = ("press", "carry", "carry_over", "carry_around")
 
 
+def grasp_top(seen, k):
+    """How high above thing k's point a hand may close (MU_GRASP_SEEN): up to the top of it as seen closely from
+    above (a lid by its handle), at least as high as before, at most a hand's length. None: as before (off, or
+    nothing seen)."""
+    if not SEEN or seen is None or not hasattr(seen, "top"):
+        return None
+    t = seen.top(k)
+    if t is None:
+        return None
+    return float(np.clip(t - float(seen.thing(k)[0][2]), OFF_Z[1], OFF_Z_MAX))
+
+
 def situation(kinds, way, verb, seen, k, body):
     """A try's felt situation for the motor gut: what the thing is (its kinds), the way it must go (in the body's
     terms, at half weight: how to take hold of a thing hardly depends on it), the verb, and the thing as seen from
@@ -171,11 +185,13 @@ class Motor:
         return len(self.tried)
 
     @staticmethod
-    def sample(verb, rng):
-        """A new way of doing `verb`, from the wide ranges."""
+    def sample(verb, rng, hi=None):
+        """A new way of doing `verb`, from the wide ranges (hi: how high above the thing's point a hand may close,
+        grasp_top; None: OFF_Z's)."""
         u = lambda r: float(rng.uniform(*r))
         if verb in GRASPS:
-            th = dict(off=np.array([rng.uniform(-OFF, OFF), rng.uniform(-OFF, OFF), u(OFF_Z)]), clear=u(CLEAR))
+            oz = OFF_Z if hi is None else (OFF_Z[0], hi)
+            th = dict(off=np.array([rng.uniform(-OFF, OFF), rng.uniform(-OFF, OFF), u(oz)]), clear=u(CLEAR))
             if verb == "carry_over":
                 th["lift"] = u(LIFT)
             return th
@@ -184,14 +200,15 @@ class Motor:
         return None
 
     @staticmethod
-    def perturb(verb, th, rng, s=SPREAD):
-        """A way near th: each parameter changed a little (a press's side, now and then, to a neighbour)."""
+    def perturb(verb, th, rng, s=SPREAD, hi=None):
+        """A way near th: each parameter changed a little (a press's side, now and then, to a neighbour); hi as in
+        sample."""
         th = {k_: (v.copy() if isinstance(v, np.ndarray) else v) for k_, v in th.items()}
         cl = lambda v, r: float(np.clip(v + rng.normal(0, s * (r[1] - r[0])), *r))
         if verb in GRASPS:
             th["off"] = np.array([np.clip(th["off"][0] + rng.normal(0, s * 2 * OFF), -OFF, OFF),
                                   np.clip(th["off"][1] + rng.normal(0, s * 2 * OFF), -OFF, OFF),
-                                  cl(th["off"][2], OFF_Z)])
+                                  cl(th["off"][2], OFF_Z if hi is None else (OFF_Z[0], max(hi, OFF_Z[1])))])
             th["clear"] = cl(th["clear"], CLEAR)
             if verb == "carry_over":
                 th["lift"] = cl(th.get("lift", np.mean(LIFT)), LIFT)
@@ -230,6 +247,12 @@ class Motor:
             return k + int(np.clip((float(v) - r[0]) / (r[1] - r[0]) * B, 0, B - 1))
         if verb in GRASPS:
             o = np.asarray(th["off"], float)
+            if SEEN:                                   # (the height's bins as wide as OFF_Z's, over the whole reach)
+                hz = (OFF_Z[0], OFF_Z_MAX); nz = int(round(B * (hz[1] - hz[0]) / (OFF_Z[1] - OFF_Z[0])))
+                z = 2 * B + int(np.clip((float(o[2]) - hz[0]) / (hz[1] - hz[0]) * nz, 0, nz - 1))
+                return [b(o[0], (-OFF, OFF), 0), b(o[1], (-OFF, OFF), B), z,
+                        b(math.hypot(o[0], o[1]), (0.0, OFF * math.sqrt(2)), 2 * B + nz),
+                        b(th["clear"], CLEAR, 3 * B + nz), b(th.get("lift", LIFT[0]), LIFT, 4 * B + nz)]
             return [b(o[0], (-OFF, OFF), 0), b(o[1], (-OFF, OFF), B), b(o[2], OFF_Z, 2 * B),
                     b(math.hypot(o[0], o[1]), (0.0, OFF * math.sqrt(2)), 3 * B), b(th["clear"], CLEAR, 4 * B),
                     b(th.get("lift", LIFT[0]), LIFT, 5 * B)]
@@ -283,16 +306,17 @@ class Motor:
             sc = self.parts_value(x, verb, c); j = int(np.argmax(sc)); out.append((sc[j], c[j]))
         return [th for _, th in sorted(out, key=lambda t: -t[0])]
 
-    def babble(self, x, verb, rng, explore=EXPLORE):
+    def babble(self, x, verb, rng, explore=EXPLORE, hi=None):
         """In play: a new way, or one near a way that has felt best on things like this (MU_MOTOR_PARTS: each the
         best of MP_DRAWS by the parts' value)."""
         best = self.best_near(x, verb, n=3)
         if not best or rng.random() < explore:
-            return self.propose(x, verb, rng, 1, lambda r: self.sample(verb, r))[0] if MPARTS and self.tried \
-                else self.sample(verb, rng)
+            return self.propose(x, verb, rng, 1, lambda r: self.sample(verb, r, hi=hi))[0] if MPARTS and self.tried \
+                else self.sample(verb, rng, hi=hi)
         if MPARTS and self.tried:
-            return self.propose(x, verb, rng, 1, lambda r: self.perturb(verb, best[int(r.integers(len(best)))], r))[0]
-        return self.perturb(verb, best[int(rng.integers(len(best)))], rng)
+            return self.propose(x, verb, rng, 1, lambda r: self.perturb(verb, best[int(r.integers(len(best)))], r,
+                                                                          hi=hi))[0]
+        return self.perturb(verb, best[int(rng.integers(len(best)))], rng, hi=hi)
 
     def value(self, x, verb, ths, structure=False, with_mass=False):
         """How each way feels here: the gut's value times its confidence, a bad feeling weighing MARK times. With
@@ -309,21 +333,21 @@ class Motor:
         near = np.minimum(mass, 1.0); out = np.where(v < 0, MARK * v * near, v * near)
         return (out, mass) if with_mass else out
 
-    def choose(self, x, verb, rng, remembered=(), new=8, lesion=False):
+    def choose(self, x, verb, rng, remembered=(), new=8, lesion=False, hi=None):
         """In a task: the way to do `verb` that feels best (see the module's docstring)."""
         remembered = [th for th in remembered if th is not None]
         if lesion:                                         # no felt values: the best recalled story's way, or new
-            return remembered[0] if remembered else self.sample(verb, rng)
+            return remembered[0] if remembered else self.sample(verb, rng, hi=hi)
         cands = remembered + self.best_near(x, verb, n=4)
-        fresh = (self.propose(x, verb, rng, new, lambda r: self.sample(verb, r)) if MPARTS and self.tried
-                 else [self.sample(verb, rng) for _ in range(new)])          # (MU_MOTOR_PARTS: by their parts, best first)
-        cands += [self.perturb(verb, c, rng, s=0.15) for c in cands[:2]] + fresh
+        fresh = (self.propose(x, verb, rng, new, lambda r: self.sample(verb, r, hi=hi)) if MPARTS and self.tried
+                 else [self.sample(verb, rng, hi=hi) for _ in range(new)])   # (MU_MOTOR_PARTS: by their parts, best first)
+        cands += [self.perturb(verb, c, rng, s=0.15, hi=hi) for c in cands[:2]] + fresh
         if not cands:
             return None
         score, mass = self.value(x, verb, cands, with_mass=True)
         if ANALOGY and float(np.max(mass)) < UNFELT:          # nothing that looks like it has been felt: by analogy,
             alike = self.best_near(x, verb, n=4, structure=True)   # what worked on things alike in structure
-            cands = alike + [self.perturb(verb, c, rng, s=0.15) for c in alike[:2]] + cands
+            cands = alike + [self.perturb(verb, c, rng, s=0.15, hi=hi) for c in alike[:2]] + cands
             score = self.value(x, verb, cands, structure=True)
         known = np.array([1e-6 * (len(cands) - j) for j in range(len(cands))])   # ties: remembered ways first
         return cands[int(np.argmax(score + known))]
