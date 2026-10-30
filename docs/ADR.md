@@ -2358,3 +2358,7 @@ felt on that block (slips and sinking raise the squeeze; a squeeze that held and
 other tasks; of ways imagined alike, the one with less effort is taken. **Still open:** the weak lives remain weaker
 (life 2 hardly moved): their recalled lifts squeeze hard and imagination still prefers them. The cure is in what a grip
 is valued by: how it carried, not only how it lifted (play that carries, or imagination that sees the carry).
+
+**ADR-E80, addendum (2026-10-31, OBS 5.258):** imagination runs 150 steps (`--H 150`), through the lift and the carry,
+so a grip is judged by how the block is carried, not only how it is lifted: picking +0.027 (the weak lives most), pushing
++0.010. Life 0 lost (−0.100); how far imagination should run, and why the strongest life lost, is the next question.

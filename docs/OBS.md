@@ -11238,3 +11238,15 @@ P_feel (OBS 5.257's PFL, `--H 60`) on the same machine; picking's steps logged f
 **Predictions:** picking +0.02 or more; life 2's first-plan squeeze lower than 2.17 cm. If the world model does not
 know that a hard squeeze stalls (it learned from play, which lifts but does not carry), nothing changes: then the cure
 is play that carries.
+
+### 5.258 result: imagination that sees the carry lifts the weak lives (gate H2 holds) (2026-10-31, box 76.71.171.67)
+
+P_far (`--H 150`) paired with P_feel on box E (`results/box_e/cw5_far`):
+- **Picking: 0.564 against 0.537, +0.027 [+0.006, +0.050], 3 of 5 lives** (lives resampled [−0.049, +0.092]); per life
+  s0 **−0.100**, s1 −0.008, s2 **+0.087**, s3 +0.038, s4 **+0.120**: the weak lives gain, the strongest loses; the
+  lives draw together (0.48–0.66, from 0.40–0.69). Per protocol P0 +0.12, P1 +0.09, P3 +0.12, P5 +0.05, P7 −0.10.
+- **Pushing: +0.010** [−0.007, +0.026] (3 of 5); heavy blocks P2 +0.16 (life 0's loss under OBS 5.257 recovered).
+- **Life 2's first-plan squeeze 2.17 → 1.88 cm.** Imagination seeing the carry is what moved it.
+- **Gate H2 holds;** the predictions hold (picking +0.02 or more; life 2's squeeze lower). Adopted (ADR-E80's addendum),
+  with its cost named: life 0, and the lives-resampled interval through zero. Since ADR-E77: picking 0.509 → 0.564,
+  pushing 0.804 → 0.811 (development, box E).
