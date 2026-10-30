@@ -171,7 +171,7 @@ class GutMind(MG.GutThinker):
             depth, load = [], []
         if depth:
             d = sum(v * u for v, u in depth) / sum(u for _, u in depth)
-            self.felt_depth[key] = max(self.felt_depth.get(key, 0.0), d); self.lent[w]["depth"] = d
+            MM.lend_depth(self.felt_depth, key, d); self.lent[w]["depth"] = d
         if load:
             ld = sum(v * u for v, u in load) / sum(u for _, u in load)
             if ld > 0:

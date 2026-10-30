@@ -35,6 +35,17 @@ GOOD = 0.3                 # a story at least this good lends what it felt
 MAP_MIN = 0.5              # a story must map at least this well (its score over its own maximum)
 SIZE_W = 0.15              # size similarity: exp(-|log size ratio| summed / SIZE_W)
 LEND_MIN = 0.2             # stories lend what they felt only when this much like experience backs them
+LEND_FLOOR = __import__("os").environ.get("MU_LEND_FLOOR", "1") == "1"   # OBS 5.252: 0, a squeeze lent by the
+                           # stories is recorded but is no floor; only what is felt now (a slip, a sink) sets one
+
+
+def lend_depth(felt_depth, key, d):
+    """A squeeze lent by the stories that fit (anticipatory grip force from experience: Gordon et al. 1991). With
+    MU_LEND_FLOOR (the default) it becomes a floor for this world's grips, as a slip's does; with MU_LEND_FLOOR=0 it is
+    not: what a life squeezed in other tasks, after its own slips, ratcheted up story by story (OBS 5.252), must not
+    force this grip harder; the slip and sinking reflexes raise it if this block needs it."""
+    if LEND_FLOOR:
+        felt_depth[key] = max(felt_depth.get(key, 0.0), d)
 GUT_H, GUT_D = 0.1, 0.004  # how near a grip must be to a bad one to share its feeling (height, squeeze)
 MARK = 5.0                 # a bad feeling weighs this much more than a good one: it prunes before deliberation
                            # (somatic markers: Damasio 1994; "bad is stronger than good": Baumeister et al. 2001)
@@ -92,7 +103,7 @@ class StoryThinker(TK.Thinker):
             depth, load = [], []
         if depth:
             d = sum(v * u for v, u in depth) / sum(u for _, u in depth)
-            self.felt_depth[key] = max(self.felt_depth.get(key, 0.0), d); self.lent[w]["depth"] = d
+            lend_depth(self.felt_depth, key, d); self.lent[w]["depth"] = d
         if load:
             ld = sum(v * u for v, u in load) / sum(u for _, u in load)
             if ld > 0:

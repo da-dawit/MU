@@ -10995,3 +10995,32 @@ repeat above 0.40 (fewer high tries than OBS 5.248's: below its 0.47 is possible
 **Addendum to 5.250, a diagnosis only (2026-10-31, written before it runs):** pushing's steps are logged too, all five
 lives, development worlds, ADR-E77's body (`CW_STEP_LOG=2`; tag PPX, `results/cw5_push_rich`), to see where pushing's
 weak protocols (P10 0.68 against 0.89; P8 0.50, P11 0.57, P6 0.66, P9 0.65) lose. No gate: it is read, not judged.
+
+### 5.250 result: it is not the world model; the weak lives remember hard squeezes as good, and lend them (2026-10-31, box 76.71.171.67)
+
+`scripts/report_lives.py`, `results/box_e/cw5_swap*`, `cw5_grip_rich` (development worlds, ADR-E77's body):
+- **The swap:** lives 2–4 with life 0's world and hand models gain only **+0.030** [+0.002, +0.058] on picking (the
+  rule asked +0.10); lives 0–1 with life 2's lose nothing (−0.000 [−0.026, +0.025]); pushing ±0.01. **By the
+  pre-registered rule the world model is not why lives differ.**
+- **The grips:** all lives carry with two fingers on opposite faces, the same places across them and heights; but the
+  weak lives squeeze harder **from their very first plan**: median 2.18, 2.04, 2.45 cm (lives 2–4; 93–98% of worlds at
+  1.8 cm or more) against 1.69 and 1.75 (lives 0–1; 33–37%). Carries squeezed past 1.8 cm stall (OBS 5.246).
+- **Why:** their play memories squeeze alike (1.62–1.70 cm), but each plan's squeeze is floored by what the life's
+  stories lend (`cw_gut._recall`: the mean squeeze of the good stories that fit, made a floor like a slip's). The
+  weak lives' good stories hold harder squeezes: median 2.14, 2.14, 2.30 cm (91–95% at 1.8 cm or more) against 1.87 and
+  2.00 (58–73%). A story keeps the hardest squeeze its episode reached after slips, and lends it as a floor to the next,
+  whose story keeps it again: **a ratchet over the life**, never lowered, steepest in the lives that slipped most.
+
+### 5.252 Pre-registered: a squeeze recalled from other tasks is no floor (2026-10-31, box 76.71.171.67; written before the run)
+
+**The change** (`MU_LEND_FLOOR=0`, `mu_mind.lend_depth`, used by `mu_mind`'s and `cw_gut`'s recall; off by default and
+identical off; `scripts/check_cw_lend.py` a–c; `check_cw_ease`, `_reflex`, `_nudge`, `_place`, `_turn`, `_grip_parts`,
+`_grip_refine`, `check_cw5_motor` 7/7, `check_cw5_gut` 9/9 unchanged): the squeeze the stories lend is still recorded,
+but no longer floors this world's grips. What is felt now sets the floor: a slip, a sinking block (OBS 5.244), coping
+with a remembered predicament after a slip (`mu_gut`). A grip starts from the lift it recalls from play.
+**The test** (development worlds, five lives, pushing and picking, on box E): P_lend (`MU_LEND_FLOOR=0` with ADR-E77's
+body), paired with P_ease re-run on the same box (a different GPU may decide differently; both arms on one machine).
+**Gate F:** picking above P_ease, the paired CI above zero, better in at least 3 of 5 lives (the strong lives lend
+light squeezes already); pushing not below −0.01.
+**Predictions:** picking +0.05 or more pooled; lives 2–4 +0.08 or more on average, lives 0–1 within ±0.03; pushing at
+or above P_ease; the squeeze at the first plan in the weak lives near the strong lives' (below 1.9 cm median).
