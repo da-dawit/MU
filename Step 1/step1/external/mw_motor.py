@@ -42,7 +42,9 @@ import numpy as np
 from step1.external.mu_gut import Gut
 
 OFF = 0.03            # a grasp's pads close within this of the thing's point, each way (m)
-OFF_Z = (-0.02, 0.04)  # ... and this low or high against it (m)
+OFF_Z = (-0.02, 0.04)  # ... and this low or high against it (m); with MU_GRASP_HIGH=1 up to a hand's length above
+if __import__("os").environ.get("MU_GRASP_HIGH", "0") == "1":   # it (OBS 5.245: a thing may be held well above
+    OFF_Z = (-0.02, 0.10)                                       # the point it is seen at, as a lid by its handle)
 CLEAR = (0.02, 0.12)  # the hand comes this high over the grasp point, or over things on a press's way (m)
 STAND = (0.01, 0.07)  # a press starts this far from the thing (m)
 DZ = (-0.03, 0.04)    # ... this high against the thing's point (m)

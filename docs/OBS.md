@@ -10687,3 +10687,35 @@ picking, 50 worlds a protocol, five lives (`scripts/run_box_d2.sh`; the gate is 
 **Predictions** for the lockbox: picking P_reflex_nudge above P_nudge, paired CI above zero, and still below the best
 single published agent (PPO, 0.614: the gap is too large for one fix); pushing within ±0.02 of P_nudge, at or above
 SAC (0.723) as on worlds 100–149.
+
+### 5.245 Why box-close's lid falls, and pre-registered: a grasp may close well above a thing's point (2026-10-30, box 141.0.85.223; written before the run)
+
+**The diagnosis** (the 50 box-close traces of OBS 5.240, `results/box_next/next/trace`; the lid's geometry read from
+Meta-World's model on the box):
+- **The lid's handle is a bar 8.2 cm above the point the lid is seen at** (its body's origin; posts down to the plate).
+  Meta-World's own policy closes on the bar.
+- **MU's learned grasp may close only 2 cm below to 4 cm above a thing's point** (`mw_motor.OFF_Z = (-0.02, 0.04)`),
+  so it can never take the bar. Its descent stops when the hand meets the bar (5.2 cm up), and the pads close under it,
+  on the posts' edges. The lid rose in 46% of 1,593 closings, whatever the grasp's place across.
+- **What then ends the hold:** of 370 real lifts, 89 were held to the episode's end; 281 were let go while still up,
+  most after a press ended stuck or bumped (99: the lid hooked by a hand pressing it), 42 after a false "dropped" (the
+  lid still up), the rest as tries ended.
+- **A probe** (`scripts/probe_mw_grasp_height.py`, the verbs with a fixed way, five worlds each; the scene settled
+  first): with the pads at −1, +2 and +4 cm against the lid's point the lid was lifted and held at a point 15 cm up in
+  2, 2 and 0 of 5 worlds; **at +6, +7, +8 and +9 cm in 5 of 5**; at +10 cm in 4 of 5. Pick-place's puck is held at −1 to
+  +6 cm and not at all from +7 cm (the pads close over it): **a wider range must be learned thing by thing**, which the
+  motor gut does.
+
+**The change** (`MU_GRASP_HIGH=1`, `mw_motor`; off by default and identical off; `scripts/check_mw_grasp_high.py`
+a–c; `check_mw_motor_parts` a–f unchanged): a learned grasp may close from 2 cm below a thing's point up to **10 cm
+above it** (about a hand's length): a thing may be held well above where it is seen, as a lid by its handle. Nothing
+else changes; the minds keep their play (made with the old range), so the higher grasps are found by the motor gut's
+own new and refined ways at test.
+
+**The tests** (box C, beside OBS 5.244's lockbox; the configuration of OBS 5.241, `MU_MOTOR_PARTS=1`, plus the switch):
+1. **Development split**, ten lives (PJR_mpgh), paired with box C's PJR_mp. **Gate GH (no harm):** with the repeat,
+   PJR_mpgh − PJR_mp at least −0.01 (mean), its own way likewise.
+2. **ML45, a declared measurement** (PJ45S_mpgh, five lives, the rebuilt schema minds), paired with PJ45S_mp (0.813)
+   and PJ45S (0.817).
+**Predictions:** development within ±0.01 (its things are held near their points); box-close with the repeat above
+0.35 (from 0.21–0.25); ML45 above 0.817.
