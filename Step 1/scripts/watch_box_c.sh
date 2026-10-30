@@ -10,7 +10,7 @@ D=results/box_c; mkdir -p $D
 pull() {
   rsync -az -e "$SSH" --include '*/' --include '*.txt' --include '*.log' --include 'done' --exclude 'minds/***' \
         --exclude 'models/***' --exclude '*' "root@$IP:~/igen_q/Step\ 1/results/boxc/" "$D/boxc/" 2>/dev/null
-  for a in cw5_lock_nudge cw5_lock_p; do
+  for a in cw5_lock_nudge cw5_lock_p cw5_pickdiag; do
     rsync -az -e "$SSH" --include '*/' --include '*.json' --include '*.txt' --include '*.log' --include '*.ok' --include 'done' \
           --exclude '*' "root@$IP:~/igen_q/Step\ 1/results/$a/" "$D/$a/" 2>/dev/null
   done
@@ -22,7 +22,7 @@ while true; do
     fails=$((fails + 1)); echo "$(date +%H:%M:%S) (no answer, $fails)"; [ $fails -ge 10 ] && { echo "no answer for 10 polls"; exit 1; }
   else
     fails=0; echo "$(date +%H:%M:%S) $last"; pull
-    if $SSH root@"$IP" "test -f ~/igen_q/'Step 1'/results/boxc/done && test -f ~/igen_q/'Step 1'/results/cw5_lock_nudge/done && test -f ~/igen_q/'Step 1'/results/cw5_lock_p/done" 2>/dev/null; then
+    if $SSH root@"$IP" "test -f ~/igen_q/'Step 1'/results/boxc/done && test -f ~/igen_q/'Step 1'/results/cw5_lock_nudge/done && test -f ~/igen_q/'Step 1'/results/cw5_lock_p/done && test -f ~/igen_q/'Step 1'/results/cw5_pickdiag/done" 2>/dev/null; then
       pull; echo "ALL DONE and pulled into $D: release the box now."; break
     fi
   fi

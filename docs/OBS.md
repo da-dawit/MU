@@ -10612,3 +10612,11 @@ ML45 overall within ±0.02 elsewhere.
   al. 2021, Fig. 10): the best single agent, SAC (0.723), and the best of nine chosen per protocol (0.804).
 - **Predictions:** P_nudge above SAC's 0.723 with its CI above it; below the oracle's 0.804; P_nudge − P +0.03 or more
   (paired, same worlds).
+
+### 5.243 A diagnosis prepared: why picking's held blocks seldom end at full success (2026-10-30, on the Mac)
+
+On picking's development worlds the designed clip lifts every block of P0–P4 (to ~12 cm) and comes within ~1 cm of
+the goal, yet P0 ends at full success in 31% of its episodes, and holding the goal as the task did not change that
+(OBS 5.239, gate H failed). Before any change, box C logs every step of P_s0 and P_s1 on picking (`CW_STEP_LOG=1` in
+`cw_think_test5.py`, recorded only: each world's phase, fractional success, block height and distance to the goal), to
+see when and how a block that reached its goal stops counting.

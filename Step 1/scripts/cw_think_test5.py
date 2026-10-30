@@ -185,6 +185,7 @@ def main():
                               rng=np.random.default_rng(0), hold_i=hold_i, tilt_grip=tilt_grip)
         mind.reset(ob)
         fs = np.zeros(a.final); n_calls = 0
+        steplog = [] if os.environ.get("CW_STEP_LOG", "0") == "1" else None   # (a diagnosis only, OBS 5.243)
         for t in range(a.ep):
             if ck:                                  # the body felt, the feeling formed, the acts chosen by it
                 A = mind.act(ob, body.state(), body.age); n_calls += int(mind.call.sum())
@@ -196,6 +197,10 @@ def main():
                 continue
             O, _, _, I = pool.step(mind.act(ob)); ob = objects(O, lay)
             fs = np.array([i_.get("fractional_success", 0.0) for i_ in I], float)
+            if steplog is not None and len(ob["movable"][0]) and len(ob["goal"][0]):   # each step, each world: the
+                ph = np.asarray(mind.phase.cpu() if hasattr(mind.phase, "cpu") else mind.phase, float)   # phase, the
+                d = np.linalg.norm(ob["movable"][:, 0, 3:6] - ob["goal"][:, 0, 3:6], axis=-1)   # success, the block's
+                steplog.append(np.stack([ph, fs, ob["movable"][:, 0, 5], d], 1).round(4).tolist())   # height, distance
         ev = Counter(e for w in range(a.final) for e in mind.events[w])
         res[pr] = dict(last=[float(x) for x in fs], first_try=[float(x) for x in mind.first_try],
                        lifted=[bool(x) for x in mind.lifted_once], attempts=[int(x) for x in mind.attempts],
@@ -210,6 +215,8 @@ def main():
             if hasattr(mind, "motor"):                # the decisions the motor gut took alone (learned grips)
                 res[pr]["motor_fast"] = int(mind.n_motor_fast)
         res[pr]["seed0"] = int(seeds[0])
+        if steplog is not None:
+            res[pr]["steps"] = steplog                    # (steps, worlds, [phase, success, block height, distance])
         if os.environ.get("CW_YAW_LOG", "0") == "1":     # (a diagnosis only, OBS 5.235: how each block ends turned
             yl = []                                       # against its goal, its top's symmetry counted)
             for w in range(a.final):

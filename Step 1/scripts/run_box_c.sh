@@ -6,7 +6,8 @@
 #       (results/boxc/ml45/PJ45S_mp_s<life>.txt);
 #   (3) CausalWorld's declared pushing headline: P (results/cw5_gut/lives/P_s*) on the lockbox's worlds 100-149, with the
 #       growing push (MU_PLACE=1 MU_NUDGE=0.25: results/cw5_lock_nudge, tag PNL) and without (results/cw5_lock_p, tag
-#       PL0), pushing and picking, 50 worlds a protocol.
+#       PL0), pushing and picking, 50 worlds a protocol;
+#   (4) a diagnosis: P_s0 and P_s1 on picking's development worlds, every step logged (CW_STEP_LOG=1; results/cw5_pickdiag).
 # Env: PY, MW, CWPY, JOBS (Meta-World tests at once, default 6), WORKERS (each one's, default 16), CHAINS (CausalWorld
 # tests at once per arm, default 4), NEED_GB (memory free to start a Meta-World test, default 34).
 set -u
@@ -32,6 +33,8 @@ for a in "CW_LOCK_FROM=100 MU_PLACE=1 MU_NUDGE=0.25:PNL:cw5_lock_nudge" "CW_LOCK
   ( CWPY=$CWPY TURN=0 ARM_ENV="$env_" TEST_ARGS="--lockbox" FINAL=50 TAG=$tag OUTD=$out CHAINS=${CHAINS:-4} \
       bash scripts/run_cw_turn_test.sh; log "CausalWorld lockbox $tag done" ) &
 done
+( CWPY=$CWPY TURN=0 ARM_ENV="CW_STEP_LOG=1" TASKS=picking SEEDS="0 1" TAG=PD OUTD=cw5_pickdiag CHAINS=2 \
+    bash scripts/run_cw_turn_test.sh; log "picking's step log done" ) &                 # (4) OBS 5.243's diagnosis
 mem_free() { awk '/^MemAvailable:/ {print int($2 / 1048576)}' /proc/meminfo; }
 alive() { pgrep -f "^$MW scripts/dev_eval_mw.py" | wc -l | tr -d ' '; }
 JF=$C/jobs.txt; : > $JF                                                               # (1) and (2): Meta-World tests
