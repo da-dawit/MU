@@ -11364,3 +11364,10 @@ Lockbox worlds 300–349 (never touched), 50 worlds a protocol, five lives (`scr
 - **Picking:** the gap to PPO falls from −0.106 to −0.057 (IQM 0.593 against 0.614); still behind on P0–P5 (heavy
   blocks P2 0.16/0.66), ahead on P6, P8–P11.
 - An interim measurement, reported beside the final run (ADR-E78).
+
+### 5.264 Pre-registered: tonight's grip choice with MU's own learned grips (2026-10-31, box 76.71.171.67; written before the run)
+
+**The test** (development worlds, five lives, pushing and picking, box E, both arms on the same machine): OBS 5.233's
+learned-grip children (`MU_GRIP_PARTS=2`) with ADR-E80's body and `--H 150` (PL_far), paired with the same children on
+ADR-E77's body (PL_ease, OBS 5.247, re-run here). **Gate LF:** picking above PL_ease, paired CI above zero, better in at
+least 3 of 5 lives; pushing not below −0.01. **Predictions:** picking +0.02 or more; pushing at or above.
