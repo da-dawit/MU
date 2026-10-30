@@ -8,12 +8,14 @@ cd "$(dirname "$0")/.."
 SSH="ssh -p $PORT -i $KEY -o StrictHostKeyChecking=no -o ConnectTimeout=20 -o ServerAliveInterval=10"
 D=results/box_e; mkdir -p $D
 pull() {
-  for a in cw5_lock_pl_ease cw5_lock_ease2 cw5_swap0 cw5_swap2 cw5_grip_rich cw5_push_rich; do
+  for a in cw5_lock_pl_ease cw5_lock_ease2 cw5_swap0 cw5_swap2 cw5_grip_rich cw5_push_rich cw5_ease_e cw5_lend; do
     rsync -az -e "$SSH" --include '*/' --include '*.json' --include '*.txt' --include '*.log' --include '*.ok' --include 'done' \
           --exclude '*' "root@$IP:~/igen_q/Step\ 1/results/$a/" "$D/$a/" 2>/dev/null
   done
   rsync -az -e "$SSH" --include '*/' --include '*.txt' --include '*.log' --include '*done' --exclude 'minds/***' \
         --exclude 'models/***' --exclude '*' "root@$IP:~/igen_q/Step\ 1/results/boxe/" "$D/boxe/" 2>/dev/null
+  rsync -az -e "$SSH" --include '*/' --include '*.txt' --include '*.log' --include 'done' \
+        --exclude '*' "root@$IP:~/igen_q/Step\ 1/results/boxe2/" "$D/boxe2/" 2>/dev/null
 }
 fails=0
 while true; do
@@ -22,7 +24,7 @@ while true; do
     fails=$((fails + 1)); echo "$(date +%H:%M:%S) (no answer, $fails)"; [ $fails -ge 10 ] && { echo "no answer for 10 polls"; exit 1; }
   else
     fails=0; echo "$(date +%H:%M:%S) $last"; pull
-    if $SSH root@"$IP" "test -f ~/igen_q/'Step 1'/results/boxe/all_done" 2>/dev/null; then
+    if $SSH root@"$IP" "cd ~/igen_q/'Step 1'/results && test -f boxe/all_done && { test ! -d boxe2 || test -f boxe2/done; }" 2>/dev/null; then
       pull; echo "ALL DONE and pulled into $D: release the box now."; break
     fi
   fi
