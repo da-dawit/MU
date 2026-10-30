@@ -11114,3 +11114,10 @@ and `MU_LEND_FLOOR=0`), paired with P_lend on the same machine (OBS 5.252).
 **Decision rule:** if lives 2–4 gain at least +0.08 on picking without coping, coping's "firmer" is (with the
 stories' floor) why lives differ: the next change is a coping that keeps the lightest grip that ended a predicament.
 If not, the step log of P_lend's weak lives decides.
+
+**5.251's handle-pull-side, diagnosed** (life 0, ten goals traced, `results/box_e/hps_trace`): with ADR-E79's switches
+adaptation met success in 24% of episodes against 35% (evaluation 0.93 against 1.00). Its low grasps close on the handle
+and then lose it ("carry dropped" in 264 of 292 closed grasps), the same felt signature as box-close's lid, so the hand
+looks higher (23% of its grasps above +4 cm, none before), but there high grasps jam ("grasp stuck" 46 times, none
+before). From the felt grasps alone the two cases look alike until the high ones are tried: the one cost of ADR-E79,
+and why the gate held only narrowly.
