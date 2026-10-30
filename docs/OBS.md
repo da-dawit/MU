@@ -11159,3 +11159,10 @@ block needs more. The next lift of the same object starts with the force the las
 `MU_GRIP_MEMORY=1`), paired with P_ease on the same machine (OBS 5.252's PEE).
 **Gate G:** picking above P_ease, paired CI above zero, better in at least 3 of 5 lives; pushing not below −0.01.
 **Predictions:** picking +0.02 or more; more in the weak lives (2–4) than in lives 0–1; pushing at or above.
+
+**A diagnosis only (2026-10-31, written before it runs): can a lightly held block be turned now?** OBS 5.236 found
+that going round a held cube's centre with the fingertips barely turns it (P10: 26.4° → 25.2°). That was before the
+squeeze stall was found (OBS 5.246): fingers squeezing hard spend their torque and cannot move the block, and so
+perhaps cannot turn it either. Pushing's P10 and P11 lose mostly to blocks placed well but turned (OBS 5.250's step
+log). Logged: P_ease with `MU_TURN=2` (turned while carried, OBS 5.235) on pushing, lives 0–1, every step
+(`CW_STEP_LOG=2`; tag PTX, `results/cw5_turn_rich`), against P_ease's own step log (PPX).
