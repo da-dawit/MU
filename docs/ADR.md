@@ -2311,3 +2311,21 @@ success felt like in practice). Meta-World is exact: the same motions from the s
 3. **Proof 2** is met on pushing by the designed clip with that body. With grips MU learns itself the development worlds
    reach 0.730 (OBS 5.247); their own declared lockbox (fresh worlds 250–299) is next, as is picking's heavy-block gap
    (P2: 0.18 against 0.66).
+
+## ADR-E78 — The paper's numbers come from one final declared run; every earlier headline is reported beside it (2026-10-30)
+
+**Context:** CausalWorld has had three declared headlines on three fresh lockboxes (OBS 5.242 on worlds 100–149, 5.244 on
+150–199, 5.246 on 200–249), each declared before its run and each on worlds never touched. Each is fair on its own, but
+reporting only the best of several would select on the lockbox.
+
+**Decision:**
+1. When development stops, **one final declared run** measures MU's single final configuration on worlds never used
+   (CausalWorld from world 300 on; Meta-World's ML45 test tasks with goals never drawn), all five lives, every task of
+   the benchmark set (ADR-E58). The paper's headline numbers are that run's, whatever they are.
+2. **Every earlier declared headline is reported beside it** (`docs/OBS.md`), with its configuration, so a reader sees
+   the path, not only its end.
+3. The comparison stays as it is: the published agents' own numbers under CausalWorld's own protocols, episode
+   lengths and metric (OBS 5.120's time rule); the meta-RL baselines re-run with their official code and every goal
+   counted the same way as MU's (OBS 5.215); paired intervals over lives; IQM beside the mean (ADR-E58).
+4. Claims say what is designed and what is learned: the designed clip's headline and the learned grips' are reported
+   separately (ADR-E77).
