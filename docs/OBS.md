@@ -11317,7 +11317,7 @@ where they disagree about where a grip takes the block, imagination should be tr
 **The change** (`MU_CAUTION=1.0`, `cw_think.caution_risk`; off by default and identical off; `scripts/check_cw_caution.py`
 a–b; every CW check unchanged): a candidate grip's imagined score adds the members' disagreement (the root of their
 summed variance over the imagined steps, m), times 1: a grip the members disagree on by 1 cm counts as 1 cm further
-from its goal. MU v4's risk act used the same quantity (OBS 5.1xx); the base thinker had none.
+from its goal. MU v4's emotion weighed the same quantity in its risk act (`cw_mind3`); the base thinker had none.
 **The test** (development worlds, five lives, pushing and picking, box E): P_cautious (ADR-E80's body, `--H 150`,
 `MU_CAUTION=1.0`), paired with P_far on the same machine; life 0's picking steps logged.
 **Gate C:** picking above P_far, paired CI above zero, better in at least 3 of 5 lives; pushing not below −0.01.
