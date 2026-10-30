@@ -10884,3 +10884,19 @@ or pulled (buttons, doors, the side handle) are not grasped.
 2. **Development split:** PJR_mpsn (ten lives), paired with PJR_mp. **Gate GS (no harm):** with the repeat at least
    −0.01 (mean), its own way likewise.
 **Predictions:** development within ±0.01; box-close with the repeat above 0.45; ML45 above 0.85.
+
+### 5.247 result: loosening to move pays with MU's own learned grips too (gate L holds) (2026-10-30, box 141.0.85.223)
+
+Development worlds, five lives, paired with PL_nudge (`scripts/report_box_d.py`, `results/box_d/cw5_pl_ease`):
+
+| learned grips (`MU_GRIP_PARTS=2`) | pushing | picking |
+|---|---|---|
+| PL_nudge | 0.624 | 0.182 |
+| **PL_ease** | **0.730** | **0.274** |
+| PL_ease − PL_nudge | **+0.105 [+0.086, +0.125], 5 of 5** (lives resampled [+0.074, +0.138]) | **+0.092 [+0.074, +0.111], 5 of 5** (lives [+0.063, +0.124]) |
+| against the designed clip easing (P_ease) | −0.072 [−0.094, −0.049] | −0.233 [−0.262, −0.205] |
+
+- **Gate L holds;** the predictions all hold (pushing and picking each +0.05 or more; both below P_ease).
+- Per protocol, pushing gains most on P5, P7, P8, P9 (+0.16 to +0.18); picking on P0 (+0.16), P3 (+0.18), P10 (+0.14).
+- With grips MU learned itself, pushing on the development worlds (0.730) now passes the best single published
+  agent's lockbox score (SAC 0.723); the gap to the designed clip halves on pushing (−0.177 → −0.072).
