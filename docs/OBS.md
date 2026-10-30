@@ -11054,3 +11054,6 @@ PJR_mp and PJ45S_mp (as pre-registered).
   +0.072] over the headline PJ45S (0.817, 3 of 5); box-close 0.21 → 0.36, door-unlock 0.98 → 1.00, the others equal.
 - **Predictions:** development within ±0.01 holds; box-close above 0.40 fails (0.36); ML45 above 0.85 fails (0.847).
 - **Adopted** (ADR-E79). Fewer high tries than OBS 5.248's (box-close 0.47 there), but no development cost.
+
+**Addendum to 5.251, a diagnosis only (2026-10-31, written before it runs):** handle-pull-side's ten goals traced step by
+step for life 0 (`trace_mw_goals.py`), with ADR-E79's switches and without, to see why it alone loses (−0.077).
