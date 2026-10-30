@@ -65,6 +65,8 @@ NUDGE = float(os.environ.get("MU_NUDGE", "0") or 0)   # the push grows while a h
                                               # millimetres. 0: as before; MU_NUDGE=0.25 a stalled step
 EASE = os.environ.get("MU_GRIP_EASE", "0") == "1"   # a borne block that will not come is held more lightly
 EASE_EVERY = 5; EASE_FLOOR = 0.010                  # (OBS 5.246): 1 mm every 5 stalled steps, down to 1 cm
+CAUTION = float(os.environ.get("MU_CAUTION", "0") or 0)   # OBS 5.262: a grip whose outcome the world model's members
+                       # disagree on is trusted less (score + CAUTION x their spread, m per m; 0: as before)
 SLIP_GAIN = float(os.environ.get("MU_SLIP_GAIN", "0") or 0)   # OBS 5.261: a slip or a sinking block raises the
                        # squeeze by this share of itself, at least 1 mm (0: by 1 mm, as before)
 GRIP_MEMORY = os.environ.get("MU_GRIP_MEMORY", "0") == "1"   # OBS 5.256: the lightest squeeze that held and moved
@@ -160,6 +162,14 @@ def support_point(blk, tip, home):
     below = tip[2] <= bottom - TIP_R + 0.002
     inside = np.linalg.norm(tip[:2] - c[:2]) < reach - TIP_R
     return under if (below or inside) else beside
+
+
+def caution_risk(risk, n):
+    """The weight of the members' disagreement in choosing: the mind's own (MU v4's risk act) if it has one, else with
+    MU_CAUTION a constant caution over the n candidates' worlds (trust imagination less where it is unsure), else none."""
+    if risk is not None or not CAUTION:
+        return risk
+    return np.full(n, CAUTION)
 
 
 def slip_step(depth, plast=1.0):
@@ -719,7 +729,7 @@ class Thinker:
         slow = np.array([w not in fast for w in ws])
         if self.imagine_on and self.wm is not None:
             T = self.T
-            speed, firm, risk = self._manner(ws)
+            speed, firm, risk = self._manner(ws); risk = caution_risk(risk, len(ws))
             score = np.zeros(len(rows))
             Hs = np.array([self._tier(w)[2] for w in ws])
             for H in np.unique(Hs[slow]):                                 # each depth of thought imagined together

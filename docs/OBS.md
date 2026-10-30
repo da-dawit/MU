@@ -11308,3 +11308,18 @@ P_rescue (`MU_SLIP_GAIN=0.25`) against P_far on box E: picking **−0.042** [−
 **−0.026** [−0.037, −0.015], 0 of 5. Life 0's heavy blocks barely recover (P2 0.00 → 0.06; predicted above 0.20). A
 quarter more squeeze at every small slip brings back the over-squeeze that stalls carries (OBS 5.246). **Gate SG fails;**
 every prediction fails. Not adopted.
+
+### 5.262 Pre-registered: imagination trusted less where its own models disagree (2026-10-31, box 76.71.171.67; written before the run)
+
+**Why** (OBS 5.250–5.261): imagination misjudges grips its world model knows little of (life 0's 0.33 cm lift, recalled
+from play, chosen under the longer look and dropped on heavier blocks). The world model is an ensemble of 5 members;
+where they disagree about where a grip takes the block, imagination should be trusted less.
+**The change** (`MU_CAUTION=1.0`, `cw_think.caution_risk`; off by default and identical off; `scripts/check_cw_caution.py`
+a–b; every CW check unchanged): a candidate grip's imagined score adds the members' disagreement (the root of their
+summed variance over the imagined steps, m), times 1: a grip the members disagree on by 1 cm counts as 1 cm further
+from its goal. MU v4's risk act used the same quantity (OBS 5.1xx); the base thinker had none.
+**The test** (development worlds, five lives, pushing and picking, box E): P_cautious (ADR-E80's body, `--H 150`,
+`MU_CAUTION=1.0`), paired with P_far on the same machine; life 0's picking steps logged.
+**Gate C:** picking above P_far, paired CI above zero, better in at least 3 of 5 lives; pushing not below −0.01.
+**Predictions:** life 0's first-plan squeeze above 0.5 cm and its heavy blocks recover (P2 above 0.20); picking +0.01 or
+more.
