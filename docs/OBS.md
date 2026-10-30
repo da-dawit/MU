@@ -11166,3 +11166,11 @@ squeeze stall was found (OBS 5.246): fingers squeezing hard spend their torque a
 perhaps cannot turn it either. Pushing's P10 and P11 lose mostly to blocks placed well but turned (OBS 5.250's step
 log). Logged: P_ease with `MU_TURN=2` (turned while carried, OBS 5.235) on pushing, lives 0–1, every step
 (`CW_STEP_LOG=2`; tag PTX, `results/cw5_turn_rich`), against P_ease's own step log (PPX).
+
+### 5.254 result: coping plays no part (2026-10-31, box 76.71.171.67)
+
+P_nocope equals P_lend world by world and event by event (picking 0.528, pushing 0.790; dread 2,443, slips 849, sinks
+3,715, eases 3,889 in both): no predicament's way out is ever taken in these tests (0 copes), so the lesion changes
+nothing. By the rule, coping is not why lives differ (as the step log showed). It also shows CausalWorld's tests are
+reproducible exactly on one machine. The weak lives' squeeze is imagination's choice among their recalled lifts
+(OBS 5.252's step log); OBS 5.255 and 5.256 test that.
