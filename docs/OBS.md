@@ -11250,3 +11250,12 @@ P_far (`--H 150`) paired with P_feel on box E (`results/box_e/cw5_far`):
 - **Gate H2 holds;** the predictions hold (picking +0.02 or more; life 2's squeeze lower). Adopted (ADR-E80's addendum),
   with its cost named: life 0, and the lives-resampled interval through zero. Since ADR-E77: picking 0.509 → 0.564,
   pushing 0.804 → 0.811 (development, box E).
+
+### 5.259 Pre-registered: imagining the whole episode (2026-10-31, box 76.71.171.67; written before the run)
+
+**The test** (development worlds, five lives, pushing and picking, box E): P_whole (ADR-E80's body with `--H 250`, the
+episode's length), paired with P_far (`--H 150`) on the same machine. **Gate H3:** picking above P_far, paired CI above
+zero, better in at least 3 of 5 lives; pushing not below −0.01. **Prediction:** within ±0.02 on both (the world model
+fits 67–70% of held-out lifts; its errors may grow faster than what more steps show). **A diagnosis beside it:** life
+0's picking steps logged with `--H 60` and `--H 150` (tags PL0A, PL0B), to see why the strongest life lost with the
+longer look.
