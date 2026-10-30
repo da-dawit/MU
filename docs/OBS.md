@@ -11057,3 +11057,21 @@ PJR_mp and PJ45S_mp (as pre-registered).
 
 **Addendum to 5.251, a diagnosis only (2026-10-31, written before it runs):** handle-pull-side's ten goals traced step by
 step for life 0 (`trace_mw_goals.py`), with ADR-E79's switches and without, to see why it alone loses (−0.077).
+
+### 5.252 result: no floor from the stories helps picking a little, not the weak lives, and costs pushing (gate F fails) (2026-10-31, box 76.71.171.67)
+
+Both arms on box E, five lives, development worlds (`scripts/report_pair.py`, `results/box_e/cw5_ease_e`, `cw5_lend`):
+- **Picking:** P_lend 0.528 against P_ease 0.509, **+0.019 [+0.006, +0.032]**, 3 of 5 lives (lives resampled [−0.005,
+  +0.047]); per life s0 +0.008, s1 +0.041, s2 −0.010, s3 +0.056, s4 −0.000.
+- **Pushing: −0.013** [−0.026, −0.001] (4 of 5 lives better, but life 0 −0.138, from P2's heavy blocks −0.16).
+- **Gate F fails** (pushing below −0.01). Predictions: picking +0.05 fails (+0.019); the weak lives +0.08 fails (+0.015
+  on average); pushing at or above P_ease fails.
+- **Not adopted.** The stories' lending is not, alone, why the weak lives are weak: what else floors their squeeze (a
+  remembered predicament's "firmer" way out, `mu_gut._before_think`), or whether the squeeze dropped at all, is read
+  next from a step log of P_lend's weak lives.
+- **Reproducibility:** P_ease on box C's host and on box E: 0.507 and 0.509 on picking, near but not equal world by
+  world. CausalWorld's tests are not bit-identical across machines (the GPU's imagination); every pairing stays on one
+  machine.
+
+**Addendum, a diagnosis only (written before it runs):** P_lend's picking steps logged for lives 2 and 4 (tag PLFX,
+`results/cw5_lend_rich`), to see whether their first plans' squeeze dropped and what raised it.
