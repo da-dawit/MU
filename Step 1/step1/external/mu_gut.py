@@ -90,6 +90,8 @@ class Gut:
 
 
 TROUBLE = ("slip", "drop", "stuck", "tilt", "dread")
+COPE = __import__("os").environ.get("MU_COPE", "1") == "1"   # OBS 5.254, a lesion: 0, no predicament's way
+                       # out is taken (no firmer grip recalled after a slip or drop, none at the next thought)
 
 
 class Predicaments:
@@ -167,7 +169,7 @@ class GutThinker(StoryThinker):
         """At the moment of trouble, a predicament felt before is recognized and its way out taken at once ("this
         again: I know what to do"), not after frustration's timer."""
         out = super().act(ob)
-        if self.predicaments is None or not len(self.predicaments) or self.plan is None:
+        if not COPE or self.predicaments is None or not len(self.predicaments) or self.plan is None:
             return out
         for w in range(self.E):
             a = self.att[w]
@@ -232,7 +234,7 @@ class GutThinker(StoryThinker):
         if self._dread(ob, w) < -0.3:
             self.temperature[w] = max(self.temperature[w], 0.6); self.events[w].append("dread")
         tr = self.trouble[w]
-        if tr is None or self.predicaments is None or not len(self.predicaments):
+        if not COPE or tr is None or self.predicaments is None or not len(self.predicaments):
             return
         change, mass = self.predicaments.recall(tr["key"])                  # what ended it, on average
         if change is None or mass < 0.5:

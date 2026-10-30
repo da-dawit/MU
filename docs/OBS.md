@@ -11100,3 +11100,17 @@ pushing −0.007. On P2 the finger was recruited 99 times, yet sinks rose (911 �
 (66 → 103). The step log (lives 0, 2) shows why: in 36 worlds the free finger moved while a block was held, and **in none
 did it reach under the block**; near it the block jolted 2.9 mm a step. The TriFinger's free finger cannot come under a
 block its partners hold up. **Not adopted.** Predictions (picking +0.02, P2 +0.10, fewer drops) all fail.
+
+### 5.254 Pre-registered, a lesion to locate the floor: no predicament's way out (2026-10-31, box 76.71.171.67; written before the run)
+
+**Why** (OBS 5.252): without the stories' floor the weak lives barely move. A second learned raiser of the squeeze: the
+gut's coping (`mu_gut`): after a slip or drop it recalls what ended that predicament in the life and applies it at
+once (the squeeze to at least the remembered change, made a floor), and at the next thought biases the grip the same
+way. Slips in a life were ended by squeezing harder (the reflexes), so "firmer" may be what coping learned.
+**The lesion** (`MU_COPE=0`, `mu_gut`; on by default and identical on; `check_cw5_gut` 9/9, `check_cw5_motor` 7/7
+unchanged): no predicament's way out is taken.
+**The test** (development worlds, five lives, pushing and picking, box E): P_nocope (`MU_COPE=0` with ADR-E77's body
+and `MU_LEND_FLOOR=0`), paired with P_lend on the same machine (OBS 5.252).
+**Decision rule:** if lives 2–4 gain at least +0.08 on picking without coping, coping's "firmer" is (with the
+stories' floor) why lives differ: the next change is a coping that keeps the lightest grip that ended a predicament.
+If not, the step log of P_lend's weak lives decides.
