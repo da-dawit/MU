@@ -10790,3 +10790,30 @@ lockbox's worlds 200–249** (`CW_LOCK_FROM=200`, never touched), pushing and pi
 (`scripts/run_box_c4.sh`; gate E computed on the box by `report_box_d.py --gate-e`). If gate E fails, there is no
 lockbox measurement. **Predictions** for the lockbox: picking P_ease above P_reflex_nudge, paired CI above zero, and
 above 0.45; pushing at or above SAC (0.723).
+
+### 5.246 result, development worlds: loosening to move pays strongly on both tasks (gate E holds) (2026-10-30, box 141.0.85.223)
+
+Five lives, paired by world with P_reflex_nudge (`scripts/report_box_d.py`, `results/box_d/cw5_ease`):
+
+| development worlds | picking | pushing |
+|---|---|---|
+| P (the designed clip) | 0.312 | 0.676 |
+| P_nudge | 0.346 | 0.716 |
+| P_reflex_nudge | 0.367 | 0.703 |
+| **P_ease (loosen to move, with the reflexes and the push)** | **0.507** | **0.801** |
+
+- **Gate E holds.** Picking **+0.139 [+0.120, +0.159], 5 of 5 lives** (lives resampled [+0.117, +0.161]); pushing
+  **+0.099 [+0.085, +0.114], 5 of 5** (lives resampled [+0.061, +0.137]).
+- **Per protocol, picking:** P0 +0.30, P1 +0.23, P2 +0.06, P3 +0.34, P4 +0.16, P5 +0.13, P6 +0.10, P7 +0.08, P8 +0.01,
+  P9 +0.02, P10 +0.19, P11 +0.06. **Pushing:** P0–P2 ±0.01 (already near 1), P3 +0.04, P4 +0.05, P5 +0.07, P6 +0.19,
+  P7 +0.15, P8 +0.14, P9 +0.30, P10 +0.09, P11 +0.17: the space-B protocols, where the published agents are weakest,
+  gain most.
+- **The mechanism** (lives 0–1, picking, every step logged; `scripts/report_squeeze.py`): the final success of the
+  carried blocks rises from 0.606 to 0.790; the squeeze eased 910 times; carries held at 1.2–1.6 cm went from 44 to
+  101 of 379, and they end at 0.93. A carry still begins stalled as often (42% against 44% spend 40 steps or more far
+  from the goal), but it then eases and comes.
+- **Predictions:** picking +0.05 or more holds (+0.139); pushing at or above P_reflex_nudge holds (+0.099); fewer
+  carries stalled far fails (44% → 42%: they stall first, then ease); a lower squeeze while carrying holds only in the
+  light grips' share (the median 1.82 → 1.75 cm).
+- By the addendum, the declared headline with the ease (P_ease and P_reflex_nudge on lockbox worlds 200–249) started
+  at once, on the box's own computation of gate E.
