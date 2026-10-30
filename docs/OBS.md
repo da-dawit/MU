@@ -10817,3 +10817,14 @@ Five lives, paired by world with P_reflex_nudge (`scripts/report_box_d.py`, `res
   light grips' share (the median 1.82 → 1.75 cm).
 - By the addendum, the declared headline with the ease (P_ease and P_reflex_nudge on lockbox worlds 200–249) started
   at once, on the box's own computation of gate E.
+
+### 5.247 Pre-registered: loosening to move with grips MU learned itself (2026-10-30, box 141.0.85.223; written before the run)
+
+**Why:** loosening to move paid strongly with the designed clip (OBS 5.246). MU's own learned grips (OBS 5.233's
+children PL, `MU_GRIP_PARTS=2`) choose their squeeze the same way (the motor gut's proposals), and carry with the same
+controller, so the same stalls may hold them back (PL_nudge: pushing 0.624, picking 0.182, against P_ease's 0.801 and
+0.507).
+**The test** (development worlds, five lives, on box C beside OBS 5.246's lockbox): PL_ease, `MU_GRIP_PARTS=2
+MU_GRIP_EASE=1 MU_GRIP_REFLEX=1 MU_PLACE=1 MU_NUDGE=0.25`, pushing and picking, paired with PL_nudge (OBS 5.244).
+**Gate L:** PL_ease above PL_nudge on pushing and on picking, each paired CI above zero, better in at least 4 of 5
+lives. **Predictions:** pushing +0.05 or more, picking +0.05 or more; both still below P_ease (the designed clip).
