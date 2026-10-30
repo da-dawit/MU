@@ -10653,3 +10653,27 @@ success at some step in 70–95% of worlds) and then loses it in two ways:
   "a goal in the air looks like a stall").
 Both want the body's innate reflexes rather than tuning: grip force rises within ~70 ms of a slip (Johansson &
 Westling 1984), and holding a goal in the air is the task, not a stall.
+
+### 5.244 Pre-registered: the body's grip reflexes for a block held in the air (2026-10-30, on the Mac; written before the run)
+
+**Why** (OBS 5.243): picking's blocks reach their goal and are then lost, sinking in the grip about 1 mm a step, or let
+go after 50 steps at full success.
+
+**The change** (`MU_GRIP_REFLEX=1`, `cw_think`; off by default and identical off; `scripts/check_cw_reflex.py` a–c;
+`check_cw_nudge`, `_place`, `_turn`, `_grip_parts`, `_grip_refine`, `check_cw5_motor` 7/7, `check_cw5_gut` 9/9
+unchanged):
+- **holding is the task:** a block carried to its goal in the air and within 2 cm of it counts as progress, as the
+  felt weight's rule did (OBS 5.156) but without the felt weight, so holding is not felt as a stall, and MU does not
+  think again and let go;
+- **the sinking reflex:** while a block is borne, if its height in the grip (its centre against the gripping
+  fingertips) falls by more than 0.5 mm in a step, the squeeze rises by 1 mm at once (times the plasticity), at most
+  25 mm, as the slip reflex does when a finger comes off (Johansson & Westling 1984: grip force rises within ~70 ms of
+  a slip).
+
+**The tests** (development worlds, OBS 5.219's designed-clip children P, five lives, paired with their own tests):
+1. P_reflex, pushing and picking (picking's steps logged for two lives, to see the mechanism);
+2. P_reflex_nudge, with `MU_PLACE=1 MU_NUDGE=0.25` too (the combination for a headline);
+3. beside them, OBS 5.233's learned-grip children (PL, `MU_GRIP_PARTS=2`) with the growing push (PL_nudge).
+**Gate R:** P_reflex above P on picking, paired CI above zero, better in at least 4 of 5 lives.
+**Predictions:** picking +0.05 or more; full success held to the episode's end in more worlds; pushing within ±0.02
+(its goals are let go); PL_nudge above PL on pushing (as the nudge did for P).

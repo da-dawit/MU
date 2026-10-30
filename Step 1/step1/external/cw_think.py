@@ -55,6 +55,11 @@ PLACE = os.environ.get("MU_PLACE", "0") == "1"   # placed where the goal is, not
                                               # it is let go. 0: within 1.2 cm carried, within 2 cm let go
 PLACE_TOL = 0.004      # near enough to the goal's place (m)
 PLACE_WAIT = 40        # control steps in a phase, after which the old tolerances apply
+REFLEX = os.environ.get("MU_GRIP_REFLEX", "0") == "1"   # the body's grip reflexes (OBS 5.244): a block held at its
+                                              # goal in the air is the task, not a stall; a block sinking in the grip
+                                              # is squeezed harder at once. 0: MU-3 v8's
+SINK = 0.0005          # the block falling this much in the grip in one step (m) is felt as sinking
+SQUEEZE_CAP = 0.025    # the hardest squeeze a reflex reaches (as the slip's)
 NUDGE = float(os.environ.get("MU_NUDGE", "0") or 0)   # the push grows while a held block will not slide
                                               # (OBS 5.238): the lift's own rule (VIGOR) for the last
                                               # millimetres. 0: as before; MU_NUDGE=0.25 a stalled step
@@ -85,6 +90,21 @@ def turn_left(goal_yaw, yaw, sym):
     radians (a square a quarter turn, an oblong a half), so the nearest way, in [-sym/2, sym/2]."""
     d = goal_yaw - yaw
     return d - sym * torch.round(d / sym) if torch.is_tensor(d) else d - sym * np.round(d / sym)
+
+
+def holding_is_the_task(hold_i, reflex, phase, release, dist):
+    """Whether holding counts as progress: a block carried to its goal in the air (no release) and within 2 cm of it
+    (with the felt weight, hold_i > 0, as before; with MU_GRIP_REFLEX, always)."""
+    return (hold_i > 0 or reflex) and phase == CARRY and not release and dist < 0.02
+
+
+def sink_squeeze(prev_rel, rel, depth, plast=1.0):
+    """The sinking reflex: if the block's height in the grip (its centre against the gripping fingertips) fell by more
+    than SINK since the last step, the squeeze rises by 1 mm (times the plasticity), at most SQUEEZE_CAP. Returns the
+    new depth and whether it sank."""
+    if prev_rel is None or prev_rel - rel <= SINK:
+        return depth, False
+    return min(depth + 0.001 * plast, SQUEEZE_CAP), True
 
 
 def top_symmetry(size):
@@ -535,6 +555,7 @@ class Thinker:
         self.felt_load = {}                                              # (world, block) -> the lead its weight needed
         self.prev_dz = np.zeros((E, 3)); self.prev_tz = None              # last step's commanded rise and tip heights
         self.tilted = np.zeros(E, bool)                                  # the held block is twisting in the grip now
+        self.prev_rel = [None] * E                                       # the block's height in the grip (MU_GRIP_REFLEX)
         self.tilt = np.zeros(E)                                          # how far it is from lying level (degrees)
         self.expect = np.zeros(E); self.unc = np.zeros(E)                # the adopted plan's imagined end distance and
                                                                          # its members' disagreement
@@ -679,6 +700,8 @@ class Thinker:
         self.rest_z[w] = float(ob["movable"][w, int(P.block[i]), 5])
         self.best_dist[w] = -np.inf; self.stall[w] = 0; self.attempts[w] += 1; self.idle[w] = False
         self.rose[w] = False; self.tilted[w] = False
+        if hasattr(self, "prev_rel"):
+            self.prev_rel[w] = None
 
     def act(self, ob):
         """Fingertip targets (E, 9) for this step; thinks first where there is no plan, where a subgoal was met, or
@@ -749,6 +772,16 @@ class Thinker:
                     self.felt_depth[key] = max(self.felt_depth.get(key, 0.0), float(self.plan.depth[w]))
             self.tilted[w] = twist
             g_ = gripping.cpu().numpy() & touching[w].cpu().numpy()
+            if REFLEX:                                                   # sinking in the grip: squeezed harder at once
+                if p in (LIFT, CARRY, LOWER) and self.rose[w] and g_.any():
+                    rel = float(c[w, 2] - tz[w][g_].mean())
+                    d_, sank = sink_squeeze(self.prev_rel[w], rel, float(self.plan.depth[w]), self._plast(w))
+                    if sank:
+                        self.plan.depth[w] = d_; self.felt_depth[key] = max(self.felt_depth.get(key, 0.0), d_)
+                        self.surprise[w] += 1; self.events[w].append("sink")
+                    self.prev_rel[w] = rel
+                else:
+                    self.prev_rel[w] = None
             if (self.hold_i > 0 and self.prev_tz is not None and int(cur[w]) in (LIFT, CARRY, LOWER) and g_.any()
                     and self.lost[w] == 0):                          # borne: feel how far the hand falls short, and
                 short = float((self.prev_dz[w] - (tz[w] - self.prev_tz[w]))[g_].mean())   # make it up from now on
@@ -761,7 +794,7 @@ class Thinker:
                 g[f] = g.get(f, 0.0) + self._plast(w)                    # a bad feeling about that grip (Damasio)
                 self.rose[w] = False
             self.rose[w] |= bool(up and p in (LIFT, CARRY))
-            keep = (self.hold_i > 0 and p == CARRY and not bool(self.plan.release[w]) and dist[w] < 0.02)
+            keep = holding_is_the_task(self.hold_i, REFLEX, p, bool(self.plan.release[w]), dist[w])
             if int(ph[w]) != int(cur[w]) or mt[w] > self.best_dist[w] + 0.002 or keep:      # progress (holding a
                 self.best_dist[w] = -np.inf if int(ph[w]) != int(cur[w]) else mt[w]; self.stall[w] = 0  # goal held in
                 self.frustration[w] = max(self.frustration[w] - 0.05, 0)                   # the air is its task)
