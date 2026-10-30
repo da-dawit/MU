@@ -10846,3 +10846,21 @@ The addendum's measurement, lockbox worlds 150–199 (never touched), 50 worlds 
   P_nudge holds (−0.011); pushing at or above SAC fails narrowly (0.713, CI to 0.723).
 - On picking MU is above the oracle on 4 of 12 protocols (P6, P9, P10, P11: outside the agents' training space).
 - Superseded at once by OBS 5.246 (loosening to move), whose declared headline runs on worlds 200–249.
+
+### 5.245 results: a higher grasp more than doubles box-close and lifts ML45 to 0.872, but costs the development split (gate GH fails) (2026-10-30, box 141.0.85.223)
+
+`results/box_d/boxc2` (`MU_GRASP_HIGH=1` with OBS 5.241's configuration), paired by goal (`scripts/seeds_gate_mw.py`):
+- **ML45 (the declared measurement), with the repeat: 0.872** against PJ45S_mp's 0.813: **+0.059 [+0.009, +0.108]**
+  (3 of 5 lives better, 2 equal); against the headline PJ45S (0.817) +0.055 [+0.007, +0.103], 4 of 5. **Box-close 0.21
+  → 0.55**; door-unlock 1.00, door-lock 0.99, hand-insert 0.96, bin-picking 0.90 → 0.85. Its own way −0.023 [−0.075,
+  +0.028].
+- **Gate GH fails:** the development split with the repeat **−0.016 [−0.034, +0.002]** (0.837 → 0.821; 5 of 10 lives
+  better; life 9 −0.115), its own way −0.021 [−0.042, −0.002] (the gate asked for at least −0.01 each).
+- **Where it costs:** tasks whose things are held near their point, as new ways now often close far above them:
+  pick-place-wall −0.052, assembly −0.052, hammer −0.047, handle-pull-side −0.040, stick-push −0.035 (worse in 6–7 of
+  10 lives each).
+- **Predictions:** box-close above 0.35 holds (0.55); ML45 above 0.817 holds (0.872); development within ±0.01 fails
+  (−0.016).
+- **So the switch is not adopted, and 0.817 stays the ML45 headline.** How high a hand may close must follow the
+  thing, not a wider range for every thing: a hand closes somewhere between a thing's base and its top as seen.
+  The next change bounds the grasp's height by the top MU sees of the thing (`mw_see`), not by a number.
