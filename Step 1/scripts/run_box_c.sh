@@ -35,7 +35,21 @@ for a in "CW_LOCK_FROM=100 MU_PLACE=1 MU_NUDGE=0.25:PNL:cw5_lock_nudge" "CW_LOCK
 done
 ( CWPY=$CWPY TURN=0 ARM_ENV="CW_STEP_LOG=1" TASKS=picking SEEDS="0 1" TAG=PD OUTD=cw5_pickdiag CHAINS=2 \
     bash scripts/run_cw_turn_test.sh; log "picking's step log done" ) &                 # (4) OBS 5.243's diagnosis
-mem_free() { awk '/^MemAvailable:/ {print int($2 / 1048576)}' /proc/meminfo; }
+mem_free() {   # GB this box may still use: its cgroup's limit less what it uses (the page cache left out), else MemAvailable
+  local max="" cur="" ina="" avail c
+  if [ -f /sys/fs/cgroup/memory.max ]; then
+    max=$(cat /sys/fs/cgroup/memory.max); cur=$(cat /sys/fs/cgroup/memory.current)
+    ina=$(awk '/^inactive_file / {print $2}' /sys/fs/cgroup/memory.stat 2>/dev/null)
+  elif [ -f /sys/fs/cgroup/memory/memory.limit_in_bytes ]; then
+    max=$(cat /sys/fs/cgroup/memory/memory.limit_in_bytes); cur=$(cat /sys/fs/cgroup/memory/memory.usage_in_bytes)
+    ina=$(awk '/^total_inactive_file / {print $2}' /sys/fs/cgroup/memory/memory.stat 2>/dev/null)
+  fi
+  avail=$(awk '/^MemAvailable:/ {print int($2 / 1048576)}' /proc/meminfo 2>/dev/null); [ -z "$avail" ] && avail=100000
+  if [ -n "$max" ] && [ "$max" != max ] && [ "$max" -lt 1000000000000000 ]; then
+    c=$(( (max - cur + ${ina:-0}) / 1073741824 )); [ $c -lt $avail ] && avail=$c
+  fi
+  echo $avail
+}
 alive() { pgrep -f "^$MW scripts/dev_eval_mw.py" | wc -l | tr -d ' '; }
 JF=$C/jobs.txt; : > $JF                                                               # (1) and (2): Meta-World tests
 ACT="MU_HONEST=1 MU_STRUCTURE=act MU_MOTOR=learned MU_REPEAT=1 MU_EVAL_BOTH=1 MU_JUMP=1 MU_MOTOR_PARTS=1"
