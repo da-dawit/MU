@@ -10901,3 +10901,31 @@ Development worlds, five lives, paired with PL_nudge (`scripts/report_box_d.py`,
 - With grips MU learned itself, pushing on the development worlds (0.730) now passes the best single published
   agent's lockbox score (SAC 0.723); the gap to the designed clip narrows on pushing, like for like, from −0.092
   (both with the push) to −0.072 (both easing).
+
+### 5.246's declared headline (2026-10-30, box 141.0.85.223): on pushing MU beats the best published agent and ties the oracle of nine
+
+The addendum's measurement, lockbox worlds 200–249 (never touched), 50 worlds a protocol, five lives
+(`scripts/report_lockbox.py`, `results/box_d/cw5_lock_ease`, `cw5_lock_reflex_nudge2`):
+
+| lockbox 200–249 | pushing [95% CI] (IQM) | picking [95% CI] (IQM) |
+|---|---|---|
+| P_reflex_nudge | 0.706 [0.695, 0.716] (0.749) | 0.365 [0.350, 0.380] (0.326) |
+| **P_ease (loosen to move)** | **0.803 [0.793, 0.812] (0.830)** | **0.503 [0.488, 0.518] (0.489)** |
+| P_ease − P_reflex_nudge | **+0.097 [+0.088, +0.107], 5 of 5** (lives resampled [+0.066, +0.127]) | **+0.138 [+0.125, +0.151], 5 of 5** (lives [+0.114, +0.160]) |
+| the best single published agent | SAC 0.723: **MU's CI above it (+0.080)** | PPO 0.614: below |
+| the best of nine per protocol (an oracle) | 0.804: **tied** (within MU's CI) | 0.626 |
+| protocols where MU is above the oracle | 5 of 12 (P4, P6, P8, P9, P11) | 5 of 12 (P6, P8, P9, P10, P11) |
+
+- **Every prediction holds:** picking above P_reflex_nudge with the CI above zero, and above 0.45 (0.503); pushing at or
+  above SAC (0.803, its CI above 0.723).
+- **Pushing per protocol** (MU / oracle): P0 0.99/1.00, P1 0.99/1.00, P2 0.99/1.00, P3 0.89/0.96, P4 0.94/0.93, P5
+  0.89/0.96, P6 0.66/0.45, P7 0.88/0.96, P8 0.50/0.50, P9 0.65/0.46, P10 0.68/0.89, P11 0.57/0.55. Where MU still trails
+  (P3, P5, P7, P10) the oracle's agents were trained on those very variations (space A).
+- **Picking per protocol** (MU / oracle): P0 0.66/1.00, P1 0.58/0.99, P2 0.18/0.66, P3 0.63/0.99, P4 0.71/0.85, P5
+  0.76/0.99, P6 0.41/0.35, P7 0.61/0.86, P8 0.34/0.17, P9 0.20/0.19, P10 0.68/0.28, P11 0.28/0.17: ahead of every
+  published agent outside their training space, behind inside it, most of all with heavy blocks (P2).
+- **What it is:** OBS 5.219's designed-clip children with the body's innate grip-force control: grip harder when a
+  held block slips or sinks (OBS 5.244), and hold it more lightly when it will not come (5.246), with the growing push
+  (5.238). One configuration for both tasks. **Proof 2's pushing bar (the published best, 0.804) is met by the designed
+  clip** (CI [0.793, 0.812]); with grips MU learns itself the development worlds reach 0.730 (OBS 5.247), not yet
+  measured on a lockbox.
