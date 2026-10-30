@@ -11371,3 +11371,17 @@ Lockbox worlds 300–349 (never touched), 50 worlds a protocol, five lives (`scr
 learned-grip children (`MU_GRIP_PARTS=2`) with ADR-E80's body and `--H 150` (PL_far), paired with the same children on
 ADR-E77's body (PL_ease, OBS 5.247, re-run here). **Gate LF:** picking above PL_ease, paired CI above zero, better in at
 least 3 of 5 lives; pushing not below −0.01. **Predictions:** picking +0.02 or more; pushing at or above.
+
+### 5.264 result: tonight's grip choice helps MU's own learned grips on pushing; picking narrowly short of the gate (gate LF fails) (2026-10-31, box 76.71.171.67)
+
+Both arms on box E (`results/box_e/cw5_pl_ease_e`, `cw5_pl_far`), learned-grip children (`MU_GRIP_PARTS=2`):
+- **Pushing: PL_far 0.787 against PL_ease 0.737, +0.050 [+0.033, +0.068], 4 of 5 lives** (lives resampled [+0.009,
+  +0.100]); most on P6 (+0.16), P8 (+0.09), P5 (+0.08). Learned grips on pushing's development worlds now near the
+  designed clip's 0.811.
+- **Picking: 0.311 against 0.282, +0.029**, 4 of 5 lives; the paired interval is [+0.000, +0.056] in the report and
+  [−0.001, +0.057] in a fresh bootstrap: it touches zero, so **gate LF fails, narrowly**. The predictions (picking +0.02,
+  pushing at or above) hold.
+- The body is ADR-E80's either way; learned grips are reported apart (ADR-E78).
+
+**A diagnosis only (written before it runs):** tonight's configuration (P_far) logged every step on picking and pushing,
+all five lives (tags PFPX, PFQX; `results/cw5_far_rich_all`), to read where it still loses to the published agents.
