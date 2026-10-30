@@ -10991,3 +10991,7 @@ seen top; then it stays so in the task, so a hold found higher is refined. A thi
    way likewise.
 **Predictions:** development within ±0.01 (hammer, handle-pull-side and stick-push's losses gone); box-close with the
 repeat above 0.40 (fewer high tries than OBS 5.248's: below its 0.47 is possible); ML45 above 0.85.
+
+**Addendum to 5.250, a diagnosis only (2026-10-31, written before it runs):** pushing's steps are logged too, all five
+lives, development worlds, ADR-E77's body (`CW_STEP_LOG=2`; tag PPX, `results/cw5_push_rich`), to see where pushing's
+weak protocols (P10 0.68 against 0.89; P8 0.50, P11 0.57, P6 0.66, P9 0.65) lose. No gate: it is read, not judged.
