@@ -11174,3 +11174,13 @@ P_nocope equals P_lend world by world and event by event (picking 0.528, pushing
 nothing. By the rule, coping is not why lives differ (as the step log showed). It also shows CausalWorld's tests are
 reproducible exactly on one machine. The weak lives' squeeze is imagination's choice among their recalled lifts
 (OBS 5.252's step log); OBS 5.255 and 5.256 test that.
+
+### 5.255 result: minimum effort alone changes nothing (gate M fails), because the stories' floor still sets the squeeze (2026-10-31, box 76.71.171.67)
+
+Paired with P_ease on box E (`results/box_e/cw5_effort`): picking **+0.004** [−0.006, +0.013] (3 of 5 lives), pushing
++0.009 [−0.002, +0.019] (4 of 5). **Gate M fails.** The step log (lives 2, 3) shows the weak lives' first-plan squeeze
+unchanged: 2.18 → 2.18 and 2.04 → 2.04 cm (98% of worlds at 1.8 cm or more, as before). The test ran on ADR-E77's body,
+where the stories' floor (OBS 5.250) still raises every plan to the lent squeeze, whatever imagination chooses. With
+OBS 5.252's step log (no floor: imagination still chose 2.18 and 2.42 cm), **two mechanisms each pin the squeeze, and
+either alone is enough**: the floor lent by the stories, and imagination's choice among hard recalled lifts. Each
+single test removed only one. Predictions all fail. Not adopted alone.
