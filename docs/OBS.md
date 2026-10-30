@@ -10828,3 +10828,21 @@ controller, so the same stalls may hold them back (PL_nudge: pushing 0.624, pick
 MU_GRIP_EASE=1 MU_GRIP_REFLEX=1 MU_PLACE=1 MU_NUDGE=0.25`, pushing and picking, paired with PL_nudge (OBS 5.244).
 **Gate L:** PL_ease above PL_nudge on pushing and on picking, each paired CI above zero, better in at least 4 of 5
 lives. **Predictions:** pushing +0.05 or more, picking +0.05 or more; both still below P_ease (the designed clip).
+
+### 5.244's declared headline (2026-10-30, box 141.0.85.223): the reflexes hold on worlds never seen (picking), pushing ties SAC
+
+The addendum's measurement, lockbox worlds 150–199 (never touched), 50 worlds a protocol, five lives
+(`scripts/report_lockbox.py`, `results/box_d/cw5_lock_*`):
+
+| lockbox 150–199 | pushing [95% CI] (IQM) | picking [95% CI] (IQM) |
+|---|---|---|
+| P_nudge | 0.724 [0.712, 0.734] (0.750) | 0.342 [0.328, 0.357] (0.291) |
+| P_reflex_nudge | 0.713 [0.702, 0.723] (0.749) | **0.372 [0.357, 0.387] (0.331)** |
+| P_reflex_nudge − P_nudge | −0.011 [−0.017, −0.005], 1 of 5 | **+0.029 [+0.019, +0.040], 4 of 5** |
+| best single published agent | SAC 0.723 | PPO 0.614 |
+| the best of nine per protocol (an oracle) | 0.804 | 0.626 |
+
+- **Predictions:** picking above P_nudge with the CI above zero holds; still below PPO holds; pushing within ±0.02 of
+  P_nudge holds (−0.011); pushing at or above SAC fails narrowly (0.713, CI to 0.723).
+- On picking MU is above the oracle on 4 of 12 protocols (P6, P9, P10, P11: outside the agents' training space).
+- Superseded at once by OBS 5.246 (loosening to move), whose declared headline runs on worlds 200–249.
