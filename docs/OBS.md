@@ -11279,3 +11279,12 @@ MU_GRIP_MEMORY=1`, no `MU_EFFORT`, on ADR-E77's body), paired with P_far (OBS 5.
 machine; life 0's picking steps logged. **Gate E2:** picking above P_far, paired CI above zero, better in at least 3 of 5
 lives; pushing not below −0.01. **Predictions:** life 0 recovers (its first-plan squeeze back above 1.2 cm); the weak
 lives keep most of their gain; picking +0.01 or more.
+
+### 5.260 result: the effort term is not what makes life 0 grip too lightly (gate E2 fails) (2026-10-31, box 76.71.171.67)
+
+P_far0 (`--H 150` without `MU_EFFORT`) against P_far on box E: picking −0.002 [−0.012, +0.008], pushing −0.002
+[−0.010, +0.006]; the same per life within ±0.015. Life 0's first plans still squeeze **0.33 cm**: the longer look
+itself chooses the very light recalled lift; imagination does not foresee it slipping under a heavier block, and the
+slip reflex (1 mm a slip) is too slow to rescue a grip that starts five times too light. **Gate E2 fails;** the
+predictions (life 0 recovers; picking +0.01) fail. Against the night's start (P_ease on box E) the longer look stands at
+picking **+0.054 [+0.031, +0.078]** (4 of 5 lives), pushing +0.006.
