@@ -63,6 +63,8 @@ SQUEEZE_CAP = 0.025    # the hardest squeeze a reflex reaches (as the slip's)
 NUDGE = float(os.environ.get("MU_NUDGE", "0") or 0)   # the push grows while a held block will not slide
                                               # (OBS 5.238): the lift's own rule (VIGOR) for the last
                                               # millimetres. 0: as before; MU_NUDGE=0.25 a stalled step
+EASE = os.environ.get("MU_GRIP_EASE", "0") == "1"   # a borne block that will not come is held more lightly
+EASE_EVERY = 5; EASE_FLOOR = 0.010                  # (OBS 5.246): 1 mm every 5 stalled steps, down to 1 cm
 APPROACH, CLOSE, LIFT, CARRY, LOWER, RELEASE, DONE = range(7)
 PHASES = ("approach", "close", "lift", "carry", "lower", "release", "done")
 
@@ -96,6 +98,16 @@ def holding_is_the_task(hold_i, reflex, phase, release, dist):
     """Whether holding counts as progress: a block carried to its goal in the air (no release) and within 2 cm of it
     (with the felt weight, hold_i > 0, as before; with MU_GRIP_REFLEX, always)."""
     return (hold_i > 0 or reflex) and phase == CARRY and not release and dist < 0.02
+
+
+def ease_squeeze(stall, depth, plast=1.0):
+    """Loosen to move (MU_GRIP_EASE): while a borne block does not come nearer its goal, every EASE_EVERY stalled
+    steps the squeeze eases by 1 mm (times the plasticity), down to EASE_FLOOR; the slip and sinking reflexes raise
+    it again if it slips or sinks, so the grip settles just above what holds (Johansson & Westling 1984), and the
+    fingers' torque is left for moving. Returns the new depth and whether it eased."""
+    if stall <= 0 or stall % EASE_EVERY or depth <= EASE_FLOOR:
+        return depth, False
+    return max(depth - 0.001 * plast, EASE_FLOOR), True
 
 
 def sink_squeeze(prev_rel, rel, depth, plast=1.0):
@@ -800,6 +812,10 @@ class Thinker:
                 self.frustration[w] = max(self.frustration[w] - 0.05, 0)                   # the air is its task)
             else:
                 self.stall[w] += 1
+                if EASE and p in (CARRY, LOWER) and self.rose[w]:              # it will not come: hold it lighter
+                    d_, eased = ease_squeeze(self.stall[w], float(self.plan.depth[w]), self._plast(w))
+                    if eased:
+                        self.plan.depth[w] = d_; self.events[w].append("ease")
             if self.stall[w] >= self.patience:                                                  # no progress: frustration
                 self.frustration[w] += 1; self.stall[w] = 0; self.events[w].append("stuck")
                 self.temperature[w] = min(1.0, 0.25 * self.frustration[w])                     # the temperature of thought

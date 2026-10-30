@@ -10719,3 +10719,66 @@ own new and refined ways at test.
    and PJ45S (0.817).
 **Predictions:** development within ±0.01 (its things are held near their points); box-close with the repeat above
 0.35 (from 0.21–0.25); ML45 above 0.817.
+
+### 5.244 results, development worlds (2026-10-30, box 141.0.85.223): the reflexes pay on picking (gate R holds)
+
+Five lives, paired by world with their own tests (`scripts/report_box_d.py`, `results/box_d`):
+
+| development worlds | picking | pushing |
+|---|---|---|
+| P (the designed clip) | 0.312 | 0.676 |
+| P_nudge (OBS 5.238) | 0.346 | **0.716** |
+| P_reflex | 0.356 | 0.671 |
+| **P_reflex_nudge** | **0.367** | 0.703 |
+| PL (learned grips, OBS 5.233) | 0.189 | 0.521 |
+| PL_nudge | 0.182 | 0.624 |
+
+- **Gate R holds:** P_reflex − P on picking **+0.044 [+0.026, +0.063], 4 of 5 lives** (lives resampled [+0.010,
+  +0.081]). With the push: P_reflex_nudge − P +0.055 [+0.037, +0.075], 5 of 5; what the reflexes add to the push
+  +0.021 [−0.001, +0.043], 4 of 5.
+- **Pushing:** the reflexes alone −0.006 [−0.016, +0.005] (within ±0.02, predicted); with the push they cost −0.013
+  [−0.025, −0.001], 0 of 5.
+- **Learned grips:** the push pays on pushing, +0.104 [+0.080, +0.127], 5 of 5 (predicted), not on picking (−0.007);
+  still below the designed clip (−0.092 pushing, −0.164 picking).
+- **Predictions:** picking +0.05 or more fails narrowly (+0.044); full success held to the end in more worlds barely
+  (66% → 68%, lives 0–1).
+- By the addendum, the declared headline (P_reflex_nudge and P_nudge on lockbox worlds 150–199) started at once.
+
+### 5.246 Why picking's carries stall, and pre-registered: a held block that will not come is held more lightly (2026-10-30, box 141.0.85.223; written before the run)
+
+**The diagnosis** (P_reflex_nudge, lives 0–1, picking's development worlds, every step logged with the fingertips and
+the plan, `CW_STEP_LOG=2`: `results/box_d/cw5_pick_rich`):
+- **Carries stall far from the goal.** In the failing worlds the block is lifted to its goal's height and then held
+  ~10 cm from it for 100 steps or more: two fingers pinch it, the third is parked, the fingers are told to move it
+  and it barely moves (P3: 10 of 20 worlds of life 0; P0 4, P1 6, P2 8). Frustration never builds: the creeping counts
+  as progress (2 mm better than the best within 40 steps), so MU neither thinks again nor lets go.
+- **The squeeze decides it.** Over 379 carries:
+
+| squeeze depth | stalled far | final success | carry speed |
+|---|---|---|---|
+| 1.2–1.6 cm | 16% | 0.96 | 4.7 mm/step |
+| 1.6–2.0 cm | 37% | 0.69 | 2.7 mm/step |
+| 2.0–2.4 cm | 63% | 0.39 | 0.8 mm/step |
+| 2.4–3.1 cm | 75% | 0.18 | 0.5 mm/step |
+
+  Within the default block's own protocol P0: below 1.8 cm 0.92 (26 worlds), at or above it 0.23 (13; 92% stalled).
+- **The squeeze is chosen with the grip** (95% of it: the remembered lifts' depth, varied, raised by "one slip is
+  enough"), and nothing ever lowers it. The fingers are position-controlled with limited torque: squeezed hard, they
+  spend it squeezing, and the few millimetres that should move the block do not.
+
+**The change** (`MU_GRIP_EASE=1`, `cw_think.ease_squeeze`; off by default and identical off;
+`scripts/check_cw_ease.py` a–c; `check_cw_reflex`, `_nudge`, `_place`, `_turn`, `_grip_parts`, `_grip_refine`,
+`check_cw5_motor` 7/7, `check_cw5_gut` 9/9 unchanged): **loosen to move.** While a borne block does not come nearer
+its goal (carrying or lowering, stalled), every 5 stalled steps the squeeze eases by 1 mm (times the plasticity), down
+to 1 cm; the slip and sinking reflexes raise it again if it slips or sinks, so the grip settles just above what holds
+(grip force is kept a small margin above the slip limit: Johansson & Westling 1984).
+
+**The tests** (development worlds, OBS 5.219's designed-clip children P, five lives, on box C beside OBS 5.244's
+lockbox and OBS 5.245):
+1. P_ease: `MU_GRIP_EASE=1 MU_GRIP_REFLEX=1 MU_PLACE=1 MU_NUDGE=0.25`, pushing and picking, paired with
+   P_reflex_nudge (OBS 5.244);
+2. its picking steps logged for lives 0–1 (`CW_STEP_LOG=2`), to see the mechanism.
+**Gate E:** P_ease above P_reflex_nudge on picking, paired CI above zero, better in at least 4 of 5 lives; pushing not
+below −0.01.
+**Predictions:** picking +0.05 or more; pushing at or above P_reflex_nudge; carries stalled far from the goal in fewer
+worlds, the squeeze while carrying lower.
