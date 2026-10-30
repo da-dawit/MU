@@ -2343,3 +2343,18 @@ minds without it, CI above zero).
 Frustration widens the search: a hand looks for another hold only when the first ones fail. Handle-pull-side's −0.077
 stays open (its handle is seen tall and its low holds fail; how to pull it is the next question there). The paper's
 ML45 number is the final declared run's (ADR-E78).
+
+## ADR-E80 — A grip's squeeze is chosen by feel: no floor from other tasks, the gentler of grips imagined alike, the lightest that held (2026-10-31)
+
+**Context:** OBS 5.250–5.257. Lives differ on picking (0.65–0.66 against 0.36–0.46 on the lockbox) because the weak
+lives squeeze too hard from their first plan, and squeezed hard, carries stall (OBS 5.246). It is not the world model
+(the swap, +0.03) and not coping (it never fires). The squeeze is pinned twice: a floor the stories lend (a ratchet over
+the life: a story keeps the hardest squeeze its episode reached after slips and lends it to the next), and imagination's
+choice among recalled lifts that were valued by lifting only (play never carried; imagination sees the lift, not the
+carry). Removing either alone changed nothing; removing both (OBS 5.257) lifted picking +0.028 (4 of 5 lives).
+
+**Decision:** MU's CausalWorld body (ADR-E77) adds `MU_LEND_FLOOR=0 MU_EFFORT=0.5 MU_GRIP_MEMORY=1`. What a block needs is
+felt on that block (slips and sinking raise the squeeze; a squeeze that held and moved it is remembered), not lent from
+other tasks; of ways imagined alike, the one with less effort is taken. **Still open:** the weak lives remain weaker
+(life 2 hardly moved): their recalled lifts squeeze hard and imagination still prefers them. The cure is in what a grip
+is valued by: how it carried, not only how it lifted (play that carries, or imagination that sees the carry).

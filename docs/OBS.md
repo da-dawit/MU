@@ -11211,3 +11211,16 @@ Paired with P_ease on box E (`results/box_e/cw5_memory`): picking **−0.001** [
 **+0.005** [+0.003, +0.008] (5 of 5). **Gate G fails** (picking). As with OBS 5.255, on ADR-E77's body the stories' floor
 re-raises every new grip's squeeze at the next recall, so a remembered lighter grip seldom survives. Predictions fail.
 Not adopted alone; it is one third of OBS 5.257, running.
+
+### 5.257 result: with both pins removed the squeeze comes down, and picking rises (gate S holds) (2026-10-31, box 76.71.171.67)
+
+Paired with P_ease on box E (`results/box_e/cw5_feel`):
+- **Picking: 0.537 against 0.509, +0.028 [+0.013, +0.044], 4 of 5 lives** (lives resampled [+0.000, +0.058]); per life
+  s0 +0.038, s1 +0.046, s2 +0.006, s3 +0.064, s4 −0.012; most on P0 (+0.06), P3 (+0.05), P6 (+0.05), P7 (+0.08).
+- **Pushing: −0.002** [−0.017, +0.013] (4 of 5 lives better; life 0 −0.154, from heavy blocks, P2 −0.16, where the
+  stories' squeeze had helped).
+- **Gate S holds.** The weak lives' squeeze: first plans at 1.8 cm or more 98% → 68% (life 2) and 98% → 58% (life 3);
+  the median 2.18 → 2.17 and 2.04 → 1.88 cm; while carrying 2.23 → 2.10 and 2.11 → 1.91 cm.
+- **Predictions:** first-plan squeeze below 1.9 cm holds for life 3 only; picking +0.04 fails (+0.028); more in the weak
+  lives fails (life 3 most, life 2 little, life 4 none); pushing at or above holds within noise (−0.002).
+- **Adopted** (ADR-E80), with its one cost named: pushing's heavy blocks in one life.
