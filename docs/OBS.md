@@ -10919,8 +10919,9 @@ The addendum's measurement, lockbox worlds 200–249 (never touched), 50 worlds 
 - **Every prediction holds:** picking above P_reflex_nudge with the CI above zero, and above 0.45 (0.503); pushing at or
   above SAC (0.803, its CI above 0.723).
 - **Pushing per protocol** (MU / oracle): P0 0.99/1.00, P1 0.99/1.00, P2 0.99/1.00, P3 0.89/0.96, P4 0.94/0.93, P5
-  0.89/0.96, P6 0.66/0.45, P7 0.88/0.96, P8 0.50/0.50, P9 0.65/0.46, P10 0.68/0.89, P11 0.57/0.55. Where MU still trails
-  (P3, P5, P7, P10) the oracle's agents were trained on those very variations (space A).
+  0.89/0.96, P6 0.66/0.45, P7 0.88/0.96, P8 0.50/0.50, P9 0.65/0.46, P10 0.68/0.89, P11 0.57/0.55. Where MU still trails,
+  P5, P7 and P10 are won by SAC trained with those very variations (curricula 1–2); P3 (block size) by PPO trained
+  with none (0.96).
 - **Picking per protocol** (MU / oracle): P0 0.66/1.00, P1 0.58/0.99, P2 0.18/0.66, P3 0.63/0.99, P4 0.71/0.85, P5
   0.76/0.99, P6 0.41/0.35, P7 0.61/0.86, P8 0.34/0.17, P9 0.20/0.19, P10 0.68/0.28, P11 0.28/0.17: ahead of every
   published agent outside their training space, behind inside it, most of all with heavy blocks (P2).
