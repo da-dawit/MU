@@ -30,7 +30,8 @@ ARMS = {"P": (os.path.join(R, "box_cw/cw5_gut_r/tests"), "P"),
         "P_reflex_nudge": (os.path.join(D, "cw5_reflex_nudge/tests"), "PRN"),
         "PL": (os.path.join(R, "box_cw/cw5_gut2/tests"), "PL"),
         "PL_nudge": (os.path.join(D, "cw5_pl_nudge/tests"), "PLN"),
-        "P_ease": (os.path.join(D, "cw5_ease/tests"), "PE")}
+        "P_ease": (os.path.join(D, "cw5_ease/tests"), "PE"),
+        "PL_ease": (os.path.join(D, "cw5_pl_ease/tests"), "PLE")}
 DIAG = {"without (box C, OBS 5.243)": (os.path.join(R, "box_c/cw5_pickdiag/tests"), "PD"),
         "with the reflexes": (os.path.join(D, "cw5_reflex_diag/tests"), "PRD")}
 
@@ -131,7 +132,9 @@ def main():
                            ("P_reflex", "P_reflex_nudge", "what the push adds to the reflexes"),
                            ("PL", "PL_nudge", "the push on learned grips (PL_nudge - PL)"),
                            ("P_nudge", "PL_nudge", "learned against designed grips, both pushing (PL_nudge - P_nudge)"),
-                           ("P_reflex_nudge", "P_ease", "loosen to move (P_ease - P_reflex_nudge, OBS 5.246)")):
+                           ("P_reflex_nudge", "P_ease", "loosen to move (P_ease - P_reflex_nudge, OBS 5.246)"),
+                           ("PL_nudge", "PL_ease", "loosen to move, learned grips (PL_ease - PL_nudge, OBS 5.247)"),
+                           ("P_ease", "PL_ease", "learned against designed grips, both easing (PL_ease - P_ease)")):
             compare(rows, a, b, what)
     print("\nOBS 5.246:"); gate_e(rows_of["picking"], rows_of["pushing"])
     mechanism()
