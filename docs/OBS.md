@@ -11040,3 +11040,17 @@ a hand adds support as the load grows. Imagination is unchanged.
 paired with P_ease run on the same machine (OBS 5.252's PEE); picking's steps logged for lives 0 and 2.
 **Gate R2:** picking above P_ease, paired CI above zero, better in at least 3 of 5 lives; pushing not below −0.01.
 **Predictions:** picking +0.02 or more pooled, P2 (heavy blocks) +0.10 or more, P8 above P_ease; fewer drops on P2.
+
+### 5.251 results: looking higher only after low holds fail passes the no-harm gate (gate GA holds); ML45 0.847 (2026-10-31, box 76.71.171.67)
+
+`results/box_e/boxe` (`MU_GRASP_SEEN=1 MU_GRASP_SEEN_AFTER=3` with OBS 5.241's configuration). **The determinism probe
+matched:** box C's baseline life 0, re-run on box E, equals box C's goal by goal, so the new arm pairs with box C's
+PJR_mp and PJ45S_mp (as pre-registered).
+- **Gate GA holds:** the development split with the repeat **−0.0033** [−0.014, +0.008] (4 of 10 lives better), its own
+  way **−0.0097** [−0.024, +0.004] (the gate: at least −0.01 each; the own way passes by 0.0003).
+- **Per task:** the costs of OBS 5.248 are gone where a thing is held well low: hammer +0.028 (was −0.070), stick-push
+  −0.005 (was −0.047), disassemble +0.020; every other task identical goal by goal; **handle-pull-side −0.077** remains.
+- **ML45 (declared), with the repeat: 0.847**, +0.033 [+0.001, +0.068] over PJ45S_mp (4 of 5 lives), +0.029 [−0.013,
+  +0.072] over the headline PJ45S (0.817, 3 of 5); box-close 0.21 → 0.36, door-unlock 0.98 → 1.00, the others equal.
+- **Predictions:** development within ±0.01 holds; box-close above 0.40 fails (0.36); ML45 above 0.85 fails (0.847).
+- **Adopted** (ADR-E79). Fewer high tries than OBS 5.248's (box-close 0.47 there), but no development cost.

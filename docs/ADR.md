@@ -2329,3 +2329,17 @@ reporting only the best of several would select on the lockbox.
    counted the same way as MU's (OBS 5.215); paired intervals over lives; IQM beside the mean (ADR-E58).
 4. Claims say what is designed and what is learned: the designed clip's headline and the learned grips' are reported
    separately (ADR-E77).
+
+## ADR-E79 — The Sawyer looks higher for a hold only once holding low has failed (2026-10-31)
+
+**Context:** OBS 5.240, 5.245, 5.248, 5.251. Box-close's lid can only be held by its handle, 8.2 cm above where the lid
+is seen; a grasp range up to 10 cm for every thing lifted box-close (0.21 → 0.55) but cost the development split −0.016;
+bounding it by each thing's seen top kept the gain but cost the same, all of it on things seen tall but held well low.
+Counting, from its own felt grasps, how a thing's holds have gone in the task, and looking higher only once fewer than
+half of 3 or more held, keeps the development split (−0.003, gate GA) and lifts ML45 to 0.847 (+0.033 over the same
+minds without it, CI above zero).
+
+**Decision:** MU's Sawyer configuration adds `MU_GRASP_SEEN=1 MU_GRASP_SEEN_AFTER=3` (with `MU_MOTOR_PARTS=1`, OBS 5.241).
+Frustration widens the search: a hand looks for another hold only when the first ones fail. Handle-pull-side's −0.077
+stays open (its handle is seen tall and its low holds fail; how to pull it is the next question there). The paper's
+ML45 number is the final declared run's (ADR-E78).
