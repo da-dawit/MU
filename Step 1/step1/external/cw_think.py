@@ -65,6 +65,8 @@ NUDGE = float(os.environ.get("MU_NUDGE", "0") or 0)   # the push grows while a h
                                               # millimetres. 0: as before; MU_NUDGE=0.25 a stalled step
 EASE = os.environ.get("MU_GRIP_EASE", "0") == "1"   # a borne block that will not come is held more lightly
 EASE_EVERY = 5; EASE_FLOOR = 0.010                  # (OBS 5.246): 1 mm every 5 stalled steps, down to 1 cm
+EFFORT = float(os.environ.get("MU_EFFORT", "0") or 0)   # OBS 5.255: the effort of a squeeze, weighed in imagination
+                       # (m of imagined distance per m of squeeze): of grips imagined alike, the gentler (0: none)
 RECRUIT = os.environ.get("MU_GRIP_RECRUIT", "0") == "1"   # OBS 5.253: a block that keeps sinking in the
 RECRUIT_AFTER = 3     # grip is borne from below by the free finger, after this many sinks in one hold
 SUPPORT_IN = 0.004    # ... its tip set this far into the block's bottom (it bears the weight) (m)
@@ -111,6 +113,15 @@ def ease_squeeze(stall, depth, plast=1.0):
     if stall <= 0 or stall % EASE_EVERY or depth <= EASE_FLOOR:
         return depth, False
     return max(depth - 0.001 * plast, EASE_FLOOR), True
+
+
+def imagined_score(d, lifted, gut, depth, effort=None):
+    """How a candidate grip is judged in imagination (lower is better): the block's imagined distance from its goal,
+    a little more if it never lifted, less for a good gut feeling; and with MU_EFFORT, the squeeze's effort (minimum
+    effort: of grips imagined to work alike, the gentler; Todorov & Jordan 2002). Tensors over candidates."""
+    e = EFFORT if effort is None else effort
+    sc = d + 0.05 * (~lifted).float() - 0.02 * gut
+    return sc + e * depth if e else sc
 
 
 def support_point(blk, tip, home):
@@ -690,7 +701,7 @@ class Thinker:
                               firm=sub(firm), load=T(self.load[ws[j]]) if self.hold_i > 0 else None, spread=weigh)
                 d_, lifted = out[0], out[1]
                 gut = torch.as_tensor([rows[k][2]["valence"] for k in j], device=self.dev)
-                sc = d_ + 0.05 * (~lifted).float() - 0.02 * gut                          # imagined progress + gut
+                sc = imagined_score(d_, lifted, gut, Pj.depth)                         # imagined progress + gut
                 if weigh:                                         # the bold seek what the models disagree on, the
                     sc = sc + T(risk[j]) * out[3]                 # cautious avoid it (MU v4's risk act)
                     unc[j] = out[3].cpu().numpy()

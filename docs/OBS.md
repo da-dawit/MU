@@ -11121,3 +11121,25 @@ and then lose it ("carry dropped" in 264 of 292 closed grasps), the same felt si
 looks higher (23% of its grasps above +4 cm, none before), but there high grasps jam ("grasp stuck" 46 times, none
 before). From the felt grasps alone the two cases look alike until the high ones are tried: the one cost of ADR-E79,
 and why the gate held only narrowly.
+
+**5.252's step log (lives 2 and 4, P_lend):** without the stories' floor their first plans still squeeze **2.18 and
+2.42 cm** (2.18, 2.45 with it), and coping never fired (0 copes). So neither the lending nor coping sets the weak lives'
+squeeze. **Where it comes from:** each plan's squeeze is chosen by imagination among variations of the four lifts recalled
+for the block. For picking's cube the recalled lifts squeeze 2.02, 1.83, 0.30, 0.33 cm (life 0), 2.02, 2.26, 1.42, 2.01
+(life 1), 1.60, 2.18, 2.27, 2.01 (life 2), 2.03, 2.07, 2.32, 2.01 (life 3), 1.96, 1.73, 0.92, 2.01 (life 4); life 1 settles
+near 1.75 cm, life 2 near 2.18 though 1.60 was recalled. **The flaw:** a lift is remembered as good by how it lifted in
+play (valence 0.9–1.0 for all), and play never carried; imagination (60 steps: the lift, not the carry) favours grips that
+lift briskly. Nothing in MU's memory or imagination knows that a hard squeeze stalls a carry.
+
+### 5.255 Pre-registered: of grips imagined alike, the gentler (minimum effort) (2026-10-31, box 76.71.171.67; written before the run)
+
+**The change** (`MU_EFFORT=0.5`, `cw_think.imagined_score`; off by default and identical off; `scripts/check_cw_effort.py`
+a–b; every CW check unchanged): imagination judges a candidate grip by its imagined distance from the goal (as before)
+plus the effort of its squeeze, 0.5 m of imagined distance per metre of squeeze: a grip squeezing 1 cm harder must be
+imagined to bring the block 5 mm nearer to be chosen. Minimum effort is how a body chooses among ways that work alike
+(Todorov & Jordan 2002); grip force is kept a small margin above slipping (Johansson & Westling 1984), and the slip and
+sinking reflexes raise it when a block needs more.
+**The test** (development worlds, five lives, pushing and picking, box E): P_effort (ADR-E77's body plus `MU_EFFORT=0.5`),
+paired with P_ease on the same machine (OBS 5.252's PEE); picking's steps logged for lives 2 and 3.
+**Gate M:** picking above P_ease, paired CI above zero, better in at least 3 of 5 lives; pushing not below −0.01.
+**Predictions:** picking +0.03 or more; the weak lives' first-plan squeeze below 2.0 cm (median); pushing at or above.
