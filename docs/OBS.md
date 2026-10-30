@@ -11224,3 +11224,17 @@ Paired with P_ease on box E (`results/box_e/cw5_feel`):
 - **Predictions:** first-plan squeeze below 1.9 cm holds for life 3 only; picking +0.04 fails (+0.028); more in the weak
   lives fails (life 3 most, life 2 little, life 4 none); pushing at or above holds within noise (−0.002).
 - **Adopted** (ADR-E80), with its one cost named: pushing's heavy blocks in one life.
+
+### 5.258 Pre-registered: imagination that sees the carry (2026-10-31, box 76.71.171.67; written before the run)
+
+**Why** (ADR-E80): imagination judges a grip by where the block is after 60 imagined steps, which covers the approach
+and the lift, not the carry where a hard squeeze stalls; so it keeps preferring the hard recalled lifts (life 2's
+first plans still 2.17 cm).
+**The change** (no new code: the test's own `--H`): imagination runs 150 steps, through lift and carry (an episode is
+250).
+**The test** (development worlds, five lives, pushing and picking, box E): P_feel with `--H 150` (P_far), paired with
+P_feel (OBS 5.257's PFL, `--H 60`) on the same machine; picking's steps logged for life 2.
+**Gate H2:** picking above P_feel, paired CI above zero, better in at least 3 of 5 lives; pushing not below −0.01.
+**Predictions:** picking +0.02 or more; life 2's first-plan squeeze lower than 2.17 cm. If the world model does not
+know that a hard squeeze stalls (it learned from play, which lifts but does not carry), nothing changes: then the cure
+is play that carries.
