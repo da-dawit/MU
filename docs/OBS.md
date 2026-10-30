@@ -11339,3 +11339,28 @@ configuration), and, for the pairing, P_ease (ADR-E77's body, OBS 5.246's headli
 worlds 300–349** (`CW_LOCK_FROM=300`, never touched), pushing and picking, 50 worlds a protocol, five lives.
 **Predictions:** picking P_far above P_ease, paired CI above zero, by +0.03 or more (development: +0.054); pushing within
 ±0.02 of P_ease; pushing at or above SAC (0.723); picking still below PPO (0.614).
+
+### 5.263's declared measurement: on pushing MU is now above the oracle of nine on worlds never seen; picking's gap to PPO halves (2026-10-31, box 76.71.171.67)
+
+Lockbox worlds 300–349 (never touched), 50 worlds a protocol, five lives (`scripts/report_lockbox.py`,
+`results/box_e/cw5_lock_far`, `cw5_lock_ease3`):
+
+| lockbox 300–349 | pushing [95% CI] (IQM) | picking [95% CI] (IQM) |
+|---|---|---|
+| P_ease (ADR-E77, OBS 5.246's configuration) | 0.802 [0.793, 0.812] (0.832) | 0.508 [0.494, 0.523] (0.513) |
+| **P_far (ADR-E80 with `--H 150`, tonight's)** | **0.825 [0.815, 0.834] (0.862)** | **0.557 [0.543, 0.571] (0.593)** |
+| P_far − P_ease | **+0.022 [+0.012, +0.033]**, 3 of 5 | **+0.049 [+0.035, +0.064]**, 4 of 5 |
+| the best single published agent | SAC 0.723 | PPO 0.614 |
+| the best of nine per protocol (an oracle) | 0.804: **below MU's whole interval** | 0.626 |
+| protocols above the oracle | 8 of 12 | 5 of 12 |
+
+- **Predictions:** picking above P_ease by +0.03 or more, CI above zero, holds (+0.049); pushing within ±0.02 of
+  P_ease fails upward (+0.022); pushing at or above SAC holds; picking below PPO holds (0.557).
+- **The development gains carry to worlds never seen:** picking +0.049 here against +0.054 on the development worlds;
+  pushing +0.022 against +0.007. P_ease replicates a third time (0.803, 0.798, 0.802).
+- **Pushing:** MU is above every published agent and above the best of nine chosen per protocol, its whole interval
+  above it (P0–P2 1.00; P6 0.76 against 0.45; P8 0.57 against 0.50; P9 0.59 against 0.46; P11 0.59 against 0.55). Below the
+  oracle only where SAC trained on the very variations (P5 0.86/0.96, P7 0.88/0.96, P10 0.76/0.89) and on P3 (0.94/0.96).
+- **Picking:** the gap to PPO falls from −0.106 to −0.057 (IQM 0.593 against 0.614); still behind on P0–P5 (heavy
+  blocks P2 0.16/0.66), ahead on P6, P8–P11.
+- An interim measurement, reported beside the final run (ADR-E78).
