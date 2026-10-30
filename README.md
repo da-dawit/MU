@@ -16,35 +16,37 @@ positions; P11, everything unseen). One episode of each, the first of its protoc
 Predictions are written down before every run, and every result, pass or fail, is logged in
 [`docs/OBS.md`](docs/OBS.md).
 
-### CausalWorld: below the published agents once training is fair
+### CausalWorld: on pushing, level with the best published agents on worlds never seen
 
-Measured as pre-registered (`docs/OBS.md` 5.218–5.219, 5.232):
-- **The setup:** five lives, each with its own play in the training space only, its own models and a parent. The
-  headline is on a lockbox of worlds never used in development.
-- **Pushing:** MU with the designed grip scores **0.697** [0.686, 0.708]. The best published agent per protocol scores
-  0.804, and SAC, the best single agent, 0.723.
-- **Picking:** MU scores 0.318, against 0.626. MU is above the published agents on 4 of the 12 protocols, all of them
-  outside their training distribution.
+Measured as pre-registered (`docs/OBS.md` 5.218–5.219, 5.232, 5.242–5.247):
+- **The setup:** five lives, each with its own play in the training space only, its own models and a parent. Each
+  declared headline is measured once, on a fresh lockbox of worlds never used before.
+- **Pushing: 0.803** [0.793, 0.812] (IQM 0.830). SAC, the best single published agent, scores 0.723. The best of nine
+  agents chosen per protocol (an oracle no single agent reaches) scores 0.804. MU is above that oracle on 5 of the 12
+  protocols.
+- **Picking: 0.503** [0.488, 0.518], against PPO's 0.614 (the oracle: 0.626). MU is ahead of every published agent on
+  the five protocols outside their training space, and behind inside it, most of all with heavy blocks.
+- **What did it: the body's grip-force control.** Squeezed hard, the robot's position-controlled fingers spend their
+  torque squeezing and cannot move what they hold. In most failed worlds a carry stalled about 10 cm from its goal.
+  MU now grips harder only when a held block slips or sinks, and holds it more lightly while it will not come. A human
+  hand does the same, keeping its grip a small margin above slipping. Holding lighter added +0.097 on pushing and
+  +0.138 on picking (5 of 5 lives each; `docs/OBS.md` 5.243–5.246).
+- **With grips MU learns itself,** the same control adds +0.105 on pushing and +0.092 on picking (5 of 5 lives each).
+  Pushing reaches 0.730 on the development worlds (`docs/OBS.md` 5.247); its own lockbox is next.
 - **An earlier number withdrawn:** 0.892 on pushing came from an earlier mind whose play saw the held-out physics and
   whose test worlds were also its development worlds (ADR-E75).
 
 **What holds there:**
 - A child taught by a grown parent beats that parent: +0.068 [+0.047, +0.090], 4 of 5 lives.
-- With grips MU learns itself, the gut buys +0.072 and the parent, by showing how, +0.058, each in 4 of 5 lives.
+- With grips MU learns itself, the gut buys +0.163 [+0.131, +0.193], 5 of 5 lives. The parent's showing how adds
+  little (+0.015).
+- Learning what each part of a grip does fixed the grip learner: pushing 0.437 → 0.583 on the development worlds
+  (+0.147, 4 of 4 lives; `docs/OBS.md` 5.227–5.231).
 
-**What failed:** the pre-registered headline, learned grips on the lockbox at the published best (0.804). They scored
-0.467.
-
-**Learning to grip:** the grip learner valued a grip only by whole grips near it in all eleven of its dimensions. Its
-play never improved. The motor gut now also learns what each part of a grip does: the fingers, the faces, where on a
-face, how high, and the squeeze. On pushing's development worlds this lifts learned grips from 0.437 to 0.583, close to
-the designed clip's 0.615 (+0.147 [+0.116, +0.178], 4 of 4 lives; `docs/OBS.md` 5.227–5.231).
-
-Rerun through the whole pre-registered pipeline on a fresh lockbox (`docs/OBS.md` 5.233), the learned grips:
-- **the gut now pays strongly:** +0.163 [+0.131, +0.193], 5 of 5 lives;
-- the parent's showing how no longer adds (+0.015);
-- the lockbox rises from 0.467 to 0.528, still far from 0.804. What pushing lacks is fine control of a held block:
-  turning it in the hand and sliding it the last millimetres. Designed rules for both did not help
+**What failed:**
+- The first pre-registered headline: learned grips on a lockbox at the published best (0.804). They scored 0.467, then
+  0.528 with the better grip learner.
+- Designed rules for fine control: turning a held block to its goal's yaw, and placing it within 4 mm
   (`docs/OBS.md` 5.234–5.237).
 
 ### Emotion grown from a body (latest version)
