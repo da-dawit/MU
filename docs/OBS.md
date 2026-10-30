@@ -10677,3 +10677,13 @@ unchanged):
 **Gate R:** P_reflex above P on picking, paired CI above zero, better in at least 4 of 5 lives.
 **Predictions:** picking +0.05 or more; full success held to the episode's end in more worlds; pushing within ±0.02
 (its goals are let go); PL_nudge above PL on pushing (as the nudge did for P).
+
+**Addendum, declared before any of box D's results (2026-10-30, 13:55 UTC):** box D runs on box C's host (141.0.85.223,
+still up and idle). If gate R holds, the same box then measures **the declared CausalWorld headline at once**: P_reflex_nudge
+(`MU_GRIP_REFLEX=1 MU_PLACE=1 MU_NUDGE=0.25`) and, for the pairing, P_nudge, on **the lockbox's worlds 150–199**
+(`CW_LOCK_FROM=150`, never touched; 0–49, 50–99 and 100–149 were OBS 5.219's, 5.233's and 5.242's), pushing and
+picking, 50 worlds a protocol, five lives (`scripts/run_box_d2.sh`; the gate is computed on the box by
+`report_box_d.py --gate`, exactly as pre-registered). If gate R fails, there is no lockbox measurement.
+**Predictions** for the lockbox: picking P_reflex_nudge above P_nudge, paired CI above zero, and still below the best
+single published agent (PPO, 0.614: the gap is too large for one fix); pushing within ±0.02 of P_nudge, at or above
+SAC (0.723) as on worlds 100–149.
