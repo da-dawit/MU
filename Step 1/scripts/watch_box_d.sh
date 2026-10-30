@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 SSH="ssh -p $PORT -i $KEY -o StrictHostKeyChecking=no -o ConnectTimeout=20 -o ServerAliveInterval=10"
 D=results/box_d; mkdir -p $D
 pull() {
-  for a in cw5_reflex cw5_reflex_diag cw5_reflex_nudge cw5_pl_nudge cw5_lock_reflex_nudge cw5_lock_nudge2 cw5_pick_rich; do
+  for a in cw5_reflex cw5_reflex_diag cw5_reflex_nudge cw5_pl_nudge cw5_lock_reflex_nudge cw5_lock_nudge2 cw5_pick_rich cw5_ease cw5_ease_rich; do
     rsync -az -e "$SSH" --include '*/' --include '*.json' --include '*.txt' --include '*.log' --include '*.ok' --include 'done' \
           --exclude '*' "root@$IP:~/igen_q/Step\ 1/results/$a/" "$D/$a/" 2>/dev/null
   done
@@ -18,6 +18,8 @@ pull() {
         --exclude '*' "root@$IP:~/igen_q/Step\ 1/results/boxd2/" "$D/boxd2/" 2>/dev/null
   rsync -az -e "$SSH" --include '*/' --include '*.txt' --include '*.log' --include 'done' \
         --exclude '*' "root@$IP:~/igen_q/Step\ 1/results/boxc2/" "$D/boxc2/" 2>/dev/null
+  rsync -az -e "$SSH" --include '*/' --include '*.txt' --include '*.log' --include 'done' \
+        --exclude '*' "root@$IP:~/igen_q/Step\ 1/results/boxc3/" "$D/boxc3/" 2>/dev/null
 }
 fails=0
 while true; do
@@ -26,7 +28,7 @@ while true; do
     fails=$((fails + 1)); echo "$(date +%H:%M:%S) (no answer, $fails)"; [ $fails -ge 10 ] && { echo "no answer for 10 polls"; exit 1; }
   else
     fails=0; echo "$(date +%H:%M:%S) $last"; pull
-    if $SSH root@"$IP" "cd ~/igen_q/'Step 1'/results && test -f boxd/done && { test ! -d boxd2 || test -f boxd2/done; } && { test ! -d cw5_pick_rich || test -f cw5_pick_rich/done; } && { test ! -d boxc2 || test -f boxc2/done; }" 2>/dev/null; then
+    if $SSH root@"$IP" "cd ~/igen_q/'Step 1'/results && test -f boxd/done && { test ! -d boxd2 || test -f boxd2/done; } && { test ! -d cw5_pick_rich || test -f cw5_pick_rich/done; } && { test ! -d boxc2 || test -f boxc2/done; } && { test ! -d boxc3 || test -f boxc3/done; }" 2>/dev/null; then
       pull; echo "ALL DONE and pulled into $D: release the box now."; break
     fi
   fi
