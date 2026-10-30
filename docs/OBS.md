@@ -10620,3 +10620,36 @@ the goal, yet P0 ends at full success in 31% of its episodes, and holding the go
 (OBS 5.239, gate H failed). Before any change, box C logs every step of P_s0 and P_s1 on picking (`CW_STEP_LOG=1` in
 `cw_think_test5.py`, recorded only: each world's phase, fractional success, block height and distance to the goal), to
 see when and how a block that reached its goal stops counting.
+
+### 5.241, 5.242 and 5.243 results (2026-10-30, box 141.0.85.223)
+
+**CausalWorld pushing's declared headline (OBS 5.242): MU ties the best single published agent.** On the lockbox's
+worlds 100–149 (never touched), 50 worlds a protocol, five lives (`results/box_c/cw5_lock_*`):
+
+| pushing, fresh lockbox | mean [95% CI] | IQM |
+|---|---|---|
+| **P_nudge (the designed clip with the growing push)** | **0.728 [0.717, 0.739]** | 0.763 |
+| P, the same worlds | 0.696 [0.685, 0.706] | 0.728 |
+| SAC, the best single published agent | 0.723 | |
+| the best of nine, per protocol (an oracle) | 0.804 | |
+
+- The prediction "above SAC, CI above it" fails narrowly: the mean is above (0.728), the CI includes 0.723. MU ties
+  SAC; it stays below the oracle (predicted).
+- P_nudge − P **+0.033 [+0.023, +0.042]**, 5 of 5 lives (lives resampled [+0.021, +0.045]): the growing push holds on
+  worlds it never saw (predicted +0.03). Picking +0.031 [+0.021, +0.042], 5 of 5 (0.313 → 0.345).
+
+**The Sawyer's motor gut by parts (OBS 5.241): gate MP holds; ML45 unchanged with the repeat.**
+- Development, ten lives: PJR_mp − PJR **+0.023 [+0.005, +0.042]**, 9 of 10 (0.814 → 0.837); its own way **+0.060
+  [+0.040, +0.080], 10 of 10** (0.636 → 0.696).
+- ML45 (declared measurement): with the repeat −0.004 [−0.048, +0.040] (0.817 → 0.813), its own way +0.063 [+0.016,
+  +0.109], 4 of 5. Box-close 0.25 → 0.21: the prediction (above 0.25) fails. Learning where to take hold does not stop
+  the lid falling.
+
+**Why picking's blocks stop counting (OBS 5.243, the step log):** MU brings the block to its goal in the air (full
+success at some step in 70–95% of worlds) and then loses it in two ways:
+- **it sinks in the grip:** held at the goal, the block slides down about 1 mm a step (z 14.0 → 12.8 → 11.2 → 10.4 cm
+  over ~40 steps, success 1.0 → 0.85 → 0.59 → 0.47), until it falls and MU starts over too late;
+- **it is let go:** held at full success for 50 steps or more, MU then turns to a new approach and lets go (OBS 5.156's
+  "a goal in the air looks like a stall").
+Both want the body's innate reflexes rather than tuning: grip force rises within ~70 ms of a slip (Johansson &
+Westling 1984), and holding a goal in the air is the task, not a stall.

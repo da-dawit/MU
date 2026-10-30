@@ -1,0 +1,21 @@
+CW pushing obs (56,) action (9,)
+WARNING:root:lower bound is:0.015
+WARNING:root:applied:0.5
+WARNING:root:upper bound is:0.1
+WARNING:root:Applying intervention is out of bounds {'tool_block': {'mass': 0.5}}
+WARNING:root:Invalid Intervention was just executed!
+CW intervention mass -> False
+CW intervention stage colour -> True
+CW intervention space keys: ['joint_positions', 'tool_block', 'goal_block', 'floor_color', 'stage_color', 'floor_friction', 'stage_friction', 'robot_finger_60_link_0', 'robot_finger_60_link_1', 'robot_finger_60_link_2', 'robot_finger_60_link_3', 'robot_finger_120_link_0']
+CW pushing: 200 steps ok, return -6.44, 0.4s
+CW picking obs (56,) action (9,)
+WARNING:root:lower bound is:0.015
+WARNING:root:applied:0.5
+WARNING:root:upper bound is:0.1
+WARNING:root:Applying intervention is out of bounds {'tool_block': {'mass': 0.5}}
+WARNING:root:Invalid Intervention was just executed!
+CW intervention mass -> False
+CW intervention stage colour -> True
+CW intervention space keys: ['joint_positions', 'tool_block', 'goal_block', 'floor_color', 'stage_color', 'floor_friction', 'stage_friction', 'robot_finger_60_link_0', 'robot_finger_60_link_1', 'robot_finger_60_link_2', 'robot_finger_60_link_3', 'robot_finger_120_link_0']
+CW picking: 200 steps ok, return -5.60, 0.9s
+CW check done

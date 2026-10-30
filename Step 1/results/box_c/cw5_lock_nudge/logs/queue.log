@@ -1,0 +1,22 @@
+12:46:17 P with MU_TURN=0 CW_LOCK_FROM=100 MU_PLACE=1 MU_NUDGE=0.25 --lockbox (tag PNL), seeds 0 1 2 3 4, 3 at once
+12:46:17 started test_PNL_pushing_s1
+12:46:17 started test_PNL_pushing_s2
+12:46:17 started test_PNL_pushing_s0
+12:52:44 test_PNL_pushing_s0 done
+12:52:44 started test_PNL_pushing_s3
+12:54:26 test_PNL_pushing_s1 done
+12:54:27 started test_PNL_pushing_s4
+12:55:35 test_PNL_pushing_s2 done
+12:55:35 started test_PNL_picking_s0
+13:00:45 test_PNL_pushing_s3 done
+13:00:45 started test_PNL_picking_s1
+13:01:09 test_PNL_pushing_s4 done
+13:01:09 started test_PNL_picking_s2
+13:02:54 test_PNL_picking_s0 done
+13:02:54 started test_PNL_picking_s3
+13:07:38 test_PNL_picking_s1 done
+13:07:38 started test_PNL_picking_s4
+13:12:47 test_PNL_picking_s2 done
+13:13:58 test_PNL_picking_s3 done
+13:16:25 test_PNL_picking_s4 done
+13:16:25 all done

@@ -1,0 +1,6 @@
+12:46:17 P with MU_TURN=0 CW_STEP_LOG=1  (tag PD), seeds 0 1, 2 at once
+12:46:17 started test_PD_picking_s1
+12:46:17 started test_PD_picking_s0
+12:50:35 test_PD_picking_s1 done
+12:50:54 test_PD_picking_s0 done
+12:50:54 all done

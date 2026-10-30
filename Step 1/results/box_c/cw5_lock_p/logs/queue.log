@@ -1,0 +1,22 @@
+12:46:17 P with MU_TURN=0 CW_LOCK_FROM=100 --lockbox (tag PL0), seeds 0 1 2 3 4, 3 at once
+12:46:17 started test_PL0_pushing_s0
+12:46:17 started test_PL0_pushing_s2
+12:46:17 started test_PL0_pushing_s1
+12:54:17 test_PL0_pushing_s0 done
+12:54:17 started test_PL0_pushing_s3
+12:56:38 test_PL0_pushing_s2 done
+12:56:38 started test_PL0_pushing_s4
+12:59:03 test_PL0_pushing_s1 done
+12:59:03 started test_PL0_picking_s0
+13:04:36 test_PL0_pushing_s4 done
+13:04:36 started test_PL0_picking_s1
+13:04:45 test_PL0_pushing_s3 done
+13:04:45 started test_PL0_picking_s2
+13:06:36 test_PL0_picking_s0 done
+13:06:36 started test_PL0_picking_s3
+13:12:14 test_PL0_picking_s1 done
+13:12:14 started test_PL0_picking_s4
+13:16:17 test_PL0_picking_s2 done
+13:18:05 test_PL0_picking_s3 done
+13:20:35 test_PL0_picking_s4 done
+13:20:35 all done
