@@ -11075,3 +11075,28 @@ Both arms on box E, five lives, development worlds (`scripts/report_pair.py`, `r
 
 **Addendum, a diagnosis only (written before it runs):** P_lend's picking steps logged for lives 2 and 4 (tag PLFX,
 `results/cw5_lend_rich`), to see whether their first plans' squeeze dropped and what raised it.
+
+### 5.249's declared headline (2026-10-31, box 76.71.171.67): with its own learned grips MU ties SAC on pushing; the designed clip's headline replicates
+
+Lockbox worlds 250–299 (never touched), 50 worlds a protocol, five lives, ADR-E77's body (`results/box_e/cw5_lock_*`):
+
+| lockbox 250–299 | pushing [95% CI] (IQM) | picking [95% CI] (IQM) |
+|---|---|---|
+| **learned grips (PL_ease)** | **0.716 [0.704, 0.728] (0.737)** | 0.267 [0.253, 0.281] (0.258) |
+| designed clip (P_ease) | **0.798 [0.789, 0.808] (0.828)**; above the oracle on 6 of 12 | 0.501 [0.486, 0.516] (0.505) |
+| learned − designed | −0.083 [−0.097, −0.069] | −0.234 [−0.252, −0.215] |
+| SAC / PPO, the best single published agents | 0.723 | 0.614 |
+
+- **Predictions:** learned grips' pushing at or above SAC fails narrowly (0.716; its CI [0.704, 0.728] holds SAC: a tie);
+  its CI not below SAC holds; picking above 0.25 holds (0.267); both below the designed clip hold.
+- **The designed clip's headline replicates** on a second fresh lockbox: 0.798 here, 0.803 on worlds 200–249 (OBS 5.246).
+- What is learned and what is designed is reported apart (ADR-E78): MU's own grips tie the best published single agent
+  on pushing; the designed clip with the same body matches the best of nine per protocol.
+
+### 5.253 result: the free finger never gets under the block; recruiting it hurts (gate R2 fails) (2026-10-31, box 76.71.171.67)
+
+Paired with P_ease on box E (`results/box_e/cw5_recruit`): picking **−0.044** [−0.058, −0.031], 0 of 5 lives (P2 −0.03);
+pushing −0.007. On P2 the finger was recruited 99 times, yet sinks rose (911 → 1,070), drops (39 → 54) and slips
+(66 → 103). The step log (lives 0, 2) shows why: in 36 worlds the free finger moved while a block was held, and **in none
+did it reach under the block**; near it the block jolted 2.9 mm a step. The TriFinger's free finger cannot come under a
+block its partners hold up. **Not adopted.** Predictions (picking +0.02, P2 +0.10, fewer drops) all fail.
