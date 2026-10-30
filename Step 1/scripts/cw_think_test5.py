@@ -103,6 +103,32 @@ def felt_memory(dirs, log, min_rise=0.03):
     return mem
 
 
+RICH = ("phase", "success", "x", "y", "z", "yaw", "t0x", "t0y", "t0z", "t1x", "t1y", "t1z", "t2x", "t2y", "t2z",
+        "plan_gx", "plan_gy", "plan_gz", "release", "depth", "stall", "frustration")
+
+
+def rich_row(mind, ob, ph, fs):
+    """CW_STEP_LOG=2 (a diagnosis only), per world (RICH): the phase, the success, the block's place and yaw, the three
+    fingertips, the plan's goal, whether the plan lets go there, its squeeze depth, the stall and the frustration."""
+    W = len(fs); blk = ob["movable"][:, 0]; P = getattr(mind, "plan", None)
+    yaw = np.array([float(TK.yaw_of(q)) for q in blk[:, 6:10]])
+    num = lambda x: x.detach().cpu().numpy().astype(float) if torch.is_tensor(x) else np.asarray(x, float)
+    pg = num(P.goal) if P is not None else np.full((W, 3), np.nan)
+    rel = num(P.release) if P is not None else np.full(W, np.nan)
+    dep = num(P.depth) if P is not None else np.full(W, np.nan)
+    return np.concatenate([np.asarray(ph, float)[:, None], np.asarray(fs, float)[:, None], blk[:, 3:6], yaw[:, None],
+                           np.asarray(ob["tips"], float).reshape(W, 9), pg, rel[:, None], dep[:, None],
+                           num(getattr(mind, "stall", np.zeros(W)))[:, None],
+                           num(getattr(mind, "frustration", np.zeros(W)))[:, None]], 1)
+
+
+def still_of(ob):
+    """Each world's block size, goal place, goal size and goal yaw (CW_STEP_LOG=2)."""
+    b, g = ob["movable"][:, 0], ob["goal"][:, 0]
+    return dict(size=np.round(b[:, 0:3], 4).tolist(), goal=np.round(g[:, 3:6], 4).tolist(),
+                goal_size=np.round(g[:, 0:3], 4).tolist(), goal_yaw=[round(float(TK.yaw_of(q)), 4) for q in g[:, 6:10]])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--task", default="pick_and_place")
@@ -185,7 +211,8 @@ def main():
                               rng=np.random.default_rng(0), hold_i=hold_i, tilt_grip=tilt_grip)
         mind.reset(ob)
         fs = np.zeros(a.final); n_calls = 0
-        steplog = [] if os.environ.get("CW_STEP_LOG", "0") == "1" else None   # (a diagnosis only, OBS 5.243)
+        slog = os.environ.get("CW_STEP_LOG", "0")      # (a diagnosis only, OBS 5.243; 2: the hand and the plan too)
+        steplog = [] if slog in ("1", "2") else None; statics = None
         for t in range(a.ep):
             if ck:                                  # the body felt, the feeling formed, the acts chosen by it
                 A = mind.act(ob, body.state(), body.age); n_calls += int(mind.call.sum())
@@ -200,7 +227,11 @@ def main():
             if steplog is not None and len(ob["movable"][0]) and len(ob["goal"][0]):   # each step, each world: the
                 ph = np.asarray(mind.phase.cpu() if hasattr(mind.phase, "cpu") else mind.phase, float)   # phase, the
                 d = np.linalg.norm(ob["movable"][:, 0, 3:6] - ob["goal"][:, 0, 3:6], axis=-1)   # success, the block's
-                steplog.append(np.stack([ph, fs, ob["movable"][:, 0, 5], d], 1).round(4).tolist())   # height, distance
+                if slog == "2":
+                    statics = statics or still_of(ob)
+                    steplog.append(rich_row(mind, ob, ph, fs).round(4).tolist())
+                else:
+                    steplog.append(np.stack([ph, fs, ob["movable"][:, 0, 5], d], 1).round(4).tolist())   # height, distance
         ev = Counter(e for w in range(a.final) for e in mind.events[w])
         res[pr] = dict(last=[float(x) for x in fs], first_try=[float(x) for x in mind.first_try],
                        lifted=[bool(x) for x in mind.lifted_once], attempts=[int(x) for x in mind.attempts],
@@ -217,6 +248,8 @@ def main():
         res[pr]["seed0"] = int(seeds[0])
         if steplog is not None:
             res[pr]["steps"] = steplog                    # (steps, worlds, [phase, success, block height, distance])
+            if statics is not None:                       # (CW_STEP_LOG=2: steps, worlds, RICH; and each world's
+                res[pr]["statics"] = statics              # block size, goal, goal size and goal yaw)
         if os.environ.get("CW_YAW_LOG", "0") == "1":     # (a diagnosis only, OBS 5.235: how each block ends turned
             yl = []                                       # against its goal, its top's symmetry counted)
             for w in range(a.final):
