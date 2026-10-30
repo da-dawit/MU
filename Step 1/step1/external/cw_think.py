@@ -65,6 +65,8 @@ NUDGE = float(os.environ.get("MU_NUDGE", "0") or 0)   # the push grows while a h
                                               # millimetres. 0: as before; MU_NUDGE=0.25 a stalled step
 EASE = os.environ.get("MU_GRIP_EASE", "0") == "1"   # a borne block that will not come is held more lightly
 EASE_EVERY = 5; EASE_FLOOR = 0.010                  # (OBS 5.246): 1 mm every 5 stalled steps, down to 1 cm
+SLIP_GAIN = float(os.environ.get("MU_SLIP_GAIN", "0") or 0)   # OBS 5.261: a slip or a sinking block raises the
+                       # squeeze by this share of itself, at least 1 mm (0: by 1 mm, as before)
 GRIP_MEMORY = os.environ.get("MU_GRIP_MEMORY", "0") == "1"   # OBS 5.256: the lightest squeeze that held and moved
                        # this block is its next grip's (sensorimotor memory of the same object)
 EFFORT = float(os.environ.get("MU_EFFORT", "0") or 0)   # OBS 5.255: the effort of a squeeze, weighed in imagination
@@ -160,13 +162,20 @@ def support_point(blk, tip, home):
     return under if (below or inside) else beside
 
 
+def slip_step(depth, plast=1.0):
+    """How much harder a slip or a sinking block makes the grip: 1 mm (times the plasticity), or with MU_SLIP_GAIN
+    that share of the squeeze if it is more, so a grip that started far too light is rescued in a few slips, not a
+    dozen (grip force after a slip rises in proportion to what the load needs: Johansson & Westling 1984)."""
+    return max(0.001, SLIP_GAIN * depth) * plast
+
+
 def sink_squeeze(prev_rel, rel, depth, plast=1.0):
     """The sinking reflex: if the block's height in the grip (its centre against the gripping fingertips) fell by more
     than SINK since the last step, the squeeze rises by 1 mm (times the plasticity), at most SQUEEZE_CAP. Returns the
     new depth and whether it sank."""
     if prev_rel is None or prev_rel - rel <= SINK:
         return depth, False
-    return min(depth + 0.001 * plast, SQUEEZE_CAP), True
+    return min(depth + slip_step(depth, plast), SQUEEZE_CAP), True
 
 
 def top_symmetry(size):
@@ -836,7 +845,7 @@ class Thinker:
             off = p in (LIFT, CARRY, LOWER) and bool(((~touching[w]) & gripping).any())
             self.lost[w] = self.lost[w] + 1 if off else 0
             if self.lost[w] == 2:                                                              # a slip: squeeze a little
-                self.plan.depth[w] = min(float(self.plan.depth[w]) + 0.001 * self._plast(w), 0.025)   # harder, and
+                self.plan.depth[w] = min(float(self.plan.depth[w]) + slip_step(float(self.plan.depth[w]), self._plast(w)), 0.025)   # harder, and
                 self.felt_depth[key] = max(self.felt_depth.get(key, 0.0), float(self.plan.depth[w]))  # remember it
                 self.surprise[w] += 1; self.events[w].append("slip")
             twist = p in (LIFT, CARRY) and self.tilt[w] > 20 and self.rose[w]  # it swings out of the grip: felt

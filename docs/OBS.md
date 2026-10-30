@@ -11288,3 +11288,16 @@ itself chooses the very light recalled lift; imagination does not foresee it sli
 slip reflex (1 mm a slip) is too slow to rescue a grip that starts five times too light. **Gate E2 fails;** the
 predictions (life 0 recovers; picking +0.01) fail. Against the night's start (P_ease on box E) the longer look stands at
 picking **+0.054 [+0.031, +0.078]** (4 of 5 lives), pushing +0.006.
+
+### 5.261 Pre-registered: a slip rescues a grip in proportion to how light it is (2026-10-31, box 76.71.171.67; written before the run)
+
+**Why** (OBS 5.259–5.260): with the longer look life 0 starts grips at 0.33 cm; each slip or sinking block raises the
+squeeze by only 1 mm, so reaching a working 1.5 cm takes 12 slips, and heavy blocks are dropped first (P2 0.37 → 0.00).
+**The change** (`MU_SLIP_GAIN=0.25`, `cw_think.slip_step`, used by the slip and sinking reflexes; off by default and
+identical off; `scripts/check_cw_slip_gain.py` a–b; every CW check unchanged): a slip or a sinking block raises the
+squeeze by a quarter of itself when that is more than 1 mm (0.33 → 1.5 cm in 7 slips); the cap stays. Grip force after
+a slip rises in proportion to what the load needs (Johansson & Westling 1984).
+**The test** (development worlds, five lives, pushing and picking, box E): P_rescue (ADR-E80's body with `--H 150` and
+`MU_SLIP_GAIN=0.25`), paired with P_far (OBS 5.258) on the same machine; life 0's picking steps logged.
+**Gate SG:** picking above P_far, paired CI above zero, better in at least 3 of 5 lives; pushing not below −0.01.
+**Predictions:** life 0's heavy-block protocols recover (P2 above 0.20); picking +0.01 or more; pushing at or above.
