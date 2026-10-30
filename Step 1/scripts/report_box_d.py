@@ -1,6 +1,7 @@
 """OBS 5.244's results (box D; run_box_d.sh): the body's grip reflexes, paired by world with the lives' own tests.
 
-  python scripts/report_box_d.py [results/box_d]
+  python scripts/report_box_d.py [results/box_d] [--gate]     (--gate: exit 0 only if gate R holds; on the box, with
+                                                             results as the directory: run_box_d2.sh)
 
 1. **Gate R** (pre-registered): P_reflex - P on picking's development worlds, paired over (life, protocol, world), above
    zero (95% CI) and better in at least 4 of 5 lives. Pushing beside it (predicted within +-0.02).
@@ -20,7 +21,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from report_cw5_gut import load, compare, boot      # noqa: E402
 
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results")
-D = sys.argv[1] if len(sys.argv) > 1 else os.path.join(R, "box_d")
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+D = ARGS[0] if ARGS else os.path.join(R, "box_d")
+GATE = []
 ARMS = {"P": (os.path.join(R, "box_cw/cw5_gut_r/tests"), "P"),
         "P_nudge": (os.path.join(R, "box_next/cw5_nudge/tests"), "PN"),
         "P_reflex": (os.path.join(D, "cw5_reflex/tests"), "PR"),
@@ -49,7 +52,7 @@ def arms(task):
 def gate(rows):
     A, B = rows.get("P"), rows.get("P_reflex")
     if not A or not B:
-        print("   gate R: not yet (P_reflex's picking tests missing)"); return
+        print("   gate R: not yet (P_reflex's picking tests missing)"); GATE.append(False); return
     units = {}
     for l in sorted(set(A) & set(B)):
         for p in set(A[l]) & set(B[l]):
@@ -58,7 +61,7 @@ def gate(rows):
     m, lo, hi = boot(units)
     lives = sorted({l for l, _ in units})
     k = sum(np.mean(np.concatenate([v for (l2, _), v in units.items() if l2 == l])) > 0 for l in lives)
-    ok = lo > 0 and k >= 4 and len(lives) == 5
+    ok = lo > 0 and k >= 4 and len(lives) == 5; GATE.append(ok)
     print(f"   GATE R {'HOLDS' if ok else 'FAILS'}: P_reflex - P on picking {m:+.3f} [{lo:+.3f}, {hi:+.3f}], better in {k} "
           f"of {len(lives)} lives (needs CI above zero and at least 4 of 5)")
 
@@ -107,3 +110,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+    if "--gate" in sys.argv:
+        sys.exit(0 if GATE and GATE[0] else 1)
