@@ -10954,3 +10954,20 @@ the designed clip on the same worlds (development: −0.072 and −0.233).
 - **So 0.817 stays the ML45 headline,** and what the top shows is not where a hand should look first. **Next:** a hand
   looks higher for a hold only when holding low has failed on that thing in the task (frustration widens the search),
   so a thing held well low is never grasped high.
+
+### 5.250 Pre-registered: why lives differ (2026-10-30, on the Mac; written before the run)
+
+**Why:** on picking's lockbox (OBS 5.246) lives 0 and 1 already match the best published agent (0.651, 0.616 against
+PPO's 0.614), lives 2–4 do not (0.358, 0.433, 0.455). The weak lives lift as often, but slip and sink 3–6 times more,
+need 2–3 tries an episode against about one, and end at full success in 10–38% of P0/P1/P4's worlds against 74–96%.
+Their remembered lifts are alike (~500 each, all held, the same squeeze, places, fingers); their world models fit
+held-out play alike on average (67–70% of lifts); the same lives are weak in every arm built on them (the parent, the
+child, without the gut). In CausalWorld imagination takes every decision (the gut alone in none).
+**The tests** (development worlds, ADR-E77's body, box E; `scripts/run_box_e.sh`):
+1. lives 2–4 with life 0's world and hand models, each with its own memory and gut (PSW0), paired with their own
+   (P_ease, OBS 5.246); lives 0–1 with life 2's models (PSW2), likewise;
+2. picking's steps logged for all five lives with the chosen grips (faces, places on them, heights, fingers;
+   `CW_STEP_LOG=2`).
+**Decision rule:** if lives 2–4 gain at least +0.10 on picking with life 0's models (paired), and lives 0–1 lose with
+life 2's, the world model is why lives differ: the next change is the world model of held things, and imagination
+weighed by its own uncertainty. If neither moves, it is the life's play or memory, read from the grips logged.

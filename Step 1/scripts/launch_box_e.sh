@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# On the Mac: the code and what run_box_e.sh needs onto a box, then run_box_e.sh (OBS 5.249). Write ~/.wandb_env on
+# On the Mac: the code and what run_box_e.sh needs onto a box, then run_box_e.sh (OBS 5.249, 5.250). Write ~/.wandb_env on
 # the box first. Uploaded: OBS 5.219's designed-clip children and their models (results/box_cw/cw5_gut_r), and OBS 5.233's
 # learned-grip children (results/box_cw/cw5_gut2).
 #   [CHAINS=] bash "Step 1/scripts/launch_box_e.sh" <ip> <port>     (FORCE=1 for a host that failed before)

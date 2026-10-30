@@ -9,7 +9,8 @@
 # OBS 5.237: TURN=0 ARM_ENV=MU_PLACE=1 TAG=PP OUTD=cw5_place), TEST_ARGS (more arguments to cw_think_test5.py;
 # OBS 5.239: --hold_i 0.3), TASKS (default "pushing picking"), GDIR and LIFE (the lives tested: default
 # results/cw5_gut and P; OBS 5.239's addendum: results/cw5_gut2 and PL), FINAL (worlds a protocol, default 20; the
-# lockbox: FINAL=50 TEST_ARGS=--lockbox, CW_LOCK_FROM in ARM_ENV).
+# lockbox: FINAL=50 TEST_ARGS=--lockbox, CW_LOCK_FROM in ARM_ENV), MSEED (test each life with life MSEED's world and hand
+# models, its own memory and gut: OBS 5.250).
 set -u
 cd "$(dirname "$0")/.."
 export PYTHONPATH=. OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MALLOC_ARENA_MAX=2
@@ -24,8 +25,9 @@ one() {        # s task
   [ -f $O/marks/$name.ok ] && return 0
   while [ "$(mem_free)" -lt "$NEED" ]; do sleep 30; done
   log "started $name"
-  if env MU_TURN=$TURN ${ARM_ENV:-} $PY scripts/cw_think_test5.py --task $t --protocols $PROT --final ${FINAL:-20} --model $G/models/s$s/objworld.pt \
-       --hand $G/models/s$s/hand.pt --gut $G/lives/${LF}_s$s --plays $G/lives/${LF}_s$s/felt_memory.pkl --out $O/tests \
+  local ms=${MSEED:-$s}                                  # (MSEED: the models of another life, OBS 5.250's swap)
+  if env MU_TURN=$TURN ${ARM_ENV:-} $PY scripts/cw_think_test5.py --task $t --protocols $PROT --final ${FINAL:-20} --model $G/models/s$ms/objworld.pt \
+       --hand $G/models/s$ms/hand.pt --gut $G/lives/${LF}_s$s --plays $G/lives/${LF}_s$s/felt_memory.pkl --out $O/tests \
        --tag _${TAG}_s$s ${TEST_ARGS:-} > $O/logs/$name.txt 2>&1; then touch $O/marks/$name.ok; log "$name done"; else log "$name FAILED"; fi
 }
 log "P with MU_TURN=$TURN ${ARM_ENV:-} ${TEST_ARGS:-} (tag $TAG), seeds $SEEDS, $CH at once"

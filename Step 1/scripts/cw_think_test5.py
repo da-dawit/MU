@@ -104,12 +104,14 @@ def felt_memory(dirs, log, min_rise=0.03):
 
 
 RICH = ("phase", "success", "x", "y", "z", "yaw", "t0x", "t0y", "t0z", "t1x", "t1y", "t1z", "t2x", "t2y", "t2z",
-        "plan_gx", "plan_gy", "plan_gz", "release", "depth", "stall", "frustration")
+        "plan_gx", "plan_gy", "plan_gz", "release", "depth", "stall", "frustration",
+        "face0", "face1", "face2", "lat0", "lat1", "lat2", "hfrac0", "hfrac1", "hfrac2", "use0", "use1", "use2")
 
 
 def rich_row(mind, ob, ph, fs):
     """CW_STEP_LOG=2 (a diagnosis only), per world (RICH): the phase, the success, the block's place and yaw, the three
-    fingertips, the plan's goal, whether the plan lets go there, its squeeze depth, the stall and the frustration."""
+    fingertips, the plan's goal, whether the plan lets go there, its squeeze depth, the stall and the frustration, and the
+    chosen grip (each finger's face, place across it, height on it, and whether it grips)."""
     W = len(fs); blk = ob["movable"][:, 0]; P = getattr(mind, "plan", None)
     yaw = np.array([float(TK.yaw_of(q)) for q in blk[:, 6:10]])
     num = lambda x: x.detach().cpu().numpy().astype(float) if torch.is_tensor(x) else np.asarray(x, float)
@@ -119,7 +121,9 @@ def rich_row(mind, ob, ph, fs):
     return np.concatenate([np.asarray(ph, float)[:, None], np.asarray(fs, float)[:, None], blk[:, 3:6], yaw[:, None],
                            np.asarray(ob["tips"], float).reshape(W, 9), pg, rel[:, None], dep[:, None],
                            num(getattr(mind, "stall", np.zeros(W)))[:, None],
-                           num(getattr(mind, "frustration", np.zeros(W)))[:, None]], 1)
+                           num(getattr(mind, "frustration", np.zeros(W)))[:, None],
+                           *[num(getattr(P, f)) if P is not None else np.full((W, 3), np.nan)
+                             for f in ("face", "lat", "hfrac", "use")]], 1)
 
 
 def still_of(ob):

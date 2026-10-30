@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # On the Mac: follow run_box_e.sh on a box; every 3 minutes pull their tests and logs
-# (OBS 5.249), and say when all is done and pulled, so the box can be released. Run it under caffeinate -is.
+# (OBS 5.249, 5.250), and say when all is done and pulled, so the box can be released. Run it under caffeinate -is.
 #   bash "Step 1/scripts/watch_box_e.sh" <ip> <port>
 set -u
 IP=$1; PORT=$2; KEY="$HOME/.ssh/vast_ed25519"
@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 SSH="ssh -p $PORT -i $KEY -o StrictHostKeyChecking=no -o ConnectTimeout=20 -o ServerAliveInterval=10"
 D=results/box_e; mkdir -p $D
 pull() {
-  for a in cw5_lock_pl_ease cw5_lock_ease2; do
+  for a in cw5_lock_pl_ease cw5_lock_ease2 cw5_swap0 cw5_swap2 cw5_grip_rich; do
     rsync -az -e "$SSH" --include '*/' --include '*.json' --include '*.txt' --include '*.log' --include '*.ok' --include 'done' \
           --exclude '*' "root@$IP:~/igen_q/Step\ 1/results/$a/" "$D/$a/" 2>/dev/null
   done
