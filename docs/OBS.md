@@ -11385,3 +11385,15 @@ Both arms on box E (`results/box_e/cw5_pl_ease_e`, `cw5_pl_far`), learned-grip c
 
 **A diagnosis only (written before it runs):** tonight's configuration (P_far) logged every step on picking and pushing,
 all five lives (tags PFPX, PFQX; `results/cw5_far_rich_all`), to read where it still loses to the published agents.
+
+**Where tonight's configuration still loses** (P_far, every step, all five lives, development worlds,
+`results/box_e/cw5_far_rich_all`; MU / the best single published agent):
+- **Picking:** P0 0.86/1.00, P1 0.73/0.99, P2 0.19/0.61, P3 0.84/0.91, P4 0.66/0.85, P5 0.86/0.99, P7 0.54/0.86 (ahead
+  on P6, P8–P11). The dominant loss is **the block never brought to its goal** (ends more than 5 cm away): P2 79% of
+  worlds, P7 44%, P4 32%, P1 22%: heavier blocks the two-finger pinch cannot keep. Second, **placed but turned**:
+  P10 29% of worlds end within 2 cm yet short of 0.9 (90% of them turned more than 10°), P0 10% (90%).
+- **Pushing:** P10 0.70/0.89, where **66% of worlds end within 2 cm but short, 71% of them turned**; P11 32% (91%
+  turned); P8 and P9 end far in 34–38% (heavy blocks, space B); P5 loses 18% of worlds after reaching full success.
+- **So the two levers left are learned skills, not rules:** a grip that holds heavy blocks (play with heavier loads,
+  grips valued by how they carry) and an accurate in-hand turn (the light grip can now turn a block, coarsely,
+  OBS 5.258's diagnosis). Then the final declared run (ADR-E78).
