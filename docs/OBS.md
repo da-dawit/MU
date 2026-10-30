@@ -11204,3 +11204,10 @@ paired with P_ease on the same machine (PEE); picking's steps logged for lives 2
 **Gate S:** picking above P_ease, paired CI above zero, better in at least 3 of 5 lives; pushing not below −0.01.
 **Predictions:** the weak lives' first-plan squeeze below 1.9 cm (median); picking +0.04 or more, more in lives 2–4;
 pushing at or above.
+
+### 5.256 result: the grip memory alone does nearly nothing (gate G fails) (2026-10-31, box 76.71.171.67)
+
+Paired with P_ease on box E (`results/box_e/cw5_memory`): picking **−0.001** [−0.004, +0.002] (1 of 5 lives), pushing
+**+0.005** [+0.003, +0.008] (5 of 5). **Gate G fails** (picking). As with OBS 5.255, on ADR-E77's body the stories' floor
+re-raises every new grip's squeeze at the next recall, so a remembered lighter grip seldom survives. Predictions fail.
+Not adopted alone; it is one third of OBS 5.257, running.
