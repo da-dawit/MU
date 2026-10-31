@@ -29,7 +29,7 @@ for s in 0 1 2 3 4; do                                                          
   ln -sfn "$(pwd)/results/cw5_gut/models/s$s" results/cw5_practice/models/s$s
   ( env $BODY CW_PY=$CWPY $PY scripts/cw_practice5.py --life results/cw5_gut/lives/P_s$s \
         --model results/cw5_gut/models/s$s/objworld.pt --hand results/cw5_gut/models/s$s/hand.pt \
-        --out results/cw5_practice/lives/P_s$s --seed $s --W ${PRACTICE_W:-32} --rounds 4 --H 150 \
+        --out results/cw5_practice/lives/P_s$s --seed $s --W ${PRACTICE_W:-32} --rounds 12 --master 0.95 --H 150 \
         > $C/logs/practice_s$s.log 2>&1 && log "practice s$s done" || log "practice s$s FAILED" ) &
   sleep 20
 done

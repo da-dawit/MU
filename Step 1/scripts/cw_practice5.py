@@ -3,7 +3,7 @@ there is written into its memory of grips. MU is Dawit Chun's idea.
 
   PYTHONPATH=. /venv/main/bin/python scripts/cw_practice5.py --life results/cw5_gut/lives/P_s0 \\
       --model <models>/objworld.pt --hand <models>/hand.pt --out results/cw5_practice/lives/P_s0 --seed 0 \\
-      [--tasks picking,pushing] [--rounds 4] [--W 32] [--retries 3] [--H 150]
+      [--tasks picking,pushing] [--rounds 12] [--master 0.95] [--W 32] [--retries 3] [--H 150]
 
 IDEA.md's way, as the life is lived:
 - **Felt memory, written once** (ADR-E49): every try becomes one felt episode in MU's memory of grips: which faces, where,
@@ -14,6 +14,9 @@ IDEA.md's way, as the life is lived:
   analogies come up and grips are varied more (the MU jump when stuck). A world done well is replaced by a fresh one.
 - **Arousal sets how strongly it is written** (McGaugh 2004): a try that ended far from what imagination expected is
   written more strongly (strength 1 + the surprise, in tens of centimetres, at most 2).
+- **Until mastered:** what MU has learned it should do every time. Each task is practised until MU succeeds (0.9 or
+  more) on at least `--master` of the round's fresh worlds (not its retries) two rounds running, or for `--rounds`
+  rounds at most; each round's success on fresh worlds is its mastery, reported.
 - **No gradients, no reward function, no new weights:** the world and hand models, the stories and the gut are the
   life's own, frozen; only the memory of grips grows. Worlds: CausalWorld's P10 within space A, with and without the
   robot's default body, as the life's (seeds from 8,000,000 + 10,000 s: never a life's, play's or test's).
@@ -66,7 +69,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--life", required=True); ap.add_argument("--model", required=True); ap.add_argument("--hand", required=True)
     ap.add_argument("--out", required=True); ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--tasks", default="picking,pushing"); ap.add_argument("--rounds", type=int, default=4)
+    ap.add_argument("--tasks", default="picking,pushing"); ap.add_argument("--rounds", type=int, default=12)
+    ap.add_argument("--master", type=float, default=0.95, help="mastery: this share of fresh worlds done, two rounds running")
     ap.add_argument("--W", type=int, default=32); ap.add_argument("--retries", type=int, default=3)
     ap.add_argument("--H", type=int, default=150)
     a = ap.parse_args()
@@ -86,7 +90,7 @@ def main():
         pool = CWPool(a.W, {"task_generator_id": task}, P.WORLD); lay = pool.describe()
         mind, _ = gut_mind(a.life, wm, hand, mem, a.W, device=dev, task=task, H=a.H)   # stories and gut frozen;
         seeds = [next(fresh) for _ in range(a.W)]; names = ["P10" if i % 2 else "P10d" for i in range(a.W)]   # memory live
-        tries = [0] * a.W; temps = [0.0] * a.W; ep_len = EPISODE.get(task, 250)
+        tries = [0] * a.W; temps = [0.0] * a.W; ep_len = EPISODE.get(task, 250); mastered = 0
         for r in range(a.rounds):
             t0 = time.time()
             O = T.start(pool, lay, task, names, seeds); ob = objects(O, lay)
@@ -105,13 +109,19 @@ def main():
                                             float(getattr(mind, "expect", np.full(a.W, np.nan))[w]), real,
                                             f"practice {task} {names[w]} seed {seeds[w]} try {tries[w]}"))
                 written += 1
+            new_ = np.array([k == 0 for k in tries])                       # mastery: the round's fresh worlds
+            mastery = float((fs[new_] >= DONE).mean()) if new_.any() else float("nan")
             row = dict(task=task, round=r + 1, F_last=float(fs.mean()), done=int((fs >= DONE).sum()),
-                       retried=int(sum(k > 0 for k in tries)), written=written, memory=len(mem),
-                       seconds=round(time.time() - t0))
-            hist.append(row); log(f"[practice {r + 1}] {task}: last fs {row['F_last']:.3f}, {row['done']} of {a.W} done, "
-                                  f"{row['retried']} retried, {written} written, memory {len(mem)} ({row['seconds']}s)")
+                       retried=int(sum(k > 0 for k in tries)), fresh=int(new_.sum()), mastery=mastery,
+                       written=written, memory=len(mem), seconds=round(time.time() - t0))
+            hist.append(row); log(f"[practice {r + 1}] {task}: last fs {row['F_last']:.3f}, {row['done']} of {a.W} done; "
+                                  f"mastery {mastery:.2f} on {row['fresh']} fresh worlds; {row['retried']} retried, "
+                                  f"{written} written, memory {len(mem)} ({row['seconds']}s)")
+            mastered = mastered + 1 if np.isfinite(mastery) and mastery >= a.master else 0
             pickle.dump(mem, open(os.path.join(a.out, "felt_memory.pkl"), "wb"))
             json.dump(dict(rounds=hist, before=n0, args=vars(a)), open(os.path.join(a.out, "practice.json"), "w"), indent=1)
+            if mastered >= 2:                                             # mastered: two rounds running
+                log(f"[practice] {task} mastered after {r + 1} rounds"); break
             seeds, names, tries, temps = next_worlds(seeds, names, fs, tries, fresh, a.retries)
         pool.close()
     log(f"practised: {len(mem) - n0} felt tries added to {n0} lifts; {os.path.join(a.out, 'felt_memory.pkl')}")

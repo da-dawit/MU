@@ -11414,3 +11414,11 @@ against P_far (the life's own memory), both ADR-E80's body with `--H 150`.
 above 1 cm (its 0.30–0.33 cm lifts now valued by what they carried); pushing at or above. If memory alone cannot carry
 it (imagination's blind spot stays), the next step is the world model learning from practice too, which IDEA.md allows
 in the life, not at test.
+
+**Addendum to 5.265, before any run (2026-10-31): practise until mastered.** "It should do everything successfully it
+has learned" (Dawit). What MU has learned is its training space (space A, the tasks it lived); there it should succeed
+every time, as PPO does after training there. So each task is practised not for 4 rounds but until **mastery**: MU
+succeeds (0.9 or more) on at least 95% of a round's fresh worlds (not its retries), two rounds running, or 12 rounds at
+most (`--rounds 12 --master 0.95`); each round's mastery is reported. **Added predictions:** mastery on fresh
+training-space worlds rises round by round; on the development worlds the in-distribution protocols gain most (picking
+P0, P1, P3, P4, P5, P7, P10; pushing P5, P7, P10). The gate (PR) is unchanged.
