@@ -214,10 +214,16 @@ class Episode:
     held: int                 # how many steps it stayed 3 cm up
     strength: float = 1.0     # how strongly it was written: surprise and arousal (McGaugh 2004)
     source: str = ""
+    carry: float = -1.0       # (practice, OBS 5.265) how far the try carried its task: the fractional success at the
+                              # end; -1 for a lift felt in play, where nothing was carried
 
     def valence(self):
-        """How the episode felt: higher and longer held is better (the gut feeling it brings when recalled)."""
-        return float(min(self.rise / 0.10, 1.0) * 0.5 + min(self.held / 60.0, 1.0) * 0.5)
+        """How the episode felt: higher and longer held is better (the gut feeling it brings when recalled); for a
+        try practised in a task, half of it is how far the try carried the task (a grip is what it did, not only
+        how it lifted)."""
+        lift = float(min(self.rise / 0.10, 1.0) * 0.5 + min(self.held / 60.0, 1.0) * 0.5)
+        carry = getattr(self, "carry", -1.0)                     # (episodes saved before have none)
+        return lift if carry < 0 else 0.5 * lift + 0.5 * float(carry)
 
     def essence(self):
         """The fingers that make the grip: the touching fingers with an opposite partner. Across MU's felt lifts the

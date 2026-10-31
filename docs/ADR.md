@@ -2362,3 +2362,27 @@ is valued by: how it carried, not only how it lifted (play that carries, or imag
 **ADR-E80, addendum (2026-10-31, OBS 5.258):** imagination runs 150 steps (`--H 150`), through the lift and the carry,
 so a grip is judged by how the block is carried, not only how it is lifted: picking +0.027 (the weak lives most), pushing
 +0.010. Life 0 lost (−0.100); how far imagination should run, and why the strongest life lost, is the next question.
+
+## ADR-E81 — MU practises what it fails at, in its own memory, as IDEA.md's mind would (2026-10-31; proposed, tested in OBS 5.265)
+
+**Context:** OBS 5.250–5.264. MU's remaining losses on CausalWorld are motor skills it never practised: heavier blocks
+never brought to their goal, blocks placed but left turned. Its memory of grips holds only play's lifts, valued by how
+they lifted (play never carried), and stays frozen after play; a failure makes MU think again but never teaches it.
+Its world model's members share a blind spot (light grips under load) that no caution can see; only new experience can
+fill it. "If it is intelligent it should be able to do everything" (Dawit, 2026-10-31): not know everything, but learn
+what it cannot yet do.
+
+**Decision, in IDEA.md's terms:**
+1. **Felt memory, written once** (IDEA.md: "felt memory ... re-learned at once"; ADR-E49's one-shot memory): after its
+   life, MU practises, and every try becomes one felt episode in its memory of grips, valued by what it did: half how it
+   lifted, half how far it carried its task. A grip is what it does to the body and the task, not only how high it rose.
+2. **Emotion steers** (IDEA.md: "frustration as the temperature of thought (the MU jump when stuck)"): a world where the
+   try fell short is tried again, the same block and goal; frustration raises the temperature of thought at each retry,
+   so further analogies come up and grips are varied more. What is practised is what MU itself fails at; nothing names it.
+3. **Arousal gates writing** (McGaugh 2004; IDEA.md's neuromodulation): a try that surprised imagination is written
+   more strongly.
+4. **No weight changes, no reward function, no policy gradient** (IDEA.md): the world and hand models, the stories and
+   the gut stay the life's own; only felt memory grows. Practice happens in the life, in the training space only (P10
+   within space A, seeds never a test's); tests stay frozen, the lockbox untouched.
+5. **Next, by the same rule:** what fails beyond grips (an in-hand turn; the Sawyer's holds) is practised the same way,
+   and two compared successes become a schema (IDEA.md's isomorphic thinking).

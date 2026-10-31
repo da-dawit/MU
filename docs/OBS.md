@@ -11397,3 +11397,20 @@ all five lives (tags PFPX, PFQX; `results/cw5_far_rich_all`), to read where it s
 - **So the two levers left are learned skills, not rules:** a grip that holds heavy blocks (play with heavier loads,
   grips valued by how they carry) and an accurate in-hand turn (the light grip can now turn a block, coarsely,
   OBS 5.258's diagnosis). Then the final declared run (ADR-E78).
+
+### 5.265 Pre-registered: practice what fails (ADR-E81) (2026-10-31, on the Mac; written before the run)
+
+**The change** (`scripts/cw_practice5.py`; `cw_think.Episode.valence`: a lift felt in play valued exactly as before;
+`scripts/check_cw_practice.py` a–d; every CW check unchanged): after its life each of OBS 5.219's designed-clip children
+(P_s0–4) practises picking and pushing, 4 rounds of 32 worlds each (P10 within space A, half with the robot's default
+body; seeds from 8,000,000 + 10,000 s), with ADR-E80's body and `--H 150`. A world whose try ended below 0.9 is tried
+again (up to 3 times; frustration's temperature 0.25 a retry); every try with a lift is written once into the memory of
+grips (the grip it ended with; its rise, hold and how far it carried; strength 1 + its surprise to imagination, at most
+2). Models, stories and gut frozen.
+**The test** (development worlds, five lives, pushing and picking, one machine): P_practised (the practised memory)
+against P_far (the life's own memory), both ADR-E80's body with `--H 150`.
+**Gate PR:** picking above P_far, paired CI above zero, better in at least 3 of 5 lives; pushing not below −0.01.
+**Predictions:** picking +0.03 or more, most where blocks are heavy (P1, P2, P4, P7); life 0's first-plan squeeze back
+above 1 cm (its 0.30–0.33 cm lifts now valued by what they carried); pushing at or above. If memory alone cannot carry
+it (imagination's blind spot stays), the next step is the world model learning from practice too, which IDEA.md allows
+in the life, not at test.
