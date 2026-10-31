@@ -126,6 +126,18 @@ def rich_row(mind, ob, ph, fs):
                              for f in ("face", "lat", "hfrac", "use")]], 1)
 
 
+def gif_frame(fr, title, fs, phase, depth):
+    """CW_GIF_DIR (pictures only): a rendered frame with its caption: the arm, protocol, world and time, the fractional
+    success, the controller's phase and the squeeze."""
+    from PIL import Image, ImageDraw, ImageFont
+    im = Image.fromarray(fr); d = ImageDraw.Draw(im, "RGBA"); f = ImageFont.load_default(); w = im.size[0]
+    d.rectangle([0, 0, w, 30], fill=(255, 255, 255, 215)); d.text((6, 4), title, fill=(10, 10, 10), font=f)
+    col = (30, 150, 90) if fs > 0.9 else (150, 120, 40) if fs > 0.3 else (90, 90, 90)
+    d.text((6, 17), f"success {fs:.2f}  {TK.PHASES[int(phase)] if 0 <= int(phase) < len(TK.PHASES) else ''}  "
+                    f"squeeze {100 * depth:.1f} cm", fill=col, font=f)
+    return im
+
+
 def still_of(ob):
     """Each world's block size, goal place, goal size and goal yaw (CW_STEP_LOG=2)."""
     b, g = ob["movable"][:, 0], ob["goal"][:, 0]
@@ -215,6 +227,8 @@ def main():
                               rng=np.random.default_rng(0), hold_i=hold_i, tilt_grip=tilt_grip)
         mind.reset(ob)
         fs = np.zeros(a.final); n_calls = 0
+        gif_dir = os.environ.get("CW_GIF_DIR"); gif_every = int(os.environ.get("CW_GIF_EVERY", "3"))   # (pictures only)
+        gif = [[] for _ in range(a.final)] if gif_dir else None
         slog = os.environ.get("CW_STEP_LOG", "0")      # (a diagnosis only, OBS 5.243; 2: the hand and the plan too)
         steplog = [] if slog in ("1", "2") else None; statics = None
         for t in range(a.ep):
@@ -228,6 +242,13 @@ def main():
                 continue
             O, _, _, I = pool.step(mind.act(ob)); ob = objects(O, lay)
             fs = np.array([i_.get("fractional_success", 0.0) for i_ in I], float)
+            if gif is not None and (t % gif_every == 0 or t == a.ep - 1):         # (CW_GIF_DIR: every world's frame)
+                from cw_rollouts import frames_of
+                ph_ = np.asarray(mind.phase.cpu() if hasattr(mind.phase, "cpu") else mind.phase, float)
+                dp_ = mind.plan.depth.cpu().numpy() if getattr(mind, "plan", None) is not None else np.zeros(a.final)
+                for w_, fr in enumerate(frames_of(pool)):
+                    gif[w_].append(gif_frame(fr, f"{a.tag.strip('_')} {pr} world {w_} t {t * 0.04:.1f}s", float(fs[w_]),
+                                             ph_[w_], float(dp_[w_])))
             if steplog is not None and len(ob["movable"][0]) and len(ob["goal"][0]):   # each step, each world: the
                 ph = np.asarray(mind.phase.cpu() if hasattr(mind.phase, "cpu") else mind.phase, float)   # phase, the
                 d = np.linalg.norm(ob["movable"][:, 0, 3:6] - ob["goal"][:, 0, 3:6], axis=-1)   # success, the block's
@@ -236,6 +257,13 @@ def main():
                     steplog.append(rich_row(mind, ob, ph, fs).round(4).tolist())
                 else:
                     steplog.append(np.stack([ph, fs, ob["movable"][:, 0, 5], d], 1).round(4).tolist())   # height, distance
+        if gif is not None:                         # (CW_GIF_DIR) one GIF per world, its last frame as a picture
+            os.makedirs(gif_dir, exist_ok=True)
+            for w_, frames in enumerate(gif):
+                if frames:
+                    path = os.path.join(gif_dir, f"{a.task}{a.tag}_{pr}_w{w_}.gif")
+                    frames[0].save(path, save_all=True, append_images=frames[1:], duration=80, loop=0, optimize=True)
+                    frames[-1].save(path.replace(".gif", "_end.png"))
         ev = Counter(e for w in range(a.final) for e in mind.events[w])
         res[pr] = dict(last=[float(x) for x in fs], first_try=[float(x) for x in mind.first_try],
                        lifted=[bool(x) for x in mind.lifted_once], attempts=[int(x) for x in mind.attempts],
