@@ -27,7 +27,7 @@ def side_by_side(a, b, gap=6):
 def main():
     da, ta, db, tb, out = sys.argv[1:6]
     os.makedirs(out, exist_ok=True); n = 0
-    for fa in sorted(glob.glob(os.path.join(da, f"*_{ta}_P*_w*.gif"))):
+    for fa in sorted(glob.glob(os.path.join(da, f"*_{ta}_*_w*.gif"))):
         m = re.match(rf"(.+)_{ta}(_s\d+)?_(P\d+)_w(\d+)\.gif$", os.path.basename(fa))   # (the life, if named)
         if not m:
             continue
