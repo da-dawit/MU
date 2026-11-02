@@ -11577,3 +11577,34 @@ failure; it did not cause it. `MU_GRIP_SLIDE` stays off, and the pre-registered 
   right way in 68% of worlds.
 - **So** a turn of more than about 25° needs a regrasp, or a grasp chosen for the end pose (Rosenbaum's end-state
   comfort). A faster or longer rule will not do it: the hand's reach is the limit.
+
+**Correction to 5.266's addendum (2026-11-02, the same day, before any further test):** the hand's reach is *not* the
+limit. On the same 20 worlds (life 0, P10), the turn's lead was set to 0.05, 0.15 and 0.30 rad a step (`MU_TURN_STEP`,
+a diagnosis switch; `results/box_f/cw5_turndiag`, tags TDX, TDX15, TDX30).
+
+| lead a step | picking: need turned (right way) | pushing: need turned (right way) | pushing P10 mean (full success) | picking P10 mean (full) |
+|---|---|---|---|---|
+| no turn (PFB, life 0) | – | – | 0.557 (20%) | 0.525 (35%) |
+| 0.05 rad | 17% (85%) | 41% (68%) | 0.655 (35%) | 0.452 (45%) |
+| 0.15 | 60% (92%) | 73% (79%) | 0.700 (45%) | 0.512 (45%) |
+| 0.30 | 86% (100%) | 81% (95%) | 0.779 (55%) | 0.448 (35%) |
+
+- **What stopped the tips:** a turn led them only 0.05 rad a step, 1.6 mm at the block's side; a carry leads them 1 cm.
+  Their controller needs a lead to push against the squeeze, so they stalled.
+- **Pushing gains:** at 0.30, +0.222 on P10 for life 0 (better in 12 worlds, worse in 6).
+- **Picking does not gain.** A held block squared exactly to its goal covers it only when placed exactly (OBS 5.236).
+  A few held blocks also changed plan.
+
+### 5.269 Pre-registered: the turn leads as a carry does (MU_TURN=2, MU_TURN_LEAD=1), on the practised memory (2026-11-02, on the Mac; written before the run)
+
+**The change** (`MU_TURN_LEAD=1` with `MU_TURN=2`, `cw_think.controller`; off by default and identical off:
+`check_cw_turn` a–i, every CW check, and `check_cw5_motor` 7/7 also with it on): the turn leads the gripping tips round
+the block as far as a carry's move leads them across. That is the carry's lead (`c_s`, 1 cm a step, scaled by
+emotion's speed) over the tips' distance from the block's centre, about 0.24 rad for picking's cube. No new constant
+is set. It acts in imagination as in the body, and `MU_TURN=2` still lowers a carried block after 20 steps however it
+is turned.
+**The test** (box F, development worlds, five lives, both tasks): P_turn (tag PPT) against P_practised (PPR, the same
+without the turn, on this machine). P_turn uses the practised memory, ADR-E80's body, `--H 150`, `MU_TURN=2` and
+`MU_TURN_LEAD=1`, with every step logged.
+**Gate TL:** pushing above P_practised, paired CI above zero, better in at least 4 of 5 lives; picking not below −0.01.
+**Predictions:** pushing +0.03 or more (P10 +0.10 or more, P11 +0.05 or more); picking within ±0.02.

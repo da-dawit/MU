@@ -44,8 +44,9 @@ Measured as pre-registered (`docs/OBS.md` 5.218–5.219, 5.232, 5.242–5.266):
   Picking gains most on the protocols MU trained for (P0–P5, P7: +0.11 to +0.17), where the published agents had been
   ahead.
 - **Not yet mastered:** on fresh training-space worlds MU succeeds in 54% of picking and 41% of pushing after
-  practice. Pushing's remaining misses there are blocks placed but turned. Its fingers turn a held block only about
-  25°, so larger turns need a regrasp, which comes next (`docs/OBS.md` 5.266).
+  practice. Pushing's remaining misses there are blocks placed but turned. Its fingers turned a held block only part
+  of the way because the turn led them too gently; a turn that leads them as a carry does is under test (`docs/OBS.md`
+  5.266, 5.269).
 - **With grips MU learns itself,** the body's grip control adds +0.105 on pushing and +0.092 on picking. On a fresh
   lockbox, pushing reaches 0.716, level with SAC (`docs/OBS.md` 5.247, 5.249).
 - **An earlier number withdrawn:** 0.892 on pushing came from an earlier mind whose play saw the held-out physics and

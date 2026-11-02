@@ -45,7 +45,10 @@ COUPLE = float(os.environ.get("MU3_COUPLE", "0.5"))  # how much the squeeze grow
 TURN = int(os.environ.get("MU_TURN", "0") or 0)   # a goal is a pose: a carried block is turned to the goal's yaw
                                               # (1: OBS 5.234, a subgoal met only once turned; 2: OBS 5.235, turned
                                               # while carried, met by its place). 0: carried to its place only
-TURN_STEP = 0.05       # the most a held block is turned in one control step (rad)
+TURN_STEP = float(os.environ.get("MU_TURN_STEP", "0.05") or 0.05)   # the most a held block is turned in one control
+                       # step (rad; MU_TURN_STEP only for OBS 5.266's turn diagnosis)
+TURN_LEAD = os.environ.get("MU_TURN_LEAD", "0") == "1"   # OBS 5.269: instead, the turn leads the gripping tips round
+                       # the block as far as a carry's move leads them across (the carry's lead over their reach)
 TURN_TOL = math.radians(4.0)   # turned near enough to look as the goal does (its symmetry counted)
 TURN_WAIT = 60         # control steps of carrying, after which it is lowered however it is turned
 TURN_WAIT2 = 20        # (MU_TURN=2: a 45-degree turn takes 16 steps)
@@ -555,10 +558,17 @@ def controller(phase, n_in, plan, blk, tips, home, rest_z, stall=None, speed=Non
     nxt = torch.where(li & (c[:, 2] >= hz - 0.005), torch.full_like(phase, CARRY), nxt)
     ca = phase == CARRY
     left = turn_left(plan.yaw, yaw_of(blk[:, Q]), plan.sym) if TURN else None       # still to turn (a goal is a pose)
+    dth = None
+    if TURN and TURN_LEAD:                          # (OBS 5.269) the turn's arc at the gripping tips leads them as far
+        u = use.to(tips.dtype)                      # as a carry's move does (c_s): c_s / r a step, r their reach
+        r = ((tips[..., 0:2] - c[:, None, 0:2]).norm(dim=-1) * u).sum(-1) / u.sum(-1).clamp(min=1.0)
+        cap = (c_s if torch.is_tensor(c_s) else torch.full_like(r, c_s)) / r.clamp(min=0.02)
+        dth = torch.maximum(torch.minimum(left, cap), -cap)
+    elif TURN:
+        dth = torch.clamp(left, -TURN_STEP, TURN_STEP)
     push = 1.0 if (not NUDGE or stall is None) else (1.0 + NUDGE * stall.float())[:, None]   # grows while it will
     target = torch.where(ca[:, None, None], held(_clip(gap_goal[:, 0:2] * push, c_xy),        # not slide (MU_NUDGE)
-                                                 torch.clamp(_clip(hz - c[:, 2], c_s) + hold, max=STEP),
-                                                 torch.clamp(left, -TURN_STEP, TURN_STEP) if TURN else None), target)
+                                                 torch.clamp(_clip(hz - c[:, 2], c_s) + hold, max=STEP), dth), target)
     gxy = gap_goal[:, 0:2].norm(dim=-1)
     there = (gxy < 0.012) | ((gxy < 0.03) & (n_in >= 25))
     if PLACE:                                                                       # where the goal is, then down

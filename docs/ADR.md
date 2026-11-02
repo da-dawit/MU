@@ -2393,9 +2393,9 @@ what it cannot yet do.
 
 That puts picking at 0.643 and pushing at 0.878. On fresh training-space worlds, practice raised picking's mastery
 from 0.37 to 0.54 and left pushing's at 0.40, so nothing is mastered yet. Pushing's training-space misses are blocks
-placed but turned, and memory of grips cannot fix those. The hand's reach is the limit (OBS 5.266's addendum: the
-tips get only about 25° round a held block), so item 5's in-hand turn needs a regrasp, or a grasp chosen for the end
-pose, before practice can teach it.
+placed but turned, and memory of grips cannot fix those. The fingers turned a held block only part of the way
+because the turn led them too gently (0.05 rad a step), not because of the hand's reach. A turn that leads them as a
+carry does turns it 80–86% of the way (OBS 5.266's corrected addendum), and is under test (OBS 5.269).
 
 Follow-ups are pre-registered:
 - OBS 5.267: practice for the learned-grip children;

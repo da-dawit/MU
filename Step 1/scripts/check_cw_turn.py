@@ -10,7 +10,9 @@ d. carried to its place, the block is lowered only once turned (or after TURN_WA
 e. a subgoal at its place but turned wrong is not met with the turn, and is without it;
 f. the felt progress counts the turn still to make;
 g. MU_TURN=2 (OBS 5.235): turned as with 1, lowered after TURN_WAIT2 steps however it is turned;
-h. MU_TURN=2: a subgoal at its place is met, however it is turned (a placed block is not taken up again).
+h. MU_TURN=2: a subgoal at its place is met, however it is turned (a placed block is not taken up again);
+i. MU_TURN_LEAD=1 (OBS 5.269): the gripping fingers go round by the carry's lead over their reach (c_s / r) when more
+   is left to turn, by what is left when less; the third stays; off, as b.
 """
 import importlib
 import math
@@ -110,5 +112,17 @@ print(f"g. MU_TURN=2: turned as with 1 ({np.allclose(t4, t3)}), lowered after TU
 met2 = two.subgoals(mov, goals, np.zeros((0, 16)))
 h_ok = met2 == []
 print(f"h. MU_TURN=2: at its place, turned 30 degrees wrong, the subgoal is met by its place ({len(met2)} left): {h_ok}"); ok &= h_ok
+os.environ["MU_TURN_LEAD"] = "1"; lead = think(2); lead_on = lead.TURN_LEAD       # (reloading changes the module itself)
+t5, _, _ = run(lead, scene(lead, goal_yaw=math.radians(30)))
+t6, _, _ = run(lead, scene(lead, goal_yaw=math.radians(2)))
+want = (lead.STEP / 2) / (0.065 / 2 + lead.TIP_R)
+turned5 = [math.remainder(ang(t5[i, :2]) - ang(t2[i, :2]), 2 * math.pi) for i in (0, 1)]
+turned6 = [math.remainder(ang(t6[i, :2]) - ang(t2[i, :2]), 2 * math.pi) for i in (0, 1)]
+os.environ["MU_TURN_LEAD"] = "0"; plain = think(2)
+t7, _, _ = run(plain, scene(plain, goal_yaw=math.radians(30)))
+i_ok = (lead_on is True and all(abs(d - want) < 1e-4 for d in turned5) and np.allclose(t5[2], t2[2])
+        and all(abs(d - math.radians(2)) < 1e-4 for d in turned6) and plain.TURN_LEAD is False and np.allclose(t7, t3))
+print(f"i. MU_TURN_LEAD: round by {math.degrees(turned5[0]):.2f} degrees (the carry's lead over the reach: "
+      f"{math.degrees(want):.2f}), by {math.degrees(turned6[0]):.2f} when 2 are left; off as b: {i_ok}"); ok &= i_ok
 print("ALL PASS" if ok else "FAILED")
 sys.exit(0 if ok else 1)
