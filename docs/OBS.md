@@ -11608,3 +11608,32 @@ without the turn, on this machine). P_turn uses the practised memory, ADR-E80's 
 `MU_TURN_LEAD=1`, with every step logged.
 **Gate TL:** pushing above P_practised, paired CI above zero, better in at least 4 of 5 lives; picking not below −0.01.
 **Predictions:** pushing +0.03 or more (P10 +0.10 or more, P11 +0.05 or more); picking within ±0.02.
+
+### 5.269 result: the turn that leads as a carry does helps turned goals and costs everywhere else (gate TL fails) (2026-11-02, box F)
+
+**Gate TL fails** (P_turn, PPT, against P_practised, PPR, box F):
+- **Pushing** −0.016 [−0.031, −0.001], lives resampled [−0.039, +0.003], better in 0 of 5 lives. It gains where
+  goals are turned: P10 +0.08 [+0.00, +0.16], P11 +0.07 [+0.00, +0.13]. It loses where they are not: P6 −0.14, P9
+  −0.06, P3 −0.05, P0 and P1 −0.03.
+- **Picking** −0.024 [−0.038, −0.010], better in 0 of 5, worse nearly everywhere: P0 −0.06, P1 −0.04, P5 −0.04, and
+  P10 −0.07 even where goals are turned.
+- **Predictions:**
+  - pushing +0.03 fails;
+  - P10 +0.10 fails at +0.08;
+  - P11 +0.05 holds (+0.07);
+  - picking within ±0.02 fails (−0.024).
+
+**Why** (as OBS 5.236 found for the gentler turn):
+- **Unturned goals.** Where the goal is not turned (P0–P9), MU's blocks end about 10° off square. Under the benchmark's
+  axis-aligned overlap a block's wider box then covers its goal even a few millimetres off centre. Squared to the goal
+  by the turn, it covers it only when placed exactly.
+- **Picking.** Twisting a block held in the air disturbs the hold even where the goal is turned (P10).
+- **Life 0 versus five lives.** Life 0's P10 gain in the diagnosis (+0.22) was one life's 20 worlds; over five lives
+  P10 gains +0.08.
+
+**Decision:** `MU_TURN` stays off. A turn worth adopting would have to:
+- act only where the goal is visibly turned, judged by the block's own geometry (its corners as near as a placed
+  block's centre must be), not by the benchmark's score;
+- leave a block held in the air alone.
+
+That needs its own pre-registration and test.
