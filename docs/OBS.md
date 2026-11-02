@@ -11906,3 +11906,34 @@ P_holdon (PHO) against P_practised (PPR):
 Gate HO (at or above zero, lower bound above −0.01; pushing not below −0.01) passes. The predicted +0.01 to +0.02 fails.
 The 4% of worlds where a raised block was let go recover little: the block was usually already failing. Not adopted
 alone. It can join a later bundle once its no-harm check on pick-and-place and stacking2 is run.
+
+### 5.275 Pre-registered: what was practised in a task is recalled in that task (MU_RECALL_TASK) (2026-11-02, on the Mac; written before the run)
+
+**Why:**
+- OBS 5.267's addendum: the learned-grip children lose pushing after practice because grips practised for picking
+  (written strongly) are recalled for pushing. Memory is recalled by block size alone, whatever the task.
+- OBS 5.272, still running: practice in picking and pushing costs pick-and-place in 4 of 5 lives so far (life 0's P0:
+  0.703 without, 0.000 with).
+- Memory is recalled best in the context it was laid down in (encoding specificity; Tulving & Thomson 1973).
+
+**The change** (`MU_RECALL_TASK=1`, `cw_think.Episode.practised_in` and `Memory.recall`, the task passed by the designed
+and learned-grip minds and the gut; off by default and identical off: `scripts/check_cw_recall.py` a–d, every CW check,
+`check_cw5_motor` 7/7 and `check_cw5_gut` 9/9 also with it on):
+- a try practised in a task is recalled only in that task;
+- lifts felt in play are recalled in every task, as before practice;
+- a mind that does not know its task recalls as before.
+
+**The test** (box F, development worlds, five lives, paired by world on this machine, ADR-E82's suite):
+- designed-clip children, P_recall (tag PRT: practised memory, ADR-E80's body, `--H 150`, `MU_RECALL_TASK=1`):
+  - on picking and pushing against P_practised (PPR);
+  - on pick-and-place against P_practised (XPR, OBS 5.272);
+- learned-grip children, PL_recall (tag PLRT: their practised memory, their body with `MU_GRIP_PARTS=2`), on pushing
+  and picking against PL_practised (PLPR).
+
+**Gate RT:** the learned-grip children's pushing above PL_practised, paired CI above zero; and no other comparison
+below −0.01 (P picking, P pushing, P pick-and-place, PL picking).
+**Predictions:**
+- PL pushing +0.03 or more (back to PL_far's 0.785);
+- P picking within ±0.01 (pushing's tries were seldom recalled there);
+- P pushing within −0.01 to +0.01, the one risk: picking's tries may have helped it;
+- P pick-and-place above P_practised by +0.05 or more (back toward P_far).

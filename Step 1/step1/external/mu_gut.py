@@ -219,7 +219,7 @@ class GutThinker(StoryThinker):
             return 0.0
         s = sg[0]; b = int(s["block"]); size = ob["movable"][w, b, 0:3]
         X = []
-        for ep in self.memory.recall(size, k=self.n_recall, temperature=self.temperature[w]):
+        for ep in self.memory.recall(size, k=self.n_recall, temperature=self.temperature[w], task=getattr(self, "task", None)):
             h = float(np.clip(ep.hfrac[ep.essence()].mean(), 0.2, 0.5))
             X.append(features(dict(hfrac=np.full(3, h), depth=ep.depth, rate=ep.rate), s, size, self.graph[w], b))
         if not X:

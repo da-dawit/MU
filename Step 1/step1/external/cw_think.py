@@ -83,6 +83,9 @@ CAUTION = float(os.environ.get("MU_CAUTION", "0") or 0)   # OBS 5.262: a grip wh
                        # disagree on is trusted less (score + CAUTION x their spread, m per m; 0: as before)
 SLIP_GAIN = float(os.environ.get("MU_SLIP_GAIN", "0") or 0)   # OBS 5.261: a slip or a sinking block raises the
                        # squeeze by this share of itself, at least 1 mm (0: by 1 mm, as before)
+RECALL_TASK = os.environ.get("MU_RECALL_TASK", "0") == "1"   # OBS 5.275: a try practised in a task is recalled only in
+                       # that task; felt lifts from play are recalled in every task, as before practice (encoding
+                       # specificity: Tulving & Thomson 1973). 0: every episode in every task, as before
 GRIP_MEMORY = os.environ.get("MU_GRIP_MEMORY", "0") == "1"   # OBS 5.256: the lightest squeeze that held and moved
                        # this block is its next grip's (sensorimotor memory of the same object)
 EFFORT = float(os.environ.get("MU_EFFORT", "0") or 0)   # OBS 5.255: the effort of a squeeze, weighed in imagination
@@ -261,6 +264,12 @@ class Episode:
         carry = getattr(self, "carry", -1.0)                     # (episodes saved before have none)
         return lift if carry < 0 else 0.5 * lift + 0.5 * float(carry)
 
+    def practised_in(self):
+        """The task a try was practised in (cw_practice5 writes its source 'practice <task> ...'), or None for a lift
+        felt in play."""
+        src = getattr(self, "source", "") or ""
+        return src.split(" ")[1] if src.startswith("practice ") and len(src.split(" ")) > 1 else None
+
     def essence(self):
         """The fingers that make the grip: the touching fingers with an opposite partner. Across MU's felt lifts the
         invariant relation is two fingers on opposite faces; a third finger is incidental, and squeezing with it
@@ -339,17 +348,22 @@ class Memory:
         for ep in eps:
             self.write(ep)
 
-    def recall(self, size, k=4, temperature=0.0):
+    def recall(self, size, k=4, temperature=0.0, task=None):
         """The k lift episodes most like a block of this size, by felt valence x similarity x write strength. At a
-        higher temperature (frustration), similarity matters less, so further analogies come up (Copycat)."""
-        if not self.episodes:
+        higher temperature (frustration), similarity matters less, so further analogies come up (Copycat). With
+        MU_RECALL_TASK and the task given, a try practised in another task is not recalled (OBS 5.275)."""
+        eps = self.episodes
+        if RECALL_TASK and task:
+            eps = [ep for ep in eps if (lambda t: t is None or t == task)(ep.practised_in() if hasattr(ep, "practised_in")
+                                                                           else None)]
+        if not eps:
             return []
         s = np.asarray(size, float)
         sim = np.array([math.exp(-np.abs(np.log(np.maximum(ep.size, 1e-3) / np.maximum(s, 1e-3))).sum()
-                                 / (0.15 * (1 + 4 * temperature))) for ep in self.episodes])
-        score = sim * np.array([0.25 + ep.valence() for ep in self.episodes]) * np.array([ep.strength for ep in self.episodes])
+                                 / (0.15 * (1 + 4 * temperature))) for ep in eps])
+        score = sim * np.array([0.25 + ep.valence() for ep in eps]) * np.array([ep.strength for ep in eps])
         order = np.argsort(-score)[:k]
-        return [self.episodes[i] for i in order]
+        return [eps[i] for i in order]
 
 
 # ------------------------------------------------------------- isomorphic mapping of a grip, and its geometry on a block
@@ -745,7 +759,8 @@ class Thinker:
             if not sg:
                 self.idle[w] = True; continue
             n_recall, n_vary, _ = self._tier(w)
-            s = sg[0]; eps = self.memory.recall(mov[w, s["block"], 0:3], k=n_recall, temperature=self.temperature[w])
+            s = sg[0]; eps = self.memory.recall(mov[w, s["block"], 0:3], k=n_recall, temperature=self.temperature[w],
+                                                task=getattr(self, "task", None))      # (MU_RECALL_TASK: its practice)
             if not eps:
                 self.idle[w] = True; continue
             for ep in eps:

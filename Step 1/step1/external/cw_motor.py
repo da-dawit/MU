@@ -496,7 +496,7 @@ class GripMind(GutMind, GripThinker):
             if st.valence >= MM.GOOD and "grip" in st.info:
                 remembered.append(dict(st.info["grip"], source=st.source))
         n_recall = self._tier(w)[0]                                   # play's felt lifts, mapped by structure
-        for ep in self.memory.recall(blk[0:3], k=n_recall, temperature=self.temperature[w]):
+        for ep in self.memory.recall(blk[0:3], k=n_recall, temperature=self.temperature[w], task=getattr(self, "task", None)):
             face, cost = TK.map_grip(ep, blk, self.home_np[w], others, walls=others)
             th = theta_of(face, blk, self.home_np[w], ep) if np.isfinite(cost) else None
             if th is not None:
