@@ -12048,3 +12048,13 @@ P_guide (PLG) against P_practised (PPR), picking, development worlds, box F:
   2. Lifting straight up removed the drift and won the heavy blocks, but cost far starts (OBS 5.273).
   3. Guiding the lift toward where the block is going keeps the win and drops the cost.
 - **Decision:** ADR-E84, adopted.
+
+### 5.272 result, stacking2: practice in other tasks helps it (gate NH holds there) (2026-11-02, box F)
+
+P_practised (XPR) against P_far (XPF), stacking2, development worlds, 11 protocols (CausalWorld's stacking2 has no P3),
+five lives:
+- **+0.030 [+0.010, +0.051]** (lives resampled [−0.002, +0.062]), better in 4 of 5 (0.192 → 0.222).
+- Most on P0 +0.12, P2 +0.13, P5 +0.10; least on P10 −0.08 [−0.16, +0.01].
+- **Gate NH:** holds on stacking2 and fails on pick-and-place (−0.028). Practised grips from picking and pushing help
+  stacking blocks and hurt carrying a block over a wall.
+- **Levels:** stacking2 0.19–0.22, above OBS 5.155's 0.090 (2026-10-19) and below the best published (0.330).

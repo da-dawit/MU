@@ -18,7 +18,7 @@ Predictions are written down before every run, and every result, pass or fail, i
 
 ### CausalWorld: above every published agent on both tasks, on worlds never seen
 
-Measured as pre-registered (`docs/OBS.md` 5.218–5.219, 5.232, 5.242–5.270):
+Measured as pre-registered (`docs/OBS.md` 5.218–5.219, 5.232, 5.242–5.277):
 - **The setup:** five lives, each with its own play in the training space only, its own models and a parent. Each
   declared measurement runs once, on a fresh lockbox of worlds never used before. The paper's numbers will come from
   one final declared run (ADR-E78); every earlier one is reported beside it.
@@ -45,6 +45,14 @@ Measured as pre-registered (`docs/OBS.md` 5.218–5.219, 5.232, 5.242–5.270):
   task. Nothing else changes (no weights, no reward). One session of 12 rounds is enough; a second adds nothing. The
   children that learned their own grips gain on picking (+0.036) but lose on pushing (−0.038), a cost being traced
   (`docs/OBS.md` 5.267–5.268).
+- **Lifting toward the goal** (ADR-E84; `docs/OBS.md` 5.271–5.276): every lift used to drift about 10 cm sideways
+  (one finger outpushing the other), so heavy blocks ran out of time. A lift toward a goal held in the air now guides
+  the block toward it: picking +0.044 [+0.026, +0.062] on the development worlds, 5 of 5 lives (0.643 → 0.687), heavy
+  blocks +0.20.
+- **The other two tasks, measured again** (development worlds, `docs/OBS.md` 5.272):
+  - pick-and-place 0.28, against the best published 0.751. The block twists in an over-squeezed grip and lands askew.
+  - stacking2 0.22, against the best published 0.330.
+  - Practice in picking and pushing helps stacking2 (+0.030) and costs pick-and-place (−0.028).
 - **Not yet mastered:** on fresh training-space worlds MU succeeds in 54% of picking and 41% of pushing after
   practice. Pushing's remaining misses there are blocks placed but turned. A turn that leads the fingers as a carry
   does turns a held block 80–86% of the way and gains on turned goals (P10 +0.08, P11 +0.07). It costs where goals
