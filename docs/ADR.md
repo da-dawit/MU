@@ -2468,3 +2468,38 @@ set down is unchanged (`MU_LIFT_GUIDE=1`, part of the body from now on, beside A
 +0.20; nothing else changes by construction (ADR-E82).
 **Still to do:** practice (ADR-E81) was done with the old lift. The practised memory is re-made with this body before
 the final declared run (ADR-E78).
+
+## ADR-E85 — Felt physics: MU feels what each object is like and acts on it (2026-11-02; proposed)
+
+**Context.** Dawit (2026-11-02): "what could we improve to make this intelligent guy intelligent as a human in
+manipulation and truly smart?" MU is strong at *what to do*: it plans, imagines, recalls, and generalizes to worlds it
+never saw. It is weak at *how its hand does it*, where people are effortlessly good (OBS 5.271–5.278):
+- **It cannot feel what an object is like.** Mass and friction are invisible to it, and its world model is blind to
+  them and fixed at test, so it acts alike on 20 g and 100 g.
+- **Its fingers go to positions; they do not regulate force.** The squeeze is a by-product of how far past a face it
+  aims. MU often *starts* hard: pick-and-place at 2.1–2.3 cm, though no fixed squeeze above about 1.5 cm holds
+  anything. Its reflexes can only make a hard grip harder.
+- **Practice fills a scrapbook, not a skill.** Whole tries are recalled by block size. It does not learn which part of
+  a grip mattered, nor when a memory applies (OBS 5.272, 5.275).
+- **No in-hand dexterity:** turning and re-gripping (OBS 5.266, 5.269).
+
+**The evidence that a better way exists in this body:**
+- The weight is felt within ten lift steps (r = −0.98, OBS 5.278).
+- A grip started light, with the reflexes adding squeeze as the block begins to slip, held up to 90 g every time. No
+  fixed squeeze held a block above 60 g (OBS 5.278's second probe).
+- A gentle lift held what a fast one dropped (OBS 5.271's third probe).
+
+**Decision (proposed), in stages, each pre-registered and checked on every benchmark (ADR-E82):**
+1. **Start light** (Johansson & Westling 1984: grip force is set from memory with a small margin, and slips correct
+   it). A grip starts at the lightest squeeze MU's memory has carried a block like this with, and the slip and sink
+   reflexes add what this block needs. OBS 5.279 first asks whether a task practising itself already teaches this.
+2. **Feel the weight, then act on it.** The block's rise in the lift's first steps, felt against how such blocks rose
+   before, sets the pace (gentle when heavy) and the reflexes' ceiling for this block. The weight is felt, not given.
+3. **Felt physics in imagination.** A perceived property of the object (a small latent its world model conditions on,
+   inferred online from the first moments of contact, as people perceive heaviness) lets imagination predict *this*
+   block. No weights change at test. This needs the world models retrained with the latent from play, which is in the
+   training space only.
+4. **Practice that builds a skill.** The gut (MU's learned felt value over grips, which already sees the scene's
+   structure) learns from every practised try, so what works generalizes across objects and transfers only where tasks
+   are alike.
+5. **In-hand skills learned in play:** turning and re-gripping, babbled and refined as grips are.
