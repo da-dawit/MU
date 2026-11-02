@@ -12072,3 +12072,28 @@ P_recall (PRT) on pick-and-place, development worlds, five lives:
 - **Gate RT has failed on the learned-grip children's pushing** (above). `MU_RECALL_TASK` is not adopted.
 - **The way forward,** as OBS 5.272 pre-registered: each task MU is tested on practises itself. Whether its recall
   should then be task-aware is a question for that combined test.
+
+### 5.277 result: holding a twisting block lighter helps pick-and-place a little (gate TE fails) (2026-11-02, box F)
+
+P_tilt (PTE) against P_practised, development worlds, five lives:
+
+| task | difference [95% CI] | lives better |
+|---|---|---|
+| **pick-and-place** (against XPR) | **+0.015 [−0.002, +0.030]** (lives resampled [−0.009, +0.044]) | 4 of 5 |
+| picking (against PPR) | +0.005 [−0.004, +0.014] | 3 of 5 |
+| pushing (against PPR) | −0.001 [−0.004, +0.001] | 2 of 5 |
+
+- **Gate TE fails:** pick-and-place's CI is not above zero. It is harmless elsewhere.
+- **The default world it was aimed at did not improve** (P0 −0.02): once friction has locked a block tilted, easing
+  the squeeze does not right it.
+- **Predictions:** pick-and-place +0.05 fails; picking and pushing within their bounds hold.
+- **Not adopted.** The tilt starts at the lift, with the squeeze at its cap, so the next attempt should keep the grip
+  from being squeezed that hard in the first place.
+
+**Box F, 2026-11-02, in all:**
+- **Declared:** practice on a fresh lockbox puts MU above every published agent on pushing and picking (OBS 5.270).
+- **Adopted:** practice (ADR-E81) and the guided lift (ADR-E84).
+- **Failed and off:** the slow-slide reflex, a second practice session, the turn's lead, lifting straight up, holding
+  on, task-aware recall, the tilt ease.
+- **Measured again:** pick-and-place 0.28 and stacking2 0.22, MU's weakest tasks.
+- **Diagnosed:** the grip window (light, gentle) and the drifting lift.
