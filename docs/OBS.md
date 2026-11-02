@@ -11843,3 +11843,18 @@ P_practised, 560 picking worlds).
     at 0.26.
   - "Hold on to what you hold" (frustration may warm the next thought but not open the hand on a raised block) is
     worth about +0.01–0.02 on picking, by this count.
+
+### 5.274 Pre-registered: hold on to what you hold (MU_HOLD_ON) (2026-11-02, on the Mac; written before the run)
+
+**The change** (`MU_HOLD_ON=1`, `cw_think.Thinker._feel`; off by default and identical off:
+`scripts/check_cw_holdon.py` a–c, every CW check, `check_cw5_motor` 7/7 and `check_cw5_gut` 9/9 also with it on):
+when frustration peaks while a raised block is being lifted or carried, MU does not let go of it to think again. It
+holds on, and frustration still warms its next thought. A block that never rose is thought about again as before.
+**Why** (OBS 5.271's addendum): a raised block's plan was given up in 4% of picking's worlds, and the block fell every
+time. A person does not open the hand on what they hold in order to think.
+**The test** (box F, development worlds, five lives): P_holdon (tag PHO: the practised memory, ADR-E80's body,
+`--H 150`, `MU_HOLD_ON=1`), on picking and pushing against P_practised (PPR). Pick-and-place and stacking2 are added
+only if the gate passes on these two, as the no-harm check before adoption.
+**Gate HO** (a small fix, judged by non-inferiority with a positive point estimate): on picking, P_holdon − P_practised
+at or above zero, with its CI's lower bound above −0.01; pushing not below −0.01.
+**Predictions:** picking +0.01 to +0.02; no raised block let go while carrying; pushing within ±0.005.

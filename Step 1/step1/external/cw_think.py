@@ -74,6 +74,9 @@ SLIDE_TOL = 0.004      # felt too: the block's height in the grip this far (m) b
 LIFT_STRAIGHT = os.environ.get("MU_LIFT_STRAIGHT", "0") == "1"   # OBS 5.273: a lift goes straight up: the gripping
                        # fingers bring a block drifting across back over where its lift began, at most a lowering's
                        # step across a step (STEP / 4). 0: open across, as before (a lift drifted ~10 cm, OBS 5.271)
+HOLD_ON = os.environ.get("MU_HOLD_ON", "0") == "1"   # OBS 5.274: a raised block (lifting or carried) is not let go
+                       # of to think again: frustration still warms the next thought, the hand holds on. 0: as before
+                       # (OBS 5.271: a raised block's plan given up fell every time, 4% of picking's worlds)
 STILL_TOL = 0.001      # held still is within this of its highest: only then is the grip eased; and a grip raised by
                        # a slip or a sink is not eased below it again
 CAUTION = float(os.environ.get("MU_CAUTION", "0") or 0)   # OBS 5.262: a grip whose outcome the world model's members
@@ -996,7 +999,8 @@ class Thinker:
             if self.stall[w] >= self.patience:                                                  # no progress: frustration
                 self.frustration[w] += 1; self.stall[w] = 0; self.events[w].append("stuck")
                 self.temperature[w] = min(1.0, 0.25 * self.frustration[w])                     # the temperature of thought
-                if self._may_rethink(w):
+                raised = HOLD_ON and self.rose[w] and p in (LIFT, CARRY)                        # (OBS 5.274)
+                if self._may_rethink(w) and not raised:
                     ph[w] = DONE                                                                 # think again
                 else:
                     self.events[w].append("persist")                                             # or hold on
