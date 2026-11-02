@@ -2403,3 +2403,32 @@ Follow-ups:
 - OBS 5.268: a second session adds nothing, so one session of 12 rounds is enough.
 
 A body change tested beside it, the slow-slide reflex (OBS 5.266), failed and stays off.
+
+## ADR-E82 — Every change to MU is checked on every benchmark before it is adopted (2026-11-02; proposed)
+
+**Context:** Dawit (2026-11-02): "if we fix another part of our idea to improve the best without jeopardizing its
+great and super intelligence, we should test the other benchmarks or tests too." Until now a change was judged on the
+tasks it was meant for. Three times today that hid or nearly hid a cost elsewhere:
+- Practice (ADR-E81) helps picking and pushing, but the learned-grip children lose on pushing (OBS 5.267), and the
+  first pick-and-place worlds look worse with the practised memory (OBS 5.272, running).
+- Pick-and-place and stacking2 were last measured on 2026-10-19 (OBS 5.155), so two weeks of changes were never checked
+  on them.
+- Meta-World's mind has a practice of its own (`mw_mind.practice`: one pass, no retries) that ADR-E81's idea has not
+  reached.
+
+**Decision:**
+1. **The regression suite.** A change is adopted only after it is measured on:
+   - CausalWorld's four tasks (pushing, picking, pick-and-place, stacking2), development worlds, five lives, paired by
+     world on one machine, for the designed-clip children (P) and, where the change can reach them, the learned-grip
+     children (PL);
+   - Meta-World's ML45 development split (ten lives), if the change touches what both minds share (an IDEA.md
+     principle ported to both, as practice would be);
+   - the understanding battery, if the change touches the world model, memory or imagination.
+2. **The rule.** The change's own gate as pre-registered, and no benchmark below −0.01 (paired). A cost anywhere is
+   reported beside the gain, and the change is reworked or narrowed, not adopted with the cost hidden.
+3. **Order, to save box time.** The cheap target tasks first (CausalWorld picking and pushing). The suite only for a
+   change that passes there, and before the next declared measurement.
+4. **The final declared run** (ADR-E78) measures every benchmark once, on fresh worlds and fresh goals, with the one
+   configuration. Earlier declared runs are reported beside it.
+5. **Ideas, not tasks.** A principle adopted in one mind (practise what fails) is ported to the other (Meta-World) and
+   tested there before the paper says MU has it.
