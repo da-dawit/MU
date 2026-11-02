@@ -12167,3 +12167,25 @@ step), the body alone.
   pace for this block, and in time becomes an input to imagination (a perceived property, inferred online; no weights
   change at test).
 - **With a gentle grip** (0.75 cm, 5 mm a step) the body held up to 90 g here, every world.
+
+**5.278's second probe: the body's holding with its reflexes off** (`probe_hold_fixed.json`; the squeeze fixed, no slip,
+sink or ease reflex; +0.15, 2.5 or 5 mm a step, two worlds each).
+
+| block | fixed 0.5–0.75 cm | 1.0 cm | 1.25 cm | 1.5 cm | 2.0 cm |
+|---|---|---|---|---|---|
+| 45 g | 0% | 50% | 100% | 100% | 0% |
+| 60 g | 0% | 0% | 0% | 50% | 0% |
+| 75, 90, 100 g | 0% | 0% | 0% | 0% | 0% |
+
+- **No fixed squeeze holds a heavy block.** With the reflexes on, a grip that starts at 0.75 cm held up to 90 g every
+  time (above). Starting light and adding squeeze as the block begins to slip works; it is how people control grip
+  (Johansson & Westling 1984). What fails is starting hard, which the reflexes can only make harder.
+- **Pick-and-place starts hard.** In P_far's logged worlds (life 0, P0/P1/P3), the first squeeze is 2.13–2.31 cm. It
+  is recalled from play's lifts, and no practice in this task has softened it. The reflexes reach the 2.5 cm cap
+  within 15–25 steps of the lift, and the block twists. The one world that started at 0.30 cm lifted for 160 steps and
+  failed differently.
+- **Picking, after practice, starts at 0.9–1.2 cm.** Practice taught lighter there (OBS 5.271's addendum).
+- **Two ways to the same principle, "start light, let the reflexes find the grip":**
+  - each task practising itself (OBS 5.279, running);
+  - or the body starting every grip at the lightest squeeze its memory says held a block like it (to be
+    pre-registered).
