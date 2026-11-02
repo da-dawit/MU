@@ -2397,8 +2397,9 @@ placed but turned, and memory of grips cannot fix those. The fingers turned a he
 because the turn led them too gently (0.05 rad a step), not because of the hand's reach. A turn that leads them as a
 carry does turns it 80–86% of the way (OBS 5.266's corrected addendum), and is under test (OBS 5.269).
 
-Follow-ups are pre-registered:
-- OBS 5.267: practice for the learned-grip children;
-- OBS 5.268: a second session.
+Follow-ups:
+- OBS 5.267: the learned-grip children gain on picking (+0.036, 5 of 5 lives) but lose on pushing (−0.038, gate
+  PRL fails). This is reported beside the headline family, and its cause is still to be found.
+- OBS 5.268: a second session adds nothing, so one session of 12 rounds is enough.
 
 A body change tested beside it, the slow-slide reflex (OBS 5.266), failed and stays off.

@@ -11665,3 +11665,26 @@ pushing and picking, 50 worlds a protocol, five lives, both on box F.
 - pushing above P_far by +0.04 or more (development: +0.067);
 - picking at or above PPO (0.614) and the oracle of nine (0.626);
 - pushing above the oracle (0.804) with its whole interval.
+
+### 5.267 result: the learned-grip children gain on picking and lose on pushing from practice (gate PRL fails) (2026-11-02, box F)
+
+PL_practised (PLPR) against PL_far (PLFB), development worlds, box F:
+
+| | PL_far | PL_practised | PLPR − PLFB [95% CI] | lives resampled | lives better |
+|---|---|---|---|---|---|
+| picking | 0.308 | 0.344 | +0.036 [+0.019, +0.053] | [+0.017, +0.055] | 5 of 5 |
+| pushing | 0.785 | 0.747 | **−0.038 [−0.058, −0.019]** | [−0.087, +0.029] | 1 of 5 |
+
+- **Gate PRL fails** on pushing (not below −0.01). Picking gains most on P3 +0.10 and P4 +0.12. Pushing loses most where
+  it had been surest: P0 −0.08, P1 −0.09, P2 −0.11, P5 −0.09. Life 0 gains (+0.084) and lives 1–4 lose (−0.033 to
+  −0.084).
+- **Predictions:** picking +0.04 fails narrowly (+0.036); pushing +0.03 fails.
+- **Mastery while practising** (`results/box_f/cw5_practice_pl`): picking 0.28 → 0.39 on fresh training-space worlds.
+- **What it means:**
+  - The designed-clip children (the headline family) gain on both tasks.
+  - The children that learned their grips gain on picking only.
+  - Their mind (`cw_motor.GripMind`) takes practised tries from memory into its motor gut's candidates, and on
+    pushing that costs. Why is not yet known: the next diagnosis compares the grips chosen with and without the
+    practised memory.
+  - ADR-E81 stays adopted for every life, and the learned-grip family's pushing loss is reported beside it, as the
+    two grip families are reported apart.
