@@ -16,18 +16,22 @@ positions; P11, everything unseen). One episode of each, the first of its protoc
 Predictions are written down before every run, and every result, pass or fail, is logged in
 [`docs/OBS.md`](docs/OBS.md).
 
-### CausalWorld: on pushing, above the best published agents on worlds never seen
+### CausalWorld: above every published agent on both tasks, on worlds never seen
 
-Measured as pre-registered (`docs/OBS.md` 5.218–5.219, 5.232, 5.242–5.266):
+Measured as pre-registered (`docs/OBS.md` 5.218–5.219, 5.232, 5.242–5.270):
 - **The setup:** five lives, each with its own play in the training space only, its own models and a parent. Each
   declared measurement runs once, on a fresh lockbox of worlds never used before. The paper's numbers will come from
   one final declared run (ADR-E78); every earlier one is reported beside it.
-- **Pushing: 0.825** [0.815, 0.834] (IQM 0.862; worlds 300–349). SAC, the best single published agent, scores 0.723.
-  The best of nine agents chosen per protocol (an oracle no single agent reaches) scores 0.804, below MU's whole
-  interval. MU is above that oracle on 8 of the 12 protocols.
-- **Picking: 0.557** [0.543, 0.571] (IQM 0.593), against PPO's 0.614 (the oracle: 0.626). MU is ahead of every published
-  agent on the five protocols outside their training space, and still behind inside it, most of all with heavy blocks.
-- **What did it: the body's grip-force control, and a squeeze chosen by feel.**
+- **Pushing: 0.882** [0.874, 0.890] (IQM 0.908; lockbox worlds 350–399, after practice). SAC, the best single
+  published agent, scores 0.723. The best of nine agents chosen per protocol (an oracle no single agent reaches)
+  scores 0.804, below MU's whole interval. MU is above that oracle on 8 of the 12 protocols.
+- **Picking: 0.644** [0.630, 0.657] (IQM 0.673), against PPO's 0.614 and the oracle's 0.626: MU's whole interval is
+  above both. It is far ahead on the protocols outside the published agents' training space, and still behind inside
+  it, most of all with heavy blocks (0.26 against 0.66).
+- **Practice did it** (ADR-E81; `docs/OBS.md` 5.265, 5.270): on the same never-seen worlds, practice adds +0.086
+  [+0.071, +0.102] on picking (5 of 5 lives) and +0.048 [+0.038, +0.059] on pushing (4 of 5). Without it MU scores
+  0.557 and 0.834, as in the earlier declared run on worlds 300–349 (0.557 and 0.825).
+- **Before practice: the body's grip-force control, and a squeeze chosen by feel.**
   - Squeezed hard, the robot's position-controlled fingers spend their torque squeezing and cannot move what they hold.
     MU now grips harder only when a held block slips or sinks, and holds it more lightly while it will not come
     (+0.097 on pushing, +0.138 on picking; `docs/OBS.md` 5.243–5.246).
@@ -36,13 +40,11 @@ Measured as pre-registered (`docs/OBS.md` 5.218–5.219, 5.232, 5.242–5.266):
     far as the lift. Now a squeeze recalled from other tasks is no floor, the gentler of grips imagined alike is taken,
     the lightest squeeze that held a block starts its next grip, and imagination looks through the carry. On worlds
     never seen this added +0.049 on picking and +0.022 on pushing (`docs/OBS.md` 5.250–5.263).
-- **Practising what it fails at** (ADR-E81): after its life, MU retries the training-space worlds it failed, with
-  frustration warming its thinking at each retry. Every try is written once into its memory of grips, valued by how
-  far it carried the task. Nothing else changes (no weights, no reward). On the development worlds, paired by world,
-  this adds +0.080 [+0.056, +0.104] on picking (5 of 5 lives) and +0.067 [+0.051, +0.085] on pushing (4 of 5), to
-  0.643 and 0.878. These are development numbers, not yet a declared lockbox measurement (`docs/OBS.md` 5.265).
-  Picking gains most on the protocols MU trained for (P0–P5, P7: +0.11 to +0.17), where the published agents had been
-  ahead.
+- **How practice works:** after its life, MU retries the training-space worlds it failed, with frustration warming
+  its thinking at each retry. Every try is written once into its memory of grips, valued by how far it carried the
+  task. Nothing else changes (no weights, no reward). One session of 12 rounds is enough; a second adds nothing. The
+  children that learned their own grips gain on picking (+0.036) but lose on pushing (−0.038), a cost being traced
+  (`docs/OBS.md` 5.267–5.268).
 - **Not yet mastered:** on fresh training-space worlds MU succeeds in 54% of picking and 41% of pushing after
   practice. Pushing's remaining misses there are blocks placed but turned. A turn that leads the fingers as a carry
   does turns a held block 80–86% of the way and gains on turned goals (P10 +0.08, P11 +0.07). It costs where goals

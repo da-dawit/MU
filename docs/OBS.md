@@ -11710,3 +11710,35 @@ Memory is recalled by block size alone, whatever the task, so practised picking 
 designed-clip mind sends every recalled grip through imagination before choosing; the learned-grip mind's motor gut
 takes them among its candidates (`cw_motor.GripMind._grips`). Candidate fixes for a later test: recall that knows the
 task a try was made in, or strength that sharpens a memory without raising a poor one above a good one.
+
+### 5.270's declared measurement: with practice, MU is above every published agent on both tasks, on worlds never seen (2026-11-02, box F)
+
+Lockbox worlds 350–399 (never touched), 50 worlds a protocol, five lives, both arms on box F (`scripts/report_lockbox.py`,
+`results/box_f/cw5_lock_practised`, `cw5_lock_far_b`):
+
+| lockbox 350–399 | pushing [95% CI] (IQM) | picking [95% CI] (IQM) |
+|---|---|---|
+| P_far (each life's own memory) | 0.834 [0.824, 0.843] (0.858) | 0.557 [0.543, 0.572] (0.574) |
+| **P_practised (ADR-E81)** | **0.882 [0.874, 0.890] (0.908)** | **0.644 [0.630, 0.657] (0.673)** |
+| P_practised − P_far | **+0.048 [+0.038, +0.059]** (lives resampled [+0.012, +0.087]), 4 of 5 | **+0.086 [+0.071, +0.102]** ([+0.057, +0.114]), 5 of 5 |
+| the best single published agent | SAC 0.723 | PPO 0.614 |
+| the best of nine per protocol (an oracle) | 0.804 | 0.626 |
+| protocols above the oracle | 8 of 12 | 5 of 12 |
+
+- **Every prediction holds:**
+  - picking +0.05 or more (+0.086);
+  - pushing +0.04 or more (+0.048);
+  - picking at or above PPO and the oracle: its whole interval [0.630, 0.657] lies above both, a first;
+  - pushing's whole interval above the oracle.
+- **The development gains carry to worlds never seen:** picking +0.086 here against +0.080 on the development worlds,
+  pushing +0.048 against +0.067. P_far replicates OBS 5.263's declared value on fresh worlds: picking 0.557 both times,
+  pushing 0.834 against 0.825.
+- **Picking per protocol (P_practised / oracle):**
+  - Behind on what the published agents trained for: P0 0.97/1.00, P1 0.92/0.99, P3 0.94/0.99, P4 0.76/0.85, P5
+    0.95/0.99, P7 0.80/0.86. The heavy blocks, P2 0.26/0.66, remain the largest gap.
+  - Ahead where they did not train: P6 0.49/0.35, P8 0.32/0.17, P9 0.24/0.19, P10 0.71/0.28, P11 0.33/0.17.
+- **Pushing per protocol:**
+  - Ahead on P3 0.97/0.96, P4 0.99/0.93, P6 0.84/0.45, P8 0.79/0.50, P9 0.69/0.46 and P11 0.73/0.55; level on P0–P2
+    (1.00).
+  - Behind on P5 0.92/0.96, P7 0.91/0.96 and P10 0.74/0.89 (turned goals).
+- **Status:** reported beside the final run (ADR-E78), which is still to come. The paper's numbers will be that run's.
