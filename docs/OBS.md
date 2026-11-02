@@ -12058,3 +12058,17 @@ five lives:
 - **Gate NH:** holds on stacking2 and fails on pick-and-place (−0.028). Practised grips from picking and pushing help
   stacking blocks and hurt carrying a block over a wall.
 - **Levels:** stacking2 0.19–0.22, above OBS 5.155's 0.090 (2026-10-19) and below the best published (0.330).
+
+### 5.275 result, pick-and-place: recalled in its own task, practice no longer costs it (2026-11-02, box F)
+
+P_recall (PRT) on pick-and-place, development worlds, five lives:
+- **Against P_practised (XPR): +0.028 [+0.003, +0.052]**, 3 of 5 lives; P0 +0.21, P5 +0.17.
+- **Against P_far (XPF): +0.000 on every protocol.** With no pick-and-place practice to recall, the mind recalls only
+  its play lifts, exactly as before practice.
+- **This confirms the cause:** picking's and pushing's practised grips, recalled for pick-and-place, cost it the
+  −0.028 of OBS 5.272. The prediction (+0.05 over P_practised) fails at +0.028.
+- **It cuts both ways:** the same cross-task recall helped stacking2 (+0.030, OBS 5.272), which task-aware recall
+  would also take away.
+- **Gate RT has failed on the learned-grip children's pushing** (above). `MU_RECALL_TASK` is not adopted.
+- **The way forward,** as OBS 5.272 pre-registered: each task MU is tested on practises itself. Whether its recall
+  should then be task-aware is a question for that combined test.
