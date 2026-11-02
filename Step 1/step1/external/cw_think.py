@@ -74,6 +74,9 @@ SLIDE_TOL = 0.004      # felt too: the block's height in the grip this far (m) b
 LIFT_STRAIGHT = os.environ.get("MU_LIFT_STRAIGHT", "0") == "1"   # OBS 5.273: a lift goes straight up: the gripping
                        # fingers bring a block drifting across back over where its lift began, at most a lowering's
                        # step across a step (STEP / 4). 0: open across, as before (a lift drifted ~10 cm, OBS 5.271)
+LIFT_GUIDE = os.environ.get("MU_LIFT_GUIDE", "0") == "1"   # OBS 5.276: a lift toward a goal held in the air (nothing
+                       # to clear) guides the block across toward the goal, at most STEP / 4 a step; a lift toward a
+                       # goal to be set down is left as before. 0: open across, as before
 HOLD_ON = os.environ.get("MU_HOLD_ON", "0") == "1"   # OBS 5.274: a raised block (lifting or carried) is not let go
                        # of to think again: frustration still warms the next thought, the hand holds on. 0: as before
                        # (OBS 5.271: a raised block's plan given up fell every time, 4% of picking's worlds)
@@ -895,6 +898,16 @@ class Thinker:
                 if int(self.phase[w]) in (LIFT, CARRY):
                     aim = support_point(bl[w], tp[w, f], self.home_np[w, f])
                     tg[w, f] = T(tp[w, f] + np.clip(aim - tp[w, f], -STEP, STEP))
+            tgt = tg.reshape(E, 9)
+        if LIFT_GUIDE:                                            # (OBS 5.276) a lift toward a goal in the air goes
+            ph_ = self.phase.cpu().numpy(); c_ = blk[:, POS].cpu().numpy()    # toward it across (nothing to clear)
+            use_ = self.plan.use.cpu().numpy(); rel_ = self.plan.release.cpu().numpy(); g_ = self.plan.goal.cpu().numpy()
+            tg = tgt.view(E, 3, 3).clone()
+            for w in range(E):
+                if int(ph_[w]) == LIFT and not self.idle[w] and not bool(rel_[w]):
+                    corr = T(straight_lift(g_[w, 0:2], c_[w, 0:2]))
+                    for f in np.flatnonzero(use_[w]):
+                        tg[w, f, 0:2] = tg[w, f, 0:2] + corr
             tgt = tg.reshape(E, 9)
         if LIFT_STRAIGHT and hasattr(self, "lift_xy"):           # (OBS 5.273) a lift goes straight up: the gripping
             ph_ = self.phase.cpu().numpy(); c_ = blk[:, POS].cpu().numpy()    # fingers bring a drifting block back
