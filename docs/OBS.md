@@ -11829,3 +11829,17 @@ arm), so every CausalWorld task is checked.
 - the lifts' drift across from about 10 cm to under 2 cm;
 - pick-and-place at or above P_practised (lifts over the wall);
 - pushing within ±0.01.
+
+**5.271's addendum: what the declared mind chooses, and when it lets go** (recorded only; box F's logged runs of
+P_practised, 560 picking worlds).
+- **At test the practised mind already chooses light, low grips.** The first squeeze is 0.94–1.16 cm (median per
+  protocol; 0.48–1.70), and the height sits at the clip's floor (+0.15). Its practised memory taught it this: in every
+  life, practised tries under 1.0 cm carried best (0.74–0.82, against 0.23–0.42 at 2 cm or more). It has never tried
+  lower than +0.15, because the variations are clipped there.
+- **On heavy blocks (P2), 0.37 against a ceiling near 0.55.** Masses are uniform over 45–100 g, and no grip of this
+  body holds a block above about 70 g. The rest is the slow, drifting lift (OBS 5.273 tests it) and letting go.
+- **Letting go to think again:**
+  - A raised block's plan was given up 21 times, in 20 worlds (4%), and the block fell every time. Those worlds ended
+    at 0.26.
+  - "Hold on to what you hold" (frustration may warm the next thought but not open the hand on a raised block) is
+    worth about +0.01–0.02 on picking, by this count.
