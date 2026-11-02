@@ -2432,3 +2432,26 @@ tasks it was meant for. Three times today that hid or nearly hid a cost elsewher
    configuration. Earlier declared runs are reported beside it.
 5. **Ideas, not tasks.** A principle adopted in one mind (practise what fails) is ported to the other (Meta-World) and
    tested there before the paper says MU has it.
+
+## ADR-E83 — Practise what fails in Meta-World's mind too (2026-11-02; proposed, to be tested under ADR-E82)
+
+**Context:** ADR-E81's idea (practise what fails, until mastered) won on CausalWorld (OBS 5.270: +0.086 picking and
++0.048 pushing on never-seen worlds). Meta-World's mind practises differently (`mw_mind.practice`): one pass of ten
+episodes on one goal for each training task, with no retries.
+- Searching wider when practice fell short of felt success (`aspiration`) did not help (OBS 5.165).
+- Retrying what failed was never tried.
+
+ADR-E82 says an idea adopted in one mind is ported to the other and tested before the paper says MU has it.
+**Decision (proposed):**
+1. **What is retried:** after the practice pass, each training task whose best felt reward fell short of what success
+   has felt like (`felt_success`, as now) is practised again on a fresh goal. Up to three times, while it still falls
+   short.
+2. **Frustration:** each retry raises frustration's temperature of thought, as in CausalWorld (0.25 a retry), and the
+   gut's marks of failed approaches stand. So a retry tries another way, and the MU jump comes sooner.
+3. **Memory:** every retried episode is written into memory and the gut once, as every practice episode is. Nothing
+   else changes: no weights, no reward function. The parent answers calls as in practice.
+4. **Fairness:** only ML45's training tasks, on goals never used in evaluation. Test tasks stay untouched.
+5. **Test:**
+   - ML45's development split, ten lives, against the same lives without retries, paired by goal. Gate: above it,
+     CI above zero, in at least 6 of 10 lives.
+   - Then ML45's test tasks only in the final declared run (ADR-E78), and CausalWorld unaffected (separate minds).
