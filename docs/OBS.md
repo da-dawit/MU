@@ -12143,3 +12143,27 @@ on all four tasks. Its baselines are today's configuration (practice in picking 
 - pick-and-place +0.03 or more over P_far;
 - stacking2 at or above XPR;
 - picking and pushing within ±0.01 of their baselines.
+
+### 5.278 result: the weight can be felt within ten steps of the lift (2026-11-02, box F; recorded only)
+
+`results/box_f/cw5_probe_hold/probe_hold_felt.json`: four worlds a mass, one light grip (0.75 cm at +0.15, 5 mm a
+step), the body alone.
+
+| mass | block's rise, first 5 lift steps | first 10 | held at the goal at the end |
+|---|---|---|---|
+| 20 g | 20.4 mm | 50.9 mm | 4 of 4 |
+| 45 g | 19.8 | 47.0 | 4 of 4 |
+| 60 g | 18.3 | 41.2 | 4 of 4 |
+| 75 g | 16.3 | 34.8 | 4 of 4 |
+| 90 g | 14.0 | 28.2 | 4 of 4 |
+| 100 g | 12.1 | 22.6 | 0 of 4 |
+
+- **The signal is there and early.** After ten lift steps, the block's rise, the fingertips' reached rise and their
+  shortfall against the command each correlate with mass at r = −0.98 to −0.99. The lift-off itself separates
+  20–45 g from 75–100 g within five steps.
+- **So MU can heft:** what a person feels in a quarter of a second, MU's body measures in its first ten control steps.
+  What it does not yet do is use it.
+- **Next, "felt physics":** the block's early rise, felt against how blocks like it rose before, sets the grip and the
+  pace for this block, and in time becomes an input to imagination (a perceived property, inferred online; no weights
+  change at test).
+- **With a gentle grip** (0.75 cm, 5 mm a step) the body held up to 90 g here, every world.
