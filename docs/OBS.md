@@ -11878,3 +11878,31 @@ at or above zero, with its CI's lower bound above −0.01; pushing not below −
 - **What could:** adapting within the episode to the weight felt as the block comes up, gentler and lighter when it
   is heavy. In people, grip and pace are set from the felt weight of the first lift (Johansson & Westling 1988). To be
   designed and pre-registered after OBS 5.273–5.274.
+
+### 5.273 result: lifting straight up wins heavy blocks and loses a little elsewhere (gate LS fails) (2026-11-02, box F)
+
+P_lift (PLS) against P_practised (PPR), development worlds, box F:
+- **Picking +0.007 [−0.012, +0.025]**, lives resampled [−0.026, +0.039], better in 3 of 5. Gate LS fails: the CI is
+  not above zero.
+  - Heavy blocks gain: **P2 +0.20 [+0.14, +0.27]** (0.32 → 0.52) and P1 (mass, space A) +0.06 [+0.02, +0.11], where
+    the diagnosis said lifts ran out of time.
+  - Small losses elsewhere: P11 −0.07 [−0.16, +0.01], P6 −0.03, P0, P3, P5, P7, P8, P9 −0.01 to −0.02.
+- **Pushing ±0.000:** its blocks are barely lifted.
+- **Predictions:**
+  - picking +0.02 overall fails;
+  - "most on the heavy protocols" holds for P2 and P1 but not P7, P8, P9 or P11;
+  - pushing within ±0.01 holds.
+  - Pick-and-place and stacking2 are still running.
+- **Not adopted.** The gain is where a lift is slow and heavy; elsewhere a correction that a light block does not need
+  costs a little. A lift straightened only once the block is felt heavy (its slow rise) would keep P2's gain. That
+  needs its own pre-registration.
+
+### 5.274 result: holding on is harmless and buys nothing measurable (gate HO passes non-inferiority) (2026-11-02, box F)
+
+P_holdon (PHO) against P_practised (PPR):
+- picking +0.001 [−0.007, +0.008] (lives resampled [−0.015, +0.017]), better in 2 of 5;
+- pushing +0.001 [−0.001, +0.004].
+
+Gate HO (at or above zero, lower bound above −0.01; pushing not below −0.01) passes. The predicted +0.01 to +0.02 fails.
+The 4% of worlds where a raised block was let go recover little: the block was usually already failing. Not adopted
+alone. It can join a later bundle once its no-harm check on pick-and-place and stacking2 is run.
