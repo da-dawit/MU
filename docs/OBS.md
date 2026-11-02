@@ -11974,3 +11974,20 @@ P_practised (XPR, practised in picking and pushing only) against P_far (XPF), pi
   ±0.01.
 - **Predictions:** PL pushing +0.03 fails; P picking within ±0.01 holds; P pushing within ±0.01 holds; P pick-and-place
   is still running.
+
+**5.271's fourth look: why pick-and-place fails** (P_far, life 0, P0/P1/P3, 3 worlds each, every step logged and a GIF
+each; `results/gifs_dx/PPX`, `results/box_f/cw5_dx_pp`):
+- **What happens** (P0 world 0, 0.78):
+  - The block is lifted with the squeeze already at its cap (2.5 cm) and twists in the grip, about 45°.
+  - It is carried over the wall tilted. Held tilted at the goal it scores 1.00, since a tilted cube's axis-aligned box
+    covers the goal's.
+  - Let go there, it lands askew and stays at 0.78. In other worlds it falls off the goal (0.00): P1 0.85/0.00/0.86,
+    P3 0.75/0.00/0.00.
+- **The tests' records agree:** 1,000–4,500 tilt events a protocol (about 100–200 a world) alongside hundreds of sinks
+  and eases.
+- **The common thread with picking:** in this body a harder squeeze twists the block. The first probe saw it at
+  2.5 cm, where even 20 g blocks tilted and failed. The slip and sink reflexes keep raising the squeeze, and the old
+  `tilt_grip` option even squeezed harder on a tilt.
+- **What to test next** (to be pre-registered): a block that tilts in the grip is held lighter, not harder. Grip-force
+  control keeps only a margin above slipping (Johansson & Westling 1984), and this body's fingers twist what they
+  over-squeeze.
