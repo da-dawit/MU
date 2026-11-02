@@ -11637,3 +11637,31 @@ without the turn, on this machine). P_turn uses the practised memory, ADR-E80's 
 - leave a block held in the air alone.
 
 That needs its own pre-registration and test.
+
+### 5.268 result: a second practice session adds nothing (gate PR2 fails) (2026-11-02, box F)
+
+P_practised2 (PPR2, 24 rounds a task in all) against P_practised (PPR, 12), development worlds, box F:
+- **Gate PR2 fails:** picking −0.009 [−0.028, +0.009], lives resampled [−0.041, +0.021], better in 2 of 5 lives;
+  pushing +0.002 [−0.009, +0.013], 1 of 5.
+- **Mastery stays flat** on fresh training-space worlds: picking 0.56 → 0.57 over the second session, pushing 0.39 →
+  0.33 (`results/box_f/cw5_practice2`).
+- **Predictions:**
+  - Session 2's first-round mastery near session 1's last holds (0.56 against 0.54).
+  - Picking +0.02 fails.
+- **So** one session of 12 rounds is where practice of the memory of grips saturates. What it cannot teach (the turn,
+  heavier blocks) needs new skill, not more of the same practice.
+
+### 5.270 Declared before the run: practice what fails, measured on a fresh lockbox (2026-11-02, on the Mac; box F)
+
+**What** (reported beside the final run, ADR-E78): two arms, ADR-E80's body with `--H 150`.
+- P_practised: ADR-E81, OBS 5.265's practised memory, one session (`results/cw5_practice`), tag LPR.
+- P_far: each life's own memory, tag LPF.
+
+Both arms run on **the lockbox's worlds 350–399** (`CW_LOCK_FROM=350`, never touched: earlier declared runs used 0–349),
+pushing and picking, 50 worlds a protocol, five lives, both on box F.
+
+**Predictions:**
+- picking P_practised above P_far, paired CI above zero, by +0.05 or more (development: +0.080);
+- pushing above P_far by +0.04 or more (development: +0.067);
+- picking at or above PPO (0.614) and the oracle of nine (0.626);
+- pushing above the oracle (0.804) with its whole interval.
