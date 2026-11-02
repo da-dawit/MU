@@ -1,0 +1,121 @@
+"""Can MU's body hold a heavy block? (a diagnosis, recorded only; OBS 5.271)
+
+  PYTHONPATH=. /venv/main/bin/python scripts/probe_cw_hold.py --hand <models>/hand.pt --out results/cw5_probe_hold \\
+      [--reps 2] [--W 120]
+
+The mind is left out: no memory, no imagination, no thinking again. Each world is CausalWorld's picking task at its
+default (P0) with the block's mass set directly: 20 g (the default), 45 g (space A's heaviest), 70 and 100 g (space B,
+P2's heavy blocks). One fixed grip is executed by MU's own body: cw_think's controller with the reflexes the
+environment switches on (ADR-E80's body), and its hand model correcting the height, as in every test. The grip is
+two fingers on opposite faces, or those and a third on an adjacent face. It squeezes d past the faces (1.0–3.0 cm), at
+height h on the faces (0.15, 0.35, 0.55 of the half-height above the middle), and lifts at 5 mm a step. A dropped
+block is taken again with the same grip (the body's own reflex).
+
+Per mass, fingers, squeeze and height: how high the block rose, whether it reached its goal's height (within 1 cm),
+whether it was there at the end (held), the final fractional success, and the reflexes' events. If some fixed grip
+holds the heaviest blocks, MU's failures with them are the mind's choice. If none does, the body needs another way to
+hold them. Writes <out>/probe_hold.json.
+"""
+from __future__ import annotations
+
+import argparse, itertools, json, math, os, sys, time
+from collections import Counter
+
+import numpy as np
+import torch
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from step1.external import cw_think as TK                                       # noqa: E402
+from step1.external.cw_objects import objects                                   # noqa: E402
+import cw_objplan_test5 as T                                                    # noqa: E402
+
+MASSES = (0.02, 0.045, 0.07, 0.10)
+DEPTHS = (0.010, 0.015, 0.020, 0.025, 0.030)
+HEIGHTS = (0.15, 0.35, 0.55)
+FINGERS = (2, 3)
+RATE = 0.005
+
+
+def grip_plan(mind, ob, w, depth, h, fingers):
+    """The plan for world w, mapped as MU maps a recalled grip (cw_think.Thinker.think), with nothing varied."""
+    mov, fix, gl, tips = ob["movable"], ob["fixed"], ob["goal"], ob["tips"]
+    s = TK.subgoals(mov[w], gl[w], fix[w])[0]; b = mov[w, s["block"]]
+    face = np.array([0, 2, 1 if fingers == 3 else -1]); touching = face >= 0
+    ep = TK.Episode(face=face, lat=np.zeros(3), hfrac=np.full(3, h), touching=touching, depth=depth, rate=RATE,
+                    size=b[0:3].copy(), rise=0.10, held=60)
+    others = np.concatenate([fix[w][:, :10], np.delete(mov[w], s["block"], 0)[:, :10]], 0)
+    mapped, cost = TK.map_grip(ep, b, mind.home_np[w], others, walls=others)
+    q = b[6:10] / max(np.linalg.norm(b[6:10]), 1e-8)
+    yaw = math.atan2(2 * (q[3] * q[2] + q[0] * q[1]), 1 - 2 * (q[1] ** 2 + q[2] ** 2))
+    direct = all(TK._reachable(tips[w, i], [b[3] + math.cos(yaw + f * math.pi / 2) * (b[0 + f % 2] / 2 + TK.TIP_R + TK.CLEAR),
+                                            b[4] + math.sin(yaw + f * math.pi / 2) * (b[0 + f % 2] / 2 + TK.TIP_R + TK.CLEAR), b[5]], others)
+                 for i, f in enumerate(mapped) if f >= 0)
+    p = dict(face=mapped, lat=np.zeros(3), hfrac=np.full(3, h), depth=depth, rate=RATE, use=mapped >= 0,
+             safe_z=-1.0 if direct else s["safe_z"])
+    return p, s, float(cost)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--hand", required=True); ap.add_argument("--out", required=True)
+    ap.add_argument("--reps", type=int, default=2); ap.add_argument("--W", type=int, default=120)
+    a = ap.parse_args()
+    torch.set_num_threads(2)
+    from step1.external.cw_client import CWPool
+    import cw_pilot as P
+    os.makedirs(a.out, exist_ok=True)
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    log = lambda *x: print(time.strftime("%H:%M:%S"), *x, flush=True)
+    hand = T.load_hand(a.hand, dev)
+    combos = [c for c in itertools.product(MASSES, FINGERS, DEPTHS, HEIGHTS) for _ in range(a.reps)]
+    pool = CWPool(a.W, {"task_generator_id": "picking"}, P.WORLD); lay = pool.describe()
+    name = lay.names("movable")[0]
+    rows = []
+    for k in range(0, len(combos), a.W):
+        batch = combos[k:k + a.W]; n = len(batch); t0 = time.time()
+        seeds = [10_000 * 0 + j for j in range(a.W)]                   # P0's own development worlds (all alike)
+        O = T.start(pool, lay, "picking", ["P0"] * a.W, seeds)
+        masses = [c[0] for c in batch] + [MASSES[0]] * (a.W - n)
+        ok, O = pool.physics_subset(list(range(a.W)), [{name: {"mass": float(m)}} for m in masses])
+        ob = objects(O, lay)
+        mind = TK.Thinker(None, hand, TK.Memory(), a.W, device=dev, imagine_on=False)
+        mind.reset(ob); mind.think = lambda ob_, worlds: None              # no thinking: the body alone
+        plans = []
+        for w in range(a.W):
+            m, f, d, h = batch[w] if w < n else batch[0]
+            p, s, cost = grip_plan(mind, ob, w, d, h, f)
+            mind._adopt(w, mind._plan([p], [s]), 0, ob); plans.append((p, s, cost))
+        rest = ob["movable"][:, 0, 5].copy(); goal_z = np.array([pl[1]["goal"][2] for pl in plans])
+        top = np.zeros(a.W); reached = np.zeros(a.W, bool); fs = np.zeros(a.W)
+        for t in range(250):
+            O, _, _, I = pool.step(mind.act(ob)); ob = objects(O, lay)
+            z = ob["movable"][:, 0, 5]; top = np.maximum(top, z - rest)
+            reached |= np.abs(z - goal_z) < 0.01
+            fs = np.array([i_.get("fractional_success", 0.0) for i_ in I], float)
+        z = ob["movable"][:, 0, 5]
+        for w in range(n):
+            m, f, d, h = batch[w]
+            rows.append(dict(mass=m, fingers=f, depth=d, h=h, ok=bool(ok[w]), map_cost=plans[w][2],
+                             rise_cm=round(100 * float(top[w]), 2), reached=bool(reached[w]),
+                             held=bool(abs(z[w] - goal_z[w]) < 0.01), end_below_goal_cm=round(100 * float(goal_z[w] - z[w]), 2),
+                             fs=float(fs[w]), attempts=int(mind.attempts[w]), events=dict(Counter(mind.events[w]))))
+        log(f"batch {k // a.W + 1}: {n} grips, {round(time.time() - t0)}s; held {np.mean([r['held'] for r in rows[-n:]]):.2f}")
+        json.dump(dict(rows=rows, masses=MASSES, depths=DEPTHS, heights=HEIGHTS, rate=RATE,
+                       body={k_: os.environ.get(k_) for k_ in sorted(os.environ) if k_.startswith("MU_")}),
+                  open(os.path.join(a.out, "probe_hold.json"), "w"), indent=1)
+    pool.close()
+    print("\nheld at the goal at the end (share of grips), by mass and squeeze; best height in brackets")
+    for m in MASSES:
+        for f in FINGERS:
+            cells = []
+            for d in DEPTHS:
+                rs = [r for r in rows if r["mass"] == m and r["fingers"] == f and r["depth"] == d]
+                byh = {h: np.mean([r["held"] for r in rs if r["h"] == h]) for h in HEIGHTS}
+                hb = max(byh, key=byh.get)
+                cells.append(f"{100 * d:.1f}cm {np.mean([r['held'] for r in rs]):.2f} ({hb}: {byh[hb]:.2f})")
+            print(f"  {1000 * m:4.0f} g, {f} fingers: " + " | ".join(cells))
+
+
+if __name__ == "__main__":
+    main()

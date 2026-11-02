@@ -11742,3 +11742,38 @@ Lockbox worlds 350–399 (never touched), 50 worlds a protocol, five lives, both
     (1.00).
   - Behind on P5 0.92/0.96, P7 0.91/0.96 and P10 0.74/0.89 (turned goals).
 - **Status:** reported beside the final run (ADR-E78), which is still to come. The paper's numbers will be that run's.
+
+### 5.271 Diagnosis prepared: why the declared configuration still fails (2026-11-02, on the Mac; recorded only)
+
+Dawit: "before using it, diagnose why it's failing — if it's really intelligent it should be able to do everything
+quite well." After practice (OBS 5.270), picking still fails heavy blocks (P2 0.26 against the oracle's 0.66), and
+loses on P4 (0.76/0.85) and P7 (0.80/0.86). Pushing fails turned goals (P10 0.74/0.89) and heavy, slippery worlds (P9
+0.69). Two diagnoses, nothing adopted from either.
+
+1. **The body alone** (`scripts/probe_cw_hold.py`): can MU's own controller and reflexes hold a heavy block at all?
+   - **Setup:** no mind (no memory, no imagination, no thinking again). Picking's default world, with the block's mass
+     set directly to 20, 45, 70 or 100 g. Each world gets one fixed grip: two fingers on opposite faces, or three;
+     squeeze 1.0–3.0 cm; height on the face 0.15–0.55; two of each.
+   - **What it decides:** if some fixed grip holds 70–100 g blocks at the goal, the failures with them are the mind's
+     choice of grip. If none does, the body needs another way to hold them.
+2. **Where the declared mind fails** (`results/gifs_dx`, `results/cw5_dx_*`): P_practised with every step logged and
+   a GIF of every world.
+   - **Worlds:** lives 0 and 3; picking P1, P2, P4, P7, P8 and pushing P9, P10, P11, 6 worlds each.
+   - **Why GIFs:** the GIFs of OBS 5.265's box F showed the configuration before practice, so these are the first of
+     the declared mind.
+
+### 5.272 Pre-registered: CausalWorld's other two tasks measured again, and practice where it never practised (2026-11-02, on the Mac; written before the run)
+
+**Why:** pick-and-place and stacking2 were last measured on 2026-10-19 (OBS 5.155: 0.184 and 0.090, MU-3 v7). Since
+then came the life with stories and the gut, the parent, the body's grip control (ADR-E77, E80) and practice
+(ADR-E81). A change that helps two tasks must not quietly cost the others (Dawit: "we should test the other benchmarks
+or tests too").
+**The test** (box F, development worlds, all protocols, five lives, CausalWorld's own episode length of 20 s): P_far
+(tag XPF) and P_practised (tag XPR, practised in picking and pushing only), ADR-E80's body with `--H 150`, paired by
+world.
+**Gate NH (no harm):** P_practised − P_far not below −0.01 on either task. If practice costs here, every task MU is
+tested on gets practised the same way before the final run.
+**Predictions:**
+- both tasks above their 2026-10-19 values (pick-and-place above 0.184, stacking2 above 0.090);
+- still below the best published (pick-and-place 0.751, stacking2 0.330);
+- practice within ±0.03 on both.
