@@ -11956,3 +11956,21 @@ P_practised (XPR, practised in picking and pushing only) against P_far (XPF), pi
   the gate.
 - **As pre-registered:** every task MU is tested on gets practised the same way before the final run. OBS 5.275 (task-
   aware recall, running) asks whether picking's practised grips recalled here are the cause.
+
+### 5.275 result, picking and pushing: task-aware recall does not mend the learned-grip children's pushing (gate RT fails) (2026-11-02, box F)
+
+| comparison (development worlds, paired) | difference [95% CI] | lives better |
+|---|---|---|
+| P picking: P_recall − P_practised | −0.004 [−0.017, +0.010] | 1 of 5 |
+| P pushing | +0.007 [−0.005, +0.020] | 3 of 5 |
+| PL picking: PL_recall − PL_practised | +0.007 [+0.001, +0.015] | 1 of 5 |
+| **PL pushing: PL_recall − PL_practised** | **+0.006 [−0.010, +0.023]** | 2 of 5 |
+| PL pushing: PL_recall − PL_far (no practice) | **−0.032 [−0.050, −0.014]** | 2 of 5 |
+
+- **Gate RT fails.** The learned-grip children's pushing is not above PL_practised. Without picking's practised tries
+  it is still below their unpractised pushing: P1 −0.12, P8 −0.07, P10 −0.06.
+- **The addendum's reading was wrong.** The loss is not picking's grips recalled for pushing; it comes from pushing's
+  own practised tries in the learned-grip mind. Nothing else is harmed: P picking and pushing and PL picking are within
+  ±0.01.
+- **Predictions:** PL pushing +0.03 fails; P picking within ±0.01 holds; P pushing within ±0.01 holds; P pick-and-place
+  is still running.
