@@ -11422,3 +11422,48 @@ succeeds (0.9 or more) on at least 95% of a round's fresh worlds (not its retrie
 most (`--rounds 12 --master 0.95`); each round's mastery is reported. **Added predictions:** mastery on fresh
 training-space worlds rises round by round; on the development worlds the in-distribution protocols gain most (picking
 P0, P1, P3, P4, P5, P7, P10; pushing P5, P7, P10). The gate (PR) is unchanged.
+
+### 5.266 Pre-registered: a slow slide in the grip is felt (MU_GRIP_SLIDE) (2026-11-02, on the Mac; written before the run)
+
+**Why** (box E's every-step logs of ADR-E80's body, PFX, `results/box_e/cw5_far_rich_all`: five lives, development
+worlds). Within the training space, picking's misses are of three kinds: the block held but low or a little off; the
+block dropped; or never lifted. Even in P0, the default world, 23 of 100 tries miss (life 0: none; life 2: 10):
+- 12 end near (fractional success 0.5–0.9) with the block **1.9 cm below its goal** (median; across, 0.0 cm). The
+  eased grip lets the block sink: in life 2 it falls from 0.145 to 0.131 m while the squeeze eases from 1.9 to 1.2 cm.
+- 11 end dropped. In 4 of the 6 traced drops, the squeeze eased 1 mm every 5 stalled steps during the carry (e.g. 2.5
+  → 1.8 cm) while the block slid 7–14 mm down the fingertips, then fell. That is too slow for the sinking reflex,
+  which feels only a fall of more than 0.5 mm in one step. The other 2 fell during the lift with the squeeze at its
+  cap, another cause.
+- Over all protocols, the block's largest slide in the grip (below its highest since the squeeze last rose) stays
+  under 4 mm in 95% of holds that ended at full success (median 0.9 mm). It exceeds 4 mm in 50% of holds that ended in
+  a drop. That figure is measured until the block left the grip, so it includes the fall's first step: an upper bound
+  on what a reflex could catch.
+
+**The change** (`MU_GRIP_SLIDE=1`, `cw_think`, with ADR-E80's body; off by default and identical off:
+`scripts/check_cw_slide.py` a–c, every CW check, `check_cw5_motor` 7/7 and `check_cw5_gut` 9/9, also with it on):
+1. A slide too slow for one step is felt: the block's height in the grip 4 mm below its highest since the squeeze last
+   rose is felt as sinking.
+2. The squeeze then returns to the grip that last held the block still (within 1 mm of its highest), plus 1 mm. After
+   a slip, grip force rises above what held (Johansson & Westling 1984).
+3. The grip is eased only while the block holds still in it (within 1 mm). It is never eased below what a slip or a
+   sink raised it to in this grip.
+
+This is the body only: nothing is learned and no task is named, so the config is one for every task. In the check's
+slow slide (0.15 mm a step whenever held lighter than 1.5 cm), off, the grip eases to 1 cm and the block slides 52 mm
+out of it; on, it is held at 1.5 cm after sliding 8 mm.
+
+**The test** (on box F, the same machine as OBS 5.265's runs):
+- **Arms:** P_slide (tag PSL, `results/cw5_slide`) against P_far (PFB, OBS 5.265's control on this box).
+- **P_slide:** the life's own memory, ADR-E80's body plus `MU_GRIP_SLIDE=1`, `--H 150`, every step logged
+  (`CW_STEP_LOG=2`, which changes no outcome: 60 of 60 protocols identical per task on box E).
+- **Worlds:** development worlds, five lives, pushing and picking.
+- **Code:** the updated `cw_think.py` reaches the box while OBS 5.265's P_practised tests are still to start. With the
+  switch off its behaviour is the same (check a and the pipeline checks).
+
+**Gate SL:** picking above P_far, paired CI above zero, better in at least 3 of 5 lives; pushing not below −0.01.
+
+**Predictions:**
+- picking +0.02 or more;
+- picking's drops while carrying down by a third or more (P0, P3, P10);
+- P0's share at full success up;
+- pushing within ±0.01, since its blocks are seldom borne.

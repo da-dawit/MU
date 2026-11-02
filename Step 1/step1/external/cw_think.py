@@ -65,6 +65,11 @@ NUDGE = float(os.environ.get("MU_NUDGE", "0") or 0)   # the push grows while a h
                                               # millimetres. 0: as before; MU_NUDGE=0.25 a stalled step
 EASE = os.environ.get("MU_GRIP_EASE", "0") == "1"   # a borne block that will not come is held more lightly
 EASE_EVERY = 5; EASE_FLOOR = 0.010                  # (OBS 5.246): 1 mm every 5 stalled steps, down to 1 cm
+SLIDE = os.environ.get("MU_GRIP_SLIDE", "0") == "1"   # OBS 5.266 (with MU_GRIP_REFLEX): a slow slide in the grip is
+SLIDE_TOL = 0.004      # felt too: the block's height in the grip this far (m) below its highest since the squeeze last
+                       # rose is felt as sinking, and squeezed back to the grip that last held it still and 1 mm more;
+STILL_TOL = 0.001      # held still is within this of its highest: only then is the grip eased; and a grip raised by
+                       # a slip or a sink is not eased below it again
 CAUTION = float(os.environ.get("MU_CAUTION", "0") or 0)   # OBS 5.262: a grip whose outcome the world model's members
                        # disagree on is trusted less (score + CAUTION x their spread, m per m; 0: as before)
 SLIP_GAIN = float(os.environ.get("MU_SLIP_GAIN", "0") or 0)   # OBS 5.261: a slip or a sinking block raises the
@@ -111,14 +116,15 @@ def holding_is_the_task(hold_i, reflex, phase, release, dist):
     return (hold_i > 0 or reflex) and phase == CARRY and not release and dist < 0.02
 
 
-def ease_squeeze(stall, depth, plast=1.0):
+def ease_squeeze(stall, depth, plast=1.0, floor=EASE_FLOOR):
     """Loosen to move (MU_GRIP_EASE): while a borne block does not come nearer its goal, every EASE_EVERY stalled
-    steps the squeeze eases by 1 mm (times the plasticity), down to EASE_FLOOR; the slip and sinking reflexes raise
-    it again if it slips or sinks, so the grip settles just above what holds (Johansson & Westling 1984), and the
-    fingers' torque is left for moving. Returns the new depth and whether it eased."""
-    if stall <= 0 or stall % EASE_EVERY or depth <= EASE_FLOOR:
+    steps the squeeze eases by 1 mm (times the plasticity), down to EASE_FLOOR (with MU_GRIP_SLIDE, down to `floor`:
+    no lower than a slip or a sink last raised it); the slip and sinking reflexes raise it again if it slips or
+    sinks, so the grip settles just above what holds (Johansson & Westling 1984), and the fingers' torque is left
+    for moving. Returns the new depth and whether it eased."""
+    if stall <= 0 or stall % EASE_EVERY or depth <= floor:
         return depth, False
-    return max(depth - 0.001 * plast, EASE_FLOOR), True
+    return max(depth - 0.001 * plast, floor), True
 
 
 def remember_light(light, felt, key, d):
@@ -186,6 +192,18 @@ def sink_squeeze(prev_rel, rel, depth, plast=1.0):
     if prev_rel is None or prev_rel - rel <= SINK:
         return depth, False
     return min(depth + slip_step(depth, plast), SQUEEZE_CAP), True
+
+
+def slide_squeeze(top, rel, depth, still=0.0, plast=1.0):
+    """The slow-sinking reflex (MU_GRIP_SLIDE, OBS 5.266): if the block's height in the grip has fallen more than
+    SLIDE_TOL below its highest since the squeeze last rose (`top`: a slide too slow for the sinking reflex's single
+    step, as an eased grip lets it go), the squeeze returns to the one that last held it still (`still`, if harder)
+    and rises as for a sink from there, at most SQUEEZE_CAP: after a slip the grip goes back above what held
+    (Johansson & Westling 1984). Returns the new depth and whether it slid."""
+    if top is None or top - rel <= SLIDE_TOL:
+        return depth, False
+    d = max(depth, still)
+    return min(d + slip_step(d, plast), SQUEEZE_CAP), True
 
 
 def top_symmetry(size):
@@ -644,6 +662,10 @@ class Thinker:
         self.prev_dz = np.zeros((E, 3)); self.prev_tz = None              # last step's commanded rise and tip heights
         self.tilted = np.zeros(E, bool)                                  # the held block is twisting in the grip now
         self.prev_rel = [None] * E                                       # the block's height in the grip (MU_GRIP_REFLEX)
+        self.slide_top = [None] * E; self.ease_floor = np.full(E, EASE_FLOOR)   # (MU_GRIP_SLIDE) its highest since the
+        self.still_depth = np.zeros(E); self.sliding = np.zeros(E, bool)  # squeeze last rose; the squeeze a slip or sink
+                                                                         # left; the squeeze that last held it still; and
+                                                                         # whether it is sliding now
         self.support = np.full(E, -1); self.sinks = np.zeros(E, int)      # (MU_GRIP_RECRUIT) the finger bearing it
         self.tilt = np.zeros(E)                                          # how far it is from lying level (degrees)
         self.expect = np.zeros(E); self.unc = np.zeros(E)                # the adopted plan's imagined end distance and
@@ -794,6 +816,8 @@ class Thinker:
         self.rose[w] = False; self.tilted[w] = False
         if hasattr(self, "prev_rel"):
             self.prev_rel[w] = None
+        if hasattr(self, "slide_top"):                                   # (MU_GRIP_SLIDE) a new grip, felt afresh
+            self.slide_top[w] = None; self.ease_floor[w] = EASE_FLOOR; self.still_depth[w] = 0.0; self.sliding[w] = False
 
     def act(self, ob):
         """Fingertip targets (E, 9) for this step; thinks first where there is no plan, where a subgoal was met, or
@@ -864,6 +888,8 @@ class Thinker:
                 self.plan.depth[w] = min(float(self.plan.depth[w]) + slip_step(float(self.plan.depth[w]), self._plast(w)), 0.025)   # harder, and
                 self.felt_depth[key] = max(self.felt_depth.get(key, 0.0), float(self.plan.depth[w]))  # remember it
                 self.surprise[w] += 1; self.events[w].append("slip")
+                if SLIDE and hasattr(self, "ease_floor"):                # (OBS 5.266) not eased below it again
+                    self.ease_floor[w] = max(self.ease_floor[w], float(self.plan.depth[w]))
             twist = p in (LIFT, CARRY) and self.tilt[w] > 20 and self.rose[w]  # it swings out of the grip: felt
             if twist:
                 self.surprise[w] += 1; self.events[w].append("tilt")
@@ -876,6 +902,17 @@ class Thinker:
                 if p in (LIFT, CARRY, LOWER) and self.rose[w] and g_.any():
                     rel = float(c[w, 2] - tz[w][g_].mean())
                     d_, sank = sink_squeeze(self.prev_rel[w], rel, float(self.plan.depth[w]), self._plast(w))
+                    if SLIDE and hasattr(self, "slide_top"):                 # (OBS 5.266) or slowly, since it last rose
+                        top = rel if self.slide_top[w] is None else max(self.slide_top[w], rel)
+                        if top - rel <= STILL_TOL:                           # the squeeze that holds it still
+                            self.still_depth[w] = float(self.plan.depth[w])
+                        if not sank:
+                            d_, sank = slide_squeeze(top, rel, float(self.plan.depth[w]), float(self.still_depth[w]),
+                                                     self._plast(w))
+                        self.slide_top[w] = rel if sank else top
+                        self.sliding[w] = (not sank) and top - rel > STILL_TOL   # not loosened while it slides
+                        if sank:                                             # held this firmly from now on
+                            self.ease_floor[w] = max(self.ease_floor[w], d_)
                     if sank:
                         self.plan.depth[w] = d_; self.felt_depth[key] = max(self.felt_depth.get(key, 0.0), d_)
                         self.surprise[w] += 1; self.events[w].append("sink")
@@ -887,6 +924,8 @@ class Thinker:
                     self.prev_rel[w] = rel
                 else:
                     self.prev_rel[w] = None
+                    if hasattr(self, "slide_top"):
+                        self.slide_top[w] = None; self.sliding[w] = False
             if (self.hold_i > 0 and self.prev_tz is not None and int(cur[w]) in (LIFT, CARRY, LOWER) and g_.any()
                     and self.lost[w] == 0):                          # borne: feel how far the hand falls short, and
                 short = float((self.prev_dz[w] - (tz[w] - self.prev_tz[w]))[g_].mean())   # make it up from now on
@@ -908,8 +947,10 @@ class Thinker:
                 self.frustration[w] = max(self.frustration[w] - 0.05, 0)                   # the air is its task)
             else:
                 self.stall[w] += 1
-                if EASE and p in (CARRY, LOWER) and self.rose[w]:              # it will not come: hold it lighter
-                    d_, eased = ease_squeeze(self.stall[w], float(self.plan.depth[w]), self._plast(w))
+                if EASE and p in (CARRY, LOWER) and self.rose[w] and not (SLIDE and hasattr(self, "sliding")
+                                                                       and self.sliding[w]):   # it will not come: lighter
+                    d_, eased = ease_squeeze(self.stall[w], float(self.plan.depth[w]), self._plast(w),
+                                             float(self.ease_floor[w]) if SLIDE and hasattr(self, "ease_floor") else EASE_FLOOR)
                     if eased:
                         self.plan.depth[w] = d_; self.events[w].append("ease")
                         if hasattr(self, "eased_to"):
