@@ -11688,3 +11688,25 @@ PL_practised (PLPR) against PL_far (PLFB), development worlds, box F:
     practised memory.
   - ADR-E81 stays adopted for every life, and the learned-grip family's pushing loss is reported beside it, as the
     two grip families are reported apart.
+
+**5.267's addendum: where the learned-grip children's pushing is lost** (a diagnosis, recorded only; box F,
+`results/box_f/cw5_pl_rich`, `scripts/report_pl_grips.py`). Logged replays of both arms for lives 2 and 3 (pushing, all 12
+protocols in order) match PL_far and PL_practised exactly on 12 of 12 protocols.
+
+| | fingers in the first grip | squeeze | attempts |
+|---|---|---|---|
+| life 3, the 51 worlds practice lost | 2.00 → 2.49 | 1.88 → 1.08 cm | 1.35 → 3.18 |
+| life 2, the 42 worlds practice lost | 2.02 → 2.17 | 2.20 → 2.05 cm | 1.48 → 2.88 |
+
+In the worlds it kept, the grips barely changed. So with the practised memory, the learned-grip mind more often
+reaches for a third finger and a lighter squeeze, fails, and tries again.
+
+In life 3's practised memory the recall weights ((0.25 + valence) × strength) are:
+- practised picking tries: 1.30 (strength 1.59: surprise writes them strongly);
+- play lifts: 0.80;
+- practised pushing tries: 0.74.
+
+Memory is recalled by block size alone, whatever the task, so practised picking grips come up for pushing too. The
+designed-clip mind sends every recalled grip through imagination before choosing; the learned-grip mind's motor gut
+takes them among its candidates (`cw_motor.GripMind._grips`). Candidate fixes for a later test: recall that knows the
+task a try was made in, or strength that sharpens a memory without raising a poor one above a good one.
