@@ -11991,3 +11991,40 @@ each; `results/gifs_dx/PPX`, `results/box_f/cw5_dx_pp`):
 - **What to test next** (to be pre-registered): a block that tilts in the grip is held lighter, not harder. Grip-force
   control keeps only a margin above slipping (Johansson & Westling 1984), and this body's fingers twist what they
   over-squeeze.
+
+### 5.276 Pre-registered: a lift toward a goal in the air goes toward it (MU_LIFT_GUIDE) (2026-11-02, on the Mac; written before the run)
+
+**Why** (OBS 5.273): lifting straight up won the heavy blocks (P2 +0.20) and lost where blocks start far out (P11
+−0.07). There, holding the block over its start fought the arms' pull back toward the middle.
+**The change** (`MU_LIFT_GUIDE=1`; off by default and identical off: `check_cw_lift` a–d, every CW check, `check_cw5_*`
+also with it on): while lifting toward a goal held in the air, which leaves nothing to clear, the gripping fingers
+guide the block across toward the goal, at most STEP / 4 a step. A lift toward a goal to be set down is unchanged.
+Only picking has goals held in the air, so pushing, pick-and-place and stacking2 are untouched by construction.
+**The test** (box F, development worlds, five lives): P_guide (tag PLG; the practised memory, ADR-E80's body,
+`--H 150`, `MU_LIFT_GUIDE=1`) on picking, against P_practised (PPR).
+**Gate LG:** picking above P_practised, paired CI above zero, better in at least 3 of 5 lives.
+**Predictions:** picking +0.015 or more; P2 +0.10 or more; P11 and P6 not below −0.02.
+
+### 5.277 Pre-registered: a block twisting in the grip is held lighter (MU_TILT_EASE) (2026-11-02, on the Mac; written before the run)
+
+**Why** (OBS 5.271's fourth look): pick-and-place's block twists about 45° in a grip squeezed to its cap, is carried
+and let go tilted, and lands askew (0.78) or falls off (0.00). This body's fingers twist what they over-squeeze: in
+the first probe even 20 g blocks tilted and failed at 2.5 cm. MU's reflexes only ever raise the squeeze on a slip, a
+sink, or (the old `tilt_grip`) a tilt.
+**The change** (`MU_TILT_EASE=1`; off by default and identical off: `scripts/check_cw_tilt.py` a–c, every CW check,
+`check_cw5_*` also with it on): while a raised block is more than 20° off level in the grip, the squeeze eases 1 mm
+every EASE_EVERY steps, down to EASE_FLOOR. These are the ease reflex's own constants; the slip and sink reflexes still
+raise it.
+**The test** (box F, development worlds, five lives, ADR-E82's suite first stage): P_tilt (tag PTE; the practised
+memory, ADR-E80's body, `--H 150`, `MU_TILT_EASE=1`):
+- on pick-and-place against P_practised (XPR);
+- on picking and pushing against P_practised (PPR).
+
+Stacking2 follows only if it passes.
+**Gate TE:** pick-and-place above P_practised, paired CI above zero, better in at least 3 of 5 lives; picking and
+pushing not below −0.01.
+**Predictions:**
+- pick-and-place +0.05 or more, most on P0, P1, P4, P5;
+- its tilt events fewer by half;
+- picking within ±0.01;
+- pushing within ±0.005.

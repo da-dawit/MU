@@ -74,6 +74,9 @@ SLIDE_TOL = 0.004      # felt too: the block's height in the grip this far (m) b
 LIFT_STRAIGHT = os.environ.get("MU_LIFT_STRAIGHT", "0") == "1"   # OBS 5.273: a lift goes straight up: the gripping
                        # fingers bring a block drifting across back over where its lift began, at most a lowering's
                        # step across a step (STEP / 4). 0: open across, as before (a lift drifted ~10 cm, OBS 5.271)
+TILT_EASE = os.environ.get("MU_TILT_EASE", "0") == "1"   # OBS 5.277: while a raised block twists in the grip (more
+                       # than 20 degrees off level), the squeeze eases 1 mm every EASE_EVERY steps, down to EASE_FLOOR:
+                       # this body's position-controlled fingers twist what they over-squeeze (OBS 5.271). 0: as before
 LIFT_GUIDE = os.environ.get("MU_LIFT_GUIDE", "0") == "1"   # OBS 5.276: a lift toward a goal held in the air (nothing
                        # to clear) guides the block across toward the goal, at most STEP / 4 a step; a lift toward a
                        # goal to be set down is left as before. 0: open across, as before
@@ -705,6 +708,7 @@ class Thinker:
         self.tilted = np.zeros(E, bool)                                  # the held block is twisting in the grip now
         self.prev_rel = [None] * E                                       # the block's height in the grip (MU_GRIP_REFLEX)
         self.lift_xy = [None] * E                                        # (MU_LIFT_STRAIGHT) where each lift began
+        self.tilt_steps = np.zeros(E, int)                               # (MU_TILT_EASE) steps twisted in the grip
         self.slide_top = [None] * E; self.ease_floor = np.full(E, EASE_FLOOR)   # (MU_GRIP_SLIDE) its highest since the
         self.still_depth = np.zeros(E); self.sliding = np.zeros(E, bool)  # squeeze last rose; the squeeze a slip or sink
                                                                          # left; the squeeze that last held it still; and
@@ -965,6 +969,11 @@ class Thinker:
                 if self.tilt_grip and not self.tilted[w]:                     # torque raises the grip, as a slip does
                     self.plan.depth[w] = min(float(self.plan.depth[w]) + 0.001 * self._plast(w), 0.025)
                     self.felt_depth[key] = max(self.felt_depth.get(key, 0.0), float(self.plan.depth[w]))
+            if TILT_EASE and hasattr(self, "tilt_steps"):               # (OBS 5.277) a block twisting in the grip is
+                self.tilt_steps[w] = self.tilt_steps[w] + 1 if twist else 0   # held lighter, not harder: this body's
+                if twist and self.tilt_steps[w] % EASE_EVERY == 0 and float(self.plan.depth[w]) > EASE_FLOOR:   # fingers
+                    self.plan.depth[w] = max(float(self.plan.depth[w]) - 0.001 * self._plast(w), EASE_FLOOR)   # twist
+                    self.events[w].append("tilt-ease")                                   # what they over-squeeze
             self.tilted[w] = twist
             g_ = gripping.cpu().numpy() & touching[w].cpu().numpy()
             if REFLEX:                                                   # sinking in the grip: squeezed harder at once
