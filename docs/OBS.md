@@ -11494,3 +11494,86 @@ P_practised (PPR, OBS 5.265's arm on this machine).
 −0.01.
 **Predictions:** a smaller gain than the first session's (picking +0.02, pushing +0.01). Session 2's first-round
 mastery is near session 1's last (picking about 0.55).
+
+### 5.265 result: practising what fails pays on both tasks (gate PR passes); mastery is not reached (2026-11-02, box F 79.161.30.134, port 13387)
+
+**The practice** (`results/box_f/cw5_practice`; `scripts/report_practice.py`): five lives, 12 rounds a task, 32 worlds a
+round, P10 and P10d within space A. Mastery is the share of a round's fresh worlds done at 0.9 or more.
+
+| | first round | last two rounds (fresh worlds pooled) | mastered (0.95, two rounds running) |
+|---|---|---|---|
+| picking | 0.37 (160 worlds) | 0.54 (160) | 0 of 5 lives |
+| pushing | 0.39 (160) | 0.41 | 0 of 5 |
+
+Each life wrote 424–647 felt tries beside its 459–542 play lifts.
+
+**Gate PR passes** (development worlds, paired by world, both arms on box F):
+
+| | P_far (PFB) | P_practised (PPR) | PPR − PFB [95% CI] | lives resampled | lives better |
+|---|---|---|---|---|---|
+| picking | 0.563 | 0.643 | **+0.080 [+0.056, +0.104]** | [+0.036, +0.125] | 5 of 5 |
+| pushing | 0.811 | 0.878 | **+0.067 [+0.051, +0.085]** | [+0.022, +0.110] | 4 of 5 |
+
+- **Picking per protocol:** P0 +0.16, P1 +0.17, P2 +0.12, P3 +0.11, P4 +0.15, P5 +0.13, P7 +0.12, P10 +0.07,
+  P11 +0.17. It loses on P6 −0.03, P8 −0.07 and P9 −0.13 (positions in space B, with mass or floor friction).
+- **Pushing per protocol:** the gains are on P3 +0.08, P5 +0.06, P6 +0.13, P7 +0.08, P8 +0.17, P9 +0.14 and
+  P11 +0.09. P0–P2 are already at 0.99–1.00, and P10 +0.03 [−0.04, +0.10].
+- **Predictions:**
+  - Picking +0.03 or more holds.
+  - "Most where blocks are heavy" does not hold as worded. The gains are broad: P1, P2, P4 and P7 gain +0.12 to
+    +0.17, and so do the default P0 and P11.
+  - Pushing at or above holds.
+  - Mastery rising round by round holds for picking only.
+  - In-distribution protocols gaining most holds for picking (P0–P5 and P7 +0.11 to +0.17, against P10 +0.07). For
+    pushing it fails: its largest gains are on space B (P6, P8, P9).
+  - Life 0's first-plan squeeze is not measured: this arm had no step log.
+- **Fairness:**
+  - Practice saw only the training space, on seeds no test uses. Models, stories and gut were frozen; only felt memory
+    grew.
+  - Pairing is within one machine. Box F's P_far reproduces box E's run of the same configuration: picking +0.000
+    [−0.010, +0.010], pushing −0.000 [−0.006, +0.005].
+  - P_practised ran on `cw_think.py` with OBS 5.266's switch present but off, which is identical off.
+- **Against the published numbers** (development worlds, so not a declared claim):
+  - Picking 0.643 is above the per-protocol oracle (0.626) and PPO (0.614); pushing 0.878 is above the oracle (0.804).
+  - Before practice, the per-protocol comparison (box F's P_far) showed MU behind on exactly what it was trained for:
+    - picking P0 0.84 vs 1.00;
+    - P1 0.73 vs 0.995, where PPO was trained on the default world alone;
+    - P2 0.20 vs 0.66, the same PPO;
+    - P7 0.53 vs 0.87.
+  - It was ahead on space B: P6 +0.25, P9 +0.17, P10 +0.35, P11 +0.10.
+- **Decision:** ADR-E81 adopted. Practice is part of every life from now on, and a lockbox measurement is due once the
+  configuration is final (ADR-E78).
+
+### 5.266 result: the slow-slide reflex costs (gate SL fails); easing was a symptom, not the cause (2026-11-02, box F)
+
+**Gate SL fails** (P_slide, PSL, against P_far, PFB, box F):
+- picking **−0.065 [−0.079, −0.050]**, lives resampled [−0.094, −0.035], worse in 5 of 5 lives;
+- pushing −0.040 [−0.050, −0.029], worse in 5 of 5.
+
+Most is lost where MU was already good: picking P0 −0.16, P1 −0.15, P3 −0.10; pushing P9 −0.18, P6 −0.10. Every
+prediction fails.
+
+**Why** (its every-step log against box E's PFX: `scripts/report_misses.py`):
+- Drops while lifting rose from 7 to 17 of 100 on P0 and from 13 to 21 on P1.
+- Blocks held more than 1 cm low did not fall: 12 → 15 and 17 → 18.
+- The squeeze while carrying rose (median 1.51 → 1.72 cm on P0).
+
+During the lift the block lags the rising fingertips. The reflex took that lag for a slide and squeezed harder. The
+ease, paused whenever the block moved 1 mm in the grip, all but stopped.
+
+**What the analysis got wrong:** every held-low miss had been eased by 3 mm or more, against a third of the hits. But
+the ease acts only when a hold does not progress, so a hold that is already failing is eased. The easing followed the
+failure; it did not cause it. `MU_GRIP_SLIDE` stays off, and the pre-registered test caught the confound.
+
+### 5.266 addendum: can MU's fingers turn a block? (a diagnosis, recorded only; box F, `results/box_f/cw5_turndiag`, `scripts/report_turn.py`)
+
+**The run:** `MU_TURN=2` with ADR-E80's body, every step logged, life 0, P10, 20 worlds a task.
+
+- **Picking (in the air):** the block follows the fingertips about one to one as they go round its centre (for
+  example −25.9° against −24.0°, +21.0° against +16.5°). But the tips get only about 15–25° round the block,
+  although the rule turns through the whole carry. Goals ask for up to 45° (a square top) or 90° (an oblong one), and
+  a median of 17% of the needed turn is made.
+- **Pushing (on the floor):** the block slips under the tips (−6.9° against −31.7°). It turns 41% of the need, and the
+  right way in 68% of worlds.
+- **So** a turn of more than about 25° needs a regrasp, or a grasp chosen for the end pose (Rosenbaum's end-state
+  comfort). A faster or longer rule will not do it: the hand's reach is the limit.

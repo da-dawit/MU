@@ -2363,7 +2363,7 @@ is valued by: how it carried, not only how it lifted (play that carries, or imag
 so a grip is judged by how the block is carried, not only how it is lifted: picking +0.027 (the weak lives most), pushing
 +0.010. Life 0 lost (−0.100); how far imagination should run, and why the strongest life lost, is the next question.
 
-## ADR-E81 — MU practises what it fails at, in its own memory, as IDEA.md's mind would (2026-10-31; proposed, tested in OBS 5.265)
+## ADR-E81 — MU practises what it fails at, in its own memory, as IDEA.md's mind would (2026-10-31; ADOPTED 2026-11-02 after OBS 5.265)
 
 **Context:** OBS 5.250–5.264. MU's remaining losses on CausalWorld are motor skills it never practised: heavier blocks
 never brought to their goal, blocks placed but left turned. Its memory of grips holds only play's lifts, valued by how
@@ -2386,3 +2386,19 @@ what it cannot yet do.
    within space A, seeds never a test's); tests stay frozen, the lockbox untouched.
 5. **Next, by the same rule:** what fails beyond grips (an in-hand turn; the Sawyer's holds) is practised the same way,
    and two compared successes become a schema (IDEA.md's isomorphic thinking).
+
+**Outcome (OBS 5.265, 2026-11-02, box F): adopted.** On the development worlds, paired by world on one machine:
+- picking +0.080 [+0.056, +0.104], better in 5 of 5 lives;
+- pushing +0.067 [+0.051, +0.085], better in 4 of 5.
+
+That puts picking at 0.643 and pushing at 0.878. On fresh training-space worlds, practice raised picking's mastery
+from 0.37 to 0.54 and left pushing's at 0.40, so nothing is mastered yet. Pushing's training-space misses are blocks
+placed but turned, and memory of grips cannot fix those. The hand's reach is the limit (OBS 5.266's addendum: the
+tips get only about 25° round a held block), so item 5's in-hand turn needs a regrasp, or a grasp chosen for the end
+pose, before practice can teach it.
+
+Follow-ups are pre-registered:
+- OBS 5.267: practice for the learned-grip children;
+- OBS 5.268: a second session.
+
+A body change tested beside it, the slow-slide reflex (OBS 5.266), failed and stays off.
