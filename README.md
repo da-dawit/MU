@@ -18,7 +18,7 @@ Predictions are written down before every run, and every result, pass or fail, i
 
 ### CausalWorld: on pushing, above the best published agents on worlds never seen
 
-Measured as pre-registered (`docs/OBS.md` 5.218–5.219, 5.232, 5.242–5.263):
+Measured as pre-registered (`docs/OBS.md` 5.218–5.219, 5.232, 5.242–5.266):
 - **The setup:** five lives, each with its own play in the training space only, its own models and a parent. Each
   declared measurement runs once, on a fresh lockbox of worlds never used before. The paper's numbers will come from
   one final declared run (ADR-E78); every earlier one is reported beside it.
@@ -36,6 +36,16 @@ Measured as pre-registered (`docs/OBS.md` 5.218–5.219, 5.232, 5.242–5.263):
     far as the lift. Now a squeeze recalled from other tasks is no floor, the gentler of grips imagined alike is taken,
     the lightest squeeze that held a block starts its next grip, and imagination looks through the carry. On worlds
     never seen this added +0.049 on picking and +0.022 on pushing (`docs/OBS.md` 5.250–5.263).
+- **Practising what it fails at** (ADR-E81): after its life, MU retries the training-space worlds it failed, with
+  frustration warming its thinking at each retry. Every try is written once into its memory of grips, valued by how
+  far it carried the task. Nothing else changes (no weights, no reward). On the development worlds, paired by world,
+  this adds +0.080 [+0.056, +0.104] on picking (5 of 5 lives) and +0.067 [+0.051, +0.085] on pushing (4 of 5), to
+  0.643 and 0.878. These are development numbers, not yet a declared lockbox measurement (`docs/OBS.md` 5.265).
+  Picking gains most on the protocols MU trained for (P0–P5, P7: +0.11 to +0.17), where the published agents had been
+  ahead.
+- **Not yet mastered:** on fresh training-space worlds MU succeeds in 54% of picking and 41% of pushing after
+  practice. Pushing's remaining misses there are blocks placed but turned. Its fingers turn a held block only about
+  25°, so larger turns need a regrasp, which comes next (`docs/OBS.md` 5.266).
 - **With grips MU learns itself,** the body's grip control adds +0.105 on pushing and +0.092 on picking. On a fresh
   lockbox, pushing reaches 0.716, level with SAC (`docs/OBS.md` 5.247, 5.249).
 - **An earlier number withdrawn:** 0.892 on pushing came from an earlier mind whose play saw the held-out physics and
