@@ -11467,3 +11467,30 @@ out of it; on, it is held at 1.5 cm after sliding 8 mm.
 - picking's drops while carrying down by a third or more (P0, P3, P10);
 - P0's share at full success up;
 - pushing within ±0.01, since its blocks are seldom borne.
+
+### 5.267 Pre-registered: the learned-grip children practise what fails too (2026-11-02, on the Mac; written before the run)
+
+**Why:** OBS 5.265's practice passed for the designed-clip children (P). The config is one for every life, so the
+children that learned their grips (PL, OBS 5.233) must practise the same way. Their learned-grip mind (`cw_motor.
+GripMind`) recalls grips from the same felt memory, so practised tries reach its choices.
+**The change:** none in code. `cw_practice5.py` runs as in OBS 5.265 (12 rounds at most, mastery 0.95, 32 worlds,
+`--seed s`), with PL's body: `MU_GRIP_PARTS=2` and ADR-E80's, `--H 150`. Their memory goes to
+`results/cw5_practice_pl`.
+**The test** (box F, development worlds, five lives, pushing and picking): PL_practised (tag PLPR) against PL_far
+(PLFB, the same body without practice; box E's PLFR config), on the same machine.
+**Gate PRL:** picking above PL_far, paired CI above zero, better in at least 3 of 5 lives; pushing not below −0.01.
+**Predictions:** picking +0.04 or more, pushing +0.03 or more (OBS 5.265: +0.080, +0.067).
+
+### 5.268 Pre-registered: a second practice session (2026-11-02, on the Mac; written before the run)
+
+**Why:** no life mastered either task in OBS 5.265's 12 rounds (picking mastery 0.37 → 0.54 on fresh training-space
+worlds; pushing 0.39 → 0.41). "Until mastered" asks whether more practice keeps helping.
+**The change:** none in code. Each P life practises 12 more rounds from its practised memory
+(`results/cw5_practice/lives/P_s*`), on fresh seeds: `--seed s+50` gives 8,500,000 + 10,000 s, never session 1's,
+a test's or the lockbox's (9,000,000+). Its memory goes to `results/cw5_practice2`.
+**The test** (box F, development worlds, five lives, pushing and picking): P_practised2 (tag PPR2) against
+P_practised (PPR, OBS 5.265's arm on this machine).
+**Gate PR2:** picking above P_practised, paired CI above zero, better in at least 3 of 5 lives; pushing not below
+−0.01.
+**Predictions:** a smaller gain than the first session's (picking +0.02, pushing +0.01). Session 2's first-round
+mastery is near session 1's last (picking about 0.55).
