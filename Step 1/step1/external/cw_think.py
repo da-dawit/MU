@@ -71,6 +71,9 @@ EASE_EVERY = 5; EASE_FLOOR = 0.010                  # (OBS 5.246): 1 mm every 5 
 SLIDE = os.environ.get("MU_GRIP_SLIDE", "0") == "1"   # OBS 5.266 (with MU_GRIP_REFLEX): a slow slide in the grip is
 SLIDE_TOL = 0.004      # felt too: the block's height in the grip this far (m) below its highest since the squeeze last
                        # rose is felt as sinking, and squeezed back to the grip that last held it still and 1 mm more;
+LIFT_STRAIGHT = os.environ.get("MU_LIFT_STRAIGHT", "0") == "1"   # OBS 5.273: a lift goes straight up: the gripping
+                       # fingers bring a block drifting across back over where its lift began, at most a lowering's
+                       # step across a step (STEP / 4). 0: open across, as before (a lift drifted ~10 cm, OBS 5.271)
 STILL_TOL = 0.001      # held still is within this of its highest: only then is the grip eased; and a grip raised by
                        # a slip or a sink is not eased below it again
 CAUTION = float(os.environ.get("MU_CAUTION", "0") or 0)   # OBS 5.262: a grip whose outcome the world model's members
@@ -195,6 +198,15 @@ def sink_squeeze(prev_rel, rel, depth, plast=1.0):
     if prev_rel is None or prev_rel - rel <= SINK:
         return depth, False
     return min(depth + slip_step(depth, plast), SQUEEZE_CAP), True
+
+
+def straight_lift(anchor, c, cap=STEP / 4):
+    """MU_LIFT_STRAIGHT (OBS 5.273): the move across (2,) that brings a lifted block, now at c (2,), back over where its
+    lift began (anchor), at most cap. A lift is meant straight up; held open across, it drifted as one finger outpushed
+    the other (~10 cm in a lift, OBS 5.271)."""
+    d = np.asarray(anchor, float) - np.asarray(c, float)
+    n = float(np.linalg.norm(d))
+    return d if n <= cap else d * (cap / n)
 
 
 def slide_squeeze(top, rel, depth, still=0.0, plast=1.0):
@@ -672,6 +684,7 @@ class Thinker:
         self.prev_dz = np.zeros((E, 3)); self.prev_tz = None              # last step's commanded rise and tip heights
         self.tilted = np.zeros(E, bool)                                  # the held block is twisting in the grip now
         self.prev_rel = [None] * E                                       # the block's height in the grip (MU_GRIP_REFLEX)
+        self.lift_xy = [None] * E                                        # (MU_LIFT_STRAIGHT) where each lift began
         self.slide_top = [None] * E; self.ease_floor = np.full(E, EASE_FLOOR)   # (MU_GRIP_SLIDE) its highest since the
         self.still_depth = np.zeros(E); self.sliding = np.zeros(E, bool)  # squeeze last rose; the squeeze a slip or sink
                                                                          # left; the squeeze that last held it still; and
@@ -828,6 +841,8 @@ class Thinker:
             self.prev_rel[w] = None
         if hasattr(self, "slide_top"):                                   # (MU_GRIP_SLIDE) a new grip, felt afresh
             self.slide_top[w] = None; self.ease_floor[w] = EASE_FLOOR; self.still_depth[w] = 0.0; self.sliding[w] = False
+        if hasattr(self, "lift_xy"):                                     # (MU_LIFT_STRAIGHT) a new grip, a new lift
+            self.lift_xy[w] = None
 
     def act(self, ob):
         """Fingertip targets (E, 9) for this step; thinks first where there is no plan, where a subgoal was met, or
@@ -862,6 +877,19 @@ class Thinker:
                 if int(self.phase[w]) in (LIFT, CARRY):
                     aim = support_point(bl[w], tp[w, f], self.home_np[w, f])
                     tg[w, f] = T(tp[w, f] + np.clip(aim - tp[w, f], -STEP, STEP))
+            tgt = tg.reshape(E, 9)
+        if LIFT_STRAIGHT and hasattr(self, "lift_xy"):           # (OBS 5.273) a lift goes straight up: the gripping
+            ph_ = self.phase.cpu().numpy(); c_ = blk[:, POS].cpu().numpy()    # fingers bring a drifting block back
+            use_ = self.plan.use.cpu().numpy(); tg = tgt.view(E, 3, 3).clone()  # over where its lift began
+            for w in range(E):
+                if int(ph_[w]) == LIFT and not self.idle[w]:
+                    if self.lift_xy[w] is None:
+                        self.lift_xy[w] = c_[w, 0:2].copy()
+                    corr = T(straight_lift(self.lift_xy[w], c_[w, 0:2]))
+                    for f in np.flatnonzero(use_[w]):
+                        tg[w, f, 0:2] = tg[w, f, 0:2] + corr
+                else:
+                    self.lift_xy[w] = None
             tgt = tg.reshape(E, 9)
         self._feel(ob, blk, nxt, touching, metric)
         self.prev_tz = np.asarray(ob["tips"])[..., 2].copy()                    # what was commanded, to feel how far

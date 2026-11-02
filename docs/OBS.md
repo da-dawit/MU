@@ -11777,3 +11777,55 @@ tested on gets practised the same way before the final run.
 - both tasks above their 2026-10-19 values (pick-and-place above 0.184, stacking2 above 0.090);
 - still below the best published (pick-and-place 0.751, stacking2 0.330);
 - practice within ±0.03 on both.
+
+### 5.271 results: what fails, and what the body can do (2026-11-02, box F; recorded only)
+
+**1. The body alone** (`results/box_f/cw5_probe_hold`: `probe_hold.json`, `_v2`, `_v2r`; one fixed grip a world, picking's
+default world, mass set directly).
+
+| block | two fingers, squeeze 0.5–0.75 cm, height −0.3 to +0.15 | squeeze 1.5 cm | squeeze 2.5–3.0 cm | heights −0.6, −0.85 |
+|---|---|---|---|---|
+| 20 g (default) | (not tried) | held | 0–67% | (not tried) |
+| 45 g (space A's heaviest) | held, every grip | held at height ≤ 0.15; 0% at +0.35 | 0% | 0% |
+| 70 g | held, every grip | 0% | 0% | 0% |
+| 100 g | 0%: never lifted above 3–7 cm | 0% | 0% | 0% |
+
+- **A lighter squeeze holds better under load.** Position-controlled fingers spend their torque squeezing (ADR-E77),
+  and a harder grip tilts and stalls. Blocks up to 70 g are held in a narrow window: 0.5–1.0 cm, around the middle of
+  the face.
+- **MU's own grips sit at the edge of that window:** 0.9–1.6 cm, about +0.4 above the middle (the step logs).
+  - The slip and sink reflexes raise the squeeze, out of the window.
+  - Variations are clipped to heights above the middle (an OBS 5.154 choice) and stay near the recalled squeeze.
+- **A third finger on the adjacent face mostly hurts.** The first probe's three-finger rows were the two-finger grip:
+  `map_grip` keeps a grip's opposite pair.
+- **Letting go to think again** (frustration's rethink opens the hand): identical with and without it inside the
+  window (`_v2` against `_v2r`). It only cost outside it.
+- **100 g is beyond this body under this control.**
+
+**2. Where the declared mind fails** (`results/gifs_dx/PDX`, 96 GIFs; `results/box_f/cw5_dx_*`, every step).
+- **Every lift is slow and drifts across.** A lift takes 98–190 steps of 250 (the block rises 0.6–1.2 mm a step) and
+  moves 9–14 cm sideways while rising, since a lift is held open across and one finger outpushes the other.
+  - Light blocks still make it, because the carry brings them back.
+  - Heavy blocks run out of time. Life 0's P2 world 0 lifted until t=210, then ended 7.7 cm off and 2.6 cm low.
+- **Pushing:**
+  - Misses are mostly placed but turned (yaw off 20–75°; 0.58–0.85).
+  - A few total losses come from re-grasping a nearly placed block, which then slid away on a slippery floor (P9) and
+    was not reached again.
+
+### 5.273 Pre-registered: a lift goes straight up (MU_LIFT_STRAIGHT) (2026-11-02, on the Mac; written before the run)
+
+**The change** (`MU_LIFT_STRAIGHT=1`, `cw_think.Thinker.act`; off by default and identical off: `scripts/check_cw_lift.py`
+a–c, every CW check, `check_cw5_motor` 7/7 and `check_cw5_gut` 9/9 also with it on): while lifting, the gripping
+fingers bring a block drifting across back over where its lift began. The correction is at most a lowering's own step
+across (STEP / 4) a step, so no new constant is set. The lift was always meant straight up; it was held open across.
+This is the body only: no task is named, and imagination is unchanged.
+**The test** (box F, development worlds, five lives, paired by world on this machine): P_lift (tag PLS: the practised
+memory, ADR-E80's body, `--H 150`, `MU_LIFT_STRAIGHT=1`; picking with every step logged) against P_practised. On
+picking and pushing the comparison is PPR (OBS 5.265's arm). On pick-and-place and stacking2 it is XPR (OBS 5.272's
+arm), so every CausalWorld task is checked.
+**Gate LS:** picking above P_practised, paired CI above zero, better in at least 3 of 5 lives; no task below −0.01.
+**Predictions:**
+- picking +0.02 or more, most on the heavy protocols (P2, P7, P8, P9, P11);
+- the lifts' drift across from about 10 cm to under 2 cm;
+- pick-and-place at or above P_practised (lifts over the wall);
+- pushing within ±0.01.
