@@ -77,6 +77,8 @@ def main():
     ap.add_argument("--heights", default=",".join(map(str, HEIGHTS))); ap.add_argument("--fingers", default="2,3")
     ap.add_argument("--persist", action="store_true", help="never think again: hold on (the body's own capacity)")
     ap.add_argument("--rates", default=str(RATE), help="lift rates (m a step; the lift's lead is twice the rate)")
+    ap.add_argument("--trace", action="store_true", help="every step: the phase, the block's height, and the gripping "
+                    "fingertips' commanded and reached height (can the weight be felt? OBS 5.278)")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     fl = lambda x: tuple(float(v) for v in x.split(","))
@@ -111,8 +113,18 @@ def main():
             mind._adopt(w, mind._plan([p], [s]), 0, ob); plans.append((p, s, cost))
         rest = ob["movable"][:, 0, 5].copy(); goal_z = np.array([pl[1]["goal"][2] for pl in plans])
         top = np.zeros(a.W); reached = np.zeros(a.W, bool); fs = np.zeros(a.W)
+        tr = [[] for _ in range(a.W)]
         for t in range(250):
-            O, _, _, I = pool.step(mind.act(ob)); ob = objects(O, lay)
+            ph0 = mind.phase.cpu().numpy().copy(); tg = mind.act(ob).reshape(a.W, 3, 3)
+            O, _, _, I = pool.step(tg.reshape(a.W, 9)); ob2 = objects(O, lay)
+            if a.trace:
+                use = mind.plan.use.cpu().numpy()
+                for w in range(a.W):
+                    u = use[w]
+                    tr[w].append((int(ph0[w]), round(float(ob["movable"][w, 0, 5]), 5),
+                                  round(float(tg[w, u, 2].mean()), 5), round(float(np.asarray(ob["tips"])[w, u, 2].mean()), 5),
+                                  round(float(np.asarray(ob2["tips"])[w, u, 2].mean()), 5)))
+            ob = ob2
             z = ob["movable"][:, 0, 5]; top = np.maximum(top, z - rest)
             reached |= np.abs(z - goal_z) < 0.01
             fs = np.array([i_.get("fractional_success", 0.0) for i_ in I], float)
@@ -123,7 +135,8 @@ def main():
                              face=[int(x) for x in plans[w][0]["face"]],
                              rise_cm=round(100 * float(top[w]), 2), reached=bool(reached[w]),
                              held=bool(abs(z[w] - goal_z[w]) < 0.01), end_below_goal_cm=round(100 * float(goal_z[w] - z[w]), 2),
-                             fs=float(fs[w]), attempts=int(mind.attempts[w]), events=dict(Counter(mind.events[w]))))
+                             fs=float(fs[w]), attempts=int(mind.attempts[w]), events=dict(Counter(mind.events[w])),
+                             **({"trace": tr[w]} if a.trace else {})))
         log(f"batch {k // a.W + 1}: {n} grips, {round(time.time() - t0)}s; held {np.mean([r['held'] for r in rows[-n:]]):.2f}")
         json.dump(dict(rows=rows, masses=masses, depths=depths, heights=heights, rates=rates, persist=a.persist,
                        body={k_: os.environ.get(k_) for k_ in sorted(os.environ) if k_.startswith("MU_")}),

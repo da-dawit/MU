@@ -12097,3 +12097,49 @@ P_tilt (PTE) against P_practised, development worlds, five lives:
   on, task-aware recall, the tilt ease.
 - **Measured again:** pick-and-place 0.28 and stacking2 0.22, MU's weakest tasks.
 - **Diagnosed:** the grip window (light, gentle) and the drifting lift.
+
+### 5.278 Diagnosis prepared: can MU feel a block's weight as it starts to lift? (2026-11-02, on the Mac; recorded only)
+
+Dawit: "what could we improve to make this intelligent guy intelligent as a human in manipulation and truly smart?"
+**The gap:** a person feels an object's weight within a fraction of a second of lifting it and sets grip and pace by
+it. MU's world model is blind to weight and stays fixed at test, so MU acts alike for 20 g and 100 g. Before building
+"felt physics" (inferring hidden properties from the first moments of contact, ADR to come), we check that the signal
+is there.
+**The probe** (`probe_cw_hold.py --trace`, the body alone):
+- **Setup:** picking's default world; masses 20, 30, 45, 60, 75, 90 and 100 g; one light grip (0.75 cm at +0.15),
+  lifting at 5 mm a step; four worlds each.
+- **Recorded every step:** the block's height and the gripping fingertips' commanded and reached heights.
+- **The question:** how far the hand falls short of its command, and how soon after the lift begins, as a function of
+  mass.
+
+### 5.279 Pre-registered: every task practises itself, with ADR-E84's body (2026-11-02, on the Mac; written before the run)
+
+**Why:**
+- OBS 5.272 pre-registered that every task MU is tested on would practise itself if practice in other tasks cost it,
+  and it cost pick-and-place.
+- OBS 5.275 showed the cost comes from picking's and pushing's practised grips recalled there.
+- The practised memory also predates the guided lift (ADR-E84).
+
+**The change** (no code change):
+- Each designed-clip child (P_s0–4) practises picking, pushing, pick-and-place and stacking2, in that order:
+  `cw_practice5.py --tasks picking,pushing,pick_and_place,stacking2`, 12 rounds at most, mastery 0.95, 32 worlds,
+  `--seed s`.
+- It practises with ADR-E80's body, the guided lift (`MU_LIFT_GUIDE=1`) and `--H 150`, into
+  `results/cw5_practice_v2`.
+- As before, practice uses P10 and P10d within space A, seeds never a test's, and models, stories and gut frozen.
+
+**The test** (box F, development worlds, five lives, paired by world on this machine): P_v2 (tag PV2, the same body),
+on all four tasks. Its baselines are today's configuration (practice in picking and pushing only, guided lift):
+- picking: P_guide (PLG);
+- pushing: PPR (the guide acts only on goals held in the air);
+- pick-and-place and stacking2: XPR, and P_far (XPF) without practice.
+
+**Gate PE:**
+- pick-and-place above P_far, paired CI above zero, better in at least 3 of 5 lives;
+- no task below today's configuration by more than −0.01 (picking against PLG, pushing against PPR, stacking2
+  against XPR).
+
+**Predictions:**
+- pick-and-place +0.03 or more over P_far;
+- stacking2 at or above XPR;
+- picking and pushing within ±0.01 of their baselines.
