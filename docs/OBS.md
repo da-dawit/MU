@@ -12189,3 +12189,39 @@ sink or ease reflex; +0.15, 2.5 or 5 mm a step, two worlds each).
   - each task practising itself (OBS 5.279, running);
   - or the body starting every grip at the lightest squeeze its memory says held a block like it (to be
     pre-registered).
+
+### 5.280 MU's imagination cannot imagine lifting a block (2026-11-02, box F; a diagnosis, recorded only)
+
+**The question** (behind OBS 5.278's surprise at weight): does MU's world model predict a lift well enough that only a
+heavy block surprises it?
+
+**1. Step by step** (`probe_cw_hold.py --trace --model`, picking's default world, a light grip that lifts and holds
+the block in reality):
+- **Lifting:** the block really rises 3.3 → 7.7 mm a step; the world model predicts +0.1 → −3.2 mm a step. It follows
+  the trend (correlation +0.77) but sits about 7 mm a step low.
+- **Held at the goal:** the block stays put (−0.04 mm a step); the model predicts it falling 2.7 mm a step.
+- Its five members agree (spread about 3 mm over ten steps), so it is confidently wrong.
+
+**2. MU's own imagination** (`scripts/probe_cw_imagine.py`: `cw_think.imagine`, exactly as `Thinker.think` uses it, on
+the same light grips at 0.75–1.5 cm, each life's own models; `results/box_f/cw5_probe_hold/imag_probe.json`):
+
+| life | imagined lifted (60 / 150 steps) | the imagined block |
+|---|---|---|
+| 0, 1, 2, 4 | never | stays near 3.2 cm, then sinks into the floor (to 0.6–2 cm) |
+| 3 | yes, by about 1 cm | never near the goal (15 cm) |
+
+**What it means:**
+- **Picking does not run on understanding.** When MU thinks about picking, every grip looks about equally hopeless
+  (imagined end distance 0.12–0.22 m). Imagination cannot tell a good grip from a bad one. Picking's successes come
+  from memory (play's lifts, practice) and the body's reflexes, steered by the gut and the effort term.
+- **Why:** the world models learned gravity from play's babbling, where sustained lifts were rare, and never learned
+  that a pinch holds a block up.
+- **This is the deepest flaw found:** a person can imagine lifting a cup, and MU cannot imagine lifting a block.
+- **It explains more of what was seen:**
+  - longer imagination (H 150) helped weak lives and hurt strong ones (OBS 5.259);
+  - imagination preferred brisk lifts (OBS 5.254);
+  - picking needed memory practice to improve at all.
+- **The fix, which IDEA.md allows in the life, not at test:** the world model learns from MU's own lifts (practice
+  records every step of thousands of real lifts and carries), so imagination can predict holding. Checked here first
+  (the imagined lift must reach the goal for grips that do), then practised and tested on every benchmark (ADR-E82).
+  Felt physics (ADR-E85) builds on a model that can lift at all.

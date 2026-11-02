@@ -72,6 +72,8 @@ def grip_plan(mind, ob, w, depth, h, fingers, rate=RATE):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--hand", required=True); ap.add_argument("--out", required=True)
+    ap.add_argument("--model", default="", help="with --trace: also the world model's predicted rise of the block "
+                    "each step (its members' mean and spread), to see whether a heavy block surprises it (OBS 5.280)")
     ap.add_argument("--reps", type=int, default=2); ap.add_argument("--W", type=int, default=120)
     ap.add_argument("--masses", default=",".join(map(str, MASSES))); ap.add_argument("--depths", default=",".join(map(str, DEPTHS)))
     ap.add_argument("--heights", default=",".join(map(str, HEIGHTS))); ap.add_argument("--fingers", default="2,3")
@@ -90,6 +92,7 @@ def main():
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     log = lambda *x: print(time.strftime("%H:%M:%S"), *x, flush=True)
     hand = T.load_hand(a.hand, dev)
+    wm = T.load_model(a.model, dev) if a.model else None
     rates = fl(a.rates)
     combos = [c for c in itertools.product(masses, fingers_, depths, heights, rates) for _ in range(a.reps)]
     pool = CWPool(a.W, {"task_generator_id": "picking"}, P.WORLD); lay = pool.describe()
@@ -116,6 +119,12 @@ def main():
         tr = [[] for _ in range(a.W)]
         for t in range(250):
             ph0 = mind.phase.cpu().numpy().copy(); tg = mind.act(ob).reshape(a.W, 3, 3)
+            if a.trace and wm is not None:
+                with torch.no_grad():
+                    Tt = lambda x: torch.as_tensor(np.asarray(x), dtype=torch.float32, device=dev)
+                    tips_ = Tt(ob["tips"]).reshape(a.W, 9)
+                    dpred = wm(Tt(ob["movable"]), Tt(ob["fixed"]), tips_.view(a.W, 3, 3), Tt(tg.reshape(a.W, 9)) - tips_)[..., 0, 2]
+                    pmean, psd = dpred.mean(0).cpu().numpy(), dpred.std(0).cpu().numpy()
             O, _, _, I = pool.step(tg.reshape(a.W, 9)); ob2 = objects(O, lay)
             if a.trace:
                 use = mind.plan.use.cpu().numpy()
@@ -123,7 +132,8 @@ def main():
                     u = use[w]
                     tr[w].append((int(ph0[w]), round(float(ob["movable"][w, 0, 5]), 5),
                                   round(float(tg[w, u, 2].mean()), 5), round(float(np.asarray(ob["tips"])[w, u, 2].mean()), 5),
-                                  round(float(np.asarray(ob2["tips"])[w, u, 2].mean()), 5)))
+                                  round(float(np.asarray(ob2["tips"])[w, u, 2].mean()), 5))
+                                 + ((round(float(pmean[w]), 6), round(float(psd[w]), 6)) if wm is not None else ()))
             ob = ob2
             z = ob["movable"][:, 0, 5]; top = np.maximum(top, z - rest)
             reached |= np.abs(z - goal_z) < 0.01
