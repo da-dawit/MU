@@ -12028,3 +12028,23 @@ pushing not below −0.01.
 - its tilt events fewer by half;
 - picking within ±0.01;
 - pushing within ±0.005.
+
+### 5.276 result: a lift that goes toward its goal in the air wins picking (gate LG passes) (2026-11-02, box F)
+
+P_guide (PLG) against P_practised (PPR), picking, development worlds, box F:
+
+| | P_practised | P_guide | PLG − PPR [95% CI] | lives resampled | lives better |
+|---|---|---|---|---|---|
+| picking | 0.643 | **0.687** | **+0.044 [+0.026, +0.062]** | [+0.012, +0.075] | **5 of 5** |
+
+- **Per protocol:** heavy blocks P2 +0.20 [+0.13, +0.26]; space B P6 +0.08, P8 +0.09, P9 +0.11; P7 +0.06, P1 +0.04.
+  Small costs on P0 −0.03 [−0.07, −0.00] and P10 −0.02. P11 ±0.00, where lifting straight up had lost −0.07.
+- **Predictions:** picking +0.015 or more holds (+0.044); P2 +0.10 or more holds (+0.20); P11 and P6 not below −0.02
+  holds (+0.00, +0.08).
+- **The other benchmarks (ADR-E82):** the guide acts only on lifts toward goals held in the air, which only picking
+  has. Pushing, pick-and-place and stacking2 are unchanged by construction, and Meta-World's mind is separate.
+- **The path here:**
+  1. The GIFs and step logs showed every lift drifting about 10 cm across (OBS 5.271).
+  2. Lifting straight up removed the drift and won the heavy blocks, but cost far starts (OBS 5.273).
+  3. Guiding the lift toward where the block is going keeps the win and drops the cost.
+- **Decision:** ADR-E84, adopted.

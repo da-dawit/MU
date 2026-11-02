@@ -2455,3 +2455,16 @@ ADR-E82 says an idea adopted in one mind is ported to the other and tested befor
    - ML45's development split, ten lives, against the same lives without retries, paired by goal. Gate: above it,
      CI above zero, in at least 6 of 10 lives.
    - Then ML45's test tasks only in the final declared run (ADR-E78), and CausalWorld unaffected (separate minds).
+
+## ADR-E84 — A lift toward a goal in the air goes toward it (2026-11-02; ADOPTED after OBS 5.276)
+
+**Context** (OBS 5.271, 5.273, 5.276): MU's lift was held open across. One finger outpushed the other, and every lift
+drifted about 10 cm, so heavy blocks ran out of time. Lifting straight up won the heavy blocks (P2 +0.20) but held far
+starts against the arms' pull (P11 −0.07).
+**Decision:** while lifting toward a goal held in the air, which leaves nothing to clear, the gripping fingers guide
+the block across toward the goal, at most STEP / 4 a step (a lowering's own step across). A lift toward a goal to be
+set down is unchanged (`MU_LIFT_GUIDE=1`, part of the body from now on, beside ADR-E80's switches).
+**Outcome:** picking +0.044 [+0.026, +0.062] on the development worlds, 5 of 5 lives (0.643 → 0.687). Heavy blocks
++0.20; nothing else changes by construction (ADR-E82).
+**Still to do:** practice (ADR-E81) was done with the old lift. The practised memory is re-made with this body before
+the final declared run (ADR-E78).
