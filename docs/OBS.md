@@ -11937,3 +11937,22 @@ below −0.01 (P picking, P pushing, P pick-and-place, PL picking).
 - P picking within ±0.01 (pushing's tries were seldom recalled there);
 - P pushing within −0.01 to +0.01, the one risk: picking's tries may have helped it;
 - P pick-and-place above P_practised by +0.05 or more (back toward P_far).
+
+### 5.272 result, pick-and-place: practice in other tasks costs it (gate NH fails there); MU's weakest task (2026-11-02, box F)
+
+P_practised (XPR, practised in picking and pushing only) against P_far (XPF), pick-and-place, development worlds, all
+12 protocols, five lives, CausalWorld's 20 s episodes:
+
+| | P_far | P_practised | XPR − XPF [95% CI] | lives resampled | lives better |
+|---|---|---|---|---|---|
+| pick-and-place | 0.281 | 0.253 | **−0.028 [−0.052, −0.003]** | [−0.067, +0.009] | 2 of 5 |
+
+- **Gate NH fails on pick-and-place.** The cost is on the default world, P0 −0.21 [−0.28, −0.13], and on P5 −0.17;
+  P6 +0.09 and P9 +0.05 gain. Life 0 and life 3 lose most (−0.07 each). Stacking2 is still running.
+- **Levels:**
+  - Pick-and-place is 0.28, above OBS 5.155's 0.184 (2026-10-19) but far below the best published (0.751).
+  - It is now MU's weakest task by a wide margin.
+- **Predictions:** above 0.184 holds; below the best published holds; practice within ±0.03 holds at −0.028 but fails
+  the gate.
+- **As pre-registered:** every task MU is tested on gets practised the same way before the final run. OBS 5.275 (task-
+  aware recall, running) asks whether picking's practised grips recalled here are the cause.
