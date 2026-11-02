@@ -38,7 +38,20 @@ Here it means signatures taken from the human literature, each a pre-registered 
 | B | H2 or H4, plus H1 and the battery | a solid ICML submission |
 | C | H1 and the battery only | a workshop paper now, and NeurIPS with Meta-World |
 
-**Where we stand (2026-10-20).**
+**Where we stand (2026-11-02, update).**
+
+| | now | needed |
+|---|---|---|
+| CausalWorld pushing (12 protocols) | **0.882** [0.874, 0.890] declared, lockbox 350–399, after practice (ADR-E81); oracle 0.804, SAC 0.723 (OBS 5.270) | hold it in the final run |
+| CausalWorld picking | **0.644** [0.630, 0.657] declared, lockbox 350–399: above PPO 0.614 and the oracle 0.626. Behind on heavy blocks (P2 0.26/0.66) and P4, P7 (OBS 5.270–5.271) | heavy blocks: the body holds up to ~85 g only with a light squeeze and a gentle lift |
+| CausalWorld pick-and-place | 0.281 without practice, 0.253 with it (development, 2026-11-02; OBS 5.272): the block swings in the pinch over the wall | ≥ 0.40; the published best 0.751 |
+| CausalWorld stacking2 | being measured again (OBS 5.272) | ≥ 0.33 |
+| Meta-World ML45 test | **0.847** declared (with the repeat, schemas and looking higher; MAML-TRPO 0.427, RL² 0.313 counted the same way) | port "practise what fails" (ADR-E81) and test it (ADR-E82) |
+| OGBench cubes | not started | H4, or drop from the ICML set |
+| Understanding battery | not re-run since 2026-10-16 | H5, in the final run |
+| Rule | every change checked on every benchmark before adoption (ADR-E82, proposed) | |
+
+**Where we stood (2026-10-20).**
 
 | | now | needed |
 |---|---|---|
