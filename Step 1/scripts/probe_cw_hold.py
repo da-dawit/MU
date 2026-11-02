@@ -42,14 +42,14 @@ FINGERS = (2, 3)
 RATE = 0.005
 
 
-def grip_plan(mind, ob, w, depth, h, fingers):
+def grip_plan(mind, ob, w, depth, h, fingers, rate=RATE):
     """The plan for world w, mapped as MU maps a recalled grip (cw_think.Thinker.think), with nothing varied. With
     three fingers, the third (left out by the mapping, which keeps a grip's opposite pair) is put on the free face
     nearest its own side."""
     mov, fix, gl, tips = ob["movable"], ob["fixed"], ob["goal"], ob["tips"]
     s = TK.subgoals(mov[w], gl[w], fix[w])[0]; b = mov[w, s["block"]]
     face = np.array([0, 2, 1 if fingers == 3 else -1]); touching = face >= 0
-    ep = TK.Episode(face=face, lat=np.zeros(3), hfrac=np.full(3, h), touching=touching, depth=depth, rate=RATE,
+    ep = TK.Episode(face=face, lat=np.zeros(3), hfrac=np.full(3, h), touching=touching, depth=depth, rate=rate,
                     size=b[0:3].copy(), rise=0.10, held=60)
     others = np.concatenate([fix[w][:, :10], np.delete(mov[w], s["block"], 0)[:, :10]], 0)
     mapped, cost = TK.map_grip(ep, b, mind.home_np[w], others, walls=others)
@@ -64,7 +64,7 @@ def grip_plan(mind, ob, w, depth, h, fingers):
     direct = all(TK._reachable(tips[w, i], [b[3] + math.cos(yaw + f * math.pi / 2) * (b[0 + f % 2] / 2 + TK.TIP_R + TK.CLEAR),
                                             b[4] + math.sin(yaw + f * math.pi / 2) * (b[0 + f % 2] / 2 + TK.TIP_R + TK.CLEAR), b[5]], others)
                  for i, f in enumerate(mapped) if f >= 0)
-    p = dict(face=mapped, lat=np.zeros(3), hfrac=np.full(3, h), depth=depth, rate=RATE, use=mapped >= 0,
+    p = dict(face=mapped, lat=np.zeros(3), hfrac=np.full(3, h), depth=depth, rate=rate, use=mapped >= 0,
              safe_z=-1.0 if direct else s["safe_z"])
     return p, s, float(cost)
 
@@ -76,6 +76,7 @@ def main():
     ap.add_argument("--masses", default=",".join(map(str, MASSES))); ap.add_argument("--depths", default=",".join(map(str, DEPTHS)))
     ap.add_argument("--heights", default=",".join(map(str, HEIGHTS))); ap.add_argument("--fingers", default="2,3")
     ap.add_argument("--persist", action="store_true", help="never think again: hold on (the body's own capacity)")
+    ap.add_argument("--rates", default=str(RATE), help="lift rates (m a step; the lift's lead is twice the rate)")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     fl = lambda x: tuple(float(v) for v in x.split(","))
@@ -87,7 +88,8 @@ def main():
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     log = lambda *x: print(time.strftime("%H:%M:%S"), *x, flush=True)
     hand = T.load_hand(a.hand, dev)
-    combos = [c for c in itertools.product(masses, fingers_, depths, heights) for _ in range(a.reps)]
+    rates = fl(a.rates)
+    combos = [c for c in itertools.product(masses, fingers_, depths, heights, rates) for _ in range(a.reps)]
     pool = CWPool(a.W, {"task_generator_id": "picking"}, P.WORLD); lay = pool.describe()
     name = lay.names("movable")[0]
     rows = []
@@ -104,8 +106,8 @@ def main():
             mind._may_rethink = lambda w_: False                           # and no letting go to think again
         plans = []
         for w in range(a.W):
-            m, f, d, h = batch[w] if w < n else batch[0]
-            p, s, cost = grip_plan(mind, ob, w, d, h, f)
+            m, f, d, h, r = batch[w] if w < n else batch[0]
+            p, s, cost = grip_plan(mind, ob, w, d, h, f, r)
             mind._adopt(w, mind._plan([p], [s]), 0, ob); plans.append((p, s, cost))
         rest = ob["movable"][:, 0, 5].copy(); goal_z = np.array([pl[1]["goal"][2] for pl in plans])
         top = np.zeros(a.W); reached = np.zeros(a.W, bool); fs = np.zeros(a.W)
@@ -116,14 +118,14 @@ def main():
             fs = np.array([i_.get("fractional_success", 0.0) for i_ in I], float)
         z = ob["movable"][:, 0, 5]
         for w in range(n):
-            m, f, d, h = batch[w]
-            rows.append(dict(mass=m, fingers=f, depth=d, h=h, ok=bool(ok[w]), map_cost=plans[w][2],
+            m, f, d, h, r = batch[w]
+            rows.append(dict(mass=m, fingers=f, depth=d, h=h, rate=r, ok=bool(ok[w]), map_cost=plans[w][2],
                              face=[int(x) for x in plans[w][0]["face"]],
                              rise_cm=round(100 * float(top[w]), 2), reached=bool(reached[w]),
                              held=bool(abs(z[w] - goal_z[w]) < 0.01), end_below_goal_cm=round(100 * float(goal_z[w] - z[w]), 2),
                              fs=float(fs[w]), attempts=int(mind.attempts[w]), events=dict(Counter(mind.events[w]))))
         log(f"batch {k // a.W + 1}: {n} grips, {round(time.time() - t0)}s; held {np.mean([r['held'] for r in rows[-n:]]):.2f}")
-        json.dump(dict(rows=rows, masses=masses, depths=depths, heights=heights, rate=RATE, persist=a.persist,
+        json.dump(dict(rows=rows, masses=masses, depths=depths, heights=heights, rates=rates, persist=a.persist,
                        body={k_: os.environ.get(k_) for k_ in sorted(os.environ) if k_.startswith("MU_")}),
                   open(os.path.join(a.out, f"probe_hold{a.tag}.json"), "w"), indent=1)
     pool.close()

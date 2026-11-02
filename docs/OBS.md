@@ -11858,3 +11858,23 @@ only if the gate passes on these two, as the no-harm check before adoption.
 **Gate HO** (a small fix, judged by non-inferiority with a positive point estimate): on picking, P_holdon − P_practised
 at or above zero, with its CI's lower bound above −0.01; pushing not below −0.01.
 **Predictions:** picking +0.01 to +0.02; no raised block let go while carrying; pushing within ±0.005.
+
+**5.271's third probe: the lift's pace** (`probe_hold_v3.json`; two fingers, height +0.15, holding on).
+
+| block | squeeze 0.75 cm, lift 2.5–5 mm a step | 0.75 cm, 10–20 mm a step | 1.0 cm |
+|---|---|---|---|
+| 70 g | held, every grip | 0% (tilts, sinks) | held only at 5 mm a step |
+| 85 g | **held, every grip** | 0% | 0% |
+| 100 g | 0%: reaches the goal's height, then slides out | 0% | 0% |
+
+- **More effort is worse:** a harder or faster lift loses heavy blocks. The lift's vigor, which grows the pull while a
+  block will not rise, and the squeeze's coupling to the pull both push the wrong way under load.
+- **The body holds up to about 85 g,** with a light squeeze and a gentle lift. P2's blocks are uniform over 45–100 g,
+  so about 70% of them can be held: a ceiling near 0.7, where PPO stands (0.664). MU scores 0.26–0.37.
+- **How MU misses it:**
+  - It squeezes about 0.2 cm too hard (0.94 cm, where 0.75 holds 85 g).
+  - Its reflexes raise the squeeze when a heavy block sinks.
+  - Space A's blocks (≤ 45 g) are held across the whole window, so practice there cannot find this narrow edge.
+- **What could:** adapting within the episode to the weight felt as the block comes up, gentler and lighter when it
+  is heavy. In people, grip and pace are set from the felt weight of the first lift (Johansson & Westling 1988). To be
+  designed and pre-registered after OBS 5.273–5.274.
