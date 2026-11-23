@@ -149,8 +149,10 @@ class Reach:
         yaw = _yaw(blk)
         spot = lambda f: [blk[3] + math.cos(yaw + f * math.pi / 2) * (blk[f % 2] / 2 + TK.TIP_R + TK.CLEAR),
                           blk[4] + math.sin(yaw + f * math.pi / 2) * (blk[f % 2] / 2 + TK.TIP_R + TK.CLEAR), blk[5]]
-        self.home_ok = np.array([[TK._reachable(home[n], spot(f), others) for f in range(4)] for n in range(3)])
-        self.now_ok = np.array([[TK._reachable(tips[n], spot(f), others) for f in range(4)] for n in range(3)])
+        on_way = (np.concatenate([np.asarray(others)[:, :10], np.asarray(blk)[None, :10]], 0) if TK.REACH_SOLID else others)
+        self.home_ok = np.array([[TK._reachable(home[n], spot(f), others) or (TK.REACH_SOLID and TK._clear_spot(spot(f), others))
+                                  for f in range(4)] for n in range(3)])     # (MU_REACH_SOLID: down over a wall; the thing
+        self.now_ok = np.array([[TK._reachable(tips[n], spot(f), on_way) for f in range(4)] for n in range(3)])   # itself
 
 
 def realize(th, R, sub):
@@ -451,7 +453,8 @@ class GripThinker(TK.Thinker):
                 Pj = TK.Plan(*[getattr(P, f)[jt] for f in TK.Plan.__dataclass_fields__])
                 sub = lambda x_: None if x_ is None else T(x_[j])
                 weigh = risk is not None and bool(np.any(risk[j] != 0))
-                out = TK.imagine(self.wm, self.hand, T(ob["movable"][ws[j]]), T(ob["fixed"][ws[j]]), T(ob["tips"][ws[j]]),
+                ih = self.imagine_hand if getattr(self, "imagine_hand", None) is not None else self.hand   # (OBS 5.283)
+                out = TK.imagine(self.wm, ih, T(ob["movable"][ws[j]]), T(ob["fixed"][ws[j]]), T(ob["tips"][ws[j]]),
                                  self.home[torch.as_tensor(ws[j], device=self.dev)], Pj, H=int(H), speed=sub(speed),
                                  firm=sub(firm), load=T(self.load[ws[j]]) if self.hold_i > 0 else None, spread=weigh)
                 d_, lifted = out[0], out[1]

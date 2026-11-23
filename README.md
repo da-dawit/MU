@@ -1,8 +1,9 @@
 # IGEN: a robot mind that learns its own body, feels, and is raised
 
 IGEN builds **MU**, a mind for robot manipulation. MU learns a model of its own body and of the world, and acts by
-imagining what its movements will do. In its latest version it also has a body it can lose, and grows an emotion from
-it. MU is tested on [CausalWorld](https://github.com/rr-learning/CausalWorld), a simulated TriFinger robot benchmark
+imagining what its movements will do. An earlier version, MU v4, also had a body it could lose and grew an emotion
+from it; the later minds behind most results below feel more simply, through frustration and a gut feeling.
+MU is tested on [CausalWorld](https://github.com/rr-learning/CausalWorld), a simulated TriFinger robot benchmark
 with standardized evaluation protocols, against published reinforcement-learning agents.
 
 ![MU on four of CausalWorld's evaluation protocols](figures/causalworld_life/mu_record_protocols_grid.gif)
@@ -18,7 +19,7 @@ Predictions are written down before every run, and every result, pass or fail, i
 
 ### CausalWorld: above every published agent on both tasks, on worlds never seen
 
-Measured as pre-registered (`docs/OBS.md` 5.218–5.219, 5.232, 5.242–5.277):
+Measured as pre-registered (`docs/OBS.md` 5.218–5.219, 5.232, 5.242–5.285):
 - **The setup:** five lives, each with its own play in the training space only, its own models and a parent. Each
   declared measurement runs once, on a fresh lockbox of worlds never used before. The paper's numbers will come from
   one final declared run (ADR-E78); every earlier one is reported beside it.
@@ -41,18 +42,39 @@ Measured as pre-registered (`docs/OBS.md` 5.218–5.219, 5.232, 5.242–5.277):
     the lightest squeeze that held a block starts its next grip, and imagination looks through the carry. On worlds
     never seen this added +0.049 on picking and +0.022 on pushing (`docs/OBS.md` 5.250–5.263).
 - **How practice works:** after its life, MU retries the training-space worlds it failed, with frustration warming
-  its thinking at each retry. Every try is written once into its memory of grips, valued by how far it carried the
-  task. Nothing else changes (no weights, no reward). One session of 12 rounds is enough; a second adds nothing. The
-  children that learned their own grips gain on picking (+0.036) but lose on pushing (−0.038), a cost being traced
+  its thinking at each retry. Every try is written once into its memory of grips, valued half by how high the block
+  rose and how long it stayed up, and half by how far it carried the task as the benchmark scores it (its fractional
+  success at the end). That score also decides which worlds are tried again. So practice learns from the task's
+  score, though it changes no weights and never reads the benchmark's reward. One session of 12 rounds is enough; a
+  second adds nothing. The children that learned their own grips gain on picking (+0.036) but lose on pushing
+  (−0.038), a cost being traced
   (`docs/OBS.md` 5.267–5.268).
 - **Lifting toward the goal** (ADR-E84; `docs/OBS.md` 5.271–5.276): every lift used to drift about 10 cm sideways
   (one finger outpushing the other), so heavy blocks ran out of time. A lift toward a goal held in the air now guides
   the block toward it: picking +0.044 [+0.026, +0.062] on the development worlds, 5 of 5 lives (0.643 → 0.687), heavy
   blocks +0.20.
-- **The other two tasks, measured again** (development worlds, `docs/OBS.md` 5.272):
-  - pick-and-place 0.28, against the best published 0.751. The block twists in an over-squeezed grip and lands askew.
-  - stacking2 0.22, against the best published 0.330.
-  - Practice in picking and pushing helps stacking2 (+0.030) and costs pick-and-place (−0.028).
+- **A judge of grips, learned per task from MU's own tries** (ADR-E87, under review; `docs/OBS.md` 5.280–5.287;
+  development and fresh worlds, not declared):
+  - MU's imagination could not foresee a lift. Taught by "grasping play" (its own hand trying random grips), it can,
+    yet it still chose among MU's own candidate grips little better than chance. With MU's present body a grip's
+    outcome is chaotic: a 0.1% change of squeeze moves pick-and-place's success by ±0.13.
+  - Some kinds of grip still work better. Each life tries its candidates in copies of training worlds, and a judge
+    built from those tries chooses. Without the judge, with every task practising itself, pick-and-place scores
+    0.355 [0.333, 0.377] on the development worlds (`docs/OBS.md` 5.279, 5.292): below the 0.400 that the best
+    published agent chosen per protocol averages over all 12 protocols, and at best level with the best single agent,
+    SAC, at 0.376. With the judge too, on fresh worlds, against the configuration before (no judge; practice only in
+    picking and pushing): pick-and-place 0.235 → 0.430 (+0.195 [+0.153, +0.235]), picking 0.684 → 0.737 (+0.053
+    [+0.018, +0.088]), pushing −0.013 [−0.031, +0.006], stacking2 +0.012.
+  - **This is per-task tuning, not understanding, so it stays out of the headline.** The judge is keyed by the task's
+    name and graded by the benchmark's own score (its fractional success). A judge that cannot see the scene does as
+    well, and one learned from the other tasks gains nothing (`docs/OBS.md` 5.287, 5.288). Pick-and-place is finished
+    in 26% of worlds, stacking2 in 6–8%.
+  - The idea's own parts pay where MU must learn how to move, and hardly at all where it is handed the skill. Making
+    them carry the result is the open work.
+- **The biggest loss found: once a first try fails, MU almost never recovers** (`docs/OBS.md` 5.289). Worlds needing more
+  than one attempt finish 11% of the time in picking and 3% in pick-and-place, against 83% and 45% for one attempt. On a
+  retry its hand knocks the block away (6.5 cm against 0.2), and it finds no grip at all past a wall. Both are wrong rules
+  of ours. The fix is coded and pre-registered, not yet tested.
 - **Not yet mastered:** on fresh training-space worlds MU succeeds in 54% of picking and 41% of pushing after
   practice. Pushing's remaining misses there are blocks placed but turned. A turn that leads the fingers as a carry
   does turns a held block 80–86% of the way and gains on turned goals (P10 +0.08, P11 +0.07). It costs where goals
@@ -75,7 +97,14 @@ Measured as pre-registered (`docs/OBS.md` 5.218–5.219, 5.232, 5.242–5.277):
 - Designed rules for fine control: turning a held block to its goal's yaw, and placing it within 4 mm
   (`docs/OBS.md` 5.234–5.237).
 
-### Emotion grown from a body (latest version)
+### Emotion grown from a body (MU v4, an earlier version)
+
+**Not in the later minds.** The CausalWorld minds above and the Meta-World mind below do not run this emotion
+(`docs/OBS.md` 5.288, 5.292). On CausalWorld they feel more simply:
+- frustration rises with each drop and each 40 steps without progress, and warms the next thought;
+- the gut holds 20,000 felt instances (how its tries went and, more weakly, what imagination concluded). It scores
+  each candidate grip by how grips like it felt, a bad feeling weighing ten times a good one, and when the usual
+  grips feel bad it warms thought too.
 
 **The body.** MU v4's body can be lost:
 - energy, spent by effort and by thinking, and restored by task success;
@@ -137,8 +166,10 @@ dot is the true goal, shown to the reader, never to MU.*
   - ML45's 45 training tasks, after reward-free play in their scenes: 0.84 of evaluation episodes (0.78 with the goal
     visible);
   - ten of them never played in, set aside before development, after play and practice in the other 35: about
-    0.56–0.62 with nothing from the simulator at test time. MU sees through its own learned models and a depth view of
-    the scene, feels by touch, and experiments only in the benchmark's own steps. Until 2026-10-22 the exploration of
+    0.56–0.62 with nothing from the simulator at test time but MU's senses. MU sees through its own learned models
+    and a depth view of the scene (rays cast down in the simulator: what an ideal depth camera gives, heights only),
+    feels by touch (MuJoCo's contact forces; MuJoCo also says which thing each finger touches, which a real touch
+    sensor would not), and experiments only in the benchmark's own steps. Until 2026-10-22 the exploration of
     free things still used imagined resting places from a copy of the simulator, and those runs scored 0.65–0.71
     (`docs/OBS.md` 5.181). MU plays hot and cold warmest first,
     the way a person does, so rewards that come in stages no longer mislead it; and when it misses, it searches near
@@ -190,12 +221,14 @@ dot is the true goal, shown to the reader, never to MU.*
   - When stuck in a new task, it tests the places the schema binds; what works, it keeps.
   - On the development split: +0.032 [+0.022, +0.042] over no schemas *and* over as many random places, ten of ten
     lives.
-  - On ML45's never-seen test tasks (a declared measurement): **0.817 [0.792, 0.835]**, +0.068 in five of five lives.
-    Box-close rose from 7 to 37 of 150.
+  - On ML45's never-seen test tasks (a declared measurement, with the repeat): **0.817 [0.792, 0.835]**, +0.068 in five
+    of five lives. Box-close rose from 7 to 37 of 150. Without the repeat it scores 0.504, and schemas add +0.012
+    [−0.028, +0.052].
 - **Looking for another hold when the first ones fail** (`docs/OBS.md` 5.240–5.251). Box-close's lid can only be held
   by its handle, well above where the lid is seen. The Sawyer now looks higher for a hold only once holding low has
-  failed on a thing in the task. ML45 (a declared measurement): **0.847**, +0.033 [+0.001, +0.068] over the same minds
-  without it; the development split unchanged (−0.003).
+  failed on a thing in the task. ML45 (a declared measurement, with the repeat): **0.847**, +0.033 [+0.001, +0.068]
+  over the same minds without looking higher; the development split unchanged (−0.003). Without the repeat it scores
+  0.587 (MU's own way from the same adaptation; `Step 1/results/box_e/boxe/ml45`).
 - **Insight is understanding, not memory** (`docs/OBS.md` 5.220). Where the things are moved before evaluation (the goal
   kept), insight pays in nine of ten lives (+0.011 with the repeat, +0.037 without). Where the world starts the same, the
   repeat does its job.
@@ -203,12 +236,16 @@ dot is the true goal, shown to the reader, never to MU.*
 - **ML45's five never-seen test tasks, doing again what felt best: 0.749 [0.724, 0.773] over five lives** (honest
   training; learned motor skills; taught by a parent; declared before the run; `docs/OBS.md` 5.213–5.214). MU meets
   success in most adaptation episodes but used to keep it far less often. Now, in evaluation, it first repeats the
-  adaptation episode that felt best (Piaget's circular reaction). If that does not work, it acts as before. That
-  buys +0.257 on ML45 and +0.177 on the development split (0.814 against 0.636, ten of ten lives). Per task:
-  door-lock 1.00, door-unlock 0.99, hand-insert 0.99, bin-picking 0.73, box-close 0.05.
-- **Against the published meta-RL agents, every goal counted, both with the repeat** (`docs/OBS.md` 5.215,
-  5.223–5.225). RL² and MAML-TRPO were re-trained with Meta-World+'s own code (three seeds each), and every goal's
-  three evaluation episodes were counted, as MU's are:
+  adaptation episode that felt best (Piaget's circular reaction): the same motions again. That works because every
+  episode of a goal starts the same way and Meta-World's physics is exact (`docs/OBS.md` 5.213). If that does not
+  work, it acts as before. That buys +0.257 on ML45 (0.492 → 0.749) and +0.177 on the development split (0.814
+  against 0.636, ten of ten lives). Per task: door-lock 1.00, door-unlock 0.99, hand-insert 0.99, bin-picking 0.73,
+  box-close 0.05. With each free thing moved 5 cm before every evaluation episode (the goal kept), ML45 falls to
+  0.560, and to 0.455 without the repeat (`docs/OBS.md` 5.220).
+- **Against our re-runs of the published meta-RL agents, every goal counted, both with the repeat** (`docs/OBS.md`
+  5.215, 5.223–5.225). RL² and MAML-TRPO were re-trained with Meta-World+'s own code (three seeds each, 23M steps,
+  evaluated once at 22.5M, where an earlier RL² run peaked), and every goal's three evaluation episodes were counted,
+  as MU's are:
 
   | ML45 test tasks | own way | with the repeat | Meta-World's own count | met success in adaptation |
   |---|---|---|---|---|
@@ -223,7 +260,7 @@ dot is the true goal, shown to the reader, never to MU.*
     per goal, 0.089.
   - With the repeat, a baseline succeeds almost exactly where its adaptation once did. MU's lead is in what it
     finds while adapting: success in 77% of goals, against 43% and 31%.
-- **ML45's five never-seen test tasks with honest training** (nothing from the simulator in play, practice or test;
+- **ML45's five never-seen test tasks with honest training** (nothing from the simulator in play, practice or test but MU's senses, as above;
   each life's own models; measured once, as declared in advance; `docs/OBS.md` 5.198–5.199), five lives each:
   designed verbs **0.577**; a child with learned motor skills taught by a parent **0.505** (+0.065 [0.013, 0.117]
   over the same child alone); box-close above zero for the first time (with learned motor skills). Re-run with
@@ -236,8 +273,11 @@ dot is the true goal, shown to the reader, never to MU.*
 - **Not yet a paper claim.**
   - The results above with 0.626 and 0.633 still use play and practice in a copy of the simulator (training time
     only); the honest pipeline is being fixed (`docs/OBS.md` 5.193).
-  - ML45's five test tasks have been used several times (`docs/OBS.md` 5.161, 5.173, 5.181, 5.184), and every run is
-    reported. Each further run must pass a gate fixed in advance on the development split.
+  - ML45's five test tasks have been measured on 14 occasions (`docs/OBS.md` 5.161, 5.173 twice, 5.178, 5.181, 5.184,
+    5.199, 5.214, 5.220, 5.222, 5.241, 5.245, 5.248, 5.251), and every run is reported. Not every run waited for a gate
+    on the development split (`docs/OBS.md` 5.198, 5.245, 5.248). Box-close's test traces and its lid's geometry shaped
+    the rule behind 0.847 (`docs/OBS.md` 5.240, 5.245; ADR-E79), so these tasks are never played by MU but no longer
+    unseen by us. The paper's number will come from one final declared run on goals never drawn (ADR-E78).
   - Learned motor skills now match the designed verbs (`docs/OBS.md` 5.192); the headline still uses the designed
     ones.
   - Published meta-RL methods report about 30–40% on ML45's test tasks (Meta-World+ 2025: MAML 32.4%, RL² 36.8%,
@@ -248,7 +288,8 @@ dot is the true goal, shown to the reader, never to MU.*
 |---|---|
 | ![The MU jump on disassemble](figures/metaworld/mu_now_jump.gif) | ![Insight on pick-place-wall](figures/metaworld/mu_now_insight.gif) |
 
-*MU as it is now: the goal hidden by the meta-test protocol, nothing from the simulator at test time. The green cross
+*MU as it is now: the goal hidden by the meta-test protocol, nothing from the simulator at test time but MU's senses
+(depth and touch, read from MuJoCo). The green cross
 is the true goal (shown to the reader, never to MU); the red cross is where the reward MU felt says the goal is (once
 insight confirms a cause, MU acts on that instead). Left: stuck for five adaptation episodes on disassemble, MU
 re-describes the goal ("higher than I believed") and succeeds in that episode and in every episode after, the three
@@ -273,9 +314,10 @@ MT10 tasks: [`figures/metaworld/mu_mt10.gif`](figures/metaworld/mu_mt10.gif).*
 - **Body-and-world model.** An ensemble of networks predicts how the fingers and the cube move. An 8-number felt
   context adapts online to the physics of the moment.
 - **Imagination.** Plans are sampled and refined (the cross-entropy method) over hand-like motor synergies: move,
-  twist, squeeze, and grip. Each plan is scored by its predicted progress toward the goal and, in the latest version,
+  twist, squeeze, and grip. Each plan is scored by its predicted progress toward the goal and, in MU v4,
   by what it would do to the body.
-- **Emotion and the body.** As above: a learned forecast of the body that sets the mind's own settings.
+- **Emotion and the body.** In MU v4, as above: a learned forecast of the body that sets the mind's own settings.
+  The later minds use frustration and the gut instead.
 - **Memory.** One-shot records of what each touch did, grouped into felt kinds of object. Emotion sets how far memory
   is trusted after a surprise.
 - **Parent and generations.** A first parent raises generation 0. In the next stage, a grown MU becomes the parent

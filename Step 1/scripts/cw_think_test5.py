@@ -53,6 +53,7 @@ EPISODE = {"pushing": 250, "picking": 250, "pick_and_place": 500, "stacking2": 5
 # CausalWorld's own episode length per task at 25 Hz (skip_frame 10), read from each task's default (2026-10-19,
 # results/cw_think5/episode_lengths.txt): the time the published agents had. Other tasks: 250 steps.
 LOCKBOX, LOCKBOX_D = 9_000_000, 9_500_000             # the lockbox worlds' seeds start here (see the docstring)
+DEV_FROM = int(os.environ.get("CW_DEV_FROM", "0"))     # (OBS 5.286) fresh development worlds: from the j-th on
 LOCK_FROM = int(os.environ.get("CW_LOCK_FROM", "0"))   # a fresh lockbox: its worlds from the j-th on (OBS 5.233: 50,
                                                        # never touched; 0: the lockbox of OBS 5.219)
 
@@ -60,7 +61,7 @@ LOCK_FROM = int(os.environ.get("CW_LOCK_FROM", "0"))   # a fresh lockbox: its wo
 def world_seeds(pr, n, lockbox=False):
     """The numpy seeds of a protocol's (or a D-world's) first n test worlds: development, or the lockbox (from its
     LOCK_FROM-th world on)."""
-    j0 = LOCK_FROM if lockbox else 0
+    j0 = LOCK_FROM if lockbox else DEV_FROM
     if pr in T.PROTOCOLS:
         return [(LOCKBOX if lockbox else 0) + 10_000 * T.PROTOCOLS.index(pr) + j for j in range(j0, j0 + n)]
     return [(LOCKBOX_D if lockbox else 3_000_000) + 1_000 * T.GOALS.index(pr) + j for j in range(j0, j0 + n)]
@@ -183,6 +184,21 @@ def main():
     log(f"memory: {len(mem)} felt lifts in all; best rose {max((e.rise for e in mem.episodes), default=0) * 100:.0f} cm")
     wm = T.load_model(a.model, dev) if a.imagine else None
     hand = T.load_hand(a.hand, dev) if a.imagine else None
+    ih_path = os.environ.get("MU_IMAGINE_HAND", "")                       # (OBS 5.283) imagination's own hand
+    if ih_path == "auto":                                                 # (grasping play's; the body keeps --hand):
+        ih_path = os.path.join(os.path.dirname(a.model), "imagine_hand.pt")   # "auto", beside the world model
+    IH = T.load_hand(ih_path, dev) if ih_path and a.imagine else None
+    jd_path = os.environ.get("MU_JUDGE", "")                              # (ADR-E87) the felt judge: a
+    if jd_path == "auto":                                                 # deliberate practice's tries,
+        jd_path = os.path.join(os.path.dirname(a.model), "judge.json")     # "auto" beside the world model
+    if jd_path:
+        from step1.external import cw_judge as CJ
+        JD = CJ.Judge.load(jd_path, worlds=int(os.environ.get("MU_JUDGE_WORLDS", "96")))
+        log(f"the felt judge chooses grips: {jd_path}, " + ", ".join(f"{t} {len(v[1])} tries" for t, v in JD.data.items()))
+    else:
+        JD = None
+    if IH is not None:
+        log(f"imagination imagines with the hand {ih_path}; the body's is {a.hand}")
     ck = torch.load(os.path.join(a.mind3, "mind3.pt"), map_location=dev, weights_only=False) if a.mind3 else {}
     hold_i = a.hold_i if a.hold_i is not None else ck.get("hold_i", None)
     tilt_grip = (bool(a.tilt_grip) if a.tilt_grip is not None else ck.get("tilt_grip", None))
@@ -225,6 +241,12 @@ def main():
         else:
             mind = TK.Thinker(wm, hand, mem, a.final, device=dev, H=a.H, imagine_on=bool(a.imagine),
                               rng=np.random.default_rng(0), hold_i=hold_i, tilt_grip=tilt_grip)
+        if JD is not None:                          # (MU_JUDGE) frozen: nothing is written at test
+            mind.judge = JD
+        if IH is not None:                          # (MU_IMAGINE_HAND) thinking and seeing imagine with it
+            mind.imagine_hand = IH
+            if hasattr(mind, "probe_hand"):
+                mind.probe_hand = IH
         mind.reset(ob)
         fs = np.zeros(a.final); n_calls = 0
         gif_dir = os.environ.get("CW_GIF_DIR"); gif_every = int(os.environ.get("CW_GIF_EVERY", "3"))   # (pictures only)

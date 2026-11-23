@@ -77,18 +77,22 @@ def main():
     a = ap.parse_args()
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     log = lambda *x: print(time.strftime("%H:%M:%S"), *x, flush=True)
-    tr, va = {}, {}
+    tr, va, each = {}, {}, {}
     for task in a.tasks.split(","):                       # --data a,b: every play of the task (OBS 5.152: two plays,
-        parts = [split(load(os.path.join(d_, f"{task}.npz"), dev))                # one approaching from one side, one
-                 for d_ in a.data.split(",") if os.path.exists(os.path.join(d_, f"{task}.npz"))]   # beside the object)
-        tr[task] = {k: torch.cat([p_[0][k] for p_ in parts]) for k in parts[0][0]}
-        va[task] = {k: torch.cat([p_[1][k] for p_ in parts]) for k in parts[0][1]}
+        folders = [d_ for d_ in a.data.split(",") if os.path.exists(os.path.join(d_, f"{task}.npz"))]   # one approaching
+        parts = [split(load(os.path.join(d_, f"{task}.npz"), dev)) for d_ in folders]   # from one side, one beside the
+        tr[task] = {k: torch.cat([p_[0][k] for p_ in parts]) for k in parts[0][0]}      # object; OBS 5.281: play and
+        va[task] = {k: torch.cat([p_[1][k] for p_ in parts]) for k in parts[0][1]}      # grasping play)
+        each[task] = [(d_, p_[1]) for d_, p_ in zip(folders, parts)] if len(parts) > 1 else []
         log(f"{task}: {len(tr[task]['mov'])} training transitions from {len(parts)} plays, {tr[task]['mov'].shape[1]} "
             f"movable, {tr[task]['fix'].shape[1]} fixed objects")
     wm = train(tr, a.steps, dev, K=a.K, seed=a.seed, log=log)
     for task in va:
         e_all, e_lift = explained(wm, va[task])
         log(f"{task}: the model explains {e_all:.0%} of the objects' motion on held-out play, {e_lift:.0%} of lifts")
+        for d_, v_ in each[task]:                          # with several plays, each play's own held-out tenth too
+            e_all, e_lift = explained(wm, v_)
+            log(f"  {task}, {d_}: {e_all:.0%} of the motion, {e_lift:.0%} of lifts")
     torch.save({"state": wm.state_dict(), "K": a.K, "h": 128, "m": 64, "tasks": list(va), "seed": a.seed}, a.out)
     log(f"saved {a.out}")
 

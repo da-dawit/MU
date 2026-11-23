@@ -5,6 +5,15 @@ its pre-registered tests), ADR-E55–E58, `docs/BENCHMARK.md` (the rules), OBS 5
 Every published number below was read from its primary source on 2026-10-20 (§12). Numbers we computed ourselves from
 released data say so. Check each against the source again before it goes into the paper.
 
+**Update 2026-11-23 (ADR-E88, proposed; `docs/MU_F_PLAN.md`).**
+- A design panel proposes rebuilding MU on one learned forecast of its own felt future (MU-F). The ICML headline
+  would move to OGBench's cubes and puzzle under the official protocol; CausalWorld and ML45 would go to NeurIPS.
+- Until Dawit decides, this plan stands. Its OGBench section is out of date, though:
+  - with the standard play data, value-based RL now reaches 23 on cube-triple and 4 on cube-quadruple;
+  - compositional planners report 75 and 82 (OBS 5.293).
+- So the abstract's "near zero" holds only for flat value-based methods on four cubes (at most 4). On three cubes they
+  reach 23.
+
 ---
 
 ## 0. The claim, and the bar it has to clear
@@ -12,10 +21,12 @@ released data say so. Check each against the source again before it goes into th
 **The abstract we want to be able to write.** Each bracket is a result of §2; nothing goes in that the runs do not
 show.
 
-> MU learns manipulation the way people do: from a handful of its own felt experiences, by seeing a new situation as
+> MU learns manipulation in ways modelled on how people learn: from a handful of its own felt experiences, by
+> seeing a new situation as
 > the same pattern as a known one, by imagining a few candidate actions in a learned model of objects and of its own
 > hand, and by letting a learned feeling decide how hard to think, how boldly to act and when to start over. With
-> under 0.6M learned parameters per robot, one configuration and three robots, MU [solves Meta-World's never-seen test tasks in 10
+> 0.31M learned weights per robot (its memories counted in §1), one configuration and three robots, MU [solves
+> Meta-World's never-seen test tasks in 10
 > tries at X%, where meta-RL reaches about 40% after 50M–400M steps], [matches state-of-the-art RL on Meta-World and
 > CausalWorld with a small fraction of their experience], [composes three and four objects from play where offline
 > goal-conditioned RL scores near zero], and shows five signatures of human physical understanding:
@@ -38,16 +49,16 @@ Here it means signatures taken from the human literature, each a pre-registered 
 | B | H2 or H4, plus H1 and the battery | a solid ICML submission |
 | C | H1 and the battery only | a workshop paper now, and NeurIPS with Meta-World |
 
-**Where we stand (2026-11-02, update).**
+**Where we stand (2026-11-03, update: the felt judge, ADR-E87).** The judge's development numbers below are per-task tuning, under review (OBS 5.287).
 
 | | now | needed |
 |---|---|---|
 | CausalWorld pushing (12 protocols) | **0.882** [0.874, 0.890] declared, lockbox 350–399, after practice (ADR-E81); oracle 0.804, SAC 0.723 (OBS 5.270) | hold it in the final run |
-| CausalWorld picking | **0.644** [0.630, 0.657] declared, lockbox 350–399: above PPO 0.614 and the oracle 0.626. Behind on heavy blocks (P2 0.26/0.66) and P4, P7 (OBS 5.270–5.271) | heavy blocks: the body holds up to ~85 g only with a light squeeze and a gentle lift |
-| CausalWorld pick-and-place | 0.281 without practice, 0.253 with it (development, 2026-11-02; OBS 5.272): the block swings in the pinch over the wall | ≥ 0.40; the published best 0.751 |
-| CausalWorld stacking2 | being measured again (OBS 5.272) | ≥ 0.33 |
-| Meta-World ML45 test | **0.847** declared (with the repeat, schemas and looking higher; MAML-TRPO 0.427, RL² 0.313 counted the same way) | port "practise what fails" (ADR-E81) and test it (ADR-E82) |
-| OGBench cubes | not started | H4, or drop from the ICML set |
+| CausalWorld picking | **0.644** [0.630, 0.657] declared, lockbox 350–399: above PPO 0.614 and the oracle 0.626. On development worlds 0.704 [0.683, 0.725] with the guided lift and practice in every task (PV2, OBS 5.279), and 0.749 with the felt judge too (OBS 5.284) | the final declared run on a fresh lockbox (ADR-E78); the judge's configuration is suspended until Dawit decides (ADR-E87) |
+| CausalWorld pick-and-place | **0.355** [0.333, 0.377] (development, PV2: every task practises itself, no judge; from 0.253; OBS 5.279, 5.292). With the felt judge 0.451 (OBS 5.284), and 0.430 on fresh worlds (OBS 5.286), but the judge is keyed by the task's name and graded by the benchmark's score: per-task tuning, which §4's rule 3 excludes (ADR-E87 review, OBS 5.287) | ≥ 0.40: not met without the judge. The judge's configuration is suspended until Dawit decides (ADR-E87). Published best over all 12 protocols: 0.400 (best agent per protocol), SAC 0.376; the 0.751 quoted before is the per-protocol best over P0–P4 only (OBS 5.292) |
+| CausalWorld stacking2 | 0.219 [0.203, 0.237] (development, PV2: every task practises itself, no judge; OBS 5.279, 5.293); 0.233 with the felt judge (OBS 5.284), which finds little here (OBS 5.282) | ≥ 0.33 |
+| Meta-World ML45 test | **0.847** declared (with the repeat, schemas and looking higher; MAML-TRPO 0.427, RL² 0.313 counted the same way, in our three-seed re-runs evaluated at 22.5M steps; Meta-World+ publishes 32.4 and 36.8 by its own count). The repeat replays the adaptation episode that felt best, so it needs every episode of a goal to start the same way. Without it this configuration scores 0.587 (`Step 1/results/box_e/boxe/ml45`); the earlier declared headline, 0.749, scores 0.492 without it, and 0.560 with it when free things are moved 5 cm (OBS 5.214, 5.220). The five test tasks were measured on 14 occasions, and box-close's test traces shaped looking higher (OBS 5.240, 5.245): they are no longer unseen by us | port "practise what fails" (ADR-E81) and test it (ADR-E82) |
+| OGBench cubes | not started; the proposed headline of ADR-E88 (MU-F) | H4 is out of date (OBS 5.293). ADR-E88's tier A: triple ≥ 85 and quadruple ≥ max(re-run C-MCTD, 82) + 8, under the official 1000-step protocol |
 | Understanding battery | not re-run since 2026-10-16 | H5, in the final run |
 | Rule | every change checked on every benchmark before adoption (ADR-E82, proposed) | |
 
@@ -63,7 +74,7 @@ Here it means signatures taken from the human literature, each a pre-registered 
 | OGBench cubes | not started | H4 (three cubes ≥ 30%) |
 | Emotion in MU-3 | built and checked (ADR-E57), not yet run | E1-MU3 |
 | Understanding battery | U5 and two violation-of-expectation probes done (OBS 5.152) | H5 |
-| Learned parameters | **589,335** (world model 198k, hand model 110k, emotion committee 280k) | < 1M |
+| Learned parameters | **589,335** (world model 198k, hand model 110k, emotion committee 280k). The committee is in no declared configuration, and the memories that run were left out (§1, item 5) | < 1M |
 
 **Honest reading.**
 - Today one benchmark task is at the state of the art, and that is tier C.
@@ -91,7 +102,11 @@ Here it means signatures taken from the human literature, each a pre-registered 
    - Its forecasts choose six mental acts: how much to think, how boldly to act, how strongly to remember, whether to
      persist, whether to ask, whether to start over.
    - It departs from habit only on sure evidence (safe policy improvement).
-   This is meta-control learned from the body, not from task reward, and it is tested with lesions.
+   This is meta-control learned by forecasting the body, with no reward term, and it is tested with lesions. Task
+   success still reaches it as food: the body is fed by the task's fractional success, at a rate set for each task by
+   one rule (ADR-E57). It ran only in MU v4, whose safe version bought +0.063 [+0.036, +0.090] on fresh pushing worlds
+   (OBS 5.152). No declared configuration runs it: they use frustration (raised by each drop and each 40 steps without
+   progress) and the gut (OBS 5.292).
 3. **Learning from a handful of experiences.** Memory is episodes written once, recalled by structure, and corrected
    by feel within a single attempt: the squeeze a slip needed, the weight a lift revealed, a bad gut for a grip that
    dropped.
@@ -102,8 +117,12 @@ Here it means signatures taken from the human literature, each a pre-registered 
    - hidden causes;
    - metacognitive sensitivity (meta-d′);
    - appraisal signatures.
-5. **Small.** Under 0.6M learned parameters per robot, for everything (0.59M on the TriFinger). The strong baselines
-   are all larger:
+5. **Small.** 0.31M learned weights per robot: the world model 198,460 and the hand model 110,409, the same on the
+   TriFinger and the Sawyer. The memories it runs are counted beside them. On the TriFinger, weights and memories
+   together hold 0.59–0.60M numbers in each of the five declared lives (the gut's 20,000 felt instances are 240,000
+   of them), 0.71–0.72M with the felt judge (1,440–1,536 tries a task) and 0.74–0.75M with learned grips (a
+   motor gut of 3,183–3,464 tries). The Sawyer's memories are not yet counted. The 0.59M counted before held an
+   emotion committee (280,466 weights) that no declared configuration runs. The strong baselines are all larger:
    - XQC ≈ 1.1M (derived);
    - FlashSAC ≈ 2.5M;
    - MR.Q 4.1M;
@@ -120,7 +139,7 @@ Here it means signatures taken from the human literature, each a pre-registered 
 - the event detectors and the reflexes humans are born with: grasp, grip-load coupling, the slip reflex;
 - the knobs emotion turns.
 
-**What is learned or felt — everything quantitative:**
+**What is learned or felt:**
 - the world model and the hand model;
 - the grips, with their squeezes, heights and rates (from felt lifts);
 - each object's weight (from feel);
@@ -134,15 +153,16 @@ scale.**
 
 ## 2. The headline results (H1–H6)
 
-Each has an exact protocol, the numbers to beat, a metric, statistics and a gate. All MU runs use **one
-configuration** for every task and all three robots (TriFinger in CausalWorld, the Sawyer in Meta-World, the UR5e in
-OGBench).
+Each has an exact protocol, the numbers to beat, a metric, statistics and a gate. All MU runs on a robot use **one
+configuration** for every task (TriFinger in CausalWorld, the Sawyer in Meta-World, the UR5e in OGBench). One
+configuration across the robots is not yet met: the CausalWorld and Meta-World minds are separate, each with its own
+switches (ADR-E83; OBS 5.292).
 
 **Only standard benchmarks made by others, with their own protocols.** That means CausalWorld, Meta-World (with ML10 and
 ML45) and OGBench (Dawit, 2026-10-20). Our toy world is for unit checks of the code only. MU's own signatures
 (math/19 F1–F5) are measured inside these same benchmarks.
 
-### H1 — CausalWorld: transfer across physics with no task training
+### H1 — CausalWorld: transfer across physics with no weights trained on the task
 
 - **Protocol.** The benchmark's own evaluation protocols: twelve per task (stacking2 eleven; its code P4–P11 are its
   paper P3–P10).
@@ -165,9 +185,12 @@ ML45) and OGBench (Dawit, 2026-10-20). Our toy world is for unit checks of the c
 - **MU's experience:**
   - about 0.64M transitions of reward-free play per benchmark task (3.5M over seven tasks, shared by one world model);
   - plus its life, about 0.1–0.2M steps per task;
-  - and no task training.
-  That is **under 10% of SAC's experience and under 1% of PPO's, with no reward shaping**. Today's pushing result
-  (0.800 vs SAC's 0.723) already stands on that footing.
+  - plus practice (ADR-E81): 12 rounds of 32 training-space worlds a task, about 0.1–0.2M steps;
+  - and no weights trained on the task. Its memory does learn from the task, by one rule for every task: a life's
+    tries are valued by progress toward the task's goal, and practice values each try half by the benchmark's own
+    score, its fractional success.
+  That is **about 10% of SAC's experience and about 1% of PPO's, with no per-task reward shaping**. Today's pushing
+  result (0.800 vs SAC's 0.723) already stands on that footing.
 - **Control rate.** The official script runs the agents at about 83 Hz (skip_frame 3) [S7]. MU acts at 25 Hz
   (skip_frame 10), over the same episode duration. MU makes fewer decisions, which is no advantage.
 - **MU's runs.** 5 seeds, each an independent pipeline: play, world and hand models, life, test.
@@ -181,11 +204,13 @@ ML45) and OGBench (Dawit, 2026-10-20). Our toy world is for unit checks of the c
 ### H2 — Never-seen tasks in a few tries (the headline)
 
 This is where MU's mechanism should win and published methods are weakest. On Meta-World's never-seen test tasks,
-nothing published clearly exceeds about 40% after 50M–400M steps of meta-training.
+nothing published clearly exceeds about 40% after 50M–400M steps of meta-training. METTA (2026) claims over 50%; we
+have checked only its abstract (OBS 5.292).
 
 - **Meta-World ML45** (Meta-World+, `metaworld` 3.x, v3 tasks [R1, R2]):
-  - **The test tasks:** bin-picking, box-close, hand-insert, door-lock, door-unlock. They are never played or seen
-    before the test.
+  - **The test tasks:** bin-picking, box-close, hand-insert, door-lock, door-unlock. They are never played before the
+    test, but they are no longer unseen by us: MU was measured on them on 14 occasions (OBS 5.161–5.251), and
+    box-close's traces shaped a rule (OBS 5.240, 5.245; ADR-E79). The final run uses goals never drawn (ADR-E78).
   - **Before the test:** MU plays (reward-free), then lives (success as food), only in the 45 training environments,
     ≤ 1M steps in all.
   - **The protocol is the baselines' own:**
@@ -288,6 +313,16 @@ the cubes multiply.
   The triple and quadruple cubes are where composition from core knowledge (supporters first, clear a goal that is
   occupied) should beat value learning by an order of magnitude.
 - **Gate G4** (2026-12-21): cube-double ≥ 40 (GCIQL's level).
+- **Out of date (OBS 5.293, 2026-11-23).** The table above lists OGBench's original baselines. With the same play
+  data, newer methods score:
+  - cube-double: DSHARSA 80;
+  - cube-triple: QC 23 [19, 27], QSO 22;
+  - cube-quadruple: QSO 4 [4, 5];
+  - compositional planners: C-MCTD 75 ± 12 and 82 ± 11, RCD 60 and 55 (2000-step episodes), MCTD-Replan 40 and 24.
+
+  The 2025–26 papers use oraclerep goals, on which the same methods score higher (cube-double: GCIQL 40 with full
+  goals, IQL 64 with oraclerep). If ADR-E88 is accepted, its gates and tier rule replace the targets and G4 above:
+  tier A needs triple ≥ 85 and quadruple ≥ max(re-run C-MCTD, 82) + 8.
 
 ### H5 — Understanding: what MU's models know, against models of the same size and data
 
@@ -404,13 +439,21 @@ Each lesion's effect is reported with paired bootstrap intervals over the same w
    - CausalWorld: its structured state.
    - Meta-World: its 39-number state (hand position, gripper opening, the position and orientation of two objects,
      the same for the previous step, and the goal, zeroed in ML45 [R1]). Plus the robot's own proprioception and touch
-     (its pads' positions, contact forces), which every physical robot has. The touch-off lesion shows what that buys.
+     (its pads' positions, contact forces), which a robot with force sensors in its fingers has. MuJoCo also labels
+     each contact with the object touched, and MU uses the label; no real touch sensor gives it. The touch-off lesion
+     shows what touch buys.
    - OGBench: its state observations and its datasets, nothing more.
-   - No vision, in MU or in the baselines: stated as a limitation, with perception as future work.
+   - Meta-World, MU only: a depth view of the table from above, taken before acting in each new scene (rays cast
+     straight down in MuJoCo every 2 cm, and every 5 mm over each thing in the configuration behind 0.847; the arm
+     left out). It holds heights only, as an ideal depth camera gives them (no noise, no gaps). The baselines do not
+     get it.
+   - No camera images, in MU or in the baselines: stated as a limitation, with perception as future work.
 2. **Every environment step is counted:** play, life and trials. Baselines are read at matched budgets from their own
    published curves.
-3. **One configuration.** There is no per-task, per-simulator or per-robot tuning. The only per-task quantity is food,
-   set by one rule (break-even at the habit; ADR-E57).
+3. **One configuration.** There is no per-task tuning. Per-robot tuning is not yet gone: the CausalWorld and
+   Meta-World minds are separate, each with its own switches set on its own benchmark (ADR-E83; OBS 5.292). The only
+   per-task quantity is food, set by one rule (break-even at the habit; ADR-E57). The felt judge (ADR-E87) breaks this
+   rule: it is a table per task, keyed by the task's name, so it stays out of the headline (OBS 5.287, 5.288).
 4. **Lockbox.** World seeds for the final test runs are drawn now from a seed no run has used, and touched once.
    For Meta-World, the ML45 test tasks are never played before the test.
 5. **Published numbers are cited, never re-tuned.** Where we must run a baseline (the flat-model controls of H5), it
@@ -565,7 +608,8 @@ re-check the official site monthly.
    - sample-simulate-update (SSUP) and few-attempt physical reasoning (PHYRE, Phy-Q);
    - analogy (Gentner; Hofstadter; Gick & Holyoak), and Robo-ABC as the closest robot work;
    - emotion and homeostasis in RL; core knowledge.
-5. **Limitations (0.5 page):** state, not vision; the innate structure, stated; simulators only.
+5. **Limitations (0.5 page):** state, not camera images (on Meta-World MU also has an ideal depth view, and touch
+   labelled by object, both read from MuJoCo); the innate structure, stated; simulators only.
 6. **Appendix:** every pre-registered prediction with its outcome; per-task tables; compute; the full configuration.
 
 ---
@@ -574,8 +618,8 @@ re-check the official site monthly.
 
 | question | answer (and the evidence that must exist) |
 |---|---|
-| "This is a hand-engineered controller with learned models." | What is innate is listed (§1), and it is generic: one configuration on three robots and 100+ tasks. Every quantitative choice is felt or learned. The "learned, not designed" pinch (§6) shows MU discovering what we had designed. |
-| "Privileged state." | The same state the baselines get; no vision on either side. Touch and proprioception are a robot's own, and the touch-off lesion shows what they buy. |
+| "This is a hand-engineered controller with learned models." | What is innate is listed (§1), and it is generic: one configuration for all of a robot's tasks (one across robots is not yet met). Many quantitative choices are felt or learned, but some are designed: the pinch-height clip, the reflexes' steps and caps, the placing tolerance and the gain of Meta-World's verbs. Removing the designed rules is pre-registered (OBS 5.291) and not yet run. The "learned, not designed" pinch (§6) would show MU discovering what we had designed. |
+| "Privileged state." | The same state the baselines get, and no camera images on either side. On Meta-World MU also takes a depth view from above (rays cast in MuJoCo: heights only, as an ideal depth camera gives them); the baselines do not. Proprioception and contact forces are a robot's own; which object a contact is with is MuJoCo's label, which no real sensor gives. The touch-off lesion shows what touch buys. |
 | "Unfair step counting." | All of MU's steps are counted, play included, on the same axis as the baselines' published curves. On OGBench, MU uses the same dataset and nothing else. |
 | "Emotion is hyperparameter scheduling." | Functionally yes: that is the claim, emotion as learned meta-control. What is new: it is learned from forecasting the body, departs only on sure evidence, and has lesion evidence. z_mean loses (E1b), the gain is where it was predicted (E5), and its appraisals look like emotions (E3). |
 | "Human-like is anthropomorphism." | Every word is operational: a test from the human literature, a control, and a threshold fixed before the data. |

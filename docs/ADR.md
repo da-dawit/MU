@@ -2503,3 +2503,303 @@ never saw. It is weak at *how its hand does it*, where people are effortlessly g
    structure) learns from every practised try, so what works generalizes across objects and transfers only where tasks
    are alike.
 5. **In-hand skills learned in play:** turning and re-gripping, babbled and refined as grips are.
+
+## ADR-E86 — MU learns what holding is by playing at it: grasping play for the world model (2026-11-02; proposed, OBS 5.281)
+
+**Context** (OBS 5.280): MU's imagination cannot imagine lifting a block. Its world models learned from play's babble,
+whose grasp reflex pinches with all three fingertips about a block's middle and rises a little. They predict a block
+held by MU's own grips falling about 2.7 mm a step. In four lives of five, no grip is ever imagined to lift, so
+imagination cannot tell a good grip from a bad one. Picking runs on memory and reflexes, not understanding. Stage 3 of
+ADR-E85 (felt physics in imagination) needs a model that can imagine a lift at all.
+**Decision (proposed):**
+- In each life, after its play, MU's own body plays at grasping. It carries out random grips over the range the mind
+  can choose, in play's worlds (space A only), for half as many steps as play.
+- The life's world model is trained on play and grasping play together, with the life's recipe.
+- The hand model, the body, memory and the test are unchanged. No weights change at test.
+- Grasping play is not task-specific (MU-must-generalize): the same random grips in every task, with subgoals from the
+  goals as in every life and test.
+**Checks** (OBS 5.281):
+- First, on life 0: does imagination now foresee which grips lift (gate IM)?
+- Then, on all four CausalWorld tasks, five lives, paired against the same recipe without grasping play (gate WG,
+  ADR-E82).
+- If it is adopted, the practised memory is made again with the new imagination before the final declared run
+  (ADR-E78), and Meta-World's world model gets the same treatment (ADR-E83).
+**Outcome so far** (OBS 5.281–5.282):
+- Grasping play teaches the world model MU's own grips: one step on them 26% → 86% in picking; with the hand
+  trained on it too, imagined lifts are the size of the real ones.
+- But gate IM fails (pick-and-place's criterion was degenerate), and imagination's choice among MU's own
+  candidates stays at chance: a grip's outcome is chaotic (OBS 5.282).
+- Not taken to the benchmarks now. The plays and models are kept for ADR-E85's felt physics; ADR-E87 follows.
+
+## ADR-E87 — Choose a grip by how well its kind has worked, learned from every try (2026-11-02; gate passed 2026-11-03, OBS 5.284; adoption UNDER REVIEW, OBS 5.287)
+
+**Context** (OBS 5.282):
+- MU's choice among its own candidate grips is at chance, with any imagination, including the world model taught
+  by grasping play (ADR-E86).
+- A grip's outcome is chaotic: a 0.1% change of squeeze moves pick-and-place's success by ±0.13. So no model can
+  choose between near-identical grips.
+- But the kind of grip matters: choosing the recalled grip that worked on two copies of a world gains +0.04 to +0.11
+  on held-out copies.
+- The gut, MU's felt value of options, sees only a grip's height, squeeze, pace and the block's size, not its
+  arrangement relative to the scene. Practice (ADR-E81) froze the gut and only added tries to memory.
+
+**Decision (proposed):**
+- The gut's felt space gains the grip's arrangement relative to the scene. Candidates:
+  - the grip's axis against the direction to the goal;
+  - which face each finger takes relative to the goal and to the obstacle;
+  - where along the face;
+  - the turn the goal asks for.
+- The gut learns from every practised try what it achieved (the try's own fractional success), at full weight.
+- MU ranks its candidates by that felt value with imagination, as the gut already enters the score.
+- This is IDEA.md's felt value: what is learned is "this way of holding works here", by experience, as people
+  know it.
+
+**Gate** (pre-registered before any benchmark run): on the choice probe's held-out worlds, choosing by the learned
+gut beats a random choice (paired CI above zero) in pick-and-place and in at least one other task, and is not worse
+in any. Then every benchmark (ADR-E82).
+**As built** (`step1/external/cw_judge.py`, `MU_JUDGE`):
+- The felt space is the grip relative to the scene (`cw_judge.features`): the axis against the way to the goal, the
+  third finger's side, the pair, the swing, the turn, the way, and height, squeeze, pace, place, valence.
+- Deliberate practice fills it: each life tries its own 16 candidates in copies of 96 training worlds a task.
+- The judge values a candidate by its 25 nearest tries; it chooses, and imagination breaks its ties.
+
+**Outcome** (OBS 5.282, 5.284):
+- In the probe it chose better than chance in every life: picking +0.073 and pick-and-place +0.092 a decision on
+  average.
+- On the benchmark, against PV2: pick-and-place +0.096 [+0.069, +0.123], picking +0.045 [+0.023, +0.067], pushing
+  +0.021 [+0.008, +0.034], stacking2 +0.014 [−0.009, +0.036]. Gate JD passes.
+- Against today's previous configuration: pick-and-place 0.253 → 0.451, picking 0.687 → 0.749; pushing and stacking2
+  hold.
+
+**The configuration from now on:**
+- every task practises itself (OBS 5.279's memory);
+- the felt judge chooses the grip (`MU_JUDGE`);
+- ADR-E84's body;
+- the original world and hand models.
+- Grasping play's imagination adds nothing with the judge choosing (GJV2 − JDV2 ≈ 0, OBS 5.285), so it is not part
+  of it.
+- **Confirmed on fresh worlds** (OBS 5.286, worlds 10,000 i + 500…509): pick-and-place 0.235 → 0.430
+  (+0.195 [+0.153, +0.235]) and picking 0.684 → 0.737 (+0.053 [+0.018, +0.088]); pushing −0.013 [−0.031, +0.006]
+  and stacking2 +0.012 [−0.020, +0.044].
+- **Known weakness:** life 4 fails pick-and-place's default world (P0 0.10). Every one of its candidates there is
+  a variant of a grip recalled from picking's practice, and around it the outcome is chaotic.
+- **Next:**
+  1. the judge with task-aware recall (`MU_RECALL_TASK`), pre-registered on all four tasks;
+  2. the final declared run on a fresh lockbox (ADR-E78);
+  3. the judge on Meta-World (ADR-E83);
+  4. a judge of trees for stacking2.
+
+**Review (OBS 5.287):**
+- The judge is per-task tuning, not the felt understanding this record claims: a judge blind to the scene does as
+  well, it is keyed by the task's name and graded by the benchmark's score, and a judge from other tasks gains nothing.
+- "The configuration from now on" above is therefore suspended until Dawit decides. It stays available as a disclosed
+  comparison arm.
+- The proposed successor learns what a grip does to the block and the body, across tasks, and must pass a transfer
+  gate. Task-aware recall is withdrawn as the first next step.
+
+## ADR-E88 — MU rebuilt on one learned forecast of its own felt future ("felt funnels", MU-F); the ICML headline moves to OGBench's cubes (2026-11-23; proposed, awaiting Dawit)
+
+**Dawit (2026-11-22):** *"how can we SIGNFICIANTLY IMPROVE? when doing so, use math, and be really good thinking. we
+can even fix our idea if necessary, but again, i want to be innovative, and something new bugt very efficient and
+effective. i can borrow you some gpu if needed"*. Standing rules: *"any additions that biases the mnaipulation task is
+bad"*; *"additions that are NECESSARY for it to learn and be intelligent is understandable"*; *"headline is okay to
+drop as long as we can find better and better results"*.
+
+**Context** (OBS 5.292, 5.293):
+- **The parts have nothing to flip.** CausalWorld's choices come from `subgoals()`, a six-phase machine and 89 `MU_*`
+  switches. By the performance-difference lemma, J(with) − J(without) = (1/(1−γ))·E[1{the choice flips}·A], so a part
+  pays only where it changes a choice. With designed skills the gut buys −0.026 and +0.003 and the parent −0.053; with
+  learned skills, +0.163 and +0.081.
+- **No recovery.** Pick-and-place finishes q + (1−q)·p_r with q = 0.25 and p_r = 0.03. Perfect choice among today's
+  candidates caps P0–P4 at about 0.58–0.64.
+- **Chaos.** The relay squeeze turns 8.7 µm into a different outcome (amplification ≥ 1.1×10³), so imagination ranks
+  near-identical grips at chance.
+- **Without the per-task judge MU is below the bar.**
+  - PV2's pick-and-place is 0.355 [0.333, 0.377]. That is below the 0.400 of the best agent chosen per protocol over
+    the 12 protocols, and at best level with SAC's 0.376.
+  - 0.430 and 0.451 use a judge keyed by the task's name (ADR-E87, review).
+  - ML45 depends on the repeat: 0.749 needs identical resets (0.492 without it), and the declared 0.847 scores 0.587
+    without it. The five test tasks were measured on 14 occasions (OBS 5.293).
+- **The field has moved.** CausalWorld is dormant. On OGBench with the standard play data, value-based RL reaches at
+  most 23 on cube-triple and 4 on cube-quadruple (QSO, Oct 2026, Table 2: QC 23 [19, 27], QSO 4 [4, 5]). Compositional
+  planners report 75 ± 12 and 82 ± 11 (C-MCTD, NeurIPS 2025), 60 and 55 with 2000-step episodes (RCD), and 40 and 24
+  (MCTD-Replan). The ICML plan's H4 ("three cubes ≥ 30%, four ≥ 10%") and the gate "cube-double ≥ 40" are out of date.
+- **A design panel** (OBS 5.293) wrote three independent redesigns and merged them. A red team then attacked the merge
+  on novelty, on Dawit's rules and on feasibility: 43 points (3 fatal, 23 major, 17 minor). The plan was revised: 40
+  points accepted, 3 in part. The plan is `docs/MU_F_PLAN.md`.
+
+**Decision (proposed):**
+1. **One forecast, learned from reward-free play, failures included.**
+   - For each contact event MU could start (move object i to target g, or press button j), with parameters θ from its
+     own policy, the forecast F_e(y, τ | s, θ) gives three chances: success (✓), a failure it can retry (✗), or
+     undoing finished work (✗!). It also gives the time each takes (33 bins, and "never").
+   - It is a 5-member ensemble, calibrated on a held-out 5% of the play data.
+   - An innate contact-event grammar, fixed before the data are seen, reads events, outcomes and intended targets (the
+     release point) from observations.
+   - About 0.61M learned numbers in all, memories counted.
+2. **Plans compose forecasts against the deadline.** A plan σ scores
+   P̂(σ) = Pr[Σ_k T_k ≤ H_left] · Π_k (1 − d_k) · S_k(m_k).
+   - T_k is convolved from the duration forecasts, and d_k is the damage chance.
+   - Retries are correlated within a world: S(m) = 1 − B(α, β + m)/B(α, β), with α = p(1/ρ − 1) and
+     β = (1 − p)(1/ρ − 1). So the retry after f failures succeeds with α/(α + β + f).
+   - Every term is a lower-confidence value. This is offline pessimism, and the paper calls it that.
+   - MU re-plans after every event and every interruption, so recovery comes by construction.
+3. **Acting.** A flow policy proposes 16 five-step chunks for the chosen event. A chunk critic, smoothed over execution
+   noise within the data's support, picks one.
+4. **The three parts are readings of this one loop.** The paper presents them as functional interpretations, not as
+   its novelty.
+   - **Emotion.**
+     - Valence δ_t = μ_{t−1} − 1 − μ_t is the TD error of time-to-go, μ_t = E[min(T, H_left)].
+     - Frustration is the evidence S_t = max(0, S_{t−1} + ln f_✗(δ_t)/f_✓(δ_t)) that an attempt is failing. It ends the
+       attempt when continuing is forecast to be worse than re-planning. This is option interruption, with no tuned
+       threshold.
+     - Fear is the forecast damage Π(1 − d_k) inside P̂.
+     - The gut is the smoothed re-ranking.
+     - Markers are one-shot updates within the episode.
+   - **Isomorphic thinking.**
+     - One funnel, in the frames of the object and its support, serves every cube, every stack level and any number of
+       objects. So cube-octuple runs zero-shot on quadruple's model.
+     - Two declared jump operators re-describe a stuck problem: J1 parks a blocker; J2 treats presses that commute and
+       undo themselves as a set.
+   - **The parent** answers the child's calls from the child's own state. Offline OGBench has no parent, so it is tested
+     at NeurIPS, against ThriftyDAgger, HG-DAgger and RaC at equal parent effort.
+5. **Removed from the mind:**
+   - `subgoals()`, the phase machine, the relay reflexes, the height clip and `LIFT_GUIDE`;
+   - the per-task judge (`cw_judge.py`) and the 89 `MU_*` switches;
+   - Meta-World's simulator-read senses;
+   - practice valued by the task's fractional score.
+
+   One YAML serves every environment and is hashed per run. No task or environment id reaches the mind, and a grep test
+   checks it. All run-time memory is restored from a frozen, hashed snapshot at every evaluation episode, so "the repeat"
+   cannot return.
+6. **One objective everywhere:** P(all goal relations by the deadline). This withdraws stacking2's +0.15 to +0.18 from
+   stopping after block 1, which CausalWorld's partial-credit score paid for.
+7. **Benchmarks.**
+   - **ICML:**
+     - OGBench cube-double, cube-triple, cube-quadruple and puzzle-4x6, with state observations and oraclerep goals.
+       MU-F is declared an oraclerep method.
+     - The official protocol: 8 seeds × 5 goals × 50 rollouts × 3 final checkpoints, at 500/1000/1000/1000 steps.
+     - Cube-octuple zero-shot (1500 steps), run once, with no bar.
+     - Secondary tracks: the -noisy datasets; a perturbation test, in which one finished cube is moved mid-episode; data
+       scaling, from 0.5M to 5M against DQC at 100M; and MU-F under the planners' 2000-step protocol.
+   - **Baselines**, re-run under the same protocol with equal tuning (≥ 8 configurations × 2 seeds each, with GPU-hours
+     reported):
+     - DQC, SHARSA and GCIQL on oraclerep;
+     - object-token SHARSA and GCIQL on MU-F's encoder;
+     - C-MCTD or MCTD, and RCD or CompDiffuser, under both protocols if their code runs; otherwise their published rows,
+       flagged;
+     - HECRL;
+     - STAP-style, NSRT-style and SHARSA-executor controls, built in our stack.
+
+     A ledger lists every method's designed parts.
+   - **Lockbox:**
+     - a generated suite of ≥ 200 goals per environment (≥ 50 per structure class);
+     - its generator is frozen on Dec 27 and seeded by a public beacon's Jan 4 pulse;
+     - the official goals were read while J1 and J2 were chosen, so they form a standard table, not a lockbox.
+   - **NeurIPS (May):**
+     - CausalWorld's 12 protocols under the one objective, on a fresh lockbox with lives resampled;
+     - ML45, labelled contaminated, with an untouched suite;
+     - LIBERO-RECOVER and LIBERO-PRO, ported to state, against same-state baselines;
+     - the parent;
+     - schemas, analogy and the price of thought.
+8. **Claims at ICML.** Comparisons are paired by common random numbers and Holm-corrected. C5 is tested by equivalence
+   (TOST).
+   - **C1:** MU-F against the best re-run structure-matched baseline on quadruple, on official and generated goals.
+   - **C2:** the failure branches (r, d, τ) against a STAP-style product Π p_k, on the same events and data.
+   - **C3:** the forecast against a SHARSA executor under MU-F's planner.
+   - **C4:** the fast emotion, whole, against the strongest conventional arms: abort by a threshold on p̂, tabu or
+     Thompson retry, plain argmax, and d = 0. Predicted: −3 [−6, −1] points on quadruple.
+   - **C5:** five settings derived from the forecast score within 2 points of a tuned 5-point sweep.
+
+   **Flip accounting** splits each lesion into the choices it changes: ΔJ = E_{π_full}[Σ_t 1{flip_t}·A^{lesion}]. The
+   advantage is measured by branching both choices from saved MuJoCo states, and the flips must sum to the lesion
+   within its CI.
+
+**Gates** (pass or fail, written before any run):
+- **R0** (week 1, CPU, minutes). OGBench's closed-loop CubeMarkovOracle with 300 forced drops and 100 stack placements
+  offset 2–3 cm.
+  - Pass: recovery within 200 steps κ̂ ≥ 0.5, and unrecoverable ĉ ≤ 0.15.
+  - The retry ICC is measured and enters S(m).
+- **G0.** Failure labels from observations agree ≥ 90% with 100 regenerated episodes that log the oracle's targets,
+  with ≥ 100 failures per pooled family. **G0b:** GCIQL reproduces 40 ± 5 on cube-double.
+- **G1** (Dec 6). 200 trials per event type.
+  - Pass: table ≥ 0.88; ≥ 0.80 onto 1-, 2- and 3-stacks, from a stack top, beside a neighbour within 4.5 cm, after a
+    failure, and at the workspace edges; retry ≥ 0.5.
+  - **G2:** Brier skill ≥ 0.3, and chain reliability within 0.05 per decile.
+  - The Monte Carlo is refit and the predictions pre-registered on Dec 6.
+- **G3** (Dec 13).
+  - ≥ 95% of 100 abstract problems solved.
+  - Development triple ≥ 60 and quadruple ≥ 50.
+  - Pessimism rejects ≥ 95% of covered-cube lifts and mid-air placements, and admits ≥ 90% of in-distribution events.
+    Otherwise the declared support and solidity knowledge becomes a disclosed filter.
+- **G4** (Dec 20).
+  - P(finish | first try failed) ≥ 0.5.
+  - The fair emotion lesion costs ≥ 2 points, with a paired CI excluding 0.
+  - C5 holds on development goals.
+  - Development puzzle ≥ 50.
+- **Dec 20, the tier rule**, on the projected development quadruple score:
+  - **A, ≥ 88:** the headline is beating the best standard-data planner by 8 under a stricter protocol, with no
+    scripted primitives.
+  - **B, 75–88:** frontier composition with fewer designed parts, plus robustness, self-calibration, one configuration,
+    speed and data scaling.
+  - **Below 75:** NeurIPS first.
+- **Dec 27:** one YAML frozen for every environment. **Jan 4–10:** the lockbox run, once. Abstract Jan 21, paper Jan 26.
+
+**Forecasts.** These are priors, not results (`Step 1/scripts/mu_f_plan/`). The weights on the three cases are
+subjective: 0.30 "G1 and R0 pass", 0.15 "G1 passes, R0 fails", 0.55 "G1 fails".
+- Quadruple: median 80 [10–90%: 49, 93], and 93 [90, 95] if G1 and R0 pass. Triple: 88 [63, 96]. Octuple: about 25
+  (10–50).
+- **The fast emotion's fair lesion is small on play data:** −2.7 [−4.4, −0.9] on quadruple and −6.9 on octuple. It grows
+  to −4.7 as first tries get 0.15 worse. Re-planning carries most of the margin (−18 without it on quadruple).
+- P(tier A) 0.1–0.2; P(at least tier B) 0.25–0.4.
+- P(a complete ICML deliverable by Jan 26) 0.3–0.45. The feasibility reviewer put the uncut scope at 0.1–0.2.
+
+**Compute.**
+- About 1,570–1,930 GPU-hours and 4,850 CPU core-hours: about 16–20 days of 4 GPUs between Dec 1 and Jan 17.
+- More than half of it is for baselines at equal tuning.
+- Rented: $790–2,900, plus $100–250 of CPU.
+- Engineering time binds, not GPUs. Week 1 needs only CPU and about 5 GPU-hours.
+
+**Disclosures** (they stand in the paper):
+- The official OGBench goals were read (the task encodings, `lightsout.py`) before J1 and J2 were chosen.
+- **CausalWorld's lockbox worlds 0–399 (ADR-E78) are spent.**
+  - They went on eight declared measurements of pushing and picking, 50 worlds a protocol and five lives each: 0–49
+    (OBS 5.218–5.219, 5.232), 50–99 (5.233), 100–149 (5.242), 150–199 (5.244), 200–249 (5.246), 250–299 (5.249),
+    300–349 (5.263) and 350–399 (5.270).
+  - ADR-E78 counted three of them and kept the worlds from 300 on for the final run.
+  - Unused lockbox worlds now start at 400.
+  - Pick-and-place and stacking2 have never been measured on a lockbox.
+- **Withdrawn:**
+  - "certified": the bounds are marginal, and the word is "calibrated";
+  - "the first affect that buys success";
+  - "not trained on task reward";
+  - "2.04× faster than any timeout": CUSUM's optimality needs independent increments.
+
+**What it replaces, if accepted:**
+- ADR-E58's benchmark set and results H1–H6. CausalWorld and ML45 move to NeurIPS.
+- ADR-E87's configuration, which stays a disclosed comparison arm.
+- The box-G queue (`MU_REACH_SOLID`, recorded practice TR2, ablations), which tests the designed mind. It is paused, and
+  its budget is not to be spent.
+
+**Decisions for Dawit:**
+1. **Narrower claims about the three parts at ICML:**
+   - the felt forecast (C2, C3);
+   - a small but necessary fast emotion (C4);
+   - self-calibration (C5);
+   - isomorphic thinking, shown as one funnel for every object count (octuple) and as compute savings;
+   - the parent, at NeurIPS.
+
+   *Recommended: yes.*
+2. **ICML as a gated attempt**, with NeurIPS the main target. Go only if R0 and G1 pass, or if development quadruple
+   projects ≥ 75 on Dec 20. *Recommended: yes.*
+3. **One objective on every benchmark:** P(all goal relations by the deadline). *Recommended: yes.*
+4. **A filter, if preconditions do not emerge (G3):** the declared support and solidity knowledge becomes a hard
+   filter, disclosed. *Recommended: yes, pre-registered now.*
+5. **GPUs:** 4 GPUs for about 16–20 days of use between Dec 1 and Jan 17, with a many-core CPU machine. Otherwise,
+   rent, or follow the cut order.
+
+**Consequences:**
+- The paper's story changes, from "a human-like mind on three robots" to "composition and recovery from reward-free
+  play by a felt forecast". It is told on the benchmark where long-horizon manipulation is compared now.
+- Each part must earn its place by flip accounting under fair lesions. A null lesion is reported as null.
+- Cut order if behind: the noisy track, data scaling, perturbation, octuple, the puzzle; then NeurIPS.
