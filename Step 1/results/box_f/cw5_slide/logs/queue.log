@@ -1,0 +1,22 @@
+05:39:50 P with MU_TURN=0 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 MU_LEND_FLOOR=0 MU_EFFORT=0.5 MU_GRIP_MEMORY=1 MU_GRIP_SLIDE=1 CW_STEP_LOG=2 --H 150 (tag PSL), seeds 0 1 2 3 4, 5 at once
+05:39:50 started test_PSL_pushing_s0
+05:39:50 started test_PSL_pushing_s2
+05:39:50 started test_PSL_pushing_s3
+05:39:50 started test_PSL_pushing_s1
+05:39:50 started test_PSL_pushing_s4
+05:45:03 test_PSL_pushing_s4 done
+05:45:03 started test_PSL_picking_s0
+05:46:30 test_PSL_pushing_s2 done
+05:46:30 started test_PSL_picking_s1
+05:46:37 test_PSL_pushing_s1 done
+05:46:37 started test_PSL_picking_s2
+05:47:37 test_PSL_pushing_s0 done
+05:47:37 started test_PSL_picking_s3
+05:47:48 test_PSL_pushing_s3 done
+05:47:48 started test_PSL_picking_s4
+05:52:13 test_PSL_picking_s0 done
+05:53:31 test_PSL_picking_s1 done
+05:54:35 test_PSL_picking_s4 done
+05:55:08 test_PSL_picking_s2 done
+05:56:06 test_PSL_picking_s3 done
+05:56:06 all done

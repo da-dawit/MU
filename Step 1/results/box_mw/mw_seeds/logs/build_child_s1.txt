@@ -1,0 +1,2 @@
+# configuration: MU_PLAY_SEED=3100 MU_PRACTICE_SEED=4100 MU_PRACTICE_EPISODES=2; valence progress; goals 0..9; seeing through the simulator
+# played 52050 steps, practised 30100 steps in the dev training tasks (488 s)

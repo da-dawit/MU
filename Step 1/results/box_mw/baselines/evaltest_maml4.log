@@ -1,0 +1,21 @@
+/usr/lib/python3.12/multiprocessing/popen_fork.py:66: RuntimeWarning: os.fork() was called. os.fork() is incompatible with multithreaded code, and JAX is multithreaded, so this will likely lead to a deadlock.
+  self.pid = os.fork()
+Iteration 0, Global num of steps 0
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  216.86415522536117
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00645228, dtype=float32), 'losses/kl_before': Array(-1.6037783e-08, dtype=float32), 'losses/loss_after': Array(-0.04043547, dtype=float32), 'losses/loss_before': Array(5.4253474e-06, dtype=float32)}
+- SPS:  0.0
+Iteration 1, Global num of steps 450000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  332.83813681116567
+- Computing outer step
+- Evaluating on the test set...
+Mean evaluation success rate: 0.0000 return: 343.6785
+{'losses/backtrack_steps': Array(1, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00960845, dtype=float32), 'losses/kl_before': Array(2.1373364e-08, dtype=float32), 'losses/loss_after': Array(-0.03009131, dtype=float32), 'losses/loss_before': Array(-7.387153e-06, dtype=float32)}
+- SPS:  1298.189259723728
+exit 0 after 423 s

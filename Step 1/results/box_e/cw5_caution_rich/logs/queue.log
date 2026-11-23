@@ -1,0 +1,4 @@
+20:35:21 P with MU_TURN=0 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 MU_LEND_FLOOR=0 MU_EFFORT=0.5 MU_GRIP_MEMORY=1 MU_CAUTION=1.0 CW_STEP_LOG=2 --H 150 (tag PCAX), seeds 0, 1 at once
+20:35:21 started test_PCAX_picking_s0
+20:43:50 test_PCAX_picking_s0 done
+20:43:50 all done

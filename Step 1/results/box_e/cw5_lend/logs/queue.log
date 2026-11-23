@@ -1,0 +1,22 @@
+17:38:55 P with MU_TURN=0 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 MU_LEND_FLOOR=0  (tag PLF), seeds 0 1 2 3 4, 5 at once
+17:38:55 started test_PLF_pushing_s0
+17:38:55 started test_PLF_pushing_s2
+17:38:55 started test_PLF_pushing_s3
+17:38:55 started test_PLF_pushing_s1
+17:38:55 started test_PLF_pushing_s4
+17:51:05 test_PLF_pushing_s2 done
+17:51:05 started test_PLF_picking_s0
+17:51:31 test_PLF_pushing_s4 done
+17:51:31 started test_PLF_picking_s1
+17:51:51 test_PLF_pushing_s3 done
+17:51:51 started test_PLF_picking_s2
+17:52:20 test_PLF_pushing_s1 done
+17:52:20 started test_PLF_picking_s3
+17:56:13 test_PLF_pushing_s0 done
+17:56:13 started test_PLF_picking_s4
+18:04:04 test_PLF_picking_s1 done
+18:04:22 test_PLF_picking_s0 done
+18:08:18 test_PLF_picking_s4 done
+18:08:35 test_PLF_picking_s3 done
+18:09:01 test_PLF_picking_s2 done
+18:09:01 all done

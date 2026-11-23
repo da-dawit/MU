@@ -1,0 +1,22 @@
+20:57:25 P with MU_TURN=0 CW_LOCK_FROM=300 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 --lockbox (tag PEL3), seeds 0 1 2 3 4, 5 at once
+20:57:25 started test_PEL3_pushing_s0
+20:57:25 started test_PEL3_pushing_s1
+20:57:25 started test_PEL3_pushing_s2
+20:57:25 started test_PEL3_pushing_s3
+20:57:25 started test_PEL3_pushing_s4
+21:07:46 test_PEL3_pushing_s0 done
+21:07:46 started test_PEL3_picking_s0
+21:08:12 test_PEL3_pushing_s2 done
+21:08:12 started test_PEL3_picking_s1
+21:08:22 test_PEL3_pushing_s1 done
+21:08:22 started test_PEL3_picking_s2
+21:08:48 test_PEL3_pushing_s4 done
+21:08:48 started test_PEL3_picking_s3
+21:09:02 test_PEL3_pushing_s3 done
+21:09:02 started test_PEL3_picking_s4
+21:20:59 test_PEL3_picking_s1 done
+21:21:02 test_PEL3_picking_s0 done
+21:24:16 test_PEL3_picking_s4 done
+21:27:42 test_PEL3_picking_s3 done
+21:27:56 test_PEL3_picking_s2 done
+21:27:56 all done

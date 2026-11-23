@@ -1,0 +1,24 @@
+/root/igen_q/Step 1/scripts/train_objworld_mw.py:50: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  log(f"  step {step + 1}/{steps}: loss {float(loss):.4f} ({time.time() - t0:.0f}s)")
+09:18:12   step 2000/20000: loss 0.0528 (17s)
+09:18:30   step 4000/20000: loss 1.7819 (35s)
+09:18:51   step 6000/20000: loss 0.4014 (56s)
+09:19:13   step 8000/20000: loss 0.1756 (78s)
+09:19:34   step 10000/20000: loss 0.0606 (99s)
+09:19:52   step 12000/20000: loss 0.2208 (117s)
+09:20:17   step 14000/20000: loss 0.4881 (142s)
+09:20:40   step 16000/20000: loss 0.4949 (164s)
+09:20:58   step 18000/20000: loss 0.3707 (183s)
+09:21:17   step 20000/20000: loss 0.4041 (202s)
+09:21:17 basketball-v3__1obj: the model explains 90% of the objects' motion on held-out play, 96% of lifts; members that learned from it 3/5
+09:21:17 button-press-topdown-v3__1obj: the model explains 81% of the objects' motion on held-out play, 94% of lifts; members that learned from it 3/5
+09:21:17 door-open-v3__1obj: the model explains 75% of the objects' motion on held-out play, nan% of lifts; members that learned from it 5/5
+09:21:17 drawer-close-v3__1obj: the model explains 92% of the objects' motion on held-out play, nan% of lifts; members that learned from it 5/5
+09:21:17 peg-insert-side-v3__1obj: the model explains 98% of the objects' motion on held-out play, 100% of lifts; members that learned from it 5/5
+09:21:17 pick-place-v3__1obj: the model explains 99% of the objects' motion on held-out play, 100% of lifts; members that learned from it 3/5
+09:21:17 push-v3__1obj: the model explains 97% of the objects' motion on held-out play, 98% of lifts; members that learned from it 5/5
+09:21:17 reach-v3__1obj: the model explains 95% of the objects' motion on held-out play, 98% of lifts; members that learned from it 5/5
+09:21:17 sweep-v3__1obj: the model explains 98% of the objects' motion on held-out play, 99% of lifts; members that learned from it 4/5
+09:21:17 window-open-v3__1obj: the model explains 93% of the objects' motion on held-out play, nan% of lifts; members that learned from it 2/5
+09:21:17 saved results/ml10/models/L10_s1/objworld.pt

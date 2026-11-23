@@ -1,0 +1,84 @@
+17:29:21 basketball-v3__1obj: 18117 training transitions from 1 plays
+17:29:21 button-press-topdown-v3__1obj: 15957 training transitions from 1 plays
+17:29:21 button-press-topdown-wall-v3__1obj: 15637 training transitions from 1 plays
+17:29:21 coffee-button-v3__1obj: 15206 training transitions from 1 plays
+17:29:21 coffee-pull-v3__1obj: 12348 training transitions from 1 plays
+17:29:21 coffee-push-v3__1obj: 16751 training transitions from 1 plays
+17:29:21 dial-turn-v3__1obj: 10600 training transitions from 1 plays
+17:29:21 door-close-v3__1obj: 8892 training transitions from 1 plays
+17:29:21 door-open-v3__1obj: 12096 training transitions from 1 plays
+17:29:21 drawer-close-v3__1obj: 15380 training transitions from 1 plays
+17:29:21 drawer-open-v3__1obj: 13590 training transitions from 1 plays
+17:29:21 faucet-close-v3__1obj: 13796 training transitions from 1 plays
+17:29:21 handle-press-side-v3__1obj: 11762 training transitions from 1 plays
+17:29:21 handle-press-v3__1obj: 11822 training transitions from 1 plays
+17:29:21 handle-pull-v3__1obj: 14355 training transitions from 1 plays
+17:29:22 lever-pull-v3__1obj: 10459 training transitions from 1 plays
+17:29:22 peg-insert-side-v3__1obj: 19404 training transitions from 1 plays
+17:29:22 peg-unplug-side-v3__1obj: 19781 training transitions from 1 plays
+17:29:22 pick-place-v3__1obj: 18259 training transitions from 1 plays
+17:29:22 plate-slide-back-side-v3__1obj: 12128 training transitions from 1 plays
+17:29:22 plate-slide-back-v3__1obj: 11911 training transitions from 1 plays
+17:29:22 plate-slide-side-v3__1obj: 11138 training transitions from 1 plays
+17:29:22 plate-slide-v3__1obj: 13362 training transitions from 1 plays
+17:29:22 push-back-v3__1obj: 20285 training transitions from 1 plays
+17:29:22 push-v3__1obj: 19361 training transitions from 1 plays
+17:29:22 push-wall-v3__1obj: 16749 training transitions from 1 plays
+17:29:22 reach-v3__1obj: 18457 training transitions from 1 plays
+17:29:22 reach-wall-v3__1obj: 15787 training transitions from 1 plays
+17:29:22 shelf-place-v3__1obj: 19116 training transitions from 1 plays
+17:29:22 soccer-v3__1obj: 16692 training transitions from 1 plays
+17:29:22 stick-pull-v3__2obj: 21588 training transitions from 1 plays
+17:29:22 sweep-into-v3__1obj: 18972 training transitions from 1 plays
+17:29:22 sweep-v3__1obj: 18619 training transitions from 1 plays
+17:29:22 window-close-v3__1obj: 4854 training transitions from 1 plays
+17:29:22 window-open-v3__1obj: 16074 training transitions from 1 plays
+/root/igen_q2/Step 1/scripts/train_hand5.py:62: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  step {step + 1}/{steps}: loss {float(loss):.4f} ({time.time() - t0:.0f}s)")
+17:29:38   step 2000/20000: loss 0.1046 (15s)
+17:29:53   step 4000/20000: loss 0.1271 (30s)
+17:30:07   step 6000/20000: loss 0.0629 (44s)
+17:30:22   step 8000/20000: loss 0.0520 (59s)
+17:30:39   step 10000/20000: loss 0.1090 (76s)
+17:30:54   step 12000/20000: loss 0.0731 (91s)
+17:31:09   step 14000/20000: loss 0.2140 (105s)
+17:31:25   step 16000/20000: loss 0.1017 (122s)
+17:31:40   step 18000/20000: loss 0.0447 (136s)
+17:31:52   step 20000/20000: loss 0.1254 (148s)
+17:31:52 basketball-v3__1obj: the hand model explains 82% of how the fingertips depart from their commands on held-out play
+17:31:52 button-press-topdown-v3__1obj: the hand model explains 94% of how the fingertips depart from their commands on held-out play
+17:31:52 button-press-topdown-wall-v3__1obj: the hand model explains 92% of how the fingertips depart from their commands on held-out play
+17:31:52 coffee-button-v3__1obj: the hand model explains 93% of how the fingertips depart from their commands on held-out play
+17:31:52 coffee-pull-v3__1obj: the hand model explains 92% of how the fingertips depart from their commands on held-out play
+17:31:52 coffee-push-v3__1obj: the hand model explains 98% of how the fingertips depart from their commands on held-out play
+17:31:52 dial-turn-v3__1obj: the hand model explains 89% of how the fingertips depart from their commands on held-out play
+17:31:52 door-close-v3__1obj: the hand model explains 98% of how the fingertips depart from their commands on held-out play
+17:31:52 door-open-v3__1obj: the hand model explains 92% of how the fingertips depart from their commands on held-out play
+17:31:52 drawer-close-v3__1obj: the hand model explains 89% of how the fingertips depart from their commands on held-out play
+17:31:52 drawer-open-v3__1obj: the hand model explains 99% of how the fingertips depart from their commands on held-out play
+17:31:52 faucet-close-v3__1obj: the hand model explains 82% of how the fingertips depart from their commands on held-out play
+17:31:52 handle-press-side-v3__1obj: the hand model explains 97% of how the fingertips depart from their commands on held-out play
+17:31:52 handle-press-v3__1obj: the hand model explains 97% of how the fingertips depart from their commands on held-out play
+17:31:52 handle-pull-v3__1obj: the hand model explains 99% of how the fingertips depart from their commands on held-out play
+17:31:52 lever-pull-v3__1obj: the hand model explains 37% of how the fingertips depart from their commands on held-out play
+17:31:52 peg-insert-side-v3__1obj: the hand model explains 92% of how the fingertips depart from their commands on held-out play
+17:31:52 peg-unplug-side-v3__1obj: the hand model explains 97% of how the fingertips depart from their commands on held-out play
+17:31:52 pick-place-v3__1obj: the hand model explains 95% of how the fingertips depart from their commands on held-out play
+17:31:52 plate-slide-back-side-v3__1obj: the hand model explains 92% of how the fingertips depart from their commands on held-out play
+17:31:52 plate-slide-back-v3__1obj: the hand model explains 94% of how the fingertips depart from their commands on held-out play
+17:31:52 plate-slide-side-v3__1obj: the hand model explains 74% of how the fingertips depart from their commands on held-out play
+17:31:52 plate-slide-v3__1obj: the hand model explains 97% of how the fingertips depart from their commands on held-out play
+17:31:52 push-back-v3__1obj: the hand model explains 99% of how the fingertips depart from their commands on held-out play
+17:31:52 push-v3__1obj: the hand model explains 100% of how the fingertips depart from their commands on held-out play
+17:31:52 push-wall-v3__1obj: the hand model explains -8% of how the fingertips depart from their commands on held-out play
+17:31:52 reach-v3__1obj: the hand model explains 100% of how the fingertips depart from their commands on held-out play
+17:31:52 reach-wall-v3__1obj: the hand model explains 100% of how the fingertips depart from their commands on held-out play
+17:31:52 shelf-place-v3__1obj: the hand model explains 76% of how the fingertips depart from their commands on held-out play
+17:31:52 soccer-v3__1obj: the hand model explains 96% of how the fingertips depart from their commands on held-out play
+17:31:52 stick-pull-v3__2obj: the hand model explains 86% of how the fingertips depart from their commands on held-out play
+17:31:52 sweep-into-v3__1obj: the hand model explains 98% of how the fingertips depart from their commands on held-out play
+17:31:52 sweep-v3__1obj: the hand model explains 94% of how the fingertips depart from their commands on held-out play
+17:31:52 window-close-v3__1obj: the hand model explains 95% of how the fingertips depart from their commands on held-out play
+17:31:52 window-open-v3__1obj: the hand model explains 69% of how the fingertips depart from their commands on held-out play
+17:31:52 saved results/mw_fix/models/L2_s2/hand.pt

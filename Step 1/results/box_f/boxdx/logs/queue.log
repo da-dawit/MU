@@ -1,0 +1,10 @@
+09:27:58 started: the hold probe, the failure GIFs, and pick_and_place / stacking2 measured again
+09:29:33 failure GIFs (pushing) done
+09:30:10 hold probe done
+09:31:27 failure GIFs (picking) done
+09:33:38 hold probe v2 FAILED (argument parsing; rerun)
+09:38:46 hold probe v2 done
+09:52:24 hold probe v3 (lift rates) done
+12:24:21 pick_and_place, stacking2: P_practised done
+12:41:04 pick_and_place, stacking2: P_far done
+12:41:04 all done

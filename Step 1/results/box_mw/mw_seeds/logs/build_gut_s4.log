@@ -1,0 +1,2 @@
+# configuration: MU_LESION=gut MU_PLAY_SEED=1400 MU_PRACTICE_SEED=2400 MU_PRACTICE_EPISODES=10; valence progress; goals 0..9; seeing through the simulator
+# played 53278 steps, practised 159600 steps in the dev training tasks (2218 s)

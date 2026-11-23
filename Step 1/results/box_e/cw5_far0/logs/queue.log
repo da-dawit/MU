@@ -1,0 +1,22 @@
+19:48:55 P with MU_TURN=0 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 MU_LEND_FLOOR=0 MU_GRIP_MEMORY=1 --H 150 (tag PF0), seeds 0 1 2 3 4, 5 at once
+19:48:55 started test_PF0_pushing_s0
+19:48:55 started test_PF0_pushing_s1
+19:48:55 started test_PF0_pushing_s2
+19:48:55 started test_PF0_pushing_s3
+19:48:55 started test_PF0_pushing_s4
+19:54:01 test_PF0_pushing_s4 done
+19:54:01 started test_PF0_picking_s0
+19:54:55 test_PF0_pushing_s2 done
+19:54:55 started test_PF0_picking_s1
+19:56:07 test_PF0_pushing_s1 done
+19:56:07 started test_PF0_picking_s2
+19:56:11 test_PF0_pushing_s3 done
+19:56:11 started test_PF0_picking_s3
+19:56:40 test_PF0_pushing_s0 done
+19:56:40 started test_PF0_picking_s4
+20:01:21 test_PF0_picking_s0 done
+20:02:02 test_PF0_picking_s1 done
+20:04:46 test_PF0_picking_s4 done
+20:05:10 test_PF0_picking_s2 done
+20:06:29 test_PF0_picking_s3 done
+20:06:29 all done

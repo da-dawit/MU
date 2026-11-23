@@ -1,0 +1,6 @@
+09:27:58 P with MU_TURN=0 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 MU_LEND_FLOOR=0 MU_EFFORT=0.5 MU_GRIP_MEMORY=1 CW_GIF_DIR=results/gifs_dx/PDX CW_GIF_EVERY=3 CW_STEP_LOG=2 --H 150 --protocols P9,P10,P11 (tag PDX), seeds 0 3, 2 at once
+09:27:58 started test_PDX_pushing_s0
+09:27:58 started test_PDX_pushing_s3
+09:29:08 test_PDX_pushing_s3 done
+09:29:33 test_PDX_pushing_s0 done
+09:29:33 all done

@@ -1,0 +1,22 @@
+09:27:58 P with MU_TURN=0 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 MU_LEND_FLOOR=0 MU_EFFORT=0.5 MU_GRIP_MEMORY=1 --H 150 (tag XPF), seeds 0 1 2 3 4, 5 at once
+09:27:58 started test_XPF_pick_and_place_s0
+09:27:58 started test_XPF_pick_and_place_s1
+09:27:58 started test_XPF_pick_and_place_s2
+09:27:58 started test_XPF_pick_and_place_s4
+09:27:58 started test_XPF_pick_and_place_s3
+10:47:48 test_XPF_pick_and_place_s4 done
+10:47:48 started test_XPF_stacking2_s0
+11:14:17 test_XPF_pick_and_place_s2 done
+11:14:17 started test_XPF_stacking2_s1
+11:36:15 test_XPF_pick_and_place_s3 done
+11:36:15 started test_XPF_stacking2_s2
+11:42:13 test_XPF_pick_and_place_s0 done
+11:42:13 started test_XPF_stacking2_s3
+11:46:02 test_XPF_pick_and_place_s1 done
+11:46:02 started test_XPF_stacking2_s4
+11:55:58 test_XPF_stacking2_s0 done
+12:08:23 test_XPF_stacking2_s1 done
+12:29:54 test_XPF_stacking2_s2 done
+12:32:06 test_XPF_stacking2_s4 done
+12:41:04 test_XPF_stacking2_s3 done
+12:41:04 all done

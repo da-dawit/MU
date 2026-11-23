@@ -1,0 +1,6 @@
+09:43:53 started: P_lift on picking, pushing, pick_and_place and stacking2
+09:59:02 P_lift pushing done
+10:15:51 P_lift picking done
+11:03:58 P_lift pick_and_place, stacking2 done
+11:03:58 all done
+11:04:02 P_lift pick_and_place, stacking2 STOPPED by hand (gate LS failed; GPU for gates NH and RT)

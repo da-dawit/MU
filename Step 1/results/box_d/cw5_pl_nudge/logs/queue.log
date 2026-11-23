@@ -1,0 +1,22 @@
+13:47:57 P with MU_TURN=0 MU_GRIP_PARTS=2 MU_PLACE=1 MU_NUDGE=0.25  (tag PLN), seeds 0 1 2 3 4, 5 at once
+13:47:57 started test_PLN_pushing_s3
+13:47:57 started test_PLN_pushing_s0
+13:47:57 started test_PLN_pushing_s1
+13:47:57 started test_PLN_pushing_s2
+13:47:57 started test_PLN_pushing_s4
+13:54:48 test_PLN_pushing_s3 done
+13:54:48 started test_PLN_picking_s0
+13:55:05 test_PLN_pushing_s1 done
+13:55:05 started test_PLN_picking_s1
+13:55:56 test_PLN_pushing_s4 done
+13:55:56 started test_PLN_picking_s2
+13:56:07 test_PLN_pushing_s2 done
+13:56:07 started test_PLN_picking_s3
+13:57:51 test_PLN_pushing_s0 done
+13:57:51 started test_PLN_picking_s4
+14:04:22 test_PLN_picking_s0 done
+14:05:02 test_PLN_picking_s2 done
+14:05:06 test_PLN_picking_s3 done
+14:05:07 test_PLN_picking_s1 done
+14:06:20 test_PLN_picking_s4 done
+14:06:20 all done

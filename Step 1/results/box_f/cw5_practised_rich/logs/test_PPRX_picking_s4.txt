@@ -1,0 +1,9 @@
+06:43:36 memory: 938 felt lifts from results/cw5_practice/lives/P_s4/felt_memory.pkl
+06:43:36 memory: 938 felt lifts in all; best rose 27 cm
+06:43:37 MU-3 with the stories and the gut grown in results/cw5_practice/lives/P_s4 (1347 stories, 20000 felt instances, 3 rounds), frozen; lesions none; hold_i 0.0, tilt_grip False; grip designed
+06:44:04 picking think P0  : last fs 0.997 | lifted 100%, highest 11.8 cm (median), held 3 cm up 203 steps, nearest the goal 0.2 cm | first try met nan% of 0 | attempts 1.0 | {'dread': 20, 'lift-off': 20, 'tilt': 102, 'ease': 6, 'sink': 2} | the gut alone 0/20 | 26s
+06:44:26 picking think P1  : last fs 0.976 | lifted 100%, highest 11.7 cm (median), held 3 cm up 199 steps, nearest the goal 0.2 cm | first try met nan% of 0 | attempts 1.0 | {'dread': 20, 'lift-off': 20, 'sink': 13, 'tilt': 52, 'ease': 7} | the gut alone 0/20 | 22s
+06:45:25 picking think P2  : last fs 0.204 | lifted 100%, highest 4.6 cm (median), held 3 cm up 15 steps, nearest the goal 8.8 cm | first try met nan% of 0 | attempts 1.9 | {'dread': 39, 'lift-off': 20, 'sink': 149, 'tilt': 101, 'stuck': 19, 'ease': 8, 'slip': 3, 'drop': 1} | the gut alone 0/39 | 60s
+06:45:59 picking think P4  : last fs 0.670 | lifted 100%, highest 5.2 cm (median), held 3 cm up 128 steps, nearest the goal 1.0 cm | first try met nan% of 0 | attempts 1.3 | {'dread': 26, 'lift-off': 20, 'tilt': 448, 'sink': 28, 'ease': 74, 'stuck': 6, 'slip': 8, 'drop': 1} | the gut alone 0/26 | 33s
+06:46:32 picking think P7  : last fs 0.431 | lifted 60%, highest 1.9 cm (median), held 3 cm up 0 steps, nearest the goal 4.7 cm | first try met nan% of 0 | attempts 1.4 | {'dread': 29, 'lift-off': 12, 'tilt': 408, 'sink': 28, 'ease': 21, 'stuck': 10, 'slip': 10, 'drop': 2} | the gut alone 0/29 | 33s
+06:46:32 picking think: mean last fs 0.656 over 5

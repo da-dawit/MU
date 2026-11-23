@@ -1,0 +1,24 @@
+16:47:05 picking rep 1/2: 64 grips; the body lifted 0.94; imagined orig 0.28, replay 0.28, grasp 0.75 (22s)
+16:47:29 picking rep 2/2: 64 grips; the body lifted 0.77; imagined orig 0.22, replay 0.22, grasp 0.59 (24s)
+16:47:30 picking: 128 grips, the body lifted 0.85 (rise 7.4 cm)
+16:47:30   orig: lift foreseen, balanced 0.65 [0.61, 0.69] (lifted 0.29, not 1.00); final distance ranked, Spearman 0.04 [-0.15, 0.22]; imagined rise 0.5 cm
+16:47:30   replay: lift foreseen, balanced 0.65 [0.61, 0.69] (lifted 0.29, not 1.00); final distance ranked, Spearman 0.04 [-0.15, 0.22]; imagined rise 0.5 cm; minus orig: balanced +0.00 [0.0, 0.0], Spearman +0.00 [0.0, 0.0]
+16:47:30   grasp: lift foreseen, balanced 0.86 [0.79, 0.92] (lifted 0.78, not 0.95); final distance ranked, Spearman 0.22 [0.02, 0.39]; imagined rise 4.2 cm; minus orig: balanced +0.22 [0.14, 0.28], Spearman +0.17 [-0.05, 0.39]
+16:47:48 pick_and_place rep 1/2: 64 grips; the body lifted 0.95; imagined orig 0.77, replay 0.77, grasp 0.92 (18s)
+16:48:07 pick_and_place rep 2/2: 63 grips; the body lifted 1.00; imagined orig 0.71, replay 0.71, grasp 0.83 (18s)
+16:48:07 pick_and_place: 127 grips, the body lifted 0.98 (rise 6.2 cm)
+16:48:07   orig: lift foreseen, balanced 0.37 [0.33, 0.73] (lifted 0.73, not 0.00); final distance ranked, Spearman 0.02 [-0.14, 0.18]; imagined rise 1.0 cm
+16:48:07   replay: lift foreseen, balanced 0.37 [0.33, 0.73] (lifted 0.73, not 0.00); final distance ranked, Spearman 0.02 [-0.14, 0.18]; imagined rise 1.0 cm; minus orig: balanced +0.00 [0.0, 0.0], Spearman +0.00 [0.0, 0.0]
+16:48:07   grasp: lift foreseen, balanced 0.61 [0.42, 0.95] (lifted 0.88, not 0.33); final distance ranked, Spearman 0.04 [-0.14, 0.21]; imagined rise 2.3 cm; minus orig: balanced +0.24 [0.04, 0.59], Spearman +0.02 [-0.2, 0.23]
+16:48:27 stacking2 rep 1/2: 60 grips; the body lifted 0.92; imagined orig 0.33, replay 0.33, grasp 0.60 (20s)
+16:48:46 stacking2 rep 2/2: 61 grips; the body lifted 0.87; imagined orig 0.28, replay 0.28, grasp 0.59 (18s)
+16:48:46 stacking2: 121 grips, the body lifted 0.89 (rise 7.8 cm)
+16:48:46   orig: lift foreseen, balanced 0.67 [0.62, 0.72] (lifted 0.34, not 1.00); final distance ranked, Spearman -0.01 [-0.18, 0.17]; imagined rise 0.4 cm
+16:48:46   replay: lift foreseen, balanced 0.67 [0.62, 0.72] (lifted 0.34, not 1.00); final distance ranked, Spearman -0.01 [-0.18, 0.17]; imagined rise 0.4 cm; minus orig: balanced +0.00 [0.0, 0.0], Spearman +0.00 [0.0, 0.0]
+16:48:46   grasp: lift foreseen, balanced 0.79 [0.70, 0.86] (lifted 0.66, not 0.92); final distance ranked, Spearman 0.03 [-0.15, 0.20]; imagined rise 2.9 cm; minus orig: balanced +0.12 [0.03, 0.19], Spearman +0.04 [-0.2, 0.27]
+16:49:04 pushing rep 1/2: 63 grips; the body lifted 0.51; imagined orig 0.29, replay 0.29, grasp 0.84 (17s)
+16:49:23 pushing rep 2/2: 62 grips; the body lifted 0.42; imagined orig 0.34, replay 0.34, grasp 0.71 (18s)
+16:49:23 pushing: 125 grips, the body lifted 0.46 (rise 0.6 cm)
+16:49:23   orig: lift foreseen, balanced 0.51 [0.43, 0.60] (lifted 0.33, not 0.70); final distance ranked, Spearman 0.05 [-0.12, 0.22]; imagined rise 0.8 cm
+16:49:23   replay: lift foreseen, balanced 0.51 [0.43, 0.60] (lifted 0.33, not 0.70); final distance ranked, Spearman 0.05 [-0.12, 0.22]; imagined rise 0.8 cm; minus orig: balanced +0.00 [0.0, 0.0], Spearman +0.00 [0.0, 0.0]
+16:49:23   grasp: lift foreseen, balanced 0.55 [0.48, 0.62] (lifted 0.83, not 0.27); final distance ranked, Spearman -0.05 [-0.22, 0.13]; imagined rise 3.0 cm; minus orig: balanced +0.03 [-0.07, 0.14], Spearman -0.10 [-0.3, 0.11]

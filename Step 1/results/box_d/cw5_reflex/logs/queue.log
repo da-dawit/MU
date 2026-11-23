@@ -1,0 +1,22 @@
+13:47:57 P with MU_TURN=0 MU_GRIP_REFLEX=1  (tag PR), seeds 0 1 2 3 4, 5 at once
+13:47:57 started test_PR_pushing_s1
+13:47:57 started test_PR_pushing_s0
+13:47:57 started test_PR_pushing_s2
+13:47:57 started test_PR_pushing_s3
+13:47:57 started test_PR_pushing_s4
+13:55:21 test_PR_pushing_s0 done
+13:55:21 started test_PR_picking_s0
+13:56:21 test_PR_pushing_s4 done
+13:56:21 started test_PR_picking_s1
+13:57:19 test_PR_pushing_s1 done
+13:57:19 started test_PR_picking_s2
+13:57:22 test_PR_pushing_s2 done
+13:57:22 started test_PR_picking_s3
+13:58:21 test_PR_pushing_s3 done
+13:58:21 started test_PR_picking_s4
+14:02:14 test_PR_picking_s0 done
+14:02:48 test_PR_picking_s1 done
+14:05:11 test_PR_picking_s4 done
+14:05:36 test_PR_picking_s3 done
+14:05:50 test_PR_picking_s2 done
+14:05:50 all done

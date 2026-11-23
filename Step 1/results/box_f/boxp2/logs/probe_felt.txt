@@ -1,0 +1,10 @@
+13:43:44 batch 1: 28 grips, 4s; held 0.86
+
+held at the goal at the end (share of grips), by mass and squeeze; best height in brackets
+    20 g, 2 fingers: 0.8cm 1.00 (0.15: 1.00)
+    30 g, 2 fingers: 0.8cm 1.00 (0.15: 1.00)
+    45 g, 2 fingers: 0.8cm 1.00 (0.15: 1.00)
+    60 g, 2 fingers: 0.8cm 1.00 (0.15: 1.00)
+    75 g, 2 fingers: 0.8cm 1.00 (0.15: 1.00)
+    90 g, 2 fingers: 0.8cm 1.00 (0.15: 1.00)
+   100 g, 2 fingers: 0.8cm 0.00 (0.15: 0.00)

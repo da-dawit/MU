@@ -1,0 +1,29 @@
+/usr/lib/python3.12/multiprocessing/popen_fork.py:66: RuntimeWarning: os.fork() was called. os.fork() is incompatible with multithreaded code, and JAX is multithreaded, so this will likely lead to a deadlock.
+  self.pid = os.fork()
+Iteration 0, Global num of steps 0
+- Mean episodic return:  269.4853468755709
+- Computing update
+Traceback (most recent call last):
+  File "/root/mwalgos/examples/meta_learning/trial_rl2.py", line 109, in <module>
+    main()
+  File "/root/mwalgos/examples/meta_learning/trial_rl2.py", line 105, in main
+    run.start()
+  File "/root/mwalgos/metaworld_algorithms/run.py", line 197, in start
+    agent = algorithm.train(
+            ^^^^^^^^^^^^^^^^
+  File "/root/mwalgos/metaworld_algorithms/rl/algorithms/base.py", line 462, in train
+    self, logs = self.update(rollouts)
+                 ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/mwalgos/metaworld_algorithms/rl/algorithms/rl2.py", line 406, in update
+    data = self.compute_advantages(data)  # (rollout_timestep, task, ...)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/mwalgos/metaworld_algorithms/rl/algorithms/rl2.py", line 297, in compute_advantages
+    values, returns = LinearFeatureBaseline.get_baseline_values_and_returns(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/mwalgos/metaworld_algorithms/rl/algorithms/utils.py", line 316, in get_baseline_values_and_returns
+    return _reshape(features @ coeffs), _reshape(returns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/mwalgos/metaworld_algorithms/rl/algorithms/utils.py", line 308, in _reshape
+    x.reshape(x.shape[0], -1, x.shape[-1])
+ValueError: cannot reshape array of size 45 into shape (5000,45,1)
+exit 1 after 118 s

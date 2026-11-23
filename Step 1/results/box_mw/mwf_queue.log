@@ -1,2 +1,6 @@
-08:46:37 followup: 15 runs, 8 at once
-09:01:00 followup done
+17:14:24 stage setup done
+17:14:24 minds: building L2, L2_45 (innate pokes x10, recorded), HPLAY, HPRAC; 5 lives each
+17:42:45 stage dev done
+17:42:45 gate: L2 NOT kept (pooled over 5 lives, 1000 goals: A 0.626, B 0.530; difference -0.096, 95% CI [-0.131, -0.060]; per life -0.096 (min -0.120, max -0.070, better in 0 of 5))
+17:42:46 stage gate done
+17:42:46 stage MW done

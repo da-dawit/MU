@@ -1,0 +1,22 @@
+18:30:26 P with MU_TURN=0 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 MU_GRIP_MEMORY=1  (tag PGM), seeds 0 1 2 3 4, 5 at once
+18:30:26 started test_PGM_pushing_s0
+18:30:26 started test_PGM_pushing_s1
+18:30:26 started test_PGM_pushing_s2
+18:30:26 started test_PGM_pushing_s4
+18:30:26 started test_PGM_pushing_s3
+18:36:21 test_PGM_pushing_s0 done
+18:36:21 started test_PGM_picking_s0
+18:36:38 test_PGM_pushing_s2 done
+18:36:38 started test_PGM_picking_s1
+18:36:47 test_PGM_pushing_s4 done
+18:36:47 started test_PGM_picking_s2
+18:37:07 test_PGM_pushing_s1 done
+18:37:07 started test_PGM_picking_s3
+18:37:23 test_PGM_pushing_s3 done
+18:37:23 started test_PGM_picking_s4
+18:41:21 test_PGM_picking_s1 done
+18:41:37 test_PGM_picking_s0 done
+18:42:53 test_PGM_picking_s4 done
+18:44:33 test_PGM_picking_s2 done
+18:44:42 test_PGM_picking_s3 done
+18:44:42 all done

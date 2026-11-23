@@ -1,0 +1,461 @@
+wandb: Using wandb-core as the SDK backend.  Please refer to https://wandb.me/wandb-core for more information.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: creating run
+wandb: Tracking run with wandb version 0.19.9
+wandb: Run data is saved locally in /root/igen_q/Step 1/results/baselines_fair/maml_trpo_s1/ml45_mamltrpo_1/wandb/run-20261027_151259-1793113978_ml45_mamltrpo_1
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run ml45_mamltrpo
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/1793113978_ml45_mamltrpo_1
+/usr/lib/python3.12/multiprocessing/popen_fork.py:66: RuntimeWarning: os.fork() was called. os.fork() is incompatible with multithreaded code, and JAX is multithreaded, so this will likely lead to a deadlock.
+  self.pid = os.fork()
+Iteration 0, Global num of steps 0
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  216.72521435349176
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00645125, dtype=float32), 'losses/kl_before': Array(-1.5072274e-08, dtype=float32), 'losses/loss_after': Array(-0.04040301, dtype=float32), 'losses/loss_before': Array(5.2777777e-06, dtype=float32)}
+- SPS:  0.0
+Iteration 1, Global num of steps 450000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  331.0694642186029
+- Computing outer step
+{'losses/backtrack_steps': Array(1, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00959127, dtype=float32), 'losses/kl_before': Array(1.0689578e-08, dtype=float32), 'losses/loss_after': Array(-0.02879703, dtype=float32), 'losses/loss_before': Array(-7.734376e-06, dtype=float32)}
+- SPS:  3865.5619485318593
+Iteration 2, Global num of steps 900000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  274.08076432250283
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00660151, dtype=float32), 'losses/kl_before': Array(-2.2357392e-08, dtype=float32), 'losses/loss_after': Array(-0.00680437, dtype=float32), 'losses/loss_before': Array(1.4713543e-06, dtype=float32)}
+- SPS:  5935.462640244387
+Iteration 3, Global num of steps 1350000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  321.93218549184786
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00649056, dtype=float32), 'losses/kl_before': Array(-1.5090048e-08, dtype=float32), 'losses/loss_after': Array(-0.00497781, dtype=float32), 'losses/loss_before': Array(1.0839844e-06, dtype=float32)}
+- SPS:  7197.380732255541
+Iteration 4, Global num of steps 1800000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  357.7609677617409
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00659952, dtype=float32), 'losses/kl_before': Array(1.8094994e-08, dtype=float32), 'losses/loss_after': Array(-0.00421055, dtype=float32), 'losses/loss_before': Array(-6.336806e-07, dtype=float32)}
+- SPS:  8052.448910956424
+Iteration 5, Global num of steps 2250000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  402.39237417350034
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00666137, dtype=float32), 'losses/kl_before': Array(1.7904773e-08, dtype=float32), 'losses/loss_after': Array(-0.00707291, dtype=float32), 'losses/loss_before': Array(3.2074654e-06, dtype=float32)}
+- SPS:  8660.331099852681
+Iteration 6, Global num of steps 2700000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  409.042582796536
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00645255, dtype=float32), 'losses/kl_before': Array(-2.941211e-08, dtype=float32), 'losses/loss_after': Array(-0.009903, dtype=float32), 'losses/loss_before': Array(-3.4114585e-06, dtype=float32)}
+- SPS:  9109.151462132517
+Iteration 7, Global num of steps 3150000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  445.5968759722247
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00688016, dtype=float32), 'losses/kl_before': Array(7.83818e-09, dtype=float32), 'losses/loss_after': Array(-0.00708085, dtype=float32), 'losses/loss_before': Array(-9.418403e-07, dtype=float32)}
+- SPS:  9469.726966993429
+Iteration 8, Global num of steps 3600000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  456.5571562752276
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00654149, dtype=float32), 'losses/kl_before': Array(-9.447034e-10, dtype=float32), 'losses/loss_after': Array(-0.01004863, dtype=float32), 'losses/loss_before': Array(-3.953993e-06, dtype=float32)}
+- SPS:  9752.573945618076
+Iteration 9, Global num of steps 4050000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  548.2181346061867
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.0069338, dtype=float32), 'losses/kl_before': Array(4.1833392e-08, dtype=float32), 'losses/loss_after': Array(-0.00530131, dtype=float32), 'losses/loss_before': Array(9.418403e-07, dtype=float32)}
+- SPS:  9983.951175759597
+Iteration 10, Global num of steps 4500000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  525.2533709525736
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00759269, dtype=float32), 'losses/kl_before': Array(1.14541026e-08, dtype=float32), 'losses/loss_after': Array(-0.01110334, dtype=float32), 'losses/loss_before': Array(-1.2500001e-06, dtype=float32)}
+- SPS:  10175.20855904173
+Iteration 11, Global num of steps 4950000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  456.8656539302975
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00664273, dtype=float32), 'losses/kl_before': Array(-4.603213e-08, dtype=float32), 'losses/loss_after': Array(-0.01595625, dtype=float32), 'losses/loss_before': Array(-7.730035e-06, dtype=float32)}
+- SPS:  10335.714367385786
+Iteration 12, Global num of steps 5400000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  539.3741348469154
+- Computing outer step
+{'losses/backtrack_steps': Array(1, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00935521, dtype=float32), 'losses/kl_before': Array(6.48527e-08, dtype=float32), 'losses/loss_after': Array(-0.01734343, dtype=float32), 'losses/loss_before': Array(-3.4548611e-06, dtype=float32)}
+- SPS:  10480.895108149434
+Iteration 13, Global num of steps 5850000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  554.5807891486476
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00702819, dtype=float32), 'losses/kl_before': Array(5.15532e-08, dtype=float32), 'losses/loss_after': Array(-0.01990335, dtype=float32), 'losses/loss_before': Array(2.734375e-07, dtype=float32)}
+- SPS:  10595.60354884643
+Iteration 14, Global num of steps 6300000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  572.5633161461674
+- Computing outer step
+{'losses/backtrack_steps': Array(1, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00913137, dtype=float32), 'losses/kl_before': Array(-3.0064705e-08, dtype=float32), 'losses/loss_after': Array(-0.0140079, dtype=float32), 'losses/loss_before': Array(-1.4670139e-06, dtype=float32)}
+- SPS:  10695.203594795415
+Iteration 15, Global num of steps 6750000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  534.0966518555803
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00695592, dtype=float32), 'losses/kl_before': Array(-8.7958245e-09, dtype=float32), 'losses/loss_after': Array(-0.02444748, dtype=float32), 'losses/loss_before': Array(4.6006944e-06, dtype=float32)}
+- SPS:  10784.54291760843
+Iteration 16, Global num of steps 7200000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  545.2081330305832
+- Computing outer step
+{'losses/backtrack_steps': Array(1, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00973907, dtype=float32), 'losses/kl_before': Array(8.109332e-08, dtype=float32), 'losses/loss_after': Array(-0.02135673, dtype=float32), 'losses/loss_before': Array(-1.484375e-06, dtype=float32)}
+- SPS:  10862.106337970721
+Iteration 17, Global num of steps 7650000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  637.3215319437122
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00687208, dtype=float32), 'losses/kl_before': Array(4.0926512e-08, dtype=float32), 'losses/loss_after': Array(-0.01427968, dtype=float32), 'losses/loss_before': Array(-6.6145835e-06, dtype=float32)}
+- SPS:  10935.024182045923
+Iteration 18, Global num of steps 8100000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  539.5256056078889
+- Computing outer step
+{'losses/backtrack_steps': Array(1, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00898906, dtype=float32), 'losses/kl_before': Array(-1.2756605e-08, dtype=float32), 'losses/loss_after': Array(-0.02534497, dtype=float32), 'losses/loss_before': Array(1.42925355e-05, dtype=float32)}
+- SPS:  11003.898699949983
+Iteration 19, Global num of steps 8550000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  546.9194071236803
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00670382, dtype=float32), 'losses/kl_before': Array(-6.732681e-09, dtype=float32), 'losses/loss_after': Array(-0.02428122, dtype=float32), 'losses/loss_before': Array(1.9097223e-07, dtype=float32)}
+- SPS:  11062.346671319536
+Iteration 20, Global num of steps 9000000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  523.8474630209826
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00675645, dtype=float32), 'losses/kl_before': Array(-3.0238187e-08, dtype=float32), 'losses/loss_after': Array(-0.01340466, dtype=float32), 'losses/loss_before': Array(-1.0492622e-06, dtype=float32)}
+- SPS:  11119.026388395001
+Iteration 21, Global num of steps 9450000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  592.6348602077059
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00696529, dtype=float32), 'losses/kl_before': Array(-5.1335083e-09, dtype=float32), 'losses/loss_after': Array(-0.02665173, dtype=float32), 'losses/loss_before': Array(3.1597224e-06, dtype=float32)}
+- SPS:  11168.870284803885
+Iteration 22, Global num of steps 9900000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  568.226403052791
+- Computing outer step
+{'losses/backtrack_steps': Array(1, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00945105, dtype=float32), 'losses/kl_before': Array(7.909214e-08, dtype=float32), 'losses/loss_after': Array(-0.01836018, dtype=float32), 'losses/loss_before': Array(7.1137156e-06, dtype=float32)}
+- SPS:  11210.805639577902
+Iteration 23, Global num of steps 10350000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  527.6506993249126
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00711992, dtype=float32), 'losses/kl_before': Array(1.30632465e-08, dtype=float32), 'losses/loss_after': Array(-0.03171863, dtype=float32), 'losses/loss_before': Array(-1.4401042e-05, dtype=float32)}
+- SPS:  11260.913190253857
+Iteration 24, Global num of steps 10800000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  581.8809233905536
+- Computing outer step
+{'losses/backtrack_steps': Array(1, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00928712, dtype=float32), 'losses/kl_before': Array(3.0980967e-08, dtype=float32), 'losses/loss_after': Array(-0.03252061, dtype=float32), 'losses/loss_before': Array(6.1458336e-06, dtype=float32)}
+- SPS:  11306.25308240026
+Iteration 25, Global num of steps 11250000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  542.2832121441504
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00666247, dtype=float32), 'losses/kl_before': Array(8.3252665e-08, dtype=float32), 'losses/loss_after': Array(-0.02907681, dtype=float32), 'losses/loss_before': Array(-2.2595486e-05, dtype=float32)}
+- SPS:  11344.550166976236
+Iteration 26, Global num of steps 11700000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  592.8482585712653
+- Computing outer step
+{'losses/backtrack_steps': Array(1, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00998268, dtype=float32), 'losses/kl_before': Array(2.6665323e-09, dtype=float32), 'losses/loss_after': Array(-0.02540737, dtype=float32), 'losses/loss_before': Array(1.7743056e-05, dtype=float32)}
+- SPS:  11382.503241196595
+Iteration 27, Global num of steps 12150000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  589.2585377989003
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00654465, dtype=float32), 'losses/kl_before': Array(6.886573e-08, dtype=float32), 'losses/loss_after': Array(-0.10132476, dtype=float32), 'losses/loss_before': Array(-2.2881944e-05, dtype=float32)}
+- SPS:  11418.211287805201
+Iteration 28, Global num of steps 12600000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  598.2107222699484
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00721224, dtype=float32), 'losses/kl_before': Array(9.047197e-08, dtype=float32), 'losses/loss_after': Array(-0.01369735, dtype=float32), 'losses/loss_before': Array(2.5694446e-06, dtype=float32)}
+- SPS:  11445.638141677451
+Iteration 29, Global num of steps 13050000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  586.3178369787736
+- Computing outer step
+{'losses/backtrack_steps': Array(1, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00896864, dtype=float32), 'losses/kl_before': Array(6.5887505e-08, dtype=float32), 'losses/loss_after': Array(-0.01979947, dtype=float32), 'losses/loss_before': Array(4.9869795e-06, dtype=float32)}
+- SPS:  11472.035600625657
+Iteration 30, Global num of steps 13500000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  600.4053386956962
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00695495, dtype=float32), 'losses/kl_before': Array(8.8642985e-08, dtype=float32), 'losses/loss_after': Array(-0.01990145, dtype=float32), 'losses/loss_before': Array(3.248698e-06, dtype=float32)}
+- SPS:  11497.609460552354
+Iteration 31, Global num of steps 13950000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  567.5085162226947
+- Computing outer step
+{'losses/backtrack_steps': Array(1, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00883365, dtype=float32), 'losses/kl_before': Array(1.4940184e-07, dtype=float32), 'losses/loss_after': Array(-0.02667425, dtype=float32), 'losses/loss_before': Array(1.33919275e-05, dtype=float32)}
+- SPS:  11518.992453299768
+Iteration 32, Global num of steps 14400000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  566.3840285980061
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00652629, dtype=float32), 'losses/kl_before': Array(1.3886385e-07, dtype=float32), 'losses/loss_after': Array(-0.02003642, dtype=float32), 'losses/loss_before': Array(7.421875e-06, dtype=float32)}
+- SPS:  11542.128708875785
+Iteration 33, Global num of steps 14850000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  668.3852852096758
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00698619, dtype=float32), 'losses/kl_before': Array(1.01943044e-07, dtype=float32), 'losses/loss_after': Array(-0.01373533, dtype=float32), 'losses/loss_before': Array(-1.7454428e-05, dtype=float32)}
+- SPS:  11561.367500611554
+Iteration 34, Global num of steps 15300000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  616.980021228262
+- Computing outer step
+{'losses/backtrack_steps': Array(1, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00926215, dtype=float32), 'losses/kl_before': Array(1.17160134e-07, dtype=float32), 'losses/loss_after': Array(-0.02290271, dtype=float32), 'losses/loss_before': Array(-1.5698784e-05, dtype=float32)}
+- SPS:  11581.778834077873
+Iteration 35, Global num of steps 15750000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  604.5074594917276
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.0068923, dtype=float32), 'losses/kl_before': Array(9.6791126e-08, dtype=float32), 'losses/loss_after': Array(-0.01520019, dtype=float32), 'losses/loss_before': Array(3.9561633e-06, dtype=float32)}
+- SPS:  11595.935780409904
+Iteration 36, Global num of steps 16200000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  675.9592249814381
+- Computing outer step
+{'losses/backtrack_steps': Array(1, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00801858, dtype=float32), 'losses/kl_before': Array(8.5446736e-08, dtype=float32), 'losses/loss_after': Array(-0.02565692, dtype=float32), 'losses/loss_before': Array(-2.3654516e-06, dtype=float32)}
+- SPS:  11612.96451334991
+Iteration 37, Global num of steps 16650000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  549.4053172973807
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.0065874, dtype=float32), 'losses/kl_before': Array(1.8363814e-07, dtype=float32), 'losses/loss_after': Array(-0.02019462, dtype=float32), 'losses/loss_before': Array(7.3654514e-06, dtype=float32)}
+- SPS:  11626.62411286693
+Iteration 38, Global num of steps 17100000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  600.4482839493154
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00692599, dtype=float32), 'losses/kl_before': Array(1.837462e-07, dtype=float32), 'losses/loss_after': Array(-0.01322232, dtype=float32), 'losses/loss_before': Array(-7.2873268e-06, dtype=float32)}
+- SPS:  11639.95067964792
+Iteration 39, Global num of steps 17550000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  598.1869309259597
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00652158, dtype=float32), 'losses/kl_before': Array(1.4496499e-07, dtype=float32), 'losses/loss_after': Array(-0.01068152, dtype=float32), 'losses/loss_before': Array(1.6004775e-05, dtype=float32)}
+- SPS:  11655.232362714089
+Iteration 40, Global num of steps 18000000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  540.3280303933208
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00645721, dtype=float32), 'losses/kl_before': Array(1.5450257e-07, dtype=float32), 'losses/loss_after': Array(-0.01307821, dtype=float32), 'losses/loss_before': Array(1.5625e-05, dtype=float32)}
+- SPS:  11666.888154887964
+Iteration 41, Global num of steps 18450000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  659.3696581861607
+- Computing outer step
+{'losses/backtrack_steps': Array(1, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00920321, dtype=float32), 'losses/kl_before': Array(2.107422e-07, dtype=float32), 'losses/loss_after': Array(-0.02051964, dtype=float32), 'losses/loss_before': Array(3.0815974e-07, dtype=float32)}
+- SPS:  11679.292105228966
+Iteration 42, Global num of steps 18900000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  586.0195599638257
+- Computing outer step
+{'losses/backtrack_steps': Array(1, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00824041, dtype=float32), 'losses/kl_before': Array(1.7856986e-07, dtype=float32), 'losses/loss_after': Array(-0.02178016, dtype=float32), 'losses/loss_before': Array(1.719184e-05, dtype=float32)}
+- SPS:  11690.24029824633
+Iteration 43, Global num of steps 19350000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  606.4976796571856
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00684984, dtype=float32), 'losses/kl_before': Array(1.9335131e-07, dtype=float32), 'losses/loss_after': Array(-0.02735483, dtype=float32), 'losses/loss_before': Array(2.6753472e-05, dtype=float32)}
+- SPS:  11700.282849156709
+Iteration 44, Global num of steps 19800000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  666.201588654953
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00720763, dtype=float32), 'losses/kl_before': Array(2.0438158e-07, dtype=float32), 'losses/loss_after': Array(-0.03484923, dtype=float32), 'losses/loss_before': Array(-1.6666668e-06, dtype=float32)}
+- SPS:  11707.346237492102
+Iteration 45, Global num of steps 20250000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  577.6574199192466
+- Computing outer step
+{'losses/backtrack_steps': Array(1, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.0091347, dtype=float32), 'losses/kl_before': Array(1.807355e-07, dtype=float32), 'losses/loss_after': Array(-0.01525357, dtype=float32), 'losses/loss_before': Array(3.530816e-06, dtype=float32)}
+- SPS:  11717.923229828504
+Iteration 46, Global num of steps 20700000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  646.3378204993159
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00715534, dtype=float32), 'losses/kl_before': Array(2.0150551e-07, dtype=float32), 'losses/loss_after': Array(-0.02593522, dtype=float32), 'losses/loss_before': Array(1.9639758e-06, dtype=float32)}
+- SPS:  11726.964229054573
+Iteration 47, Global num of steps 21150000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  649.8290620318693
+- Computing outer step
+{'losses/backtrack_steps': Array(1, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00952087, dtype=float32), 'losses/kl_before': Array(1.9129111e-07, dtype=float32), 'losses/loss_after': Array(-0.01226608, dtype=float32), 'losses/loss_before': Array(8.115235e-06, dtype=float32)}
+- SPS:  11734.5016082186
+Iteration 48, Global num of steps 21600000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  633.058918839762
+- Computing outer step
+{'losses/backtrack_steps': Array(1, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00892231, dtype=float32), 'losses/kl_before': Array(1.5726803e-07, dtype=float32), 'losses/loss_after': Array(-0.02334431, dtype=float32), 'losses/loss_before': Array(1.141493e-06, dtype=float32)}
+- SPS:  11746.236118903138
+Iteration 49, Global num of steps 22050000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  625.317452337267
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00689094, dtype=float32), 'losses/kl_before': Array(1.4978478e-07, dtype=float32), 'losses/loss_after': Array(-0.01457338, dtype=float32), 'losses/loss_before': Array(1.3854167e-05, dtype=float32)}
+- SPS:  11758.473479122418
+Iteration 50, Global num of steps 22500000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  555.1262033998553
+- Computing outer step
+- Evaluating on the test set...
+per-goal evaluation: {"eval": 0, "per_goal_own": 0.14222222222222222, "per_goal_repeat": 0.38222222222222224, "met_in_adaptation": 0.38222222222222224, "original_count": 0.4, "goals": 225, "seconds": 152.5}
+Mean evaluation success rate: 0.1422 return: 0.0000
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.0068325, dtype=float32), 'losses/kl_before': Array(2.0348331e-07, dtype=float32), 'losses/loss_after': Array(-0.01390628, dtype=float32), 'losses/loss_before': Array(-1.8337674e-06, dtype=float32)}
+- SPS:  10897.244797070865
+wandb: uploading config.yaml
+wandb:                                                                                
+wandb: 
+wandb: Run history:
+wandb:                         charts/SPS ▁▃▅▅▆▆▇▇▇▇▇▇▇▇▇████████████████████████▇
+wandb: charts/bin-picking-v3_success_rate ▁
+wandb:   charts/box-close-v3_success_rate ▁
+wandb:   charts/door-lock-v3_success_rate ▁
+wandb: charts/door-unlock-v3_success_rate ▁
+wandb: charts/hand-insert-v3_success_rate ▁
+wandb:       charts/mean_episodic_returns ▁▃▂▃▃▄▅▅▆▆▆▆▇▆▆▆▆▇▆▆▆▇▇▇▇▆▆█▇▇▆▇▇▆▇█▇██▆
+wandb:      charts/mean_evaluation_return ▁
+wandb:           charts/mean_success_rate ▁
+wandb:             losses/backtrack_steps █▁█████████▁█▁████▁██▁██▁▁██▁▁███▁▁█▁█▁█
+wandb:                    losses/kl_after ▁█▁▁▁▁▂▁▂▃▇▂▇▂█▆▂▂▇▂▁▁▃▆▂▁▂▇▂▄▂▁▁▇▅▃▇▂▆▂
+wandb:                   losses/kl_before ▁▂▁▁▂▁▂▂▃▂▄▃▁▂▄▂▂▁▂▄▄▂▄▅▄▆▆▅▅▅▇▆▆█▇██▇▆█
+wandb:                  losses/loss_after ▅▆████████▇▇▇▇▇▇▇▆▇▆▆▆▁▇▇▆▇▇▇▇▇█▇▇▆▇▆▇▇▇
+wandb:                 losses/loss_before ▅▃▄▄▄▄▄▄▄▄▄▄▄▅▄▆▄▅▅▂▁▇▁▅▅▅▂▅▄▅▆▆▄▇█▅▅▅▄▄
+wandb: 
+wandb: Run summary:
+wandb:                         charts/SPS 10897.2448
+wandb: charts/bin-picking-v3_success_rate 0
+wandb:   charts/box-close-v3_success_rate 0
+wandb:   charts/door-lock-v3_success_rate 0.4
+wandb: charts/door-unlock-v3_success_rate 0.31111
+wandb: charts/hand-insert-v3_success_rate 0
+wandb:       charts/mean_episodic_returns 555.1262
+wandb:      charts/mean_evaluation_return 0
+wandb:           charts/mean_success_rate 0.14222
+wandb:             losses/backtrack_steps 2
+wandb:                    losses/kl_after 0.00683
+wandb:                   losses/kl_before 0.0
+wandb:                  losses/loss_after -0.01391
+wandb:                 losses/loss_before -0.0
+wandb: 
+wandb: 🚀 View run ml45_mamltrpo at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/1793113978_ml45_mamltrpo_1
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: /root/igen_q/Step 1/results/baselines_fair/maml_trpo_s1/ml45_mamltrpo_1/wandb/run-20261027_151259-1793113978_ml45_mamltrpo_1/logs

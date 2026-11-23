@@ -1,0 +1,4 @@
+05:23:25 P with MU_TURN=0 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 MU_LEND_FLOOR=0 MU_EFFORT=0.5 MU_GRIP_MEMORY=1 CW_GIF_DIR=results/gifs/PGF CW_GIF_EVERY=3 --protocols P6,P10 --H 150 (tag PGF), seeds 0, 2 at once
+05:23:25 started test_PGF_pushing_s0
+05:24:06 test_PGF_pushing_s0 done
+05:24:06 all done

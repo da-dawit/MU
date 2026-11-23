@@ -1,0 +1,2 @@
+# configuration: MU_PARENT=results/box5/minds/G3_s5.pkl MU_MOTOR=learned MU_HONEST=1 MU_PLAY_TRIALS=1 MU_LIFT_TRIES=2 MU_POKE_REPEATS=0 MU_POKE_INNATE=0 MU_PLAY_SEED=7500 MU_PRACTICE_SEED=8500 MU_PRACTICE_EPISODES=10; valence progress; goals 0..9; seeing through the simulator
+# played 84314 steps, practised 142662 steps in the dev training tasks (7417 s)

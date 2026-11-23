@@ -1,0 +1,30 @@
+/usr/lib/python3.12/multiprocessing/popen_fork.py:66: RuntimeWarning: os.fork() was called. os.fork() is incompatible with multithreaded code, and JAX is multithreaded, so this will likely lead to a deadlock.
+  self.pid = os.fork()
+Iteration 0, Global num of steps 0
+- Collecting inner step 0
+- Adaptation step 0
+Traceback (most recent call last):
+  File "/root/mwalgos/examples/meta_learning/trial_maml_trpo.py", line 90, in <module>
+    main()
+  File "/root/mwalgos/examples/meta_learning/trial_maml_trpo.py", line 86, in main
+    run.start()
+  File "/root/mwalgos/metaworld_algorithms/run.py", line 197, in start
+    agent = algorithm.train(
+            ^^^^^^^^^^^^^^^^
+  File "/root/mwalgos/metaworld_algorithms/rl/algorithms/base.py", line 248, in train
+    self = self.adapt(rollouts)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/root/mwalgos/metaworld_algorithms/rl/algorithms/mamltrpo.py", line 215, in adapt
+    rollouts = self.compute_advantages(rollouts)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/mwalgos/metaworld_algorithms/rl/algorithms/mamltrpo.py", line 268, in compute_advantages
+    values, returns = LinearFeatureBaseline.get_baseline_values_and_returns(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/mwalgos/metaworld_algorithms/rl/algorithms/utils.py", line 302, in get_baseline_values_and_returns
+    observations = np.stack(observations)
+                   ^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/mwalgos/.venv/lib/python3.12/site-packages/numpy/_core/shape_base.py", line 454, in stack
+    arrays = [asanyarray(arr) for arr in arrays]
+              ^^^^^^^^^^^^^^^
+ValueError: setting an array element with a sequence. The requested array has an inhomogeneous shape after 1 dimensions. The detected shape was (10,) + inhomogeneous part.
+exit 1 after 109 s

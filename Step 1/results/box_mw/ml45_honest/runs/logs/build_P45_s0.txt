@@ -1,0 +1,2 @@
+# configuration: MU_PARENT=results/mw_learned/minds/L45_s0.pkl MU_MOTOR=learned MU_HONEST=1 MU_PLAY_TRIALS=1 MU_LIFT_TRIES=2 MU_POKE_REPEATS=0 MU_POKE_INNATE=0 MU_PLAY_SEED=3000 MU_PRACTICE_SEED=4000 MU_PRACTICE_EPISODES=10; valence progress; goals 0..9; seeing through the simulator
+# played 115672 steps, practised 177272 steps in the all training tasks (763 s)

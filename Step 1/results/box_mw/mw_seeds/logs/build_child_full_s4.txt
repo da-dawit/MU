@@ -1,0 +1,2 @@
+# configuration: MU_PARENT=results/mw_seeds/minds/base_s0.pkl MU_PARENT_REFER=1 MU_PLAY_SEED=3400 MU_PRACTICE_SEED=4400 MU_PRACTICE_EPISODES=2; valence progress; goals 0..9; seeing through the simulator
+# played 55795 steps, practised 30450 steps in the dev training tasks (1145 s)

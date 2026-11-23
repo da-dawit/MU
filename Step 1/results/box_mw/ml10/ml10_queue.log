@@ -1,0 +1,25 @@
+09:14:46 stage setup done
+09:14:46 builds: L10 (then its models, then P10, taught by it) and S10, lives 0 1 2 3 4
+09:26:12 started: PJ10R_s1.txt
+09:26:42 started: PJ10R_s2.txt
+09:27:43 started: PJ10R_s3.txt
+09:29:14 started: PJ10R_gut_s1.txt
+09:30:14 started: SJ10R_s1.txt
+09:31:24 started: L10R_s1.txt
+09:32:04 started: PJ10R_gut_s2.txt
+09:41:49 started: SJ10R_s2.txt
+09:45:20 started: PJ10R_s4.txt
+09:46:51 started: L10R_s2.txt
+09:48:01 started: PJ10R_gut_s3.txt
+09:54:44 started: PJ10R_s0.txt
+09:59:55 started: PJ10R_gut_s0.txt
+10:01:26 started: SJ10R_s0.txt
+10:02:16 started: L10R_s0.txt
+10:04:06 started: SJ10R_s3.txt
+10:11:09 started: L10R_s3.txt
+10:12:49 started: PJ10R_gut_s4.txt
+10:13:20 started: SJ10R_s4.txt
+10:14:20 started: L10R_s4.txt
+10:14:56 stage tests done
+10:14:57 ML10: PJ10R        0.889 (lives 0.867 0.913 0.893 0.900 0.873)  vs PJ10R_own  0.797:  +0.092 [+0.059, +0.128], better in 5 of 5 lives
+10:14:57 stage MW done

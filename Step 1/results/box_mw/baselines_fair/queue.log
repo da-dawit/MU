@@ -23,3 +23,6 @@
 16:38:11 RL2 on its own cores (0-7,64-71), box5 on the rest: RL2 waits on 45 envs a step, slowed by contention
 17:45:05 rl2 seed 2 done
 17:45:31 rl2 seed 3 done
+17:48:54 rl2 seed 1 done
+17:49:15 RL2 done: box5 back on all CPUs
+17:53:20 the baselines environment (~/mwalgos_paper/.venv, 4.8 GB) removed after RL2: disk for CausalWorld plays (reinstall: run_baselines_fair.sh install)

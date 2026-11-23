@@ -1,0 +1,22 @@
+/usr/lib/python3.12/multiprocessing/popen_fork.py:66: RuntimeWarning: os.fork() was called. os.fork() is incompatible with multithreaded code, and JAX is multithreaded, so this will likely lead to a deadlock.
+  self.pid = os.fork()
+Iteration 0, Global num of steps 0
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  216.86297715773296
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00644709, dtype=float32), 'losses/kl_before': Array(-1.7326714e-08, dtype=float32), 'losses/loss_after': Array(-0.04040934, dtype=float32), 'losses/loss_before': Array(5.104167e-06, dtype=float32)}
+- SPS:  0.0
+Iteration 1, Global num of steps 450000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  335.33354220131764
+- Computing outer step
+- Evaluating on the test set...
+per-goal evaluation: {"eval": 0, "per_goal_own": 0.035555555555555556, "per_goal_repeat": 0.14222222222222222, "met_in_adaptation": 0.14666666666666667, "original_count": 0.16, "goals": 225, "seconds": 505.6}
+Mean evaluation success rate: 0.0356 return: 0.0000
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00641808, dtype=float32), 'losses/kl_before': Array(2.4424544e-08, dtype=float32), 'losses/loss_after': Array(-0.00593467, dtype=float32), 'losses/loss_before': Array(-5.3819446e-07, dtype=float32)}
+- SPS:  414.40881527085514
+exit 0

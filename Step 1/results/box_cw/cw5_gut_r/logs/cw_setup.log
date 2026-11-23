@@ -1,0 +1,37 @@
+CW pushing obs (56,) action (9,)
+WARNING:root:lower bound is:0.015
+WARNING:root:applied:0.5
+WARNING:root:upper bound is:0.1
+WARNING:root:Applying intervention is out of bounds {'tool_block': {'mass': 0.5}}
+WARNING:root:Invalid Intervention was just executed!
+CW intervention mass -> False
+CW intervention stage colour -> True
+CW intervention space keys: ['joint_positions', 'tool_block', 'goal_block', 'floor_color', 'stage_color', 'floor_friction', 'stage_friction', 'robot_finger_60_link_0', 'robot_finger_60_link_1', 'robot_finger_60_link_2', 'robot_finger_60_link_3', 'robot_finger_120_link_0']
+CW pushing: 200 steps ok, return -10.21, 0.3s
+CW picking obs (56,) action (9,)
+WARNING:root:lower bound is:0.015
+WARNING:root:applied:0.5
+WARNING:root:upper bound is:0.1
+WARNING:root:Applying intervention is out of bounds {'tool_block': {'mass': 0.5}}
+WARNING:root:Invalid Intervention was just executed!
+CW intervention mass -> False
+CW intervention stage colour -> True
+CW intervention space keys: ['joint_positions', 'tool_block', 'goal_block', 'floor_color', 'stage_color', 'floor_friction', 'stage_friction', 'robot_finger_60_link_0', 'robot_finger_60_link_1', 'robot_finger_60_link_2', 'robot_finger_60_link_3', 'robot_finger_120_link_0']
+CW picking: 200 steps ok, return -2.93, 0.6s
+CW check done
+nproc 1
+18432000 100000
+Model name:                              AMD Ryzen Threadripper PRO 7995WX 96-Cores
+CPU(s) scaling MHz:                      13%
+CPU max MHz:                             5390.0000
+CPU min MHz:                             545.0000
+Mem:             251          30         147           0          78         221
+258883977216
+nproc 1
+18432000 100000
+Model name:                              AMD Ryzen Threadripper PRO 7995WX 96-Cores
+CPU(s) scaling MHz:                      60%
+CPU max MHz:                             5390.0000
+CPU min MHz:                             545.0000
+Mem:             251          60         114           0          81         191
+258883977216

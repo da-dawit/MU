@@ -1,0 +1,1 @@
+# configuration: MU_JUMP=1 MU_MOTOR=learned MU_HONEST=1 MU_INSIGHT=0 MU_STRUCTURE=act MU_REPEAT=1 MU_EVAL_BOTH=1; valence progress; goals 0..19; seeing through learned models results/box4/models/L_s5

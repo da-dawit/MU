@@ -1,0 +1,34 @@
+09:18:38 basketball-v3__1obj: 14871 training transitions from 1 plays
+09:18:38 button-press-topdown-v3__1obj: 10196 training transitions from 1 plays
+09:18:38 door-open-v3__1obj: 8640 training transitions from 1 plays
+09:18:38 drawer-close-v3__1obj: 10040 training transitions from 1 plays
+09:18:38 peg-insert-side-v3__1obj: 13520 training transitions from 1 plays
+09:18:38 pick-place-v3__1obj: 13994 training transitions from 1 plays
+09:18:38 push-v3__1obj: 14081 training transitions from 1 plays
+09:18:38 reach-v3__1obj: 14189 training transitions from 1 plays
+09:18:38 sweep-v3__1obj: 14203 training transitions from 1 plays
+09:18:38 window-open-v3__1obj: 10558 training transitions from 1 plays
+/root/igen_q/Step 1/scripts/train_hand5.py:62: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  log(f"  step {step + 1}/{steps}: loss {float(loss):.4f} ({time.time() - t0:.0f}s)")
+09:18:53   step 2000/20000: loss 0.0940 (13s)
+09:19:04   step 4000/20000: loss 0.0946 (23s)
+09:19:16   step 6000/20000: loss 0.0851 (36s)
+09:19:29   step 8000/20000: loss 0.2069 (49s)
+09:19:44   step 10000/20000: loss 0.0355 (64s)
+09:20:02   step 12000/20000: loss 0.0389 (81s)
+09:20:21   step 14000/20000: loss 0.0456 (100s)
+09:20:39   step 16000/20000: loss 0.0284 (118s)
+09:20:58   step 18000/20000: loss 0.0837 (137s)
+09:21:14   step 20000/20000: loss 0.0255 (154s)
+09:21:14 basketball-v3__1obj: the hand model explains 97% of how the fingertips depart from their commands on held-out play
+09:21:14 button-press-topdown-v3__1obj: the hand model explains 98% of how the fingertips depart from their commands on held-out play
+09:21:14 door-open-v3__1obj: the hand model explains 78% of how the fingertips depart from their commands on held-out play
+09:21:14 drawer-close-v3__1obj: the hand model explains 91% of how the fingertips depart from their commands on held-out play
+09:21:14 peg-insert-side-v3__1obj: the hand model explains 86% of how the fingertips depart from their commands on held-out play
+09:21:15 pick-place-v3__1obj: the hand model explains 100% of how the fingertips depart from their commands on held-out play
+09:21:15 push-v3__1obj: the hand model explains 99% of how the fingertips depart from their commands on held-out play
+09:21:15 reach-v3__1obj: the hand model explains 99% of how the fingertips depart from their commands on held-out play
+09:21:15 sweep-v3__1obj: the hand model explains 100% of how the fingertips depart from their commands on held-out play
+09:21:15 window-open-v3__1obj: the hand model explains 87% of how the fingertips depart from their commands on held-out play
+09:21:15 saved results/ml10/models/L10_s3/hand.pt

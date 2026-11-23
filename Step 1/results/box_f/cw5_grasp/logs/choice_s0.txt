@@ -1,0 +1,69 @@
+15:20:33 memory: 1742 felt tries from results/cw5_practice_v2/lives/P_s0; 4 worlds x 16 copies a batch
+15:20:44 picking batch 1/12: 64 candidates in 4 worlds, mean real 0.916 (11s)
+15:20:55 picking batch 2/12: 64 candidates in 4 worlds, mean real 0.738 (11s)
+15:21:06 picking batch 3/12: 64 candidates in 4 worlds, mean real 0.847 (11s)
+15:21:16 picking batch 4/12: 64 candidates in 4 worlds, mean real 0.908 (10s)
+15:21:27 picking batch 5/12: 64 candidates in 4 worlds, mean real 0.746 (11s)
+15:21:37 picking batch 6/12: 64 candidates in 4 worlds, mean real 0.839 (10s)
+15:21:47 picking batch 7/12: 64 candidates in 4 worlds, mean real 0.771 (9s)
+15:21:56 picking batch 8/12: 64 candidates in 4 worlds, mean real 0.912 (10s)
+15:22:07 picking batch 9/12: 64 candidates in 4 worlds, mean real 0.971 (10s)
+15:22:18 picking batch 10/12: 64 candidates in 4 worlds, mean real 0.752 (12s)
+15:22:30 picking batch 11/12: 64 candidates in 4 worlds, mean real 0.772 (12s)
+15:22:41 picking batch 12/12: 64 candidates in 4 worlds, mean real 0.886 (11s)
+15:22:42 picking: 48 worlds; random choice 0.838, best of the candidates 0.984
+15:22:42   oo    : its choice 0.778 [0.664, 0.873], gain over random -0.060 [-0.155, +0.024], within-world Spearman +0.05
+15:22:42   go    : its choice 0.827 [0.737, 0.901], gain over random -0.011 [-0.094, +0.059], within-world Spearman +0.03; minus oo +0.049 [-0.068, +0.171]
+15:22:42   gg    : its choice 0.814 [0.713, 0.897], gain over random -0.025 [-0.102, +0.038], within-world Spearman +0.06; minus oo +0.036 [-0.061, +0.132]
+15:22:42   blind : its choice 0.822 [0.727, 0.902], gain over random -0.016 [-0.091, +0.048], within-world Spearman +0.12; minus oo +0.044 [-0.037, +0.131]
+15:22:58 pick_and_place batch 1/12: 64 candidates in 4 worlds, mean real 0.460 (15s)
+15:23:13 pick_and_place batch 2/12: 64 candidates in 4 worlds, mean real 0.586 (15s)
+15:23:28 pick_and_place batch 3/12: 64 candidates in 4 worlds, mean real 0.338 (15s)
+15:23:44 pick_and_place batch 4/12: 64 candidates in 4 worlds, mean real 0.493 (16s)
+15:23:59 pick_and_place batch 5/12: 64 candidates in 4 worlds, mean real 0.639 (14s)
+15:24:15 pick_and_place batch 6/12: 64 candidates in 4 worlds, mean real 0.667 (17s)
+15:24:32 pick_and_place batch 7/12: 64 candidates in 4 worlds, mean real 0.431 (16s)
+15:24:48 pick_and_place batch 8/12: 64 candidates in 4 worlds, mean real 0.528 (17s)
+15:25:05 pick_and_place batch 9/12: 64 candidates in 4 worlds, mean real 0.780 (16s)
+15:25:21 pick_and_place batch 10/12: 64 candidates in 4 worlds, mean real 0.539 (16s)
+15:25:37 pick_and_place batch 11/12: 64 candidates in 4 worlds, mean real 0.574 (15s)
+15:25:53 pick_and_place batch 12/12: 64 candidates in 4 worlds, mean real 0.578 (16s)
+15:25:54 pick_and_place: 48 worlds; random choice 0.551, best of the candidates 0.861
+15:25:54   oo    : its choice 0.539 [0.437, 0.642], gain over random -0.012 [-0.096, +0.068], within-world Spearman -0.05
+15:25:54   go    : its choice 0.524 [0.414, 0.635], gain over random -0.027 [-0.105, +0.054], within-world Spearman -0.09; minus oo -0.016 [-0.114, +0.088]
+15:25:54   gg    : its choice 0.540 [0.432, 0.652], gain over random -0.011 [-0.087, +0.064], within-world Spearman -0.04; minus oo +0.001 [-0.093, +0.106]
+15:25:54   blind : its choice 0.522 [0.406, 0.633], gain over random -0.029 [-0.114, +0.056], within-world Spearman +0.06; minus oo -0.017 [-0.104, +0.073]
+15:26:09 stacking2 batch 1/12: 48 candidates in 4 worlds, mean real 0.628 (15s)
+15:26:26 stacking2 batch 2/12: 64 candidates in 4 worlds, mean real 0.492 (18s)
+15:26:42 stacking2 batch 3/12: 64 candidates in 4 worlds, mean real 0.509 (16s)
+15:26:57 stacking2 batch 4/12: 48 candidates in 4 worlds, mean real 0.485 (15s)
+15:27:14 stacking2 batch 5/12: 64 candidates in 4 worlds, mean real 0.450 (17s)
+15:27:30 stacking2 batch 6/12: 64 candidates in 4 worlds, mean real 0.482 (16s)
+15:27:47 stacking2 batch 7/12: 64 candidates in 4 worlds, mean real 0.427 (17s)
+15:28:02 stacking2 batch 8/12: 64 candidates in 4 worlds, mean real 0.494 (15s)
+15:28:16 stacking2 batch 9/12: 64 candidates in 4 worlds, mean real 0.520 (14s)
+15:28:29 stacking2 batch 10/12: 64 candidates in 4 worlds, mean real 0.477 (13s)
+15:28:43 stacking2 batch 11/12: 64 candidates in 4 worlds, mean real 0.518 (14s)
+15:28:56 stacking2 batch 12/12: 64 candidates in 4 worlds, mean real 0.509 (13s)
+15:28:57 stacking2: 46 worlds; random choice 0.497, best of the candidates 0.681
+15:28:57   oo    : its choice 0.526 [0.476, 0.573], gain over random +0.029 [-0.016, +0.074], within-world Spearman -0.00
+15:28:57   go    : its choice 0.501 [0.458, 0.543], gain over random +0.004 [-0.030, +0.038], within-world Spearman +0.02; minus oo -0.025 [-0.084, +0.034]
+15:28:57   gg    : its choice 0.485 [0.431, 0.535], gain over random -0.012 [-0.054, +0.027], within-world Spearman +0.01; minus oo -0.042 [-0.105, +0.015]
+15:28:57   blind : its choice 0.498 [0.444, 0.549], gain over random +0.001 [-0.044, +0.046], within-world Spearman +0.05; minus oo -0.028 [-0.092, +0.032]
+15:29:09 pushing batch 1/12: 64 candidates in 4 worlds, mean real 0.708 (12s)
+15:29:23 pushing batch 2/12: 64 candidates in 4 worlds, mean real 0.512 (14s)
+15:29:34 pushing batch 3/12: 64 candidates in 4 worlds, mean real 0.774 (11s)
+15:29:51 pushing batch 4/12: 64 candidates in 4 worlds, mean real 0.808 (17s)
+15:30:04 pushing batch 5/12: 64 candidates in 4 worlds, mean real 0.870 (13s)
+15:30:16 pushing batch 6/12: 64 candidates in 4 worlds, mean real 0.841 (12s)
+15:30:30 pushing batch 7/12: 64 candidates in 4 worlds, mean real 0.518 (14s)
+15:30:41 pushing batch 8/12: 64 candidates in 4 worlds, mean real 0.841 (11s)
+15:30:55 pushing batch 9/12: 64 candidates in 4 worlds, mean real 0.779 (14s)
+15:31:10 pushing batch 10/12: 64 candidates in 4 worlds, mean real 0.751 (15s)
+15:31:24 pushing batch 11/12: 64 candidates in 4 worlds, mean real 0.742 (14s)
+15:31:38 pushing batch 12/12: 64 candidates in 4 worlds, mean real 0.745 (14s)
+15:31:39 pushing: 48 worlds; random choice 0.741, best of the candidates 0.878
+15:31:39   oo    : its choice 0.724 [0.638, 0.799], gain over random -0.017 [-0.067, +0.029], within-world Spearman -0.09
+15:31:39   go    : its choice 0.701 [0.615, 0.777], gain over random -0.040 [-0.078, -0.004], within-world Spearman -0.13; minus oo -0.023 [-0.099, +0.055]
+15:31:39   gg    : its choice 0.756 [0.683, 0.820], gain over random +0.016 [-0.014, +0.050], within-world Spearman -0.06; minus oo +0.033 [-0.019, +0.093]
+15:31:39   blind : its choice 0.721 [0.641, 0.792], gain over random -0.020 [-0.065, +0.021], within-world Spearman -0.01; minus oo -0.003 [-0.044, +0.040]

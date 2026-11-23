@@ -1,0 +1,22 @@
+18:17:49 P with MU_TURN=0 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 MU_LEND_FLOOR=0 MU_COPE=0  (tag PNC), seeds 0 1 2 3 4, 5 at once
+18:17:49 started test_PNC_pushing_s0
+18:17:49 started test_PNC_pushing_s1
+18:17:49 started test_PNC_pushing_s2
+18:17:49 started test_PNC_pushing_s3
+18:17:49 started test_PNC_pushing_s4
+18:21:48 test_PNC_pushing_s2 done
+18:21:48 started test_PNC_picking_s0
+18:21:51 test_PNC_pushing_s4 done
+18:21:51 started test_PNC_picking_s1
+18:22:05 test_PNC_pushing_s1 done
+18:22:05 started test_PNC_picking_s2
+18:22:13 test_PNC_pushing_s3 done
+18:22:13 started test_PNC_picking_s3
+18:23:31 test_PNC_pushing_s0 done
+18:23:31 started test_PNC_picking_s4
+18:27:56 test_PNC_picking_s1 done
+18:28:08 test_PNC_picking_s0 done
+18:31:20 test_PNC_picking_s4 done
+18:32:07 test_PNC_picking_s3 done
+18:32:47 test_PNC_picking_s2 done
+18:32:47 all done

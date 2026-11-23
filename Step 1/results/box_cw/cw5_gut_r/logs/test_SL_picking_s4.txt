@@ -1,0 +1,10 @@
+04:50:36 memory: 459 felt lifts from results/cw5_gut/lives/SL_s4/felt_memory.pkl
+04:50:36 memory: 459 felt lifts in all; best rose 27 cm
+04:50:36 MU-3 with the stories and the gut grown in results/cw5_gut/lives/SL_s4 (1738 stories, 20000 felt instances, 3 rounds), frozen; lesions none; hold_i 0.0, tilt_grip False; grip learned (1417 felt grips)
+04:50:58 picking think P6  : last fs 0.059 | lifted 80%, highest 2.3 cm (median), held 3 cm up 0 steps, nearest the goal 12.9 cm | first try met nan% of 0 | attempts 3.1 | {'dread': 62, 'stuck': 43, 'slip': 36, 'lift-off': 16, 'tilt': 635, 'drop': 5} | the gut alone 0/62 | 21s
+04:51:19 picking think P7  : last fs 0.111 | lifted 70%, highest 1.2 cm (median), held 3 cm up 0 steps, nearest the goal 6.7 cm | first try met nan% of 0 | attempts 3.1 | {'dread': 63, 'slip': 16, 'stuck': 47, 'lift-off': 14, 'tilt': 428, 'drop': 4} | the gut alone 0/63 | 22s
+04:51:43 picking think P8  : last fs 0.000 | lifted 55%, highest 1.0 cm (median), held 3 cm up 0 steps, nearest the goal 13.8 cm | first try met nan% of 0 | attempts 3.2 | {'dread': 64, 'stuck': 44, 'slip': 29, 'lift-off': 11, 'drop': 3, 'tilt': 290} | the gut alone 0/64 | 24s
+04:52:10 picking think P9  : last fs 0.050 | lifted 65%, highest 1.1 cm (median), held 3 cm up 0 steps, nearest the goal 14.6 cm | first try met nan% of 0 | attempts 3.8 | {'dread': 76, 'slip': 26, 'stuck': 57, 'lift-off': 13, 'drop': 5, 'tilt': 80} | the gut alone 0/76 | 27s
+04:52:31 picking think P10 : last fs 0.259 | lifted 90%, highest 11.3 cm (median), held 3 cm up 70 steps, nearest the goal 2.9 cm | first try met nan% of 0 | attempts 3.3 | {'dread': 66, 'lift-off': 18, 'slip': 19, 'tilt': 420, 'stuck': 50, 'drop': 7} | the gut alone 5/66 | 21s
+04:52:54 picking think P11 : last fs 0.098 | lifted 90%, highest 8.0 cm (median), held 3 cm up 68 steps, nearest the goal 6.3 cm | first try met nan% of 0 | attempts 3.2 | {'dread': 64, 'lift-off': 18, 'tilt': 240, 'stuck': 46, 'slip': 19, 'drop': 1} | the gut alone 7/64 | 23s
+04:52:54 picking think: mean last fs 0.108 over 12

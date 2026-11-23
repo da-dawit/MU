@@ -1,0 +1,2 @@
+# configuration: MU_PARENT=results/box5/minds/P_s4.pkl MU_MOTOR=learned MU_HONEST=1 MU_PLAY_TRIALS=1 MU_LIFT_TRIES=2 MU_POKE_REPEATS=0 MU_POKE_INNATE=0 MU_PLAY_SEED=5400 MU_PRACTICE_SEED=6400 MU_PRACTICE_EPISODES=10 MU_RATCHET=1; valence progress; goals 0..9; seeing through the simulator
+# played 85450 steps, practised 132042 steps in the dev training tasks (2817 s)

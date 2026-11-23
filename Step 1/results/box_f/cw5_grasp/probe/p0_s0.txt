@@ -1,0 +1,4 @@
+20:33:02 memory: 1742 felt tries from results/cw5_practice_v2/lives/P_s0; 4 worlds x 16 copies a batch
+20:33:15 pick_and_place batch 1/1: 64 candidates in 4 worlds, mean real 0.997 (12s)
+20:33:16 pick_and_place: 4 worlds; random choice 0.997, best of the candidates 1.000
+20:33:16   blind : its choice 0.995 [0.986, 1.000], gain over random -0.002 [-0.008, +0.002], within-world Spearman +0.32

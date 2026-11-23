@@ -1,0 +1,22 @@
+18:42:41 P with MU_TURN=0 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 MU_LEND_FLOOR=0 MU_EFFORT=0.5 MU_GRIP_MEMORY=1  (tag PFL), seeds 0 1 2 3 4, 5 at once
+18:42:41 started test_PFL_pushing_s0
+18:42:41 started test_PFL_pushing_s1
+18:42:41 started test_PFL_pushing_s2
+18:42:41 started test_PFL_pushing_s3
+18:42:41 started test_PFL_pushing_s4
+18:46:42 test_PFL_pushing_s2 done
+18:46:42 started test_PFL_picking_s0
+18:47:05 test_PFL_pushing_s3 done
+18:47:05 started test_PFL_picking_s1
+18:47:08 test_PFL_pushing_s4 done
+18:47:08 started test_PFL_picking_s2
+18:47:29 test_PFL_pushing_s1 done
+18:47:29 started test_PFL_picking_s3
+18:49:04 test_PFL_pushing_s0 done
+18:49:04 started test_PFL_picking_s4
+18:51:53 test_PFL_picking_s0 done
+18:51:56 test_PFL_picking_s1 done
+18:54:14 test_PFL_picking_s4 done
+18:54:16 test_PFL_picking_s3 done
+18:54:24 test_PFL_picking_s2 done
+18:54:24 all done

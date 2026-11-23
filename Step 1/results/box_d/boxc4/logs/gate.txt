@@ -1,0 +1,57 @@
+
+picking: development worlds, five lives (mean last fractional success, 95% CI over worlds)
+   P               0.312 [0.288, 0.335] over 5 lives | per life s0 0.468 s1 0.465 s2 0.227 s3 0.195 s4 0.204
+   P_nudge         0.346 [0.323, 0.370] over 5 lives | per life s0 0.504 s1 0.505 s2 0.209 s3 0.270 s4 0.241
+   P_reflex        0.356 [0.334, 0.380] over 5 lives | per life s0 0.499 s1 0.490 s2 0.226 s3 0.288 s4 0.279
+   P_reflex_nudge  0.367 [0.344, 0.391] over 5 lives | per life s0 0.515 s1 0.485 s2 0.257 s3 0.287 s4 0.292
+   PL              0.189 [0.169, 0.208] over 5 lives | per life s0 0.186 s1 0.183 s2 0.127 s3 0.268 s4 0.179
+   PL_nudge        0.182 [0.163, 0.202] over 5 lives | per life s0 0.147 s1 0.172 s2 0.160 s3 0.265 s4 0.165
+   P_ease          0.507 [0.483, 0.530] over 5 lives | per life s0 0.666 s1 0.622 s2 0.381 s3 0.416 s4 0.448
+1.
+   GATE R HOLDS: P_reflex - P on picking +0.044 [+0.026, +0.063], better in 4 of 5 lives (needs CI above zero and at least 4 of 5)
+ the comparisons (B - A, paired by world; lives resampled in the second interval):
+   the reflexes (P_reflex - P): +0.044 [+0.027, +0.063] over 1200 paired worlds; lives resampled [+0.011, +0.080]; per life s0 +0.031 s1 +0.025 s2 -0.001 s3 +0.093 s4 +0.076 (better in 4 of 5)
+     per protocol: P0 +0.03 [-0.04, +0.11]  P1 +0.05 [-0.02, +0.13]  P2 -0.02 [-0.07, +0.02]  P3 +0.14 [+0.06, +0.22]  P4 +0.08 [+0.01, +0.15]  P5 +0.03 [-0.03, +0.09]  P6 +0.05 [-0.02, +0.11]  P7 +0.04 [-0.01, +0.10]  P8 +0.03 [-0.00, +0.08]  P9 +0.06 [+0.01, +0.12]  P10 +0.00 [-0.06, +0.07]  P11 +0.04 [-0.01, +0.10]
+   the reflexes and the push (P_reflex_nudge - P): +0.055 [+0.037, +0.074] over 1200 paired worlds; lives resampled [+0.025, +0.087]; per life s0 +0.047 s1 +0.019 s2 +0.030 s3 +0.091 s4 +0.089 (better in 5 of 5)
+     per protocol: P0 +0.09 [+0.01, +0.17]  P1 +0.06 [-0.01, +0.13]  P2 -0.00 [-0.05, +0.06]  P3 +0.12 [+0.05, +0.20]  P4 +0.15 [+0.08, +0.23]  P5 +0.02 [-0.04, +0.07]  P6 +0.03 [-0.03, +0.09]  P7 +0.06 [+0.00, +0.12]  P8 +0.02 [-0.04, +0.08]  P9 +0.02 [-0.02, +0.06]  P10 +0.03 [-0.03, +0.09]  P11 +0.06 [+0.01, +0.12]
+   what the reflexes add to the push (P_reflex_nudge - P_nudge): +0.021 [-0.001, +0.043] over 1200 paired worlds; lives resampled [-0.010, +0.053]; per life s0 +0.011 s1 -0.020 s2 +0.048 s3 +0.016 s4 +0.052 (better in 4 of 5)
+     per protocol: P0 +0.02 [-0.08, +0.14]  P1 +0.04 [-0.06, +0.14]  P2 -0.06 [-0.12, +0.01]  P3 +0.09 [+0.01, +0.16]  P4 +0.07 [-0.01, +0.16]  P5 -0.00 [-0.06, +0.06]  P6 +0.05 [-0.01, +0.11]  P7 -0.00 [-0.09, +0.08]  P8 +0.04 [-0.03, +0.12]  P9 -0.03 [-0.10, +0.04]  P10 -0.02 [-0.07, +0.03]  P11 +0.06 [-0.01, +0.12]
+   what the push adds to the reflexes: +0.011 [-0.004, +0.025] over 1200 paired worlds; lives resampled [-0.007, +0.030]; per life s0 +0.016 s1 -0.005 s2 +0.032 s3 -0.001 s4 +0.013 (better in 3 of 5)
+     per protocol: P0 +0.05 [-0.02, +0.13]  P1 +0.01 [-0.06, +0.08]  P2 +0.02 [-0.02, +0.07]  P3 -0.01 [-0.07, +0.05]  P4 +0.08 [+0.01, +0.15]  P5 -0.01 [-0.05, +0.04]  P6 -0.02 [-0.06, +0.02]  P7 +0.01 [-0.01, +0.04]  P8 -0.01 [-0.05, +0.03]  P9 -0.04 [-0.08, +0.00]  P10 +0.03 [-0.02, +0.08]  P11 +0.02 [-0.01, +0.04]
+   the push on learned grips (PL_nudge - PL): -0.007 [-0.022, +0.009] over 1200 paired worlds; lives resampled [-0.032, +0.020]; per life s0 -0.039 s1 -0.011 s2 +0.033 s3 -0.003 s4 -0.015 (better in 1 of 5)
+     per protocol: P0 -0.05 [-0.11, +0.01]  P1 -0.01 [-0.07, +0.04]  P2 +0.01 [-0.02, +0.05]  P3 +0.05 [-0.02, +0.12]  P4 -0.04 [-0.09, +0.00]  P5 -0.04 [-0.09, +0.02]  P6 +0.03 [-0.03, +0.09]  P7 -0.06 [-0.14, +0.02]  P8 +0.01 [-0.03, +0.05]  P9 -0.01 [-0.05, +0.03]  P10 +0.07 [+0.01, +0.13]  P11 -0.05 [-0.09, -0.01]
+   learned against designed grips, both pushing (PL_nudge - P_nudge): -0.164 [-0.193, -0.135] over 1200 paired worlds; lives resampled [-0.298, -0.035]; per life s0 -0.358 s1 -0.333 s2 -0.049 s3 -0.005 s4 -0.076 (better in 0 of 5)
+     per protocol: P0 -0.24 [-0.37, -0.13]  P1 -0.11 [-0.22, -0.02]  P2 -0.09 [-0.18, -0.02]  P3 -0.06 [-0.18, +0.04]  P4 -0.21 [-0.33, -0.09]  P5 -0.29 [-0.39, -0.19]  P6 -0.17 [-0.28, -0.05]  P7 -0.23 [-0.33, -0.14]  P8 -0.05 [-0.13, +0.03]  P9 -0.22 [-0.30, -0.14]  P10 -0.19 [-0.29, -0.09]  P11 -0.11 [-0.18, -0.06]
+   loosen to move (P_ease - P_reflex_nudge, OBS 5.246): +0.139 [+0.119, +0.158] over 1200 paired worlds; lives resampled [+0.117, +0.161]; per life s0 +0.151 s1 +0.138 s2 +0.124 s3 +0.129 s4 +0.155 (better in 5 of 5)
+     per protocol: P0 +0.30 [+0.21, +0.40]  P1 +0.23 [+0.14, +0.32]  P2 +0.06 [+0.02, +0.11]  P3 +0.34 [+0.24, +0.44]  P4 +0.16 [+0.06, +0.26]  P5 +0.13 [+0.08, +0.19]  P6 +0.10 [+0.05, +0.16]  P7 +0.08 [+0.03, +0.14]  P8 +0.01 [-0.01, +0.03]  P9 +0.02 [+0.00, +0.04]  P10 +0.19 [+0.12, +0.27]  P11 +0.06 [+0.01, +0.10]
+
+pushing: development worlds, five lives (mean last fractional success, 95% CI over worlds)
+   P               0.676 [0.658, 0.694] over 5 lives | per life s0 0.791 s1 0.672 s2 0.612 s3 0.619 s4 0.688
+   P_nudge         0.716 [0.698, 0.734] over 5 lives | per life s0 0.822 s1 0.717 s2 0.683 s3 0.647 s4 0.711
+   P_reflex        0.671 [0.653, 0.688] over 5 lives | per life s0 0.780 s1 0.652 s2 0.621 s3 0.610 s4 0.690
+   P_reflex_nudge  0.703 [0.685, 0.721] over 5 lives | per life s0 0.817 s1 0.702 s2 0.666 s3 0.623 s4 0.705
+   PL              0.521 [0.498, 0.543] over 5 lives | per life s0 0.396 s1 0.497 s2 0.445 s3 0.676 s4 0.591
+   PL_nudge        0.624 [0.603, 0.645] over 5 lives | per life s0 0.459 s1 0.710 s2 0.603 s3 0.704 s4 0.647
+   P_ease          0.801 [0.786, 0.816] over 5 lives | per life s0 0.855 s1 0.776 s2 0.801 s3 0.779 s4 0.796
+ the comparisons (B - A, paired by world; lives resampled in the second interval):
+   the reflexes (P_reflex - P): -0.006 [-0.016, +0.005] over 1200 paired worlds; lives resampled [-0.019, +0.008]; per life s0 -0.011 s1 -0.020 s2 +0.009 s3 -0.009 s4 +0.003 (better in 2 of 5)
+     per protocol: P0 +0.00 [-0.00, +0.00]  P1 +0.01 [-0.00, +0.02]  P2 -0.01 [-0.02, +0.00]  P3 +0.00 [-0.01, +0.02]  P4 +0.01 [-0.04, +0.07]  P5 +0.00 [-0.01, +0.01]  P6 +0.01 [-0.03, +0.04]  P7 +0.00 [-0.04, +0.04]  P8 -0.04 [-0.08, -0.00]  P9 -0.04 [-0.10, +0.01]  P10 -0.03 [-0.08, +0.01]  P11 +0.01 [-0.03, +0.06]
+   the reflexes and the push (P_reflex_nudge - P): +0.026 [+0.009, +0.043] over 1200 paired worlds; lives resampled [+0.006, +0.049]; per life s0 +0.026 s1 +0.030 s2 +0.055 s3 +0.003 s4 +0.017 (better in 5 of 5)
+     per protocol: P0 +0.01 [+0.00, +0.02]  P1 +0.05 [+0.03, +0.07]  P2 +0.13 [+0.08, +0.19]  P3 -0.00 [-0.07, +0.07]  P4 +0.06 [-0.00, +0.12]  P5 +0.02 [-0.03, +0.07]  P6 +0.03 [-0.04, +0.10]  P7 +0.05 [-0.02, +0.13]  P8 -0.02 [-0.08, +0.03]  P9 -0.01 [-0.08, +0.05]  P10 -0.03 [-0.09, +0.03]  P11 +0.04 [-0.02, +0.11]
+   what the reflexes add to the push (P_reflex_nudge - P_nudge): -0.013 [-0.026, -0.001] over 1200 paired worlds; lives resampled [-0.027, +0.001]; per life s0 -0.004 s1 -0.015 s2 -0.017 s3 -0.024 s4 -0.007 (better in 0 of 5)
+     per protocol: P0 +0.01 [+0.00, +0.03]  P1 +0.01 [+0.00, +0.03]  P2 +0.00 [-0.03, +0.03]  P3 +0.04 [+0.00, +0.09]  P4 -0.01 [-0.04, +0.03]  P5 -0.01 [-0.05, +0.03]  P6 -0.03 [-0.07, +0.00]  P7 -0.01 [-0.06, +0.02]  P8 -0.05 [-0.10, +0.00]  P9 -0.11 [-0.18, -0.03]  P10 +0.01 [-0.04, +0.07]  P11 -0.03 [-0.08, +0.02]
+   what the push adds to the reflexes: +0.032 [+0.016, +0.048] over 1200 paired worlds; lives resampled [+0.012, +0.052]; per life s0 +0.037 s1 +0.050 s2 +0.045 s3 +0.013 s4 +0.014 (better in 5 of 5)
+     per protocol: P0 +0.01 [+0.00, +0.02]  P1 +0.04 [+0.02, +0.06]  P2 +0.14 [+0.08, +0.20]  P3 -0.01 [-0.08, +0.06]  P4 +0.04 [-0.02, +0.10]  P5 +0.01 [-0.03, +0.06]  P6 +0.01 [-0.05, +0.08]  P7 +0.05 [-0.01, +0.12]  P8 +0.02 [-0.04, +0.07]  P9 +0.03 [-0.01, +0.08]  P10 +0.00 [-0.06, +0.06]  P11 +0.03 [-0.04, +0.09]
+   the push on learned grips (PL_nudge - PL): +0.104 [+0.081, +0.127] over 1200 paired worlds; lives resampled [+0.042, +0.173]; per life s0 +0.063 s1 +0.212 s2 +0.159 s3 +0.028 s4 +0.056 (better in 5 of 5)
+     per protocol: P0 +0.29 [+0.20, +0.38]  P1 +0.31 [+0.20, +0.41]  P2 +0.25 [+0.16, +0.34]  P3 -0.00 [-0.07, +0.06]  P4 +0.02 [-0.06, +0.10]  P5 +0.02 [-0.07, +0.11]  P6 +0.13 [+0.05, +0.21]  P7 +0.02 [-0.06, +0.10]  P8 +0.14 [+0.06, +0.23]  P9 -0.00 [-0.06, +0.06]  P10 +0.03 [-0.04, +0.10]  P11 +0.04 [-0.02, +0.09]
+   learned against designed grips, both pushing (PL_nudge - P_nudge): -0.092 [-0.116, -0.066] over 1200 paired worlds; lives resampled [-0.234, +0.016]; per life s0 -0.363 s1 -0.007 s2 -0.080 s3 +0.057 s4 -0.065 (better in 1 of 5)
+     per protocol: P0 -0.11 [-0.17, -0.05]  P1 -0.12 [-0.18, -0.06]  P2 -0.10 [-0.17, -0.04]  P3 +0.04 [-0.04, +0.13]  P4 -0.15 [-0.24, -0.07]  P5 -0.18 [-0.27, -0.09]  P6 -0.09 [-0.20, +0.01]  P7 -0.09 [-0.18, +0.01]  P8 -0.07 [-0.15, +0.01]  P9 -0.14 [-0.22, -0.05]  P10 -0.06 [-0.14, +0.04]  P11 -0.03 [-0.12, +0.05]
+   loosen to move (P_ease - P_reflex_nudge, OBS 5.246): +0.099 [+0.085, +0.113] over 1200 paired worlds; lives resampled [+0.061, +0.137]; per life s0 +0.038 s1 +0.074 s2 +0.134 s3 +0.157 s4 +0.091 (better in 5 of 5)
+     per protocol: P0 +0.00 [-0.00, +0.00]  P1 -0.01 [-0.03, +0.00]  P2 +0.00 [-0.00, +0.00]  P3 +0.04 [-0.00, +0.08]  P4 +0.05 [+0.01, +0.08]  P5 +0.07 [+0.03, +0.12]  P6 +0.19 [+0.12, +0.25]  P7 +0.15 [+0.09, +0.21]  P8 +0.14 [+0.07, +0.20]  P9 +0.30 [+0.23, +0.38]  P10 +0.09 [+0.04, +0.14]  P11 +0.17 [+0.11, +0.23]
+
+OBS 5.246:
+   GATE E HOLDS: P_ease - P_reflex_nudge on picking +0.139 [+0.118, +0.158], better in 5 of 5 lives; pushing +0.099 [+0.084, +0.113] (needs picking's CI above zero and 4 of 5, pushing at least -0.01)
+
+4. The mechanism (picking, lives 0-1, every step logged; per protocol pooled over the two lives)
+   without (box C, OBS 5.243): (no step logs in box_c/cw5_pickdiag/tests)
+   with the reflexes: full success reached in 39% of 480 worlds; of those still at full success at the end 68%; steps at full success 50; final success 0.495; events dread 859, drop 41, lift-off 387, sink 845, slip 274, stuck 406, tilt 13013

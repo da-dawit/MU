@@ -1,0 +1,12 @@
+12:14:13 P with MU_TURN=0 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 MU_LEND_FLOOR=0 MU_EFFORT=0.5 MU_GRIP_MEMORY=1 MU_TILT_EASE=1 --H 150 (tag PTE), seeds 0 1 2 3 4, 5 at once
+12:14:13 started test_PTE_pick_and_place_s2
+12:14:13 started test_PTE_pick_and_place_s0
+12:14:13 started test_PTE_pick_and_place_s3
+12:14:13 started test_PTE_pick_and_place_s1
+12:14:13 started test_PTE_pick_and_place_s4
+13:10:51 test_PTE_pick_and_place_s1 done
+13:11:18 test_PTE_pick_and_place_s4 done
+13:12:23 test_PTE_pick_and_place_s0 done
+13:12:27 test_PTE_pick_and_place_s2 done
+13:13:35 test_PTE_pick_and_place_s3 done
+13:13:35 all done
