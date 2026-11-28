@@ -1,8 +1,9 @@
-# IGEN: a robot mind that learns its own body, feels, and is raised
+# MU: Learning a World Model from Play, with Surprise-Gated Memory Reliability
 
 IGEN builds **MU**, a mind for robot manipulation. MU learns a model of its own body and of the world, and acts by
-imagining what its movements will do. In its latest version it also has a body it can lose, and grows an emotion from
-it. MU is tested on [CausalWorld](https://github.com/rr-learning/CausalWorld), a simulated TriFinger robot benchmark
+imagining what its movements will do. An earlier version, MU v4, also had a body it could lose and grew an emotion
+from it; the later minds behind most results below feel more simply, through frustration and a gut feeling.
+MU is tested on [CausalWorld](https://github.com/rr-learning/CausalWorld), a simulated TriFinger robot benchmark
 with standardized evaluation protocols, against published reinforcement-learning agents.
 
 ![MU on four of CausalWorld's evaluation protocols](figures/causalworld_life/mu_record_protocols_grid.gif)
