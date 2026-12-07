@@ -97,3 +97,25 @@ ul.gains li { margin-bottom: .2rem; }
   .mgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .roll-tabs ul { flex-wrap: wrap; }
 }
+:root { --base: #8a8fa2; }
+ul.tight { list-style: disc; margin-left: 1.2rem; }
+ul.tight li { margin-bottom: .35rem; line-height: 1.55; }
+.psteps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: .4rem 0 .6rem; }
+.psteps div { border-top: 3px solid var(--mu); padding-top: .6rem; font-size: .93rem; line-height: 1.55; }
+.psteps span { display: inline-block; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--mu); color: #fff; font: 600 .8rem/1.5rem 'Google Sans', sans-serif; text-align: center; margin-right: .4rem; }
+.psteps b { font-family: 'Google Sans', 'Noto Sans', sans-serif; display: inline; }
+.psteps b::after { content: ""; display: block; margin-bottom: .25rem; }
+#theory .column p { line-height: 1.65; }
+.tn { display: inline-block; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 2px solid var(--mu); color: var(--mu); font: 600 .85rem/1.35rem 'Google Sans', sans-serif; text-align: center; margin-right: .5rem; vertical-align: 1px; }
+.calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px; margin-top: 1.5rem; padding: 1.4rem; }
+.ctl label { display: flex; justify-content: space-between; font-size: .93rem; margin-top: .6rem; }
+.ctl output { font-variant-numeric: tabular-nums; font-weight: 700; }
+.ctl input[type=range] { width: 100%; height: 32px; accent-color: var(--mu); margin: 0; }
+.big { font: 700 3.2rem/1.1 'Google Sans', 'Noto Sans', sans-serif; color: var(--mu); margin: .2rem 0; }
+.bars { margin: .5rem 0 .3rem; }
+.bar { display: grid; grid-template-columns: 5.2em minmax(0, 1fr) 3em; gap: 10px; align-items: center; font-size: .85rem; margin: 5px 0; }
+.bar i { display: block; height: 12px; background: var(--mu); border-radius: 3px; }
+.bar span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .psteps { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .calc { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .psteps { grid-template-columns: minmax(0, 1fr); } }
+.eq .katex { font-size: 1.05em; }

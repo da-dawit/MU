@@ -58,7 +58,7 @@
             ML45 test tasks it reaches <b>0.492</b>, against 0.098 for MAML-TRPO and 0.049 for RL² in our re-runs. Ablations
             show that the gut and the parent improve performance when motor skills are learned and do not when they are
             hand-designed. We explain this with the performance-difference lemma, and a retry analysis shows that MU rarely
-            recovers once a first attempt fails.</p>
+            recovers once a first attempt fails. These results motivate MU-F, a proposed rebuild around one learned forecast.</p>
         </div>
       </div>
     </div>
@@ -137,6 +137,35 @@
         valued half by lift height and duration and half by the benchmark's fractional success. Practice updates memory only, not
         network weights.</p>
     </div>
+    <div class="columns" style="margin-top: 1.2rem;">
+      <div class="column">
+        <h3 class="title is-5">Built in</h3>
+        <ul class="tight">
+          <li>Object knowledge: solidity and support.</li>
+          <li>The contact events of manipulation: touch, squeeze, lift-off, carry, touch-down, release.</li>
+          <li>Grip reflexes modelled on human grip control, with designed gains and caps.</li>
+          <li>The six-phase grasp sequence and its rules, such as the pinch-height clip and placing tolerance.</li>
+        </ul>
+      </div>
+      <div class="column">
+        <h3 class="title is-5">Learned</h3>
+        <ul class="tight">
+          <li>World and hand models, from reward-free play in the training scenes.</li>
+          <li>Memory of attempts and their felt values, from play and practice.</li>
+          <li>Schemas shared across tasks (Meta-World).</li>
+          <li>Motor skills, in the learned-skill condition of Table 3.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="title is-5" style="margin-top: .8rem;">How the parent teaches</h3>
+    <div class="psteps">
+      <div><span>1</span><b>Setup</b>The parent is a fully trained MU from the same run. The child gets one third of its play.</div>
+      <div><span>2</span><b>Call</b>The child calls after a failed attempt during training: in practice on Meta-World, in the training worlds on CausalWorld. Never on test tasks.</div>
+      <div><span>3</span><b>Answer</b>At the first call in a task, the parent shares its successful episodes of that task. At every call, it shares felt moments near the child's options and, with learned motor skills, how it executes each move.</div>
+      <div><span>4</span><b>Write</b>Everything enters the child's memory at trust 0.8; on CausalWorld each moment is shared once. The child is evaluated alone.</div>
+    </div>
+    <p class="caption">The parent helps only by showing how to move: with designed motor skills its effect is −0.004 [−0.030, +0.021].</p>
   </div>
 </section>
 
@@ -227,25 +256,63 @@
   </div>
 </section>
 
-<section class="section" id="analysis">
+<section class="section" id="theory">
   <div class="container is-max-desktop">
-    <h2 class="title is-3 has-text-centered">Analysis</h2>
-    <div class="content">
-      <p><b>Mechanisms act only where they change a decision.</b> By the performance-difference lemma, the gap between MU
-        (\(\pi\)) and an ablation (\(\pi^{-}\)) accrues only in states where their actions differ:</p>
+    <h2 class="title is-3 has-text-centered">Theory</h2>
+    <p class="content has-text-centered" style="max-width: 46rem; margin: 0 auto 1.5rem;">Four results explain where today's MU is capped.</p>
+    <div class="columns is-multiline">
+      <div class="column is-half">
+        <h3 class="title is-5"><span class="tn">1</span>A mechanism helps only where it changes a decision</h3>
+        <div class="eq">$$J(\pi)-J(\pi^{-})=\sum_t \mathbb{E}_{s_t\sim\pi}\big[\,\mathbf 1_{\neq}(s_t)\,A^{\pi^{-}}\!\big(s_t,\pi(s_t)\big)\big]$$</div>
+        <p>By the performance-difference lemma, the gap between MU (\(\pi\)) and MU without a mechanism (\(\pi^{-}\)) comes only from
+          states where the two choose differently (\(\mathbf 1_{\neq}\)). A designed grasp sequence fixes most choices, so the mechanism has few states to
+          act in. Table 3 fits this: the gut adds +0.163 with learned grasps and −0.026 with designed ones. We have not yet counted
+          the changed decisions directly.</p>
+      </div>
+      <div class="column is-half">
+        <h3 class="title is-5"><span class="tn">2</span>Failed first attempts are almost never recovered</h3>
+        <div class="eq">$$P(\text{finish}) = q + r\,p_r$$</div>
+        <p>\(q\) is the share of worlds a first attempt finishes, \(r\) the share that get further attempts, and \(p_r\) how often
+          those finish. In pick-and-place, \(q = 0.19\) and later attempts add \(r\,p_r = 0.02\). On protocols P0–P4, a perfect
+          choice among today's candidate grasps would reach 0.57–0.63, and retries as good as first attempts 0.58–0.64. Neither alone
+          reaches the published 0.75.</p>
+      </div>
+      <div class="column is-half">
+        <h3 class="title is-5"><span class="tn">3</span>Grasp outcomes are chaotic</h3>
+        <p>Under the current controller, changing the squeeze by 8.7&nbsp;µm is enough to re-draw a pick-and-place outcome. That is
+          about 65 times too sensitive to rank near-identical grasps, and MU's original imagination ranked them at chance. Kinds of
+          grasp still differ: always choosing the best kind would add about 0.14–0.19. Choice alone cannot carry the score.</p>
+      </div>
+      <div class="column is-half">
+        <h3 class="title is-5"><span class="tn">4</span>Retries are worth less than independence suggests</h3>
+        <div class="eq">$$P(\text{success}\mid f\text{ failures})=\frac{\alpha}{\alpha+\beta+f}$$ $$\alpha=p\big(\tfrac1\rho-1\big),\quad \beta=(1-p)\big(\tfrac1\rho-1\big)$$</div>
+        <p>Each world's per-attempt success is \(\mathrm{Beta}(\alpha,\beta)\) with mean \(p\) and within-world correlation
+          \(\rho\). A failure is evidence that the world is hard, so the next attempt is less likely to succeed. Measured \(\rho\):
+          pick-and-place 0.36, picking 0.35, stacking 0.42, pushing 0.62.</p>
+      </div>
     </div>
-    <div class="eq">$$J(\pi)-J(\pi^{-})=\sum_t \mathbb{E}_{s_t\sim\pi}\Big[\mathbf 1\{\pi(s_t)\neq\pi^{-}(s_t)\}\,A^{\pi^{-}}\!\big(s_t,\pi(s_t)\big)\Big]$$</div>
-    <div class="content">
-      <p>A hand-designed grasp sequence fixes most decisions and leaves the mechanisms few actions to change, which is consistent
-        with Table 3. We have not yet measured the rate of changed decisions directly.</p>
-      <p><b>Failed first attempts are rarely recovered.</b> In pick-and-place, the first attempt succeeds in 19% of worlds and all
-        later attempts together add 2%. Attempts within a world are correlated (\(\rho = 0.36\) for pick-and-place, 0.62 for
-        pushing). With per-world success \(\sim\mathrm{Beta}(\alpha,\beta)\), the probability of success after \(f\) failures is</p>
-    </div>
-    <div class="eq">$$P(\text{success}\mid f \text{ failures})=\frac{\alpha}{\alpha+\beta+f},$$</div>
-    <div class="content">
-      <p>which decays with \(f\). Outcomes are also sensitive to small changes under the current controller: an 8.7&nbsp;µm change in
-        squeeze is enough to change a pick-and-place outcome, so near-identical grasps cannot be ranked reliably.</p>
+
+    <div class="calc box">
+      <div class="ctl">
+        <h3 class="title is-5">Interactive: a multi-step goal with retries</h3>
+        <label for="p"><span>First-attempt success, \(p\)</span> <output id="pv"></output></label>
+        <input type="range" id="p" min="50" max="99" value="85">
+        <label for="r"><span>Within-world correlation, \(\rho\)</span> <output id="rv"></output></label>
+        <input type="range" id="r" min="0" max="60" value="36">
+        <label for="m"><span>Attempts allowed per step, \(m\)</span> <output id="mv"></output></label>
+        <input type="range" id="m" min="1" max="5" value="3">
+        <label for="n"><span>Steps in the goal, \(n\)</span> <output id="nv"></output></label>
+        <input type="range" id="n" min="1" max="8" value="5">
+        <div class="buttons" style="margin-top: .8rem;"><button type="button" class="button is-small" id="b-cw">ρ = 0.36 (pick-and-place)</button><button type="button" class="button is-small" id="b-ind">Independent, ρ = 0</button></div>
+      </div>
+      <div aria-live="polite">
+        <div class="caption" style="margin-top: 0;">Probability the whole goal succeeds</div>
+        <div class="big" id="goal"></div>
+        <p class="caption" id="goal-ind"></p>
+        <div class="caption">Success of each attempt, given that the earlier ones failed</div>
+        <div class="bars" id="bars"></div>
+        <p class="caption">\(\rho\) is measured; the other settings are illustrative. With correlated attempts, recovery has to change the attempt, not repeat it.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -341,11 +408,88 @@
         the five test tasks were evaluated repeatedly during development. The parent's benefit does not carry to a second
         generation (−0.057 [−0.078, −0.035]). An earlier pushing result of 0.892 was withdrawn after we found that its play phase
         had seen held-out physics. All experiments are in simulation.</p>
-      <p><b>Ongoing work.</b> We are replacing the hand-designed grasp sequence with MU-F, a learned forecast of success, recoverable
-        failure and regression, with their durations, from which the emotion signals are read directly. Valence, for example, is
-        \(\delta_t=\mu_{t-1}-1-\mu_t\), where \(\mu_t\) is the expected time to finish. MU-F will be evaluated on the OGBench cube
-        tasks and has not yet been run.</p>
     </div>
+  </div>
+</section>
+
+<section class="section" id="next">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Next: MU-F <span class="tag tag-proposed" style="vertical-align: middle;">proposed, not yet run</span></h2>
+    <div class="content">
+      <p>The theory asks for an agent that makes its own choices, catches and changes a failing attempt, and does not rely on
+        choices that chaos makes meaningless. MU-F replaces the designed grasp sequence with one learned forecast, trained on
+        reward-free play including failures. Every decision reads it, and MU-F re-plans after every contact event.</p>
+    </div>
+    <div class="diagram">
+      <svg viewBox="0 0 1000 300" role="img" aria-label="MU-F's loop">
+        <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <rect class="bx" x="16" y="118" width="150" height="64" rx="6"/>
+        <text class="t" x="91" y="145" text-anchor="middle">Observation</text>
+        <text class="s" x="91" y="165" text-anchor="middle">objects, goal, time left</text>
+        <rect class="bx part" x="216" y="70" width="290" height="160" rx="8"/>
+        <text class="t" x="361" y="100" text-anchor="middle">Forecast for each move</text>
+        <text class="s" x="361" y="120" text-anchor="middle">"cube i to place g, with grasp θ"</text>
+        <circle cx="246" cy="147" r="6" fill="var(--mu)"/><text class="s" x="262" y="151">success, and its duration</text>
+        <circle cx="246" cy="175" r="6" fill="var(--base)"/><text class="s" x="262" y="179">recoverable failure, and its duration</text>
+        <circle cx="246" cy="203" r="6" fill="var(--red)"/><text class="s" x="262" y="207">regression: undoes finished work</text>
+        <rect class="bx" x="566" y="14" width="210" height="64" rx="6"/>
+        <text class="t" x="671" y="41" text-anchor="middle">Plan</text>
+        <text class="s" x="671" y="61" text-anchor="middle">chain moves against the deadline</text>
+        <rect class="bx part" x="566" y="118" width="210" height="64" rx="6"/>
+        <text class="t" x="671" y="145" text-anchor="middle">Act</text>
+        <text class="s" x="671" y="165" text-anchor="middle">16 motions; the gut picks one</text>
+        <rect class="bx part" x="566" y="222" width="210" height="64" rx="6"/>
+        <text class="t" x="671" y="249" text-anchor="middle">Feel</text>
+        <text class="s" x="671" y="269" text-anchor="middle">valence, frustration, fear</text>
+        <rect class="bx" x="816" y="118" width="168" height="64" rx="6"/>
+        <text class="t" x="900" y="145" text-anchor="middle">Re-plan</text>
+        <text class="s" x="900" y="165" text-anchor="middle">after every event</text>
+        <line class="ln" x1="166" y1="150" x2="214" y2="150" marker-end="url(#ah2)"/>
+        <line class="ln" x1="506" y1="110" x2="564" y2="56" marker-end="url(#ah2)"/>
+        <line class="ln" x1="506" y1="150" x2="564" y2="150" marker-end="url(#ah2)"/>
+        <line class="ln" x1="506" y1="190" x2="564" y2="244" marker-end="url(#ah2)"/>
+        <line class="ln" x1="776" y1="150" x2="814" y2="150" marker-end="url(#ah2)"/>
+        <polyline class="ln" points="776,254 900,254 900,184" marker-end="url(#ah2)"/>
+        <polyline class="ln" points="900,118 900,46 778,46" marker-end="url(#ah2)"/>
+      </svg>
+    </div>
+    <p class="caption"><b>Figure 2.</b> MU-F's loop. Blue: where the three mechanisms live. The parent will be tested in a setting
+      where the child can call; OGBench learns from recorded data.</p>
+    <div class="columns" style="margin-top: 1rem;">
+      <div class="column">
+        <h3 class="title is-5">Forecast and plan score</h3>
+        <div class="eq">$$F_e(y,\tau\mid s,\theta),\quad y\in\{\checkmark,\times,\times!\},\ \tau\in\{\text{33 bins}\}\cup\{\infty\}$$</div>
+        <div class="eq">$$\hat P(\sigma)=\Pr\Big[\textstyle\sum_k T_k\le H_{\text{left}}\Big]\prod_k(1-d_k)\,S_k(m_k)$$</div>
+        <p>A plan \(\sigma\) succeeds if its moves fit in the time left, none undoes finished work (risk \(d_k\)), and each succeeds
+          within its attempts (\(S_k\), the retry term of result 4). The forecast is a 5-member ensemble of about 0.21M parameters,
+          calibrated on a held-out 5% of play, with lower confidence bounds on every term. MU-F has about 0.61M parameters in total
+          and one configuration for every task.</p>
+      </div>
+      <div class="column">
+        <h3 class="title is-5">The mechanisms as readings of the forecast</h3>
+        <div class="eq">$$\delta_t=\mu_{t-1}-1-\mu_t,\qquad \mu_t=\mathbb{E}\big[\min(T,H_{\text{left}})\big]$$</div>
+        <p><b>Emotion.</b> Valence \(\delta_t\) is positive when the expected time to finish falls by more than the step that passed.
+          Frustration is accumulating evidence that an attempt is failing, and ends it once continuing is forecast to be worse than
+          re-planning. Fear is \(d_k\).</p>
+        <p><b>Analogy.</b> One forecast, expressed in the frames of each object and its support, serves any cube, stack level or
+          number of cubes. This holds only approximately, since the arm's reach breaks the symmetry.</p>
+      </div>
+    </div>
+    <p class="caption table-caption"><b>Table 5.</b> Planned evaluation on OGBench manipulation tasks (success %, standard data).
+      Bars are pre-registered targets for a top result, not predictions; our prior for four cubes is a median of 80 [49, 93].</p>
+    <div class="table-container">
+      <table class="table is-fullwidth is-hoverable">
+        <thead><tr><th>Task</th><th class="n">Best value-based RL</th><th class="n">Best planner</th><th class="n">MU-F target</th></tr></thead>
+        <tbody>
+          <tr><td>Two cubes</td><td class="n">80</td><td class="n">100 ± 0</td><td class="n">sanity check</td></tr>
+          <tr><td>Three cubes</td><td class="n">23</td><td class="n">75 ± 12</td><td class="n">≥ 85</td></tr>
+          <tr><td>Four cubes</td><td class="n">4</td><td class="n">82 ± 11</td><td class="n">≥ 90</td></tr>
+          <tr><td>Lights-out puzzle (4×6)</td><td class="n">18</td><td class="n">none</td><td class="n">≥ best re-run</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">Value-based: best of DSHARSA, QC and QSO. Planner: C-MCTD, which uses scripted macro-actions and its own
+      protocol; it will be re-run under OGBench's official protocol (8 seeds × 5 goals × 50 rollouts × 3 checkpoints) where its code allows.</p>
   </div>
 </section>
 
@@ -398,6 +542,24 @@
     };
     tabs.forEach(t => t.querySelector('a').addEventListener('click', e => { e.preventDefault(); show(t.dataset.tab); }));
     show('pick');
+  }
+  {
+    const $ = id => document.getElementById(id);
+    const upd = () => {
+      const p = +$('p').value / 100, r = +$('r').value / 100, m = +$('m').value, n = +$('n').value;
+      $('pv').textContent = p.toFixed(2); $('rv').textContent = r.toFixed(2); $('mv').textContent = m; $('nv').textContent = n;
+      const ind = r < 0.005, k = ind ? 0 : 1 / r - 1, a = p * k, b = (1 - p) * k;
+      let fail = 1; const tries = [];
+      for (let i = 0; i < m; i++) { const s = ind ? p : a / (a + b + i); tries.push(s); fail *= 1 - s; }
+      const goal = Math.pow(1 - fail, n), goalInd = Math.pow(1 - Math.pow(1 - p, m), n);
+      $('goal').textContent = (goal * 100).toFixed(1) + '%';
+      $('goal-ind').textContent = ind ? 'Attempts are independent here.' : 'With independent attempts: ' + (goalInd * 100).toFixed(1) + '%. Each step succeeds within ' + m + (m > 1 ? ' attempts ' : ' attempt ') + (100 * (1 - fail)).toFixed(1) + '% of the time.';
+      $('bars').innerHTML = tries.map((s, i) => '<div class="bar"><span>attempt ' + (i + 1) + '</span><i style="width:' + (s * 100).toFixed(1) + '%"></i><span>' + s.toFixed(2) + '</span></div>').join('');
+    };
+    ['p', 'r', 'm', 'n'].forEach(id => $(id).addEventListener('input', upd));
+    $('b-cw').addEventListener('click', () => { $('p').value = 85; $('r').value = 36; $('m').value = 3; $('n').value = 5; upd(); });
+    $('b-ind').addEventListener('click', () => { $('r').value = 0; upd(); });
+    upd();
   }
 </script>
 </body>
