@@ -253,27 +253,78 @@
 <section class="section" id="rollouts">
   <div class="container is-max-desktop">
     <h2 class="title is-3 has-text-centered">Rollouts</h2>
-    <div class="columns is-multiline vid">
-      <div class="column is-full">
-        <video src="media/mw_ml45.mp4" autoplay muted loop playsinline preload="metadata" aria-label="ML45 test tasks"></video>
-        <p class="caption"><b>ML45 test tasks</b> (earlier model, one run, not selected). Goal 0 of each task, first evaluation episode;
-          3 of 5 succeed. Green: true goal, not observed by MU. Red: MU's estimate of the goal. The in-frame reference for meta-RL uses
-          Meta-World's own success count.</p>
-      </div>
-      <div class="column is-half">
-        <video src="media/mw_jump.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Goal re-description on disassemble"></video>
-        <p class="caption"><b>Goal re-description</b> on disassemble (selected example, earlier model). After five adaptation episodes
-          without progress, MU revises its goal estimate upward and succeeds in the following episodes.</p>
-      </div>
-      <div class="column is-half">
-        <video src="media/mw_insight.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Hypothesis testing on pick-place-wall"></video>
-        <p class="caption"><b>Hypothesis testing</b> on pick-place-wall (selected example, earlier model). After an accidental success,
-          repeating the same action fails, and placing the puck where it was confirms the alternative.</p>
-      </div>
-      <div class="column is-half">
-        <video src="media/cw_pnp_p1.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Failure on pick-and-place over a wall"></video>
-        <p class="caption"><b>Failure mode:</b> pick-and-place over a wall (P1, earlier model). The block rotates in the grasp and drops
-          short of the wall; eight further attempts push it farther away. Success 0.00.</p>
+    <div class="tabs is-toggle is-centered roll-tabs" id="roll-tabs"><ul>
+      <li data-tab="pick" class="is-active"><a href="#rollouts">Picking</a></li>
+      <li data-tab="push"><a href="#rollouts">Pushing</a></li>
+      <li data-tab="pnp"><a href="#rollouts">Pick-and-place</a></li>
+      <li data-tab="stack"><a href="#rollouts">Stacking</a></li>
+      <li data-tab="ml45"><a href="#rollouts">Meta-World ML45</a></li>
+      <li data-tab="beh"><a href="#rollouts">Behaviors</a></li>
+    </ul></div>
+    <p class="caption has-text-centered rlegend">Final success in each episode (1 = goal reached): <span class="ok">✓ 0.9 or more</span> · <span class="part">◐ partial</span> · <span class="fail">✗ below 0.1</span>. Training range: the range of the published agents' training worlds.</p>
+    <div class="roll-pane" id="pane-pick">
+      <p class="caption rnote">CausalWorld picking, current model, development worlds, one training run. Worlds 0 and 1 of each logged protocol, not selected. Failure mode: heavy blocks (P2, P8) are lifted too slowly or not at all before time runs out.</p>
+      <div class="rgrid"><div></div><div class="rhead">World 0</div><div class="rhead">World 1</div>
+<div class="rlab"><b>P1</b><span>Block mass</span><span class="sp">within training range (A)</span></div>
+<figure class="clip"><video data-src="media/roll/pick_P1_w0.mp4" muted loop playsinline preload="none" aria-label="Picking, P1, world 0, success 1.00"></video><span class="rbadge ok">✓ 1.00</span></figure>
+<figure class="clip"><video data-src="media/roll/pick_P1_w1.mp4" muted loop playsinline preload="none" aria-label="Picking, P1, world 1, success 0.73"></video><span class="rbadge part">◐ 0.73</span></figure>
+<div class="rlab"><b>P2</b><span>Block mass</span><span class="sp">outside training range (B)</span></div>
+<figure class="clip"><video data-src="media/roll/pick_P2_w0.mp4" muted loop playsinline preload="none" aria-label="Picking, P2, world 0, success 0.06"></video><span class="rbadge fail">✗ 0.06</span></figure>
+<figure class="clip"><video data-src="media/roll/pick_P2_w1.mp4" muted loop playsinline preload="none" aria-label="Picking, P2, world 1, success 0.14"></video><span class="rbadge part">◐ 0.14</span></figure>
+<div class="rlab"><b>P4</b><span>Block position</span><span class="sp">within training range (A)</span></div>
+<figure class="clip"><video data-src="media/roll/pick_P4_w0.mp4" muted loop playsinline preload="none" aria-label="Picking, P4, world 0, success 1.00"></video><span class="rbadge ok">✓ 1.00</span></figure>
+<figure class="clip"><video data-src="media/roll/pick_P4_w1.mp4" muted loop playsinline preload="none" aria-label="Picking, P4, world 1, success 1.00"></video><span class="rbadge ok">✓ 1.00</span></figure>
+<div class="rlab"><b>P7</b><span>Positions and mass</span><span class="sp">within training range (A)</span></div>
+<figure class="clip"><video data-src="media/roll/pick_P7_w0.mp4" muted loop playsinline preload="none" aria-label="Picking, P7, world 0, success 1.00"></video><span class="rbadge ok">✓ 1.00</span></figure>
+<figure class="clip"><video data-src="media/roll/pick_P7_w1.mp4" muted loop playsinline preload="none" aria-label="Picking, P7, world 1, success 1.00"></video><span class="rbadge ok">✓ 1.00</span></figure>
+<div class="rlab"><b>P8</b><span>Positions and mass</span><span class="sp">outside training range (B)</span></div>
+<figure class="clip"><video data-src="media/roll/pick_P8_w0.mp4" muted loop playsinline preload="none" aria-label="Picking, P8, world 0, success 0.00"></video><span class="rbadge fail">✗ 0.00</span></figure>
+<figure class="clip"><video data-src="media/roll/pick_P8_w1.mp4" muted loop playsinline preload="none" aria-label="Picking, P8, world 1, success 0.00"></video><span class="rbadge fail">✗ 0.00</span></figure>
+</div>
+    </div>
+    <div class="roll-pane" id="pane-push" hidden>
+      <p class="caption rnote">CausalWorld pushing, current model, development worlds, one training run. Worlds 0 and 1 of each logged protocol, not selected. Failure modes: a nearly placed block re-grasped and lost on a slippery floor (P9, world 0), and blocks placed but rotated.</p>
+      <div class="rgrid"><div></div><div class="rhead">World 0</div><div class="rhead">World 1</div>
+<div class="rlab"><b>P9</b><span>Positions, mass and floor friction</span><span class="sp">outside training range (B)</span></div>
+<figure class="clip"><video data-src="media/roll/push_P9_w0.mp4" muted loop playsinline preload="none" aria-label="Pushing, P9, world 0, success 0.00"></video><span class="rbadge fail">✗ 0.00</span></figure>
+<figure class="clip"><video data-src="media/roll/push_P9_w1.mp4" muted loop playsinline preload="none" aria-label="Pushing, P9, world 1, success 0.92"></video><span class="rbadge ok">✓ 0.92</span></figure>
+<div class="rlab"><b>P10</b><span>All factors</span><span class="sp">within training range (A)</span></div>
+<figure class="clip"><video data-src="media/roll/push_P10_w0.mp4" muted loop playsinline preload="none" aria-label="Pushing, P10, world 0, success 0.85"></video><span class="rbadge part">◐ 0.85</span></figure>
+<figure class="clip"><video data-src="media/roll/push_P10_w1.mp4" muted loop playsinline preload="none" aria-label="Pushing, P10, world 1, success 0.00"></video><span class="rbadge fail">✗ 0.00</span></figure>
+<div class="rlab"><b>P11</b><span>All factors</span><span class="sp">outside training range (B)</span></div>
+<figure class="clip"><video data-src="media/roll/push_P11_w0.mp4" muted loop playsinline preload="none" aria-label="Pushing, P11, world 0, success 0.98"></video><span class="rbadge ok">✓ 0.98</span></figure>
+<figure class="clip"><video data-src="media/roll/push_P11_w1.mp4" muted loop playsinline preload="none" aria-label="Pushing, P11, world 1, success 0.70"></video><span class="rbadge part">◐ 0.70</span></figure>
+</div>
+    </div>
+    <div class="roll-pane" id="pane-pnp" hidden>
+      <p class="caption rnote">CausalWorld pick-and-place over a wall, earlier configuration (before goal-directed lifting), one training run. Failure mode: the block twists in the grasp and drops short of the wall or lands askew (P1 and P3, world 1); further attempts push it farther away.</p>
+      <div class="rgrid"><div></div><div class="rhead">World 0</div><div class="rhead">World 1</div>
+<div class="rlab"><b>P0</b><span>Default</span><span class="sp"></span></div>
+<figure class="clip"><video data-src="media/roll/pnp_P0_w0.mp4" muted loop playsinline preload="none" aria-label="Pick-and-place, P0, world 0, success 0.78"></video><span class="rbadge part">◐ 0.78</span></figure>
+<figure class="clip"><video data-src="media/roll/pnp_P0_w1.mp4" muted loop playsinline preload="none" aria-label="Pick-and-place, P0, world 1, success 0.76"></video><span class="rbadge part">◐ 0.76</span></figure>
+<div class="rlab"><b>P1</b><span>Block mass</span><span class="sp">within training range (A)</span></div>
+<figure class="clip"><video data-src="media/roll/pnp_P1_w0.mp4" muted loop playsinline preload="none" aria-label="Pick-and-place, P1, world 0, success 0.85"></video><span class="rbadge part">◐ 0.85</span></figure>
+<figure class="clip"><video data-src="media/roll/pnp_P1_w1.mp4" muted loop playsinline preload="none" aria-label="Pick-and-place, P1, world 1, success 0.00"></video><span class="rbadge fail">✗ 0.00</span></figure>
+<div class="rlab"><b>P3</b><span>Block size</span><span class="sp">within training range (A)</span></div>
+<figure class="clip"><video data-src="media/roll/pnp_P3_w0.mp4" muted loop playsinline preload="none" aria-label="Pick-and-place, P3, world 0, success 0.75"></video><span class="rbadge part">◐ 0.75</span></figure>
+<figure class="clip"><video data-src="media/roll/pnp_P3_w1.mp4" muted loop playsinline preload="none" aria-label="Pick-and-place, P3, world 1, success 0.00"></video><span class="rbadge fail">✗ 0.00</span></figure>
+</div>
+    </div>
+    <div class="roll-pane" id="pane-stack" hidden>
+      <p class="caption rnote">CausalWorld stacking two blocks, earlier model (MU v4), world 0 of three protocols. In each case one of the two blocks is placed.</p>
+      <div class="mgrid"><figure class="clip"><video data-src="media/roll/stack_P0.mp4" muted loop playsinline preload="none" aria-label="Stacking, P0, success 0.50"></video><span class="rbadge part">◐ 0.50</span><figcaption><b>P0</b> · default</figcaption></figure><figure class="clip"><video data-src="media/roll/stack_P6.mp4" muted loop playsinline preload="none" aria-label="Stacking, P6, success 0.50"></video><span class="rbadge part">◐ 0.50</span><figcaption><b>P6</b> · both positions, outside training range (B)</figcaption></figure><figure class="clip"><video data-src="media/roll/stack_P11.mp4" muted loop playsinline preload="none" aria-label="Stacking, P11, success 0.27"></video><span class="rbadge part">◐ 0.27</span><figcaption><b>P11</b> · all factors, outside training range (B)</figcaption></figure></div>
+    </div>
+    <div class="roll-pane" id="pane-ml45" hidden>
+      <p class="caption rnote">Meta-World ML45 test tasks, never trained on. Goal 0 of each task, first evaluation episode after ten adaptation episodes, earlier model, one run, not selected. Green cross: true goal, not observed by MU. Red cross: MU's estimate of the goal.</p>
+      <div class="mgrid"><figure class="clip"><video data-src="media/roll/ml45_bin-picking.mp4" muted loop playsinline preload="none" aria-label="ML45 bin-picking, success"></video><span class="rbadge ok">✓ success</span><figcaption><b>bin-picking</b></figcaption></figure><figure class="clip"><video data-src="media/roll/ml45_box-close.mp4" muted loop playsinline preload="none" aria-label="ML45 box-close, failure"></video><span class="rbadge fail">✗ failure</span><figcaption><b>box-close</b></figcaption></figure><figure class="clip"><video data-src="media/roll/ml45_hand-insert.mp4" muted loop playsinline preload="none" aria-label="ML45 hand-insert, success"></video><span class="rbadge ok">✓ success</span><figcaption><b>hand-insert</b></figcaption></figure><figure class="clip"><video data-src="media/roll/ml45_door-lock.mp4" muted loop playsinline preload="none" aria-label="ML45 door-lock, success"></video><span class="rbadge ok">✓ success</span><figcaption><b>door-lock</b></figcaption></figure><figure class="clip"><video data-src="media/roll/ml45_door-unlock.mp4" muted loop playsinline preload="none" aria-label="ML45 door-unlock, failure"></video><span class="rbadge fail">✗ failure</span><figcaption><b>door-unlock</b></figcaption></figure></div>
+    </div>
+    <div class="roll-pane" id="pane-beh" hidden>
+      <p class="caption rnote">Selected examples from an earlier model on Meta-World training tasks.</p>
+      <div class="columns">
+        <div class="column"><figure class="clip"><video data-src="media/mw_jump.mp4" muted loop playsinline preload="none" aria-label="Goal re-description on disassemble"></video>
+          <figcaption><b>Goal re-description</b> on disassemble. After five adaptation episodes without progress, MU revises its goal estimate upward and succeeds in the following episodes.</figcaption></figure></div>
+        <div class="column"><figure class="clip"><video data-src="media/mw_insight.mp4" muted loop playsinline preload="none" aria-label="Hypothesis testing on pick-place-wall"></video>
+          <figcaption><b>Hypothesis testing</b> on pick-place-wall. After an accidental success, repeating the same action fails, and placing the puck where it was confirms the alternative.</figcaption></figure></div>
       </div>
     </div>
   </div>
@@ -328,6 +379,26 @@
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
       document.querySelectorAll('video').forEach(v => { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
   });
+  {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tabs = document.querySelectorAll('#roll-tabs li');
+    const panes = document.querySelectorAll('.roll-pane');
+    const show = id => {
+      tabs.forEach(t => t.classList.toggle('is-active', t.dataset.tab === id));
+      panes.forEach(p => {
+        const on = p.id === 'pane-' + id;
+        p.hidden = !on;
+        p.querySelectorAll('video').forEach(v => {
+          if (on) {
+            if (!v.getAttribute('src')) v.src = v.dataset.src;
+            if (reduce) v.controls = true; else v.play().catch(() => {});
+          } else v.pause();
+        });
+      });
+    };
+    tabs.forEach(t => t.querySelector('a').addEventListener('click', e => { e.preventDefault(); show(t.dataset.tab); }));
+    show('pick');
+  }
 </script>
 </body>
 </html>
