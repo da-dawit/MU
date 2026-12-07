@@ -32,6 +32,16 @@
   </div>
 </section>
 
+<nav class="tabs is-centered is-medium main-tabs" id="main-tabs" aria-label="Sections"><ul>
+  <li data-page="overview"><a href="#overview">Overview</a></li>
+  <li data-page="method"><a href="#method">Method</a></li>
+  <li data-page="results"><a href="#results">Results</a></li>
+  <li data-page="theory"><a href="#theory">Theory</a></li>
+  <li data-page="rollouts"><a href="#rollouts">Rollouts</a></li>
+  <li data-page="next"><a href="#next">Limitations &amp; next</a></li>
+</ul></nav>
+
+<div class="page" id="page-overview">
 <section class="hero teaser">
   <div class="container is-max-desktop">
     <div class="hero-body">
@@ -65,7 +75,22 @@
   </div>
 </section>
 
-<section class="section" id="method">
+<section class="section" id="sec-BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <pre><code>@misc{chun2026mu,
+  title        = {MU: Robot Manipulation with Felt Memory, Analogy, and Parental Teaching},
+  author       = {Chun, Dawit},
+  year         = {2026},
+  howpublished = {\url{https://da-dawit.github.io/MU/}}
+}</code></pre>
+  </div>
+</section>
+<div class="container is-max-desktop pager"><a class="button is-light is-rounded" href="#method">Next: Method <span class="icon is-small" style="margin-left:.4rem"><i class="fas fa-arrow-right"></i></span></a></div>
+</div>
+
+<div class="page" id="page-method" hidden>
+<section class="section" id="sec-method">
   <div class="container is-max-desktop">
     <h2 class="title is-3 has-text-centered">Method</h2>
     <div class="diagram">
@@ -168,8 +193,11 @@
     <p class="caption">The parent helps only by showing how to move: with designed motor skills its effect is −0.004 [−0.030, +0.021].</p>
   </div>
 </section>
+<div class="container is-max-desktop pager"><a class="button is-light is-rounded" href="#results">Next: Results <span class="icon is-small" style="margin-left:.4rem"><i class="fas fa-arrow-right"></i></span></a></div>
+</div>
 
-<section class="section" id="results">
+<div class="page" id="page-results" hidden>
+<section class="section" id="sec-results">
   <div class="container is-max-desktop">
     <h2 class="title is-3 has-text-centered">Results</h2>
 
@@ -255,8 +283,11 @@
     </div>
   </div>
 </section>
+<div class="container is-max-desktop pager"><a class="button is-light is-rounded" href="#theory">Next: Theory <span class="icon is-small" style="margin-left:.4rem"><i class="fas fa-arrow-right"></i></span></a></div>
+</div>
 
-<section class="section" id="theory">
+<div class="page" id="page-theory" hidden>
+<section class="section" id="sec-theory">
   <div class="container is-max-desktop">
     <h2 class="title is-3 has-text-centered">Theory</h2>
     <p class="content has-text-centered" style="max-width: 46rem; margin: 0 auto 1.5rem;">Four results explain where today's MU is capped.</p>
@@ -316,8 +347,11 @@
     </div>
   </div>
 </section>
+<div class="container is-max-desktop pager"><a class="button is-light is-rounded" href="#rollouts">Next: Rollouts <span class="icon is-small" style="margin-left:.4rem"><i class="fas fa-arrow-right"></i></span></a></div>
+</div>
 
-<section class="section" id="rollouts">
+<div class="page" id="page-rollouts" hidden>
+<section class="section" id="sec-rollouts">
   <div class="container is-max-desktop">
     <h2 class="title is-3 has-text-centered">Rollouts</h2>
     <div class="tabs is-toggle is-centered roll-tabs" id="roll-tabs"><ul>
@@ -396,8 +430,11 @@
     </div>
   </div>
 </section>
+<div class="container is-max-desktop pager"><a class="button is-light is-rounded" href="#next">Next: Limitations &amp; next <span class="icon is-small" style="margin-left:.4rem"><i class="fas fa-arrow-right"></i></span></a></div>
+</div>
 
-<section class="section" id="limitations">
+<div class="page" id="page-next" hidden>
+<section class="section" id="sec-limitations">
   <div class="container is-max-desktop">
     <h2 class="title is-3 has-text-centered">Limitations</h2>
     <div class="content">
@@ -412,7 +449,7 @@
   </div>
 </section>
 
-<section class="section" id="next">
+<section class="section" id="sec-next">
   <div class="container is-max-desktop">
     <h2 class="title is-3 has-text-centered">Next: MU-F <span class="tag tag-proposed" style="vertical-align: middle;">proposed, not yet run</span></h2>
     <div class="content">
@@ -492,18 +529,21 @@
       protocol; it will be re-run under OGBench's official protocol (8 seeds × 5 goals × 50 rollouts × 3 checkpoints) where its code allows.</p>
   </div>
 </section>
+</div>
 
-<section class="section" id="BibTeX">
-  <div class="container is-max-desktop content">
-    <h2 class="title">BibTeX</h2>
-    <pre><code>@misc{chun2026mu,
-  title        = {MU: Robot Manipulation with Felt Memory, Analogy, and Parental Teaching},
-  author       = {Chun, Dawit},
-  year         = {2026},
-  howpublished = {\url{https://da-dawit.github.io/MU/}}
-}</code></pre>
-  </div>
-</section>
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 <footer class="footer">
   <div class="container">
@@ -541,7 +581,7 @@
       });
     };
     tabs.forEach(t => t.querySelector('a').addEventListener('click', e => { e.preventDefault(); show(t.dataset.tab); }));
-    show('pick');
+    window.showRollTab = show;
   }
   {
     const $ = id => document.getElementById(id);
@@ -560,6 +600,29 @@
     $('b-cw').addEventListener('click', () => { $('p').value = 85; $('r').value = 36; $('m').value = 3; $('n').value = 5; upd(); });
     $('b-ind').addEventListener('click', () => { $('r').value = 0; upd(); });
     upd();
+  }
+  {
+    const names = ['overview', 'method', 'results', 'theory', 'rollouts', 'next'];
+    const tabs = document.querySelectorAll('#main-tabs li');
+    const route = () => {
+      const k = names.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
+      tabs.forEach(t => t.classList.toggle('is-active', t.dataset.page === k));
+      document.querySelectorAll('.page').forEach(pg => {
+        const on = pg.id === 'page-' + k;
+        pg.hidden = !on;
+        if (!on) pg.querySelectorAll('video').forEach(v => v.pause());
+      });
+      const teaser = document.querySelector('#page-overview video');
+      if (k === 'overview' && teaser && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) teaser.play().catch(() => {});
+      if (k === 'rollouts' && window.showRollTab) {
+        const act = document.querySelector('#roll-tabs li.is-active');
+        window.showRollTab(act ? act.dataset.tab : 'pick');
+      }
+      const bar = document.getElementById('main-tabs');
+      if (window.scrollY > bar.offsetTop) window.scrollTo(0, bar.offsetTop);
+    };
+    window.addEventListener('hashchange', route);
+    route();
   }
 </script>
 </body>

@@ -119,3 +119,12 @@ ul.tight li { margin-bottom: .35rem; line-height: 1.55; }
 @media (max-width: 760px) { .psteps { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .calc { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 480px) { .psteps { grid-template-columns: minmax(0, 1fr); } }
 .eq .katex { font-size: 1.05em; }
+.main-tabs { position: sticky; top: 0; z-index: 30; background: #fff; margin-bottom: 0 !important; box-shadow: 0 1px 0 #e5e5e5; }
+.main-tabs ul { border-bottom: none; }
+.main-tabs a { font-family: 'Google Sans', 'Noto Sans', sans-serif; font-size: 1.05rem; padding: .9em 1.1em; }
+.main-tabs li.is-active a { border-bottom-color: var(--mu); color: var(--mu); font-weight: 500; }
+.page { min-height: 60vh; }
+.page > .section:first-child, .page > .hero:first-child .hero-body { padding-top: 2rem; }
+.pager { text-align: right; padding: 0 1.5rem 2.5rem; }
+@media (max-width: 600px) { .main-tabs a { font-size: .95rem; padding: .75em .8em; } }
+body > .hero:first-of-type .hero-body { padding-bottom: 1.6rem; }
