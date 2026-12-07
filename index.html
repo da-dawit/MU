@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MU: a robot mind that feels, thinks by analogy, and is raised by a parent</title>
+  <title>MU: Robot Manipulation with Felt Memory, Analogy, and Parental Teaching</title>
   <meta name="author" content="Dawit Chun">
-  <meta name="description" content="MU, by Dawit Chun: a small robot mind with emotion, analogy and a parent. What it does, what each part buys, where it is capped, and what comes next.">
+  <meta name="description" content="MU is a manipulation agent built from emotion grounded in felt memory, analogical recall, and teaching by a parent agent. Results on CausalWorld and Meta-World ML45.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="MU: a robot mind that feels, thinks by analogy, and is raised by a parent">
-  <meta property="og:description" content="Dawit Chun. A small robot mind with emotion, analogy and a parent.">
+  <meta property="og:title" content="MU: Robot Manipulation with Felt Memory, Analogy, and Parental Teaching">
+  <meta property="og:description" content="Dawit Chun. Results on CausalWorld and Meta-World ML45.">
   <link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700|Noto+Sans:400,700|Castoro:400,400i" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -20,17 +20,13 @@
 <section class="hero">
   <div class="hero-body">
     <div class="container is-max-desktop has-text-centered">
-      <h1 class="title is-1 publication-title">MU</h1>
-      <h2 class="subtitle is-4 publication-subtitle">A robot mind that feels, thinks by analogy, and is raised by a parent</h2>
+      <h1 class="title is-2 publication-title">MU: Robot Manipulation with Felt Memory, Analogy, and Parental Teaching</h1>
       <div class="is-size-5 publication-authors">Dawit Chun</div>
-      <div class="is-size-6 publication-note">Work in progress · December 2026</div>
       <div class="publication-links" style="margin-top: 1rem;">
-        <span class="link-block"><a href="#results" class="button is-normal is-rounded is-dark">
-          <span class="icon"><i class="fas fa-chart-column"></i></span><span>Results</span></a></span>
-        <span class="link-block"><a href="#videos" class="button is-normal is-rounded is-dark">
-          <span class="icon"><i class="fas fa-video"></i></span><span>Videos</span></a></span>
-        <span class="link-block"><a href="#progress" class="button is-normal is-rounded is-dark">
-          <span class="icon"><i class="fas fa-list-check"></i></span><span>Progress</span></a></span>
+        <span class="link-block"><a class="button is-normal is-rounded is-dark" disabled>
+          <span class="icon"><i class="fas fa-file-pdf"></i></span><span>Paper (coming soon)</span></a></span>
+        <span class="link-block"><a href="#rollouts" class="button is-normal is-rounded is-dark">
+          <span class="icon"><i class="fas fa-video"></i></span><span>Rollouts</span></a></span>
       </div>
     </div>
   </div>
@@ -39,61 +35,30 @@
 <section class="hero teaser">
   <div class="container is-max-desktop">
     <div class="hero-body">
-      <video src="media/cw_declared_grid.mp4" autoplay muted loop playsinline preload="auto" aria-label="Six tries by MU on CausalWorld: three pushing, three picking"></video>
-      <p class="caption has-text-centered">Six tries by MU in CausalWorld: the first world of six test protocols, none chosen. Top: pushing a block to its goal. Bottom: picking it up.
-        Scores (1 = on target): 0.00, 0.85, 0.98 on top; 1.00, 1.00 and 0.00 below, a heavy block it never lifted.</p>
+      <video src="media/cw_declared_grid.mp4" autoplay muted loop playsinline preload="auto" aria-label="MU on six CausalWorld protocols"></video>
+      <p class="caption has-text-centered">MU on six CausalWorld protocols, world 0 of each (not selected). Top: pushing (P9, P10, P11).
+        Bottom: picking (P1, P4, P8). Final success 0.00, 0.85, 0.98 and 1.00, 1.00, 0.00.</p>
     </div>
   </div>
 </section>
 
 <section class="section">
   <div class="container is-max-desktop">
-    <h2 class="title is-3">Summary</h2>
-    <div class="content lead">
-      <p>Robots trained by reinforcement learning usually need millions of tries, and they break when the world changes.
-        People learn to handle things differently. We play, we remember how things felt, we see a new problem as one
-        we already know, and someone older shows us how. MU is my attempt to build a robot mind that learns this way.</p>
-      <p>MU learns small models of its own hand and of the world by playing, with no reward. To act, it recalls grips
-        that worked on similar things, imagines each one in its models, and adds a gut feeling for how similar grips
-        went. When it keeps failing, frustration widens its search. A grown MU teaches each new one.</p>
-      <p>On CausalWorld, MU beats the nine published agents at pushing and picking blocks in new worlds, but not yet at
-        placing or stacking them. On Meta-World it does far better than the meta-learning methods I re-ran. Taking parts
-        out shows that the gut and the parent help most when MU has learned its own movements. A short theory explains
-        where MU is capped, and that points to the next version, MU-F.</p>
-    </div>
-  </div>
-</section>
-
-<section class="section alt">
-  <div class="container is-max-desktop">
-    <h2 class="title is-3">Three ideas</h2>
-    <div class="columns">
-      <div class="column">
-        <div class="box">
-          <span class="icon-big"><i class="fas fa-heart-pulse"></i></span>
-          <h3>Emotion with a gut</h3>
-          <p>Feelings change how MU thinks. Every try leaves a felt memory, and the gut adds how similar grips felt to
-            each choice. A bad feeling counts ten times as much as a good one. After drops and stalls, frustration widens
-            what MU recalls.</p>
-          <p class="result">Without the gut, pushing falls by <b>0.163</b> when MU learned its own grips.</p>
-        </div>
-      </div>
-      <div class="column">
-        <div class="box">
-          <span class="icon-big"><i class="fas fa-shapes"></i></span>
-          <h3>Thinking by analogy</h3>
-          <p>MU tries to see a new problem as one it already knows. Successes in different tasks that share a structure,
-            like "the goal is behind the wall", become one pattern it can reuse. When stuck, it re-describes the goal.</p>
-          <p class="result">Patterns add <b>+0.060</b> on Meta-World's test tasks (+0.012 without the replay, see results).</p>
-        </div>
-      </div>
-      <div class="column">
-        <div class="box">
-          <span class="icon-big"><i class="fas fa-hands-holding-child"></i></span>
-          <h3>Raised by a parent</h3>
-          <p>A grown MU teaches a young one that got only a third of the play. When the child struggles, it calls, and the
-            parent shows how it does each move. The child is always tested alone.</p>
-          <p class="result">Taught children score <b>+0.081</b> higher, and beat untaught ones with three times the play.</p>
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>We present MU, a manipulation agent built from three mechanisms taken from human development: emotion grounded in
+            felt memory, analogical recall across tasks, and teaching by a parent agent. MU learns a world model and a hand model
+            (0.31M parameters in total) from reward-free play. At each decision, analogy proposes candidate grasps, the learned
+            models score them by imagined rollouts, and a gut term adds the felt value of similar past grasps. Frustration after
+            drops and stalls widens recall. A fully trained agent teaches each new one during training. On CausalWorld, MU
+            reaches <b>0.882</b> success on pushing and <b>0.644</b> on picking on held-out worlds, above the nine published
+            agents (best single agents 0.723 and 0.614), but stays below them on pick-and-place and stacking. On the Meta-World
+            ML45 test tasks it reaches <b>0.492</b>, against 0.098 for MAML-TRPO and 0.049 for RL² in our re-runs. Ablations
+            show that the gut and the parent improve performance when motor skills are learned and do not when they are
+            hand-designed. We explain this with the performance-difference lemma, and a retry analysis shows that MU rarely
+            recovers once a first attempt fails.</p>
         </div>
       </div>
     </div>
@@ -102,37 +67,37 @@
 
 <section class="section" id="method">
   <div class="container is-max-desktop">
-    <h2 class="title is-3">How MU works</h2>
+    <h2 class="title is-3 has-text-centered">Method</h2>
     <div class="diagram">
-      <svg viewBox="0 0 1000 350" role="img" aria-label="MU's decision loop: senses, analogy, imagination and the gut feed a designed plan; memory, frustration and the parent feed in">
+      <svg viewBox="0 0 1000 350" role="img" aria-label="MU's decision loop">
         <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
         <rect class="bx part" x="196" y="40" width="150" height="58" rx="6"/>
         <text class="t" x="271" y="64" text-anchor="middle">Frustration</text>
-        <text class="s" x="271" y="83" text-anchor="middle">after drops, stalls</text>
+        <text class="s" x="271" y="83" text-anchor="middle">drops, stalls</text>
         <rect class="bx" x="386" y="40" width="160" height="58" rx="6"/>
         <text class="t" x="466" y="64" text-anchor="middle">World + hand models</text>
-        <text class="s" x="466" y="83" text-anchor="middle">learned in play</text>
+        <text class="s" x="466" y="83" text-anchor="middle">reward-free play</text>
         <rect class="bx" x="16" y="130" width="140" height="70" rx="6"/>
-        <text class="t" x="86" y="160" text-anchor="middle">Senses</text>
-        <text class="s" x="86" y="180" text-anchor="middle">positions, touch</text>
+        <text class="t" x="86" y="160" text-anchor="middle">Observation</text>
+        <text class="s" x="86" y="180" text-anchor="middle">poses, touch</text>
         <rect class="bx part" x="196" y="130" width="150" height="70" rx="6"/>
         <text class="t" x="271" y="160" text-anchor="middle">Analogy</text>
-        <text class="s" x="271" y="180" text-anchor="middle">proposes grips</text>
+        <text class="s" x="271" y="180" text-anchor="middle">candidate grasps</text>
         <rect class="bx" x="386" y="130" width="160" height="70" rx="6"/>
         <text class="t" x="466" y="160" text-anchor="middle">Imagination</text>
-        <text class="s" x="466" y="180" text-anchor="middle">plays each one out</text>
+        <text class="s" x="466" y="180" text-anchor="middle">rollout score</text>
         <rect class="bx part" x="586" y="130" width="130" height="70" rx="6"/>
         <text class="t" x="651" y="160" text-anchor="middle">Gut</text>
-        <text class="s" x="651" y="180" text-anchor="middle">adds how it felt</text>
+        <text class="s" x="651" y="180" text-anchor="middle">+ felt value</text>
         <rect class="bx des" x="756" y="130" width="228" height="70" rx="6"/>
-        <text class="t" x="870" y="160" text-anchor="middle">Plan + reflexes</text>
-        <text class="s" x="870" y="180" text-anchor="middle">designed by me; acts on the best</text>
+        <text class="t" x="870" y="160" text-anchor="middle">Grasp sequence</text>
+        <text class="s" x="870" y="180" text-anchor="middle">six phases + grip reflexes</text>
         <rect class="bx" x="196" y="270" width="520" height="64" rx="6"/>
         <text class="t" x="456" y="297" text-anchor="middle">Memory</text>
-        <text class="s" x="456" y="318" text-anchor="middle">every try, and 20,000 felt moments</text>
+        <text class="s" x="456" y="318" text-anchor="middle">episodes and up to 20,000 felt moments</text>
         <rect class="bx part" x="16" y="270" width="140" height="64" rx="6"/>
         <text class="t" x="86" y="297" text-anchor="middle">Parent</text>
-        <text class="s" x="86" y="318" text-anchor="middle">while learning only</text>
+        <text class="s" x="86" y="318" text-anchor="middle">training only</text>
         <line class="ln" x1="156" y1="165" x2="194" y2="165" marker-end="url(#ah)"/>
         <line class="ln" x1="346" y1="165" x2="384" y2="165" marker-end="url(#ah)"/>
         <line class="ln" x1="546" y1="165" x2="584" y2="165" marker-end="url(#ah)"/>
@@ -140,250 +105,215 @@
         <line class="ln" x1="466" y1="98" x2="466" y2="128" marker-end="url(#ah)"/>
         <text class="s" x="474" y="119">predicts</text>
         <line class="ln" x1="271" y1="98" x2="271" y2="128" marker-end="url(#ah)"/>
-        <text class="s" x="279" y="119">widens recall</text>
+        <text class="s" x="279" y="119">temperature</text>
         <polyline class="ln" points="870,130 870,20 271,20 271,38" marker-end="url(#ah)"/>
-        <text class="s" x="600" y="14">drops and stalls</text>
+        <text class="s" x="600" y="14">outcome</text>
         <line class="ln" x1="271" y1="270" x2="271" y2="202" marker-end="url(#ah)"/>
-        <text class="s" x="279" y="242">recalls similar blocks</text>
+        <text class="s" x="279" y="242">recall</text>
         <line class="ln" x1="651" y1="270" x2="651" y2="202" marker-end="url(#ah)"/>
         <text class="s" x="577" y="242">felt values</text>
         <polyline class="ln" points="830,200 830,302 718,302" marker-end="url(#ah)"/>
-        <text class="s" x="838" y="262">each try stored once</text>
+        <text class="s" x="838" y="262">write once</text>
         <line class="ln" x1="156" y1="302" x2="194" y2="302" marker-end="url(#ah)"/>
       </svg>
     </div>
-    <p class="caption"><span class="key part"></span>the three ideas &nbsp; <span class="key des"></span>designed by me</p>
-    <div class="content" style="margin-top: 1.2rem;">
-      <p>One decision, step by step:</p>
-      <ol class="steps">
-        <li><b>Sense</b> where the block, the goal and the fingers are, and what the fingers touch.</li>
-        <li><b>Recall</b> grips that worked on similar blocks (analogy).</li>
-        <li><b>Imagine</b> each grip in the learned models of the world and the hand.</li>
-        <li><b>Feel</b>: the gut adds how similar grips went.</li>
-        <li><b>Act</b>: a six-step plan (approach, close, lift, carry, lower, release) carries out the best grip, with reflexes that grip harder when the block slips.</li>
-        <li><b>Remember</b>: each try is stored once, with how it felt.</li>
-      </ol>
-      <p>The world and hand models (about 0.31 million weights) learn from play, with no reward. The memories fill up during
-        play and practice. The six-step plan and its rules are designed by me. That is MU's biggest limit today, and the next
-        version is meant to learn them instead.</p>
+    <p class="caption"><b>Figure 1.</b> MU's decision loop on CausalWorld. Blue: the three proposed mechanisms (frustration and
+      the gut form the emotion system). Red, dashed: hand-designed components. The parent acts only during training.</p>
+    <div class="content" style="margin-top: 1.4rem;">
+      <p><b>World and hand models.</b> Two small networks (198K and 110K parameters) are trained on reward-free play in the
+        tasks' training scenes. Imagination rolls each candidate grasp forward through the lift and the carry.</p>
+      <p><b>Emotion.</b> Every attempt is written once into memory as felt moments. The gut adds the similarity-weighted felt
+        value of past grasps to each candidate's imagined score, with negative outcomes weighted ten times more than positive
+        ones. Frustration rises after each drop and after every 40 steps without progress, and raises the temperature of recall.</p>
+      <p><b>Analogy.</b> On Meta-World, successes in different tasks that share a relational structure (for example, a goal behind
+        a wall at some height) form a schema. When progress stalls, MU re-describes the goal through a schema. On CausalWorld,
+        recall is keyed by block size.</p>
+      <p><b>Parent.</b> A fully trained agent teaches a child that receives one third of its play. When an attempt fails during
+        training, the child calls. The parent writes its successful episodes of the task and its felt moments near the child's
+        options into the child's memory, and with learned motor skills it also demonstrates how it executes each move. The child
+        is evaluated alone.</p>
+      <p><b>Execution and practice.</b> The selected grasp is executed by a hand-designed six-phase sequence (approach, close,
+        lift, carry, lower, release) with grip reflexes. After training, MU retries the training worlds it failed. Each attempt is
+        valued half by lift height and duration and half by the benchmark's fractional success. Practice updates memory only, not
+        network weights.</p>
     </div>
   </div>
 </section>
 
-<section class="section alt" id="results">
+<section class="section" id="results">
   <div class="container is-max-desktop">
-    <h2 class="title is-3">Results</h2>
-    <h3 class="title is-5">CausalWorld: a three-finger robot handling blocks</h3>
+    <h2 class="title is-3 has-text-centered">Results</h2>
+
+    <h3 class="title is-4">CausalWorld</h3>
     <div class="content">
-      <p>Each task is scored over CausalWorld's test protocols. These change goals, masses, sizes and friction, some beyond
-        anything the published agents trained on.</p>
+      <p>We evaluate on the TriFinger robot over CausalWorld's protocols (12 for pushing and picking, 11 for stacking). The
+        protocols vary goals, masses, sizes and friction, partly outside the published agents' training distribution. Results
+        are over five independent training runs. Pushing and picking were evaluated once on held-out worlds; pick-and-place and
+        stacking are on development worlds.</p>
     </div>
+    <p class="caption table-caption"><b>Table 1.</b> Mean success over protocols, with 95% confidence intervals for MU. Baselines are
+      the nine agents released with the benchmark (Ahmed et al., 2021). Best of nine selects the best agent separately for each protocol.</p>
     <div class="table-container">
       <table class="table is-fullwidth is-hoverable">
-        <thead><tr><th>Task</th><th class="n">MU</th><th class="n">Best published agent</th><th class="n">Best of nine, per protocol</th></tr></thead>
+        <thead><tr><th>Task</th><th class="n">MU</th><th class="n">Best single agent</th><th class="n">Best of nine</th></tr></thead>
         <tbody>
-          <tr><td>Pushing</td><td class="n win">0.882</td><td class="n">0.723 <small>SAC</small></td><td class="n">0.804</td></tr>
-          <tr><td>Picking</td><td class="n win">0.644</td><td class="n">0.614 <small>PPO</small></td><td class="n">0.626</td></tr>
-          <tr><td>Pick-and-place</td><td class="n">0.355</td><td class="n">0.376 <small>SAC</small></td><td class="n">0.400</td></tr>
-          <tr><td>Stacking two blocks</td><td class="n">0.219</td><td class="n">0.329 <small>PPO</small></td><td class="n">0.330</td></tr>
+          <tr><td>Pushing</td><td class="n win">0.882 <small>[0.874, 0.890]</small></td><td class="n">0.723 <small>SAC</small></td><td class="n">0.804</td></tr>
+          <tr><td>Picking</td><td class="n win">0.644 <small>[0.630, 0.657]</small></td><td class="n">0.614 <small>PPO</small></td><td class="n">0.626</td></tr>
+          <tr><td>Pick-and-place</td><td class="n">0.355 <small>[0.333, 0.377]</small></td><td class="n">0.376 <small>SAC</small></td><td class="n">0.400</td></tr>
+          <tr><td>Stacking (2 blocks)</td><td class="n">0.219 <small>[0.203, 0.237]</small></td><td class="n">0.329 <small>PPO</small></td><td class="n">0.330</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="caption">Pushing and picking were run once, on new worlds kept aside for the test. Pick-and-place and stacking are
-      on development worlds. The agents are the nine published with the benchmark in 2021. "Best of nine" picks the best
-      agent separately for each protocol, so no single agent reaches it.</p>
 
-    <h3 class="title is-5" style="margin-top: 2.2rem;">Meta-World ML45: a robot arm meeting new tasks</h3>
+    <h3 class="title is-4" style="margin-top: 2.2rem;">Meta-World ML45</h3>
     <div class="content">
-      <p>The arm trains on 45 tasks and is tested on 5 it never played, without being told the goal. It gets ten practice
-        episodes with reward, then is tested without reward.</p>
+      <p>A Sawyer arm trains on 45 tasks and is tested on 5 held-out tasks with the goal hidden. Each agent receives ten adaptation
+        episodes with reward, followed by three evaluation episodes without reward. We re-trained MAML-TRPO and RL² with the
+        Meta-World+ code (3 seeds, 22.5M steps) and score every goal the same way for all methods.</p>
     </div>
+    <p class="caption table-caption"><b>Table 2.</b> Per-goal success on the ML45 test tasks. With replay, the agent first replays
+      its best adaptation episode. Note that MU additionally receives ray-cast depth and object-labelled touch.</p>
     <div class="table-container">
       <table class="table is-fullwidth is-hoverable">
-        <thead><tr><th>Agent</th><th class="n">Success</th><th class="n">Success when it first replays its best practice try</th></tr></thead>
+        <thead><tr><th>Method</th><th class="n">Success</th><th class="n">With replay</th></tr></thead>
         <tbody>
           <tr class="ours"><td>MU</td><td class="n win">0.492</td><td class="n win">0.749</td></tr>
-          <tr><td>MAML-TRPO <small>my re-run, 3 seeds</small></td><td class="n">0.098</td><td class="n">0.427</td></tr>
-          <tr><td>RL² <small>my re-run, 3 seeds</small></td><td class="n">0.049</td><td class="n">0.313</td></tr>
+          <tr><td>MAML-TRPO</td><td class="n">0.098</td><td class="n">0.427</td></tr>
+          <tr><td>RL²</td><td class="n">0.049</td><td class="n">0.313</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="caption">Every goal is counted the same way for all three. MU senses depth and touch that the baselines don't get.</p>
-  </div>
-</section>
 
-<section class="section" id="videos">
-  <div class="container is-max-desktop">
-    <h2 class="title is-3">Videos</h2>
-    <div class="columns is-multiline vid">
-      <div class="column is-full">
-        <figure><video src="media/mw_ml45.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Meta-World's five test tasks"></video>
-          <p class="caption">Meta-World's five test tasks, none chosen: 3 of 5 succeed (an earlier version of MU). Green cross: the
-            real goal, never shown to MU. Red cross: where MU believes the goal is. The "about 0.40" for published meta-RL in the frame uses Meta-World's own, looser count.</p></figure>
-      </div>
-      <div class="column is-half">
-        <figure><video src="media/mw_jump.mp4" autoplay muted loop playsinline preload="metadata" aria-label="MU re-describes the goal"></video>
-          <p class="caption"><b>Re-describing the goal.</b> Stuck for five tries, MU decides the goal is "higher than I believed",
-            and succeeds from then on. A chosen example, earlier version.</p></figure>
-      </div>
-      <div class="column is-half">
-        <figure><video src="media/mw_insight.mp4" autoplay muted loop playsinline preload="metadata" aria-label="MU tests what made a lucky success work"></video>
-          <p class="caption"><b>Testing a lucky success.</b> After a lucky success, MU runs experiments: the same move again fails,
-            and the puck where it was works. A chosen example, earlier version.</p></figure>
-      </div>
-      <div class="column is-half">
-        <figure><video src="media/cw_pnp_p1.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Pick-and-place over a wall, failing"></video>
-          <p class="caption"><b>Where MU still fails.</b> Placing a block over a wall: it twists in the grip and drops short. Eight more
-            tries only push it farther away (earlier version).</p></figure>
-      </div>
-      <div class="column is-half content">
-        <p style="margin-top: .5rem;">This is how pick-and-place usually fails: the first try goes wrong, and the retries
-          repeat it instead of fixing it. The theory below explains why.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section alt" id="parts">
-  <div class="container is-max-desktop">
-    <h2 class="title is-3">What each part buys</h2>
+    <h3 class="title is-4" style="margin-top: 2.2rem;">Ablations</h3>
     <div class="content">
-      <p>To test a part, I take it out and measure what MU loses on the same worlds, over independent lives. The answer depends on
-        who made the movements.</p>
+      <p>We remove one mechanism at a time and pair outcomes by world across independent runs. The gut and the parent help when
+        MU's motor skills are learned, and are neutral or harmful when the skills are hand-designed. A taught child also outperforms
+        an untaught agent with three times its play (+0.052). Schemas add +0.060 [+0.023, +0.100] on the ML45 test tasks with
+        replay and +0.012 [−0.028, +0.052] without.</p>
     </div>
+    <p class="caption table-caption"><b>Table 3.</b> Change in success from adding each mechanism, with learned or hand-designed motor
+      skills (development worlds, 95% confidence intervals).</p>
     <div class="table-container">
       <table class="table is-fullwidth is-hoverable">
-        <thead><tr><th>Part taken out</th><th class="n">Learned movements</th><th class="n">Designed movements</th></tr></thead>
+        <thead><tr><th>Mechanism</th><th>Benchmark</th><th class="n">Learned skills</th><th class="n">Designed skills</th></tr></thead>
         <tbody>
-          <tr><td>Gut <small>CausalWorld pushing</small></td><td class="n pos">+0.163</td><td class="n neg">−0.026</td></tr>
-          <tr><td>Gut <small>Meta-World</small></td><td class="n pos">+0.053</td><td class="n null">+0.003</td></tr>
-          <tr><td>Parent <small>Meta-World</small></td><td class="n pos">+0.081</td><td class="n null">−0.004</td></tr>
-          <tr><td>Parent <small>CausalWorld pushing</small></td><td class="n null">+0.015</td><td class="n neg">−0.053</td></tr>
+          <tr><td>Gut</td><td>CausalWorld pushing</td><td class="n pos">+0.163 <small>[+0.131, +0.193]</small></td><td class="n neg">−0.026 <small>[−0.039, −0.013]</small></td></tr>
+          <tr><td>Gut</td><td>Meta-World</td><td class="n pos">+0.053 <small>[+0.030, +0.076]</small></td><td class="n null">+0.003</td></tr>
+          <tr><td>Parent</td><td>Meta-World</td><td class="n pos">+0.081 <small>[+0.059, +0.104]</small></td><td class="n null">−0.004 <small>[−0.030, +0.021]</small></td></tr>
+          <tr><td>Parent</td><td>CausalWorld pushing</td><td class="n null">+0.015 <small>[−0.017, +0.047]</small></td><td class="n neg">−0.053 <small>[−0.069, −0.036]</small></td></tr>
         </tbody>
       </table>
     </div>
-    <p class="caption">Each number is how much the part adds. Blue: helps. Red: hurts. Grey: too small to tell apart from zero.
-      Development worlds.</p>
-    <div class="content" style="margin-top: 1rem;">
-      <p><b>The lesson:</b> the parts pay off when MU learned its own movements, and add nothing on top of movements I designed.
-        That is why the next version learns everything.</p>
-    </div>
-  </div>
-</section>
 
-<section class="section" id="theory">
-  <div class="container is-max-desktop">
-    <h2 class="title is-3">Why MU is capped</h2>
-    <div class="columns">
-      <div class="column">
-        <h3 class="title is-5">A part only helps where it changes a choice</h3>
-        <div class="eq">$$J(\pi)-J(\pi^{-})=\sum_t \mathbb{E}_{s_t\sim\pi}\Big[\mathbf 1\{\pi(s_t)\neq\pi^{-}(s_t)\}\,A^{\pi^{-}}\!\big(s_t,\pi(s_t)\big)\Big]$$</div>
-        <div class="content">
-          <p>This is the performance-difference lemma. Compare MU (\(\pi\)) with MU missing one part (\(\pi^{-}\)). At every moment
-            where both would do the same thing, the part adds nothing. When a designed plan makes most of the choices, the parts
-            change few of them, and that matches the table above.</p>
-        </div>
-      </div>
-      <div class="column">
-        <h3 class="title is-5">Once the first try fails, MU rarely recovers</h3>
-        <div class="eq">$$P(\text{success after } f \text{ failures})=\frac{\alpha}{\alpha+\beta+f}$$</div>
-        <div class="content">
-          <p>In pick-and-place, MU's first try finishes in 19% of the worlds, and all its later tries together add only 2%. A world
-            that beats the first try tends to beat the next one too: tries in the same world are correlated
-            (\(\rho = 0.36\)). So the chance of success keeps falling with each failure \(f\) (\(\alpha\) and \(\beta\) describe how the chance varies from world to world). Grips are also chaotic: a change of
-            8.7&nbsp;µm in squeeze can change the outcome.</p>
-        </div>
-      </div>
+    <h3 class="title is-4" style="margin-top: 2.2rem;">Progress since the October checkpoint</h3>
+    <p class="caption table-caption"><b>Table 4.</b> CausalWorld success at the October 19 checkpoint and in the current model. The two
+      columns use different world sets; pick-and-place is reported on protocols P0–P4.</p>
+    <div class="table-container">
+      <table class="table is-fullwidth is-hoverable">
+        <thead><tr><th>Task</th><th class="n">October 19</th><th class="n">Current</th></tr></thead>
+        <tbody>
+          <tr><td>Pushing</td><td class="n">0.800</td><td class="n"><b>0.882</b></td></tr>
+          <tr><td>Picking</td><td class="n">0.383</td><td class="n"><b>0.644</b></td></tr>
+          <tr><td>Pick-and-place (P0–P4)</td><td class="n">0.184</td><td class="n"><b>0.438</b></td></tr>
+          <tr><td>Stacking (2 blocks)</td><td class="n">0.090</td><td class="n"><b>0.219</b></td></tr>
+        </tbody>
+      </table>
     </div>
     <div class="content">
-      <p>So a better MU has to do two things. It has to make the choices itself, and it has to notice a failing try and change it
-        instead of repeating it.</p>
+      <p>Measured on the same worlds with and without each change, the main gains came from grip-force control (+0.097 pushing,
+        +0.138 picking), choosing the squeeze from felt memory (+0.022, +0.049), post-training practice (+0.048 [+0.038, +0.059],
+        +0.086 [+0.071, +0.102]) and lifting toward the goal (+0.044 [+0.026, +0.062] on picking, +0.20 on heavy blocks).</p>
     </div>
   </div>
 </section>
 
-<section class="section alt" id="progress">
+<section class="section" id="analysis">
   <div class="container is-max-desktop">
-    <h2 class="title is-3">Built, improved, and still to go</h2>
-    <div class="columns">
-      <div class="column is-5">
-        <h3 class="title is-5">Built</h3>
-        <ul class="list-clean built content">
-          <li><i class="fas fa-check"></i>A whole robot mind running on two robots: a three-finger hand in CausalWorld and a Sawyer arm in Meta-World.</li>
-          <li><i class="fas fa-check"></i>All three ideas working together: the gut, analogy and the parent.</li>
-          <li><i class="fas fa-check"></i>Fair tests. I write predictions down before the runs, use five independent lives, run final results once on new
-            worlds, and test each part by taking it out.</li>
-          <li><i class="fas fa-check"></i>A theory of what limits MU, and a design for the next version based on it.</li>
-        </ul>
-      </div>
-      <div class="column">
-        <h3 class="title is-5">Improved since October 19</h3>
-        <div class="table-container">
-          <table class="table is-fullwidth is-narrow">
-            <thead><tr><th>CausalWorld task</th><th class="n">Oct 19</th><th class="n">Now</th><th class="n">Gain</th></tr></thead>
-            <tbody>
-              <tr><td>Pushing</td><td class="n">0.800</td><td class="n"><b>0.882</b></td><td class="n pos">+0.082</td></tr>
-              <tr><td>Picking</td><td class="n">0.383</td><td class="n"><b>0.644</b></td><td class="n pos">+0.261</td></tr>
-              <tr><td>Pick-and-place <small>protocols P0–P4</small></td><td class="n">0.184</td><td class="n"><b>0.438</b></td><td class="n pos">+0.254</td></tr>
-              <tr><td>Stacking two blocks</td><td class="n">0.090</td><td class="n"><b>0.219</b></td><td class="n pos">+0.129</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="caption">What made the difference, each measured on the same worlds with and without it:</p>
-        <ul class="caption gains">
-          <li>Gripping harder only when the block slips: +0.097 pushing, +0.138 picking.</li>
-          <li>A gentler squeeze, chosen by feel: +0.022 pushing, +0.049 picking.</li>
-          <li>Practising on the worlds it failed: +0.048 pushing, +0.086 picking.</li>
-          <li>Lifting toward the goal instead of drifting: +0.044 picking, and +0.20 on heavy blocks.</li>
-        </ul>
-        <p class="caption">October's scores and today's come from different worlds, so the table shows progress. The list shows what each change bought.</p>
-      </div>
+    <h2 class="title is-3 has-text-centered">Analysis</h2>
+    <div class="content">
+      <p><b>Mechanisms act only where they change a decision.</b> By the performance-difference lemma, the gap between MU
+        (\(\pi\)) and an ablation (\(\pi^{-}\)) accrues only in states where their actions differ:</p>
     </div>
-    <h3 class="title is-5" style="margin-top: 1.5rem;">Still to go</h3>
-    <div class="columns">
-      <div class="column">
-        <ul class="list-clean togo content">
-          <li><i class="fas fa-arrow-right"></i><b>Placing and stacking.</b> Both are still below the published agents.</li>
-          <li><i class="fas fa-arrow-right"></i><b>Learn the plan.</b> Replace the six-step plan I designed with one MU learns.</li>
-          <li><i class="fas fa-arrow-right"></i><b>Practice without the score.</b> Today half of a practice try's value comes from the benchmark's score.</li>
-        </ul>
+    <div class="eq">$$J(\pi)-J(\pi^{-})=\sum_t \mathbb{E}_{s_t\sim\pi}\Big[\mathbf 1\{\pi(s_t)\neq\pi^{-}(s_t)\}\,A^{\pi^{-}}\!\big(s_t,\pi(s_t)\big)\Big]$$</div>
+    <div class="content">
+      <p>A hand-designed grasp sequence fixes most decisions and leaves the mechanisms few actions to change, which is consistent
+        with Table 3. We have not yet measured the rate of changed decisions directly.</p>
+      <p><b>Failed first attempts are rarely recovered.</b> In pick-and-place, the first attempt succeeds in 19% of worlds and all
+        later attempts together add 2%. Attempts within a world are correlated (\(\rho = 0.36\) for pick-and-place, 0.62 for
+        pushing). With per-world success \(\sim\mathrm{Beta}(\alpha,\beta)\), the probability of success after \(f\) failures is</p>
+    </div>
+    <div class="eq">$$P(\text{success}\mid f \text{ failures})=\frac{\alpha}{\alpha+\beta+f},$$</div>
+    <div class="content">
+      <p>which decays with \(f\). Outcomes are also sensitive to small changes under the current controller: an 8.7&nbsp;µm change in
+        squeeze is enough to change a pick-and-place outcome, so near-identical grasps cannot be ranked reliably.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="rollouts">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Rollouts</h2>
+    <div class="columns is-multiline vid">
+      <div class="column is-full">
+        <video src="media/mw_ml45.mp4" autoplay muted loop playsinline preload="metadata" aria-label="ML45 test tasks"></video>
+        <p class="caption"><b>ML45 test tasks</b> (earlier model, one run, not selected). Goal 0 of each task, first evaluation episode;
+          3 of 5 succeed. Green: true goal, not observed by MU. Red: MU's estimate of the goal. The in-frame reference for meta-RL uses
+          Meta-World's own success count.</p>
       </div>
-      <div class="column">
-        <ul class="list-clean togo content">
-          <li><i class="fas fa-arrow-right"></i><b>A cleaner Meta-World test.</b> The replay helps a lot, MU gets extra senses, and I have looked at the test tasks many times.</li>
-          <li><i class="fas fa-arrow-right"></i><b>Teaching that lasts.</b> A taught child's own child falls back.</li>
-          <li><i class="fas fa-arrow-right"></i><b>The final run, then a real robot.</b> The final run on fresh worlds is still to come.
-            An earlier pushing score of 0.892 was withdrawn after I found its play had seen the test physics. Everything so far is in simulation.</li>
-        </ul>
+      <div class="column is-half">
+        <video src="media/mw_jump.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Goal re-description on disassemble"></video>
+        <p class="caption"><b>Goal re-description</b> on disassemble (selected example, earlier model). After five adaptation episodes
+          without progress, MU revises its goal estimate upward and succeeds in the following episodes.</p>
+      </div>
+      <div class="column is-half">
+        <video src="media/mw_insight.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Hypothesis testing on pick-place-wall"></video>
+        <p class="caption"><b>Hypothesis testing</b> on pick-place-wall (selected example, earlier model). After an accidental success,
+          repeating the same action fails, and placing the puck where it was confirms the alternative.</p>
+      </div>
+      <div class="column is-half">
+        <video src="media/cw_pnp_p1.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Failure on pick-and-place over a wall"></video>
+        <p class="caption"><b>Failure mode:</b> pick-and-place over a wall (P1, earlier model). The block rotates in the grasp and drops
+          short of the wall; eight further attempts push it farther away. Success 0.00.</p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="section" id="next">
+<section class="section" id="limitations">
   <div class="container is-max-desktop">
-    <h2 class="title is-3">Next: MU-F <span class="tag tag-proposed is-medium" style="vertical-align: middle;">proposed</span></h2>
+    <h2 class="title is-3 has-text-centered">Limitations</h2>
     <div class="content">
-      <p>MU-F replaces the designed plan with one small learned forecast. For each possible move, it predicts whether the move will
-        succeed, fail but allow another try, or undo work already done, and how long that will take. Every choice reads this
-        forecast, and MU-F plans again after every event. It learns from play without reward, failures included.</p>
-      <p>The three ideas become readings of the same forecast. A good feeling is the time left to finish dropping faster than
-        time passes, frustration is growing evidence that a try is failing, and fear is the risk of undoing finished work:</p>
+      <p>MU is below the published agents on pick-and-place and stacking, and both results are on development worlds. Much of the
+        policy is hand-designed, including the six-phase grasp sequence and rules such as reflex caps and placing tolerance.
+        Practice values attempts partly by the benchmark's fractional success, so MU is not free of task feedback even though no
+        network weights are trained on it. On ML45, MU receives privileged depth and touch, its best numbers depend on replay, and
+        the five test tasks were evaluated repeatedly during development. The parent's benefit does not carry to a second
+        generation (−0.057 [−0.078, −0.035]). An earlier pushing result of 0.892 was withdrawn after we found that its play phase
+        had seen held-out physics. All experiments are in simulation.</p>
+      <p><b>Ongoing work.</b> We are replacing the hand-designed grasp sequence with MU-F, a learned forecast of success, recoverable
+        failure and regression, with their durations, from which the emotion signals are read directly. Valence, for example, is
+        \(\delta_t=\mu_{t-1}-1-\mu_t\), where \(\mu_t\) is the expected time to finish. MU-F will be evaluated on the OGBench cube
+        tasks and has not yet been run.</p>
     </div>
-    <div class="eq">$$\text{feeling}_t=\mu_{t-1}-1-\mu_t,\qquad \mu_t=\mathbb{E}\big[\text{time left to finish}\big]$$</div>
-    <div class="content">
-      <p>It would be tested on OGBench's long cube tasks, where the best published method finishes 75% of three-cube goals and
-        82% of four-cube goals. I set the bar for a top result at 85% and 90%. These are targets, not predictions. My own estimate
-        for four cubes is about 80%. Nothing of MU-F has run yet.</p>
-    </div>
+  </div>
+</section>
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <pre><code>@misc{chun2026mu,
+  title        = {MU: Robot Manipulation with Felt Memory, Analogy, and Parental Teaching},
+  author       = {Chun, Dawit},
+  year         = {2026},
+  howpublished = {\url{https://da-dawit.github.io/MU/}}
+}</code></pre>
   </div>
 </section>
 
 <footer class="footer">
   <div class="container">
     <div class="content has-text-centered is-size-7">
-      <p>© 2026 Dawit Chun. MU is my idea and ongoing work.</p>
-      <p>This page uses the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies project page template</a>,
+      <p>This website is adapted from the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies project page template</a>,
         licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">Creative Commons
         Attribution-ShareAlike 4.0 International License</a>.</p>
     </div>

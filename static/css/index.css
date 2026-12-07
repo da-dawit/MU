@@ -65,3 +65,6 @@ svg text { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin
 @media (max-width: 600px) { .section { padding: 1.6rem 1rem; } .lead { font-size: 1.02rem; } }
 ul.gains { list-style: disc; margin: .3rem 0 .6rem 1.2rem; }
 ul.gains li { margin-bottom: .2rem; }
+.table-caption { margin: .4rem 0 .5rem; }
+.publication-title { line-height: 1.2; }
+#BibTeX pre { font-size: .85rem; background: #f5f5f5; }
