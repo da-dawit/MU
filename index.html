@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MU: Robot Manipulation with Felt Memory, Analogy, and Parental Teaching</title>
+  <title>MU: Learning a World Model from Play, with Surprise-Gated Memory Reliability</title>
   <meta name="author" content="Dawit Chun">
-  <meta name="description" content="MU is a manipulation agent built from emotion grounded in felt memory, analogical recall, and teaching by a parent agent. Results on CausalWorld and Meta-World ML45.">
+  <meta name="description" content="MU learns a world model from reward-free play, and a surprise signal sets how much each memory is relied on. Results on a jar world, CausalWorld and Meta-World ML45.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="MU: Robot Manipulation with Felt Memory, Analogy, and Parental Teaching">
+  <meta property="og:title" content="MU: Learning a World Model from Play, with Surprise-Gated Memory Reliability">
   <meta property="og:description" content="Dawit Chun. Results on CausalWorld and Meta-World ML45.">
   <link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700|Noto+Sans:400,700|Castoro:400,400i" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
@@ -20,7 +20,7 @@
 <section class="hero">
   <div class="hero-body">
     <div class="container is-max-desktop has-text-centered">
-      <h1 class="title is-2 publication-title">MU: Robot Manipulation with Felt Memory, Analogy, and Parental Teaching</h1>
+      <h1 class="title is-2 publication-title">MU: Learning a World Model from Play, with Surprise-Gated Memory Reliability</h1>
       <div class="is-size-5 publication-authors">Dawit Chun</div>
       <div class="publication-links" style="margin-top: 1rem;">
         <span class="link-block"><a class="button is-normal is-rounded is-dark" disabled>
@@ -34,6 +34,7 @@
 
 <nav class="tabs is-centered is-medium main-tabs" id="main-tabs" aria-label="Sections"><ul>
   <li data-page="overview"><a href="#overview">Overview</a></li>
+  <li data-page="trust"><a href="#trust">Memory trust</a></li>
   <li data-page="method"><a href="#method">Method</a></li>
   <li data-page="results"><a href="#results">Results</a></li>
   <li data-page="theory"><a href="#theory">Theory</a></li>
@@ -62,10 +63,14 @@
             felt memory, analogical recall across tasks, and teaching by a parent agent. MU learns a world model and a hand model
             (0.31M parameters in total) from reward-free play. At each decision, analogy proposes candidate grasps, the learned
             models score them by imagined rollouts, and a gut term adds the felt value of similar past grasps. Frustration after
-            drops and stalls widens recall. A fully trained agent teaches each new one during training. On CausalWorld, MU
+            drops and stalls widens recall. A fully trained agent teaches each new one during training, and a surprise signal sets how much each memory is relied on. On CausalWorld, MU
             reaches <b>0.882</b> success on pushing and <b>0.644</b> on picking on held-out worlds, above the nine published
             agents (best single agents 0.723 and 0.614), but stays below them on pick-and-place and stacking. On the Meta-World
-            ML45 test tasks it reaches <b>0.492</b>, against 0.098 for MAML-TRPO and 0.049 for RL² in our re-runs. Ablations
+            ML45 test tasks it reaches <b>0.492</b>, against 0.098 for MAML-TRPO and 0.049 for RL² in our re-runs; when each agent
+            first replays its best adaptation episode, MU reaches 0.749 (MAML-TRPO 0.427), which the parent's pointing raises to
+            0.781 and schemas induced from the successes it points out raise to <b>0.817</b>. After a world change, surprise-gated
+            trust raises first-try success by 59 to 75 percentage points on four of five tasks (10 seeds). In a jar world, most of
+            the parent's benefit on breakage came from hiding a flaw in an earlier surprise rule that took every memory as certain. Ablations
             show that the gut and the parent improve performance when motor skills are learned and do not when they are
             hand-designed. We explain this with the performance-difference lemma, and a retry analysis shows that MU rarely
             recovers once a first attempt fails. These results motivate MU-F, a proposed rebuild around one learned forecast.</p>
@@ -79,11 +84,39 @@
   <div class="container is-max-desktop content">
     <h2 class="title">BibTeX</h2>
     <pre><code>@misc{chun2026mu,
-  title        = {MU: Robot Manipulation with Felt Memory, Analogy, and Parental Teaching},
+  title        = {MU: Learning a World Model from Play, with Surprise-Gated Memory Reliability},
   author       = {Chun, Dawit},
   year         = {2026},
   howpublished = {\url{https://da-dawit.github.io/MU/}}
 }</code></pre>
+  </div>
+</section>
+<div class="container is-max-desktop pager"><a class="button is-light is-rounded" href="#trust">Next: Memory trust <span class="icon is-small" style="margin-left:.4rem"><i class="fas fa-arrow-right"></i></span></a></div>
+</div>
+
+<div class="page" id="page-trust" hidden>
+<section class="section" id="sec-trust">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Surprise-gated memory reliability</h2>
+    <div class="content has-text-justified">
+      <p>A surprise signal sets how much each memory is relied on: MU predicts from past interactions, with each memory's
+        vote weighted by its trust, and if an outcome is unexpected for a memory, MU trusts that memory less.</p>
+      <p>At first the parent seemed to help: child MUs broke fewer objects while it watched and more after it left. One child broke nothing under supervision, then four glass jars once its parent left, each time certain of its grip. Tracing its run object by object, I found a flaw in my own design. Empty and full jars look alike but need different grip forces, and my surprise rule took every memory as certain, so an ordinary slip read as a changed world and the child stopped trusting all 29 of its memories of empty glass jars. Once each memory tracked how often it was right, the extra breakage after the parent left disappeared, and so did most of the parent’s benefit: the parent had largely been shielding the child from my own bug. With the bug fixed, surprise-gated trust still lifts first-try success after a world change by 59 to 75 percentage points, from at most 3% to 59–78%, on four of five tasks (grasping, twisting, pressing, and opening a drawer; 10 seeds; no significant change on pushing). Where the parent can show how to move, it still pays: on Meta-World, removing it costs the whole MU 6 percentage points (development split, 9 of 10 runs), and a child with a third of the play gains 8 percentage points in 9 of 10 runs and outscores its parent in 8 of 10, though the gain is not carried to the next generation.</p>
+    </div>
+    <p class="caption table-caption"><b>Jar task.</b> Objects broken per child, first-generation children, paired runs. Before the fix, the
+      parent’s protection while it watched is clear, and so is the extra breakage after it left. After the fix, the extra breakage is
+      gone, and the parent’s advantage while it watches shrinks to 1.4 against 2.6.</p>
+    <div class="table-container">
+      <table class="table is-fullwidth is-hoverable">
+        <thead><tr><th>Condition</th><th class="n">While the parent watched (objects 1–300)</th><th class="n">After it left (301–1,000)</th></tr></thead>
+        <tbody>
+          <tr><td>Before the fix, raised by a parent (20 paired runs)</td><td class="n">1.0</td><td class="n">5.7</td></tr>
+          <tr><td>Before the fix, no parent</td><td class="n">5.85</td><td class="n">3.55</td></tr>
+          <tr class="ours"><td>After the fix, raised by a parent (10 new paired runs)</td><td class="n">1.4</td><td class="n">2.9</td></tr>
+          <tr><td>After the fix, no parent</td><td class="n">2.6</td><td class="n">2.9</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </section>
 <div class="container is-max-desktop pager"><a class="button is-light is-rounded" href="#method">Next: Method <span class="icon is-small" style="margin-left:.4rem"><i class="fas fa-arrow-right"></i></span></a></div>
@@ -240,13 +273,17 @@
         </tbody>
       </table>
     </div>
+    <div class="content">
+      <p>With replay, the parent's pointing raises MU's test success from 0.749 to 0.781, and schemas induced by comparing the
+        successes it points out raise it to <b>0.817</b> [0.792, 0.835], above 0.749 in five of five runs.</p>
+    </div>
 
     <h3 class="title is-4" style="margin-top: 2.2rem;">Ablations</h3>
     <div class="content">
       <p>We remove one mechanism at a time and pair outcomes by world across independent runs. The gut and the parent help when
         MU's motor skills are learned, and are neutral or harmful when the skills are hand-designed. A taught child also outperforms
-        an untaught agent with three times its play (+0.052). Schemas add +0.060 [+0.023, +0.100] on the ML45 test tasks with
-        replay and +0.012 [−0.028, +0.052] without.</p>
+        an untaught agent with three times its play (+0.052). Against as many random places, schemas add +0.060 [+0.023, +0.100] on
+        the ML45 test tasks with replay; without replay, their gain is +0.012 [−0.028, +0.052].</p>
     </div>
     <p class="caption table-caption"><b>Table 3.</b> Change in success from adding each mechanism, with learned or hand-designed motor
       skills (development worlds, 95% confidence intervals).</p>
@@ -602,7 +639,7 @@
     upd();
   }
   {
-    const names = ['overview', 'method', 'results', 'theory', 'rollouts', 'next'];
+    const names = ['overview', 'trust', 'method', 'results', 'theory', 'rollouts', 'next'];
     const tabs = document.querySelectorAll('#main-tabs li');
     const route = () => {
       const k = names.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
