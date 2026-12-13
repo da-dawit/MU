@@ -186,8 +186,11 @@
         value of past grasps to each candidate's imagined score, with negative outcomes weighted ten times more than positive
         ones. Frustration rises after each drop and after every 40 steps without progress, and raises the temperature of recall.</p>
       <p><b>Analogy.</b> On Meta-World, successes in different tasks that share a relational structure (for example, a goal behind
-        a wall at some height) form a schema. When progress stalls, MU re-describes the goal through a schema. On CausalWorld,
-        recall is keyed by block size.</p>
+        a wall at some height) form a schema. When progress stalls, MU re-describes the goal through a schema. An earlier version
+        described a thing only by how it moves and whether it lifts, so a puck for a shelf and a peg for a hole looked the same to
+        it ("moves freely; lifts"). On its first try at shelf-place, it carried the puck straight at the shelf and knocked it out
+        of the hand. MU now also imagines where each goal sits (on a support, inside a hole or in the air), and stories map by the
+        goal's situation as well. On CausalWorld, recall is keyed by block size.</p>
       <p><b>Parent.</b> A fully trained agent teaches a child that receives one third of its play. When an attempt fails during
         training, the child calls. The parent writes its successful episodes of the task and its felt moments near the child's
         options into the child's memory, and with learned motor skills it also demonstrates how it executes each move. The child
