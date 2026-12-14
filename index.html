@@ -71,7 +71,7 @@
             ML45 test tasks it reaches <b>0.492</b>, against 0.098 for MAML-TRPO and 0.049 for RL² in our re-runs; when each agent
             first replays its best adaptation episode, MU reaches 0.749 (MAML-TRPO 0.427), which the parent's pointing raises to
             0.781 and schemas induced from the successes it points out raise to <b>0.817</b>. After a world change, surprise-gated
-            trust raises first-try success by 59 to 75 percentage points on four of five tasks (10 seeds). In a jar world, most of
+            trust raises first-try success by 59 to 75 percentage points on four of five tasks (10 seeds). In a world of jars and bricks, most of
             the parent's benefit on breakage came from hiding a flaw in an earlier surprise rule that took every memory as certain. Ablations
             show that the gut and the parent improve performance when motor skills are learned and do not when they are
             hand-designed. We explain this with the performance-difference lemma, and a retry analysis shows that MU rarely
@@ -205,6 +205,7 @@
         <h3 class="title is-5">Built in</h3>
         <ul class="tight">
           <li>Object knowledge: solidity and support.</li>
+          <li>Goal situations: on a support, inside a hole, in the air.</li>
           <li>The contact events of manipulation: touch, squeeze, lift-off, carry, touch-down, release.</li>
           <li>Grip reflexes modelled on human grip control, with designed gains and caps.</li>
           <li>The six-phase grasp sequence and its rules, such as the pinch-height clip and placing tolerance.</li>
