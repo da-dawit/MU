@@ -1,0 +1,30 @@
+# configuration: MU_JUMP=1 MU_MOTOR=designed MU_HONEST=1 MU_STRUCTURE=act; valence progress; goals 0..19; seeing through learned models results/lives10/models/L_s8
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/venv/main/lib/python3.12/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ^^^^^^^^^^^^^^^^^^^
+  File "/root/igen_q2/Step 1/scripts/dev_eval_mw.py", line 120, in meta_test
+    out = m.live(pool, 0, feel, O[0], felt_reward=True); won += bool(out["success"]); felt_eps += bool(out["felt"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/igen_q2/Step 1/scripts/../step1/external/mw_mind.py", line 998, in live
+    jf = self._jump(pool, i, feel, g, P, movable, key0, tries_for, ins)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/igen_q2/Step 1/scripts/../step1/external/mw_mind.py", line 807, in _jump
+    ax = np.asarray(g.axis[k], float); s = 1.0
+                    ~~~~~~^^^
+KeyError: 0
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/root/igen_q2/Step 1/scripts/dev_eval_mw.py", line 179, in <module>
+    main()
+  File "/root/igen_q2/Step 1/scripts/dev_eval_mw.py", line 167, in main
+    for task, seed, ev, bel, dt in pool.imap_unordered(meta_test, jobs):
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/multiprocessing/pool.py", line 873, in next
+    raise value
+KeyError: 0

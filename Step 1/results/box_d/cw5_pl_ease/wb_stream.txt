@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "/root/igen_q/Step 1/scripts/wb_stream.py", line 76, in <module>
+    main()
+  File "/root/igen_q/Step 1/scripts/wb_stream.py", line 28, in main
+    run = wandb.init(project=cfg.get("project", "igen-emergent-step1"), entity=cfg.get("entity"),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/wandb/sdk/wandb_init.py", line 1464, in init
+    wi.maybe_login(init_settings)
+  File "/venv/main/lib/python3.12/site-packages/wandb/sdk/wandb_init.py", line 211, in maybe_login
+    wandb_login._login(
+  File "/venv/main/lib/python3.12/site-packages/wandb/sdk/wandb_login.py", line 209, in _login
+    auth = _find_or_prompt_for_key(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/wandb/sdk/wandb_login.py", line 291, in _find_or_prompt_for_key
+    auth = wbauth.authenticate_session(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/wandb/sdk/lib/wbauth/authenticate.py", line 141, in authenticate_session
+    raise UsageError(
+wandb.errors.errors.UsageError: No API key configured. Use `wandb login` to log in.

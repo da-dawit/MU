@@ -1,0 +1,22 @@
+14:06:22 P with MU_TURN=0 CW_LOCK_FROM=150 MU_GRIP_REFLEX=1 MU_PLACE=1 MU_NUDGE=0.25 --lockbox (tag PRNL), seeds 0 1 2 3 4, 5 at once
+14:06:22 started test_PRNL_pushing_s0
+14:06:22 started test_PRNL_pushing_s1
+14:06:22 started test_PRNL_pushing_s4
+14:06:22 started test_PRNL_pushing_s3
+14:06:22 started test_PRNL_pushing_s2
+14:14:56 test_PRNL_pushing_s0 done
+14:14:56 started test_PRNL_picking_s0
+14:17:05 test_PRNL_pushing_s4 done
+14:17:05 started test_PRNL_picking_s1
+14:17:34 test_PRNL_pushing_s1 done
+14:17:34 started test_PRNL_picking_s2
+14:18:32 test_PRNL_pushing_s2 done
+14:18:32 started test_PRNL_picking_s3
+14:19:28 test_PRNL_pushing_s3 done
+14:19:28 started test_PRNL_picking_s4
+14:30:07 test_PRNL_picking_s0 done
+14:32:22 test_PRNL_picking_s1 done
+14:37:33 test_PRNL_picking_s4 done
+14:39:52 test_PRNL_picking_s2 done
+14:41:08 test_PRNL_picking_s3 done
+14:41:08 all done

@@ -1,0 +1,12 @@
+16:53:51 P with MU_TURN=0 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 CW_STEP_LOG=2  (tag PGX), seeds 0 1 2 3 4, 5 at once
+16:53:51 started test_PGX_picking_s0
+16:53:51 started test_PGX_picking_s2
+16:53:51 started test_PGX_picking_s3
+16:53:51 started test_PGX_picking_s1
+16:53:51 started test_PGX_picking_s4
+17:08:51 test_PGX_picking_s1 done
+17:09:11 test_PGX_picking_s0 done
+17:10:43 test_PGX_picking_s4 done
+17:16:58 test_PGX_picking_s3 done
+17:17:24 test_PGX_picking_s2 done
+17:17:24 all done

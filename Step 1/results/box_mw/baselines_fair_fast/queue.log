@@ -1,0 +1,15 @@
+11:53:49 installed e6a4738fb1e781ad5469a94e8e691aef63b8b7e8
+11:53:59 running: 22_500_000 steps each, evaluated every 22500000, GPU 23 GB, runs: rl2:1 maml_trpo:1 rl2:2 maml_trpo:2 rl2:3 maml_trpo:3
+11:53:59 started rl2 seed 1 (2 GB of the GPU's 23)
+11:53:59 started maml_trpo seed 1 (4 GB of the GPU's 23)
+11:53:59 started rl2 seed 2 (2 GB of the GPU's 23)
+11:53:59 started maml_trpo seed 2 (4 GB of the GPU's 23)
+11:53:59 started rl2 seed 3 (2 GB of the GPU's 23)
+11:53:59 started maml_trpo seed 3 (4 GB of the GPU's 23)
+11:57:40 maml_trpo seed 3 FAILED
+11:57:43 maml_trpo seed 1 FAILED
+11:57:44 maml_trpo seed 2 FAILED
+12:49:37 rl2 seed 1 done
+12:50:05 rl2 seed 2 done
+12:50:27 rl2 seed 3 done
+12:51:59 all done

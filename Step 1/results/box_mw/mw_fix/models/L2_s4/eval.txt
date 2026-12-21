@@ -1,0 +1,2 @@
+17:42:34 probe: imagined structure agrees with the simulator's on 44% of 48 things; the models were sure on 0%, and right on n/a of those
+17:42:34 probe done in 70s

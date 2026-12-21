@@ -1,0 +1,6 @@
+18:31:22 P with MU_TURN=2 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 CW_STEP_LOG=2  (tag PTX), seeds 0 1, 2 at once
+18:31:22 started test_PTX_pushing_s0
+18:31:22 started test_PTX_pushing_s1
+18:37:37 test_PTX_pushing_s0 done
+18:38:14 test_PTX_pushing_s1 done
+18:38:14 all done

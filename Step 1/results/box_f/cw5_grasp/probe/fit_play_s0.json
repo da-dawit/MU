@@ -1,0 +1,151 @@
+{
+ "models": {
+  "orig": "results/cw5_gut/models/s0/objworld.pt",
+  "replay": "results/cw5_grasp/models/replay_s0/objworld.pt",
+  "grasp": "results/cw5_grasp/models/grasp_s0/objworld.pt"
+ },
+ "data": "results/cw5_grasp/play/G_s0",
+ "k": 20,
+ "results": {
+  "pushing": {
+   "orig": {
+    "one_step": 0.8273331026901245,
+    "one_step_lifts": 0.8338199454233497,
+    "k_step": 0.5155347192762392,
+    "k_step_lifts": 0.6392866548845204
+   },
+   "replay": {
+    "one_step": 0.8272742543777467,
+    "one_step_lifts": 0.8338145128586272,
+    "k_step": 0.5129480044625212,
+    "k_step_lifts": 0.6455336256076729
+   },
+   "grasp": {
+    "one_step": 0.8216274864965513,
+    "one_step_lifts": 0.8238007547990419,
+    "k_step": 0.5413836331280071,
+    "k_step_lifts": 0.6540826353627289
+   }
+  },
+  "picking": {
+   "orig": {
+    "one_step": 0.8517675586545725,
+    "one_step_lifts": 0.8330433170963005,
+    "k_step": 0.6502845955763349,
+    "k_step_lifts": 0.7266088181838655
+   },
+   "replay": {
+    "one_step": 0.8516252077367399,
+    "one_step_lifts": 0.8329793294421278,
+    "k_step": 0.6479510750374212,
+    "k_step_lifts": 0.7259345096123988
+   },
+   "grasp": {
+    "one_step": 0.8463038084314538,
+    "one_step_lifts": 0.8228391165713727,
+    "k_step": 0.6434203770976612,
+    "k_step_lifts": 0.7731519710108078
+   }
+  },
+  "stacking2": {
+   "orig": {
+    "one_step": 0.8405181953272243,
+    "one_step_lifts": 0.7432961207230953,
+    "k_step": 0.5875706265939931,
+    "k_step_lifts": 0.6900526788287701
+   },
+   "replay": {
+    "one_step": 0.84024863291788,
+    "one_step_lifts": 0.7432263707120861,
+    "k_step": 0.5865064545779595,
+    "k_step_lifts": 0.6889206456613829
+   },
+   "grasp": {
+    "one_step": 0.8351342943738359,
+    "one_step_lifts": 0.730973922422546,
+    "k_step": 0.564051171488811,
+    "k_step_lifts": 0.6864138876068306
+   }
+  },
+  "pick_and_place": {
+   "orig": {
+    "one_step": 0.6654773522452057,
+    "one_step_lifts": 0.6853538204301688,
+    "k_step": 0.5806108087414918,
+    "k_step_lifts": 0.403517678223677
+   },
+   "replay": {
+    "one_step": 0.665350505131769,
+    "one_step_lifts": 0.6856053995841502,
+    "k_step": 0.5808809459764113,
+    "k_step_lifts": 0.4026055239616896
+   },
+   "grasp": {
+    "one_step": 0.651575720957299,
+    "one_step_lifts": 0.6618740470048501,
+    "k_step": 0.521965753246365,
+    "k_step_lifts": 0.36442006590726184
+   }
+  },
+  "towers": {
+   "orig": {
+    "one_step": 0.4978721339846047,
+    "one_step_lifts": 0.23062578285740476,
+    "k_step": 0.07885399903906076,
+    "k_step_lifts": -0.13234002661922672
+   },
+   "replay": {
+    "one_step": 0.49701377581005546,
+    "one_step_lifts": 0.22857143703830385,
+    "k_step": 0.07185512379027192,
+    "k_step_lifts": -0.13137764459458556
+   },
+   "grasp": {
+    "one_step": 0.485264334531059,
+    "one_step_lifts": 0.25448385606927393,
+    "k_step": 0.03941859247409085,
+    "k_step_lifts": -0.027002346180516668
+   }
+  },
+  "general": {
+   "orig": {
+    "one_step": 0.8543582447345859,
+    "one_step_lifts": 0.8497473063620602,
+    "k_step": 0.5150942777351915,
+    "k_step_lifts": 0.3790090322351287
+   },
+   "replay": {
+    "one_step": 0.8536888235472011,
+    "one_step_lifts": 0.8465572421885849,
+    "k_step": 0.5154223445312415,
+    "k_step_lifts": 0.3811979609689311
+   },
+   "grasp": {
+    "one_step": 0.8510529575524268,
+    "one_step_lifts": 0.8586585318464512,
+    "k_step": 0.5193885645723874,
+    "k_step_lifts": 0.364052962184803
+   }
+  },
+  "creative_stacked_blocks": {
+   "orig": {
+    "one_step": 0.95103085684227,
+    "one_step_lifts": 0.628662916830236,
+    "k_step": 0.6130544533858255,
+    "k_step_lifts": -1.207434919356138
+   },
+   "replay": {
+    "one_step": 0.9496020138516625,
+    "one_step_lifts": 0.6272871553599967,
+    "k_step": 0.6132859022768482,
+    "k_step_lifts": -1.1580204917134194
+   },
+   "grasp": {
+    "one_step": 0.946707076041024,
+    "one_step_lifts": 0.5811509085427211,
+    "k_step": 0.5908305749120046,
+    "k_step_lifts": -1.9784321122815571
+   }
+  }
+ }
+}

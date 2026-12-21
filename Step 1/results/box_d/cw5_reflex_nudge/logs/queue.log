@@ -1,0 +1,22 @@
+13:47:57 P with MU_TURN=0 MU_GRIP_REFLEX=1 MU_PLACE=1 MU_NUDGE=0.25  (tag PRN), seeds 0 1 2 3 4, 5 at once
+13:47:57 started test_PRN_pushing_s2
+13:47:57 started test_PRN_pushing_s1
+13:47:57 started test_PRN_pushing_s4
+13:47:57 started test_PRN_pushing_s0
+13:47:57 started test_PRN_pushing_s3
+13:53:38 test_PRN_pushing_s0 done
+13:53:38 started test_PRN_picking_s0
+13:54:50 test_PRN_pushing_s4 done
+13:54:50 started test_PRN_picking_s1
+13:55:20 test_PRN_pushing_s1 done
+13:55:20 started test_PRN_picking_s2
+13:55:47 test_PRN_pushing_s2 done
+13:55:47 started test_PRN_picking_s3
+13:56:47 test_PRN_pushing_s3 done
+13:56:47 started test_PRN_picking_s4
+14:00:32 test_PRN_picking_s0 done
+14:01:12 test_PRN_picking_s1 done
+14:03:51 test_PRN_picking_s4 done
+14:04:44 test_PRN_picking_s2 done
+14:04:46 test_PRN_picking_s3 done
+14:04:46 all done

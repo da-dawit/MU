@@ -1,0 +1,3 @@
+# configuration: MU_PARENT=results/mw_learned/minds/L_s2.pkl MU_MOTOR=learned MU_HONEST=1 MU_PLAY_TRIALS=1 MU_LIFT_TRIES=2 MU_POKE_REPEATS=0 MU_PLAY_SEED=3200 MU_PRACTICE_SEED=4200 MU_PRACTICE_EPISODES=10; valence progress; goals 0..9; seeing through the simulator
+# the parent answered 219 calls, showed stories of 33 tasks, shared 14955 felt instances and 30469 felt ways
+# played 83662 steps, practised 131789 steps in the dev training tasks (378 s)

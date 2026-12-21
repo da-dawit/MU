@@ -1,0 +1,52 @@
+14:24:23 started: lives 1 2 3 4, 1 at once (OBS 5.281)
+14:24:23 play_s1 started
+14:35:24 play_s1 done
+14:35:24 grasp_s1 started
+15:00:12 grasp_s1 done
+15:00:12 replay_model_s1 started
+15:03:59 replay_model_s1 done
+15:03:59 grasp_model_s1 started
+15:07:24 grasp_model_s1 done
+15:07:24 fit_s1 started
+15:09:09 fit_s1 done
+15:09:09 imagine_s1 started
+15:12:08 imagine_s1 done
+15:12:08 life 1 done
+15:12:08 play_s2 started
+15:21:57 play_s2 done
+15:21:57 grasp_s2 started
+15:33:53 grasp_s2 done
+15:33:53 replay_model_s2 started
+15:37:08 replay_model_s2 done
+15:37:08 grasp_model_s2 started
+15:40:11 grasp_model_s2 done
+15:40:11 fit_s2 started
+15:40:39 stopped after life 2's models (OBS 5.282: grasping play not taken to the benchmarks; the plays are remade by their command and seeds)
+16:01:56 started: lives 3 4, 2 at once (OBS 5.281)
+16:01:56 play_s3 started
+16:02:16 play_s4 started
+16:13:49 play_s3 done
+16:13:49 grasp_s3 started
+16:14:10 play_s4 done
+16:14:10 grasp_s4 started
+16:37:41 grasp_s3 done
+16:37:41 replay_model_s3 started
+16:37:53 grasp_s4 done
+16:37:53 replay_model_s4 started
+16:41:39 replay_model_s3 done
+16:41:39 grasp_model_s3 started
+16:41:50 replay_model_s4 done
+16:41:50 grasp_model_s4 started
+16:44:45 grasp_model_s3 done
+16:44:45 fit_s3 started
+16:44:53 grasp_model_s4 done
+16:44:53 fit_s4 started
+16:46:27 fit_s3 done
+16:46:27 imagine_s3 started
+16:46:41 fit_s4 done
+16:46:41 imagine_s4 started
+16:49:19 imagine_s3 done
+16:49:19 life 3 done
+16:49:24 imagine_s4 done
+16:49:24 life 4 done
+16:49:24 all done

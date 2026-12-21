@@ -1,0 +1,46 @@
+/usr/lib/python3.12/multiprocessing/popen_fork.py:66: RuntimeWarning: os.fork() was called. os.fork() is incompatible with multithreaded code, and JAX is multithreaded, so this will likely lead to a deadlock.
+  self.pid = os.fork()
+Iteration 0, Global num of steps 0
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  216.86415522536117
+- Computing outer step
+{'losses/backtrack_steps': Array(2, dtype=int32, weak_type=True), 'losses/kl_after': Array(0.00645209, dtype=float32), 'losses/kl_before': Array(-1.6037783e-08, dtype=float32), 'losses/loss_after': Array(-0.0404361, dtype=float32), 'losses/loss_before': Array(5.4253474e-06, dtype=float32)}
+- SPS:  0.0
+Iteration 1, Global num of steps 450000
+- Collecting inner step 0
+- Adaptation step 0
+- Collecting inner step 1
+- Mean episodic return:  332.7598764832249
+- Computing outer step
+- Evaluating on the test set...
+Traceback (most recent call last):
+  File "/root/mwalgos_paper/examples/meta_learning/evaltest_maml_trpo.py", line 90, in <module>
+    main()
+  File "/root/mwalgos_paper/examples/meta_learning/evaltest_maml_trpo.py", line 86, in main
+    run.start()
+  File "/root/mwalgos_paper/metaworld_algorithms/run.py", line 179, in start
+    agent = algorithm.train(
+            ^^^^^^^^^^^^^^^^
+  File "/root/mwalgos_paper/metaworld_algorithms/rl/algorithms/base.py", line 262, in train
+    env_config.evaluate_metalearning(eval_envs, self.wrap())
+  File "/root/mwalgos_paper/metaworld_algorithms/envs/metaworld.py", line 174, in evaluate_metalearning
+    return metalearning_evaluation(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/mwalgos_paper/.venv/lib/python3.12/site-packages/metaworld/evaluation.py", line 144, in metalearning_evaluation
+    agent.adapt()
+  File "/root/mwalgos_paper/metaworld_algorithms/rl/algorithms/mamltrpo.py", line 249, in adapt
+    self._current_agent = self._current_agent.adapt(rollouts)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/mwalgos_paper/metaworld_algorithms/rl/algorithms/mamltrpo.py", line 216, in adapt
+    rollouts = swap_rollout_axes(rollouts, 0, 1)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/mwalgos_paper/metaworld_algorithms/rl/algorithms/utils.py", line 292, in swap_rollout_axes
+    return Rollout(
+           ^^^^^^^^
+  File "/root/mwalgos_paper/metaworld_algorithms/rl/algorithms/utils.py", line 294, in <lambda>
+    lambda x: x.swapaxes(axis1, axis2) if x is not None else None,
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+numpy.exceptions.AxisError: axis2: axis 1 is out of bounds for array of dimension 1
+exit 1 after 345 s

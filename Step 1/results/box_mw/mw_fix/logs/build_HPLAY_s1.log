@@ -1,0 +1,2 @@
+# configuration: MU_MOTOR=designed MU_PLAY_TRIALS=3 MU_POKE_INNATE=1 MU_HONEST_PLAY=1 MU_HONEST_PRACTICE=0 MU_PLAY_SEED=1100 MU_PRACTICE_SEED=2100 MU_PRACTICE_EPISODES=10; valence progress; goals 0..9; seeing through the simulator
+# played 177663 steps, practised 146300 steps in the dev training tasks (574 s)

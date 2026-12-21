@@ -89,6 +89,10 @@ CAUTION = float(os.environ.get("MU_CAUTION", "0") or 0)   # OBS 5.262: a grip wh
                        # disagree on is trusted less (score + CAUTION x their spread, m per m; 0: as before)
 SLIP_GAIN = float(os.environ.get("MU_SLIP_GAIN", "0") or 0)   # OBS 5.261: a slip or a sinking block raises the
                        # squeeze by this share of itself, at least 1 mm (0: by 1 mm, as before)
+REACH_SOLID = os.environ.get("MU_REACH_SOLID", "0") == "1"   # OBS 5.289: a finger's way respects solids. The thing
+                       # itself is one too, so a hand beside or beyond it reaches over instead of ploughing through it;
+                       # and a finger may come down over a wall to a spot that is free, so what lies beyond a wall can
+                       # still be gripped. 0: as before (a retry knocked the block 6.5 cm; no grip at all past a wall)
 RECALL_TASK = os.environ.get("MU_RECALL_TASK", "0") == "1"   # OBS 5.275: a try practised in a task is recalled only in
                        # that task; felt lifts from play are recalled in every task, as before practice (encoding
                        # specificity: Tulving & Thomson 1973). 0: every episode in every task, as before
@@ -403,6 +407,16 @@ def _reachable(home_i, spot, walls):
     return bool((sd > TIP_R * 0.5).all())
 
 
+def _clear_spot(spot, walls):
+    """A spot no wall stands on (MU_REACH_SOLID): a finger can come down to it from above."""
+    if walls is None or not len(walls):
+        return True
+    o = torch.as_tensor(np.asarray(walls)[:, :10], dtype=torch.float32)
+    p = torch.as_tensor(spot, dtype=torch.float32)[None, None].expand(1, len(o), -1)
+    sd, _ = box_sdf(p, o[None])
+    return bool((sd > TIP_R * 0.5).all())
+
+
 def map_grip(ep: Episode, blk, home, others=None, walls=None):
     """Structure mapping of a felt grip onto a block. The grip's essence (ep.essence: fingers on opposite faces) is
     kept; which of the hand's fingers fill its roles may slip (any two fingers can pinch: Copycat's slippage), and so
@@ -435,7 +449,7 @@ def map_grip(ep: Episode, blk, home, others=None, walls=None):
             for f, i in zip(faces, fingers):                          # the way to the face must be open
                 a_ = yaw + f * math.pi / 2; half = blk[0 + (f % 2)] / 2
                 spot = [blk[3] + math.cos(a_) * (half + TIP_R + CLEAR), blk[4] + math.sin(a_) * (half + TIP_R + CLEAR), blk[5]]
-                if not _reachable(home[i], spot, walls):
+                if not (_reachable(home[i], spot, walls) or (REACH_SOLID and _clear_spot(spot, walls))):
                     ok = False; break
             if ok:
                 best, best_cost = (fingers, faces), cost
@@ -483,6 +497,8 @@ def subgoals(mov, goals, fix, done_tol=0.01):
         tops = [f[5] + f[2] / 2 for f in fix] + [mov[j, 5] + mov[j, 2] / 2 for j in range(N) if j != k]
         carry_z = max([gp[2]] + [t + mov[k, 2] / 2 + 0.02 for t in tops])                       # over whatever stands
         near = [mov[j, 5] + mov[j, 2] / 2 for j in range(N) if j != k and np.linalg.norm(mov[j, 3:5] - mov[k, 3:5]) < 0.15]
+        if REACH_SOLID:                                                                       # over a wall too
+            near = near + [f[5] + f[2] / 2 for f in fix]
         safe_z = max([mov[k, 5] + mov[k, 2] / 2 + 0.015] + [t + 0.025 for t in near])         # reach over, then down
         gy = float(yaw_of(goals[g, 6:10])) if goals.shape[1] >= 10 else 0.0; sym = top_symmetry(mov[k, 0:3])
         met = bool(np.linalg.norm(mov[k, 3:6] - gp) < done_tol)
@@ -674,6 +690,8 @@ class Thinker:
     def __init__(self, wm, hand, memory: Memory, E, device="cpu", n_recall=4, n_vary=3, H=60, rng=None,
                  patience=40, imagine_on=True, hold_i=None, tilt_grip=None):
         self.wm, self.hand, self.memory, self.E, self.dev = wm, hand, memory, E, device
+        self.imagine_hand = None   # (OBS 5.283) the hand imagination uses, if not the body's: grasping play's
+        self.judge = None          # (ADR-E87, OBS 5.284) the felt judge (cw_judge.Judge): it chooses the grip
         self.n_recall, self.n_vary, self.H, self.patience, self.imagine_on = n_recall, n_vary, H, patience, imagine_on
         self.rng = rng or np.random.default_rng(0)
         self.T = lambda x: torch.as_tensor(np.asarray(x), dtype=torch.float32, device=device)
@@ -777,8 +795,9 @@ class Thinker:
                     continue
                 b_ = mov[w, s["block"]]; q_ = b_[6:10] / max(np.linalg.norm(b_[6:10]), 1e-8)
                 yaw_ = math.atan2(2 * (q_[3] * q_[2] + q_[0] * q_[1]), 1 - 2 * (q_[1] ** 2 + q_[2] ** 2))
+                on_way = np.concatenate([others, b_[None, :10]], 0) if REACH_SOLID else others   # (the thing itself)
                 direct = all(_reachable(tips[w, i], [b_[3] + math.cos(yaw_ + f * math.pi / 2) * (b_[0 + f % 2] / 2 + TIP_R + CLEAR),
-                                                     b_[4] + math.sin(yaw_ + f * math.pi / 2) * (b_[0 + f % 2] / 2 + TIP_R + CLEAR), b_[5]], others)
+                                                     b_[4] + math.sin(yaw_ + f * math.pi / 2) * (b_[0 + f % 2] / 2 + TIP_R + CLEAR), b_[5]], on_way)
                              for i, f in enumerate(face) if f >= 0)
                 safe = -1.0 if direct else s["safe_z"]                   # reach over only what is in the way
                 core = ep.essence()
@@ -813,7 +832,8 @@ class Thinker:
                 Pj = Plan(*[getattr(P, f)[jt] for f in Plan.__dataclass_fields__])
                 sub = lambda x: None if x is None else T(x[j])
                 weigh = risk is not None and bool(np.any(risk[j] != 0))
-                out = imagine(self.wm, self.hand, T(ob["movable"][ws[j]]), T(ob["fixed"][ws[j]]), T(ob["tips"][ws[j]]),
+                ih = self.imagine_hand if getattr(self, "imagine_hand", None) is not None else self.hand
+                out = imagine(self.wm, ih, T(ob["movable"][ws[j]]), T(ob["fixed"][ws[j]]), T(ob["tips"][ws[j]]),
                               self.home[torch.as_tensor(ws[j], device=self.dev)], Pj, H=int(H), speed=sub(speed),
                               firm=sub(firm), load=T(self.load[ws[j]]) if self.hold_i > 0 else None, spread=weigh)
                 d_, lifted = out[0], out[1]
@@ -826,6 +846,12 @@ class Thinker:
                 np.add.at(self.imagined, ws[j], int(H) * getattr(self.wm, "K", 1))
         else:
             score = -np.array([r[2]["valence"] for r in rows]) + self.rng.uniform(0, 1e-3, len(rows))
+        task_ = getattr(self, "task", "") or ""
+        if getattr(self, "judge", None) is not None and self.judge.knows(task_):   # (ADR-E87) which way of holding
+            from step1.external import cw_judge as CJ                         # works here, known from tries: the
+            val = self.judge.value(task_, [CJ.features(ob["movable"][r[0]], self.home_np[r[0]], r[2], r[1])   # judge
+                                           for r in rows])                    # chooses; imagination breaks its ties
+            score = -val + 1e-3 * score
         self._taught(ws, rows, score, slow & bool(self.imagine_on and self.wm is not None))
         for w in np.unique(ws):
             i = fast[w] if w in fast else int(np.flatnonzero(ws == w)[np.argmin(score[ws == w])])

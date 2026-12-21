@@ -1,0 +1,22 @@
+14:41:15 P with MU_TURN=0 MU_GRIP_PARTS=2 MU_GRIP_EASE=1 MU_GRIP_REFLEX=1 MU_PLACE=1 MU_NUDGE=0.25  (tag PLE), seeds 0 1 2 3 4, 5 at once
+14:41:15 started test_PLE_pushing_s0
+14:41:15 started test_PLE_pushing_s1
+14:41:15 started test_PLE_pushing_s3
+14:41:15 started test_PLE_pushing_s2
+14:41:15 started test_PLE_pushing_s4
+14:46:00 test_PLE_pushing_s1 done
+14:46:00 started test_PLE_picking_s0
+14:46:41 test_PLE_pushing_s3 done
+14:46:41 started test_PLE_picking_s1
+14:46:44 test_PLE_pushing_s2 done
+14:46:44 started test_PLE_picking_s2
+14:47:11 test_PLE_pushing_s4 done
+14:47:11 started test_PLE_picking_s3
+14:49:14 test_PLE_pushing_s0 done
+14:49:14 started test_PLE_picking_s4
+14:55:21 test_PLE_picking_s0 done
+14:56:01 test_PLE_picking_s2 done
+14:56:28 test_PLE_picking_s3 done
+14:57:00 test_PLE_picking_s1 done
+14:59:25 test_PLE_picking_s4 done
+14:59:25 all done

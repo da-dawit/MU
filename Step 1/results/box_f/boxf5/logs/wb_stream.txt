@@ -1,0 +1,43 @@
+wandb: [wandb.login()] Loaded credentials for https://api.forge.coreweave.com from WANDB_API_KEY.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.forge.coreweave.com. Use `wandb login --relogin` to force relogin
+wandb: setting up run evc43nr6
+wandb: Tracking run with wandb version 0.31.0
+wandb: Run data is saved locally in /root/igen_q/Step 1/wandb/run-20261102_060924-evc43nr6
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run cw_mu4_boxf5_1102_0609
+wandb: ⭐️ View project at https://forge.coreweave.com/wandb/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://forge.coreweave.com/wandb/dchun4748-taejae-university/igen-emergent-step1/runs/evc43nr6
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: WARNING Symlinked 1 file into the W&B run directory; call wandb.save again to sync new files.
+wandb: uploading artifact cw_mu4_boxf5; updating run metadata
+wandb: uploading artifact cw_mu4_boxf5
+wandb: uploading artifact cw_mu4_boxf5; uploading cw5_practised_turn/tests/think_picking_PPT_s3.json; uploading cw5_practised_turn/logs/test_PPT_picking_s3.txt
+wandb: uploading artifact cw_mu4_boxf5; uploading cw5_practised_turn/tests/think_picking_PPT_s3.json
+wandb: uploading artifact cw_mu4_boxf5
+wandb: uploading summary
+wandb: 🚀 View run cw_mu4_boxf5_1102_0609 at: https://forge.coreweave.com/wandb/dchun4748-taejae-university/igen-emergent-step1/runs/evc43nr6
+wandb: ⭐️ View project at: https://forge.coreweave.com/wandb/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 5 W&B file(s), 0 media file(s), 24 artifact file(s) and 23 other file(s)
+wandb: Find logs at: ./wandb/run-20261102_060924-evc43nr6/logs
+streamed and uploaded boxf5

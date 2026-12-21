@@ -1,0 +1,615 @@
+wandb: Using wandb-core as the SDK backend.  Please refer to https://wandb.me/wandb-core for more information.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: Tracking run with wandb version 0.19.9
+wandb: Run data is saved locally in /root/igen_q/Step 1/results/baselines_fair/rl2_s3/ml45_rl2_3/wandb/run-20261027_125530-1793105729_ml45_rl2_3
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run ml45_rl2
+wandb: ⭐️ View project at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/1793105729_ml45_rl2_3
+/usr/lib/python3.12/multiprocessing/popen_fork.py:66: RuntimeWarning: os.fork() was called. os.fork() is incompatible with multithreaded code, and JAX is multithreaded, so this will likely lead to a deadlock.
+  self.pid = os.fork()
+Iteration 0, Global num of steps 0
+- Mean episodic return:  295.853289854956
+- Computing update
+{'metrics/explained_variance': 0.9861692780530597, 'losses/approx_kl': np.float32(0.036356736), 'losses/clip_fracs': np.float32(0.29256186), 'losses/entropy_loss': np.float32(5.613202), 'losses/policy_loss': np.float32(-0.04942994), 'metrics/kl_before': np.float32(1.2217628e-08), 'metrics/policy_loss_before': np.float32(0.884867)}
+- SPS:  0.0
+Iteration 1, Global num of steps 225000
+- Mean episodic return:  322.57286925905873
+- Computing update
+{'metrics/explained_variance': 0.9896649423908012, 'losses/approx_kl': np.float32(0.013787701), 'losses/clip_fracs': np.float32(0.16409594), 'losses/entropy_loss': np.float32(5.657678), 'losses/policy_loss': np.float32(-0.13502398), 'metrics/kl_before': np.float32(8.43472e-09), 'metrics/policy_loss_before': np.float32(0.43326193)}
+- SPS:  365.9000581797665
+Iteration 2, Global num of steps 450000
+- Mean episodic return:  392.4043250462986
+- Computing update
+{'metrics/explained_variance': 0.9863546493520415, 'losses/approx_kl': np.float32(0.014994194), 'losses/clip_fracs': np.float32(0.17724408), 'losses/entropy_loss': np.float32(5.636954), 'losses/policy_loss': np.float32(-0.16287422), 'metrics/kl_before': np.float32(8.906259e-09), 'metrics/policy_loss_before': np.float32(-0.26320234)}
+- SPS:  592.6279612321474
+Iteration 3, Global num of steps 675000
+- Mean episodic return:  451.85635171130053
+- Computing update
+{'metrics/explained_variance': 0.9809549302070099, 'losses/approx_kl': np.float32(0.01801868), 'losses/clip_fracs': np.float32(0.20712556), 'losses/entropy_loss': np.float32(5.6530666), 'losses/policy_loss': np.float32(-0.17428198), 'metrics/kl_before': np.float32(9.632111e-09), 'metrics/policy_loss_before': np.float32(1.0834805)}
+- SPS:  706.8391697041529
+Iteration 4, Global num of steps 900000
+- Mean episodic return:  515.0437681494398
+- Computing update
+{'metrics/explained_variance': 0.9864587589167789, 'losses/approx_kl': np.float32(0.017089756), 'losses/clip_fracs': np.float32(0.20507333), 'losses/entropy_loss': np.float32(5.616923), 'losses/policy_loss': np.float32(-0.2835322), 'metrics/kl_before': np.float32(1.1263953e-08), 'metrics/policy_loss_before': np.float32(-0.025435533)}
+- SPS:  667.5353775481477
+Iteration 5, Global num of steps 1125000
+- Mean episodic return:  614.3415215782888
+- Computing update
+{'metrics/explained_variance': 0.9819593297793525, 'losses/approx_kl': np.float32(0.018552125), 'losses/clip_fracs': np.float32(0.21293001), 'losses/entropy_loss': np.float32(5.607735), 'losses/policy_loss': np.float32(-0.52064437), 'metrics/kl_before': np.float32(1.2879902e-08), 'metrics/policy_loss_before': np.float32(1.1031394)}
+- SPS:  668.9669401237442
+Iteration 6, Global num of steps 1350000
+- Mean episodic return:  731.432350310403
+- Computing update
+{'metrics/explained_variance': 0.9859238374314032, 'losses/approx_kl': np.float32(0.020476917), 'losses/clip_fracs': np.float32(0.23638706), 'losses/entropy_loss': np.float32(5.58382), 'losses/policy_loss': np.float32(-0.61883754), 'metrics/kl_before': np.float32(1.5555488e-08), 'metrics/policy_loss_before': np.float32(0.35625663)}
+- SPS:  685.8586227136141
+Iteration 7, Global num of steps 1575000
+- Mean episodic return:  724.3662952819247
+- Computing update
+{'metrics/explained_variance': 0.9831834847593275, 'losses/approx_kl': np.float32(0.023598772), 'losses/clip_fracs': np.float32(0.2607415), 'losses/entropy_loss': np.float32(5.5304694), 'losses/policy_loss': np.float32(-0.44234708), 'metrics/kl_before': np.float32(1.763238e-08), 'metrics/policy_loss_before': np.float32(0.24744432)}
+- SPS:  740.8463377781358
+Iteration 8, Global num of steps 1800000
+- Mean episodic return:  684.9962506128896
+- Computing update
+{'metrics/explained_variance': 0.9861563369046162, 'losses/approx_kl': np.float32(0.023880789), 'losses/clip_fracs': np.float32(0.26487336), 'losses/entropy_loss': np.float32(5.5202465), 'losses/policy_loss': np.float32(-0.72131157), 'metrics/kl_before': np.float32(2.1908019e-08), 'metrics/policy_loss_before': np.float32(0.9887665)}
+- SPS:  770.397045061498
+Iteration 9, Global num of steps 2025000
+- Mean episodic return:  728.3285369935891
+- Computing update
+{'metrics/explained_variance': 0.9829089849093898, 'losses/approx_kl': np.float32(0.024898155), 'losses/clip_fracs': np.float32(0.2715011), 'losses/entropy_loss': np.float32(5.4878798), 'losses/policy_loss': np.float32(-0.69378924), 'metrics/kl_before': np.float32(2.4610095e-08), 'metrics/policy_loss_before': np.float32(8.847656e-05)}
+- SPS:  793.034596927861
+Iteration 10, Global num of steps 2250000
+- Mean episodic return:  787.4316662498413
+- Computing update
+{'metrics/explained_variance': 0.9722846402056537, 'losses/approx_kl': np.float32(0.029353356), 'losses/clip_fracs': np.float32(0.3018604), 'losses/entropy_loss': np.float32(5.4131713), 'losses/policy_loss': np.float32(-0.9722504), 'metrics/kl_before': np.float32(2.7677748e-08), 'metrics/policy_loss_before': np.float32(2.8636734)}
+- SPS:  754.3781965274005
+Iteration 11, Global num of steps 2475000
+- Mean episodic return:  826.1168233861381
+- Computing update
+{'metrics/explained_variance': 0.9812955214887554, 'losses/approx_kl': np.float32(0.028547939), 'losses/clip_fracs': np.float32(0.29795298), 'losses/entropy_loss': np.float32(5.4067693), 'losses/policy_loss': np.float32(-0.92583805), 'metrics/kl_before': np.float32(3.218651e-08), 'metrics/policy_loss_before': np.float32(1.6679459)}
+- SPS:  777.4497073014643
+Iteration 12, Global num of steps 2700000
+- Mean episodic return:  855.1286541534881
+- Computing update
+{'metrics/explained_variance': 0.9837811637087774, 'losses/approx_kl': np.float32(0.030711269), 'losses/clip_fracs': np.float32(0.30854595), 'losses/entropy_loss': np.float32(5.395868), 'losses/policy_loss': np.float32(-0.98864007), 'metrics/kl_before': np.float32(3.636678e-08), 'metrics/policy_loss_before': np.float32(0.118131675)}
+- SPS:  775.5869182475963
+Iteration 13, Global num of steps 2925000
+- Mean episodic return:  884.6127960523055
+- Computing update
+{'metrics/explained_variance': 0.9859468228234882, 'losses/approx_kl': np.float32(0.032362066), 'losses/clip_fracs': np.float32(0.3232304), 'losses/entropy_loss': np.float32(5.315061), 'losses/policy_loss': np.float32(-1.0432363), 'metrics/kl_before': np.float32(3.783438e-08), 'metrics/policy_loss_before': np.float32(0.7147574)}
+- SPS:  784.413301005925
+Iteration 14, Global num of steps 3150000
+- Mean episodic return:  886.2984015257986
+- Computing update
+{'metrics/explained_variance': 0.9807146122312362, 'losses/approx_kl': np.float32(0.033670004), 'losses/clip_fracs': np.float32(0.33323961), 'losses/entropy_loss': np.float32(5.2669444), 'losses/policy_loss': np.float32(-1.3324178), 'metrics/kl_before': np.float32(4.2819977e-08), 'metrics/policy_loss_before': np.float32(1.6260647)}
+- SPS:  795.6482733266789
+Iteration 15, Global num of steps 3375000
+- Mean episodic return:  859.4590853394972
+- Computing update
+{'metrics/explained_variance': 0.9860602006889263, 'losses/approx_kl': np.float32(0.032819442), 'losses/clip_fracs': np.float32(0.32636553), 'losses/entropy_loss': np.float32(5.320398), 'losses/policy_loss': np.float32(-1.0107117), 'metrics/kl_before': np.float32(4.3031903e-08), 'metrics/policy_loss_before': np.float32(2.5765414)}
+- SPS:  795.0670693294873
+Iteration 16, Global num of steps 3600000
+- Mean episodic return:  900.9840012989788
+- Computing update
+{'metrics/explained_variance': 0.9858630239003742, 'losses/approx_kl': np.float32(0.03489392), 'losses/clip_fracs': np.float32(0.3392926), 'losses/entropy_loss': np.float32(5.2376103), 'losses/policy_loss': np.float32(-0.92261785), 'metrics/kl_before': np.float32(4.5431985e-08), 'metrics/policy_loss_before': np.float32(2.6055374)}
+- SPS:  801.5079351188792
+Iteration 17, Global num of steps 3825000
+- Mean episodic return:  953.1797116286159
+- Computing update
+{'metrics/explained_variance': 0.9814417324781624, 'losses/approx_kl': np.float32(0.03355384), 'losses/clip_fracs': np.float32(0.33415928), 'losses/entropy_loss': np.float32(5.213407), 'losses/policy_loss': np.float32(-1.3984218), 'metrics/kl_before': np.float32(4.922019e-08), 'metrics/policy_loss_before': np.float32(-0.26272574)}
+- SPS:  802.0071966548061
+Iteration 18, Global num of steps 4050000
+- Mean episodic return:  880.3702144373262
+- Computing update
+{'metrics/explained_variance': 0.9855331225723815, 'losses/approx_kl': np.float32(0.037546292), 'losses/clip_fracs': np.float32(0.3569711), 'losses/entropy_loss': np.float32(5.138499), 'losses/policy_loss': np.float32(-1.0634303), 'metrics/kl_before': np.float32(5.4502486e-08), 'metrics/policy_loss_before': np.float32(1.4297855)}
+- SPS:  800.0898680103746
+Iteration 19, Global num of steps 4275000
+- Mean episodic return:  870.9797979410499
+- Computing update
+{'metrics/explained_variance': 0.9821107167256194, 'losses/approx_kl': np.float32(0.039738767), 'losses/clip_fracs': np.float32(0.3645604), 'losses/entropy_loss': np.float32(5.1318097), 'losses/policy_loss': np.float32(-1.1433313), 'metrics/kl_before': np.float32(5.5085287e-08), 'metrics/policy_loss_before': np.float32(1.28535)}
+- SPS:  812.6109049750905
+Iteration 20, Global num of steps 4500000
+- Mean episodic return:  921.2362068935654
+- Computing update
+{'metrics/explained_variance': 0.9847443346359162, 'losses/approx_kl': np.float32(0.041528583), 'losses/clip_fracs': np.float32(0.37446702), 'losses/entropy_loss': np.float32(5.0800014), 'losses/policy_loss': np.float32(-1.326427), 'metrics/kl_before': np.float32(6.1082844e-08), 'metrics/policy_loss_before': np.float32(1.0268205)}
+- SPS:  814.3685628615015
+Iteration 21, Global num of steps 4725000
+- Mean episodic return:  967.1508859324222
+- Computing update
+{'metrics/explained_variance': 0.9814974175942618, 'losses/approx_kl': np.float32(0.04456136), 'losses/clip_fracs': np.float32(0.38605002), 'losses/entropy_loss': np.float32(5.059538), 'losses/policy_loss': np.float32(-1.5395579), 'metrics/kl_before': np.float32(6.244448e-08), 'metrics/policy_loss_before': np.float32(0.90301496)}
+- SPS:  820.8138588846257
+Iteration 22, Global num of steps 4950000
+WARNING: Nan, Inf or huge value in QACC at DOF 9. The simulation is unstable. Time = 5.7875.
+
+- Mean episodic return:  963.6759598488132
+- Computing update
+{'metrics/explained_variance': 0.9834472711970671, 'losses/approx_kl': np.float32(0.043086562), 'losses/clip_fracs': np.float32(0.37704518), 'losses/entropy_loss': np.float32(5.1146626), 'losses/policy_loss': np.float32(-1.3524623), 'metrics/kl_before': np.float32(6.462203e-08), 'metrics/policy_loss_before': np.float32(1.7517723)}
+- SPS:  837.7980096592507
+Iteration 23, Global num of steps 5175000
+- Mean episodic return:  937.0979950613719
+- Computing update
+{'metrics/explained_variance': 0.9827810550192384, 'losses/approx_kl': np.float32(0.046375934), 'losses/clip_fracs': np.float32(0.39203113), 'losses/entropy_loss': np.float32(5.2157125), 'losses/policy_loss': np.float32(-1.4788607), 'metrics/kl_before': np.float32(7.150438e-08), 'metrics/policy_loss_before': np.float32(-0.84296054)}
+- SPS:  834.7710226691788
+Iteration 24, Global num of steps 5400000
+- Mean episodic return:  989.2431928454622
+- Computing update
+{'metrics/explained_variance': 0.9847466503713755, 'losses/approx_kl': np.float32(0.046896823), 'losses/clip_fracs': np.float32(0.39319262), 'losses/entropy_loss': np.float32(5.068343), 'losses/policy_loss': np.float32(-1.3670247), 'metrics/kl_before': np.float32(7.118649e-08), 'metrics/policy_loss_before': np.float32(1.3575962)}
+- SPS:  845.6675634661381
+Iteration 25, Global num of steps 5625000
+- Mean episodic return:  991.6860325169918
+- Computing update
+{'metrics/explained_variance': 0.9798364829970789, 'losses/approx_kl': np.float32(0.05239582), 'losses/clip_fracs': np.float32(0.41555035), 'losses/entropy_loss': np.float32(5.106537), 'losses/policy_loss': np.float32(-1.1128161), 'metrics/kl_before': np.float32(7.4248845e-08), 'metrics/policy_loss_before': np.float32(0.89660686)}
+- SPS:  797.3029709517061
+Iteration 26, Global num of steps 5850000
+- Mean episodic return:  1016.6075573839786
+- Computing update
+{'metrics/explained_variance': 0.9839395250677614, 'losses/approx_kl': np.float32(0.050076235), 'losses/clip_fracs': np.float32(0.4047996), 'losses/entropy_loss': np.float32(4.949389), 'losses/policy_loss': np.float32(-1.4656428), 'metrics/kl_before': np.float32(8.328226e-08), 'metrics/policy_loss_before': np.float32(-0.17763637)}
+- SPS:  808.450168638629
+Iteration 27, Global num of steps 6075000
+- Mean episodic return:  1009.0364115216443
+- Computing update
+{'metrics/explained_variance': 0.9829065164250581, 'losses/approx_kl': np.float32(0.051932905), 'losses/clip_fracs': np.float32(0.40899518), 'losses/entropy_loss': np.float32(5.024525), 'losses/policy_loss': np.float32(-1.3703967), 'metrics/kl_before': np.float32(8.05272e-08), 'metrics/policy_loss_before': np.float32(0.7982651)}
+- SPS:  814.3840561259141
+Iteration 28, Global num of steps 6300000
+- Mean episodic return:  924.9912544083475
+- Computing update
+{'metrics/explained_variance': 0.9819599030219722, 'losses/approx_kl': np.float32(0.056612954), 'losses/clip_fracs': np.float32(0.42370036), 'losses/entropy_loss': np.float32(5.0857596), 'losses/policy_loss': np.float32(-1.4023998), 'metrics/kl_before': np.float32(8.118948e-08), 'metrics/policy_loss_before': np.float32(1.6714861)}
+- SPS:  817.5269529128723
+Iteration 29, Global num of steps 6525000
+- Mean episodic return:  896.4547730760374
+- Computing update
+{'metrics/explained_variance': 0.9782751330085354, 'losses/approx_kl': np.float32(0.05635916), 'losses/clip_fracs': np.float32(0.43028185), 'losses/entropy_loss': np.float32(5.09129), 'losses/policy_loss': np.float32(-1.2712178), 'metrics/kl_before': np.float32(8.427832e-08), 'metrics/policy_loss_before': np.float32(2.7901154)}
+- SPS:  830.8263067173991
+Iteration 30, Global num of steps 6750000
+- Mean episodic return:  1004.326423101319
+- Computing update
+{'metrics/explained_variance': 0.9810966300995185, 'losses/approx_kl': np.float32(0.055410776), 'losses/clip_fracs': np.float32(0.42540368), 'losses/entropy_loss': np.float32(4.8982625), 'losses/policy_loss': np.float32(-1.7216778), 'metrics/kl_before': np.float32(8.765856e-08), 'metrics/policy_loss_before': np.float32(1.8557494)}
+- SPS:  827.3654084750534
+Iteration 31, Global num of steps 6975000
+- Mean episodic return:  1079.5102146159932
+- Computing update
+{'metrics/explained_variance': 0.9782708836699753, 'losses/approx_kl': np.float32(0.056946263), 'losses/clip_fracs': np.float32(0.43108815), 'losses/entropy_loss': np.float32(4.8355765), 'losses/policy_loss': np.float32(-1.3981398), 'metrics/kl_before': np.float32(9.519789e-08), 'metrics/policy_loss_before': np.float32(1.6925073)}
+- SPS:  795.8649695046703
+Iteration 32, Global num of steps 7200000
+- Mean episodic return:  1010.2446633861688
+- Computing update
+{'metrics/explained_variance': 0.9760531078986253, 'losses/approx_kl': np.float32(0.06266927), 'losses/clip_fracs': np.float32(0.44744816), 'losses/entropy_loss': np.float32(4.760283), 'losses/policy_loss': np.float32(-1.6759394), 'metrics/kl_before': np.float32(9.525617e-08), 'metrics/policy_loss_before': np.float32(0.5035699)}
+- SPS:  799.4194698631044
+Iteration 33, Global num of steps 7425000
+- Mean episodic return:  921.3508832016107
+- Computing update
+{'metrics/explained_variance': 0.9809634908053007, 'losses/approx_kl': np.float32(0.06342668), 'losses/clip_fracs': np.float32(0.45204556), 'losses/entropy_loss': np.float32(4.7633367), 'losses/policy_loss': np.float32(-1.1535355), 'metrics/kl_before': np.float32(9.777281e-08), 'metrics/policy_loss_before': np.float32(1.8186862)}
+- SPS:  808.0061499867751
+Iteration 34, Global num of steps 7650000
+- Mean episodic return:  871.8202450868366
+- Computing update
+{'metrics/explained_variance': 0.9809860425338461, 'losses/approx_kl': np.float32(0.06209062), 'losses/clip_fracs': np.float32(0.44744486), 'losses/entropy_loss': np.float32(4.776231), 'losses/policy_loss': np.float32(-1.3229165), 'metrics/kl_before': np.float32(1.0515319e-07), 'metrics/policy_loss_before': np.float32(1.9896085)}
+- SPS:  819.7843090941084
+Iteration 35, Global num of steps 7875000
+- Mean episodic return:  886.2835633635789
+- Computing update
+{'metrics/explained_variance': 0.9826400279189805, 'losses/approx_kl': np.float32(0.06565282), 'losses/clip_fracs': np.float32(0.4569252), 'losses/entropy_loss': np.float32(4.759766), 'losses/policy_loss': np.float32(-1.3211514), 'metrics/kl_before': np.float32(1.02498795e-07), 'metrics/policy_loss_before': np.float32(1.554034)}
+- SPS:  817.6334379574508
+Iteration 36, Global num of steps 8100000
+- Mean episodic return:  949.5039233194724
+- Computing update
+{'metrics/explained_variance': 0.9832866556552113, 'losses/approx_kl': np.float32(0.06213174), 'losses/clip_fracs': np.float32(0.44555518), 'losses/entropy_loss': np.float32(4.7683806), 'losses/policy_loss': np.float32(-1.4779755), 'metrics/kl_before': np.float32(1.01799436e-07), 'metrics/policy_loss_before': np.float32(0.27885225)}
+- SPS:  803.9512253752599
+Iteration 37, Global num of steps 8325000
+- Mean episodic return:  997.6822248315585
+- Computing update
+{'metrics/explained_variance': 0.976436577071464, 'losses/approx_kl': np.float32(0.068574466), 'losses/clip_fracs': np.float32(0.46450555), 'losses/entropy_loss': np.float32(4.7674227), 'losses/policy_loss': np.float32(-1.6944847), 'metrics/kl_before': np.float32(1.1052026e-07), 'metrics/policy_loss_before': np.float32(1.4047374)}
+- SPS:  811.0556416447198
+Iteration 38, Global num of steps 8550000
+- Mean episodic return:  997.8026406837574
+- Computing update
+{'metrics/explained_variance': 0.9742267856332056, 'losses/approx_kl': np.float32(0.06955778), 'losses/clip_fracs': np.float32(0.4614589), 'losses/entropy_loss': np.float32(4.67014), 'losses/policy_loss': np.float32(-1.5890299), 'metrics/kl_before': np.float32(1.1061033e-07), 'metrics/policy_loss_before': np.float32(0.1024309)}
+- SPS:  816.062178399553
+Iteration 39, Global num of steps 8775000
+- Mean episodic return:  1008.630297461688
+- Computing update
+{'metrics/explained_variance': 0.9785116910605055, 'losses/approx_kl': np.float32(0.06758579), 'losses/clip_fracs': np.float32(0.45828405), 'losses/entropy_loss': np.float32(4.6665335), 'losses/policy_loss': np.float32(-1.2793658), 'metrics/kl_before': np.float32(1.1986627e-07), 'metrics/policy_loss_before': np.float32(0.7803264)}
+- SPS:  826.239774329049
+Iteration 40, Global num of steps 9000000
+- Mean episodic return:  970.6690536429677
+- Computing update
+{'metrics/explained_variance': 0.981230876264123, 'losses/approx_kl': np.float32(0.07393225), 'losses/clip_fracs': np.float32(0.47354668), 'losses/entropy_loss': np.float32(4.783827), 'losses/policy_loss': np.float32(-1.3758237), 'metrics/kl_before': np.float32(1.2629297e-07), 'metrics/policy_loss_before': np.float32(0.95243263)}
+- SPS:  830.8533568865763
+Iteration 41, Global num of steps 9225000
+- Mean episodic return:  940.4572799628853
+- Computing update
+{'metrics/explained_variance': 0.9868532338849568, 'losses/approx_kl': np.float32(0.07266995), 'losses/clip_fracs': np.float32(0.46825853), 'losses/entropy_loss': np.float32(4.791742), 'losses/policy_loss': np.float32(-1.3580709), 'metrics/kl_before': np.float32(1.2576845e-07), 'metrics/policy_loss_before': np.float32(1.3089443)}
+- SPS:  838.3251981112304
+Iteration 42, Global num of steps 9450000
+- Mean episodic return:  930.74779328031
+- Computing update
+{'metrics/explained_variance': 0.9837950552482367, 'losses/approx_kl': np.float32(0.076269746), 'losses/clip_fracs': np.float32(0.47917998), 'losses/entropy_loss': np.float32(4.751636), 'losses/policy_loss': np.float32(-1.2945614), 'metrics/kl_before': np.float32(1.1840397e-07), 'metrics/policy_loss_before': np.float32(-0.30769756)}
+- SPS:  838.1684136951978
+Iteration 43, Global num of steps 9675000
+- Mean episodic return:  910.0645823414642
+- Computing update
+{'metrics/explained_variance': 0.9796895682241434, 'losses/approx_kl': np.float32(0.0758828), 'losses/clip_fracs': np.float32(0.47369778), 'losses/entropy_loss': np.float32(4.8535113), 'losses/policy_loss': np.float32(-1.3514347), 'metrics/kl_before': np.float32(1.2919108e-07), 'metrics/policy_loss_before': np.float32(2.4212124)}
+- SPS:  833.3986155784297
+Iteration 44, Global num of steps 9900000
+- Mean episodic return:  897.49904333523
+- Computing update
+{'metrics/explained_variance': 0.9818432910303042, 'losses/approx_kl': np.float32(0.0789275), 'losses/clip_fracs': np.float32(0.48211294), 'losses/entropy_loss': np.float32(4.9733377), 'losses/policy_loss': np.float32(-1.445831), 'metrics/kl_before': np.float32(1.3232761e-07), 'metrics/policy_loss_before': np.float32(1.3330554)}
+- SPS:  841.6164403738147
+Iteration 45, Global num of steps 10125000
+- Mean episodic return:  935.9965736029582
+- Computing update
+{'metrics/explained_variance': 0.9783696454713682, 'losses/approx_kl': np.float32(0.082992285), 'losses/clip_fracs': np.float32(0.48822743), 'losses/entropy_loss': np.float32(4.8529286), 'losses/policy_loss': np.float32(-1.6136309), 'metrics/kl_before': np.float32(1.3390117e-07), 'metrics/policy_loss_before': np.float32(0.41886824)}
+- SPS:  842.9990457314184
+Iteration 46, Global num of steps 10350000
+- Mean episodic return:  924.6206176937017
+- Computing update
+{'metrics/explained_variance': 0.9749167368421378, 'losses/approx_kl': np.float32(0.077332735), 'losses/clip_fracs': np.float32(0.47399408), 'losses/entropy_loss': np.float32(5.1277847), 'losses/policy_loss': np.float32(-1.4817004), 'metrics/kl_before': np.float32(1.3418197e-07), 'metrics/policy_loss_before': np.float32(0.736823)}
+- SPS:  843.8592138661962
+Iteration 47, Global num of steps 10575000
+- Mean episodic return:  903.4810695579552
+- Computing update
+{'metrics/explained_variance': 0.9832401128361888, 'losses/approx_kl': np.float32(0.07879141), 'losses/clip_fracs': np.float32(0.4775011), 'losses/entropy_loss': np.float32(5.0877366), 'losses/policy_loss': np.float32(-1.312646), 'metrics/kl_before': np.float32(1.2743737e-07), 'metrics/policy_loss_before': np.float32(-0.17497101)}
+- SPS:  851.4030849164254
+Iteration 48, Global num of steps 10800000
+- Mean episodic return:  922.9996541794172
+- Computing update
+{'metrics/explained_variance': 0.9805871666046577, 'losses/approx_kl': np.float32(0.0800013), 'losses/clip_fracs': np.float32(0.47615), 'losses/entropy_loss': np.float32(4.983977), 'losses/policy_loss': np.float32(-1.4114778), 'metrics/kl_before': np.float32(1.3074875e-07), 'metrics/policy_loss_before': np.float32(0.6853368)}
+- SPS:  854.1370782618867
+Iteration 49, Global num of steps 11025000
+- Mean episodic return:  872.8792555976323
+- Computing update
+{'metrics/explained_variance': 0.9674078739521568, 'losses/approx_kl': np.float32(0.09298541), 'losses/clip_fracs': np.float32(0.49269962), 'losses/entropy_loss': np.float32(4.9093003), 'losses/policy_loss': np.float32(-1.1298814), 'metrics/kl_before': np.float32(1.3949607e-07), 'metrics/policy_loss_before': np.float32(1.4132783)}
+- SPS:  858.4480361077622
+Iteration 50, Global num of steps 11250000
+- Mean episodic return:  905.710981269135
+- Computing update
+{'metrics/explained_variance': 0.9821346046130335, 'losses/approx_kl': np.float32(0.08354766), 'losses/clip_fracs': np.float32(0.48606855), 'losses/entropy_loss': np.float32(4.96283), 'losses/policy_loss': np.float32(-1.4687936), 'metrics/kl_before': np.float32(1.5275744e-07), 'metrics/policy_loss_before': np.float32(1.5657903)}
+- SPS:  862.967865072105
+Iteration 51, Global num of steps 11475000
+- Mean episodic return:  950.2044447499536
+- Computing update
+{'metrics/explained_variance': 0.9763423395107017, 'losses/approx_kl': np.float32(0.08899791), 'losses/clip_fracs': np.float32(0.49634817), 'losses/entropy_loss': np.float32(5.059605), 'losses/policy_loss': np.float32(-1.529709), 'metrics/kl_before': np.float32(1.4644199e-07), 'metrics/policy_loss_before': np.float32(0.022052247)}
+- SPS:  868.0466147198459
+Iteration 52, Global num of steps 11700000
+- Mean episodic return:  898.7517870279823
+- Computing update
+{'metrics/explained_variance': 0.9734683985922309, 'losses/approx_kl': np.float32(0.09211376), 'losses/clip_fracs': np.float32(0.50701815), 'losses/entropy_loss': np.float32(4.9383445), 'losses/policy_loss': np.float32(-1.560753), 'metrics/kl_before': np.float32(1.5003947e-07), 'metrics/policy_loss_before': np.float32(1.4079245)}
+- SPS:  876.1986351982165
+Iteration 53, Global num of steps 11925000
+- Mean episodic return:  904.9552908662864
+- Computing update
+{'metrics/explained_variance': 0.9813880014913827, 'losses/approx_kl': np.float32(0.083941124), 'losses/clip_fracs': np.float32(0.48556075), 'losses/entropy_loss': np.float32(4.8197255), 'losses/policy_loss': np.float32(-1.4568982), 'metrics/kl_before': np.float32(1.455466e-07), 'metrics/policy_loss_before': np.float32(0.9201726)}
+- SPS:  887.1009141359572
+Iteration 54, Global num of steps 12150000
+- Mean episodic return:  948.6548110894189
+- Computing update
+{'metrics/explained_variance': 0.9783580283278005, 'losses/approx_kl': np.float32(0.088616945), 'losses/clip_fracs': np.float32(0.4923748), 'losses/entropy_loss': np.float32(4.8833013), 'losses/policy_loss': np.float32(-1.5926574), 'metrics/kl_before': np.float32(1.4806854e-07), 'metrics/policy_loss_before': np.float32(1.4528348)}
+- SPS:  897.804577888211
+Iteration 55, Global num of steps 12375000
+- Mean episodic return:  943.3548873179996
+- Computing update
+{'metrics/explained_variance': 0.9765263995349293, 'losses/approx_kl': np.float32(0.088954896), 'losses/clip_fracs': np.float32(0.49571744), 'losses/entropy_loss': np.float32(4.8652854), 'losses/policy_loss': np.float32(-1.4406734), 'metrics/kl_before': np.float32(1.6363462e-07), 'metrics/policy_loss_before': np.float32(2.4625542)}
+- SPS:  908.5349225797122
+Iteration 56, Global num of steps 12600000
+- Mean episodic return:  933.4152212684577
+- Computing update
+{'metrics/explained_variance': 0.9787398160291348, 'losses/approx_kl': np.float32(0.08612355), 'losses/clip_fracs': np.float32(0.4915385), 'losses/entropy_loss': np.float32(4.6989317), 'losses/policy_loss': np.float32(-1.6528071), 'metrics/kl_before': np.float32(1.8639035e-07), 'metrics/policy_loss_before': np.float32(1.0268712)}
+- SPS:  919.343222089292
+Iteration 57, Global num of steps 12825000
+- Mean episodic return:  954.2041215184114
+- Computing update
+{'metrics/explained_variance': 0.9813855817128885, 'losses/approx_kl': np.float32(0.09151899), 'losses/clip_fracs': np.float32(0.5026996), 'losses/entropy_loss': np.float32(4.61698), 'losses/policy_loss': np.float32(-1.2327287), 'metrics/kl_before': np.float32(1.7087724e-07), 'metrics/policy_loss_before': np.float32(1.461518)}
+- SPS:  929.7942694253395
+Iteration 58, Global num of steps 13050000
+- Mean episodic return:  935.8396576615529
+- Computing update
+{'metrics/explained_variance': 0.981066432445822, 'losses/approx_kl': np.float32(0.10151625), 'losses/clip_fracs': np.float32(0.51305187), 'losses/entropy_loss': np.float32(4.7117004), 'losses/policy_loss': np.float32(-1.3441024), 'metrics/kl_before': np.float32(1.6753938e-07), 'metrics/policy_loss_before': np.float32(1.6922767)}
+- SPS:  940.1974315551013
+Iteration 59, Global num of steps 13275000
+- Mean episodic return:  974.6411361976105
+- Computing update
+{'metrics/explained_variance': 0.9807643165082714, 'losses/approx_kl': np.float32(0.09549077), 'losses/clip_fracs': np.float32(0.5098726), 'losses/entropy_loss': np.float32(4.5550017), 'losses/policy_loss': np.float32(-1.4734313), 'metrics/kl_before': np.float32(1.9188987e-07), 'metrics/policy_loss_before': np.float32(2.1390958)}
+- SPS:  950.743611245914
+Iteration 60, Global num of steps 13500000
+- Mean episodic return:  971.5189591511278
+- Computing update
+{'metrics/explained_variance': 0.9804853712018706, 'losses/approx_kl': np.float32(0.09808608), 'losses/clip_fracs': np.float32(0.5122893), 'losses/entropy_loss': np.float32(4.726908), 'losses/policy_loss': np.float32(-1.3124219), 'metrics/kl_before': np.float32(1.8312666e-07), 'metrics/policy_loss_before': np.float32(0.8889979)}
+- SPS:  961.4661868529417
+Iteration 61, Global num of steps 13725000
+- Mean episodic return:  925.6585232305496
+- Computing update
+{'metrics/explained_variance': 0.983377734462121, 'losses/approx_kl': np.float32(0.10427452), 'losses/clip_fracs': np.float32(0.51856405), 'losses/entropy_loss': np.float32(4.9201984), 'losses/policy_loss': np.float32(-1.318187), 'metrics/kl_before': np.float32(1.6528236e-07), 'metrics/policy_loss_before': np.float32(0.94292283)}
+- SPS:  971.8837824898445
+Iteration 62, Global num of steps 13950000
+- Mean episodic return:  955.9637417669077
+- Computing update
+{'metrics/explained_variance': 0.9801938044294973, 'losses/approx_kl': np.float32(0.10247648), 'losses/clip_fracs': np.float32(0.5157885), 'losses/entropy_loss': np.float32(4.798648), 'losses/policy_loss': np.float32(-1.4561963), 'metrics/kl_before': np.float32(1.9918548e-07), 'metrics/policy_loss_before': np.float32(0.61888784)}
+- SPS:  982.0861760761576
+Iteration 63, Global num of steps 14175000
+- Mean episodic return:  915.2785249872084
+- Computing update
+{'metrics/explained_variance': 0.9756014792522694, 'losses/approx_kl': np.float32(0.11113233), 'losses/clip_fracs': np.float32(0.52896744), 'losses/entropy_loss': np.float32(4.6812043), 'losses/policy_loss': np.float32(-1.2782923), 'metrics/kl_before': np.float32(2.0051003e-07), 'metrics/policy_loss_before': np.float32(0.7830131)}
+- SPS:  992.1199144290943
+Iteration 64, Global num of steps 14400000
+- Mean episodic return:  932.2177094174172
+- Computing update
+{'metrics/explained_variance': 0.9802375963758981, 'losses/approx_kl': np.float32(0.10155184), 'losses/clip_fracs': np.float32(0.5151126), 'losses/entropy_loss': np.float32(4.5713987), 'losses/policy_loss': np.float32(-1.6334237), 'metrics/kl_before': np.float32(2.0005439e-07), 'metrics/policy_loss_before': np.float32(0.5039218)}
+- SPS:  1001.9889462909791
+Iteration 65, Global num of steps 14625000
+- Mean episodic return:  938.7159555062115
+- Computing update
+{'metrics/explained_variance': 0.985979314212525, 'losses/approx_kl': np.float32(0.11145474), 'losses/clip_fracs': np.float32(0.5289352), 'losses/entropy_loss': np.float32(4.7520294), 'losses/policy_loss': np.float32(-0.98144394), 'metrics/kl_before': np.float32(1.9479327e-07), 'metrics/policy_loss_before': np.float32(0.41010338)}
+- SPS:  1011.7724144458904
+Iteration 66, Global num of steps 14850000
+- Mean episodic return:  877.3887114252951
+- Computing update
+{'metrics/explained_variance': 0.9809071225895674, 'losses/approx_kl': np.float32(0.1070988), 'losses/clip_fracs': np.float32(0.52481925), 'losses/entropy_loss': np.float32(4.7760816), 'losses/policy_loss': np.float32(-1.2788495), 'metrics/kl_before': np.float32(2.1428002e-07), 'metrics/policy_loss_before': np.float32(1.3385469)}
+- SPS:  1021.4131917138911
+Iteration 67, Global num of steps 15075000
+- Mean episodic return:  893.2975281408271
+- Computing update
+{'metrics/explained_variance': 0.985246933451076, 'losses/approx_kl': np.float32(0.1092327), 'losses/clip_fracs': np.float32(0.5253785), 'losses/entropy_loss': np.float32(4.873709), 'losses/policy_loss': np.float32(-1.2626892), 'metrics/kl_before': np.float32(2.0472208e-07), 'metrics/policy_loss_before': np.float32(0.48118964)}
+- SPS:  1030.8288962151196
+Iteration 68, Global num of steps 15300000
+- Mean episodic return:  928.8633100380982
+- Computing update
+{'metrics/explained_variance': 0.9766302983000337, 'losses/approx_kl': np.float32(0.11023546), 'losses/clip_fracs': np.float32(0.5262837), 'losses/entropy_loss': np.float32(4.782165), 'losses/policy_loss': np.float32(-1.5571326), 'metrics/kl_before': np.float32(1.8954808e-07), 'metrics/policy_loss_before': np.float32(1.7382134)}
+- SPS:  1040.1876815985845
+Iteration 69, Global num of steps 15525000
+- Mean episodic return:  1000.211315588077
+- Computing update
+{'metrics/explained_variance': 0.975173743344575, 'losses/approx_kl': np.float32(0.110908985), 'losses/clip_fracs': np.float32(0.52525187), 'losses/entropy_loss': np.float32(4.8675857), 'losses/policy_loss': np.float32(-1.5769646), 'metrics/kl_before': np.float32(1.9747947e-07), 'metrics/policy_loss_before': np.float32(2.659246)}
+- SPS:  1049.3949990088959
+Iteration 70, Global num of steps 15750000
+WARNING: Nan, Inf or huge value in QACC at DOF 9. The simulation is unstable. Time = 4.5200.
+
+- Mean episodic return:  1023.5334115163377
+- Computing update
+{'metrics/explained_variance': 0.9800183105971563, 'losses/approx_kl': np.float32(0.114948645), 'losses/clip_fracs': np.float32(0.5264056), 'losses/entropy_loss': np.float32(5.1462154), 'losses/policy_loss': np.float32(-1.2093298), 'metrics/kl_before': np.float32(2.0014446e-07), 'metrics/policy_loss_before': np.float32(2.6315348)}
+- SPS:  1058.590569188563
+Iteration 71, Global num of steps 15975000
+- Mean episodic return:  962.9369348222677
+- Computing update
+{'metrics/explained_variance': 0.979004092980173, 'losses/approx_kl': np.float32(0.113994695), 'losses/clip_fracs': np.float32(0.52275443), 'losses/entropy_loss': np.float32(5.329494), 'losses/policy_loss': np.float32(-1.3905652), 'metrics/kl_before': np.float32(1.9983716e-07), 'metrics/policy_loss_before': np.float32(0.3846361)}
+- SPS:  1068.6362598575147
+Iteration 72, Global num of steps 16200000
+- Mean episodic return:  960.50868956773
+- Computing update
+{'metrics/explained_variance': 0.9810779016009147, 'losses/approx_kl': np.float32(0.10842956), 'losses/clip_fracs': np.float32(0.5154026), 'losses/entropy_loss': np.float32(5.172041), 'losses/policy_loss': np.float32(-1.3738502), 'metrics/kl_before': np.float32(1.9709269e-07), 'metrics/policy_loss_before': np.float32(0.8176751)}
+- SPS:  1079.0585112028646
+Iteration 73, Global num of steps 16425000
+- Mean episodic return:  969.2751599123039
+- Computing update
+{'metrics/explained_variance': 0.9798760448070384, 'losses/approx_kl': np.float32(0.11212777), 'losses/clip_fracs': np.float32(0.5202893), 'losses/entropy_loss': np.float32(5.1178956), 'losses/policy_loss': np.float32(-1.2342068), 'metrics/kl_before': np.float32(2.3338e-07), 'metrics/policy_loss_before': np.float32(0.50939626)}
+- SPS:  1089.5108943762082
+Iteration 74, Global num of steps 16650000
+- Mean episodic return:  979.6354710036438
+- Computing update
+{'metrics/explained_variance': 0.9782898281852154, 'losses/approx_kl': np.float32(0.11301604), 'losses/clip_fracs': np.float32(0.5231837), 'losses/entropy_loss': np.float32(5.0194345), 'losses/policy_loss': np.float32(-1.6204886), 'metrics/kl_before': np.float32(2.2996267e-07), 'metrics/policy_loss_before': np.float32(1.2101499)}
+- SPS:  1099.9100383086259
+Iteration 75, Global num of steps 16875000
+- Mean episodic return:  956.3087755721438
+- Computing update
+{'metrics/explained_variance': 0.9795300513254164, 'losses/approx_kl': np.float32(0.11833388), 'losses/clip_fracs': np.float32(0.5292963), 'losses/entropy_loss': np.float32(5.100692), 'losses/policy_loss': np.float32(-1.0461773), 'metrics/kl_before': np.float32(2.1501647e-07), 'metrics/policy_loss_before': np.float32(-0.3005214)}
+- SPS:  1110.0957585808453
+Iteration 76, Global num of steps 17100000
+- Mean episodic return:  929.3051470764408
+- Computing update
+{'metrics/explained_variance': 0.9825285207224816, 'losses/approx_kl': np.float32(0.110014476), 'losses/clip_fracs': np.float32(0.51833075), 'losses/entropy_loss': np.float32(4.9594755), 'losses/policy_loss': np.float32(-1.2656906), 'metrics/kl_before': np.float32(2.3850336e-07), 'metrics/policy_loss_before': np.float32(1.3104626)}
+- SPS:  1120.163519764592
+Iteration 77, Global num of steps 17325000
+- Mean episodic return:  963.1472660508283
+- Computing update
+{'metrics/explained_variance': 0.9819834355559937, 'losses/approx_kl': np.float32(0.114441425), 'losses/clip_fracs': np.float32(0.5228282), 'losses/entropy_loss': np.float32(5.0735464), 'losses/policy_loss': np.float32(-1.39571), 'metrics/kl_before': np.float32(2.3373498e-07), 'metrics/policy_loss_before': np.float32(3.120007)}
+- SPS:  1129.664518541422
+Iteration 78, Global num of steps 17550000
+- Mean episodic return:  948.3369111345754
+- Computing update
+{'metrics/explained_variance': 0.9816833634179281, 'losses/approx_kl': np.float32(0.116024524), 'losses/clip_fracs': np.float32(0.5227741), 'losses/entropy_loss': np.float32(5.020044), 'losses/policy_loss': np.float32(-1.3587593), 'metrics/kl_before': np.float32(2.237108e-07), 'metrics/policy_loss_before': np.float32(1.4639926)}
+- SPS:  1139.2151518079124
+Iteration 79, Global num of steps 17775000
+- Mean episodic return:  943.4034624162475
+- Computing update
+{'metrics/explained_variance': 0.9817860822880903, 'losses/approx_kl': np.float32(0.11236809), 'losses/clip_fracs': np.float32(0.51864666), 'losses/entropy_loss': np.float32(4.991614), 'losses/policy_loss': np.float32(-1.3873118), 'metrics/kl_before': np.float32(2.6217037e-07), 'metrics/policy_loss_before': np.float32(-0.56434387)}
+- SPS:  1148.80969584081
+Iteration 80, Global num of steps 18000000
+- Mean episodic return:  1013.8012679836188
+- Computing update
+{'metrics/explained_variance': 0.9840022879734882, 'losses/approx_kl': np.float32(0.11323587), 'losses/clip_fracs': np.float32(0.5222037), 'losses/entropy_loss': np.float32(4.8063703), 'losses/policy_loss': np.float32(-1.2652919), 'metrics/kl_before': np.float32(2.6203261e-07), 'metrics/policy_loss_before': np.float32(0.93153006)}
+- SPS:  1158.4243718908435
+Iteration 81, Global num of steps 18225000
+- Mean episodic return:  1044.5199310252347
+- Computing update
+{'metrics/explained_variance': 0.9825886079708864, 'losses/approx_kl': np.float32(0.11889841), 'losses/clip_fracs': np.float32(0.5283378), 'losses/entropy_loss': np.float32(4.7433057), 'losses/policy_loss': np.float32(-1.3279523), 'metrics/kl_before': np.float32(2.5696755e-07), 'metrics/policy_loss_before': np.float32(1.4786853)}
+- SPS:  1167.9747699957934
+Iteration 82, Global num of steps 18450000
+- Mean episodic return:  1000.4564225226284
+- Computing update
+{'metrics/explained_variance': 0.9789887103405165, 'losses/approx_kl': np.float32(0.12375155), 'losses/clip_fracs': np.float32(0.5386237), 'losses/entropy_loss': np.float32(4.8859096), 'losses/policy_loss': np.float32(-1.2743396), 'metrics/kl_before': np.float32(2.4703874e-07), 'metrics/policy_loss_before': np.float32(2.21509)}
+- SPS:  1177.4676937512563
+Iteration 83, Global num of steps 18675000
+- Mean episodic return:  945.6743960476258
+- Computing update
+{'metrics/explained_variance': 0.9817531887800803, 'losses/approx_kl': np.float32(0.12931193), 'losses/clip_fracs': np.float32(0.5449448), 'losses/entropy_loss': np.float32(4.7213264), 'losses/policy_loss': np.float32(-1.1571349), 'metrics/kl_before': np.float32(2.6430556e-07), 'metrics/policy_loss_before': np.float32(1.388892)}
+- SPS:  1186.6493287775158
+Iteration 84, Global num of steps 18900000
+- Mean episodic return:  920.5131330564111
+- Computing update
+{'metrics/explained_variance': 0.9815984390262578, 'losses/approx_kl': np.float32(0.12742043), 'losses/clip_fracs': np.float32(0.5433578), 'losses/entropy_loss': np.float32(4.8076396), 'losses/policy_loss': np.float32(-1.063967), 'metrics/kl_before': np.float32(2.459685e-07), 'metrics/policy_loss_before': np.float32(2.5348346)}
+- SPS:  1195.7043489675048
+Iteration 85, Global num of steps 19125000
+- Mean episodic return:  973.0369236941315
+- Computing update
+{'metrics/explained_variance': 0.9818275034750055, 'losses/approx_kl': np.float32(0.12554501), 'losses/clip_fracs': np.float32(0.5428789), 'losses/entropy_loss': np.float32(4.629045), 'losses/policy_loss': np.float32(-1.3478414), 'metrics/kl_before': np.float32(2.6897325e-07), 'metrics/policy_loss_before': np.float32(1.7358317)}
+- SPS:  1204.6788677564384
+Iteration 86, Global num of steps 19350000
+- Mean episodic return:  1037.1977659049655
+- Computing update
+{'metrics/explained_variance': 0.9819712333715919, 'losses/approx_kl': np.float32(0.121236056), 'losses/clip_fracs': np.float32(0.53753334), 'losses/entropy_loss': np.float32(4.4458222), 'losses/policy_loss': np.float32(-1.374392), 'metrics/kl_before': np.float32(2.7221574e-07), 'metrics/policy_loss_before': np.float32(1.1970363)}
+- SPS:  1213.6986015133393
+Iteration 87, Global num of steps 19575000
+- Mean episodic return:  1009.1968719669558
+- Computing update
+{'metrics/explained_variance': 0.9824228330978017, 'losses/approx_kl': np.float32(0.12706491), 'losses/clip_fracs': np.float32(0.54805887), 'losses/entropy_loss': np.float32(4.5300984), 'losses/policy_loss': np.float32(-1.3373303), 'metrics/kl_before': np.float32(2.7956432e-07), 'metrics/policy_loss_before': np.float32(2.627167)}
+- SPS:  1222.9966223737404
+Iteration 88, Global num of steps 19800000
+- Mean episodic return:  1018.8488739503084
+- Computing update
+{'metrics/explained_variance': 0.9808220692675422, 'losses/approx_kl': np.float32(0.12893549), 'losses/clip_fracs': np.float32(0.5462478), 'losses/entropy_loss': np.float32(4.558549), 'losses/policy_loss': np.float32(-1.4310402), 'metrics/kl_before': np.float32(2.937158e-07), 'metrics/policy_loss_before': np.float32(0.2915609)}
+- SPS:  1232.295900447843
+Iteration 89, Global num of steps 20025000
+- Mean episodic return:  1045.3716157174176
+- Computing update
+{'metrics/explained_variance': 0.978958376644825, 'losses/approx_kl': np.float32(0.13493474), 'losses/clip_fracs': np.float32(0.55338556), 'losses/entropy_loss': np.float32(4.614941), 'losses/policy_loss': np.float32(-1.3568496), 'metrics/kl_before': np.float32(2.7899213e-07), 'metrics/policy_loss_before': np.float32(1.4159359)}
+- SPS:  1241.4788986559179
+Iteration 90, Global num of steps 20250000
+- Mean episodic return:  1017.010829989871
+- Computing update
+{'metrics/explained_variance': 0.9811533182415821, 'losses/approx_kl': np.float32(0.12875043), 'losses/clip_fracs': np.float32(0.540836), 'losses/entropy_loss': np.float32(4.6743836), 'losses/policy_loss': np.float32(-1.3480102), 'metrics/kl_before': np.float32(2.7951134e-07), 'metrics/policy_loss_before': np.float32(1.6095659)}
+- SPS:  1250.483064679627
+Iteration 91, Global num of steps 20475000
+- Mean episodic return:  1001.8570793979202
+- Computing update
+{'metrics/explained_variance': 0.9800515177257438, 'losses/approx_kl': np.float32(0.13568176), 'losses/clip_fracs': np.float32(0.54748666), 'losses/entropy_loss': np.float32(4.933002), 'losses/policy_loss': np.float32(-1.2488252), 'metrics/kl_before': np.float32(2.9871728e-07), 'metrics/policy_loss_before': np.float32(1.2181745)}
+- SPS:  1259.377877036074
+Iteration 92, Global num of steps 20700000
+- Mean episodic return:  1010.1781829113081
+- Computing update
+{'metrics/explained_variance': 0.9817896708813612, 'losses/approx_kl': np.float32(0.12072976), 'losses/clip_fracs': np.float32(0.5251085), 'losses/entropy_loss': np.float32(4.950436), 'losses/policy_loss': np.float32(-1.4503087), 'metrics/kl_before': np.float32(2.9030377e-07), 'metrics/policy_loss_before': np.float32(0.7169725)}
+- SPS:  1268.1832121695506
+Iteration 93, Global num of steps 20925000
+- Mean episodic return:  1077.594104370414
+- Computing update
+{'metrics/explained_variance': 0.9804689922604491, 'losses/approx_kl': np.float32(0.12666583), 'losses/clip_fracs': np.float32(0.5377711), 'losses/entropy_loss': np.float32(4.9155164), 'losses/policy_loss': np.float32(-1.4096376), 'metrics/kl_before': np.float32(2.776305e-07), 'metrics/policy_loss_before': np.float32(1.2417113)}
+- SPS:  1276.8866819667035
+Iteration 94, Global num of steps 21150000
+- Mean episodic return:  1061.8235927019753
+- Computing update
+{'metrics/explained_variance': 0.9813970099247616, 'losses/approx_kl': np.float32(0.13309078), 'losses/clip_fracs': np.float32(0.54202664), 'losses/entropy_loss': np.float32(4.927368), 'losses/policy_loss': np.float32(-1.3611147), 'metrics/kl_before': np.float32(2.6728313e-07), 'metrics/policy_loss_before': np.float32(1.8144441)}
+- SPS:  1285.5372179879869
+Iteration 95, Global num of steps 21375000
+- Mean episodic return:  1026.1455427875114
+- Computing update
+{'metrics/explained_variance': 0.9793540786057106, 'losses/approx_kl': np.float32(0.12837814), 'losses/clip_fracs': np.float32(0.52500707), 'losses/entropy_loss': np.float32(5.1589737), 'losses/policy_loss': np.float32(-1.348608), 'metrics/kl_before': np.float32(2.5721656e-07), 'metrics/policy_loss_before': np.float32(3.7133555)}
+- SPS:  1294.2160822904207
+Iteration 96, Global num of steps 21600000
+- Mean episodic return:  1001.8852782745848
+- Computing update
+{'metrics/explained_variance': 0.9789384035192432, 'losses/approx_kl': np.float32(0.13268921), 'losses/clip_fracs': np.float32(0.5327415), 'losses/entropy_loss': np.float32(5.324704), 'losses/policy_loss': np.float32(-1.514859), 'metrics/kl_before': np.float32(2.639082e-07), 'metrics/policy_loss_before': np.float32(1.6803712)}
+- SPS:  1302.722935438524
+Iteration 97, Global num of steps 21825000
+- Mean episodic return:  968.212174287355
+- Computing update
+{'metrics/explained_variance': 0.9795207789728434, 'losses/approx_kl': np.float32(0.13035147), 'losses/clip_fracs': np.float32(0.52110744), 'losses/entropy_loss': np.float32(5.4944367), 'losses/policy_loss': np.float32(-1.3176779), 'metrics/kl_before': np.float32(2.5011698e-07), 'metrics/policy_loss_before': np.float32(0.7214052)}
+- SPS:  1311.3191218980658
+Iteration 98, Global num of steps 22050000
+- Mean episodic return:  950.6410102111782
+- Computing update
+{'metrics/explained_variance': 0.9732194619896021, 'losses/approx_kl': np.float32(0.13971803), 'losses/clip_fracs': np.float32(0.5210415), 'losses/entropy_loss': np.float32(5.832544), 'losses/policy_loss': np.float32(-1.3324798), 'metrics/kl_before': np.float32(2.3244222e-07), 'metrics/policy_loss_before': np.float32(0.8602698)}
+- SPS:  1319.8737255047931
+Iteration 99, Global num of steps 22275000
+- Mean episodic return:  949.0163216380472
+- Computing update
+{'metrics/explained_variance': 0.9789483909073177, 'losses/approx_kl': np.float32(0.11588779), 'losses/clip_fracs': np.float32(0.49829334), 'losses/entropy_loss': np.float32(5.6861663), 'losses/policy_loss': np.float32(-1.3517011), 'metrics/kl_before': np.float32(2.4413532e-07), 'metrics/policy_loss_before': np.float32(1.7568979)}
+- SPS:  1328.4059246620277
+Iteration 100, Global num of steps 22500000
+- Mean episodic return:  957.7592881470717
+- Computing update
+- Evaluating on the test set...
+per-goal evaluation: {"eval": 0, "per_goal_own": 0.022222222222222223, "per_goal_repeat": 0.2874074074074074, "met_in_adaptation": 0.28444444444444444, "original_count": 0.09333333333333334, "goals": 225, "seconds": 451.1}
+Mean evaluation success rate: 0.0222 return: 0.0000
+{'metrics/explained_variance': 0.9781195096552335, 'losses/approx_kl': np.float32(0.12669836), 'losses/clip_fracs': np.float32(0.5101293), 'losses/entropy_loss': np.float32(5.6215854), 'losses/policy_loss': np.float32(-1.5209041), 'metrics/kl_before': np.float32(2.59161e-07), 'metrics/policy_loss_before': np.float32(0.8141197)}
+- SPS:  1302.045338816486
+Iteration 101, Global num of steps 22725000
+- Mean episodic return:  937.6201602064616
+- Computing update
+{'metrics/explained_variance': 0.9784663889123996, 'losses/approx_kl': np.float32(0.13165182), 'losses/clip_fracs': np.float32(0.5202048), 'losses/entropy_loss': np.float32(5.5446806), 'losses/policy_loss': np.float32(-1.2744651), 'metrics/kl_before': np.float32(2.5989215e-07), 'metrics/policy_loss_before': np.float32(3.5681546)}
+- SPS:  1311.1966383153074
+wandb:                                                                                
+wandb: 
+wandb: Run history:
+wandb:                         charts/SPS ▁▂▂▂▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▄▄▄▅▅▅▆▆▆▆▆▇▇▇▇████
+wandb: charts/bin-picking-v3_success_rate ▁
+wandb:   charts/box-close-v3_success_rate ▁
+wandb:   charts/door-lock-v3_success_rate ▁
+wandb: charts/door-unlock-v3_success_rate ▁
+wandb: charts/hand-insert-v3_success_rate ▁
+wandb:       charts/mean_episodic_returns ▁▃▅▆▆▇▆▆▇▇█▇▇█▆█▇▇▇▇▇▇▇▇▇▇▇█▇▇▇▇█▇▇████▇
+wandb:      charts/mean_evaluation_return ▁
+wandb:           charts/mean_success_rate ▁
+wandb:                data/advantages_max ▂▄▂▂▁▂▂▂▁▂▂▂▂▃▄▂▂▃▃▃▁▅▂▂▃▁▂▃█▂▃▂▂▂▅▃▂▂▂▂
+wandb:               data/advantages_mean ▁▁▁▁▄▄▃▃▂▄▇▆▆▅▇▆▄▆▅▇▂▅▇▇▅▅▅▇▆▃█▃▆▆▆▄▆▆▅▄
+wandb:                data/advantages_min ▇▇▇▆▇▇▇▇▆▄▇▇▄▁▇▇▂▆▇▆▄▇▇▇▂█▅▇▃▆▂▄▇▇▇▆▇▅▁▇
+wandb:                data/advantages_std ▁▁▃▅▄▆▆▆▆▆▆▇█▆▆▇▆▇▇▇▇▆▆▆▇▇▇▇▆▆▆▆▇▇▇▆▇▇█▇
+wandb:                data/approx_entropy ██▇▇▇▆▆▆▅▅▅▄▅▄▃▃▃▄▅▄▂▁▂▃▂▂▃▃▃▆▄▃▂▂▃▁▁▆▇▇
+wandb:                   data/returns_max ▃▂▃▂█▃▂▃▂▂▃▃▂▃▂▃▃▂▂▃▃▃▂▁▁▃▁▃▂▃▄▄▃▂▂▃▃▂▂▂
+wandb:                  data/returns_mean ▁▂▃▄▄▆▅▇▆▇▇▇▇▆▆▆▆▆▆▆▆▆▆▆▇▆▆▆▇▇▆▇▇▇██▇▇▆▆
+wandb:                   data/returns_min █▇▆▇▆▃▆█▅▇▇▇▄▅▅▅▅▇▆▇▅▇▁▇▇▆▆▇▇▅▇▇▆▆▇▂▆▅▆▅
+wandb:                   data/returns_std ▁▅▆▆▆▆▇▆█▇▇▆▇▆█▇▇▇▇▇▇▇▇▇▇▇▇▇█▇▇██▇██▇▇▇▇
+wandb:                   data/rewards_max ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:                  data/rewards_mean ▁▂▃▄▅▆▆▆▅▆▇█▇▆▆█▆▇▇▇▆▇▆▇▆▇▆▇▇▇▇▇▇▇█▇█▇▇▇
+wandb:                   data/rewards_min ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:                   data/rewards_std ▁▄▅▆▄▆▇▇▇▆▇▇█▇▆▇▇▇▆▆▇▇▇▇▇▇▇▆▇▇▇█▇▇▇▇█▇▇▇
+wandb:                data/rnn_states_max ▁▇██████████████████████████████████████
+wandb:               data/rnn_states_mean ▁▇█▇▇▇▇██▆▇▇▆▆▇▆▅▆▅▄▅▄▅▄▆▅▅▅▄▄▃▄▄▅▅▅▅▅▅▅
+wandb:                data/rnn_states_min █▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb:                data/rnn_states_std ▁▁▂▃▃▅▅▅▆▆▆▆▆▇▇▇▇▇▇▇▇▇▇█████████████████
+wandb:                    data/values_max ▂▂▁█▂▅▂▁▂▂█▆▃▂▂▄▂▂▃▂▁▂▁▂▂▄▂▄▅▃▂▁█▂▂▂▃▃▁▃
+wandb:                   data/values_mean ▁▂▃▅▅▆▆▇▆▇▆▆█▇▇▇▆▇▆▇▇▇▇▆█▇▇▆█▇▇▇██▇▇█▇█▇
+wandb:                    data/values_min ▆█▅▇█▆▇▆▆▇▇▄▆▇▅▂▄▆█▁▇▇▅▆▄▂█▄▅▄▄▄▄▇▇▂▁▅▄▃
+wandb:                    data/values_std ▁▂▂▃▄▅▅▆▄▆▅█▆▇▆▅▄▅▅▅▅▅▅▅▆▅▄▅▅▆▇▆▆▆▇▆▆▅▅▅
+wandb:                   losses/approx_kl ▂▁▁▁▁▂▂▂▂▂▂▃▃▃▃▃▄▄▄▄▄▅▅▅▅▅▅▅▆▆▆▇▇▇▇▇▇▇█▇
+wandb:                  losses/clip_fracs ▃▁▂▂▃▄▅▅▅▆▆▆▆▆▇▇▇▇▇▇▇▇▇▇▇██████████████▇
+wandb:                losses/entropy_loss ████▇▆▆▆▆▅▅▅▅▅▅▃▃▃▃▃▃▃▅▄▄▂▂▃▂▃▃▅▅▅▃▂▁▂▄▇
+wandb:                 losses/policy_loss ██▇▇▆▅▅▄▃▄▃▃▂▃▂▄▂▃▁▃▃▂▃▃▂▂▂▃▃▃▂▂▂▃▃▃▃▂▃▃
+wandb:         metrics/explained_variance █▇▄▁▄▆▅▆▅▅▆▅▃▃▃▅▄▅▇▆▅▄▅▃▁▄▇▂▄▅▅▆▄▅▄▄▄▄▁▃
+wandb:                  metrics/kl_before ▁▁▁▁▁▂▂▂▃▃▃▃▃▃▄▄▄▄▄▄▄▅▆▅▅▆▆▆▆▆▇▇█████▇▇▇
+wandb:         metrics/policy_loss_before ▃▂▁▄▁▂▅▇▄▄▅▄▁▃▅▅▆▂▃▄▄▁▃▅▃▄▅▆▂▅▇▃█▆▄▄▄▅▃▃
+wandb:                nn/policy_grad_norm ▂▁▁▂▂▂▃▄▃▄▅▅▆▅▅▇▇▇▆▅▆▆▇▇▇▇█▆▇▆▇▇▇▇▇███▇▇
+wandb:               nn/policy_param_norm ▁▁▁▂▂▃▃▃▃▄▄▄▄▅▅▅▅▅▆▆▆▆▆▆▆▇▇▇▇▇▇▇▇▇▇█████
+wandb: 
+wandb: Run summary:
+wandb:                         charts/SPS 1311.19664
+wandb: charts/bin-picking-v3_success_rate 0
+wandb:   charts/box-close-v3_success_rate 0.02222
+wandb:   charts/door-lock-v3_success_rate 0.06667
+wandb: charts/door-unlock-v3_success_rate 0.02222
+wandb: charts/hand-insert-v3_success_rate 0
+wandb:       charts/mean_episodic_returns 937.62016
+wandb:      charts/mean_evaluation_return 0
+wandb:           charts/mean_success_rate 0.02222
+wandb:                data/advantages_max 655.45306
+wandb:               data/advantages_mean 0.35711
+wandb:                data/advantages_min -609.05469
+wandb:                data/advantages_std 35.95247
+wandb:                data/approx_entropy 5.50561
+wandb:                   data/returns_max 1153.24951
+wandb:                  data/returns_mean 187.29082
+wandb:                   data/returns_min -184.78911
+wandb:                   data/returns_std 245.00238
+wandb:                   data/rewards_max 10
+wandb:                  data/rewards_mean 1.86798
+wandb:                   data/rewards_min 0
+wandb:                   data/rewards_std 2.86329
+wandb:                data/rnn_states_max 1
+wandb:               data/rnn_states_mean -0.01239
+wandb:                data/rnn_states_min -1
+wandb:                data/rnn_states_std 0.76926
+wandb:                    data/values_max 1392.42273
+wandb:                   data/values_mean 186.93369
+wandb:                    data/values_min -549.47565
+wandb:                    data/values_std 243.95944
+wandb:                   losses/approx_kl 0.13165
+wandb:                  losses/clip_fracs 0.5202
+wandb:                losses/entropy_loss 5.54468
+wandb:                 losses/policy_loss -1.27447
+wandb:         metrics/explained_variance 0.97847
+wandb:                  metrics/kl_before 0.0
+wandb:         metrics/policy_loss_before 3.56815
+wandb:                nn/policy_grad_norm 17.93504
+wandb:               nn/policy_param_norm 83.24681
+wandb: 
+wandb: 🚀 View run ml45_rl2 at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1/runs/1793105729_ml45_rl2_3
+wandb: ⭐️ View project at: https://wandb.ai/dchun4748-taejae-university/igen-emergent-step1
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: /root/igen_q/Step 1/results/baselines_fair/rl2_s3/ml45_rl2_3/wandb/run-20261027_125530-1793105729_ml45_rl2_3/logs

@@ -1,0 +1,6 @@
+17:44:29 P with MU_TURN=0 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 MU_GRIP_RECRUIT=1 CW_STEP_LOG=2  (tag PRCX), seeds 0 2, 2 at once
+17:44:29 started test_PRCX_picking_s0
+17:44:29 started test_PRCX_picking_s2
+18:00:28 test_PRCX_picking_s0 done
+18:07:22 test_PRCX_picking_s2 done
+18:07:22 all done

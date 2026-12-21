@@ -1,0 +1,22 @@
+20:57:25 P with MU_TURN=0 CW_LOCK_FROM=300 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 MU_LEND_FLOOR=0 MU_EFFORT=0.5 MU_GRIP_MEMORY=1 --lockbox --H 150 (tag PFRL), seeds 0 1 2 3 4, 5 at once
+20:57:25 started test_PFRL_pushing_s0
+20:57:25 started test_PFRL_pushing_s1
+20:57:25 started test_PFRL_pushing_s2
+20:57:25 started test_PFRL_pushing_s3
+20:57:25 started test_PFRL_pushing_s4
+21:10:26 test_PFRL_pushing_s4 done
+21:10:26 started test_PFRL_picking_s0
+21:11:59 test_PFRL_pushing_s2 done
+21:11:59 started test_PFRL_picking_s1
+21:12:42 test_PFRL_pushing_s1 done
+21:12:42 started test_PFRL_picking_s2
+21:16:38 test_PFRL_pushing_s3 done
+21:16:38 started test_PFRL_picking_s3
+21:17:32 test_PFRL_pushing_s0 done
+21:17:32 started test_PFRL_picking_s4
+21:29:24 test_PFRL_picking_s1 done
+21:30:35 test_PFRL_picking_s0 done
+21:35:00 test_PFRL_picking_s4 done
+21:36:10 test_PFRL_picking_s2 done
+21:41:00 test_PFRL_picking_s3 done
+21:41:00 all done

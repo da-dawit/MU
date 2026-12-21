@@ -12225,3 +12225,1096 @@ the same light grips at 0.75–1.5 cm, each life's own models; `results/box_f/cw
   records every step of thousands of real lifts and carries), so imagination can predict holding. Checked here first
   (the imagined lift must reach the goal for grips that do), then practised and tested on every benchmark (ADR-E82).
   Felt physics (ADR-E85) builds on a model that can lift at all.
+
+### 5.281 Pre-registered: MU learns what holding is by playing at it (grasping play) (2026-11-02, on the Mac; written before the run)
+
+**Why** (OBS 5.280): MU's world models learned from play's babble. Its grasp reflex closes all three fingertips about a
+block's middle and rises a little. The models never saw MU's own grips hold a block up, and they imagine a held block
+falling. A child learns what holding is by holding things.
+
+**The change: grasping play** (`scripts/play_cw_grasp.py`, in the life only; no weights change at test):
+- MU's own body (cw_think's controller, its reflexes, its hand model, ADR-E84's switches) carries out grips that
+  nothing chose. Whenever a world has no grip, at the start or when a subgoal was met, its next subgoal gets one
+  drawn at random over what the mind itself can choose (Thinker.think's ranges):
+  - the opposite pair, with a third finger beside it in three of ten;
+  - the place across the faces;
+  - the height on them (0.15–0.6);
+  - the squeeze (0.3–3 cm) and the pace (1–10 mm a step), both log-uniform.
+- No memory, no imagination, no letting go: a dropped block is taken again with the same grip.
+- Worlds are play's: P10 and P10d with space A's physics drawn anew. Seeds are 2,005,000 + 10,000 × life + …, the
+  upper half of the life's own play block, never a test's, a life's or practice's.
+- Size: 20 episodes of 64 worlds and 250 steps in each benchmark task, half of play's.
+- **Models:**
+  - each life's world model is retrained on its own play plus its grasping play (**grasp**), with the same recipe
+    (`train_objworld5.py`, 20,000 steps, seed s);
+  - each life's play was deleted after its lives were trained (run_queue_cw5_gut's clean step), so it is recorded
+    again with the same command and seeds;
+  - the control (**replay**) is the same recipe on that play alone;
+  - the hand model, and with it the body, is unchanged.
+
+**The diagnosis first, on life 0** (box F, beside the practice run; `scripts/run_box_gp.sh`):
+- (a) **Reproduction:** each re-recorded task's summary line (objects' mean motion, physics refused) against
+  `results/box_cw/cw5_gut_r/logs/play_G_s0.txt`.
+- (b) **Fit on held-out play** (`scripts/eval_objworld5.py`): one step, and 20 steps rolled out on the recorded hand,
+  for the original, replay and grasp models. It is scored on grasping play's held-out tenth and on play's (no harm).
+- (c) **Imagination against reality** (`scripts/probe_cw_imagine2.py`): 128 random grips a task (picking,
+  pick-and-place, stacking2, pushing) on worlds nothing else met (2,009,000 + …).
+  - Each model imagines each grip as Thinker.think does (H 150, the life's hand); then the body carries it out.
+  - Scored: does imagination foresee which grips really lift the block (balanced accuracy)? Does the imagined end
+    distance rank the real one (Spearman)? Bootstrap CIs, paired on the same grips.
+
+**Gate IM** (life 0, before any benchmark run):
+- on picking and pick-and-place, grasp foresees lifts better than replay (balanced accuracy, paired CI above zero);
+- its Spearman is not lower than replay's (the paired CI's upper end above zero);
+- its one-step fit on play's held-out tenth is within 2 points of replay's in every task.
+
+**If IM passes:** all five lives, then the benchmark test on development worlds, all four tasks, five lives, paired
+by world (ADR-E82). The grasp arm and the replay arm have the same memory, body and seeds.
+- **Gate WG:** grasp above replay on picking or pick-and-place, paired CI above zero, better in at least 3 of 5
+  lives; no task below replay by more than 0.01.
+- **Sanity check:** replay within ±0.01 of the original models on every task (the recipe was reproduced).
+
+**Predictions:**
+- grasping play lifts a block 3 cm or more in about half its worlds;
+- replay imagines lifts no better than the original (balanced accuracy about 0.5);
+- grasp foresees them in picking at 0.75 or more, Spearman 0.4 or more;
+- on the benchmarks, picking +0.02 to +0.05, pick-and-place +0.02 or more, pushing unchanged.
+
+**Cost:** the diagnosis runs beside practice on box F, about 45 minutes, with no extra box time. The five-life run
+adds about 30 minutes of play and training per life (in parallel), then about 3 hours of tests.
+
+### 5.281 result, life 0: grasping play teaches the world model MU's own grips, but imagined lifts stay short (gate IM fails) (2026-11-02, box F)
+
+`results/box_f/cw5_grasp` (logs, `probe/fit_*_s0.json`, `probe/imagine2_s0.json`).
+
+**(a) Reproduction: exact.** All seven re-recorded plays give the original log's summary line to the digit:
+pushing 1.98 mm a step, 0 refused; picking 2.36, 0; stacking2 1.46, 141; pick-and-place 1.72, 0; towers 0.21;
+general 0.60; creative 0.96. The replay model equals the original on every measure (differences ≤ 0.02), so the
+lives' recipe is reproduced.
+
+**Grasping play itself:** random grips lifted a block 3 cm or more in 0.68 of picking's worlds, 0.79 of stacking2's,
+0.82 of pick-and-place's and 0.01 of pushing's (its goals lie on the floor). Each task's run is 320,000 transitions.
+
+**(b) Fit on MU's own grips** (grasping play's held-out tenth), original → grasp:
+
+| task | one step, motion | one step, lifts | 20 steps, displacement | 20 steps, lifts held |
+|---|---|---|---|---|
+| picking | 26% → 86% | −32% → 80% | −730% → 20% | −116% → 36% |
+| pick-and-place | 40% → 82% | 17% → 84% | −22% → 57% | −18% → 48% |
+| stacking2 | 61% → 83% | 31% → 78% | −115% → 20% | −97% → 40% |
+| pushing | 62% → 84% | 44% → 66% | 13% → 71% | — |
+
+- The original model does not know MU's own grips. Over 20 steps it is eight times worse in picking than predicting
+  no motion at all.
+- **No harm on play:** on play's held-out tenth, grasp is within −1.4 points of replay in every task (pick-and-place
+  −1.38, towers −1.17, the rest −0.6 or less).
+
+**(c) Imagination against reality** (128 random grips a task; grasp minus replay, paired):
+
+| task | real lifts (5 mm) | balanced accuracy, replay → grasp | difference [95% CI] | Spearman, final distance |
+|---|---|---|---|---|
+| picking | 0.81 | 0.66 → 0.90 | +0.24 [+0.16, +0.31] | 0.28 → 0.24 (−0.04 [−0.22, +0.14]) |
+| pick-and-place | 0.97 | 0.35 → 0.44 | +0.08 [−0.28, +0.26] | 0.08 → 0.03 |
+| stacking2 | 0.87 | 0.62 → 0.71 | +0.09 [−0.04, +0.21] | 0.06 → 0.10 |
+| pushing | 0.46 | 0.51 → 0.52 | +0.02 [−0.08, +0.10] | −0.04 → 0.14 (+0.18 [−0.04, +0.38]) |
+
+**Gate IM fails, as pre-registered:**
+- It passes in picking: grasp foresees 88% of real lifts against replay's 40%, while still rejecting 92% of the grips
+  that never lift.
+- It fails in pick-and-place. The body lifted 97% of its random grips by 5 mm, so only 4 grips did not lift.
+  Grasp foresees 87% of the real lifts (replay 46%) but none of those 4, and the CI spans zero.
+- The criterion was ill-posed for that task. That is recorded, not mended after the fact: no benchmark run follows
+  from this gate.
+
+**What matters more, and fails everywhere:** imagination still cannot rank grips by their outcome.
+- Picking's real lifts reach a median 10.5 cm. The grasp model imagines 3.2 cm (replay 0.1 cm).
+- It imagines even the best quarter of grips ending 13 cm from the goal; they really end within 0.3 cm.
+- The rise is now imagined in the right grips (imagined against real highest rise, r = +0.58 from +0.02), but at a
+  third of its size.
+- **Pushing's imagination got much better:** the best quarter is imagined at 3.4 cm, the rest at 8.0 (replay 13.8
+  against 13.6, no discrimination).
+
+**Next, a diagnosis (recorded only):** is the short imagined lift the hand model's (imagination's fingertips lag a
+lift), or the world model's error compounding over the horizon? Both are checked on life 0
+(`scripts/run_box_gp_dx.sh`):
+- a hand trained on grasping play too;
+- the world models' rise over 20, 60 and 150 steps on the recorded hand;
+- imagination with each pair of world and hand, traces kept.
+
+Lives 1–4 record their plays, grasping plays and models meanwhile (`run_box_gp5.sh`).
+
+### 5.281 diagnosis, life 0: the hand learned from grasping play sizes imagined lifts right; the world model's error still compounds (2026-11-02, box F; recorded only)
+
+`results/box_f/cw5_grasp/probe/{hands_*,horizons,imagine2_dx}_s0.json`; `scripts/run_box_gp_dx.sh`.
+
+**The hand:**
+- A hand trained on play plus grasping play (the life's recipe) explains 98–99% of how the fingertips depart from their
+  commands on MU's own grips, and 97–98% while a block rises. The original explains 84–94% and 82–90%.
+- On play it is unchanged (98%).
+- It predicts the rising fingertips at 0.87–0.88 of their real rise; the original at 1.0.
+
+**The world model over longer horizons** (recorded fingertips and commands, its own objects fed back), its predicted
+rise of a held block as a share of the real one:
+
+| task | model | 20 steps | 60 steps | 150 steps |
+|---|---|---|---|---|
+| picking | original | −0.59 | −0.36 | −0.34 |
+| picking | grasp | 0.44 | 0.23 | 0.14 |
+| pick-and-place | grasp | 0.73 | 0.60 | 0.26 |
+| stacking2 | grasp | 0.55 | 0.40 | 0.30 |
+
+- Even given the real fingertips, the grasp model lets a held block slip out of them over time: one-step errors
+  compound.
+- The original model imagines a held block sinking (a negative ratio).
+
+**Imagination with each pair** (world model × imagining hand; the body is always the life's own hand), picking's
+imagined highest rise (mean real 7.6 cm):
+
+| pair | original + original | grasp + original | grasp + grasp | original + grasp |
+|---|---|---|---|---|
+| imagined rise | 2.5 cm | 4.4 cm | **7.4 cm** | 1.9 cm |
+| lifts foreseen (balanced) | 0.67 | **0.90** | 0.76 | 0.57 |
+| Spearman, final distance | 0.28 | 0.24 | 0.30 | 0.21 |
+
+- With both models from grasping play, the imagined lift is the size of the real one in picking (stacking2 5.1
+  against 7.7 cm; pick-and-place 7.9 against 6.2).
+- Each model alone does not do it: the world model needs a hand that carries what it holds.
+- **Pushing's ranking improves with both:** Spearman 0.25 [0.07, 0.42], +0.30 [+0.08, +0.49] over the original.
+
+**But that Spearman is a weak measure** (one grip a world): across worlds it mixes how far each world's goal is with
+how good each grip is. What decides MU's grip is imagination's ranking within one world. In the tests every picking
+decision was imagined; the gut alone chose none of 1,898. So the next probe asks the question directly
+(`scripts/probe_cw_choice.py`):
+- each world is made 16 times over;
+- the life's practised mind builds its own candidates for it, as think() does;
+- every candidate is carried out in its own copy of the world;
+- each imagination's choice is scored by what that grip really achieved, against a random choice, against the best
+  candidate, and against a "blind" choice made by effort and the gut alone.
+
+### 5.282 MU's choice among its own grips is chance, and a grip's outcome is chaotic (2026-11-02, box F; a diagnosis, recorded only)
+
+`scripts/probe_cw_choice.py`, `scripts/probe_cw_chaos.py`; `results/box_f/cw5_grasp/probe/{choice,chaos}_s0.json`.
+Life 0's practised mind (OBS 5.279's), its body, development-free worlds (2,009,500+ and 2,009,800+, P10/P10d,
+space A).
+
+**The choice probe:** each world is made 16 times over, and the mind builds its 16 candidates as think() does (four
+recalled grips, each with three variants). Every candidate is carried out in its own copy; the last fractional
+success is read; 46–48 worlds a task.
+
+| task | random choice | best of 16 | oo (original) | go (grasp world) | gg (grasp world and hand) | blind (effort and gut) |
+|---|---|---|---|---|---|---|
+| picking | 0.838 | 0.984 | 0.778 | 0.827 | 0.814 | 0.822 |
+| pick-and-place | 0.551 | 0.861 | 0.539 | 0.524 | 0.540 | 0.522 |
+| stacking2 | 0.497 | 0.681 | 0.526 | 0.501 | 0.485 | 0.498 |
+| pushing | 0.741 | 0.878 | 0.724 | 0.701 | 0.756 | 0.721 |
+
+- No imagination chooses better than chance. Within-world Spearman of score against real success is −0.13 to
+  +0.06 for every model, and +0.12 at best for the blind choice (picking).
+- gg against oo: picking +0.036 [−0.061, +0.132], pick-and-place +0.001, stacking2 −0.042 [−0.105, +0.015],
+  pushing +0.033 [−0.019, +0.093].
+- **So MU's successes come from what it recalls and from its body, not from choosing.** In the tests every picking
+  decision was imagined, and those decisions were at chance.
+
+**Why: the outcome is chaotic in the grip** (the chaos probe, 16 worlds a task):
+- Identical worlds with the identical grip give identical results in every world (SD 0.0000): the simulator is
+  deterministic.
+- The same grip with its squeeze changed by 0.1–0.8% (hundredths of a millimetre) gives success with SD 0.025 in
+  picking and **0.13 in pick-and-place**.
+- In the choice probe, a recalled grip's near-copies (3% apart) vary as much as different grips. Within/between
+  variance: picking 0.030/0.022, pick-and-place 0.032/0.041, stacking2 0.010/0.007.
+- No model can predict which of two near-identical grips will work; the "best of 16" is mostly luck.
+
+**But the kind of grip matters.** Choose the recalled grip that did best on two of its copies, and judge it on its
+other two (held out):
+
+| task | gain over random choice |
+|---|---|
+| picking | +0.040 [+0.018, +0.064] |
+| pick-and-place | **+0.112 [+0.080, +0.143]** |
+| stacking2 | +0.059 [+0.046, +0.072] |
+| pushing | +0.073 [+0.059, +0.088] |
+
+- Imagination's preferred recall gains nothing (oo −0.031 to +0.001; gg −0.022 to +0.031, n.s.).
+- No single property of a grip predicts it within a world. Within-world Spearman with the squeeze, the pace, the
+  height and the felt valence is at most |0.19| (pushing's squeeze), and is −0.10 to −0.01 in pick-and-place.
+- What differs between recalled grips is their arrangement on the block (which faces, where along them) relative
+  to the scene, and the gut's felt features do not include it (mu_gut.features: height, squeeze, pace, size, the
+  thing's kind).
+
+**What this means for "intelligent as a human":**
+- People do not predict the exact outcome of a grasp either. They know from experience which ways of holding a
+  thing work, and they feel and correct as they go.
+- MU's imagination, even with grasping play, cannot choose among near-identical grips, and no imagination could.
+- MU lacks the human part: a felt sense, learned from its own tries, of which kinds of grips work in which
+  situations. That is worth up to +0.04 to +0.11 a decision here.
+- **Grasping play (ADR-E86):** it taught the world model MU's own grips, but it buys no choice, so it is not taken to
+  the benchmarks now. Its plays and models are kept for felt physics (ADR-E85, stage 3).
+- **Next (ADR-E87, proposed):** the gut learns which arrangements of a grip work, relative to the scene, from every
+  practised try. The choice probe is its gate before any benchmark run.
+
+### 5.282 correction: with 192 worlds, the imagination from grasping play does choose better in picking (2026-11-03, box F)
+
+The 48-world choice probe above was too small. `choice_scene_s0.json` repeats it on 192 fresh worlds (2,009,550+),
+picking first:
+
+| choice in picking | its real success | over random [95% CI] |
+|---|---|---|
+| random | 0.830 | — |
+| best of 16 | 0.991 | — |
+| oo, the original imagination | 0.796 | −0.034 [−0.074, +0.003] |
+| **gg, grasping play's world model and hand** | **0.870** | **+0.040 [+0.009, +0.069]** |
+| a felt judge from other worlds' tries (k nearest, cross-validated by world) | 0.883 | +0.053 [+0.026, +0.079] |
+| its gradient-boosted twin | 0.867 | +0.037 [+0.008, +0.064] |
+| split oracle (OBS 5.282) | — | +0.041 [+0.025, +0.058] |
+
+- **gg − oo = +0.074 [+0.037, +0.112]** paired by world, and gg − blind = +0.055 [+0.019, +0.096]. The two choose the
+  same grip in only 11% of worlds.
+- So the original imagination's choices were at or below chance in picking. Grasping play's imagination makes
+  them better than chance, as good as the split oracle.
+- OBS 5.282's "no imagination chooses better than chance" holds for the original. For gg it was a sample too small
+  to see; the other three tasks follow.
+- **The felt judge works too.** Learned from the tries of other worlds, it gains +0.053, more than imagination, as
+  ADR-E87 proposes.
+- Within a world the grips' arrangement (faces, fingers) hardly varies in picking, because every recall maps onto
+  the same pair of faces. Its knowledge lies in how height, squeeze, pace and place interact with the scene.
+  Within-world Spearman with success: pace −0.16, valence +0.12, squeeze +0.09.
+
+### 5.283 Pre-registered: MU imagines with what grasping play taught it (2026-11-03, on the Mac; written before the run)
+
+**Why:** OBS 5.282's correction. In picking, the imagination from grasping play (world model and hand) chooses
++0.074 [+0.037, +0.112] better per decision than the original, which was at or below chance.
+
+**The change (no weights change at test):**
+- Each life imagines with its grasp world model (`--model`, OBS 5.281's recipe) and its grasp hand, trained on its
+  play and grasping play (`train_hand5.py`, the life's recipe), through `MU_IMAGINE_HAND`.
+  - The new switch gives thinking (and the scene's probing) its own hand; it is off by default
+    (`scripts/check_cw_imaginehand.py`: a, b).
+- The body keeps the life's own hand for its motor correction, so imagination is the only change.
+- Memory, gut, body (ADR-E84's switches) and `--H 150` are PV2's (OBS 5.279).
+
+**The test** (box F, development worlds, all four tasks, five lives, paired by world; `scripts/run_box_gi.sh`): GIV2
+against PV2 itself (`results/cw5_practised_v2`: the same memory and body, the original models).
+
+**Gate GI:**
+- picking above PV2, paired CI above zero, better in at least 3 of 5 lives;
+- no task below PV2 by more than 0.01 (ADR-E82).
+
+**Predictions:**
+- picking +0.02 to +0.05;
+- the other tasks within ±0.02. The 48-world probe gave pick-and-place +0.001, stacking2 −0.042 [−0.105, +0.015] and
+  pushing +0.033; the 192-world probe of those three is still running and does not change this gate.
+
+**Cost:** about 1.6 hours of box F after PV2's tests end (17:05 UTC). The hands take about 2 minutes a life.
+
+### 5.284 Pre-registered: the felt judge chooses MU's grip (ADR-E87) (2026-11-03, on the Mac; written before the run)
+
+**Why** (OBS 5.282 and its correction):
+- A grip's outcome is chaotic, but its kind matters, and imagination cannot see which.
+- A judge that knows from other worlds' tries which grips work chose better than chance on held-out worlds (life 0,
+  192 worlds a task, cross-validated by world): picking +0.053 [+0.026, +0.079], pick-and-place +0.058
+  [+0.021, +0.094].
+- That is more than imagination, even grasping play's (+0.040 and +0.009). Adding imagination to the judge did not
+  help (+0.057 and +0.037).
+- It needs several tries a world: 1 a world (about 150 tries) gains nothing; 2–4 gain +0.03 to +0.04; 16 gain +0.05
+  to +0.06.
+
+**The change** (`step1/external/cw_judge.py`; `MU_JUDGE`, off by default; `scripts/check_cw_judge.py`: a, b, c):
+- **Deliberate practice, in the life only:** each life's practised mind (PV2's) tries its own 16 candidates in 16
+  copies of each of 96 training worlds a task (P10/P10d, space A, its own play block's seeds 2,009,550+; life 0's
+  are the first 96 of `choice_scene_s0.json`). Every try is carried out by its body and its last fractional success
+  felt.
+- **The felt judge** keeps those tries in a felt space of the grip relative to the scene (`cw_judge.features`, the
+  one definition shared with the analysis). It values a candidate by its 25 nearest tries in the task.
+- In think(), the judge's value chooses among the candidates; imagination only breaks its ties. Imagination still
+  makes the expectation that surprise and frustration use.
+- Frozen at test: nothing is written. Models, memory, gut, body and `--H 150` are PV2's.
+
+**The test** (box F, development worlds, all four tasks, five lives, paired by world; `scripts/run_box_jd.sh`):
+JDV2 against PV2 (`results/cw5_practised_v2`).
+
+**Gate JD:**
+- pick-and-place above PV2, paired CI above zero, better in at least 3 of 5 lives;
+- picking at or above PV2 (CI's upper end above zero);
+- no task below PV2 by more than 0.01 (ADR-E82).
+
+**Predictions:**
+- pick-and-place +0.02 to +0.05;
+- picking +0.01 to +0.03;
+- stacking2 and pushing within ±0.02. The judge's tries in those two are judged offline as they land.
+- The benchmark's other protocols (space B and the rest) are farther from the practice worlds than the probe's
+  held-out worlds were, so the gains should be smaller than the probe's.
+
+**Cost:** about 1.6 hours of box F after GIV2 (OBS 5.283), from about 18:45 UTC. Deliberate practice runs beside
+GIV2, about 1.5 hours for lives 1–4.
+
+### 5.279 result: every task practising itself lifts pick-and-place by a quarter, but costs pushing (gate PE fails) (2026-11-03, box F)
+
+`results/box_f/cw5_practised_v2` (tag PV2); lives `results/box_f/cw5_practice_v2/lives/P_s*` (1,215–1,372 practised
+tries added to each). Development worlds, five lives, paired by world:
+
+| task | PV2 | baseline | PV2 − baseline [95% CI] | lives better |
+|---|---|---|---|---|
+| pick-and-place | **0.355** | P_far 0.281 | **+0.074 [+0.048, +0.101]** | 3 of 5 |
+| pick-and-place | 0.355 | XPR 0.253 | +0.102 [+0.077, +0.127] | 4 of 5 |
+| picking | 0.704 | PLG 0.687 | +0.017 [−0.005, +0.040] | 3 of 5 |
+| stacking2 | 0.219 | XPR 0.222 | −0.003 [−0.026, +0.018] | 2 of 5 |
+| pushing | 0.859 | PPR 0.878 | −0.019 [−0.032, −0.006] | 1 of 5 |
+
+- **Gate PE fails, on pushing** (−0.019, beyond −0.01). Pick-and-place passes (+0.074, 3 of 5) and beats its
+  prediction (+0.03). Picking and stacking2 hold.
+- **Pick-and-place, MU's weakest task, rises by a quarter.** Its own practice teaches it, where practice in other
+  tasks had cost it (OBS 5.272). By protocol: P1 +0.25, P2 +0.12, P5 +0.11, P6 +0.14, P7 +0.12; P11 −0.06.
+- **Pushing loses** what picking's, pick-and-place's and stacking2's practised tries bring when recalled in it
+  (recall is task-blind), as OBS 5.272 found the other way round.
+- So PV2 is not adopted as it is. Two remedies are open:
+  - the felt judge (OBS 5.284, queued on PV2's memory), which values each task's candidates by that task's own
+    tries;
+  - task-aware recall on PV2's memory (`MU_RECALL_TASK`, OBS 5.275).
+- GIV2 (OBS 5.283) and JDV2 (OBS 5.284) are judged against PV2 itself, paired, so their gates stand. Any adoption is
+  then checked against today's configuration on every task (ADR-E82).
+
+### 5.282 completed: the felt judge passes ADR-E87's probe gate; imagination does not (2026-11-03, box F; life 0)
+
+`results/box_f/cw5_grasp/probe/choice_scene_s0.json`: 183–192 fresh worlds a task, 16 of MU's own candidates each,
+every one carried out. Gain of each choice over a random choice; the judges are cross-validated by world (five
+folds):
+
+| task | random | best of 16 | judge, k nearest (MU_JUDGE) | judge, boosted trees | oo, original imagination | gg, grasping play's |
+|---|---|---|---|---|---|---|
+| picking | 0.830 | 0.991 | **+0.053 [+0.026, +0.079]** | +0.037 [+0.008, +0.064] | −0.034 [−0.074, +0.003] | +0.040 [+0.009, +0.069] |
+| pick-and-place | 0.513 | 0.839 | **+0.058 [+0.021, +0.094]** | +0.067 [+0.028, +0.106] | −0.023 [−0.065, +0.018] | +0.009 [−0.026, +0.046] |
+| stacking2 | 0.458 | 0.659 | +0.004 [−0.018, +0.025] | +0.028 [+0.004, +0.052] | +0.001 [−0.024, +0.026] | −0.018 [−0.040, +0.002] |
+| pushing | 0.766 | 0.873 | **+0.032 [+0.014, +0.050]** | +0.054 [+0.040, +0.070] | −0.022 [−0.045, −0.000] | −0.009 [−0.027, +0.008] |
+
+- **ADR-E87's probe gate passes:** the k-nearest judge beats chance in pick-and-place, picking and pushing, and is
+  not worse in stacking2.
+- **The original imagination chooses at or below chance in every task,** significantly below in pushing.
+- **Grasping play's imagination** helps picking (gg − oo +0.074 [+0.037, +0.112]) but not the other three:
+  pick-and-place +0.032, stacking2 −0.019 [−0.049, +0.009], pushing +0.013.
+- **The split oracle** (the recalled grip best on two copies, judged on two others) is +0.041 to +0.106.
+- Boosted trees beat k nearest in stacking2 and pushing. The k-nearest judge stays as pre-registered (OBS 5.284);
+  trees are a later step.
+
+**5.282, the judge in more lives** (deliberate practice, `choice_dp_s1.json`, `choice_dp_s2.json`: 90–96 worlds a
+task; k-nearest judge, cross-validated by world; gain over a random choice):
+
+| life | picking | pick-and-place | pushing | stacking2 |
+|---|---|---|---|---|
+| 0 (192 worlds) | +0.053 [+0.026, +0.079] | +0.058 [+0.021, +0.094] | +0.032 [+0.014, +0.050] | +0.004 [−0.018, +0.025] |
+| 1 | +0.088 [+0.051, +0.128] | +0.092 [+0.038, +0.147] | +0.053 [+0.020, +0.090] | +0.003 [−0.032, +0.039] |
+| 2 | +0.099 [+0.060, +0.139] | +0.142 [+0.090, +0.194] | +0.015 [−0.023, +0.049] | −0.000 [−0.034, +0.034] |
+
+- The felt judge replicates in every life: +0.05 to +0.10 a decision in picking and +0.06 to +0.14 in pick-and-place.
+- Lives 1 and 2 choose worse at random than life 0 (picking 0.78–0.80, pick-and-place 0.45–0.49), so there is more
+  to gain.
+- Stacking2 is the exception: the k-nearest judge finds nothing there; trees +0.02 to +0.05.
+
+### 5.283 result: imagining with what grasping play taught it, MU does better in every task; gate GI fails by a hair (2026-11-03, box F)
+
+`results/box_f/cw5_gi_tests` (tag GIV2) against PV2, development worlds, five lives, paired by world:
+
+| task | PV2 | GIV2 | GIV2 − PV2 [95% CI] | lives better |
+|---|---|---|---|---|
+| picking | 0.704 | 0.723 | +0.020 [−0.0001, +0.039] | **5 of 5** |
+| pushing | 0.859 | 0.871 | +0.012 [−0.002, +0.025] | 3 of 5 |
+| pick-and-place | 0.355 | **0.393** | **+0.039 [+0.014, +0.065]** | 3 of 5 |
+| stacking2 | 0.219 | 0.221 | +0.002 [−0.018, +0.023] | 2 of 5 |
+
+- **Gate GI fails, as pre-registered.** Picking's paired CI had to lie above zero, and its lower end is −0.0001
+  (−0.0010 in another bootstrap draw). It is better in 5 of 5 lives, as predicted (+0.02 to +0.05).
+- No task is worse. Pick-and-place gains more than predicted (+0.039 against ±0.02), although its lives disagree
+  (life 2 +0.263, life 4 −0.120; lives resampled [−0.061, +0.159]).
+- **Against today's adopted configuration** (descriptive, not a gate: practice in picking and pushing only, ADR-E84's
+  body, the original models; paired by world):
+
+| task | today's | GIV2 − today's [95% CI] |
+|---|---|---|
+| picking (PLG) | 0.687 | +0.037 [+0.014, +0.059] |
+| pushing (PPR) | 0.878 | −0.008 [−0.021, +0.006] |
+| pick-and-place (XPR, practised memory) | 0.253 | +0.141 [+0.112, +0.169] |
+| pick-and-place (XPF, no practice) | 0.281 | +0.113 [+0.085, +0.141] |
+| stacking2 (XPR) | 0.222 | −0.001 [−0.024, +0.021] |
+
+- Every task practising itself (PV2) plus grasping play's imagination is within 0.01 of today's configuration in
+  pushing and stacking2. It is better by +0.037 in picking and +0.11 to +0.14 in pick-and-place, which rises by more
+  than half.
+- No gate was pre-registered for this combination; it is a candidate for a pre-registered confirmation, with the
+  felt judge's result (OBS 5.284) to come first.
+
+**5.282, the judge in all five lives** (lives 3 and 4: `choice_dp_s3.json`, `choice_dp_s4.json`; k-nearest judge,
+cross-validated by world; gain over a random choice):
+
+| life | picking | pick-and-place | pushing | stacking2 |
+|---|---|---|---|---|
+| 3 | +0.046 [−0.003, +0.093] | +0.084 [+0.031, +0.139] | +0.002 [−0.037, +0.037] | −0.006 [−0.033, +0.019] |
+| 4 | +0.080 [+0.027, +0.131] | +0.085 [+0.035, +0.138] | +0.105 [+0.076, +0.135] | +0.060 [+0.031, +0.087] |
+| mean of the five | +0.073 | +0.092 | +0.041 | +0.012 |
+
+- The felt judge chooses better than chance in picking and pick-and-place in every life, and in pushing in every
+  life (two not significantly).
+- Stacking2 is mostly beyond it.
+
+### 5.285 Pre-registered: the candidate configuration, every task practised, imagined with grasping play, chosen by the felt judge (2026-11-03, on the Mac; written before the run, while JDV2 runs)
+
+**Why:**
+- PV2 (every task practises itself) lifts pick-and-place by a quarter but costs pushing (OBS 5.279).
+- Grasping play's imagination makes MU better in every task, though gate GI failed by 0.0001 (OBS 5.283).
+- The felt judge chooses better than chance in every life (OBS 5.282); its benchmark (JDV2, OBS 5.284) is running.
+- The three are separate parts of IDEA.md's mind:
+  - memory gives the candidates;
+  - the gut, made by practice into a felt judge, chooses how to hold;
+  - imagination, now knowing MU's own grips, makes the expectation that surprise and frustration use, and breaks
+    the judge's ties.
+- Together they are the candidate for the final declared run (ADR-E78).
+
+**The arm GJV2:** PV2's lives and body, `--H 150`, each life's grasp world model and grasp imagination hand
+(`MU_IMAGINE_HAND=auto`, the body keeps its own hand), and its felt judge (`MU_JUDGE=auto`, 96 worlds a task).
+
+**The test:** box F, development worlds, all four tasks (picking, pushing, pick-and-place, stacking2, in that order),
+five lives, paired by world. Starts when JDV2 ends (`scripts/run_box_gj.sh`).
+
+**Gate GJ, against today's adopted configuration** (ADR-E82):
+- pick-and-place above XPR (paired CI above zero, better in at least 3 of 5 lives);
+- picking above PLG (paired CI above zero);
+- pushing (against PPR) and stacking2 (against XPR) not below by more than 0.01.
+- Also reported, descriptive: against PV2, GIV2 and JDV2.
+
+**Predictions:**
+- pick-and-place +0.12 to +0.18 over XPR;
+- picking +0.04 to +0.08 over PLG;
+- pushing −0.01 to +0.02 against PPR;
+- stacking2 within ±0.02.
+
+**Budget:** the box has about $3 of credit left. The fast tasks come first, so picking and pushing land within about
+10 minutes and pick-and-place within about 45. Results are pulled every 3 minutes; a test stopped by the credit is
+reported for the protocols it finished, as such.
+
+### 5.284 result: the felt judge wins every task; pick-and-place 0.253 → 0.451 (gate JD passes) (2026-11-03, box F)
+
+`results/box_f/cw5_jd_tests` (tag JDV2): PV2's lives, body and models, with each life's felt judge choosing the
+grip. Development worlds, five lives, paired by world:
+
+| task | PV2 | JDV2 | JDV2 − PV2 [95% CI] | lives better |
+|---|---|---|---|---|
+| picking | 0.704 | **0.749** | **+0.045 [+0.023, +0.067]** | 4 of 5 |
+| pushing | 0.859 | 0.880 | **+0.021 [+0.008, +0.034]** | 5 of 5 |
+| pick-and-place | 0.355 | **0.451** | **+0.096 [+0.069, +0.123]** | 4 of 5 |
+| stacking2 | 0.219 | 0.233 | +0.014 [−0.009, +0.036] | 4 of 5 |
+
+- **Gate JD passes.** Pick-and-place +0.096, CI above zero, 4 of 5 lives; picking above PV2 (its whole CI); no task
+  below.
+- The gains are larger than predicted: pick-and-place +0.02 to +0.05 predicted, picking +0.01 to +0.03.
+
+**Against today's adopted configuration** (paired by world; descriptive):
+
+| task | today's | JDV2 | JDV2 − today's [95% CI] |
+|---|---|---|---|
+| picking (PLG) | 0.687 | 0.749 | **+0.062 [+0.041, +0.084]** |
+| pushing (PPR) | 0.878 | 0.880 | +0.002 [−0.012, +0.015] |
+| pick-and-place (XPR) | 0.253 | 0.451 | **+0.198 [+0.171, +0.227]** |
+| stacking2 (XPR) | 0.222 | 0.233 | +0.011 [−0.011, +0.034] |
+
+- **Pick-and-place, MU's weakest task, nearly doubles** (0.253 → 0.451). Picking rises by +0.062; pushing and
+  stacking2 hold or rise. Every task practising itself (PV2) costs nothing once the judge chooses: its pushing loss
+  (−0.019) is gone.
+- **What it means:** knowing from its own tries which ways of holding work, the felt sense people have, does what
+  imagination could not (OBS 5.282: a grip's outcome is chaotic; imagination chose at or below chance).
+- It is in IDEA.md's terms: the gut, grown by practice into a felt judge, decides how to hold, and imagination
+  plans what to do. No weights change at test; the judge is a memory of tries, frozen.
+
+**GJV2 (OBS 5.285), so far:** with the judge choosing, grasping play's imagination adds nothing. GJV2 − JDV2:
+picking +0.000 [−0.004, +0.005], pushing +0.000 [−0.002, +0.003], pick-and-place −0.002 [−0.008, +0.003];
+stacking2 running. The judge alone carries the gain.
+
+### 5.286 Pre-registered: the new configuration, confirmed on fresh worlds (2026-11-03, on the Mac; written before the run)
+
+**Why:** the felt judge was chosen on the development worlds (protocol i's worlds 10,000 i + 0…19). Those worlds
+have served many selections. Before the final declared run, check on worlds no test has met whether the gain
+holds.
+
+**The arms** (box F; development protocols, worlds 10,000 i + 500…509 through the new `CW_DEV_FROM=500`, which is 0
+by default; five lives; paired by world):
+- **NEW:** JDV2's configuration (PV2's lives, `MU_JUDGE`, the original models, ADR-E84's body, `--H 150`), tag CNEW;
+- **PREV:** the configuration before today (`results/cw5_practice` lives, practice in picking and pushing, the same
+  body and `--H 150`), tag CPREV.
+- Picking and pick-and-place only, 10 worlds a protocol, because about $3 of credit is left. These are the two
+  tasks with the largest claimed gains.
+
+**Gate CF:**
+- pick-and-place: NEW above PREV, paired CI above zero;
+- picking: NEW above PREV, paired CI above zero.
+
+**Predictions:** pick-and-place +0.12 to +0.20; picking +0.03 to +0.07 (the development worlds gave +0.198 and
++0.062).
+
+If the credit ends the run, the protocols finished are reported as such.
+
+### 5.285 result: the combined configuration passes gate GJ, and equals the felt judge alone (2026-11-03, box F)
+
+`results/box_f/cw5_gj_tests` (tag GJV2: PV2 + grasping play's imagination + the felt judge), development worlds, five
+lives, paired by world:
+
+| task | GJV2 | − today's configuration [95% CI] | − JDV2 (the judge alone) |
+|---|---|---|---|
+| picking | 0.749 | **+0.062 [+0.041, +0.085]** (PLG) | +0.000 [−0.004, +0.005] |
+| pushing | 0.880 | +0.002 [−0.012, +0.015] (PPR) | +0.000 [−0.002, +0.003] |
+| pick-and-place | 0.449 | **+0.196 [+0.168, +0.224]** (XPR), 4 of 5 lives | −0.002 [−0.008, +0.003] |
+| stacking2 | 0.233 | +0.011 [−0.012, +0.033] (XPR) | ±0.00 |
+
+- **Gate GJ passes:**
+  - pick-and-place above today's configuration, CI above zero, 4 of 5 lives;
+  - picking above it, CI above zero;
+  - pushing and stacking2 not below.
+- Predictions: pick-and-place +0.12 to +0.18 (got +0.196); picking +0.04 to +0.08 (+0.062); pushing −0.01 to +0.02
+  (+0.002); stacking2 ±0.02 (+0.011).
+- **It equals the judge alone**, so grasping play's imagination is left out of the configuration, as ADR-E87 records:
+  same result, fewer parts.
+
+**5.286, second part (pre-registered before it runs; queued behind the first):** pushing and stacking2 on the same
+fresh worlds (10,000 i + 500…509), the same two arms (tags CNEW2, CPREV2).
+- **Gate CF2:** neither task below PREV by more than 0.01 (paired).
+- **Predictions:** pushing −0.01 to +0.02; stacking2 −0.01 to +0.03.
+- It runs only if the credit lasts.
+
+### 5.286 result, first part: on fresh worlds the new configuration's gains hold (gate CF passes) (2026-11-03, box F)
+
+`results/box_f/cw5_cf_new` (CNEW) and `results/box_f/cw5_cf_prev` (CPREV): worlds 10,000 i + 500…509, which no test
+had met; five lives; 600 paired worlds a task.
+
+| task | the configuration before today | the new one | new − before [95% CI] | lives better |
+|---|---|---|---|---|
+| picking | 0.684 | **0.737** | **+0.053 [+0.018, +0.088]** | 4 of 5 |
+| pick-and-place | 0.235 | **0.430** | **+0.195 [+0.153, +0.235]** | 4 of 5 |
+
+- **Gate CF passes.** Both gains are above zero, and both are inside their predictions: +0.12 to +0.20, and +0.03
+  to +0.07.
+- They reproduce the development worlds' gains (+0.198 and +0.062), so they are not an artefact of the worlds that
+  were selected on.
+- **Life 4 is the exception in pick-and-place:** −0.151 here, and below XPR on the development worlds (0.354 against
+  0.439), though its judge chose well in the probe (+0.085). To be traced before the declared run.
+- Lives resampled, pick-and-place's interval is [−0.007, +0.376]: four lives gain a great deal and one loses.
+
+**5.286, life 4's pick-and-place traced** (per protocol, mean last fractional success; development worlds: XPR, PV2,
+JDV2; fresh worlds: CPREV, CNEW):
+
+| life 4 | P0 | P1 | P2 | P3 | P4 | P5 | P6 | P7 | P8 | P9 | P10 | P11 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| XPR (before) | 0.86 | 0.46 | 0.26 | 0.59 | 0.66 | 0.77 | 0.44 | 0.54 | 0.03 | 0.03 | 0.43 | 0.19 |
+| PV2 (practice, no judge) | 0.84 | 0.82 | 0.53 | 0.65 | 0.43 | 0.69 | 0.23 | 0.42 | 0.03 | 0.00 | 0.29 | 0.14 |
+| JDV2 (judge) | **0.10** | 0.25 | 0.25 | 0.48 | 0.54 | 0.48 | 0.62 | 0.55 | 0.21 | 0.11 | 0.51 | 0.19 |
+| CPREV (before, fresh) | 0.79 | 0.41 | 0.12 | 0.59 | 0.75 | 0.63 | 0.56 | 0.43 | 0.02 | 0.00 | 0.35 | 0.16 |
+| CNEW (judge, fresh) | **0.08** | 0.13 | 0.06 | 0.33 | 0.53 | 0.22 | 0.34 | 0.37 | 0.09 | 0.12 | 0.61 | 0.10 |
+
+- **Life 4's judge fails in the default world and its near variants** (P0, P1, P2, P5), where its practice without the
+  judge succeeded (P0 0.84). It still gains in P6, P8, P9 and P10.
+- P0 is one scene, the same in every test world, so one wrong choice repeats in all of them.
+- The judge's tries came from P10/P10d worlds (everything drawn in space A). The default layout is inside that space,
+  but the nearest tries to it misled this life's judge.
+- **Life 0's judge is strong in the same protocols:** P0 0.00 → 0.66 and P2 0.09 → 0.51 against XPR.
+- **To trace before the declared run:**
+  - which grip life 4's judge takes in P0, and the tries behind it;
+  - whether a judge's own uncertainty (how much its nearest tries disagree) should hand the choice back to the gut;
+  - whether deliberate practice should include the default layout, which is inside the training space.
+
+### 5.286 result, second part, and life 4's default world explained (2026-11-03, box F)
+
+**Pushing and stacking2 on the fresh worlds** (`results/box_f/cw5_cf2_*`; 10,000 i + 500…509; 600 and 550 paired
+worlds):
+
+| task | before | new | new − before [95% CI] | lives better |
+|---|---|---|---|---|
+| pushing | 0.888 | 0.876 | −0.013 [−0.031, +0.006] | 3 of 5 (life 2 −0.089) |
+| stacking2 | 0.252 | 0.264 | +0.012 [−0.020, +0.044] | 3 of 5 |
+
+- **Gate CF2 fails narrowly, on pushing:** −0.013 against the −0.01 allowed. The loss is not significant, and on the
+  development worlds pushing was +0.002.
+- Pushing is level within about ±0.02, and stacking2 holds. The declared run must watch pushing.
+
+**Why life 4's judge fails in pick-and-place's default world (P0)** (`choice_P0_s{4,0}.json`: the life's own 16
+candidates, each carried out in P0, four times over):
+- **Life 4:** every candidate is a variant of one recalled grip, a try practised in **picking** (task-blind recall),
+  held high on the face (0.50). Around it the outcome is chaotic: 1.41 cm of squeeze succeeds; 1.37, 1.38 and
+  1.22 cm fail. Only 34–50% of its candidates work.
+  - The judge values them all alike (0.81–0.84); here it happened to pick the one that works.
+  - In the test every P0 world is the same and MU thinks from the same seed in each, so one choice among
+    near-copies decides all 20 worlds. It fell on a failing one (0.10).
+- **Life 0:** it recalls a picking try held lower (0.17–0.28), and every candidate works (0.99–1.00).
+- **So the root is the candidates, not the judge.** Pick-and-place recalls picking's grips, as OBS 5.272 found.
+  Task-aware recall (`MU_RECALL_TASK`, OBS 5.275) gives each task its own practised tries.
+- A diagnosis is running: the judge with task-aware recall on lives 4 and 0, pick-and-place P0, P1, P2, P5.
+- **Not run:** that diagnosis started at 20:34 UTC, and box F stopped at about 20:35 when its credit ran out
+  (its port open, SSH closed at once). Every result before it was already on the Mac. It is the first job for the
+  next box: the judge with `MU_RECALL_TASK=1`, lives 4 and 0, pick-and-place P0, P1, P2, P5, then all tasks.
+
+### 5.287 Is the felt judge intelligence? It is per-task tuning: it needs no scene and does not transfer (2026-11-03, on the Mac; from saved results; corrects OBS 5.282–5.284)
+
+Dawit: "is our main idea really intelligent? ... any additions that bias the manipulation task is bad ... additions that
+are necessary for it to learn and be intelligent is understandable." `scripts/analyze_three_parts.py`: all five lives'
+deliberate practice (96 worlds a task, 16 tries each), and the saved benchmark tests. Nothing simulated.
+
+**A. What the judge knows** (gain over a random choice, cross-validated by world, 95% CI over worlds):
+
+| task | all features | **grip only (cannot see the scene)** | no felt value | felt value only | best-felt candidate |
+|---|---|---|---|---|---|
+| picking | +0.073 [+0.055, +0.093] | **+0.095 [+0.076, +0.114]** | +0.069 | +0.080 | −0.055 [−0.081, −0.028] |
+| pick-and-place | +0.091 [+0.066, +0.114] | **+0.083 [+0.058, +0.107]** | +0.083 | +0.057 | −0.022 [−0.049, +0.006] |
+| pushing | +0.039 [+0.024, +0.053] | **+0.046 [+0.033, +0.059]** | +0.046 | +0.036 | +0.000 [−0.017, +0.017] |
+| stacking2 | +0.017 [+0.003, +0.031] | **+0.013 [+0.000, +0.026]** | +0.019 | +0.025 | −0.006 [−0.019, +0.007] |
+
+- A judge blind to the scene does as well. What it learned is which height, squeeze, pace and place tend to work in
+  this task, not what fits this situation (with these hand-chosen scene features).
+- It is keyed by the task's name (`Judge.value(task, X)`) and graded with the benchmark's own fractional success.
+  So it is per-task tuning by experience, which MU-must-generalize rules out as a claim of understanding.
+
+**B. Transfer, the test of isomorphic thinking** (a judge from the other three tasks' tries, name hidden, against one
+from the task's own other worlds; success centred on each world's mean):
+
+| task | own task | other tasks only |
+|---|---|---|
+| picking | +0.070 [+0.051, +0.090] | −0.001 [−0.024, +0.022] |
+| pick-and-place | +0.086 [+0.062, +0.110] | −0.024 [−0.049, +0.002] |
+| pushing | +0.040 [+0.027, +0.053] | +0.010 [−0.005, +0.024] |
+| stacking2 | +0.021 [+0.008, +0.035] | −0.006 [−0.022, +0.009] |
+
+Nothing transfers. This holds for this judge and this felt space, not for every possible one.
+
+**C. How often the task is finished** (last fractional success ≥ 0.9; JDV2 development / fresh worlds):
+
+| task | all worlds | default world P0 | lives' means |
+|---|---|---|---|
+| picking | 0.69 / 0.68 | 1.00 / 1.00 | 0.666–0.789 |
+| pushing | 0.79 / 0.81 | 1.00 / 1.00 | 0.861–0.896 |
+| pick-and-place | 0.26 / 0.26 | 0.21 / 0.26 | 0.190–0.594 |
+| stacking2 | 0.06 / 0.08 | 0.09 / 0.18 | 0.175–0.260 |
+
+**D. What does hold:** within a task the judge carries to physics it never practised (space B over PV2):
+pick-and-place +0.125 [+0.088, +0.163], pushing +0.025 [+0.000, +0.050], picking +0.028 [−0.011, +0.068], stacking2
++0.000.
+
+**Corrections to what was written and said on 2026-11-02/03:**
+- "The felt sense people have", "in IDEA.md's terms" (5.284): not shown. It has the form of felt memory but not its
+  content, which is by-the-body, by-analogy and across tasks.
+- "Imagination plans what to do" (5.284, 5.285): false in CausalWorld. `cw_think.subgoals()`, written by hand, decides
+  which block, in what order, whether to let go and how high to carry. With the judge choosing, imagination only breaks
+  ties and sets the expectation (GJV2 − JDV2 ≈ 0).
+- "No model could predict it" (5.282): overstated. The chaos was measured only with MU's present body. It may be as
+  much a sign of fragile control as a limit on prediction.
+- Task-aware recall as the next step: withdrawn as a first step. It raises scores by switching analogy across tasks
+  off, against the idea.
+
+**The pattern across benchmarks (from earlier OBS):** the idea's parts pay where MU must learn how to move, and hardly
+at all where it is handed the skill.
+
+| | learned skills | designed skills |
+|---|---|---|
+| the gut, CausalWorld pushing | +0.163 [+0.131, +0.193] (5.232) | −0.026 (5.219) |
+| the gut, ML45 development | +0.053 [+0.030, +0.076] | +0.003 (5.192) |
+| the parent, ML45 development | +0.081 [+0.059, +0.104] | −0.004 |
+
+Designed rules may be crowding the mind out. The price is the score: learned grips reached 0.716 on pushing's lockbox,
+before practice, against 0.882 for the designed grip with practice.
+
+**Next (proposed):**
+1. The judge learns what a grip did to the block and the body (held, slipped, twisted, dropped), not the benchmark's
+   score, with no task name. Gate: learned on three tasks, it beats a random choice on the fourth.
+2. An ablation of the designed rules, to measure how much of the score is ours.
+3. The lockbox run waits for Dawit's decision.
+
+### 5.288 Pre-registered: does what a grip does to the block carry across tasks? (2026-11-03, on the Mac, from saved play; written before the analysis)
+
+**Decision (Dawit, 2026-11-03):** the headline may drop if the results keep truly improving. The lockbox stays on hold;
+the per-task judge stays out of the headline. MU's three parts are emotion, isomorphic thinking and parent-child
+learning; results are judged by what they buy.
+
+**Why:** OBS 5.287: a judge graded by the benchmark's score does not transfer between tasks (−0.024 to +0.010).
+IDEA.md says "alike means acts alike on my body". So grade grips by what they do to the block, not by the task's score.
+
+**The test** (`scripts/analyze_contact_transfer.py`, nothing simulated):
+- **Experience:** each life's grasping play (random grips, four tasks, 64 worlds × 20 episodes a task). Each try's grip
+  is read from the record: height on the face, squeeze, pace, place along the face, a third finger. Those are estimates:
+  the plan itself was not saved.
+- **Felt outcome, no score and no task name:** *steady* means the block left its rest by 5 mm and, in the next 40 steps,
+  did not twist past 20°, slide 1 cm in the grip or fall back to its rest.
+- **The judge:** the 25 nearest tries from the **other three tasks** give a grip's chance of being steady.
+- **Scored two ways:**
+  1. on the held-out task's grasping play: how well it predicts steadiness (AUC), against a judge from that task itself;
+  2. **the choice:** it chooses among MU's own 16 candidates in the held-out task's deliberate practice (first 96 worlds,
+     each candidate really carried out), scored by real success against a random choice.
+
+**Gate TR:** the choice's gain over random, five lives pooled, has its CI above zero in at least two tasks, and in no task
+is the CI entirely below zero.
+
+**Predictions (uncertain):** AUC 0.60 or more on held-out tasks; the gain +0.01 to +0.04 in picking and pick-and-place, 0
+to +0.02 in pushing and stacking2. A null is not final, because the grips are estimated from records; a positive is
+evidence for the design and still needs a benchmark test.
+
+### 5.288 result: the first sign of transfer in CausalWorld, in one task; gate TR fails (2026-11-03, on the Mac, from saved play)
+
+`scripts/analyze_contact_transfer.py`; a judge of the 25 nearest tries, five lives pooled; gain over a random choice among
+MU's own 16 candidates:
+
+| task | steady tries | AUC, own task | AUC, other tasks | judge from own play | **judge from other tasks only** | OBS 5.287's score judge from other tasks |
+|---|---|---|---|---|---|---|
+| picking | 0.36 | 0.677 | 0.655 | +0.032 [+0.010, +0.052] | −0.008 [−0.029, +0.012] | −0.001 |
+| pick-and-place | 0.29 | 0.750 | 0.587 | +0.004 [−0.017, +0.026] | **+0.050 [+0.029, +0.072]** | −0.024 |
+| pushing | 0.09 | 0.700 | 0.381 | −0.009 [−0.019, +0.002] | −0.004 [−0.015, +0.008] | +0.010 |
+| stacking2 | 0.39 | 0.722 | 0.601 | +0.018 [+0.006, +0.030] | +0.012 [−0.000, +0.024] | −0.006 |
+
+- **Gate TR fails:** one task above zero, two were required; stacking2's lower end is −0.000. No task is entirely below.
+- **Predictions:** AUC 0.60 or more held in picking and stacking2, narrowly missed in pick-and-place, and failed in
+  pushing. The gain held in pick-and-place (above the range) and stacking2, and failed in picking.
+- **Pick-and-place is the first transfer seen in CausalWorld.** A judge that never saw the task, with no name and no
+  score, gains +0.050, more than half of what the per-task judge gains there (+0.086 on its centred measure).
+- **Limits:**
+  - the grips are estimates from records, and many are implausible (10th percentile of squeeze −0.76 cm, of pace
+    −7.61 mm);
+  - this is a saved-data test of the first choice, not a benchmark result;
+  - pushing barely lifts, so "steady" hardly applies there, and its result says little.
+
+**Exploratory, not pre-registered** (`scripts/analyze_contact_clean.py`, only tries whose estimates fall within play's
+draws; 38–52% dropped, 98% in pushing):
+- pick-and-place stays above zero, +0.037 [+0.018, +0.056]; picking +0.016 [−0.004, +0.036]; stacking2 +0.000;
+  pushing −0.007.
+- It is not a "squeeze harder" rule: within a world the judge's value falls with the squeeze (Spearman −0.29), although
+  the firmest-grip rule also gains there (+0.056).
+
+**Next:** on the next box, record each try's true plan and contact events, and run this test again on what was recorded.
+
+**The three parts as Dawit names them, from earlier OBS:**
+- **Emotion:** the gut +0.163 [+0.131, +0.193] on CausalWorld pushing and +0.060 [+0.038, +0.082] on ML45 with learned
+  skills, about zero with designed ones; the jump +0.029 [+0.013, +0.044]. The emotion grown from a body is thrifty, not
+  better (0.813 against 0.837 on pushing), and is not in the present CausalWorld configuration.
+- **Isomorphic thinking:** schemas +0.068 on ML45's never-seen tasks, 5 of 5 lives; story recall by structure and
+  relational analogy about zero; in CausalWorld, the one signal above.
+- **Parent-child learning:** on ML45 the parent +0.060 [+0.039, +0.081], 9 of 10; a taught child with a third of the play
+  +0.081 [+0.059, +0.104], and +0.052 above a child with three times its play; the child surpasses its parent, +0.050
+  [+0.028, +0.072] on ML45 and +0.068 [+0.047, +0.090] on CausalWorld. The gain is not carried to the next generation;
+  with designed grips in CausalWorld the parent costs −0.053 [−0.069, −0.036].
+
+### 5.289 Where MU's points go: once a first try fails, it almost never recovers; two wrong rules of ours are part of why (2026-11-03, on the Mac, from saved results); the fix pre-registered, written before any run
+
+Dawit: "how we could earn huge, pls huge!" `scripts/analyze_failure_budget.py`, `analyze_recovery.py`,
+`check_retry_causes.py`.
+
+**The loss** (JDV2, development worlds; fresh worlds agree; "never near" = lifted, never within 2 cm of the goal):
+
+| task | finished | reached, then lost | never near | never lifted | loss from "never near" |
+|---|---|---|---|---|---|
+| picking | 0.69 | 0.07 | 0.13 | 0.11 | 48% |
+| pushing | 0.79 | 0.15 | 0.05 | 0.01 | 36% |
+| pick-and-place | 0.26 | 0.26 | **0.47** | 0.00 | **79%** |
+| stacking2 | 0.06 | 0.58 | 0.32 | 0.04 | 38% |
+
+**Recovery is what fails** (share finished; "if as good" = with three tries each as likely to finish as a first one,
+an upper bound, since worlds that fail once are harder):
+
+| task | one attempt | more than one | worlds needing more | finished now → if as good |
+|---|---|---|---|---|
+| picking | 0.83 | **0.11** | 0.19 | 0.69 → 0.96 |
+| pushing | 0.86 | 0.39 | 0.15 | 0.79 → 0.98 |
+| pick-and-place | 0.45 | **0.03** | 0.44 | 0.26 → 0.58 |
+
+Stacking2 is left out: two subgoals make two attempts normal.
+
+**Two causes, both wrong rules we wrote:**
+1. **MU knocks away what it reaches for.** Over 57 logged worlds, a first approach moves the block 0.23 cm (over 2 cm in
+   2%); a later approach moves it 6.46 cm (over 2 cm in 38%, n = 32). The path check `direct` leaves out the block itself,
+   so a hand beside or beyond it goes straight through. Traced worlds end about 20 cm out at the arena's edge. The first
+   try starts from home, where the way is clear, which is why first tries work.
+2. **MU can touch nothing past a wall.** On pick-and-place's real scene, `map_grip` finds no grip anywhere on the goal's
+   side, because it only allows a straight line from a finger's home. So a block placed 2.6 cm short (0.77) sits for about
+   230 steps with nothing to try. Stacking2 is not affected this way (no grip in 2% of scenes), so its cause is still open.
+
+Also in the traces: the block twists in the grip (66–90°) before it drops. The traces are few (3 worlds a protocol, life
+0, an older memory), so they illustrate; the counts above are what measure.
+
+**The fix (`MU_REACH_SOLID`, off by default; `scripts/check_cw_reach.py`: a–e):** a finger's way respects solids, the
+thing itself included: it reaches over instead of through, and may come down over a wall to a spot that is free. Nothing in
+it names a task; it removes restrictions. A later step should let imagination foresee the knock instead of a rule.
+
+**The test RS** (next box, development worlds, all four tasks, five lives, paired by world; `scripts/run_box_g.sh`): RSV2
+(PV2's lives, body and models, no judge, `MU_REACH_SOLID=1`) against PV2.
+
+**Gate RS:**
+- pick-and-place and picking above PV2, paired CI above zero, better in at least 3 of 5 lives;
+- pushing and stacking2 not below PV2 by more than 0.01;
+- the mechanism: the share finished among worlds needing more than one attempt rises in pick-and-place (0.04) and
+  picking (0.09).
+
+**Predictions:** pick-and-place +0.05 to +0.15; picking +0.02 to +0.08; pushing 0 to +0.03; stacking2 0 to +0.02. Re-gripping
+a nearly placed block may also cost some worlds. The heavy-block protocols may not improve.
+
+**If RS passes, its emotion lesion follows:** with retries that work, does frustration finally pay? A later pre-registered
+test, no gut against gut on RSV2.
+
+### 5.290 Pre-registered: the transfer test on what is truly recorded (2026-11-03, on the Mac; written before the run)
+
+OBS 5.288's test used grips estimated from records. On the next box (same queue, beside RS), deliberate practice for all
+five lives (PV2's minds, no judge, 96 worlds a task, 16 tries, seeds 2,009,850 + 10,000 x life) keeps each candidate's
+true plan and what it did to its block (`probe_cw_choice.py --scene`: steady, twisted, slid, fell).
+
+**Gate TR2:** a judge from the other three tasks (25 nearest; height, squeeze, pace, place, third finger; steady or not; no
+task name, no score) beats a random choice in the fourth (`analyze_contact_transfer.py --recorded`), CI above zero in at
+least two tasks, none entirely below zero.
+
+**Prediction (uncertain):** pick-and-place +0.02 to +0.06, picking 0 to +0.03, the others about zero.
+
+### 5.291 Pre-registered: how much of the score is ours? Removing each designed rule (2026-11-03, on the Mac; written before the run)
+
+**Why:** Dawit: additions that bias manipulation are bad; those necessary to learn are fine. Measure what each rule buys.
+
+**The arms** (next box, last in the queue, only if credit remains; PV2's lives; development worlds, the first 10 a protocol,
+paired with PV2's same worlds; five lives; all four tasks): one rule off at a time, at test only: `MU_LIFT_GUIDE=0`,
+`MU_PLACE=0`, `MU_NUDGE=0`, `MU_GRIP_REFLEX=0`, `MU_GRIP_EASE=0`, `MU_EFFORT=0`, `MU_GRIP_MEMORY=0`. Recorded, no gate: a
+rule that buys little goes; one that buys much is a skill MU should learn. Limits: the lives grew with these rules on, and
+the hand-written plan cannot be switched off this way.
+
+### 5.292 From saved results and a survey: the pick-and-place comparison corrected, what each lever can still reach, and what the field now counts as significant (2026-11-22, on the Mac; nothing simulated)
+
+Dawit: "how to improve a lot much more ... the benchmarks is that it? why aren't we doing really good manipulation tasks
+that is significant in this field, and how can we SIGNIFICANTLY IMPROVE? ... use math". Scripts: `Step 1/scripts/ceiling/`
+(decomp.py, whatif.py, whatif2.py, variance.py, chaos.py, timing.py, recovery2.py, retry_probe.py, cis.py) on
+`results/box_f`; each runs in about a second.
+
+**1. A wrong comparison, corrected.** The 0.751 quoted as pick-and-place's best published (README, ICML plan, OBS
+5.272–5.286) is the best of the nine published agents chosen per protocol, averaged over P0–P4 only. MU's numbers since
+OBS 5.272 are means over all 12 protocols. From the paper's Fig. 10 (`results/external/causalworld_fig10_bar_values.csv`,
+re-extracted from the PDF's vector data and matching to 0.0006):
+
+| task | best agent per protocol, all protocols | best single agent, all protocols | best agent per protocol, P0–P4 |
+|---|---|---|---|
+| pushing | 0.804 | SAC(2) 0.723 | 0.976 |
+| picking | 0.626 | PPO(1) 0.614 | 0.898 |
+| pick-and-place | **0.400** | SAC(0) 0.376 | 0.751 |
+| stacking2 (11 protocols) | 0.330 | PPO(1) 0.329 | 0.437 |
+
+- MU over all 12: PV2 (no judge, within Dawit's rules) 0.355, below 0.376 and 0.400. JDV2 0.451 and fresh worlds 0.430
+  are above both, but they use the per-task judge (OBS 5.287).
+- MU's real deficit is inside the agents' own training worlds (JDV2): P0 0.41 against 0.985, P1 0.54 against 0.96, P3
+  0.59 against 0.83.
+- README and the ICML plan are corrected. The earlier P0–P4 comparison (OBS 5.155, 0.184 against 0.751) was right.
+
+**2. Where pick-and-place's points go** (PV2; 5 lives × 12 protocols × 20 worlds):
+- P(finish) = Σ_k P(A = k)·P(finish | A = k), with A the number of attempts: one attempt 0.418 × 0.460 = 0.193; two to
+  five 0.163 × 0.14 = 0.023; six or more 0.419 × 0.004. 42% of the worlds are futile loops of about 50 steps an attempt
+  (median 10 attempts), mostly at the wall.
+- The stage chain reproduces every observed mean: lift 0.996 → clear the wall (rise ≥ 6.5 cm) 0.597 → within 2 cm 0.654
+  → finished 0.555, giving 0.216.
+
+**3. What each lever can reach.** Recovery is modelled with each world's own chance drawn from a Beta distribution with
+the choice probe's between-world correlation (pick-and-place 0.36, picking 0.35, pushing 0.62, stacking2 0.42), a fresh
+try each time. The model reproduces the probe's own retry curve (0.233 and 0.327 predicted at 2 and 4 tries, 0.230 and
+0.316 observed). Two versions of it (per-protocol, and stage chain) give the ranges below.
+
+| lever | pick-and-place, P0–P4 (PV2 0.438, JDV2 0.526) | picking, all 12 (PV2 0.704) | stacking2, all 11 (PV2 0.219) |
+|---|---|---|---|
+| choosing the best of today's 4 recalled grips (oracle of kind) | at most 0.57–0.63 | +0.08 to +0.13 | +0.06 to +0.10 (block 1 only) |
+| retries as good as a first try, as many as fit (4, 2, 4) | PV2 0.58–0.64, JDV2 0.70–0.73 | 0.80–0.83 | at most 0.27–0.28 |
+| every stage +Δ, no retries, to reach 0.751 (P0–P4) or 0.9 | +0.20 to +0.23 (PV2), +0.16 (JDV2); 0.9: +0.30 to +0.37 | 0.9: +0.11 | 0.33: +0.13 |
+| the same with 3–4 good retries | 0.751: +0.07 to +0.11 (PV2), +0.02 to +0.04 (JDV2) | 0.9 needs no stage gain at m = 4 | 0.33: +0.04 to +0.05 |
+| never undoing block 1 | — | — | 0.41–0.42 |
+
+- OBS 5.289's "0.26 → 0.58" and "0.69 → 0.96" assumed every world equally hard; worlds differ, so recovery alone is worth
+  about half that.
+- 0.9 over all 12 protocols needs +0.35 to +0.42 on every stage even with 4 good retries: only a closed-loop, less chaotic
+  grasp can deliver it, not choice or tuning.
+
+**4. Why choosing cannot fix it** (choice probe, 5 lives, 551–576 worlds a task; nested analysis of variance, world >
+kind of grip > near-identical copy):
+
+| task | world | kind | copy (chaos) | random choice | oracle of kind | best of 16 |
+|---|---|---|---|---|---|---|
+| pick-and-place | 39% | 29% | 31% | 0.465 | +0.135 to +0.194 | +0.343 |
+| picking | 31% | 23% | 46% | 0.787 | +0.079 to +0.131 | +0.196 |
+| pushing | 50% | 30% | 20% | 0.748 | +0.073 to +0.090 | +0.131 |
+| stacking2 (block 1) | 46% | 20% | 34% | 0.445 | +0.061 to +0.098 | +0.204 |
+
+- In 52% of pick-and-place's probe worlds none of the 16 candidates finishes: the candidates fall short, not the choice.
+- **Chaos.** A 0.1% change of squeeze (8.7 µm) changes the outcome as much as 0.8% does (0.149 against 0.148): the response
+  is saturated. So the controller amplifies small differences at least 1.1×10³-fold (1 cm of block error from 8.7 µm), a
+  Lyapunov-like rate of at least 1.6 s⁻¹ over a 4.3 s attempt. 13 of 16 worlds change under some nudge; the 3 that never
+  change always score 0.
+- For imagination to rank near-identical grips, amplification must fall about 65×: feedback that shrinks block-pose
+  error with a time constant of 1 s or less, and no switching thresholds finer than about 0.5 mm. The likely cause is
+  the relay squeeze (±1 mm on sink, slip or stall) on a position-controlled pinch: in pick-and-place a held block spends
+  54 steps a world tilted over 20°, with 10.4 sinks and 1.3 slips (pushing: 0.8 steps tilted).
+
+**5. Stacking2: trying the second block costs.** Once block 1 is placed, block 2 succeeds 9% of the time and 52% of the
+failures undo block 1. Trying is worth 0.093·(0.971 − 0.554) − 0.907·0.305 = −0.238, and pays only above 42% success.
+Stopping after block 1 would score about 0.38, above the published 0.330; trying block 2 without ever undoing block 1,
+about 0.41. A felt cost of risking what is already achieved (loss aversion) is a general job for emotion, names no task,
+and is worth +0.15 to +0.18 here.
+
+**6. How MU really runs** (a reading of the code, 2026-11-22):
+- The declared configurations do not run the GRU emotion. The gut is kernel regression over grip parameters, bad
+  outcomes weighted ×5. CausalWorld's recall is by block size, `map_grip` is a fixed symmetry, and the parent copies gut
+  rows.
+- The plan is `subgoals()` and the phase machine: 28 switches in the CausalWorld modules, 61 in Meta-World's. Imagination
+  runs once every 80–250 steps; it is not MPC.
+- By the performance-difference lemma, J(with) − J(without) = (1/(1−γ))·E_{s∼d_with}[1{the choice flips}·A(s, a_with)]:
+  a part buys success only where it changes a choice. With designed skills and a hand-written plan it rarely does, which
+  is why the parts buy about 0 there and +0.05 to +0.16 with learned skills.
+- What a reviewer will raise: the repeat needs identical resets (ML45 0.492 without it, 0.560 with the objects moved);
+  ML45's test tasks have been measured at least 12 times; the CausalWorld baselines are from 2021; practice and the judge
+  use the task's score; Meta-World senses beyond the baselines' (ray-cast depth, contact forces); memories left out of
+  "under 1M parameters".
+
+**7. What the field counts as significant now** (a survey of primary sources):
+- **CausalWorld is dormant.** No 2025–26 top-venue paper reports on it (cited 22 times in 2025, 20 in 2026).
+- **OGBench** is the leading RL benchmark for long-horizon manipulation (HR/SHARSA and Q-chunking at NeurIPS 2025; DQC,
+  TRL and MAC at ICLR 2026).
+  - With its standard play datasets: cube-triple at most 9%, cube-quadruple 0% (16% for one task with 10M), puzzle-4x6 at
+    most about 16–20%.
+  - DQC needs 100M transitions, 20–33× more, to reach 98% and 92% on triple and quadruple; cube-octuple stays at 34% even
+    with 1B. The gap is composition and horizon, which is what MU claims.
+  - The goal representation matters: the 2025–26 papers use "oraclerep" goals (cube positions only); on cube-double GCIQL
+    scores 40 with full-state goals, IQL 64 with oraclerep. The ICML plan's gate "cube-double ≥ 40" is out of date.
+- **Meta-World+** (NeurIPS 2025, 10 seeds): ML45 RL² 36.8, MAML 32.4; METTA (2026) claims over 50% (abstract only).
+  Single-task Meta-World is saturated (SEAR 98%).
+- **Robustness and recovery around LIBERO.** LIBERO itself is saturated (97–99%), but VLAs fall to 0.00–0.38 when the
+  objects are moved (LIBERO-PRO), and the best recovery from real failure states is 39.4% on retry and 0.0 at the
+  environmental level (LIBERO-RECOVER). A state agent is accepted there only against baselines that see the same state,
+  and only for physical changes.
+- **Composition:** GemBench L4 (new combinations of known steps) at most 17.4; RoboCasa365 unseen multi-step tasks 4.4
+  with no demos.
+- **Real robots:** HIL-SERL reaches 100% in 1–2.5 h with human corrections; π*0.6 learns from its own experience with
+  corrections.
+
+**What follows** (2026-11-23): a design panel turned this diagnosis into a proposed rebuild, MU-F (ADR-E88, OBS 5.293).
+§7's "cube-triple at most 9%, cube-quadruple 0%" is corrected in OBS 5.293.
+
+### 5.293 The redesign panel: MU-F ("felt funnels"), what it predicts, and corrections to 5.292 (2026-11-23, on the Mac; nothing simulated beyond seconds of Monte Carlo)
+
+**How it was made.** Eight agents.
+- Three architects each wrote an independent redesign:
+  - A1: basins of success, learned from felt outcomes;
+  - A2: one learned forecast of how long and how surely each object event takes;
+  - A3: certified structure mapping.
+- A merge took A2's forecast, A1's funnels and A3's jump operators.
+- A red team read the merge through three lenses: novelty, Dawit's rules and feasibility. It raised 43 points: 3 fatal,
+  23 major, 17 minor.
+- A revision answered every point: 40 accepted, 3 in part.
+
+The plan is `docs/MU_F_PLAN.md`, and the decision is ADR-E88 (proposed).
+
+**Verified from primary sources.** The red team checked these; the QSO table was re-read here.
+
+| source | what it reports |
+|---|---|
+| QSO, arXiv 2610.12135, Table 2 (default datasets) | cube-double: DSHARSA 80 [75, 84]. Cube-triple: QC 23 [19, 27], QSO 22 [20, 23]. Cube-quadruple: QSO 4 [4, 5], the other seven methods 0–3. Puzzle-4x6: QSO 18 [15, 22] |
+| C-MCTD, arXiv 2510.21361, Table 3 | 75 ± 12 on triple and 82 ± 11 on quadruple, from the play data. It uses one-cube-at-a-time guidance, scripted macro-actions, four hand-written validity rules and a plan cache. Its episode limit is not verified |
+| RCD, arXiv 2605.03075, Tables 3 and 8 | 60 and 55, with 2000-step episodes (the official limit is 1000) and 20 episodes × 5 seeds |
+| MCTD-Replan, arXiv 2502.07202, Table 2 | 78, 40 and 24 on double, triple and quadruple |
+| HECRL, arXiv 2602.02722 | zero-shot from 3 cubes to 4, 5 and 6: 65.3, 49.0 and 25.7, on its own tasks |
+
+**From OGBench's source:**
+- Step limits: single 200, double 500, triple 1000, quadruple 1000, octuple 1500; puzzle-4x6 1000.
+- Control runs at 20 Hz.
+- `gripper_contact` is the right pad's ‖cfrc_ext‖/50, so it fires on the table too.
+- The datasets do not store the oracle's target, so an event's intent must be inferred.
+
+**Correction to 5.292 §7.** "With its standard play datasets: cube-triple at most 9%, cube-quadruple 0%" holds only for
+OGBench's original baselines.
+- Newer value-based methods reach 23 and 4.
+- Compositional planners reach 75 and 82 (C-MCTD).
+
+So "near zero" holds only for flat value-based methods on four cubes (at most 4; on three they reach 23). The bar for a
+composition claim is C-MCTD.
+
+**The math the plan rests on** (`Step 1/scripts/mu_f_plan/`, re-run here):
+1. **Recovery depends on how correlated retries are within a world.**
+   - Let a world's success per attempt be π ~ Beta(α, β), with mean p and ICC ρ. Then success within m attempts is
+     1 − B(α, β + m)/B(α, β), and the retry after one failure succeeds with α/(α + β + 1).
+   - At p = 0.85 and m = 3, a five-event goal succeeds 0.983 at ρ = 0, 0.947 at ρ = 0.1 and 0.811 at ρ = 0.36,
+     CausalWorld's level. At ρ = 0.36 the retry itself falls from 0.85 to 0.54.
+   - Without retries the goal succeeds 0.85⁵ = 0.444.
+2. **Lesion power.** 8 seeds × 750 paired rollouts give a standard error of 0.24–0.79 points, so effects of 1–3 points
+   are detectable after Holm correction, with power 0.8.
+3. **Monte Carlo of MU-F.** These are priors, not results.
+   - Quadruple: median 80 [10–90%: 49, 93]; if G1 and R0 pass, 92.6 [89.5, 95.3].
+   - Octuple: 31 [10, 59], discounted to about 25.
+   - The fair emotion lesion costs −2.7 [−4.4, −0.9] on quadruple and −6.9 [−10.7, −3.8] on octuple. With no
+     re-planning, the loss is −18.0.
+   - Dose-response: the emotion loss grows from −2.7 to −4.7 as first tries fall by 0.15.
+   - Perturbation (one finished cube moved): MU-F keeps 0.98 of its success; without re-planning it falls from 74.5 to
+     24.1.
+
+**What the red team changed.**
+- **The bar was too low (fatal).** C-MCTD, MCTD and HECRL had been missed. Tier A now needs quadruple
+  ≥ max(re-run C-MCTD, 82) + 8 and triple ≥ 85.
+- **Persisting memory (fatal).** Memory that persists across evaluation episodes would be "the repeat" again, so
+  memory is restored from a frozen snapshot every episode.
+- **The isomorphic lesions (fatal).** They did not isolate isomorphic thinking. J1 and J2 are now reported as declared
+  operators with compute curves, not as necessary for success.
+- **The emotion lesions were straw men:** a timeout, and copying the failed try. Against fair arms, the predicted loss
+  fell from −18 to about −3.
+- **The emotion readings are known quantities:** TD error, risk and re-ranking. They are presented as interpretations;
+  the claims are necessity (C4) and derived settings (C5).
+- **Withdrawn:** "certified", "2.04× faster than any timeout" and "not trained on task reward".
+- **Recovery is the riskiest assumption,** so a CPU drop test (R0) runs in week 1.
+
+**Docs corrected today.** A second set of six agents checked each claimed error against the code, the saved results and
+OBS: five verifiers, then an adversarial reviewer who re-opened every piece of evidence. 33 edits were applied, 13 to
+`README.md` and 20 to `docs/ICML2027_PLAN.md`; four more followed by hand.
+- **Pick-and-place.** Lead with PV2 (no judge), not the judge's 0.430 and 0.451. The judge is keyed by the task's name
+  (`cw_judge.py:85–96`, `cw_think.py:849–854`) and graded by each try's last fractional success.
+- **Practice is valued by the task's score.** It is valued half by the lift and half by the final fractional success
+  (`cw_think.py:266, 275`; `cw_practice5.py:101, 108`). It retries worlds below 0.9, trains no weights and never reads
+  the reward.
+- **Emotion.** No declared configuration runs the GRU or MU v4's body. Every declared run goes through
+  `cw_think_test5.py --gut`. What runs is frustration (+1 at a drop and +1 every 40 stalled steps,
+  `cw_think.py:691, 1040, 1062–1064`) and the gut: at most 20,000 instances, a bad feeling weighing ten times a good
+  one, and imagination's verdicts at weight 0.3 (`mu_gut.py`).
+- **Parameters.** 308,869 learned weights per robot: ObjectWorld 198,460 + HandWorld 110,409, plus 173 normalizer
+  numbers, the same on the TriFinger and the Sawyer. The 589,335 counted before added MU-3's emotion committee
+  (280,466), which never ran. With the memories that do run, the five declared lives hold:
+  - 0.587–0.599M numbers (the gut's 20,000 instances are 240,000 of them);
+  - 0.708–0.717M with the judge;
+  - 0.736–0.751M with learned grips.
+
+  The Sawyer's memories are not yet counted.
+- **ML45 depends on the repeat**, which replays the adaptation episode that felt best and so needs identical resets.
+
+  | arm | with the repeat | without (same adaptation) |
+  |---|---|---|
+  | PJ45R | 0.749 (562/750) | 0.492 (369/750) |
+  | PJ45S | 0.817 (613/750) | 0.504 (378/750) |
+  | PJ45S_mpsa, declared | 0.847 (635/750) | **0.587 (440/750), new here** (`Step 1/results/box_e/boxe/ml45/PJ45S_mpsa_own_s0-4.txt`) |
+
+  - With free things moved 5 cm: 0.560 with the repeat, 0.455 without (OBS 5.220).
+  - The baselines are our three-seed re-runs, at 23M steps, evaluated once at 22.5M.
+  - The five test tasks were measured on 14 occasions, in OBS 5.161, 5.173 (twice), 5.178, 5.181, 5.184, 5.199, 5.214,
+    5.220, 5.222, 5.241, 5.245, 5.248 and 5.251. This happened after 5.161 said they would not be looked at again.
+  - 5.198, 5.245 and 5.248 ran without a passed development gate.
+  - Box-close's test traces shaped ADR-E79.
+- **Meta-World's senses.**
+  - Depth comes from `mj_ray` cast straight down every 2 cm, plus a 5 mm close look over each thing when
+    `MU_GRASP_SEEN=1`. It holds heights only; the geom id is never read. That is what an ideal depth camera gives, and
+    the baselines do not get it.
+  - Touch is MuJoCo's normal force per finger, labelled by the body set of the object touched. No real touch sensor
+    gives that label.
+
+**New numbers logged here** (recomputed by the reviewer with `Step 1/scripts/report_cw5_gut.py`'s bootstrap):
+
+| quantity | CI with worlds resampled within protocols | CI with lives resampled |
+|---|---|---|
+| PV2 pick-and-place, 0.355 | [0.333, 0.377] | about [0.24, 0.46] (life means 0.474, 0.463, 0.250, 0.166, 0.422) |
+| PV2 picking, 0.704 | [0.683, 0.725] | — |
+| PV2 stacking2, 0.219 | [0.203, 0.237] | — |
+| JDV2, 0.451 | [0.429, 0.472] | about [0.30, 0.58] |
+| CNEW, 0.430 | [0.400, 0.460] | about [0.27, 0.58] |
+
+- **Steps no experience figure counts:**
+  - the judge's deliberate practice: 1,440–1,536 tries a task, about 0.38M or 0.77M steps per task and life;
+  - the grown parent's own life.
+- **Lockbox.** CausalWorld lockbox worlds 0–399 are spent: eight declared runs of pushing and picking (ADR-E88).
+  Unused lockbox worlds start at 400.
+
+**Still open, not edited:**
+- README's "How MU works" and its code map still describe MU v2 and v4.
+- The plan's old OGBench gates (H4, G4) stand until Dawit decides on ADR-E88.
+- Out-of-date docstrings remain in `mw_felt.py:7` and `mw_objects.py:19`.
+- IDEA.md, Dawit's text, has lines to review with him (28–29, 36–37, 179–183, 223, 238).
+
+**What follows:** ADR-E88 (proposed). If Dawit accepts it, week 1 runs R0, G0 and G0b on a box, using CPU and about
+5 GPU-hours. The box-G queue (OBS 5.289–5.291) is paused, because it tests the designed mind.

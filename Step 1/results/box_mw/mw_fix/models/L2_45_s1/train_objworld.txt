@@ -1,0 +1,59 @@
+/root/igen_q2/Step 1/scripts/train_objworld_mw.py:50: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  step {step + 1}/{steps}: loss {float(loss):.4f} ({time.time() - t0:.0f}s)")
+17:37:48   step 2000/20000: loss 0.6439 (29s)
+17:38:16   step 4000/20000: loss 0.7400 (58s)
+17:38:45   step 6000/20000: loss 0.4366 (87s)
+17:39:16   step 8000/20000: loss 0.2960 (118s)
+17:39:42   step 10000/20000: loss 0.0689 (144s)
+17:40:07   step 12000/20000: loss 0.6315 (168s)
+17:40:34   step 14000/20000: loss 0.0485 (195s)
+17:40:57   step 16000/20000: loss 2.5324 (219s)
+17:41:20   step 18000/20000: loss 0.0776 (241s)
+17:41:34   step 20000/20000: loss 0.3365 (256s)
+17:41:34 assembly-v3__1obj: the model explains 95% of the objects' motion on held-out play, 99% of lifts; members that learned from it 5/5
+17:41:34 basketball-v3__1obj: the model explains 99% of the objects' motion on held-out play, 99% of lifts; members that learned from it 3/5
+17:41:34 button-press-topdown-v3__1obj: the model explains 82% of the objects' motion on held-out play, 92% of lifts; members that learned from it 3/5
+17:41:34 button-press-topdown-wall-v3__1obj: the model explains 90% of the objects' motion on held-out play, nan% of lifts; members that learned from it 5/5
+17:41:34 button-press-v3__1obj: the model explains 85% of the objects' motion on held-out play, nan% of lifts; members that learned from it 5/5
+17:41:34 button-press-wall-v3__1obj: the model explains 39% of the objects' motion on held-out play, nan% of lifts; members that learned from it 3/5
+17:41:34 coffee-button-v3__1obj: the model explains 48% of the objects' motion on held-out play, nan% of lifts; members that learned from it 5/5
+17:41:34 coffee-pull-v3__1obj: the model explains 83% of the objects' motion on held-out play, 82% of lifts; members that learned from it 5/5
+17:41:34 coffee-push-v3__1obj: the model explains 83% of the objects' motion on held-out play, 79% of lifts; members that learned from it 3/5
+17:41:34 dial-turn-v3__1obj: the model explains 84% of the objects' motion on held-out play, nan% of lifts; members that learned from it 3/5
+17:41:34 disassemble-v3__1obj: the model explains 97% of the objects' motion on held-out play, 99% of lifts; members that learned from it 3/5
+17:41:34 door-close-v3__1obj: the model explains 95% of the objects' motion on held-out play, nan% of lifts; members that learned from it 3/5
+17:41:34 door-open-v3__1obj: the model explains 89% of the objects' motion on held-out play, nan% of lifts; members that learned from it 2/5
+17:41:34 drawer-close-v3__1obj: the model explains 90% of the objects' motion on held-out play, nan% of lifts; members that learned from it 3/5
+17:41:34 drawer-open-v3__1obj: the model explains 82% of the objects' motion on held-out play, nan% of lifts; members that learned from it 5/5
+17:41:34 faucet-close-v3__1obj: the model explains 88% of the objects' motion on held-out play, nan% of lifts; members that learned from it 5/5
+17:41:34 faucet-open-v3__1obj: the model explains 37% of the objects' motion on held-out play, nan% of lifts; members that learned from it 2/5
+17:41:34 hammer-v3__2obj: the model explains 79% of the objects' motion on held-out play, 93% of lifts; members that learned from it 4/5
+17:41:34 handle-press-side-v3__1obj: the model explains 92% of the objects' motion on held-out play, nan% of lifts; members that learned from it 4/5
+17:41:34 handle-press-v3__1obj: the model explains 94% of the objects' motion on held-out play, 96% of lifts; members that learned from it 3/5
+17:41:34 handle-pull-side-v3__1obj: the model explains 94% of the objects' motion on held-out play, 98% of lifts; members that learned from it 5/5
+17:41:34 handle-pull-v3__1obj: the model explains 97% of the objects' motion on held-out play, 99% of lifts; members that learned from it 3/5
+17:41:34 lever-pull-v3__1obj: the model explains 76% of the objects' motion on held-out play, 89% of lifts; members that learned from it 4/5
+17:41:34 peg-insert-side-v3__1obj: the model explains 98% of the objects' motion on held-out play, 99% of lifts; members that learned from it 5/5
+17:41:34 peg-unplug-side-v3__1obj: the model explains 84% of the objects' motion on held-out play, 85% of lifts; members that learned from it 3/5
+17:41:34 pick-out-of-hole-v3__1obj: the model explains 86% of the objects' motion on held-out play, 85% of lifts; members that learned from it 3/5
+17:41:34 pick-place-v3__1obj: the model explains 99% of the objects' motion on held-out play, 100% of lifts; members that learned from it 4/5
+17:41:34 pick-place-wall-v3__1obj: the model explains 88% of the objects' motion on held-out play, 88% of lifts; members that learned from it 1/5
+17:41:34 plate-slide-back-side-v3__1obj: the model explains 95% of the objects' motion on held-out play, nan% of lifts; members that learned from it 5/5
+17:41:34 plate-slide-back-v3__1obj: the model explains 99% of the objects' motion on held-out play, nan% of lifts; members that learned from it 4/5
+17:41:34 plate-slide-side-v3__1obj: the model explains 95% of the objects' motion on held-out play, nan% of lifts; members that learned from it 5/5
+17:41:34 plate-slide-v3__1obj: the model explains 92% of the objects' motion on held-out play, nan% of lifts; members that learned from it 4/5
+17:41:34 push-back-v3__1obj: the model explains 89% of the objects' motion on held-out play, 98% of lifts; members that learned from it 5/5
+17:41:34 push-v3__1obj: the model explains 98% of the objects' motion on held-out play, 99% of lifts; members that learned from it 4/5
+17:41:34 push-wall-v3__1obj: the model explains 97% of the objects' motion on held-out play, 98% of lifts; members that learned from it 5/5
+17:41:34 reach-v3__1obj: the model explains 98% of the objects' motion on held-out play, 99% of lifts; members that learned from it 4/5
+17:41:34 reach-wall-v3__1obj: the model explains -31601% of the objects' motion on held-out play, nan% of lifts; members that learned from it 5/5
+17:41:34 shelf-place-v3__1obj: the model explains 91% of the objects' motion on held-out play, 98% of lifts; members that learned from it 4/5
+17:41:34 soccer-v3__1obj: the model explains 85% of the objects' motion on held-out play, 75% of lifts; members that learned from it 3/5
+17:41:34 stick-pull-v3__2obj: the model explains 74% of the objects' motion on held-out play, 91% of lifts; members that learned from it 3/5
+17:41:34 stick-push-v3__2obj: the model explains 77% of the objects' motion on held-out play, 92% of lifts; members that learned from it 2/5
+17:41:34 sweep-into-v3__1obj: the model explains 97% of the objects' motion on held-out play, 93% of lifts; members that learned from it 4/5
+17:41:34 sweep-v3__1obj: the model explains 98% of the objects' motion on held-out play, 99% of lifts; members that learned from it 2/5
+17:41:34 window-close-v3__1obj: the model explains 71% of the objects' motion on held-out play, nan% of lifts; members that learned from it 4/5
+17:41:34 window-open-v3__1obj: the model explains 83% of the objects' motion on held-out play, nan% of lifts; members that learned from it 5/5
+17:41:34 saved results/mw_fix/models/L2_45_s1/objworld.pt

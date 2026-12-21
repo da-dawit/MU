@@ -1,0 +1,5 @@
+scripts/run_queue_cw5_gut.sh: line 150:  4576 Killed                  ( touch $MK/$name.run; if bash -c "$cmd"; then
+    touch $MK/$name.ok;
+else
+    log "$name FAILED (see $LG/$name.txt)"; touch $MK/$name.failed;
+fi; rm -f $MK/$name.run )

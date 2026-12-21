@@ -1,0 +1,26 @@
+/usr/lib/python3.12/multiprocessing/popen_fork.py:66: RuntimeWarning: os.fork() was called. os.fork() is incompatible with multithreaded code, and JAX is multithreaded, so this will likely lead to a deadlock.
+  self.pid = os.fork()
+Iteration 0, Global num of steps 0
+- Mean episodic return:  271.5047190974222
+- Computing update
+{'metrics/explained_variance': 0.9666709442651343, 'losses/approx_kl': np.float32(0.047737785), 'losses/clip_fracs': np.float32(0.3457522), 'losses/entropy_loss': np.float32(5.453204), 'losses/policy_loss': np.float32(0.106283195), 'metrics/kl_before': np.float32(1.2683868e-08), 'metrics/policy_loss_before': np.float32(1.3590252)}
+- SPS:  0.0
+Iteration 1, Global num of steps 225000
+- Mean episodic return:  303.9257102378229
+- Computing update
+{'metrics/explained_variance': 0.9794774179739979, 'losses/approx_kl': np.float32(0.01750814), 'losses/clip_fracs': np.float32(0.20760222), 'losses/entropy_loss': np.float32(5.2838836), 'losses/policy_loss': np.float32(-0.15050226), 'metrics/kl_before': np.float32(8.281072e-09), 'metrics/policy_loss_before': np.float32(0.13733304)}
+- SPS:  358.2988454828267
+Iteration 2, Global num of steps 450000
+- Mean episodic return:  354.14681373776983
+- Computing update
+- Evaluating on the test set...
+per-goal evaluation: {"eval": 0, "per_goal_own": 0.09333333333333334, "per_goal_repeat": 0.14222222222222222, "met_in_adaptation": 0.14222222222222222, "original_count": 0.2, "goals": 225, "seconds": 1270.3}
+Mean evaluation success rate: 0.0933 return: 0.0000
+{'metrics/explained_variance': 0.9823034719766437, 'losses/approx_kl': np.float32(0.016250603), 'losses/clip_fracs': np.float32(0.19787), 'losses/entropy_loss': np.float32(5.3205285), 'losses/policy_loss': np.float32(-0.090634875), 'metrics/kl_before': np.float32(8.413527e-09), 'metrics/policy_loss_before': np.float32(0.5478969)}
+- SPS:  215.16312138794785
+Iteration 3, Global num of steps 675000
+- Mean episodic return:  418.5580205733574
+- Computing update
+{'metrics/explained_variance': 0.9825301545402364, 'losses/approx_kl': np.float32(0.01786509), 'losses/clip_fracs': np.float32(0.21124557), 'losses/entropy_loss': np.float32(5.2654724), 'losses/policy_loss': np.float32(-0.19041438), 'metrics/kl_before': np.float32(9.536743e-09), 'metrics/policy_loss_before': np.float32(2.0293622)}
+- SPS:  304.35836149344107
+exit 0

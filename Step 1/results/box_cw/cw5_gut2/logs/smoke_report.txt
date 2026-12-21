@@ -1,0 +1,5 @@
+== pushing: the development worlds
+   PL       0.000 [0.000, 0.000] over 1 lives x 1 protocols | per life s0 0.000 | the gut alone 0% of decisions (the motor gut 0%)
+   PL_nogut 0.355 [0.355, 0.355] over 1 lives x 1 protocols | per life s0 0.355 | the gut alone 0% of decisions (the motor gut 0%)
+   what the gut buys, grips learned (PL - PL_nogut): -0.355 [-0.355, -0.355] over 4 paired worlds; lives resampled [-0.355, -0.355]; per life s0 -0.355 (better in 0 of 1)
+     per protocol: P0 -0.35 [-0.35, -0.35]

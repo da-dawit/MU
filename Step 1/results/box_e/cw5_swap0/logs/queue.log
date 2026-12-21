@@ -1,0 +1,14 @@
+16:53:51 P with MU_TURN=0 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25  (tag PSW0), seeds 2 3 4, 3 at once
+16:53:51 started test_PSW0_pushing_s2
+16:53:51 started test_PSW0_pushing_s3
+16:53:51 started test_PSW0_pushing_s4
+17:07:14 test_PSW0_pushing_s2 done
+17:07:14 started test_PSW0_picking_s2
+17:07:24 test_PSW0_pushing_s3 done
+17:07:24 started test_PSW0_picking_s3
+17:07:29 test_PSW0_pushing_s4 done
+17:07:29 started test_PSW0_picking_s4
+17:20:20 test_PSW0_picking_s4 done
+17:26:42 test_PSW0_picking_s3 done
+17:27:56 test_PSW0_picking_s2 done
+17:27:56 all done

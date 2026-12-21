@@ -1,0 +1,4848 @@
+{
+ "rows": [
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.01,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.54,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.13,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.01,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.54,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.13,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.01,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.63,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": -0.04,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.01,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.63,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": -0.04,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.01,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.98,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": -0.1,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.01,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.98,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": -0.1,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.015,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.39,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.01,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 2
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.015,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.39,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.01,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 2
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.015,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 13.0,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": -0.05,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 1
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.015,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 13.0,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": -0.05,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 1
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.015,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.93,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": -0.09,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.015,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.93,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": -0.09,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.02,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.74,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.08,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 21,
+    "ease": 7
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.02,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.74,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.08,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 21,
+    "ease": 7
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.02,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.68,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.26,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 23,
+    "sink": 2,
+    "slip": 1,
+    "ease": 10
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.02,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.68,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.26,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 23,
+    "sink": 2,
+    "slip": 1,
+    "ease": 10
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.02,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.91,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.08,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 31,
+    "sink": 2,
+    "ease": 10
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.02,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.91,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.08,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 31,
+    "sink": 2,
+    "ease": 10
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.025,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.4,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 72,
+    "ease": 9,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.025,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.4,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 72,
+    "ease": 9,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.025,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.66,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 2.25,
+   "fs": 0.7637293177923213,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 114,
+    "ease": 11
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.025,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.66,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 2.25,
+   "fs": 0.7637293177923213,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 114,
+    "ease": 11
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.025,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 13.8,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 36,
+    "ease": 11,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.025,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 13.8,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 36,
+    "ease": 11,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.03,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.78,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": -0.03,
+   "fs": 0.8204666563277693,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 51,
+    "ease": 3
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.03,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.78,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": -0.03,
+   "fs": 0.8204666563277693,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 51,
+    "ease": 3
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.03,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.01,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 31,
+    "sink": 1,
+    "ease": 9,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.03,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.01,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 31,
+    "sink": 1,
+    "ease": 9,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.03,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.67,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 1.0,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 22,
+    "ease": 13,
+    "sink": 1
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 2,
+   "depth": 0.03,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.67,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 1.0,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 22,
+    "ease": 13,
+    "sink": 1
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.01,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.54,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.13,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.01,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.54,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.13,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.01,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.63,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": -0.04,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.01,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.63,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": -0.04,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.01,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.98,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": -0.1,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.01,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.98,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": -0.1,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.015,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.39,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.01,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 2
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.015,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.39,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.01,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 2
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.015,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 13.0,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": -0.05,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 1
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.015,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 13.0,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": -0.05,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 1
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.015,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.93,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": -0.09,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.015,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.93,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": -0.09,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.02,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.74,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.08,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 21,
+    "ease": 7
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.02,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.74,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.08,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 21,
+    "ease": 7
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.02,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.68,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.26,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 23,
+    "sink": 2,
+    "slip": 1,
+    "ease": 10
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.02,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.68,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.26,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 23,
+    "sink": 2,
+    "slip": 1,
+    "ease": 10
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.02,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.91,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.08,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 31,
+    "sink": 2,
+    "ease": 10
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.02,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.91,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.08,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 31,
+    "sink": 2,
+    "ease": 10
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.025,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.4,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 72,
+    "ease": 9,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.025,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.4,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 72,
+    "ease": 9,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.025,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.66,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 2.25,
+   "fs": 0.7637293177923213,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 114,
+    "ease": 11
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.025,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.66,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 2.25,
+   "fs": 0.7637293177923213,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 114,
+    "ease": 11
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.025,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 13.8,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 36,
+    "ease": 11,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.025,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 13.8,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 36,
+    "ease": 11,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.03,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.78,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": -0.03,
+   "fs": 0.8204666563277693,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 51,
+    "ease": 3
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.03,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.78,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": -0.03,
+   "fs": 0.8204666563277693,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 51,
+    "ease": 3
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.03,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.01,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 31,
+    "sink": 1,
+    "ease": 9,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.03,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.01,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 31,
+    "sink": 1,
+    "ease": 9,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.03,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.67,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 1.0,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 22,
+    "ease": 13,
+    "sink": 1
+   }
+  },
+  {
+   "mass": 0.02,
+   "fingers": 3,
+   "depth": 0.03,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.67,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 1.0,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 22,
+    "ease": 13,
+    "sink": 1
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.01,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.26,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.29,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.01,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.26,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.29,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.01,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.14,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.23,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.01,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.14,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.23,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.01,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.6,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.15,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.01,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.6,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.15,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.015,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.44,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.67,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "ease": 4
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.015,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.44,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.67,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "ease": 4
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.015,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.9,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 8,
+    "tilt": 10,
+    "slip": 1,
+    "ease": 9,
+    "stuck": 4
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.015,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.9,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 8,
+    "tilt": 10,
+    "slip": 1,
+    "ease": 9,
+    "stuck": 4
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.015,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.64,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.61,
+   "fs": 0.984084669597794,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 2,
+    "ease": 6
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.015,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.64,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.61,
+   "fs": 0.984084669597794,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 2,
+    "ease": 6
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.02,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.87,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.63,
+   "fs": 0.9666226485121593,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "tilt": 17,
+    "ease": 11
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.02,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.87,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.63,
+   "fs": 0.9666226485121593,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "tilt": 17,
+    "ease": 11
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.02,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.76,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.02,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.76,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.02,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.3,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 4,
+    "ease": 7,
+    "tilt": 5,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 2
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.02,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.3,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 4,
+    "ease": 7,
+    "tilt": 5,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 2
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.025,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.76,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 1,
+    "sink": 1,
+    "ease": 8,
+    "stuck": 4
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.025,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.76,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 1,
+    "sink": 1,
+    "ease": 8,
+    "stuck": 4
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.025,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.78,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 2.16,
+   "fs": 0.690078270726589,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 2,
+    "ease": 15
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.025,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.78,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 2.16,
+   "fs": 0.690078270726589,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 2,
+    "ease": 15
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.025,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.59,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 3.28,
+   "fs": 0.5101752429112235,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 3,
+    "ease": 13
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.025,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.59,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 3.28,
+   "fs": 0.5101752429112235,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 3,
+    "ease": 13
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.03,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.86,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.78,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 17,
+    "ease": 14,
+    "stuck": 1
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.03,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.86,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.78,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 17,
+    "ease": 14,
+    "stuck": 1
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.03,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.68,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 1.98,
+   "fs": 0.726392851633559,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "ease": 14
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.03,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.68,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 1.98,
+   "fs": 0.726392851633559,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "ease": 14
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.03,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.83,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 2.95,
+   "fs": 0.553462013162533,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "ease": 13
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 2,
+   "depth": 0.03,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.83,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 2.95,
+   "fs": 0.553462013162533,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "ease": 13
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.01,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.26,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.29,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.01,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.26,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.29,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.01,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.14,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.23,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.01,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.14,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.23,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.01,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.6,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.15,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.01,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 12.6,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.15,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.015,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.44,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.67,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "ease": 4
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.015,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.44,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.67,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "ease": 4
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.015,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.9,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 8,
+    "tilt": 10,
+    "slip": 1,
+    "ease": 9,
+    "stuck": 4
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.015,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.9,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 8,
+    "tilt": 10,
+    "slip": 1,
+    "ease": 9,
+    "stuck": 4
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.015,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.64,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.61,
+   "fs": 0.984084669597794,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 2,
+    "ease": 6
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.015,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.64,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.61,
+   "fs": 0.984084669597794,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 2,
+    "ease": 6
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.02,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.87,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.63,
+   "fs": 0.9666226485121593,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "tilt": 17,
+    "ease": 11
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.02,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.87,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.63,
+   "fs": 0.9666226485121593,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "tilt": 17,
+    "ease": 11
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.02,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.76,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.02,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.76,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.02,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.3,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 4,
+    "ease": 7,
+    "tilt": 5,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 2
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.02,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.3,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 4,
+    "ease": 7,
+    "tilt": 5,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 2
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.025,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.76,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 1,
+    "sink": 1,
+    "ease": 8,
+    "stuck": 4
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.025,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.76,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 1,
+    "sink": 1,
+    "ease": 8,
+    "stuck": 4
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.025,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.78,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 2.16,
+   "fs": 0.690078270726589,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 2,
+    "ease": 15
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.025,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.78,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 2.16,
+   "fs": 0.690078270726589,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 2,
+    "ease": 15
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.025,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.59,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 3.28,
+   "fs": 0.5101752429112235,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 3,
+    "ease": 13
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.025,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.59,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 3.28,
+   "fs": 0.5101752429112235,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 3,
+    "ease": 13
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.03,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.86,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.78,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 17,
+    "ease": 14,
+    "stuck": 1
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.03,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.86,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.78,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "tilt": 17,
+    "ease": 14,
+    "stuck": 1
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.03,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.68,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 1.98,
+   "fs": 0.726392851633559,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "ease": 14
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.03,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.68,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 1.98,
+   "fs": 0.726392851633559,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "ease": 14
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.03,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.83,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 2.95,
+   "fs": 0.553462013162533,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "ease": 13
+   }
+  },
+  {
+   "mass": 0.045,
+   "fingers": 3,
+   "depth": 0.03,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.83,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 2.95,
+   "fs": 0.553462013162533,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "ease": 13
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.01,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.62,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.45,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.01,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.62,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.45,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.01,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.29,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 5,
+    "ease": 6,
+    "slip": 1,
+    "tilt": 2,
+    "stuck": 4
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.01,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.29,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 5,
+    "ease": 6,
+    "slip": 1,
+    "tilt": 2,
+    "stuck": 4
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.01,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.72,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.76,
+   "fs": 0.9620180490412142,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "ease": 1
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.01,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.72,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.76,
+   "fs": 0.9620180490412142,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "ease": 1
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.015,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.55,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.74,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 17,
+    "tilt": 52,
+    "ease": 18,
+    "stuck": 1
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.015,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.55,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.74,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 17,
+    "tilt": 52,
+    "ease": 18,
+    "stuck": 1
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.015,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 9.06,
+   "reached": false,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 7,
+    "tilt": 8,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 4
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.015,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 9.06,
+   "reached": false,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 7,
+    "tilt": 8,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 4
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.015,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 9.01,
+   "reached": false,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 3,
+    "tilt": 10,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 4
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.015,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 9.01,
+   "reached": false,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 3,
+    "tilt": 10,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 4
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.02,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.55,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 8,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.02,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.55,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 8,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.02,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.61,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 7,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.02,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.61,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 7,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.02,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.99,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 5,
+    "tilt": 6,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.02,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.99,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 5,
+    "tilt": 6,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.025,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.57,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 5,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.025,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.57,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 5,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.025,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.59,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 5,
+    "ease": 14,
+    "stuck": 1
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.025,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.59,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 5,
+    "ease": 14,
+    "stuck": 1
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.025,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.77,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 3,
+    "tilt": 4,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 2
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.025,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.77,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 3,
+    "tilt": 4,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 2
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.03,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.65,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 4,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.03,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.65,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 4,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.03,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.52,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.03,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.52,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.03,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.55,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 3,
+    "slip": 1,
+    "tilt": 3,
+    "drop": 1,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 2,
+   "depth": 0.03,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.55,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 3,
+    "slip": 1,
+    "tilt": 3,
+    "drop": 1,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.01,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.62,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.45,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.01,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.62,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.45,
+   "fs": 1.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.01,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.29,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 5,
+    "ease": 6,
+    "slip": 1,
+    "tilt": 2,
+    "stuck": 4
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.01,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.29,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 5,
+    "ease": 6,
+    "slip": 1,
+    "tilt": 2,
+    "stuck": 4
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.01,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.72,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.76,
+   "fs": 0.9620180490412142,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "ease": 1
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.01,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.72,
+   "reached": true,
+   "held": true,
+   "end_below_goal_cm": 0.76,
+   "fs": 0.9620180490412142,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "ease": 1
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.015,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.55,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.74,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 17,
+    "tilt": 52,
+    "ease": 18,
+    "stuck": 1
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.015,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.55,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.74,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 17,
+    "tilt": 52,
+    "ease": 18,
+    "stuck": 1
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.015,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 9.06,
+   "reached": false,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 7,
+    "tilt": 8,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 4
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.015,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 9.06,
+   "reached": false,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 7,
+    "tilt": 8,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 4
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.015,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 9.01,
+   "reached": false,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 3,
+    "tilt": 10,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 4
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.015,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 9.01,
+   "reached": false,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 3,
+    "tilt": 10,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 4
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.02,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.55,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 8,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.02,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.55,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 8,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.02,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.61,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 7,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.02,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.61,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 7,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.02,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.99,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 5,
+    "tilt": 6,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.02,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.99,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 5,
+    "tilt": 6,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.025,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.57,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 5,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.025,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.57,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 5,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.025,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.59,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 5,
+    "ease": 14,
+    "stuck": 1
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.025,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.59,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 5,
+    "ease": 14,
+    "stuck": 1
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.025,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.77,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 3,
+    "tilt": 4,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 2
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.025,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.77,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 3,
+    "tilt": 4,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 2
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.03,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.65,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 4,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.03,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.65,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 4,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.03,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.52,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.03,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.52,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 1,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.03,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.55,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 3,
+    "slip": 1,
+    "tilt": 3,
+    "drop": 1,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.07,
+   "fingers": 3,
+   "depth": 0.03,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.55,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 3,
+    "slip": 1,
+    "tilt": 3,
+    "drop": 1,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.01,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.5,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 11,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.01,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.5,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 11,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.01,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.48,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 15,
+    "ease": 6,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 2
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.01,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.48,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 15,
+    "ease": 6,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 2
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.01,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.39,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 10.65,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 11,
+    "tilt": 42,
+    "slip": 1,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.01,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.39,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 10.65,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 11,
+    "tilt": 42,
+    "slip": 1,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.015,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.78,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 11,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.015,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.78,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 11,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.015,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.72,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 18,
+    "tilt": 17,
+    "ease": 8,
+    "slip": 2,
+    "drop": 1,
+    "stuck": 1
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.015,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.72,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 18,
+    "tilt": 17,
+    "ease": 8,
+    "slip": 2,
+    "drop": 1,
+    "stuck": 1
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.015,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 4.9,
+   "reached": false,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 3,
+    "slip": 1,
+    "tilt": 1,
+    "drop": 1,
+    "stuck": 5
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.015,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 4.9,
+   "reached": false,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 3,
+    "slip": 1,
+    "tilt": 1,
+    "drop": 1,
+    "stuck": 5
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.02,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.57,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 11,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.02,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.57,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 11,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.02,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.63,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 14,
+    "tilt": 1,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.02,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.63,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 14,
+    "tilt": 1,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.02,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 5.38,
+   "reached": false,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 4,
+    "tilt": 2,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.02,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 5.38,
+   "reached": false,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 4,
+    "tilt": 2,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.025,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.75,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 7,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.025,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.75,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 7,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.025,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.66,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 14,
+    "ease": 7,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 2
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.025,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.66,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 14,
+    "ease": 7,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 2
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.025,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 5.18,
+   "reached": false,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 6,
+    "slip": 1,
+    "tilt": 1,
+    "drop": 1,
+    "stuck": 5
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.025,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 5.18,
+   "reached": false,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 6,
+    "slip": 1,
+    "tilt": 1,
+    "drop": 1,
+    "stuck": 5
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.03,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.65,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 8,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.03,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.65,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 8,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.03,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.99,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 14,
+    "tilt": 3,
+    "ease": 6,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 2
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.03,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.99,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 14,
+    "tilt": 3,
+    "ease": 6,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 2
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.03,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 5.34,
+   "reached": false,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 4,
+    "tilt": 1,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 5
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 2,
+   "depth": 0.03,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 5.34,
+   "reached": false,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 4,
+    "tilt": 1,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 5
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.01,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.5,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 11,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.01,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.5,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 11,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.01,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.48,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 15,
+    "ease": 6,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 2
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.01,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.48,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 15,
+    "ease": 6,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 2
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.01,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.39,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 10.65,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 11,
+    "tilt": 42,
+    "slip": 1,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.01,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.39,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 10.65,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 11,
+    "tilt": 42,
+    "slip": 1,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.015,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.78,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 11,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.015,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.78,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 11,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.015,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.72,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 18,
+    "tilt": 17,
+    "ease": 8,
+    "slip": 2,
+    "drop": 1,
+    "stuck": 1
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.015,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.72,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 18,
+    "tilt": 17,
+    "ease": 8,
+    "slip": 2,
+    "drop": 1,
+    "stuck": 1
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.015,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 4.9,
+   "reached": false,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 3,
+    "slip": 1,
+    "tilt": 1,
+    "drop": 1,
+    "stuck": 5
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.015,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 4.9,
+   "reached": false,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 3,
+    "slip": 1,
+    "tilt": 1,
+    "drop": 1,
+    "stuck": 5
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.02,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.57,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 11,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.02,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.57,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 11,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.02,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.63,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 14,
+    "tilt": 1,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.02,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.63,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 14,
+    "tilt": 1,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.02,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 5.38,
+   "reached": false,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 4,
+    "tilt": 2,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.02,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 5.38,
+   "reached": false,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 4,
+    "tilt": 2,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.025,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.75,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 7,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.025,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.75,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 7,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.025,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.66,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 14,
+    "ease": 7,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 2
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.025,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.66,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 14,
+    "ease": 7,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 2
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.025,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 5.18,
+   "reached": false,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 6,
+    "slip": 1,
+    "tilt": 1,
+    "drop": 1,
+    "stuck": 5
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.025,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 5.18,
+   "reached": false,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 6,
+    "slip": 1,
+    "tilt": 1,
+    "drop": 1,
+    "stuck": 5
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.03,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.65,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 8,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.03,
+   "h": 0.15,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.65,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 8,
+    "ease": 8,
+    "stuck": 3
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.03,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.99,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 14,
+    "tilt": 3,
+    "ease": 6,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 2
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.03,
+   "h": 0.35,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 11.99,
+   "reached": true,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 14,
+    "tilt": 3,
+    "ease": 6,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 2
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.03,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 5.34,
+   "reached": false,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 4,
+    "tilt": 1,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 5
+   }
+  },
+  {
+   "mass": 0.1,
+   "fingers": 3,
+   "depth": 0.03,
+   "h": 0.55,
+   "ok": true,
+   "map_cost": 1.0471978187561035,
+   "rise_cm": 5.34,
+   "reached": false,
+   "held": false,
+   "end_below_goal_cm": 11.75,
+   "fs": 0.0,
+   "attempts": 1,
+   "events": {
+    "lift-off": 1,
+    "sink": 4,
+    "tilt": 1,
+    "slip": 1,
+    "drop": 1,
+    "stuck": 5
+   }
+  }
+ ],
+ "masses": [
+  0.02,
+  0.045,
+  0.07,
+  0.1
+ ],
+ "depths": [
+  0.01,
+  0.015,
+  0.02,
+  0.025,
+  0.03
+ ],
+ "heights": [
+  0.15,
+  0.35,
+  0.55
+ ],
+ "rate": 0.005,
+ "body": {
+  "MU_EFFORT": "0.5",
+  "MU_GRIP_EASE": "1",
+  "MU_GRIP_MEMORY": "1",
+  "MU_GRIP_REFLEX": "1",
+  "MU_LEND_FLOOR": "0",
+  "MU_NUDGE": "0.25",
+  "MU_PLACE": "1"
+ }
+}

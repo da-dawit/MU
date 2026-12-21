@@ -1,0 +1,22 @@
+06:56:01 P with MU_TURN=0 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 MU_LEND_FLOOR=0 MU_EFFORT=0.5 MU_GRIP_MEMORY=1 CW_LOCK_FROM=350 --H 150 --lockbox (tag LPR), seeds 0 1 2 3 4, 5 at once
+06:56:01 started test_LPR_pushing_s0
+06:56:01 started test_LPR_pushing_s1
+06:56:01 started test_LPR_pushing_s4
+06:56:01 started test_LPR_pushing_s3
+06:56:01 started test_LPR_pushing_s2
+07:06:53 test_LPR_pushing_s0 done
+07:06:53 started test_LPR_picking_s0
+07:07:56 test_LPR_pushing_s3 done
+07:07:56 started test_LPR_picking_s1
+07:08:36 test_LPR_pushing_s1 done
+07:08:36 started test_LPR_picking_s2
+07:09:28 test_LPR_pushing_s2 done
+07:09:28 started test_LPR_picking_s3
+07:11:39 test_LPR_pushing_s4 done
+07:11:39 started test_LPR_picking_s4
+07:17:56 test_LPR_picking_s0 done
+07:21:20 test_LPR_picking_s1 done
+07:27:46 test_LPR_picking_s4 done
+07:30:15 test_LPR_picking_s2 done
+07:33:18 test_LPR_picking_s3 done
+07:33:18 all done

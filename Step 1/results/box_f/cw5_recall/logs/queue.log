@@ -1,0 +1,22 @@
+10:52:17 P with MU_TURN=0 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 MU_LEND_FLOOR=0 MU_EFFORT=0.5 MU_GRIP_MEMORY=1 MU_RECALL_TASK=1 --H 150 (tag PRT), seeds 0 1 2 3 4, 5 at once
+10:52:17 started test_PRT_pushing_s1
+10:52:17 started test_PRT_pushing_s0
+10:52:17 started test_PRT_pushing_s4
+10:52:17 started test_PRT_pushing_s2
+10:52:17 started test_PRT_pushing_s3
+11:03:57 test_PRT_pushing_s4 done
+11:03:57 started test_PRT_picking_s0
+11:04:19 test_PRT_pushing_s3 done
+11:04:19 started test_PRT_picking_s1
+11:05:08 test_PRT_pushing_s1 done
+11:05:08 started test_PRT_picking_s2
+11:06:11 test_PRT_pushing_s2 done
+11:06:11 started test_PRT_picking_s3
+11:06:12 test_PRT_pushing_s0 done
+11:06:12 started test_PRT_picking_s4
+11:16:50 test_PRT_picking_s0 done
+11:20:37 test_PRT_picking_s1 done
+11:24:00 test_PRT_picking_s4 done
+11:32:47 test_PRT_picking_s2 done
+11:37:45 test_PRT_picking_s3 done
+11:37:45 all done

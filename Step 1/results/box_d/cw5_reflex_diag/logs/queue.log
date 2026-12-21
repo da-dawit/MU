@@ -1,0 +1,6 @@
+13:47:57 P with MU_TURN=0 MU_GRIP_REFLEX=1 CW_STEP_LOG=1  (tag PRD), seeds 0 1, 2 at once
+13:47:57 started test_PRD_picking_s0
+13:47:57 started test_PRD_picking_s1
+13:55:23 test_PRD_picking_s1 done
+13:55:42 test_PRD_picking_s0 done
+13:55:42 all done

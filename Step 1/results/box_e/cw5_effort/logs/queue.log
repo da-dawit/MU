@@ -1,0 +1,22 @@
+18:23:01 P with MU_TURN=0 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 MU_EFFORT=0.5  (tag PEF), seeds 0 1 2 3 4, 5 at once
+18:23:01 started test_PEF_pushing_s0
+18:23:01 started test_PEF_pushing_s1
+18:23:01 started test_PEF_pushing_s2
+18:23:01 started test_PEF_pushing_s3
+18:23:01 started test_PEF_pushing_s4
+18:28:24 test_PEF_pushing_s2 done
+18:28:24 started test_PEF_picking_s0
+18:28:26 test_PEF_pushing_s0 done
+18:28:26 started test_PEF_picking_s1
+18:28:42 test_PEF_pushing_s4 done
+18:28:42 started test_PEF_picking_s2
+18:29:03 test_PEF_pushing_s1 done
+18:29:03 started test_PEF_picking_s3
+18:29:09 test_PEF_pushing_s3 done
+18:29:09 started test_PEF_picking_s4
+18:35:18 test_PEF_picking_s1 done
+18:35:45 test_PEF_picking_s0 done
+18:37:22 test_PEF_picking_s4 done
+18:39:18 test_PEF_picking_s3 done
+18:39:18 test_PEF_picking_s2 done
+18:39:18 all done

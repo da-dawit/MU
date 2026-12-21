@@ -1,0 +1,40 @@
+wandb: [wandb.login()] Loaded credentials for https://api.forge.coreweave.com from WANDB_API_KEY.
+wandb: Currently logged in as: dchun4748 (dchun4748-taejae-university) to https://api.forge.coreweave.com. Use `wandb login --relogin` to force relogin
+wandb: setting up run 1792678035_ml45_rl2_3
+wandb: Tracking run with wandb version 0.31.0
+wandb: Run data is saved locally in /root/igen_q2/Step 1/results/baselines/rl2_s3/ml45_rl2_3/wandb/run-20261022_140717-1792678035_ml45_rl2_3
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run ml45_rl2
+wandb: ⭐️ View project at https://forge.coreweave.com/wandb/dchun4748-taejae-university/igen-emergent-step1
+wandb: 🚀 View run at https://forge.coreweave.com/wandb/dchun4748-taejae-university/igen-emergent-step1/runs/1792678035_ml45_rl2_3
+/usr/lib/python3.12/multiprocessing/popen_fork.py:66: RuntimeWarning: os.fork() was called. os.fork() is incompatible with multithreaded code, and JAX is multithreaded, so this will likely lead to a deadlock.
+  self.pid = os.fork()
+Iteration 0, Global num of steps 0
+- Mean episodic return:  286.5758981659604
+- Computing update
+Traceback (most recent call last):
+  File "/root/mwalgos/examples/meta_learning/rl2_ml45.py", line 109, in <module>
+    main()
+  File "/root/mwalgos/examples/meta_learning/rl2_ml45.py", line 105, in main
+    run.start()
+  File "/root/mwalgos/metaworld_algorithms/run.py", line 197, in start
+    agent = algorithm.train(
+            ^^^^^^^^^^^^^^^^
+  File "/root/mwalgos/metaworld_algorithms/rl/algorithms/base.py", line 462, in train
+    self, logs = self.update(rollouts)
+                 ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/mwalgos/metaworld_algorithms/rl/algorithms/rl2.py", line 406, in update
+    data = self.compute_advantages(data)  # (rollout_timestep, task, ...)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/mwalgos/metaworld_algorithms/rl/algorithms/rl2.py", line 297, in compute_advantages
+    values, returns = LinearFeatureBaseline.get_baseline_values_and_returns(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/mwalgos/metaworld_algorithms/rl/algorithms/utils.py", line 316, in get_baseline_values_and_returns
+    return _reshape(features @ coeffs), _reshape(returns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/mwalgos/metaworld_algorithms/rl/algorithms/utils.py", line 308, in _reshape
+    x.reshape(x.shape[0], -1, x.shape[-1])
+ValueError: cannot reshape array of size 45 into shape (5000,45,1)
+[1;34mwandb[0m: 
+[1;34mwandb[0m: 🚀 View run [33mml45_rl2[0m at: [34mhttps://forge.coreweave.com/wandb/dchun4748-taejae-university/igen-emergent-step1/runs/1792678035_ml45_rl2_3[0m
+[1;34mwandb[0m: Find logs at: [1;35m../igen_q2/Step 1/results/baselines/rl2_s3/ml45_rl2_3/wandb/run-20261022_140717-1792678035_ml45_rl2_3/logs[0m

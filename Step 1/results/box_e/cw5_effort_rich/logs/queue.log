@@ -1,0 +1,6 @@
+18:23:01 P with MU_TURN=0 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 MU_EFFORT=0.5 CW_STEP_LOG=2  (tag PEFX), seeds 2 3, 2 at once
+18:23:01 started test_PEFX_picking_s2
+18:23:01 started test_PEFX_picking_s3
+18:34:07 test_PEFX_picking_s3 done
+18:34:18 test_PEFX_picking_s2 done
+18:34:18 all done

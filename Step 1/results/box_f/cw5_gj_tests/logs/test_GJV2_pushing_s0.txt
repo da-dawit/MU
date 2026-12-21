@@ -1,0 +1,18 @@
+18:08:46 memory: 1742 felt lifts from results/cw5_gj/lives/P_s0/felt_memory.pkl
+18:08:46 memory: 1742 felt lifts in all; best rose 27 cm
+18:08:47 the felt judge chooses grips: results/cw5_gj/models/s0/judge.json, picking 1536 tries, pick_and_place 1536 tries, stacking2 1536 tries, pushing 1536 tries
+18:08:47 imagination imagines with the hand results/cw5_gj/models/s0/imagine_hand.pt; the body's is results/cw5_gj/models/s0/hand.pt
+18:08:47 MU-3 with the stories and the gut grown in results/cw5_gj/lives/P_s0 (1174 stories, 20000 felt instances, 3 rounds), frozen; lesions none; hold_i 0.0, tilt_grip False; grip designed
+18:08:59 pushing think P0  : last fs 1.000 | lifted 100%, highest 0.8 cm (median), held 3 cm up 0 steps, nearest the goal 0.2 cm | first try met 100% of 20 | attempts 1.0 | {'lift-off': 20} | the gut alone 0/20 | 12s
+18:09:11 pushing think P1  : last fs 1.000 | lifted 30%, highest 0.4 cm (median), held 3 cm up 0 steps, nearest the goal 0.2 cm | first try met 100% of 20 | attempts 1.0 | {'lift-off': 6} | the gut alone 0/20 | 12s
+18:09:22 pushing think P2  : last fs 1.000 | lifted 0%, highest 0.2 cm (median), held 3 cm up 0 steps, nearest the goal 0.3 cm | first try met 100% of 20 | attempts 1.0 | {} | the gut alone 0/20 | 12s
+18:09:34 pushing think P3  : last fs 0.996 | lifted 95%, highest 0.8 cm (median), held 3 cm up 0 steps, nearest the goal 0.3 cm | first try met 100% of 20 | attempts 1.0 | {'lift-off': 19, 'dread': 1, 'tilt': 7, 'sink': 3, 'ease': 2} | the gut alone 0/20 | 11s
+18:09:45 pushing think P4  : last fs 1.000 | lifted 40%, highest 0.4 cm (median), held 3 cm up 0 steps, nearest the goal 0.2 cm | first try met 100% of 20 | attempts 1.0 | {'lift-off': 8, 'slip': 1, 'sink': 5} | the gut alone 0/20 | 11s
+18:10:12 pushing think P5  : last fs 0.871 | lifted 60%, highest 0.5 cm (median), held 3 cm up 0 steps, nearest the goal 0.3 cm | first try met 100% of 19 | attempts 1.5 | {'lift-off': 12, 'slip': 7, 'drop': 2, 'stuck': 6, 'tilt': 7, 'sink': 6} | the gut alone 0/30 | 28s
+18:10:34 pushing think P6  : last fs 0.906 | lifted 65%, highest 0.7 cm (median), held 3 cm up 0 steps, nearest the goal 0.4 cm | first try met 100% of 13 | attempts 1.2 | {'lift-off': 13, 'tilt': 2, 'sink': 12, 'ease': 30, 'stuck': 9, 'slip': 14, 'drop': 5} | the gut alone 0/25 | 21s
+18:10:45 pushing think P7  : last fs 0.948 | lifted 15%, highest 0.3 cm (median), held 3 cm up 0 steps, nearest the goal 0.3 cm | first try met 100% of 18 | attempts 0.9 | {'lift-off': 3, 'ease': 2, 'slip': 3, 'sink': 1, 'drop': 1, 'stuck': 1} | the gut alone 0/19 | 11s
+18:11:13 pushing think P8  : last fs 0.874 | lifted 30%, highest 0.4 cm (median), held 3 cm up 0 steps, nearest the goal 0.4 cm | first try met 100% of 16 | attempts 1.4 | {'slip': 14, 'stuck': 9, 'lift-off': 6, 'ease': 12, 'drop': 1, 'sink': 6} | the gut alone 0/29 | 28s
+18:11:57 pushing think P9  : last fs 0.682 | lifted 60%, highest 0.5 cm (median), held 3 cm up 0 steps, nearest the goal 0.5 cm | first try met 100% of 12 | attempts 1.9 | {'slip': 26, 'lift-off': 12, 'ease': 25, 'drop': 10, 'stuck': 15, 'sink': 16} | the gut alone 0/38 | 44s
+18:12:28 pushing think P10 : last fs 0.788 | lifted 40%, highest 0.4 cm (median), held 3 cm up 0 steps, nearest the goal 0.4 cm | first try met 100% of 18 | attempts 1.5 | {'lift-off': 8, 'sink': 15, 'slip': 8, 'stuck': 10, 'drop': 1, 'tilt': 3, 'ease': 8} | the gut alone 0/30 | 31s
+18:13:02 pushing think P11 : last fs 0.690 | lifted 65%, highest 0.7 cm (median), held 3 cm up 0 steps, nearest the goal 0.4 cm | first try met 100% of 13 | attempts 1.6 | {'lift-off': 13, 'tilt': 10, 'sink': 32, 'ease': 54, 'stuck': 13, 'slip': 14, 'drop': 6} | the gut alone 0/33 | 34s
+18:13:02 pushing think: mean last fs 0.896 over 12

@@ -1,0 +1,22 @@
+21:45:25 P with MU_TURN=0 MU_GRIP_PARTS=2 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 MU_LEND_FLOOR=0 MU_EFFORT=0.5 MU_GRIP_MEMORY=1 --H 150 (tag PLFR), seeds 0 1 2 3 4, 5 at once
+21:45:25 started test_PLFR_pushing_s0
+21:45:25 started test_PLFR_pushing_s1
+21:45:25 started test_PLFR_pushing_s3
+21:45:25 started test_PLFR_pushing_s2
+21:45:25 started test_PLFR_pushing_s4
+21:51:12 test_PLFR_pushing_s1 done
+21:51:12 started test_PLFR_picking_s0
+21:53:48 test_PLFR_pushing_s2 done
+21:53:48 started test_PLFR_picking_s1
+21:53:55 test_PLFR_pushing_s3 done
+21:53:55 started test_PLFR_picking_s2
+21:55:01 test_PLFR_pushing_s4 done
+21:55:01 started test_PLFR_picking_s3
+21:57:15 test_PLFR_pushing_s0 done
+21:57:15 started test_PLFR_picking_s4
+22:07:50 test_PLFR_picking_s0 done
+22:11:17 test_PLFR_picking_s2 done
+22:11:23 test_PLFR_picking_s1 done
+22:11:38 test_PLFR_picking_s3 done
+22:14:42 test_PLFR_picking_s4 done
+22:14:42 all done

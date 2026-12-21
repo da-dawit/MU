@@ -1,0 +1,22 @@
+16:53:51 P with MU_TURN=0 CW_LOCK_FROM=250 MU_GRIP_PARTS=2 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 --lockbox (tag PLEL), seeds 0 1 2 3 4, 5 at once
+16:53:51 started test_PLEL_pushing_s0
+16:53:51 started test_PLEL_pushing_s1
+16:53:51 started test_PLEL_pushing_s3
+16:53:51 started test_PLEL_pushing_s2
+16:53:51 started test_PLEL_pushing_s4
+17:18:07 test_PLEL_pushing_s1 done
+17:18:07 started test_PLEL_picking_s0
+17:20:56 test_PLEL_pushing_s4 done
+17:20:56 started test_PLEL_picking_s1
+17:21:58 test_PLEL_pushing_s3 done
+17:21:58 started test_PLEL_picking_s2
+17:22:51 test_PLEL_pushing_s2 done
+17:22:51 started test_PLEL_picking_s3
+17:34:34 test_PLEL_pushing_s0 done
+17:34:34 started test_PLEL_picking_s4
+18:04:50 test_PLEL_picking_s0 done
+18:05:51 test_PLEL_picking_s3 done
+18:07:25 test_PLEL_picking_s2 done
+18:08:13 test_PLEL_picking_s1 done
+18:12:19 test_PLEL_picking_s4 done
+18:12:19 all done

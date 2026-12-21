@@ -1,0 +1,28 @@
+15:33:55 pushing: 576000 training transitions from 1 plays, 1 movable, 0 fixed objects
+15:33:55 picking: 576000 training transitions from 1 plays, 1 movable, 0 fixed objects
+15:33:56 stacking2: 576000 training transitions from 1 plays, 2 movable, 0 fixed objects
+15:33:56 pick_and_place: 576000 training transitions from 1 plays, 1 movable, 1 fixed objects
+15:33:57 towers: 288000 training transitions from 1 plays, 5 movable, 0 fixed objects
+15:33:57 general: 288000 training transitions from 1 plays, 5 movable, 0 fixed objects
+15:34:00 creative_stacked_blocks: 288000 training transitions from 1 plays, 24 movable, 0 fixed objects
+/root/igen_q/Step 1/scripts/train_objworld5.py:65: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  log(f"  step {step + 1}/{steps}: loss {float(loss):.4f} ({time.time() - t0:.0f}s)")
+15:34:20   step 2000/20000: loss 0.6662 (19s)
+15:34:40   step 4000/20000: loss 0.7913 (39s)
+15:35:00   step 6000/20000: loss 0.4541 (59s)
+15:35:19   step 8000/20000: loss 0.5427 (78s)
+15:35:38   step 10000/20000: loss 0.4782 (97s)
+15:35:56   step 12000/20000: loss 0.4712 (115s)
+15:36:14   step 14000/20000: loss 0.4383 (133s)
+15:36:31   step 16000/20000: loss 0.5919 (150s)
+15:36:49   step 18000/20000: loss 0.4138 (168s)
+15:37:06   step 20000/20000: loss 0.4175 (185s)
+15:37:06 pushing: the model explains 81% of the objects' motion on held-out play, 84% of lifts
+15:37:06 picking: the model explains 86% of the objects' motion on held-out play, 85% of lifts
+15:37:06 stacking2: the model explains 84% of the objects' motion on held-out play, 77% of lifts
+15:37:06 pick_and_place: the model explains 67% of the objects' motion on held-out play, 70% of lifts
+15:37:06 towers: the model explains 59% of the objects' motion on held-out play, 30% of lifts
+15:37:06 general: the model explains 85% of the objects' motion on held-out play, 86% of lifts
+15:37:08 creative_stacked_blocks: the model explains 95% of the objects' motion on held-out play, 51% of lifts
+15:37:08 saved results/cw5_grasp/models/replay_s2/objworld.pt

@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/root/igen_q/Step 1/scripts/arms_report_mw.py", line 91, in <module>
+    main()
+  File "/root/igen_q/Step 1/scripts/arms_report_mw.py", line 87, in main
+    print(f"{t:22s}" + "".join(cells))
+BrokenPipeError: [Errno 32] Broken pipe

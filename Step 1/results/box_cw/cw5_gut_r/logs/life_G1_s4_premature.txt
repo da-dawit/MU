@@ -1,0 +1,1 @@
+04:04:42 MU-3's life with the gut: tasks ['pushing', 'picking'], 64 robots each, 3 rounds, seed 4, worlds from 7040000, hold_i 0.0, tilt_grip 0, shifts 0.3, the parent none; 0 felt lifts from play; grip designed

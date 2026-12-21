@@ -1,0 +1,4 @@
+19:48:55 P with MU_TURN=0 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 MU_LEND_FLOOR=0 MU_GRIP_MEMORY=1 CW_STEP_LOG=2 --H 150 (tag PF0X), seeds 0, 1 at once
+19:48:55 started test_PF0X_picking_s0
+19:56:27 test_PF0X_picking_s0 done
+19:56:27 all done

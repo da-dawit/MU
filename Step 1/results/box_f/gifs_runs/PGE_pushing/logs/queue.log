@@ -1,0 +1,4 @@
+05:23:25 P with MU_TURN=0 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 CW_GIF_DIR=results/gifs/PGE CW_GIF_EVERY=3 --protocols P6,P10  (tag PGE), seeds 0, 2 at once
+05:23:25 started test_PGE_pushing_s0
+05:24:00 test_PGE_pushing_s0 done
+05:24:00 all done

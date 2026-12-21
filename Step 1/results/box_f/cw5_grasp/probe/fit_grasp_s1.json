@@ -1,0 +1,91 @@
+{
+ "models": {
+  "orig": "results/cw5_gut/models/s1/objworld.pt",
+  "replay": "results/cw5_grasp/models/replay_s1/objworld.pt",
+  "grasp": "results/cw5_grasp/models/grasp_s1/objworld.pt"
+ },
+ "data": "results/cw5_grasp/grasp/G_s1",
+ "k": 20,
+ "results": {
+  "pushing": {
+   "orig": {
+    "one_step": 0.6526669982414337,
+    "one_step_lifts": 0.46125422631253066,
+    "k_step": 0.18964965693886804,
+    "k_step_lifts": NaN
+   },
+   "replay": {
+    "one_step": 0.6523809676433252,
+    "one_step_lifts": 0.4606499996156854,
+    "k_step": 0.1892313819853223,
+    "k_step_lifts": NaN
+   },
+   "grasp": {
+    "one_step": 0.8482404703362214,
+    "one_step_lifts": 0.6434947214040729,
+    "k_step": 0.7497650666320455,
+    "k_step_lifts": NaN
+   }
+  },
+  "picking": {
+   "orig": {
+    "one_step": 0.12195790866556311,
+    "one_step_lifts": -0.3701299954629822,
+    "k_step": -7.939738403684515,
+    "k_step_lifts": -1.1053491854502369
+   },
+   "replay": {
+    "one_step": 0.1208011774481893,
+    "one_step_lifts": -0.3687461249088464,
+    "k_step": -7.945071991711485,
+    "k_step_lifts": -1.1047951444426416
+   },
+   "grasp": {
+    "one_step": 0.8657979706640517,
+    "one_step_lifts": 0.8139543889352583,
+    "k_step": -0.1692206145097308,
+    "k_step_lifts": 0.20650623148671787
+   }
+  },
+  "stacking2": {
+   "orig": {
+    "one_step": 0.5890809522744906,
+    "one_step_lifts": 0.2565273805815851,
+    "k_step": -1.0161488533121639,
+    "k_step_lifts": -0.6631749379544629
+   },
+   "replay": {
+    "one_step": 0.5899942839352186,
+    "one_step_lifts": 0.25694421115299737,
+    "k_step": -1.009086822115969,
+    "k_step_lifts": -0.6621057032451863
+   },
+   "grasp": {
+    "one_step": 0.8402291841697918,
+    "one_step_lifts": 0.8066557807166851,
+    "k_step": 0.2579564455084912,
+    "k_step_lifts": 0.24596434804856582
+   }
+  },
+  "pick_and_place": {
+   "orig": {
+    "one_step": 0.39901519575202093,
+    "one_step_lifts": 0.18735758308879202,
+    "k_step": -0.33143986307457385,
+    "k_step_lifts": -0.20153869481559505
+   },
+   "replay": {
+    "one_step": 0.39938363168661695,
+    "one_step_lifts": 0.18905416594048374,
+    "k_step": -0.3300971730113764,
+    "k_step_lifts": -0.20121488629472806
+   },
+   "grasp": {
+    "one_step": 0.8342557835870614,
+    "one_step_lifts": 0.8585483603078808,
+    "k_step": 0.5149659069823832,
+    "k_step_lifts": 0.4326428674083337
+   }
+  }
+ }
+}

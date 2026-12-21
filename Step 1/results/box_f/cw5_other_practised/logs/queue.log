@@ -1,0 +1,22 @@
+09:27:58 P with MU_TURN=0 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 MU_LEND_FLOOR=0 MU_EFFORT=0.5 MU_GRIP_MEMORY=1 --H 150 (tag XPR), seeds 0 1 2 3 4, 5 at once
+09:27:58 started test_XPR_pick_and_place_s0
+09:27:58 started test_XPR_pick_and_place_s2
+09:27:58 started test_XPR_pick_and_place_s1
+09:27:58 started test_XPR_pick_and_place_s3
+09:27:58 started test_XPR_pick_and_place_s4
+10:50:35 test_XPR_pick_and_place_s4 done
+10:50:35 started test_XPR_stacking2_s0
+11:02:51 test_XPR_pick_and_place_s1 done
+11:02:51 started test_XPR_stacking2_s1
+11:16:10 test_XPR_pick_and_place_s2 done
+11:16:10 started test_XPR_stacking2_s2
+11:18:07 test_XPR_pick_and_place_s0 done
+11:18:07 started test_XPR_stacking2_s3
+11:29:57 test_XPR_pick_and_place_s3 done
+11:29:57 started test_XPR_stacking2_s4
+11:52:04 test_XPR_stacking2_s0 done
+11:57:06 test_XPR_stacking2_s1 done
+12:07:29 test_XPR_stacking2_s2 done
+12:08:46 test_XPR_stacking2_s4 done
+12:24:21 test_XPR_stacking2_s3 done
+12:24:21 all done

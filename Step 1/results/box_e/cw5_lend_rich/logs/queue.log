@@ -1,0 +1,6 @@
+18:12:22 P with MU_TURN=0 MU_GRIP_REFLEX=1 MU_GRIP_EASE=1 MU_PLACE=1 MU_NUDGE=0.25 MU_LEND_FLOOR=0 CW_STEP_LOG=2  (tag PLFX), seeds 2 4, 2 at once
+18:12:22 started test_PLFX_picking_s2
+18:12:22 started test_PLFX_picking_s4
+18:17:02 test_PLFX_picking_s4 done
+18:18:51 test_PLFX_picking_s2 done
+18:18:51 all done
